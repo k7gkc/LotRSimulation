@@ -33,14 +33,17 @@ import threading
 from collections import OrderedDict
 import pygame
 
+import data as _data_mod
 from data import LOCATIONS, TRACKS, EVENTS, MAX_DAY, FILMS, TOTAL_RUNTIME, FALLEN
 from map_config import parse_app_args, resolve_map_selection
 
 # --------------------------------------------------------------------------- Paths
-ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+REPO_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSET_DIR = os.path.join(REPO_DIR, "assets")
 BG_PATH = os.path.join(ASSET_DIR, "middle_earth_bg.png")
 SVG_PATH = os.path.join(ASSET_DIR, "middle_earth.svg")   # vector original, sharp when zoomed
-CALIB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "locations.json")
+CALIB_PATH = os.path.join(REPO_DIR, "locations.json")
+EIGENE_LOCS_PATH = os.path.join(REPO_DIR, "locations_eigene_karte.json")
 
 # --------------------------------------------------------------------------- Layout (E1: skalierbar, Vollbild, Sidebar)
 WIN_W = 1440                      # größeres Standardfenster (wird ggf. an Bildschirmgröße angepasst)
@@ -376,9 +379,9 @@ def fmt_speed(speed):
     return f"{speed:.0f}x" if speed >= 10 else f"{speed:.1f}x"
 
 
-# --------------------------------------------------------------------------- Calibration I/O
+# --------------------------------------------------------------------------- Calibration & Map Coordinates I/O
 def load_calibration():
-    """If a locations.json exists, it overrides the default place positions."""
+    """If a locations.json exists, it overrides the default Wikimedia place positions."""
     if os.path.exists(CALIB_PATH):
         try:
             with open(CALIB_PATH, encoding="utf-8") as f:
@@ -390,6 +393,65 @@ def load_calibration():
         except (ValueError, OSError) as exc:
             print("Could not load locations.json:", exc)
     return False
+
+
+def load_eigene_coordinates():
+    """Lädt Orte und umgerechnete Wegpunkte für die eigene Karte aus locations_eigene_karte.json."""
+    if not os.path.isfile(EIGENE_LOCS_PATH):
+        print(f"[Karte] Hinweis: {EIGENE_LOCS_PATH} fehlt – nutze Standard-Koordinaten.")
+        return False
+    try:
+        with open(EIGENE_LOCS_PATH, encoding="utf-8") as f:
+            payload = json.load(f)
+    except (OSError, ValueError) as exc:
+        print(f"[Karte] Konnte {EIGENE_LOCS_PATH} nicht laden:", exc)
+        return False
+
+    # 1. LOCATIONS überschreiben
+    for name, xy in payload.get("locations", {}).items():
+        if name in LOCATIONS:
+            LOCATIONS[name] = (float(xy[0]), float(xy[1]))
+
+    # 2. Wegpunkt-Listen (in data.py) -> für saubere Zuordnung von rohen (x,y)-Keyframes
+    wp_map = {}
+    new_wps = payload.get("waypoints", {})
+    for list_name, new_pts in new_wps.items():
+        old_pts = getattr(_data_mod, list_name, None)
+        if not old_pts or not new_pts:
+            continue
+        # Falls Anzahl leicht abweicht (z. B. Anduin-Nachführung), längs der neuen Liste interpolieren
+        n_old = len(old_pts)
+        n_new = len(new_pts)
+        for i, op in enumerate(old_pts):
+            t = 0.0 if n_old <= 1 else i / (n_old - 1)
+            fidx = t * (n_new - 1)
+            j0 = int(math.floor(fidx))
+            j1 = min(n_new - 1, j0 + 1)
+            frac = fidx - j0
+            nx = new_pts[j0][0] * (1 - frac) + new_pts[j1][0] * frac
+            ny = new_pts[j0][1] * (1 - frac) + new_pts[j1][1] * frac
+            wp_map[(round(op[0], 4), round(op[1], 4))] = (nx, ny)
+
+    # 3. Inline-Wegpunkte (einzelne manuelle (x, y) in TRACKS)
+    for k, xy in payload.get("inline_waypoints", {}).items():
+        parts = k.split(",")
+        if len(parts) == 2:
+            wp_map[(round(float(parts[0]), 4), round(float(parts[1]), 4))] = (float(xy[0]), float(xy[1]))
+
+    # 4. Alle rohen (x, y)-Keyframes in TRACKS umschreiben
+    for track in TRACKS:
+        new_kfs = []
+        for day, loc in track["keyframes"]:
+            if isinstance(loc, str):
+                new_kfs.append((day, loc))
+            else:
+                key = (round(loc[0], 4), round(loc[1], 4))
+                new_kfs.append((day, wp_map.get(key, loc)))
+        track["keyframes"] = new_kfs
+
+    _SPLINES.clear()
+    _SCREEN_CACHE.clear()
+    return True
 
 
 # --------------------------------------------------------------------------- Background
@@ -917,7 +979,8 @@ def _thick_line(surf, color, pts, width):
     kept.append(pts[-1])
     pts = _ss(kept)
     h = width * SS / 2
-    lo_x, lo_y, hi_x, hi_y = -h, -h, MAP_W * SS + h, MAP_H * SS + h
+    sw, sh = surf.get_size()
+    lo_x, lo_y, hi_x, hi_y = -h, -h, sw + h, sh + h
     # One filled quad per segment: clean edges (pygame's wide lines are built
     # from parallel 1 px lines and look ragged), round joins and caps.
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
@@ -1055,7 +1118,6 @@ _AHEAD_PAD = 220                   # Puffer-Rand für blitzschnelles Schieben oh
 
 def _blit_ahead_layer(surf, hovered):
     """Zeichnet alle gestrichelten Voraus-Routen; verschiebt beim Panning per 1:1-Blit."""
-    global MAP_W, MAP_H
     hname = hovered["name"] if hovered else None
     zkey = (round(ZOOM, 4), round(_PX_PER_BASE_1X, 4), MAP_W, MAP_H, hname)
     cached = _SCREEN_CACHE.get("ahead_pad")
@@ -1071,16 +1133,11 @@ def _blit_ahead_layer(surf, hovered):
     big = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
     bounds = (-24, -24, pw + 24, ph + 24)
     off = (_AHEAD_PAD, _AHEAD_PAD)
-    old_w, old_h = MAP_W, MAP_H
-    MAP_W, MAP_H = pw, ph
-    try:
-        for track in TRACKS:
-            if track is not hovered:
-                _draw_ahead(big, track, False, fade=hovered is not None, offset=off, bounds=bounds)
-        if hovered is not None:
-            _draw_ahead(big, hovered, True, offset=off, bounds=bounds)
-    finally:
-        MAP_W, MAP_H = old_w, old_h
+    for track in TRACKS:
+        if track is not hovered:
+            _draw_ahead(big, track, False, fade=hovered is not None, offset=off, bounds=bounds)
+    if hovered is not None:
+        _draw_ahead(big, hovered, True, offset=off, bounds=bounds)
     layer = pygame.transform.smoothscale(big, (pw, ph))
     _SCREEN_CACHE["ahead_pad"] = {
         "zkey": zkey, "cam_x": CAM_X, "cam_y": CAM_Y, "surf": layer,
@@ -1903,10 +1960,23 @@ def run_calibration(screen, bg, fonts, tile_map=None, sharp=None):
 
 
 def save_calibration(coords):
-    data = {n: [round(x, 5), round(y, 5)] for n, (x, y) in coords.items()}
-    with open(CALIB_PATH, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-    print("Saved:", CALIB_PATH)
+    if MAP_MODE == "eigene":
+        payload = {}
+        if os.path.isfile(EIGENE_LOCS_PATH):
+            try:
+                with open(EIGENE_LOCS_PATH, encoding="utf-8") as f:
+                    payload = json.load(f)
+            except (OSError, ValueError):
+                payload = {}
+        payload["locations"] = {n: [round(x, 6), round(y, 6)] for n, (x, y) in coords.items()}
+        with open(EIGENE_LOCS_PATH, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print("Saved:", EIGENE_LOCS_PATH)
+    else:
+        data = {n: [round(x, 4), round(y, 4)] for n, (x, y) in coords.items()}
+        with open(CALIB_PATH, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        print("Saved:", CALIB_PATH)
 
 
 def _toggle_fullscreen(screen):
@@ -1937,7 +2007,9 @@ def main():
     map_cfg = resolve_map_selection(args.map, args.map_data)
     MAP_MODE = map_cfg["mode"]
     calibrate = args.calibrate
-    if not calibrate and MAP_MODE == "wikimedia":
+    if MAP_MODE == "eigene":
+        load_eigene_coordinates()
+    elif not calibrate:
         load_calibration()
 
     pygame.init()
