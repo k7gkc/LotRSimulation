@@ -107,9 +107,17 @@ class WarBorders:
 
         title_to_pids = {}
         base_pid_faction = {}
+        mordor_inner_impass = {731, 732, 733, 734, 735, 736, 741, 743, 744, 745, 746, 748}
         for pid_str, p in self.provs.items():
             pid = int(pid_str)
-            if pid >= max_pid or p.get("kind") in ("sea", "lake", "river", "impassable"):
+            if pid >= max_pid or p.get("kind") in ("sea", "lake", "river"):
+                continue
+            # Innere Gorgoroth-Aschewüste / innere Mordor-Grate mit zu Mordor zählen (kein Loch im Zentrum!)
+            if p.get("kind") == "impassable":
+                if pid in mordor_inner_impass:
+                    title_to_pids.setdefault("e_mordor", []).append(pid)
+                    title_to_pids.setdefault("k_gorgoroth", []).append(pid)
+                    base_pid_faction[pid] = "mordor"
                 continue
             for tier in ("b", "c", "d", "k", "e"):
                 tid = p.get(tier)
@@ -167,7 +175,7 @@ class WarBorders:
             lut = np.zeros(max_pid, dtype=np.uint8)
             occ = np.zeros(max_pid, dtype=bool)
             for pid, fname in pid_fac_map.items():
-                fid = 0 if fname == "fallen" else self.faction_to_id.get(fname, 0)
+                fid = self.faction_to_id.get(fname, 0)
                 lut[pid] = fid
                 if pid in occupied_pids and fid > 0:
                     occ[pid] = True

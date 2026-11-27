@@ -125,6 +125,14 @@
       "de": "Das Schwarze Land Saurons, umringt von Aschen- und Schattengebirge – geprägt von Gorgoroth, Barad-dûr und dem Schicksalsberg.",
       "en": "The Black Land of Sauron, walled by the Ash and Shadow Mountains – dominated by Gorgoroth, Barad-dûr, and Mount Doom."
     },
+    "d_gorgoroth": {
+      "de": "Verbrannte Ascheebene im Herzen Mordors zwischen dem glühenden Schicksalsberg (Orodruin) und dem Dunklen Turm Barad-dûr.",
+      "en": "Scorched volcanic ash plain at the heart of Mordor between fiery Mount Doom (Orodruin) and the Dark Tower of Barad-dûr."
+    },
+    "c_gorgoroth": {
+      "de": "Verbrannte Ascheebene im Herzen Mordors zwischen dem glühenden Schicksalsberg (Orodruin) und dem Dunklen Turm Barad-dûr.",
+      "en": "Scorched volcanic ash plain at the heart of Mordor between fiery Mount Doom (Orodruin) and the Dark Tower of Barad-dûr."
+    },
     "d_barad_dur": {
       "de": "Die verödete Aschenebene Gorgoroth mit dem Dunklen Turm Barad-dûr und dem Feuerberg Orodruin (Schicksalsberg).",
       "en": "The blasted ash-plain of Gorgoroth containing the Dark Tower Barad-dûr and Mount Doom (Orodruin)."

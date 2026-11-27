@@ -48,6 +48,8 @@ WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
 MAP_LABELS = None                 # Dynamische zweisprachige Kartenbeschriftungen (DE/EN)
 CITY_ICONS = None                 # Handgezeichnete Städte- & Festungs-Icons ab Regionen-Zoom
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
+MAP_STYLE = "papier"              # 'papier' (Pergament-Look) oder 'farbe' (Tolkien-Farb-Atlas, Taste C)
+_TILE_MAPS = {}                   # {'papier': TileMap, 'farbe': TileMap} für sofortiges Umschalten
 
 # Gedeckte, harmonische Tolkien-Atlas-Pigmente für die Routen auf der eigenen Pergamentkarte
 _TOLKIEN_TRACK_COLORS = {
@@ -1674,6 +1676,7 @@ def update_hover(mouse, drag=None):
                    or fullscreen_btn_rect().collidepoint(mouse)
                    or lang_btn_rect().collidepoint(mouse)
                    or (WAR_BORDERS is not None and borders_btn_rect().collidepoint(mouse))
+                   or ("farbe" in _TILE_MAPS and style_btn_rect().collidepoint(mouse))
                    or (_DETAIL_CARD_RECT is not None and _DETAIL_CARD_RECT.collidepoint(mouse))):
         on_ui = True
         on_map = False
@@ -1803,19 +1806,30 @@ def borders_btn_rect():
     return pygame.Rect(MAP_W - 246, 12, 108, 32)
 
 
+def style_btn_rect():
+    return pygame.Rect(MAP_W - 350, 12, 98, 32)
+
+
 def draw_map_controls(surf, fonts, mouse, day=0.0):
     """Umschaltknöpfe oben rechts auf der Karte + Ringkrieg-Phasenplakette oben links."""
     btns = [(lang_btn_rect(), "lang"), (fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")]
     if WAR_BORDERS is not None:
         btns.insert(0, (borders_btn_rect(), "borders"))
+    if "farbe" in _TILE_MAPS:
+        btns.insert(0, (style_btn_rect(), "style"))
     for rect, kind in btns:
         hov = rect.collidepoint(mouse)
         bg = (46, 41, 52) if hov else (28, 25, 32)
-        bd = GOLD if (hov or (kind == "borders" and SHOW_WAR_BORDERS)) else (130, 114, 82)
+        bd = GOLD if (hov or (kind == "borders" and SHOW_WAR_BORDERS) or (kind == "style" and MAP_STYLE == "farbe")) else (130, 114, 82)
         pygame.draw.rect(surf, bg, rect, border_radius=6)
         pygame.draw.rect(surf, bd, rect, 1, border_radius=6)
         cx, cy = rect.center
-        if kind == "borders":
+        if kind == "style":
+            stxt = tr(LANG, "style_farbe" if MAP_STYLE == "farbe" else "style_papier")
+            col = GOLD if MAP_STYLE == "farbe" else (216, 206, 184)
+            lbl = fonts["tiny"].render(stxt, True, col)
+            surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
+        elif kind == "borders":
             btxt = tr(LANG, "borders_on" if SHOW_WAR_BORDERS else "borders_off")
             col = GOLD if SHOW_WAR_BORDERS else HUD_DIM
             lbl = fonts["tiny"].render(btxt, True, col)
@@ -1852,7 +1866,8 @@ def draw_map_controls(surf, fonts, mouse, day=0.0):
             ((156, 36, 30), "Mordor"),
         ]
         leg_w = sum(fonts["tiny"].size(n)[0] + 22 for _, n in fac_items)
-        bw = min(MAP_W - 260, max(s_ph.get_width() + 24, leg_w + 20))
+        right_reserve = 372 if "farbe" in _TILE_MAPS else 264
+        bw = min(MAP_W - right_reserve, max(s_ph.get_width() + 24, leg_w + 20))
         bh = s_lbl.get_height() + s_ph.get_height() + 26
         if bw > 140:
             pill = pygame.Surface((bw, bh), pygame.SRCALPHA)
@@ -2542,10 +2557,19 @@ def _toggle_language():
     pygame.display.set_caption(tr(LANG, "window_title"))
 
 
+def _toggle_map_style():
+    """Schaltet ohne Neustart zwischen Papier-Look und Tolkien-Farb-Atlas um (Taste C)."""
+    global MAP_STYLE
+    if "farbe" not in _TILE_MAPS:
+        return None
+    MAP_STYLE = "farbe" if MAP_STYLE == "papier" else "papier"
+    return _TILE_MAPS.get(MAP_STYLE)
+
+
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, SHOW_WAR_BORDERS, SELECTED_REGION
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, SHOW_WAR_BORDERS, SELECTED_REGION, MAP_STYLE
     args = parse_app_args()
     LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
@@ -2570,9 +2594,16 @@ def main():
 
     raw = None
     tile_map = None
+    _TILE_MAPS.clear()
     if MAP_MODE == "eigene":
         tile_map = TileMap.load(map_cfg["tiles_dir"])
         if tile_map is not None:
+            _TILE_MAPS["papier"] = tile_map
+            farbe_dir = os.path.join(os.path.dirname(map_cfg["tiles_dir"]), "tiles_farbe")
+            tm_farbe = TileMap.load(farbe_dir)
+            if tm_farbe is not None:
+                tm_farbe.BG_COLOR = (74, 118, 148)
+                _TILE_MAPS["farbe"] = tm_farbe
             MAP_SRC_W, MAP_SRC_H = tile_map.full_w, tile_map.full_h
             BASE_H = BASE_W * MAP_SRC_H / MAP_SRC_W
         else:
@@ -2588,8 +2619,9 @@ def main():
     reset_view()
     fonts = load_fonts()
 
-    if tile_map is not None and tile_map.overview is not None:
-        tile_map.overview = tile_map.overview.convert()
+    for tm_inst in _TILE_MAPS.values():
+        if tm_inst.overview is not None:
+            tm_inst.overview = tm_inst.overview.convert()
 
     if MAP_MODE == "eigene":
         from region_overlay import RegionOverlay
@@ -2678,6 +2710,10 @@ def main():
                     _toggle_language()
                 elif event.key == pygame.K_b:
                     SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
+                elif event.key == pygame.K_c:
+                    nxt = _toggle_map_style()
+                    if nxt is not None:
+                        tile_map = nxt
                 elif event.key in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS):
                     speed = pos_to_speed(speed_to_pos(speed) + 0.05)
                 elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
@@ -2690,7 +2726,11 @@ def main():
                     set_zoom(ZOOM * (1.09 ** step_y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 pos = event.pos
-                if WAR_BORDERS is not None and borders_btn_rect().collidepoint(pos):
+                if "farbe" in _TILE_MAPS and style_btn_rect().collidepoint(pos):
+                    nxt = _toggle_map_style()
+                    if nxt is not None:
+                        tile_map = nxt
+                elif WAR_BORDERS is not None and borders_btn_rect().collidepoint(pos):
                     SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
                 elif lang_btn_rect().collidepoint(pos):
                     _toggle_language()
@@ -2778,7 +2818,7 @@ def main():
                 if SELECTED_REGION is None or (HOVER_REGION[0], HOVER_REGION[1]) != SELECTED_REGION:
                     REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
         if MAP_LABELS is not None:
-            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
+            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE)
         if CITY_ICONS is not None:
             CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
         draw_waypoints(screen)

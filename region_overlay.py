@@ -118,6 +118,7 @@ class RegionOverlay:
             lut = np.zeros(max_pid, dtype=np.uint16)
             members = {}
 
+            mordor_inner_impass = {731, 732, 733, 734, 735, 736, 741, 743, 744, 745, 746, 748}
             for pid_str, p in self.provs.items():
                 pid = int(pid_str)
                 if pid >= max_pid:
@@ -128,7 +129,9 @@ class RegionOverlay:
                     else:
                         continue
                 elif p.get("kind") == "impassable":
-                    if pid_str in self.special_provs:
+                    if pid in mordor_inner_impass:
+                        tkey = "e_mordor" if tier == "realm" else ("d_gorgoroth" if tier == "duchy" else "c_gorgoroth")
+                    elif pid_str in self.special_provs:
                         tkey = f"prov:{pid_str}"
                     else:
                         continue

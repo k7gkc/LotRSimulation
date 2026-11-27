@@ -74,7 +74,7 @@ class MapLabels:
             return None
 
     def _get_font(self, size_px):
-        size_px = max(10, min(72, int(size_px)))
+        size_px = max(10, min(144, int(size_px)))
         f = self._fonts.get(size_px)
         if f is None:
             if self.font_path:
@@ -94,29 +94,47 @@ class MapLabels:
             self._chamber_font_cache[size_px] = f
         return f
 
-    def _render_sprite(self, text, size_px, tracking_px, angle, typ):
-        key = (text, size_px, tracking_px, round(angle, 1), typ)
+    def _render_sprite(self, text, size_px, tracking_px, angle, typ, map_style="papier", on_dark=False):
+        key = (text, size_px, tracking_px, round(angle, 1), typ, map_style, on_dark)
         hit = self._sprite_cache.get(key)
         if hit is not None:
             self._sprite_cache.move_to_end(key)
             return hit
 
-        font = self._get_font(size_px)
-        if typ == "meer":
-            fg = tuple(self.farben.get("tinte_wasser", [42, 58, 70]))
-            halo = tuple(self.farben.get("meer_tief", [140, 166, 174]))
-        elif typ == "fluss":
-            fg = (38, 66, 84)
-            halo = tuple(self.farben.get("pergament_hell", [238, 229, 208]))
+        # 2x-Übersampling + smoothscale -> gestochen scharfe, seidenweiche Schrift auch bei 1.0x Zoom!
+        ss = 2
+        font = self._get_font(size_px * ss)
+        tr_ss = tracking_px * ss
+
+        if map_style == "farbe":
+            if typ == "meer":
+                fg = (224, 238, 248)
+                halo = (30, 56, 76)
+            elif typ == "fluss":
+                fg = (232, 246, 255)
+                halo = (24, 52, 74)
+            elif on_dark:
+                fg = (238, 224, 192)
+                halo = (22, 16, 16)
+            else:
+                fg = (32, 22, 16)
+                halo = (236, 232, 206)
         else:
-            fg = tuple(self.farben.get("tinte", [48, 34, 24]))
-            halo = tuple(self.farben.get("pergament_hell", [238, 229, 208]))
+            if typ == "meer":
+                fg = tuple(self.farben.get("tinte_wasser", [42, 58, 70]))
+                halo = tuple(self.farben.get("meer_tief", [140, 166, 174]))
+            elif typ == "fluss":
+                fg = (38, 66, 84)
+                halo = tuple(self.farben.get("pergament_hell", [238, 229, 208]))
+            else:
+                fg = tuple(self.farben.get("tinte", [48, 34, 24]))
+                halo = tuple(self.farben.get("pergament_hell", [238, 229, 208]))
 
         # Einzelzeichen mit Tracking (Buchstabenabstand) zusammensetzen
-        if tracking_px > 0 and len(text) > 1:
+        if tr_ss > 0 and len(text) > 1:
             glyphs_fg = [font.render(ch, True, fg) for ch in text]
             glyphs_hl = [font.render(ch, True, halo) for ch in text]
-            tw = sum(g.get_width() for g in glyphs_fg) + tracking_px * (len(text) - 1)
+            tw = sum(g.get_width() for g in glyphs_fg) + tr_ss * (len(text) - 1)
             th = max(g.get_height() for g in glyphs_fg)
         else:
             glyphs_fg = [font.render(text, True, fg)]
@@ -124,9 +142,9 @@ class MapLabels:
             tw = glyphs_fg[0].get_width()
             th = glyphs_fg[0].get_height()
 
-        r_halo = max(2, int(round(size_px * (0.11 if typ in ("gebirge", "wald") else 0.085))))
-        pad = r_halo + 3
-        surf = pygame.Surface((tw + pad * 2, th + pad * 2), pygame.SRCALPHA)
+        r_halo = max(3, int(round(size_px * ss * (0.11 if typ in ("gebirge", "wald") else 0.09))))
+        pad = r_halo + 4
+        big = pygame.Surface((tw + pad * 2, th + pad * 2), pygame.SRCALPHA)
 
         def blit_row(glyphs, ox, oy, alpha_val=255):
             cx = pad + ox
@@ -134,38 +152,45 @@ class MapLabels:
                 if alpha_val < 255:
                     g2 = g.copy()
                     g2.set_alpha(alpha_val)
-                    surf.blit(g2, (cx, pad + oy))
+                    big.blit(g2, (cx, pad + oy))
                 else:
-                    surf.blit(g, (cx, pad + oy))
-                cx += g.get_width() + tracking_px
+                    big.blit(g, (cx, pad + oy))
+                cx += g.get_width() + tr_ss
 
-        # Weicher zweistufiger Pergament-/Meer-Halo für optimale Lesbarkeit
+        # Weicher zweistufiger Halo bei 2x Auflösung
         for ang_deg in range(0, 360, 45):
             rad = math.radians(ang_deg)
-            blit_row(glyphs_hl, int(round(math.cos(rad) * r_halo)), int(round(math.sin(rad) * r_halo)), 165)
-        if r_halo >= 3:
-            r2 = max(1, r_halo // 2)
-            for ang_deg in range(0, 360, 60):
-                rad = math.radians(ang_deg)
-                blit_row(glyphs_hl, int(round(math.cos(rad) * r2)), int(round(math.sin(rad) * r2)), 215)
-        blit_row(glyphs_fg, 0, 0, 238)
+            blit_row(glyphs_hl, int(round(math.cos(rad) * r_halo)), int(round(math.sin(rad) * r_halo)), 145)
+        r2 = max(2, r_halo // 2)
+        for ang_deg in range(0, 360, 60):
+            rad = math.radians(ang_deg)
+            blit_row(glyphs_hl, int(round(math.cos(rad) * r2)), int(round(math.sin(rad) * r2)), 205)
+        blit_row(glyphs_fg, 0, 0, 242)
 
         if abs(angle) > 0.3:
-            # PIL drehte gegen den Uhrzeigersinn mit -angle; pygame.rotozoom ebenfalls gegen den UZS!
-            surf = pygame.transform.rotozoom(surf, -angle, 1.0)
+            big = pygame.transform.rotozoom(big, -angle, 1.0)
+
+        # Glattes Herunterskalieren 2x -> 1x für perfekte Anti-Aliasing-Kanten bei jedem Zoom!
+        tw1 = max(2, int(round(big.get_width() / ss)))
+        th1 = max(2, int(round(big.get_height() / ss)))
+        surf = pygame.transform.smoothscale(big, (tw1, th1))
 
         self._sprite_cache[key] = surf
         while len(self._sprite_cache) > self.CACHE_MAX:
             self._sprite_cache.popitem(last=False)
         return surf
 
-    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de"):
+    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de", map_style="papier"):
         """Zeichnet alle sichtbaren geografischen Beschriftungen in der aktuellen Sprache."""
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
             return
         # Bildschirm-Pixel pro 1x-Datenpixel (8192 x 5632)
         px_per_1x = (map_w / vw) * (base_w / DATA_W)
+        dark_names = {
+            "MORDOR", "Gorgoroth", "Núrn", "Düsterwald", "Mirkwood",
+            "Fangorn", "Schattengebirge", "Ephel Dúath", "Aschengebirge", "Ered Lithui",
+        }
 
         for lb in self.labels:
             min_z = float(lb.get("min_zoom", 0.0))
@@ -196,8 +221,9 @@ class MapLabels:
             text = lb.get("en") if lang == "en" else lb.get("text")
             if not text:
                 text = lb.get("text", "")
+            on_dark = (map_style == "farbe") and (lb.get("text", "") in dark_names or text in dark_names)
 
-            sp = self._render_sprite(text, size_px, tracking_px, angle, typ)
+            sp = self._render_sprite(text, size_px, tracking_px, angle, typ, map_style=map_style, on_dark=on_dark)
             # Sanftes Ausblenden beim Überschreiten von max_zoom (z. B. riesige Reichsnamen im Detail-Zoom)
             if zoom > max_z:
                 fade = max(0.0, 1.0 - (zoom - max_z) / 0.5)

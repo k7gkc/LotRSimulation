@@ -264,7 +264,83 @@ def build_subterranean_mask(import_dir):
     return mask, sub_pids
 
 
-def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
+def build_biome_masks_half(import_dir, densities):
+    """Erstellt weiche 1/2-Auflösungs-Masken (uint8, 0..255) für Tolkien-spezifische Regionen:
+    Mordor (Gorgoroth/Udûn & Núrn), Düsterwald (+ Spinnenzone), Fangorn & Alter Wald,
+    Lothlórien, Auenland, Rohan und Gondor."""
+    pids_half = np.load(os.path.join(import_dir, "provinces.npy"))[::2, ::2]
+    with open(os.path.join(import_dir, "region_tree.json"), encoding="utf-8") as f:
+        provs = json.load(f)["provinces"]
+    max_p = int(pids_half.max()) + 1
+
+    # Kategorien-LUT: 0=sonst, 1=mordor_core, 2=mordor_nurn, 3=mirkwood, 4=mirkwood_spider,
+    #                 5=lothlorien, 6=shire, 7=rohan, 8=gondor
+    cat_lut = np.zeros(max_p, dtype=np.uint8)
+    spider_duchies = {
+        "d_amon_lanc", "d_taur_nu_fuin", "d_taur_e_ndaedlos",
+        "d_emyn_i_firith", "d_gwath_anglennol", "d_dundaedelu",
+    }
+    mordor_impass_words = ("gorgorothwasteland", "ephelduath", "ephel_duath", "epheldauath", "eredlithui", "eregwath", "eredangurath")
+
+    for pid_str, p in provs.items():
+        pid = int(pid_str)
+        if pid <= 0 or pid >= max_p:
+            continue
+        e, k, d = p.get("e", ""), p.get("k", ""), p.get("d", "")
+        sh = (p.get("short") or "").lower()
+        if k == "k_nurn":
+            cat_lut[pid] = 2
+        elif e == "e_mordor" or k == "k_gorgoroth" or any(w in sh for w in mordor_impass_words):
+            cat_lut[pid] = 1
+        elif d in spider_duchies or k == "k_amon_lanc":
+            cat_lut[pid] = 4
+        elif e == "e_greenwood" or k in ("k_lasgalen", "k_angaladh"):
+            cat_lut[pid] = 3
+        elif d == "d_lorien" or k == "k_lothlorien":
+            cat_lut[pid] = 5
+        elif d == "d_shire":
+            cat_lut[pid] = 6
+        elif k == "k_rohan" or e == "e_calenardhon":
+            cat_lut[pid] = 7
+        elif e == "e_gondor":
+            cat_lut[pid] = 8
+
+    cat = cat_lut[pids_half]
+    h2, w2 = cat.shape
+
+    def soft_mask(bmask, radius=6):
+        if not np.any(bmask):
+            return np.zeros((h2, w2), dtype=np.uint8)
+        return np.array(
+            Image.fromarray(bmask.astype(np.uint8) * 255).filter(ImageFilter.BoxBlur(radius)),
+            dtype=np.uint8,
+        )
+
+    # Fangorn (3545..3745, 1440..1580 in 1x -> /2 in half) & Alter Wald (3050..3145, 1025..1105 in 1x)
+    forest_any = np.maximum(densities["wald_laub"], densities["wald_nadel"]) > 28
+    fangorn_old = np.zeros((h2, w2), dtype=bool)
+    fangorn_old[1435 // 2:1585 // 2, 3540 // 2:3755 // 2] = True
+    fangorn_old[1020 // 2:1110 // 2, 3045 // 2:3155 // 2] = True
+    fangorn_old &= forest_any
+
+    mirk_any = ((cat == 3) | (cat == 4)) & forest_any
+    mirk_spider = (cat == 4) & forest_any
+
+    return {
+        "cat_half": cat,
+        "mordor_core": soft_mask(cat == 1, 7),
+        "mordor_nurn": soft_mask(cat == 2, 6),
+        "mirkwood": soft_mask(mirk_any, 5),
+        "mirkwood_spider": soft_mask(mirk_spider, 4),
+        "fangorn_old": soft_mask(fangorn_old, 5),
+        "lothlorien": soft_mask((cat == 5) & forest_any, 5),
+        "shire": soft_mask(cat == 6, 6),
+        "rohan": soft_mask(cat == 7, 6),
+        "gondor": soft_mask(cat == 8, 6),
+    }
+
+
+def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=None, mode="papier"):
     """Erzeugt deterministisch alle Geländesymbole für ganz Mittelerde (in 1x-Koordinaten)."""
     rng = np.random.default_rng(stil.get("seed", 3019))
     cfg = stil["symbole"]
@@ -279,25 +355,40 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
     water_pad[:, 2:] |= not_land[:, :-2]
     water_pad[:, :-2] |= not_land[:, 2:]
 
+    mordor_half = biome_masks["mordor_core"] if biome_masks else None
+    mirk_half = biome_masks["mirkwood"] if biome_masks else None
+    spider_half = biome_masks["mirkwood_spider"] if biome_masks else None
+    fangorn_half = biome_masks["fangorn_old"] if biome_masks else None
+    lorien_half = biome_masks["lothlorien"] if biome_masks else None
+
     # 1. Gebirge: Kamm-Stärke aus Höhe + lokaler Prominenz + Gebirgs-Dichte
     hm_half = heightmap[::2, ::2].astype(np.float32)
-    # Schneller Box-Blur (Radius 9 auf 4096x2816 = ~18 px in 1x) zur Kamm-Erkennung
     hm_blur = np.array(
         Image.fromarray((hm_half * (255.0 / 65535.0)).astype(np.uint8)).filter(ImageFilter.BoxBlur(7)),
         dtype=np.float32,
     ) * (65535.0 / 255.0)
     prominence = np.clip((hm_half - hm_blur) / 9000.0, 0.0, 1.5)
-    elev_norm = np.clip((hm_half - 16500.0) / 36000.0, 0.0, 1.3)
     mtn_dens = densities["gebirge"].astype(np.float32) * (1.0 / 255.0)
     snow_dens = densities["schnee"].astype(np.float32) * (1.0 / 255.0)
 
-    # Kamm-Score: stärker an echter Höhe & Kamm-Prominenz ausgerichtet, damit
-    # Gebirge eng entlang der Kämme verlaufen und Ebenen (Rohan, Gondor) frei bleiben
     elev_norm = np.clip((hm_half - 19500.0) / 34000.0, 0.0, 1.4)
     mtn_score = np.clip((mtn_dens * 0.42 + elev_norm * 0.85 + prominence * 0.60) * ((mtn_dens > 0.25) | (elev_norm > 0.32)), 0.0, 2.0) * 127.0
     mtn_score[water_mask[::2, ::2] > 0] = 0.0
 
-    # Große Kammgipfel dicht entlang der Hauptkämme (zusammenhängende Gebirgsketten!)
+    def _mtn_big_kind(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        if mordor_half is not None and mordor_half[hy, hx] > 90:
+            return ("mtn_mordor", int(r.integers(0, 4)))
+        if snow_dens[hy, hx] > 0.35 or hm_half[hy, hx] > 43500:
+            return ("mtn_snow", int(r.integers(0, 4)))
+        return ("mtn_big", int(r.integers(0, 6)))
+
+    def _mtn_med_kind(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        if mordor_half is not None and mordor_half[hy, hx] > 90:
+            return ("mtn_mordor", int(r.integers(0, 4)))
+        return ("mtn", int(r.integers(0, 6)))
+
     big_mtns = _place_poisson_from_mask(
         mtn_score,
         min_dist_1x=cfg["gebirge_min_abstand_1x"] * 1.15,
@@ -306,14 +397,8 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
         max_count=20000,
         exclude_mask=water_pad,
         scale_fn=lambda x, y, v, r: float(0.68 + 0.50 * min(1.0, (v - 118.0) / 110.0) * r.uniform(0.88, 1.14)),
-        kind_fn=lambda x, y, v, r: (
-            ("mtn_snow", int(r.integers(0, 4)))
-            if (snow_dens[int(y) // 2, int(x) // 2] > 0.35 or hm_half[int(y) // 2, int(x) // 2] > 43500)
-            else ("mtn_big", int(r.integers(0, 6)))
-        ),
+        kind_fn=_mtn_big_kind,
     )
-
-    # Mittlere Gipfel & Ausläufer entlang der Gebirgsflanken
     med_mtns = _place_poisson_from_mask(
         mtn_score,
         min_dist_1x=cfg["gebirge_min_abstand_1x"] * 0.88,
@@ -322,11 +407,11 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
         max_count=24000,
         exclude_mask=water_pad,
         scale_fn=lambda x, y, v, r: float(0.48 + 0.40 * min(1.0, (v - 80.0) / 90.0) * r.uniform(0.84, 1.14)),
-        kind_fn=lambda x, y, v, r: ("mtn", int(r.integers(0, 6))),
+        kind_fn=_mtn_med_kind,
     )
 
-    # Schicksalsberg (Orodruin, b_orodruin = 4309, 1822) explizit als Vulkan setzen
-    special_mtns = [(4309.0, 1822.0, 1.05, "mtn_volcano", 0)]
+    # Schicksalsberg (Orodruin, b_orodruin = 4309, 1822) explizit als markanten Vulkan setzen
+    special_mtns = [(4309.0, 1822.0, 1.32 if mode == "farbe" else 1.12, "mtn_volcano", 0)]
 
     # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen
     mtn_core_1x = np.repeat(np.repeat(mtn_score > 105.0, 2, axis=0), 2, axis=1)
@@ -346,7 +431,7 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
         kind_fn=lambda x, y, v, r: ("hill", int(r.integers(0, 6))),
     )
 
-    # 3. Wälder (dicht in echten Wäldern, ruhig auf offenen Ebenen)
+    # 3. Wälder mit regionsspezifischen Tolkien-Baumarten (Fangorn/Alter Wald, Lothlórien, Düsterwald!)
     mh, mw = densities["wald_laub"].shape
     gx = np.arange(mw, dtype=np.float32)[None, :]
     gy = np.arange(mh, dtype=np.float32)[:, None]
@@ -357,6 +442,22 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
     jung_score = densities["wald_dschungel"].astype(np.float32) * clump
     leaf_score = np.where(pine_score > leaf_score, leaf_score * 0.32, leaf_score)
 
+    def _pine_kind(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        if mirk_half is not None and mirk_half[hy, hx] > 90:
+            return ("tree_mirkwood", int(r.integers(0, 6)))
+        return ("tree_pine", int(r.integers(0, 6)))
+
+    def _leaf_kind(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        if lorien_half is not None and lorien_half[hy, hx] > 80:
+            return ("tree_mallorn", int(r.integers(0, 6)))
+        if fangorn_half is not None and fangorn_half[hy, hx] > 80:
+            return ("tree_ancient", int(r.integers(0, 6)))
+        if mirk_half is not None and mirk_half[hy, hx] > 90:
+            return ("tree_mirkwood", int(r.integers(0, 6)))
+        return ("tree_leaf", int(r.integers(0, 6)))
+
     pines = _place_poisson_from_mask(
         pine_score,
         min_dist_1x=cfg["wald_nadel_min_abstand_1x"],
@@ -365,7 +466,7 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
         max_count=34000,
         exclude_mask=no_tree,
         scale_fn=lambda x, y, v, r: float(0.62 + 0.40 * min(1.0, v / 220.0) * r.uniform(0.84, 1.16)),
-        kind_fn=lambda x, y, v, r: ("tree_pine", int(r.integers(0, 6))),
+        kind_fn=_pine_kind,
     )
     leaves = _place_poisson_from_mask(
         leaf_score,
@@ -375,7 +476,7 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
         max_count=46000,
         exclude_mask=no_tree,
         scale_fn=lambda x, y, v, r: float(0.60 + 0.42 * min(1.0, v / 220.0) * r.uniform(0.84, 1.16)),
-        kind_fn=lambda x, y, v, r: ("tree_leaf", int(r.integers(0, 6))),
+        kind_fn=_leaf_kind,
     )
     jungles = _place_poisson_from_mask(
         jung_score,
@@ -387,6 +488,20 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
         scale_fn=lambda x, y, v, r: float(0.65 + 0.42 * min(1.0, v / 220.0) * r.uniform(0.85, 1.15)),
         kind_fn=lambda x, y, v, r: ("tree_jungle", int(r.integers(0, 4))),
     )
+
+    # Spinnweben im dunklen Süd-/Zentral-Düsterwald (nur im Farb-Look!)
+    spiderwebs = []
+    if mode == "farbe" and spider_half is not None:
+        spiderwebs = _place_poisson_from_mask(
+            spider_half.astype(np.float32),
+            min_dist_1x=28.0,
+            threshold=110.0,
+            rng=rng,
+            max_count=600,
+            exclude_mask=no_tree,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.75, 1.22)),
+            kind_fn=lambda x, y, v, r: ("spiderweb", int(r.integers(0, 4))),
+        )
 
     # 4. Sümpfe & Wüstendünen
     marshes = _place_poisson_from_mask(
@@ -411,13 +526,12 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
     )
 
     # Zusammenführen und räumlich in 256-px-Zellen (1x) einsortieren
-    # Zeichen-Priorität: flache Signaturen (Dünen/Sumpf) -> Hügel -> Bäume & Gebirge (Nord->Süd)
-    all_syms = dunes + marshes + hills + leaves + pines + jungles + med_mtns + big_mtns + special_mtns
-    # Sortiere primär nach Typ-Schicht (flach vs erhaben) und sekundär streng Nord -> Süd!
+    all_syms = dunes + marshes + hills + leaves + pines + jungles + med_mtns + big_mtns + special_mtns + spiderwebs
     layer_rank = {
         "dune": 0, "marsh": 0, "hill": 1,
-        "tree_leaf": 2, "tree_pine": 2, "tree_jungle": 2,
-        "mtn": 2, "mtn_big": 2, "mtn_snow": 2, "mtn_volcano": 2,
+        "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
+        "mtn": 2, "mtn_big": 2, "mtn_snow": 2, "mtn_mordor": 2, "mtn_volcano": 2,
+        "spiderweb": 3,
     }
     all_syms.sort(key=lambda s: (layer_rank[s[3]], s[1]))
 
@@ -565,16 +679,56 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
         farben["pergament_fleck"],
     )
 
-    # 2. Subtile Geländetönungen (Aquarell-Lasur auf Pergament)
+    # 2. Subtile Geländetönungen (Aquarell-Lasur auf Pergament bzw. satte Tolkien-Farben im Farb-Stil)
     for cname, wash in farben["gelaende_washes"].items():
         if cname not in densities:
             continue
         dens = upsample_half(densities[cname]) * (1.0 / 255.0)
         if dens.max() < 0.03:
             continue
-        alpha = np.clip(dens * float(wash[3]), 0.0, 0.75)[:, :, None]
+        alpha = np.clip(dens * float(wash[3]), 0.0, 0.85)[:, :, None]
         wcol = np.array(wash[:3], dtype=np.float32)
         rgb = rgb * (1.0 - alpha) + wcol * alpha
+
+    # 2b. Regionsspezifische Tolkien-Tönungen (Mordor immer dunkler; im Farb-Look volle Biome!)
+    biome_masks = _G.get("biome_masks")
+    if biome_masks is not None:
+        if _G.get("mode") == "farbe":
+            region_washes = [
+                ("shire",       (132.0, 178.0, 88.0),  0.46),
+                ("rohan",       (184.0, 184.0, 108.0), 0.34),
+                ("gondor",      (148.0, 172.0, 108.0), 0.32),
+                ("fangorn_old", (34.0,  74.0,  38.0),  0.70),
+                ("lothlorien",  (208.0, 172.0, 58.0),  0.66),
+                ("mirkwood",    (22.0,  38.0,  30.0),  0.80),
+                ("mordor_nurn", (82.0,  76.0,  58.0),  0.62),
+                ("mordor_core", (48.0,  38.0,  38.0),  0.82),
+            ]
+        else:
+            # Im Papier-Look: Mordor dezent asche-dunkler absetzen, damit es sich sofort abhebt
+            region_washes = [
+                ("mordor_nurn", (174.0, 158.0, 138.0), 0.24),
+                ("mordor_core", (134.0, 116.0, 102.0), 0.44),
+            ]
+        for bname, bcol, bstr in region_washes:
+            bm = biome_masks.get(bname)
+            if bm is None:
+                continue
+            b_up = upsample_half(bm) * (1.0 / 255.0)
+            if b_up.max() < 0.03:
+                continue
+            ba = np.clip(b_up * bstr, 0.0, 0.88)[:, :, None]
+            rgb = rgb * (1.0 - ba) + np.array(bcol, dtype=np.float32) * ba
+
+        # Im Farb-Look: dezenter roter Vulkanglut-Schein auf dem Ascheboden um den Schicksalsberg
+        if _G.get("mode") == "farbe":
+            vx_2x, vy_2x = 4309.0 * scale, 1822.0 * scale
+            if x0_2x - 140 <= vx_2x <= x0_2x + w_2x + 140 and y0_2x - 140 <= vy_2x <= y0_2x + h_2x + 140:
+                yy = (y0_2x + np.arange(h_2x, dtype=np.float32))[:, None] - vy_2x
+                xx = (x0_2x + np.arange(w_2x, dtype=np.float32))[None, :] - vx_2x
+                glow = np.exp(-(xx * xx + yy * yy) / (2.0 * 64.0 * 64.0)) * 0.42
+                ga = glow[:, :, None]
+                rgb = rgb * (1.0 - ga) + np.array([218.0, 56.0, 26.0], dtype=np.float32) * ga
 
     # 3. Sehr dezentes Relief (Hillshading aus heightmap)
     hm_sub = heightmap[sy0:sy1, sx0:sx1].astype(np.float32) * (1.0 / 65535.0)
@@ -752,8 +906,9 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
     # Nochmal lokal nach Schicht & Nord->Süd sortieren (über Bucket-Grenzen hinweg)
     layer_rank = {
         "dune": 0, "marsh": 0, "hill": 1,
-        "tree_leaf": 2, "tree_pine": 2, "tree_jungle": 2,
-        "mtn": 2, "mtn_big": 2, "mtn_snow": 2, "mtn_volcano": 2,
+        "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
+        "mtn": 2, "mtn_big": 2, "mtn_snow": 2, "mtn_mordor": 2, "mtn_volcano": 2,
+        "spiderweb": 3,
     }
     local_syms.sort(key=lambda s: (layer_rank[s[3]], s[1]))
 
@@ -881,11 +1036,42 @@ def _build_pyramid_levels(tiles_dir, max_level, full_w, full_h, tile_sz, bg_col)
 
 
 # --------------------------------------------------------------------------- Initialisierung & Hauptprogramm
-def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False):
+def _apply_farbe_palette(stil):
+    """Überschreibt stil['farben'] mit einer satten, dennoch harmonischen Tolkien-Farb-Atlas-Palette."""
+    f = stil["farben"]
+    f["pergament_hell"] = [194, 200, 152]
+    f["pergament_basis"] = [174, 184, 134]
+    f["pergament_fleck"] = [148, 160, 114]
+    f["meer_tief"] = [74, 118, 148]
+    f["meer_kueste"] = [96, 146, 174]
+    f["welle"] = [146, 186, 208]
+    f["fluss_linie"] = [32, 74, 112]
+    f["fluss_kern"] = [104, 172, 214]
+    f["fluss_gross"] = [84, 148, 190]
+    f["see"] = [84, 148, 190]
+    f["strasse"] = [92, 68, 44]
+    f["gelaende_washes"] = {
+        "wald_laub":      [72, 116, 62, 0.54],
+        "wald_nadel":     [48, 84, 54, 0.58],
+        "wald_dschungel": [58, 108, 56, 0.56],
+        "huegel":         [156, 162, 116, 0.36],
+        "gebirge":        [114, 118, 126, 0.62],
+        "schnee":         [234, 240, 246, 0.72],
+        "wueste":         [218, 192, 138, 0.66],
+        "steppe":         [192, 182, 126, 0.44],
+        "ackerland":      [140, 176, 94, 0.54],
+        "sumpf":          [98, 112, 88, 0.66],
+        "vulkan":         [42, 32, 32, 0.86],
+    }
+
+
+def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier"):
     t0 = time.perf_counter()
-    print("[Zeichner] Lade Stil, Import-Daten und erzeuge Symbole ...", flush=True)
+    print(f"[Zeichner] Lade Stil ({mode}), Import-Daten und erzeuge Symbole ...", flush=True)
     with open(STIL_JSON, encoding="utf-8") as f:
         stil = json.load(f)
+    if mode == "farbe":
+        _apply_farbe_palette(stil)
     with open(ROADS_JSON, encoding="utf-8") as f:
         roads = json.load(f)["strassen"]
     with open(LABELS_JSON, encoding="utf-8") as f:
@@ -898,14 +1084,16 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False):
     with open(os.path.join(import_dir, "rivers.json"), encoding="utf-8") as f:
         rivers = json.load(f)["rivers"]
 
-    print("[Zeichner] Erkenne unterirdische Zwergenhallen (Moria, Erebor, ...) ...", flush=True)
-    sub_mask, sub_pids = build_subterranean_mask(import_dir)
+    print("[Zeichner] Erstelle Tolkien-Biom-Masken (Mordor, Düsterwald, Fangorn, Lothlórien, ...) ...", flush=True)
+    biome_masks = build_biome_masks_half(import_dir, densities)
 
     print("[Zeichner] Berechne Küstendistanzfeld ...", flush=True)
     water_dist = compute_water_distance(water_mask, max_dist=stil["kueste"]["wellen_max_dist_1x"] + 8)
 
     print("[Zeichner] Platziere Geländesymbole (organisch, Nord->Süd) ...", flush=True)
-    sym_buckets, sym_bsize = generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=sub_mask)
+    sym_buckets, sym_bsize = generate_all_symbols(
+        water_mask, heightmap, densities, stil, biome_masks=biome_masks, mode=mode
+    )
 
     # Flüsse räumlich bucketen
     riv_bsize = 256
@@ -919,7 +1107,7 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False):
                 river_buckets[(bx, by)].append(ridx)
 
     # Symbol-Sprites (und optional Label-Sprites für statische Exporte) vorab rendern
-    sym_bank = build_symbol_bank()
+    sym_bank = build_symbol_bank(mode=mode)
     font_path = os.path.join(REPO_DIR, stil["font"])
     scale = stil["scale"]
     label_sprites = []
@@ -930,12 +1118,13 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False):
 
     _G.clear()
     _G.update({
+        "mode": mode,
         "stil": stil,
         "water_mask": water_mask,
         "heightmap": heightmap,
         "water_dist": water_dist,
         "densities": densities,
-        "sub_pids": sub_pids,
+        "biome_masks": biome_masks,
         "rivers": rivers,
         "river_buckets": dict(river_buckets),
         "riv_bsize": riv_bsize,
@@ -950,13 +1139,18 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False):
 
 def main():
     parser = argparse.ArgumentParser(description="Zeichnet unsere eigene Mittelerde-Karte als Kachelpyramide.")
+    parser.add_argument("--stil", choices=("papier", "farbe"), default="papier",
+                        help="Kartenstil: 'papier' (Pergament, Standard) oder 'farbe' (Tolkien-Farb-Atlas).")
     parser.add_argument("--bbox", nargs=4, type=int, metavar=("X0", "Y0", "X1", "Y1"),
                         help="Nur Ausschnitt in 1x-Datenkoordinaten rendern (Prototyp-Modus).")
     parser.add_argument("--out", default=None, help="Ausgabepfad für --bbox-Bild.")
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4),
                         help="Anzahl paralleler Worker-Prozesse (Standard: bis 8).")
-    parser.add_argument("--tiles-dir", default=TILES_DIR, help="Zielordner für Kachelpyramide.")
+    parser.add_argument("--tiles-dir", default=None, help="Zielordner für Kachelpyramide.")
     args = parser.parse_args()
+
+    if args.tiles_dir is None:
+        args.tiles_dir = TILES_DIR if args.stil == "papier" else os.path.join(os.path.dirname(TILES_DIR), "tiles_farbe")
 
     if not os.path.isfile(os.path.join(IMPORT_DIR, "manifest.json")):
         print(f"[Zeichner] Fehler: Import-Daten fehlen in {IMPORT_DIR}. Bitte zuerst tools/karte_import.py ausführen.",
@@ -964,7 +1158,7 @@ def main():
         sys.exit(1)
 
     t_start = time.perf_counter()
-    prepare_global_data(IMPORT_DIR)
+    prepare_global_data(IMPORT_DIR, mode=args.stil)
     stil = _G["stil"]
     scale = stil["scale"]
 
