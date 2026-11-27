@@ -1,58 +1,69 @@
 """
-Schritt 6: Gebiets-Erkennung, Hover-Hervorhebung, zoomabhängige Tintengrenzen
-und HUD-Gebietsanzeige für die eigene Mittelerde-Karte.
+Schritt 6: Gebiets-Erkennung, gestochen scharfe Hover- & Auswahl-Hervorhebung,
+zoomabhängige Tintengrenzen und ausführliche Regions-Detailinfos (Bevölkerung,
+Landschaft, aktuelle Kontrolle, Charakteristik, Reisebezug).
 
-Lädt Daten lazy aus .mapcache/import/ (provinces.npy + region_tree.json) und
-verwendet unsere kuratierten Filmnamen aus region_names.json.
-Läuft optional mit numpy – ohne numpy oder ohne Import-Cache gibt load() sauber
-None zurück, sodass --map wikimedia weiterhin ohne numpy funktioniert.
+Nutzt memory-mapped vollaufgelöstes provinces.npy (8192 x 5632), sodass alle
+Gebietsgrenzen, Hover-Umrisse und ausgewählte Regionen bei JEDER Zoomstufe
+(bis Maximalzoom) gestochen scharf bleiben – null Unschärfe.
 """
 
 import json
 import os
+from collections import Counter
 import pygame
 
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 REGION_NAMES_PATH = os.path.join(REPO_DIR, "region_names.json")
+REGION_INFOS_PATH = os.path.join(REPO_DIR, "region_infos.json")
 
-# Reiche, deren Film-Name im CK3-Titelbaum auf Kaiserreich-Ebene (e_) liegt
 _EMPIRE_AS_REALM = {
     "e_gondor", "e_mordor", "e_arnor", "e_lindon",
     "e_rhun", "e_haradwaith", "e_rhovanion",
 }
-# Königreiche, die trotz e_-Überordnung als eigenes Reich gelten (z. B. Isengart in e_gondor)
 _INDEPENDENT_KINGDOMS = {
     "k_isengard", "k_rohan", "k_imladris", "k_lothlorien",
     "k_khazad_dum", "k_lasgalen", "k_dale", "k_dunland",
     "k_angmar", "k_umbar", "k_harondor",
 }
 
+# Harmonische Balkenfarben für Bevölkerungs-Zusammensetzung
+_CULTURE_PALETTE = [
+    (74, 114, 148),   # Gondor-/Dúnedain-Blau
+    (96, 138, 78),    # Rohan-/Wald-Grün
+    (184, 138, 66),   # Gold-Ocker
+    (158, 76, 68),    # Kriegs-/Ork-Rotbraun
+    (128, 108, 144),  # Schiefer-Violett
+]
+
 
 class RegionOverlay:
-    """Schnelles 1/4-Auflösungs-Gebietsraster (2048x1408) für Hover, Grenzen & HUD."""
+    """Volles 8192x5632-Mmap-Provinzraster für scharfes Screen-Space-Rendering & Detailinfos."""
 
-    STEP = 4   # 8192/4 = 2048, 5632/4 = 1408 (~5,7 MB pro Grid, <0,3 ms/Frame)
+    PAD_PX = 180
 
-    def __init__(self, np_mod, prov_small, region_tree, custom_names):
+    def __init__(self, np_mod, prov_full, region_tree, custom_names, region_infos):
         self.np = np_mod
-        self.prov_small = prov_small              # (H, W) uint16
-        self.gh, self.gw = prov_small.shape
+        self.prov_full = prov_full                 # memory-mapped (5632, 8192) uint16
+        self.fh, self.fw = prov_full.shape
         self.provs = region_tree["provinces"]
         self.titles = region_tree["titles"]
+        self.cultures_loc = region_tree.get("cultures", {})
         self.custom_titles = custom_names.get("titles", {})
         self.special_provs = custom_names.get("special_provinces", {})
+        self.infos = region_infos
 
-        # Titel-ID <-> kompakter uint16-Index je Zoom-Stufe
-        self.tier_grids = {}          # "realm" | "duchy" | "county" -> (gh, gw) uint16
-        self.tier_id_to_key = {}      # tier -> [None, "k_rohan", ...]
-        self.tier_bboxes = {}         # tier -> {idx: (x0, y0, x1, y1)}
-        self.tier_edges = {}          # tier -> bool mask (gh, gw)
+        # Pro Zoomstufe nur kompakte LUT uint16[max_pid] (~16 KB!) + ID->Key + Member-Provinzen
+        self.tier_luts = {}          # tier -> uint16[max_pid]
+        self.tier_id_to_key = {}     # tier -> [None, "k_rohan", ...]
+        self.tier_members = {}       # tier -> {idx: [pid_str, ...]}
 
-        self._hover_cache = {}        # (tier, idx) -> (pygame.Surface, (x0, y0, x1, y1))
-        self._border_cache = {"key": None, "surf": None}
+        self._hl_cache = {}          # ("sel"|"hov", tier, idx, zkey) -> (surf, vx0, vy0)
+        self._border_cache = {"zkey": None, "surf": None}
         self._route_regions_cache = {}
+        self._route_tier_hits = {}   # (tier, idx) -> [track_name, ...]
 
-        self._build_tier_grids()
+        self._build_tier_luts()
 
     @classmethod
     def load(cls, import_dir):
@@ -65,20 +76,23 @@ class RegionOverlay:
         except ImportError:
             return None
         try:
-            full = np.load(prov_path, mmap_mode="r")
-            prov_small = np.array(full[::cls.STEP, ::cls.STEP], dtype=np.uint16)
+            prov_full = np.load(prov_path, mmap_mode="r")
             with open(tree_path, encoding="utf-8") as f:
                 tree = json.load(f)
             custom = {}
             if os.path.isfile(REGION_NAMES_PATH):
                 with open(REGION_NAMES_PATH, encoding="utf-8") as f:
                     custom = json.load(f)
-            return cls(np, prov_small, tree, custom)
+            infos = {}
+            if os.path.isfile(REGION_INFOS_PATH):
+                with open(REGION_INFOS_PATH, encoding="utf-8") as f:
+                    infos = json.load(f)
+            return cls(np, prov_full, tree, custom, infos)
         except Exception as exc:
             print("[Gebiete] Konnte Gebietsdaten nicht laden:", exc)
             return None
 
-    # ----------------------------------------------------------------------- Vorberechnung
+    # ----------------------------------------------------------------------- Vorberechnung (blitzschnell)
     def _realm_key_for_prov(self, pinfo):
         k = pinfo.get("k")
         e = pinfo.get("e")
@@ -91,21 +105,26 @@ class RegionOverlay:
             return e
         return k or e or d
 
-    def _build_tier_grids(self):
+    def _build_tier_luts(self):
         np = self.np
-        max_pid = int(self.prov_small.max()) + 1
+        max_pid = max(int(k) for k in self.provs.keys()) + 2
 
         for tier in ("realm", "duchy", "county"):
             key_to_idx = {}
             idx_to_key = [None]
             lut = np.zeros(max_pid, dtype=np.uint16)
+            members = {}
 
             for pid_str, p in self.provs.items():
                 pid = int(pid_str)
-                if pid >= max_pid or p.get("kind") in ("sea", "lake", "river"):
+                if pid >= max_pid:
                     continue
-                if p.get("kind") == "impassable":
-                    # Besondere unpassierbare Gebiete (Fangorn, Emyn Muil, Khazad-dûm) dennoch anzeigbar machen
+                if p.get("kind") in ("sea", "lake", "river"):
+                    if pid_str in self.special_provs:
+                        tkey = f"prov:{pid_str}"
+                    else:
+                        continue
+                elif p.get("kind") == "impassable":
                     if pid_str in self.special_provs:
                         tkey = f"prov:{pid_str}"
                     else:
@@ -124,70 +143,13 @@ class RegionOverlay:
                     idx = len(idx_to_key)
                     key_to_idx[tkey] = idx
                     idx_to_key.append(tkey)
+                    members[idx] = []
                 lut[pid] = idx
+                members[idx].append(pid_str)
 
-            grid = lut[self.prov_small]
-            self.tier_grids[tier] = grid
+            self.tier_luts[tier] = lut
             self.tier_id_to_key[tier] = idx_to_key
-
-            # Grenz-Kantenmaske (nur zwischen verschiedenen Gebieten > 0)
-            edges = np.zeros(grid.shape, dtype=bool)
-            diff_r = (grid[:, :-1] != grid[:, 1:]) & (grid[:, :-1] > 0) & (grid[:, 1:] > 0)
-            diff_d = (grid[:-1, :] != grid[1:, :]) & (grid[:-1, :] > 0) & (grid[1:, :] > 0)
-            edges[:, :-1] |= diff_r
-            edges[:-1, :] |= diff_d
-            self.tier_edges[tier] = edges
-
-            # Kompakte Bounding-Boxen je Region (einmalig schnell berechnet)
-            bboxes = {}
-            # Zeilen-/Spalten-Min/Max vektorisiert über nonzero-Blöcke
-            # Schnell über min/max je vorhandenem Index
-            present = np.unique(grid)
-            # Für ~500 Herzogtümer oder ~100 Reiche direkt, für ~2300 Grafschaften lazy bei Bedarf
-            if len(present) <= 650:
-                # Zeilenweise min/max (viel schneller als 600 full-array masks!)
-                n_idx = len(idx_to_key)
-                min_x = np.full(n_idx, self.gw, dtype=np.int32)
-                max_x = np.full(n_idx, -1, dtype=np.int32)
-                min_y = np.full(n_idx, self.gh, dtype=np.int32)
-                max_y = np.full(n_idx, -1, dtype=np.int32)
-                ys, xs = np.nonzero(grid)
-                vals = grid[ys, xs]
-                np.minimum.at(min_x, vals, xs)
-                np.maximum.at(max_x, vals, xs)
-                np.minimum.at(min_y, vals, ys)
-                np.maximum.at(max_y, vals, ys)
-                for idx in present:
-                    if idx == 0 or max_x[idx] < 0:
-                        continue
-                    bboxes[int(idx)] = (
-                        max(0, int(min_x[idx]) - 1),
-                        max(0, int(min_y[idx]) - 1),
-                        min(self.gw, int(max_x[idx]) + 2),
-                        min(self.gh, int(max_y[idx]) + 2),
-                    )
-            else:
-                n_idx = len(idx_to_key)
-                min_x = np.full(n_idx, self.gw, dtype=np.int32)
-                max_x = np.full(n_idx, -1, dtype=np.int32)
-                min_y = np.full(n_idx, self.gh, dtype=np.int32)
-                max_y = np.full(n_idx, -1, dtype=np.int32)
-                ys, xs = np.nonzero(grid)
-                vals = grid[ys, xs]
-                np.minimum.at(min_x, vals, xs)
-                np.maximum.at(max_x, vals, xs)
-                np.minimum.at(min_y, vals, ys)
-                np.maximum.at(max_y, vals, ys)
-                for idx in present:
-                    if idx == 0 or max_x[idx] < 0:
-                        continue
-                    bboxes[int(idx)] = (
-                        max(0, int(min_x[idx]) - 1),
-                        max(0, int(min_y[idx]) - 1),
-                        min(self.gw, int(max_x[idx]) + 2),
-                        min(self.gh, int(max_y[idx]) + 2),
-                    )
-            self.tier_bboxes[tier] = bboxes
+            self.tier_members[tier] = members
 
     # ----------------------------------------------------------------------- Namensauflösung (DE / EN)
     def title_name(self, tkey, lang="de"):
@@ -199,34 +161,40 @@ class RegionOverlay:
             if sp:
                 return sp.get(lang) or sp.get("de", "")
             return ""
-        # 1. Vorrang: unsere kuratierte region_names.json (deutsche/englische Filmnamen)
         cust = self.custom_titles.get(tkey)
         if cust:
             return cust.get(lang) or cust.get("de", "")
-        # 2. Rückfall: Mod-Lokalisierung (DE / EN)
         tinfo = self.titles.get(tkey)
         if tinfo:
             name = tinfo.get("name_de" if lang == "de" else "name_en") or tinfo.get("name_en", "")
-            # Artikel "das " am Anfang leicht bereinigen
             if name.startswith("das "):
                 name = name[4:]
             return name
         return tkey.split("_", 1)[-1].replace("_", " ").title()
 
+    def culture_name(self, cid, lang="de"):
+        ov = self.infos.get("culture_overrides", {}).get(cid)
+        if ov:
+            return ov.get(lang) or ov.get("de", cid)
+        loc = self.cultures_loc.get(cid)
+        if loc:
+            return loc.get(lang) or loc.get("de", cid)
+        return cid.replace("_", " ").title()
+
+    def terrain_name(self, tname, lang="de"):
+        m = self.infos.get("terrain_names", {}).get(tname)
+        if m:
+            return m.get(lang) or m.get("de", tname)
+        return tname.title()
+
     def province_at_norm(self, u, v):
         if u < 0.0 or u >= 1.0 or v < 0.0 or v >= 1.0:
             return 0
-        gx = min(self.gw - 1, max(0, int(u * self.gw)))
-        gy = min(self.gh - 1, max(0, int(v * self.gh)))
-        return int(self.prov_small[gy, gx])
+        fx = min(self.fw - 1, max(0, int(u * self.fw)))
+        fy = min(self.fh - 1, max(0, int(v * self.fh)))
+        return int(self.prov_full[fy, fx])
 
     def tier_for_zoom(self, zoom):
-        """
-        Zoomstufe -> Gebietsstufe:
-          Übersicht (<= 1.15x Reisegebiet ~ 4.2x Gesamtkarte): Reich/Königreich
-          Mittel    (<= 2.30x Reisegebiet ~ 8.5x Gesamtkarte): Herzogtum
-          Nah       (>  2.30x): Grafschaft
-        """
         if zoom <= 1.15:
             return "realm"
         if zoom <= 2.30:
@@ -257,37 +225,40 @@ class RegionOverlay:
             return f"{sub} ({realm})"
         return sub or realm
 
-    def hover_info(self, norm_xy, zoom, lang="de"):
-        """Gibt (tier, idx, display_name, parent_name) für den Mauszeiger zurück oder None."""
-        u, v = norm_xy
-        if u < 0.0 or u >= 1.0 or v < 0.0 or v >= 1.0:
+    def region_at_norm(self, norm_xy, zoom, lang="de"):
+        """Gibt (tier, idx, display_name, parent_name) für eine Position zurück oder None."""
+        pid = self.province_at_norm(norm_xy[0], norm_xy[1])
+        if pid == 0:
             return None
-        gx = min(self.gw - 1, max(0, int(u * self.gw)))
-        gy = min(self.gh - 1, max(0, int(v * self.gh)))
         tier = self.tier_for_zoom(zoom)
-        idx = int(self.tier_grids[tier][gy, gx])
+        lut = self.tier_luts[tier]
+        idx = int(lut[pid]) if pid < len(lut) else 0
         if idx == 0:
-            # Prüfe Sonderprovinzen (Fangorn, Emyn Muil, Nen Hithoel)
-            pid_str = str(int(self.prov_small[gy, gx]))
-            if pid_str in self.special_provs:
-                sp = self.special_provs[pid_str]
-                return (tier, 0, sp.get(lang) or sp.get("de", ""), "")
             return None
+        return self.region_header(tier, idx, lang)
 
+    def region_header(self, tier, idx, lang="de"):
+        """Erzeugt (tier, idx, display_name, parent_name) dynamisch in aktueller Sprache."""
+        if idx <= 0 or idx >= len(self.tier_id_to_key[tier]):
+            return None
         tkey = self.tier_id_to_key[tier][idx]
         name = self.title_name(tkey, lang)
         parent = ""
         if tier != "realm":
-            r_idx = int(self.tier_grids["realm"][gy, gx])
-            if r_idx > 0:
-                rkey = self.tier_id_to_key["realm"][r_idx]
+            # Übergeordnetes Reich über erste zugehörige Provinz ermitteln
+            mems = self.tier_members[tier].get(idx, ())
+            if mems:
+                p = self.provs.get(mems[0], {})
+                rkey = self._realm_key_for_prov(p)
                 rname = self.title_name(rkey, lang)
                 if rname and rname.lower() != name.lower():
                     parent = rname
         return (tier, idx, name, parent)
 
+    def hover_info(self, norm_xy, zoom, lang="de"):
+        return self.region_at_norm(norm_xy, zoom, lang)
+
     def route_regions(self, track_name, norm_pts, lang="de"):
-        """Liste der durchquerten Regionen (Herzogtümer/Reiche) in Reisereihenfolge."""
         ckey = (track_name, lang)
         hit = self._route_regions_cache.get(ckey)
         if hit is not None:
@@ -298,130 +269,271 @@ class RegionOverlay:
             lbl = self.group_region_label((u, v), lang)
             if not lbl:
                 continue
-            # Nur Hauptteil vor Klammer für kompakte Liste (z. B. Auenland -> Breeland -> Bruchtal ...)
             short = lbl.split(" (", 1)[0]
-            if short != last and (not seen or seen[-1] != short):
-                if short not in seen:
-                    seen.append(short)
+            if short != last and short not in seen:
+                seen.append(short)
                 last = short
         self._route_regions_cache[ckey] = seen
         return seen
 
-    # ----------------------------------------------------------------------- Rendering (< 0.5 ms/Frame)
-    def _get_hover_surface(self, tier, idx):
-        ckey = (tier, idx)
-        hit = self._hover_cache.get(ckey)
-        if hit is not None:
-            return hit
-        bbox = self.tier_bboxes[tier].get(idx)
-        if bbox is None:
+    # ----------------------------------------------------------------------- Ausführliche Detailinfos (Klick)
+    def _ensure_route_hits(self, tracks, route_fn):
+        if self._route_tier_hits:
+            return
+        for tr_obj in tracks:
+            pts = route_fn(tr_obj)
+            for tier in ("realm", "duchy", "county"):
+                lut = self.tier_luts[tier]
+                seen_idx = set()
+                for u, v in pts:
+                    pid = self.province_at_norm(u, v)
+                    if 0 < pid < len(lut):
+                        idx = int(lut[pid])
+                        if idx > 0:
+                            seen_idx.add(idx)
+                for idx in seen_idx:
+                    self._route_tier_hits.setdefault((tier, idx), []).append(tr_obj["name"])
+
+    def get_region_details(self, tier, idx, day, war_borders, tracks, route_fn, lang="de"):
+        """Liefert vollständige Zusatzinfos für das anklickbare Detailfenster links unten."""
+        hdr = self.region_header(tier, idx, lang)
+        if hdr is None:
             return None
-        x0, y0, x1, y1 = bbox
-        sub = self.tier_grids[tier][y0:y1, x0:x1] == idx
-        h, w = sub.shape
+        _, _, name, parent = hdr
+        tkey = self.tier_id_to_key[tier][idx]
+        mems = self.tier_members[tier].get(idx, ())
+
+        # 1. Bevölkerungs-Zusammensetzung aus echten CK3-Provinzkulturen (gewichtet nach Fläche)
+        cult_weights = Counter()
+        terr_weights = Counter()
+        settlements = 0
+        fac_weights = Counter()
+        fac_meta = {}
+
+        for pid_str in mems:
+            p = self.provs.get(pid_str, {})
+            w = max(1, int(p.get("px", 1)))
+            c = p.get("culture")
+            if c:
+                cult_weights[c] += w
+            t = p.get("terrain")
+            if t:
+                terr_weights[t] += w
+            hld = p.get("holding", "")
+            if hld and hld != "none" and "wasteland" not in hld:
+                settlements += 1
+            if war_borders is not None:
+                finfo = war_borders.faction_at_pid(int(pid_str), day)
+                if finfo is not None:
+                    fkey, fde, fen, fcol, is_occ = finfo
+                    fac_weights[(fkey, is_occ)] += w
+                    fac_meta[fkey] = (fde, fen, fcol)
+
+        # Wenn sowohl bewohnte Kulturen als auch 'wastelands' vorkommen, bewohnte Völker in den Vordergrund rücken
+        if len(cult_weights) > 1 and "wastelands" in cult_weights:
+            inhabited_sum = sum(v for k, v in cult_weights.items() if k != "wastelands")
+            if inhabited_sum > 0:
+                del cult_weights["wastelands"]
+
+        tot_c = sum(cult_weights.values()) or 1
+        top_cults = []
+        for i, (cid, val) in enumerate(cult_weights.most_common(4)):
+            pct = max(1, int(round(val / tot_c * 100)))
+            col = _CULTURE_PALETTE[i % len(_CULTURE_PALETTE)]
+            if "orc" in cid or "uruk" in cid or "goblin" in cid:
+                col = (158, 56, 48)
+            elif "rohir" in cid:
+                col = (74, 122, 62)
+            elif "gondor" in cid or "dunedain" in cid or "belfal" in cid:
+                col = (64, 98, 138)
+            elif "hobbit" in cid or "shire" in cid:
+                col = (176, 136, 56)
+            elif "elf" in cid or "galad" in cid or "noldor" in cid or "sindar" in cid or "silvan" in cid:
+                col = (88, 146, 134)
+            elif "wasteland" in cid:
+                col = (138, 128, 112)
+            top_cults.append((self.culture_name(cid, lang), pct, col))
+
+        # Prozentwerte sauber auf 100 normieren (bei >1 Eintrag)
+        if top_cults:
+            diff = 100 - sum(p for _, p, _ in top_cults)
+            if abs(diff) <= 5 and len(top_cults) <= 4:
+                n0, p0, c0 = top_cults[0]
+                top_cults[0] = (n0, max(1, p0 + diff), c0)
+
+        # 2. Landschaft / Gelände
+        tot_t = sum(terr_weights.values()) or 1
+        top_terrains = [
+            (self.terrain_name(tk, lang), max(1, int(round(v / tot_t * 100))))
+            for tk, v in terr_weights.most_common(3)
+        ]
+
+        # 3. Aktuelle Kontrolle (zeitstrahl-abhängig aus WarBorders)
+        control_text = ""
+        control_color = (110, 94, 72)
+        is_occupied = False
+        if fac_weights:
+            (fkey, occ), _ = fac_weights.most_common(1)[0]
+            fde, fen, fcol = fac_meta[fkey]
+            control_text = fde if lang == "de" else fen
+            control_color = fcol
+            is_occupied = occ
+
+        # 4. Charakteristik / Beschreibung (kuratiert -> übergeordneter Titel -> automatisch)
+        descs = self.infos.get("descriptions", {})
+        desc = ""
+        for cand in (tkey, self.provs.get(mems[0], {}).get("d") if mems else None,
+                     self.provs.get(mems[0], {}).get("k") if mems else None,
+                     self.provs.get(mems[0], {}).get("e") if mems else None):
+            if cand and cand in descs:
+                desc = descs[cand].get(lang) or descs[cand].get("de", "")
+                break
+        if not desc:
+            main_t = top_terrains[0][0] if top_terrains else ("Land" if lang == "de" else "land")
+            main_c = top_cults[0][0] if top_cults else ""
+            if lang == "de":
+                desc = f"Geprägt von {main_t}" + (f" und der Bevölkerung der {main_c}." if main_c else ".")
+            else:
+                desc = f"Characterised by {main_t.lower()}" + (f" and inhabited by {main_c}." if main_c else ".")
+
+        # 5. Reisebezug: welche Gruppen der Gefährten ziehen hier durch?
+        self._ensure_route_hits(tracks, route_fn)
+        fellowship_tracks = self._route_tier_hits.get((tier, idx), [])
+
+        return {
+            "tier": tier,
+            "idx": idx,
+            "name": name,
+            "parent": parent,
+            "description": desc,
+            "control": control_text,
+            "control_color": control_color,
+            "is_occupied": is_occupied,
+            "cultures": top_cults,
+            "terrains": top_terrains,
+            "provinces": len(mems),
+            "settlements": settlements,
+            "fellowship": fellowship_tracks,
+        }
+
+    # ----------------------------------------------------------------------- Gestochen scharfes Screen-Space-Rendering
+    def draw_region_highlight(self, surf, region_tuple, view, base_w, base_h, map_w, map_h, selected=False):
+        """Zeichnet Hover- oder ausgewählte Region in exakter 1:1-Bildschirmauflösung (100% scharf!)."""
+        if region_tuple is None or region_tuple[1] == 0:
+            return
+        tier, idx = region_tuple[0], region_tuple[1]
+        vx, vy, vw, vh = view
+        dx, dy = map_w / vw, map_h / vh
+        mode = "sel" if selected else "hov"
+        zkey = (mode, tier, idx, round(vw, 3), round(vh, 3), map_w, map_h)
+
+        c = self._hl_cache.get(mode)
+        if c is not None and c.get("zkey") == zkey:
+            if c.get("surf") is None:
+                return
+            ox = int(round((c["vx0"] - vx) * dx))
+            oy = int(round((c["vy0"] - vy) * dy))
+            if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
+                surf.blit(c["surf"], (ox, oy))
+                return
+
         np = self.np
+        pad = self.PAD_PX
+        pw = map_w + 2 * pad
+        ph_px = map_h + 2 * pad
+        vx0 = vx - pad / dx
+        vy0 = vy - pad / dy
 
-        # 1-px-Rand innen für klare Kontur
-        edge = np.zeros_like(sub)
-        edge[1:, :] |= sub[1:, :] & ~sub[:-1, :]
-        edge[:-1, :] |= sub[:-1, :] & ~sub[1:, :]
-        edge[:, 1:] |= sub[:, 1:] & ~sub[:, :-1]
-        edge[:, :-1] |= sub[:, :-1] & ~sub[:, 1:]
-        edge[0, :] |= sub[0, :]
-        edge[-1, :] |= sub[-1, :]
-        edge[:, 0] |= sub[:, 0]
-        edge[:, -1] |= sub[:, -1]
+        xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
+        ys = np.round((vy0 + np.arange(ph_px, dtype=np.float64) / dy) * (self.fh / base_h)).astype(np.int32)
+        valid_x = (xs >= 0) & (xs < self.fw)
+        valid_y = (ys >= 0) & (ys < self.fh)
+        pids = self.prov_full[np.clip(ys, 0, self.fh - 1)[:, None], np.clip(xs, 0, self.fw - 1)[None, :]]
+        lut = self.tier_luts[tier]
+        safe_pids = np.where(pids < len(lut), pids, 0)
+        mask = (lut[safe_pids] == idx)
+        if not np.all(valid_x):
+            mask[:, ~valid_x] = False
+        if not np.all(valid_y):
+            mask[~valid_y, :] = False
 
-        rgba = np.zeros((h, w, 4), dtype=np.uint8)
-        # Sanftes goldenes Pergament-Leuchten innen + Sepia/Gold-Umriss
-        rgba[sub] = (232, 198, 108, 62)
-        rgba[edge] = (146, 98, 36, 210)
+        if not np.any(mask):
+            self._hl_cache[mode] = {"zkey": zkey, "surf": None}
+            return
 
-        surf = pygame.image.frombuffer(rgba.tobytes(), (w, h), "RGBA").convert_alpha()
-        if len(self._hover_cache) > 48:
-            self._hover_cache.clear()
-        self._hover_cache[ckey] = (surf, bbox)
-        return surf, bbox
+        # 1-px und 2-px scharfe Innenkontur direkt in Bildschirm-Pixeln
+        e1 = np.zeros_like(mask)
+        e1[1:, :]  |= mask[1:, :] & ~mask[:-1, :]
+        e1[:-1, :] |= mask[:-1, :] & ~mask[1:, :]
+        e1[:, 1:]  |= mask[:, 1:] & ~mask[:, :-1]
+        e1[:, :-1] |= mask[:, :-1] & ~mask[:, 1:]
+
+        e2 = e1.copy()
+        if selected:
+            e2[1:, :]  |= e1[:-1, :] & mask[1:, :]
+            e2[:-1, :] |= e1[1:, :] & mask[:-1, :]
+            e2[:, 1:]  |= e1[:, :-1] & mask[:, 1:]
+            e2[:, :-1] |= e1[:, 1:] & mask[:, :-1]
+
+        rgba = np.zeros((ph_px, pw, 4), dtype=np.uint8)
+        if selected:
+            rgba[mask] = (238, 198, 92, 68)
+            rgba[e2] = (176, 114, 24, 240)
+            rgba[e1] = (54, 34, 14, 235)
+        else:
+            rgba[mask] = (236, 206, 120, 42)
+            rgba[e1] = (146, 98, 36, 205)
+
+        layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
+        self._hl_cache[mode] = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        surf.blit(layer, (-pad, -pad))
 
     def draw_hover_highlight(self, surf, info, view, base_w, base_h, map_w, map_h):
-        """Zeichnet das Aufleuchten des Gebiets unter dem Mauszeiger."""
-        if info is None or info[1] == 0:
-            return
-        tier, idx, _, _ = info
-        res = self._get_hover_surface(tier, idx)
-        if res is None:
-            return
-        ov, (x0, y0, x1, y1) = res
-        vx, vy, vw, vh = view
-        # Region-Rechteck in Base-Koordinaten
-        bx0 = x0 / self.gw * base_w
-        by0 = y0 / self.gh * base_h
-        bx1 = x1 / self.gw * base_w
-        by1 = y1 / self.gh * base_h
-        # Schnitt mit sichtbarem Viewport
-        ix0, iy0 = max(bx0, vx), max(by0, vy)
-        ix1, iy1 = min(bx1, vx + vw), min(by1, vy + vh)
-        if ix1 <= ix0 or iy1 <= iy0:
-            return
-        sx = ov.get_width() / (bx1 - bx0)
-        sy = ov.get_height() / (by1 - by0)
-        dx = map_w / vw
-        dy = map_h / vh
-        src = pygame.Rect(
-            int((ix0 - bx0) * sx), int((iy0 - by0) * sy),
-            max(1, int(round((ix1 - ix0) * sx))), max(1, int(round((iy1 - iy0) * sy))),
-        ).clip(ov.get_rect())
-        dst = pygame.Rect(
-            int(round((ix0 - vx) * dx)), int(round((iy0 - vy) * dy)),
-            max(1, int(round((ix1 - ix0) * dx))), max(1, int(round((iy1 - iy0) * dy))),
-        )
-        if src.w > 0 and src.h > 0 and dst.w > 0 and dst.h > 0:
-            surf.blit(pygame.transform.smoothscale(ov.subsurface(src), dst.size), dst.topleft)
+        self.draw_region_highlight(surf, info, view, base_w, base_h, map_w, map_h, selected=False)
 
     def draw_medium_borders(self, surf, zoom, view, base_w, base_h, map_w, map_h):
-        """Zeichnet ab mittlerem Zoom (> 1.15x) feine Sepia-Tintenlinien (220-px-Puffer für schnelles Panning)."""
+        """Zeichnet ab mittlerem Zoom (> 1.15x) gestochen scharfe 1-px Sepia-Tintengrenzen."""
         if zoom <= 1.15:
             return
         tier = "county" if zoom > 2.6 else "duchy"
         vx, vy, vw, vh = view
         dx, dy = map_w / vw, map_h / vh
-        zkey = (tier, round(vw, 2), round(vh, 2), map_w, map_h)
+        zkey = (tier, round(vw, 3), round(vh, 3), map_w, map_h)
 
         c = self._border_cache
         if c.get("zkey") == zkey and c.get("surf") is not None:
-            ox = int(round((c["bx0"] - vx) * dx))
-            oy = int(round((c["by0"] - vy) * dy))
-            if (ox <= 0 or c["gx0"] == 0) and (oy <= 0 or c["gy0"] == 0):
-                if (ox + c["surf"].get_width() >= map_w or c["gx1"] == self.gw) and (
-                    oy + c["surf"].get_height() >= map_h or c["gy1"] == self.gh
-                ):
-                    surf.blit(c["surf"], (ox, oy))
-                    return
+            ox = int(round((c["vx0"] - vx) * dx))
+            oy = int(round((c["vy0"] - vy) * dy))
+            if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
+                surf.blit(c["surf"], (ox, oy))
+                return
 
-        pad_x = 220.0 / dx
-        pad_y = 220.0 / dy
-        gx0 = max(0, int((vx - pad_x) / base_w * self.gw))
-        gy0 = max(0, int((vy - pad_y) / base_h * self.gh))
-        gx1 = min(self.gw, int((vx + vw + pad_x) / base_w * self.gw) + 2)
-        gy1 = min(self.gh, int((vy + vh + pad_y) / base_h * self.gh) + 2)
-        if gx1 <= gx0 or gy1 <= gy0:
-            self._border_cache = {"zkey": zkey, "surf": None}
-            return
-        sub = self.tier_edges[tier][gy0:gy1, gx0:gx1]
-        h, w = sub.shape
-        rgba = self.np.zeros((h, w, 4), dtype=self.np.uint8)
-        alpha = 95 if tier == "duchy" else 78
-        rgba[sub] = (68, 48, 32, alpha)
-        raw = pygame.image.frombuffer(rgba.tobytes(), (w, h), "RGBA").convert_alpha()
-        bx0 = gx0 / self.gw * base_w
-        by0 = gy0 / self.gh * base_h
-        bx1 = gx1 / self.gw * base_w
-        by1 = gy1 / self.gh * base_h
-        dst_w = max(1, int(round((bx1 - bx0) * dx)))
-        dst_h = max(1, int(round((by1 - by0) * dy)))
-        scaled = pygame.transform.smoothscale(raw, (dst_w, dst_h))
-        self._border_cache = {
-            "zkey": zkey, "surf": scaled,
-            "bx0": bx0, "by0": by0, "gx0": gx0, "gy0": gy0, "gx1": gx1, "gy1": gy1,
-        }
-        surf.blit(scaled, (int(round((bx0 - vx) * dx)), int(round((by0 - vy) * dy))))
+        np = self.np
+        pad = self.PAD_PX
+        pw = map_w + 2 * pad
+        ph_px = map_h + 2 * pad
+        vx0 = vx - pad / dx
+        vy0 = vy - pad / dy
+
+        xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
+        ys = np.round((vy0 + np.arange(ph_px, dtype=np.float64) / dy) * (self.fh / base_h)).astype(np.int32)
+        valid_x = (xs >= 0) & (xs < self.fw)
+        valid_y = (ys >= 0) & (ys < self.fh)
+        pids = self.prov_full[np.clip(ys, 0, self.fh - 1)[:, None], np.clip(xs, 0, self.fw - 1)[None, :]]
+        lut = self.tier_luts[tier]
+        sub = lut[np.where(pids < len(lut), pids, 0)]
+        if not np.all(valid_x):
+            sub[:, ~valid_x] = 0
+        if not np.all(valid_y):
+            sub[~valid_y, :] = 0
+
+        edge = np.zeros((ph_px, pw), dtype=bool)
+        edge[:, :-1] |= (sub[:, :-1] != sub[:, 1:]) & (sub[:, :-1] > 0) & (sub[:, 1:] > 0)
+        edge[:-1, :] |= (sub[:-1, :] != sub[1:, :]) & (sub[:-1, :] > 0) & (sub[1:, :] > 0)
+
+        rgba = np.zeros((ph_px, pw, 4), dtype=np.uint8)
+        alpha = 110 if tier == "duchy" else 88
+        rgba[edge] = (62, 44, 28, alpha)
+        layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
+        self._border_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        surf.blit(layer, (-pad, -pad))

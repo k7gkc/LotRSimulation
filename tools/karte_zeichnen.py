@@ -571,8 +571,15 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
         c_coast = np.array(farben["meer_kueste"], dtype=np.float32)
         sea_col = c_deep * (1.0 - near_t) + c_coast * near_t
 
-        # Pergament-Flecken leicht durch das Wasser scheinen lassen (Aquarell-Wirkung wie flatmap.dds!)
-        water_blend = sea_col * 0.72 + rgb * 0.28
+        # Seen (2) & große Flüsse (3, z. B. Anduin, Gwathló, Lhûn) deutlich blauer einfärben
+        is_inland_u8 = ((wm_sub == 2) | (wm_sub == 3)).astype(np.uint8) * 255
+        inland_t = np.clip(upsample_1x(is_inland_u8) * (1.0 / 255.0), 0.0, 1.0)[:, :, None]
+        c_riv = np.array(farben["fluss_gross"], dtype=np.float32)
+        water_col = sea_col * (1.0 - inland_t) + c_riv * inland_t
+
+        # Pergament-Flecken leicht durch das Wasser scheinen lassen (Flüsse etwas kräftiger)
+        w_mix = 0.72 + 0.14 * inland_t
+        water_blend = water_col * w_mix + rgb * (1.0 - w_mix)
         wa = water_alpha[:, :, None]
         rgb = rgb * (1.0 - wa) + water_blend * wa
 
@@ -626,14 +633,16 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(img, "RGBA")
 
-    # 7. Flüsse aus rivers.json
-    riv_ink = tuple(farben["fluss_linie"]) + (225,)
-    riv_core = tuple(farben["fluss_kern"]) + (210,)
+    # 7. Flüsse aus rivers.json – zweipassig (dunkle Uferkontur + klarer blaugrüner Wasserkern)
+    riv_bank = tuple(farben["fluss_linie"]) + (225,)
+    riv_core = tuple(farben["fluss_kern"]) + (245,)
+    riv_glint = (158, 198, 212, 165)
     rx0_b = max(0, (x0_2x // scale - 24) // riv_bsize)
     ry0_b = max(0, (y0_2x // scale - 24) // riv_bsize)
     rx1_b = ((x0_2x + w_2x) // scale + 24) // riv_bsize
     ry1_b = ((y0_2x + h_2x) // scale + 24) // riv_bsize
     seen_rivs = set()
+    visible_segs = []
     for by in range(ry0_b, ry1_b + 1):
         for bx in range(rx0_b, rx1_b + 1):
             for ridx in river_buckets.get((bx, by), ()):
@@ -643,18 +652,34 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
                 r = _G["rivers"][ridx]
                 pts = r["points"]
                 ws = r["widths"]
-                # Segmentweise zeichnen, um variierende Flussbreite sauber abzubilden
                 for i in range(len(pts) - 1):
                     p0, p1 = pts[i], pts[i + 1]
                     ax, ay = p0[0] * scale - x0_2x, p0[1] * scale - y0_2x
                     bxp, byp = p1[0] * scale - x0_2x, p1[1] * scale - y0_2x
-                    if max(ax, bxp) < -12 or min(ax, bxp) > w_2x + 12 or max(ay, byp) < -12 or min(ay, byp) > h_2x + 12:
+                    if max(ax, bxp) < -16 or min(ax, bxp) > w_2x + 16 or max(ay, byp) < -16 or min(ay, byp) > h_2x + 16:
                         continue
                     rw = max(ws[i], ws[i + 1])
-                    lw = max(1, int(round(1.1 + rw * 0.55)))
-                    draw.line([(ax, ay), (bxp, byp)], fill=riv_ink, width=lw)
-                    if rw >= 3 and lw >= 3:
-                        draw.line([(ax, ay), (bxp, byp)], fill=riv_core, width=max(1, lw - 2))
+                    visible_segs.append((ax, ay, bxp, byp, rw))
+
+    # Pass 1: dunkle schieferblaue Uferkontur (damit Zusammenflüsse sauber ineinanderfließen)
+    for ax, ay, bxp, byp, rw in visible_segs:
+        lw_b = max(3, int(round(2.6 + rw * 0.95)))
+        draw.line([(ax, ay), (bxp, byp)], fill=riv_bank, width=lw_b)
+        if lw_b >= 4:
+            r_j = lw_b * 0.45
+            draw.ellipse([ax - r_j, ay - r_j, ax + r_j, ay + r_j], fill=riv_bank)
+            draw.ellipse([bxp - r_j, byp - r_j, bxp + r_j, byp + r_j], fill=riv_bank)
+
+    # Pass 2: heller blaugrüner Wasserkern (sofort als Fluss erkennbar!)
+    for ax, ay, bxp, byp, rw in visible_segs:
+        lw_c = max(2, int(round(1.4 + rw * 0.72)))
+        draw.line([(ax, ay), (bxp, byp)], fill=riv_core, width=lw_c)
+        if lw_c >= 3:
+            r_j = lw_c * 0.44
+            draw.ellipse([ax - r_j, ay - r_j, ax + r_j, ay + r_j], fill=riv_core)
+            draw.ellipse([bxp - r_j, byp - r_j, bxp + r_j, byp + r_j], fill=riv_core)
+        if rw >= 4 and lw_c >= 4:
+            draw.line([(ax, ay), (bxp, byp)], fill=riv_glint, width=max(1, lw_c - 3))
 
     # 8. Hauptstraßen als feine gepunktete Sepia-Linien
     road_col = tuple(farben["strasse"]) + (195,)

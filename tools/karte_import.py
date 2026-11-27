@@ -300,6 +300,111 @@ def parse_landed_titles(path, loc_de, loc_en):
     return titles, prov_to_barony
 
 
+def import_province_cultures(data_dir):
+    """Liest Kultur & Siedlungstyp (holding) je Provinz zu Tag 0 (7051.9.23) aus history/provinces/*.txt."""
+    pdir = os.path.join(data_dir, "history", "provinces")
+    if not os.path.isdir(pdir):
+        return {}, {}
+    date_pat = re.compile(r"^(\d{3,4})\.(\d{1,2})\.(\d{1,2})$")
+    prov_meta = {}
+
+    for fname in sorted(os.listdir(pdir)):
+        if not fname.endswith(".txt"):
+            continue
+        with open(os.path.join(pdir, fname), encoding="utf-8-sig", errors="replace") as f:
+            tokens = _tokenize_pdx(f.read())
+        n = len(tokens)
+        i = 0
+
+        def skip_b(idx):
+            depth = 0
+            while idx < n:
+                if tokens[idx] == "{":
+                    depth += 1
+                elif tokens[idx] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return idx + 1
+                idx += 1
+            return idx
+
+        while i < n:
+            if i + 2 < n and tokens[i].isdigit() and tokens[i + 1] == "=" and tokens[i + 2] == "{":
+                pid = int(tokens[i])
+                i += 3
+                base_c, base_h = None, None
+                dated = []
+                while i < n and tokens[i] != "}":
+                    if i + 2 < n and tokens[i + 1] == "=":
+                        k, v = tokens[i], tokens[i + 2]
+                        if v == "{":
+                            dm = date_pat.match(k)
+                            if dm:
+                                y, mo, da = int(dm.group(1)), int(dm.group(2)), int(dm.group(3))
+                                i += 3
+                                dc, dh = None, None
+                                depth = 1
+                                while i < n and depth > 0:
+                                    t = tokens[i]
+                                    if t == "}":
+                                        depth -= 1; i += 1; break
+                                    if t == "{":
+                                        depth += 1; i += 1; continue
+                                    if depth == 1 and i + 2 < n and tokens[i + 1] == "=":
+                                        if tokens[i + 2] == "{":
+                                            i = skip_b(i + 2); continue
+                                        if t == "culture":
+                                            dc = tokens[i + 2].strip('"')
+                                        elif t == "holding":
+                                            dh = tokens[i + 2].strip('"')
+                                        i += 3; continue
+                                    i += 1
+                                if (y, mo, da) <= (7051, 9, 23) and (dc or dh):
+                                    dated.append(((y, mo, da), dc, dh))
+                                continue
+                            else:
+                                i = skip_b(i + 2); continue
+                        else:
+                            if k == "culture":
+                                base_c = v.strip('"')
+                            elif k == "holding":
+                                base_h = v.strip('"')
+                            i += 3; continue
+                    i += 1
+                if i < n and tokens[i] == "}":
+                    i += 1
+                dated.sort(key=lambda e: e[0])
+                cur_c, cur_h = base_c, base_h
+                for _, dc, dh in dated:
+                    if dc: cur_c = dc
+                    if dh: cur_h = dh
+                if cur_c or cur_h:
+                    prov_meta[pid] = (cur_c or "", cur_h or "")
+            else:
+                i += 1
+
+    # Kulturnamen (DE / EN) aus localization/*/culture/lotr_cultures_l_*.yml laden
+    loc_c_de = {}
+    for rel in ("localization/german/culture/lotr_cultures_l_german.yml",
+                "localization/german/0_german/culture/lotr_cultures_l_german.yml"):
+        loc_c_de.update(parse_localization_yml(os.path.join(data_dir, rel)))
+    loc_c_en = parse_localization_yml(os.path.join(data_dir, "localization/english/culture/lotr_cultures_l_english.yml"))
+
+    used_cultures = {c for c, _ in prov_meta.values() if c}
+    cultures = {}
+    for cid in sorted(used_cultures):
+        de = (loc_c_de.get(f"{cid}_collective_noun")
+              or loc_c_de.get(cid)
+              or loc_c_en.get(f"{cid}_collective_noun")
+              or loc_c_en.get(cid)
+              or cid.replace("_", " ").title())
+        en = (loc_c_en.get(f"{cid}_collective_noun")
+              or loc_c_en.get(cid)
+              or cid.replace("_", " ").title())
+        cultures[cid] = {"de": de, "en": en}
+    return prov_meta, cultures
+
+
 def build_province_chains(pids_grid, def_names, default_sets, titles, prov_to_barony, loc_de, loc_en):
     """Berechnet Schwerpunkte, Flächen und vollständige Titelketten je Provinz."""
     h, w = pids_grid.shape
@@ -906,6 +1011,63 @@ def run_import(data_dir, out_dir=IMPORT_DIR, force=False):
     dens_half = {k: v[::2, ::2] for k, v in densities.items()}
     np.savez(os.path.join(out_dir, "terrain_density.npz"), **dens_half)
     save_terrain_preview(os.path.join(out_dir, "terrain_preview.png"), dom, water_mask, hm)
+
+    # Provinz-Kulturen, Siedlungen & dominantes Gelände in region_tree.json anreichern
+    print("[Import] 4b/6 Lese Provinz-Kulturen & Gelände-Statistik ...", flush=True)
+    prov_meta, cultures_loc = import_province_cultures(data_dir)
+    id_to_cname = {v: k for k, v in class_ids.items()}
+    # Schnelle Gelände-Stichprobe je Provinz auf 1/4-Raster (2048x1408)
+    p4 = pids[::4, ::4].ravel()
+    d4 = dom[::4, ::4].ravel()
+    max_p = int(pids.max()) + 1
+    terr_counts = np.zeros((max_p, 12), dtype=np.int32)
+    valid = (p4 > 0) & (d4 < 12)
+    np.add.at(terr_counts, (p4[valid], d4[valid]), 1)
+    dom_t_per_pid = np.argmax(terr_counts, axis=1)
+    tot_t_per_pid = terr_counts.sum(axis=1)
+
+    for pid_str, pentry in region_tree["provinces"].items():
+        pid = int(pid_str)
+        if pid in prov_meta:
+            c, hld = prov_meta[pid]
+            if c:
+                pentry["culture"] = c
+            if hld:
+                pentry["holding"] = hld
+        if pid < max_p and tot_t_per_pid[pid] > 0:
+            pentry["terrain"] = id_to_cname.get(int(dom_t_per_pid[pid]), "ebene")
+
+    # CK3-Regel: Kultur gehört zur Grafschaft (County-Hauptstadt). Leere Baronie-Slots
+    # (holding == "none") behalten in history/provinces oft veraltete Zweitalter-Kulturen
+    # (z. B. Dúnedain im Auenland). Deshalb erben leere Baronien die aktive Grafschafts-Kultur.
+    county_active = {}
+    for pentry in region_tree["provinces"].values():
+        ckey = pentry.get("c")
+        if not ckey:
+            continue
+        hld = pentry.get("holding", "")
+        cult = pentry.get("culture")
+        if not cult:
+            continue
+        if hld and hld != "none":
+            prio = 2 if ("castle" in hld or "elven" in hld or "dwarven" in hld or "delving" in hld or "tribal" in hld) else (
+                0 if "wasteland" in hld else 1
+            )
+            prev = county_active.get(ckey)
+            if prev is None or prio > prev[0]:
+                county_active[ckey] = (prio, cult)
+    for pentry in region_tree["provinces"].values():
+        ckey = pentry.get("c")
+        if not ckey or ckey not in county_active:
+            continue
+        hld = pentry.get("holding", "")
+        if not hld or hld == "none":
+            pentry["culture"] = county_active[ckey][1]
+
+    region_tree["cultures"] = cultures_loc
+    with open(os.path.join(out_dir, "region_tree.json"), "w", encoding="utf-8") as f:
+        json.dump(region_tree, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  Kulturen: {len(cultures_loc):,} | Provinzen mit Kultur: {len(prov_meta):,}", flush=True)
 
     # 5. Flüsse aus rivers.png
     print("[Import] 5/6 Vektorisiere Flüsse aus rivers.png ...")

@@ -40,6 +40,9 @@ from i18n import tr, tr_film, tr_track_name, tr_location, tr_fallen, tr_event
 
 LANG = "de"                       # E3: Deutsch Standard, umschaltbar auf Englisch ('en')
 HOVER_REGION = None               # (tier, idx, name, parent) unter dem Mauszeiger
+SELECTED_REGION = None            # (tier, idx) fest angeklickte Region für Detailfenster
+_DETAIL_CARD_RECT = None          # aktuelles Rechteck des Detailfensters links unten
+_DETAIL_CLOSE_RECT = None         # Schließen-Knopf (×) im Detailfenster
 REGION_OV = None                  # RegionOverlay-Instanz im Modus 'eigene' (oder None)
 WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
@@ -122,11 +125,11 @@ def eff_scale():
 def update_layout(win_w, win_h):
     """Aktualisiert Viewport, Seitenverhältnis-Skalierung und Zoomgrenzen verzerrungsfrei."""
     global WIN_W, WIN_H, MAP_W, MAP_H, SLIDER_W, _PX_PER_BASE_1X, ZOOM_MIN, ZOOM_MAX, ZOOM
-    WIN_W = max(760, int(win_w))
-    WIN_H = max(560, int(win_h))
-    MAP_W = max(360, WIN_W - (PANEL_W if SIDEBAR_OPEN else 0))
-    MAP_H = max(360, WIN_H - BAR_H)
-    SLIDER_W = PANEL_W if SIDEBAR_OPEN else min(340, max(240, WIN_W // 4))
+    WIN_W = max(1, int(win_w))
+    WIN_H = max(1, int(win_h))
+    MAP_W = max(240, WIN_W - (PANEL_W if SIDEBAR_OPEN else 0))
+    MAP_H = max(200, WIN_H - BAR_H)
+    SLIDER_W = PANEL_W if SIDEBAR_OPEN else min(340, max(220, WIN_W // 4))
 
     if MAP_MODE == "eigene":
         jw = JOURNEY_W_NORM * BASE_W
@@ -1591,9 +1594,15 @@ def update_hover(mouse, drag=None):
     if on_map and (sidebar_btn_rect().collidepoint(mouse)
                    or fullscreen_btn_rect().collidepoint(mouse)
                    or lang_btn_rect().collidepoint(mouse)
-                   or (WAR_BORDERS is not None and borders_btn_rect().collidepoint(mouse))):
+                   or (WAR_BORDERS is not None and borders_btn_rect().collidepoint(mouse))
+                   or (_DETAIL_CARD_RECT is not None and _DETAIL_CARD_RECT.collidepoint(mouse))):
         on_ui = True
         on_map = False
+    elif mouse[1] >= MAP_H:
+        if (play_button_rect().collidepoint(mouse)
+                or timeline_hit_rect().collidepoint(mouse)
+                or slider_hit_rect().collidepoint(mouse)):
+            on_ui = True
     if drag is None:
         if SIDEBAR_OPEN:
             for rect, track_name in LEGEND_ROWS:
@@ -1700,19 +1709,19 @@ def draw_fallen(surf, day):
 
 # --------------------------------------------------------------------------- Map overlay buttons (E1, E2 & E3)
 def sidebar_btn_rect():
-    return pygame.Rect(MAP_W - 42, 12, 32, 30)
+    return pygame.Rect(MAP_W - 44, 12, 34, 32)
 
 
 def fullscreen_btn_rect():
-    return pygame.Rect(MAP_W - 80, 12, 32, 30)
+    return pygame.Rect(MAP_W - 84, 12, 34, 32)
 
 
 def lang_btn_rect():
-    return pygame.Rect(MAP_W - 126, 12, 40, 30)
+    return pygame.Rect(MAP_W - 132, 12, 42, 32)
 
 
 def borders_btn_rect():
-    return pygame.Rect(MAP_W - 232, 12, 100, 30)
+    return pygame.Rect(MAP_W - 246, 12, 108, 32)
 
 
 def draw_map_controls(surf, fonts, mouse, day=0.0):
@@ -1782,29 +1791,50 @@ def draw_map_controls(surf, fonts, mouse, day=0.0):
             surf.blit(pill, (12, 12))
 
 
-def draw_region_banner(surf, fonts):
-    """Zeigt unten links auf der Karte den Namen des gehoverten Gebiets bzw. die
-    durchquerten Gebiete einer gehoverten Route als Pergament-Plakette."""
+def draw_region_banner(surf, fonts, day=0.0, mouse=(0, 0)):
+    """
+    Zeigt links unten auf der Karte:
+    - bei angeklickter Region (SELECTED_REGION): ausführliche Detailkarte mit
+      Herrschaft, Charakteristik, Bevölkerungs-Balken, Landschaft & Reisebezug
+    - bei gehoverter Route: durchquerte Gebiete der Route
+    - sonst bei Gebiets-Hover: kompakte Vorschau-Plakette mit Klick-Hinweis
+    """
+    global _DETAIL_CARD_RECT, _DETAIL_CLOSE_RECT
+    _DETAIL_CARD_RECT = None
+    _DETAIL_CLOSE_RECT = None
     if REGION_OV is None:
         return
-    text = None
-    sub = None
-    if HOVER_TRACK is not None:
+
+    # 1. Routen-Hover hat temporär Vorrang als kompakte Leiste (überdeckt Detailkarte nicht dauerhaft)
+    if HOVER_TRACK is not None and SELECTED_REGION is None:
         tr_obj = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
         if tr_obj is not None:
             regs = REGION_OV.route_regions(tr_obj["name"], _route(tr_obj), LANG)
             if regs:
                 text = tr_track_name(LANG, tr_obj["name"])
                 sub = tr(LANG, "route_regions") + " → ".join(regs[:10]) + (" …" if len(regs) > 10 else "")
-    elif HOVER_REGION is not None:
+                _draw_compact_pill(surf, fonts, text, sub)
+                return
+
+    # 2. Angeklickte / angeheftete Region: ausführliches Detailfenster links unten
+    if SELECTED_REGION is not None:
+        tier, idx = SELECTED_REGION
+        det = REGION_OV.get_region_details(tier, idx, day, WAR_BORDERS, TRACKS, _route, LANG)
+        if det is not None:
+            _draw_region_detail_card(surf, fonts, det, mouse)
+            return
+
+    # 3. Nur Hover: kompakte Vorschau-Plakette + Hinweis „Klicken für Details“
+    if HOVER_REGION is not None:
         tier, _, name, parent = HOVER_REGION
         if name:
             t_lbl = tr(LANG, f"tier_{tier}")
             text = f"{name}  ·  {parent}" if parent else name
-            sub = t_lbl
-    if not text:
-        return
+            sub = f"{t_lbl}  ·  {tr(LANG, 'click_hint')}"
+            _draw_compact_pill(surf, fonts, text, sub)
 
+
+def _draw_compact_pill(surf, fonts, text, sub=None):
     s_main = fonts["panel_med"].render(text, True, INK)
     s_sub = fonts["tiny"].render(sub, True, (92, 70, 50)) if sub else None
     bw = max(s_main.get_width(), s_sub.get_width() if s_sub else 0) + 24
@@ -1812,12 +1842,138 @@ def draw_region_banner(surf, fonts):
     bh = (s_main.get_height() + (s_sub.get_height() + 2 if s_sub else 0)) + 14
     box = pygame.Rect(14, MAP_H - bh - 12, bw, bh)
     pill = pygame.Surface((bw, bh), pygame.SRCALPHA)
-    pygame.draw.rect(pill, (244, 236, 214, 236), pill.get_rect(), border_radius=7)
+    pygame.draw.rect(pill, (244, 236, 214, 238), pill.get_rect(), border_radius=7)
     pygame.draw.rect(pill, INK, pill.get_rect(), 1, border_radius=7)
     pill.blit(s_main, (12, 6))
     if s_sub:
         pill.blit(s_sub, (12, 8 + s_main.get_height()))
     surf.blit(pill, box.topleft)
+
+
+def _draw_region_detail_card(surf, fonts, det, mouse):
+    """Ausführliche Pergament-Detailkarte für eine angeklickte Region (links unten)."""
+    global _DETAIL_CARD_RECT, _DETAIL_CLOSE_RECT
+    pad = 14
+    card_w = min(430, max(310, MAP_W - 28))
+    inner_w = card_w - 2 * pad
+
+    # Layout-Zeilen vorab berechnen für exakte Höhe
+    title_txt = f"{det['name']}  ·  {det['parent']}" if det["parent"] else det["name"]
+    t_lbl = tr(LANG, f"tier_{det['tier']}")
+    desc_lines = wrap_text(det["description"], fonts["tiny"], inner_w)
+
+    terr_str = ""
+    if det["terrains"]:
+        terr_str = tr(LANG, "detail_terrain") + " · ".join(f"{n} {p}%" for n, p in det["terrains"])
+    places_str = tr(LANG, "detail_places").format(p=det["provinces"], s=det["settlements"])
+
+    fell_lines = []
+    if det["fellowship"]:
+        fnames = [tr_track_name(LANG, fn) for fn in det["fellowship"]]
+        fell_lines = wrap_text(tr(LANG, "detail_fellowship") + " · ".join(fnames), fonts["tiny"], inner_w)
+
+    # Kultur-Legende (kompakt in 1–2 Zeilen)
+    cult_lines = []
+    if det["cultures"]:
+        parts = [f"{n} {p}%" for n, p, _ in det["cultures"]]
+        cult_lines = wrap_text(" · ".join(parts), fonts["tiny"], inner_w)
+
+    h = 12 + 24 + 16                                # Titel + Unterzeile (Stufe + Kontrolle)
+    h += len(desc_lines) * 16 + 8                   # Beschreibung
+    if det["cultures"]:
+        h += 16 + 10 + 6 + len(cult_lines) * 16 + 6 # Bevölkerung + Farbbalken + Legende
+    h += 16 + 16                                    # Landschaft + Siedlungen
+    if fell_lines:
+        h += 4 + len(fell_lines) * 16
+    h += 12
+
+    card_x = 14
+    card_y = max(62, MAP_H - h - 12)
+    card_rect = pygame.Rect(card_x, card_y, card_w, h)
+    _DETAIL_CARD_RECT = card_rect
+
+    card = pygame.Surface((card_w, h), pygame.SRCALPHA)
+    pygame.draw.rect(card, (246, 239, 218, 244), card.get_rect(), border_radius=8)
+    pygame.draw.rect(card, (156, 112, 44), card.get_rect(), 2, border_radius=8)
+    pygame.draw.rect(card, INK, card.get_rect().inflate(-2, -2), 1, border_radius=7)
+
+    # Schließen-Knopf (×) oben rechts auf der Karte
+    close_local = pygame.Rect(card_w - 28, 8, 20, 20)
+    _DETAIL_CLOSE_RECT = close_local.move(card_x, card_y)
+    c_hov = _DETAIL_CLOSE_RECT.collidepoint(mouse)
+    pygame.draw.rect(card, (218, 204, 174) if c_hov else (232, 222, 198), close_local, border_radius=4)
+    pygame.draw.rect(card, INK, close_local, 1, border_radius=4)
+    cx, cy = close_local.center
+    pygame.draw.line(card, INK, (cx - 4, cy - 4), (cx + 4, cy + 4), 2)
+    pygame.draw.line(card, INK, (cx + 4, cy - 4), (cx - 4, cy + 4), 2)
+
+    y = 10
+    # Titel (ggf. leicht kürzen vor dem ×-Button)
+    t_surf = fonts["panel_med"].render(title_txt, True, INK)
+    max_tw = card_w - pad - 36
+    if t_surf.get_width() > max_tw:
+        t_surf = fonts["panel_sm"].render(title_txt, True, INK)
+    card.blit(t_surf, (pad, y))
+    y += 23
+
+    # Unterzeile: Stufe + aktuelle Herrschaft (live aus WarBorders!)
+    x_cur = pad
+    s_tier = fonts["tiny"].render(t_lbl, True, (108, 84, 58))
+    card.blit(s_tier, (x_cur, y))
+    x_cur += s_tier.get_width() + 10
+    if det["control"]:
+        pygame.draw.circle(card, det["control_color"], (x_cur + 4, y + 7), 4)
+        x_cur += 12
+        ctrl_pre = tr(LANG, "detail_occupied") if det["is_occupied"] else tr(LANG, "detail_control")
+        ctrl_col = (148, 34, 28) if det["is_occupied"] else (68, 52, 36)
+        s_ctrl = fonts["tiny"].render(ctrl_pre + det["control"], True, ctrl_col)
+        card.blit(s_ctrl, (x_cur, y))
+    y += 18
+
+    pygame.draw.line(card, (194, 178, 148), (pad, y - 2), (card_w - pad, y - 2), 1)
+    y += 3
+
+    # Kurzbeschreibung
+    for line in desc_lines:
+        card.blit(fonts["tiny"].render(line, True, INK), (pad, y))
+        y += 16
+    y += 5
+
+    # Bevölkerung & gestapelter Prozentbalken
+    if det["cultures"]:
+        card.blit(fonts["tiny"].render(tr(LANG, "detail_pop"), True, (96, 72, 48)), (pad, y))
+        y += 16
+        bar_rect = pygame.Rect(pad, y, inner_w, 9)
+        pygame.draw.rect(card, (212, 198, 170), bar_rect, border_radius=3)
+        bx = pad
+        total_pct = sum(p for _, p, _ in det["cultures"]) or 100
+        for i, (_, pct, col) in enumerate(det["cultures"]):
+            seg_w = (pad + inner_w - bx) if i == len(det["cultures"]) - 1 else max(2, int(round(inner_w * pct / total_pct)))
+            if seg_w > 0:
+                pygame.draw.rect(card, col, (bx, y, seg_w, 9))
+                bx += seg_w
+        pygame.draw.rect(card, INK, bar_rect, 1, border_radius=3)
+        y += 13
+        for line in cult_lines:
+            card.blit(fonts["tiny"].render(line, True, INK), (pad, y))
+            y += 16
+        y += 4
+
+    # Landschaft & Siedlungen
+    if terr_str:
+        card.blit(fonts["tiny"].render(terr_str, True, (76, 58, 40)), (pad, y))
+        y += 16
+    card.blit(fonts["tiny"].render(places_str, True, (96, 76, 54)), (pad, y))
+    y += 16
+
+    # Reisebezug (welche Gruppen der Gefährten durchqueren dieses Gebiet?)
+    if fell_lines:
+        y += 3
+        for line in fell_lines:
+            card.blit(fonts["tiny"].render(line, True, (62, 82, 48)), (pad, y))
+            y += 16
+
+    surf.blit(card, card_rect.topleft)
 
 
 # --------------------------------------------------------------------------- HUD panel
@@ -1929,13 +2085,14 @@ def play_button_geom():
 
 def play_button_rect():
     cx, cy, r = play_button_geom()
-    return pygame.Rect(cx - r - 2, cy - r - 2, 2 * (r + 2), 2 * (r + 2))
+    return pygame.Rect(cx - r - 6, cy - r - 6, 2 * (r + 6), 2 * (r + 6))
 
 
-def draw_play_button(surf, playing):
+def draw_play_button(surf, playing, mouse=(0, 0)):
     cx, cy, r = play_button_geom()
-    pygame.draw.circle(surf, (52, 48, 58), (cx, cy), r)
-    pygame.draw.circle(surf, GOLD, (cx, cy), r, 2)
+    hov = play_button_rect().collidepoint(mouse)
+    pygame.draw.circle(surf, (72, 66, 80) if hov else (52, 48, 58), (cx, cy), r)
+    pygame.draw.circle(surf, (242, 210, 126) if hov else GOLD, (cx, cy), r, 2)
     if playing:                                   # running -> Stop icon (square)
         pygame.draw.rect(surf, GOLD, (cx - 6, cy - 6, 12, 12))
     else:                                         # stopped -> Play icon (triangle)
@@ -1971,14 +2128,14 @@ def _draw_slider(surf, fonts, geom, label, value_text, pos):
     pygame.draw.circle(surf, (255, 255, 255), (int(kx), sy), 3)
 
 
-def draw_bottom_bar(surf, fonts, minute, speed, zoom, playing):
+def draw_bottom_bar(surf, fonts, minute, speed, zoom, playing, mouse=(0, 0)):
     sx = _bar_split_x()
     pygame.draw.rect(surf, PANEL_BG2, pygame.Rect(0, MAP_H, WIN_W, BAR_H))
     pygame.draw.line(surf, GOLD, (0, MAP_H), (WIN_W, MAP_H), 2)
     pygame.draw.line(surf, (70, 64, 60), (sx, MAP_H), (sx, MAP_H + BAR_H), 1)
 
     # --- Play / Stop button + timeline (left) --------------------------------
-    draw_play_button(surf, playing)
+    draw_play_button(surf, playing, mouse)
     x0, x1, ty = timeline_geom()
     pygame.draw.line(surf, (90, 84, 80), (x0, ty), (x1, ty), 3)
 
@@ -2067,13 +2224,27 @@ def run_calibration(screen, bg, fonts, tile_map=None, sharp=None):
     big = pygame.font.SysFont("Arial", 20, bold=True)
     panning = False
 
+    resize_events = {pygame.VIDEORESIZE}
+    for attr in ("WINDOWRESIZED", "WINDOWSIZECHANGED"):
+        ev_id = getattr(pygame, attr, None)
+        if ev_id is not None:
+            resize_events.add(ev_id)
+
     while True:
+        cur_surf = pygame.display.get_surface()
+        if cur_surf is not None:
+            screen = cur_surf
+            sw, sh = screen.get_size()
+            if sw != WIN_W or sh != WIN_H:
+                update_layout(sw, sh)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit(); sys.exit()
-            elif event.type == pygame.VIDEORESIZE:
-                screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
-                update_layout(event.w, event.h)
+            elif event.type in resize_events:
+                surf_now = pygame.display.get_surface()
+                if surf_now is not None:
+                    screen = surf_now
+                    update_layout(*screen.get_size())
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     save_calibration(coords); pygame.quit(); sys.exit()
@@ -2141,7 +2312,7 @@ def save_calibration(coords):
 
 
 def _toggle_fullscreen(screen):
-    """Schaltet ohne Neustart zwischen Fenster- und Vollbildmodus um (E1)."""
+    """Schaltet ohne Neustart sauber zwischen Fenster- und Vollbildmodus um (macOS SDL2-sicher)."""
     global FULLSCREEN, _WINDOWED_SIZE
     if not FULLSCREEN:
         _WINDOWED_SIZE = (WIN_W, WIN_H)
@@ -2150,6 +2321,9 @@ def _toggle_fullscreen(screen):
     else:
         FULLSCREEN = False
         screen = pygame.display.set_mode(_WINDOWED_SIZE, pygame.RESIZABLE)
+    surf = pygame.display.get_surface()
+    if surf is not None:
+        screen = surf
     update_layout(*screen.get_size())
     return screen
 
@@ -2170,7 +2344,8 @@ def _toggle_language():
 
 # --------------------------------------------------------------------------- Main loop
 def main():
-    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE, LANG, REGION_OV, WAR_BORDERS, SHOW_WAR_BORDERS
+    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
+    global LANG, REGION_OV, WAR_BORDERS, SHOW_WAR_BORDERS, SELECTED_REGION
     args = parse_app_args()
     LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
@@ -2183,10 +2358,14 @@ def main():
 
     pygame.init()
 
-    # Größeres Fenster passend zum Bildschirm wählen (E1)
-    info = pygame.display.Info()
-    init_w = min(1480, max(1060, int(info.current_w * 0.90))) if info.current_w > 0 else 1440
-    init_h = min(900, max(720, int(info.current_h * 0.88))) if info.current_h > 0 else 860
+    # Großes Fenster wählen, das inkl. macOS-Menüleiste & Dock vollständig sichtbar bleibt (E1)
+    try:
+        dw, dh = pygame.display.get_desktop_sizes()[0]
+    except (pygame.error, AttributeError, IndexError):
+        info = pygame.display.Info()
+        dw, dh = info.current_w, info.current_h
+    init_w = min(1440, max(1060, int(dw * 0.88))) if dw > 0 else 1360
+    init_h = min(840, max(680, int(dh * 0.80))) if dh > 0 else 800
     _WINDOWED_SIZE = (init_w, init_h)
 
     raw = None
@@ -2239,18 +2418,43 @@ def main():
     speed = 60.0                 # playback factor (film-seconds per real second)
     playing = True
     drag = None                  # one of: "time", "speed", "zoom", "pan"
+    pan_start = None
+    pan_moved = False
+
+    resize_events = {pygame.VIDEORESIZE}
+    for attr in ("WINDOWRESIZED", "WINDOWSIZECHANGED"):
+        ev_id = getattr(pygame, attr, None)
+        if ev_id is not None:
+            resize_events.add(ev_id)
 
     while True:
         dt = clock.tick(60) / 1000.0
+        # Immer synchron mit tatsächlicher SDL2-Fenstergröße bleiben (verhindert versetzte Klicks auf macOS!)
+        cur_surf = pygame.display.get_surface()
+        if cur_surf is not None:
+            screen = cur_surf
+            sw, sh = screen.get_size()
+            if sw != WIN_W or sh != WIN_H:
+                update_layout(sw, sh)
+                if raw is not None:
+                    bg = scale_background(raw)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit(); sys.exit()
-            elif event.type == pygame.VIDEORESIZE and not FULLSCREEN:
-                screen = pygame.display.set_mode((max(760, event.w), max(560, event.h)), pygame.RESIZABLE)
-                update_layout(*screen.get_size())
+            elif event.type in resize_events:
+                # In pygame 2 / SDL2 NIE set_mode() innerhalb von VIDEORESIZE aufrufen (bricht macOS-Klicks!)
+                surf_now = pygame.display.get_surface()
+                if surf_now is not None:
+                    screen = surf_now
+                    update_layout(*screen.get_size())
+                    if raw is not None:
+                        bg = scale_background(raw)
             elif event.type == pygame.KEYDOWN:
                 if event.key in (pygame.K_ESCAPE, pygame.K_q):
-                    if event.key == pygame.K_ESCAPE and FULLSCREEN:
+                    if event.key == pygame.K_ESCAPE and SELECTED_REGION is not None:
+                        SELECTED_REGION = None
+                    elif event.key == pygame.K_ESCAPE and FULLSCREEN:
                         screen = _toggle_fullscreen(screen)
                     else:
                         pygame.quit(); sys.exit()
@@ -2277,31 +2481,50 @@ def main():
                 if mx < MAP_W and my < MAP_H:
                     set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if WAR_BORDERS is not None and borders_btn_rect().collidepoint(event.pos):
+                pos = event.pos
+                if WAR_BORDERS is not None and borders_btn_rect().collidepoint(pos):
                     SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
-                elif lang_btn_rect().collidepoint(event.pos):
+                elif lang_btn_rect().collidepoint(pos):
                     _toggle_language()
-                elif sidebar_btn_rect().collidepoint(event.pos):
+                elif sidebar_btn_rect().collidepoint(pos):
                     _toggle_sidebar()
-                elif fullscreen_btn_rect().collidepoint(event.pos):
+                elif fullscreen_btn_rect().collidepoint(pos):
                     screen = _toggle_fullscreen(screen)
-                elif play_button_rect().collidepoint(event.pos):
-                    if minute >= TOTAL_RUNTIME:     # restart if already at the end
+                elif _DETAIL_CLOSE_RECT is not None and _DETAIL_CLOSE_RECT.collidepoint(pos):
+                    SELECTED_REGION = None
+                elif _DETAIL_CARD_RECT is not None and _DETAIL_CARD_RECT.collidepoint(pos):
+                    pass  # Klick im Detailfenster nicht an die Karte durchreichen
+                elif play_button_rect().collidepoint(pos):
+                    if minute >= TOTAL_RUNTIME:
                         minute = 0.0
                     playing = not playing
-                elif slider_hit_rect().collidepoint(event.pos):
-                    drag = "zoom" if event.pos[1] >= MAP_H + 54 else "speed"
+                elif slider_hit_rect().collidepoint(pos):
+                    drag = "zoom" if pos[1] >= MAP_H + 54 else "speed"
                     if drag == "zoom":
-                        set_zoom(zoom_from_x(event.pos[0]))
+                        set_zoom(zoom_from_x(pos[0]))
                     else:
-                        speed = speed_from_x(event.pos[0])
-                elif timeline_hit_rect().collidepoint(event.pos):
+                        speed = speed_from_x(pos[0])
+                elif timeline_hit_rect().collidepoint(pos):
                     drag = "time"; playing = False
-                    minute = time_from_x(event.pos[0])
-                elif event.pos[0] < MAP_W and event.pos[1] < MAP_H:          # left-drag on the map pans
+                    minute = time_from_x(pos[0])
+                elif pos[0] < MAP_W and pos[1] < MAP_H:
                     drag = "pan"
+                    pan_start = pos
+                    pan_moved = False
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                if drag == "pan" and not pan_moved and REGION_OV is not None:
+                    # Sauberer Klick ohne Ziehen -> Region auswählen / abwählen!
+                    pos = event.pos
+                    if pos[0] < MAP_W and pos[1] < MAP_H:
+                        clicked = REGION_OV.region_at_norm(screen_to_norm(pos[0], pos[1]), ZOOM, LANG)
+                        if clicked is not None and clicked[1] > 0:
+                            sel = (clicked[0], clicked[1])
+                            SELECTED_REGION = None if SELECTED_REGION == sel else sel
+                        else:
+                            SELECTED_REGION = None
                 drag = None
+                pan_start = None
+                pan_moved = False
             elif event.type == pygame.MOUSEMOTION:
                 if drag == "speed":
                     speed = speed_from_x(event.pos[0])
@@ -2310,42 +2533,49 @@ def main():
                 elif drag == "time":
                     minute = time_from_x(event.pos[0])
                 elif drag == "pan":
-                    sc = eff_scale()
-                    CAM_X -= event.rel[0] / sc
-                    CAM_Y -= event.rel[1] / sc
-                    clamp_camera()
+                    if not pan_moved and pan_start is not None:
+                        if math.hypot(event.pos[0] - pan_start[0], event.pos[1] - pan_start[1]) >= 5.0:
+                            pan_moved = True
+                    if pan_moved:
+                        sc = eff_scale()
+                        CAM_X -= event.rel[0] / sc
+                        CAM_Y -= event.rel[1] / sc
+                        clamp_camera()
 
         keys = pygame.key.get_pressed()
         mouse = pygame.mouse.get_pos()
-        update_hover(mouse, drag)
+        update_hover(mouse, drag if (drag != "pan" or pan_moved) else None)
         if keys[pygame.K_LEFT]:
             minute = max(0, minute - speed / 60 * dt * 3); playing = False
         if keys[pygame.K_RIGHT]:
             minute = min(TOTAL_RUNTIME, minute + speed / 60 * dt * 3); playing = False
 
         if playing:
-            minute += speed / 60.0 * dt      # speed = film-seconds per real second
+            minute += speed / 60.0 * dt
             if minute >= TOTAL_RUNTIME:
                 minute = TOTAL_RUNTIME; playing = False
 
         day = minute_to_day(minute)
         draw_map_background(screen, bg, sharp, tile_map)
-        screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))   # keep markers inside the map
+        screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))
         view = current_view()
         if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
             WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H)
         if REGION_OV is not None:
             REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
+            if SELECTED_REGION is not None:
+                REGION_OV.draw_region_highlight(screen, SELECTED_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, selected=True)
             if HOVER_REGION is not None and HOVER_TRACK is None:
-                REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
+                if SELECTED_REGION is None or (HOVER_REGION[0], HOVER_REGION[1]) != SELECTED_REGION:
+                    REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
         draw_waypoints(screen)
         draw_tracks(screen, day)
         draw_fallen(screen, day)
-        draw_region_banner(screen, fonts)
+        draw_region_banner(screen, fonts, day=day, mouse=mouse)
         draw_map_controls(screen, fonts, mouse, day=day)
         screen.set_clip(None)
         draw_panel(screen, fonts, minute, day, playing)
-        draw_bottom_bar(screen, fonts, minute, speed, ZOOM, playing)
+        draw_bottom_bar(screen, fonts, minute, speed, ZOOM, playing, mouse=mouse)
         draw_cursor(screen)
         pygame.display.flip()
 

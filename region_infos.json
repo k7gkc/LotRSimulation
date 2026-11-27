@@ -1,0 +1,177 @@
+{
+  "_beschreibung": "Kuratierte Zusatzinfos (DE & EN) zu Regionen Mittelerdes sowie Übersetzungen für Geländearten für das anklickbare Detailfenster.",
+  "terrain_names": {
+    "ebene":          {"de": "Ebenen", "en": "Plains"},
+    "ackerland":      {"de": "Ackerland", "en": "Farmland"},
+    "steppe":         {"de": "Steppe", "en": "Steppe"},
+    "wueste":         {"de": "Wüste", "en": "Desert"},
+    "sumpf":          {"de": "Sumpf", "en": "Marshes"},
+    "wald_laub":      {"de": "Laubwald", "en": "Woodland"},
+    "wald_nadel":     {"de": "Nadelwald", "en": "Pine Forest"},
+    "wald_dschungel": {"de": "Dschungel", "en": "Jungle"},
+    "huegel":         {"de": "Hügel", "en": "Hills"},
+    "gebirge":        {"de": "Gebirge", "en": "Mountains"},
+    "schnee":         {"de": "Schnee & Eis", "en": "Snow & Ice"},
+    "vulkan":         {"de": "Vulkanland", "en": "Volcanic Ash"}
+  },
+  "culture_overrides": {
+    "wastelands": {"de": "Unbewohnte Wildnis", "en": "Uninhabited Wilderness"},
+    "rohirrim": {"de": "Rohirrim", "en": "Rohirrim"},
+    "gondorian": {"de": "Gondorer", "en": "Gondorians"},
+    "belfalathrim": {"de": "Gondorer (Belfalas)", "en": "Gondorians (Belfalas)"},
+    "hobbit": {"de": "Hobbits", "en": "Hobbits"},
+    "shire": {"de": "Auenland-Hobbits", "en": "Shire Hobbits"},
+    "breelander": {"de": "Breeländer", "en": "Breelanders"},
+    "breemen": {"de": "Breeländer", "en": "Bree-men"},
+    "dunedain": {"de": "Dúnedain", "en": "Dúnedain"},
+    "arnorian": {"de": "Arnorier", "en": "Arnorians"},
+    "dunlending": {"de": "Dunländer", "en": "Dunlendings"},
+    "isengard_dunlending": {"de": "Isengarter & Uruk-hai", "en": "Isengarders & Uruk-hai"},
+    "galadhrim": {"de": "Galadhrim (Elben)", "en": "Galadhrim (Elves)"},
+    "noldor": {"de": "Noldor (Elben)", "en": "Noldor (Elves)"},
+    "sindar": {"de": "Sindar (Elben)", "en": "Sindar (Elves)"},
+    "silvan": {"de": "Waldelben", "en": "Silvan Elves"},
+    "longbeards": {"de": "Langbärte (Zwerge)", "en": "Longbeards (Dwarves)"},
+    "mordor_uruk": {"de": "Mordor-Uruks & Orks", "en": "Mordor Uruks & Orcs"},
+    "isengard_uruk": {"de": "Uruk-hai (Isengart)", "en": "Uruk-hai (Isengard)"},
+    "morannon_orc": {"de": "Mordor-Orks", "en": "Mordor Orcs"},
+    "gorgoroth_orc": {"de": "Gorgoroth-Orks", "en": "Gorgoroth Orcs"},
+    "moria_orc": {"de": "Nebelgebirgs-Orks", "en": "Misty Mountain Orcs"},
+    "ungol_orc": {"de": "Mordor-Orks", "en": "Mordor Orcs"},
+    "nurnoth": {"de": "Núrnoth", "en": "Núrnoth"}
+  },
+  "descriptions": {
+    "d_shire": {
+      "de": "Fruchtbares, friedliches Hügelland der Hobbits westlich des Brandywine – Heimat von Beutelsend, Hobbingen und dem Grünen Drachen.",
+      "en": "Fertile, peaceful rolling hills of the Hobbits west of the Brandywine – home of Bag End, Hobbiton, and the Green Dragon."
+    },
+    "d_nan_turath": {
+      "de": "Kreuzung der Großen Oststraße und des Grünwegs. Hier leben Menschen und Hobbits Seite an Seite rund um das Gasthaus Zum Tänzelnden Pony.",
+      "en": "Crossroads of the Great East Road and the Greenway, where Men and Hobbits live side by side around the Prancing Pony."
+    },
+    "d_emyn_sul": {
+      "de": "Windige Hügelkette mit dem alten Wachturm Amon Sûl (Wetterspitze), einst Bollwerk des Nordkönigreichs Arnor.",
+      "en": "Windswept hills crowned by the ruined watchtower of Amon Sûl (Weathertop), once a fortress of Arnor."
+    },
+    "k_imladris": {
+      "de": "Verborgenes Elbental im Westfuß des Nebelgebirges – Elronds letztes heimeliges Haus und Ort des Rats über den Einen Ring.",
+      "en": "Hidden elven valley at the foot of the Misty Mountains – Elrond's Last Homely House and seat of the Council."
+    },
+    "d_imladris": {
+      "de": "Verborgenes Elbental im Westfuß des Nebelgebirges – Elronds letztes heimeliges Haus und Ort des Rats über den Einen Ring.",
+      "en": "Hidden elven valley at the foot of the Misty Mountains – Elrond's Last Homely House and seat of the Council."
+    },
+    "k_khazad_dum": {
+      "de": "Uraltes Zwergenreich tief unter dem Nebelgebirge, seit dem Erwachen des Balrogs von Orks und Schatten besetzt.",
+      "en": "Ancient dwarven realm beneath the Misty Mountains, overrun by Orcs and Durin's Bane since the Third Age."
+    },
+    "k_lothlorien": {
+      "de": "Der Goldene Wald der Mallorn-Bäume, geschützt durch Galadriels Ring Nenya – Zuflucht der Gefährten nach Moria.",
+      "en": "The Golden Wood of Mallorn trees, sheltered by Galadriel's Ring Nenya and haven for the Fellowship after Moria."
+    },
+    "d_lorien": {
+      "de": "Herz des Goldenen Waldes rund um die Baumstadt Caras Galadhon am Zusammenfluss von Silberlauf und Anduin.",
+      "en": "Heart of the Golden Wood around the treetop city of Caras Galadhon where Silverlode meets Anduin."
+    },
+    "k_rohan": {
+      "de": "Weite Grasebenen der Pferdeherren (Riddermark) zwischen Fangorn, Anduin und dem Weißen Gebirge – treuer Verbündeter Gondors.",
+      "en": "Vast grasslands of the Horse-lords (Riddermark) between Fangorn, Anduin, and the White Mountains – staunch ally of Gondor."
+    },
+    "d_westfold": {
+      "de": "Westliches Markgebiet Rohans zwischen den Furten des Isen und Edoras – Heimat der Bergfestung Helms Klamm (Hornburg).",
+      "en": "Western march of Rohan between the Fords of Isen and Edoras – home to the fortress of Helm's Deep (Hornburg)."
+    },
+    "d_thefolde": {
+      "de": "Königsland Rohans rund um Edoras, die Goldene Halle Meduseld und das Bergheiligtum Dunharg.",
+      "en": "Royal heartland of Rohan around Edoras, the Golden Hall of Meduseld, and the mountain refuge of Dunharrow."
+    },
+    "d_eastfold": {
+      "de": "Östliche Ausläufer Rohans entlang der Großen Weststraße Richtung Anórien und Gondor.",
+      "en": "Eastern marches of Rohan along the Great West Road leading toward Anórien and Gondor."
+    },
+    "k_isengard": {
+      "de": "Ringfestung um den schwarzen Turm Orthanc am Südende des Nebelgebirges – Sitz Sarumans und Schmiede seiner Uruk-hai-Heere.",
+      "en": "Ring-fortress around the black tower of Orthanc at the southern tip of the Misty Mountains – Saruman's seat and Uruk-hai foundry."
+    },
+    "d_isengard": {
+      "de": "Tal Nan Curunír rund um den Turm Orthanc – im März 3019 von Baumbart und den Ents überrannt und geflutet.",
+      "en": "Vale of Nan Curunír around Orthanc – stormed and flooded by Treebeard and the Ents in March 3019."
+    },
+    "e_gondor": {
+      "de": "Das mächtige Südkönigreich der Dúnedain, letztes Bollwerk der Freien Völker gegen den Schatten Mordors.",
+      "en": "The mighty southern kingdom of the Dúnedain, foremost bulwark of the Free Peoples against the shadow of Mordor."
+    },
+    "d_minas_tirith": {
+      "de": "Die Weiße Stadt der Könige und die ummauerten Pelennor-Felder – Schauplatz der größten Schlacht des Ringkriegs.",
+      "en": "The White City of the Kings and the walled Pelennor Fields – site of the decisive battle of the War of the Ring."
+    },
+    "k_anorien": {
+      "de": "Nördliche Kernprovinz Gondors mit den Leuchtfeuern entlang des Weißen Gebirges, Osgiliath und Minas Tirith.",
+      "en": "Northern heartland of Gondor holding the warning beacons along the White Mountains, Osgiliath, and Minas Tirith."
+    },
+    "k_ithilien": {
+      "de": "Gartenland zwischen Anduin und Schattengebirge – einst blühendes Lehen Gondors, im Ringkrieg umkämpftes Grenzland.",
+      "en": "Fair garden-land between Anduin and the Mountains of Shadow – fiercely contested frontier during the War of the Ring."
+    },
+    "d_forithilien": {
+      "de": "Nord-Ithilien mit dem verborgenen Waldläufer-Versteck Henneth Annûn und dem Feld von Cormallen.",
+      "en": "North Ithilien, hiding Faramir's ranger refuge at Henneth Annûn and the Field of Cormallen."
+    },
+    "d_minas_ithil": {
+      "de": "Morgultal und die unheimliche Festung Minas Morgul, Sitz des Hexenkönigs und Ausfalltor der Heere Mordors.",
+      "en": "Morgul Vale and the dread fortress of Minas Morgul, seat of the Witch-king and sally-port of Mordor's hosts."
+    },
+    "e_mordor": {
+      "de": "Das Schwarze Land Saurons, umringt von Aschen- und Schattengebirge – geprägt von Gorgoroth, Barad-dûr und dem Schicksalsberg.",
+      "en": "The Black Land of Sauron, walled by the Ash and Shadow Mountains – dominated by Gorgoroth, Barad-dûr, and Mount Doom."
+    },
+    "d_barad_dur": {
+      "de": "Die verödete Aschenebene Gorgoroth mit dem Dunklen Turm Barad-dûr und dem Feuerberg Orodruin (Schicksalsberg).",
+      "en": "The blasted ash-plain of Gorgoroth containing the Dark Tower Barad-dûr and Mount Doom (Orodruin)."
+    },
+    "d_udun": {
+      "de": "Tiefes Kesseltal hinter dem Schwarzen Tor (Morannon) – nördliche Hauptpforte und Rüstungskammer Mordors.",
+      "en": "Deep volcanic valley behind the Black Gate (Morannon) – Mordor's fortified northern entrance."
+    },
+    "k_nurn": {
+      "de": "Fruchtbarerer Süden Mordors am Binnenmeer Núrnen, wo versklavte Völker die Heere Saurons versorgen mussten.",
+      "en": "More fertile southern plains around the Sea of Núrnen, worked by enslaved peoples to feed Sauron's armies."
+    },
+    "d_dagorlad": {
+      "de": "Ödes Schlachtfeld des Letzten Bündnisses und die unheimlichen Totensümpfe vor dem Schwarzen Tor.",
+      "en": "Barren battle-plain of the Last Alliance and the haunted Dead Marshes before the Black Gate."
+    },
+    "d_emyn_muil": {
+      "de": "Zerklüftetes, schwer passierbares Felsenlabyrinth zu beiden Seiten des Nen Hithoel und der Rauros-Fälle.",
+      "en": "Craggy, treacherous labyrinth of razor-sharp hills flanking Nen Hithoel and the Falls of Rauros."
+    },
+    "k_lasgalen": {
+      "de": "Riesiger Urwald östlich des Anduin – im Norden Reich König Thranduils, im Süden vom Schatten Dol Guldurs bedroht.",
+      "en": "Vast primeval forest east of the Anduin – Thranduil's Woodland Realm in the north, shadowed by Dol Guldur in the south."
+    },
+    "e_arnor": {
+      "de": "Einstiges Nordkönigreich der Dúnedain in Eriador – zu Beginn des Ringkriegs weitgehend verödet und von Waldläufern geschützt.",
+      "en": "Ancient northern kingdom of the Dúnedain in Eriador – largely ruined and quietly guarded by the Rangers."
+    },
+    "e_lindon": {
+      "de": "Letztes westliches Elbenreich jenseits der Blauen Berge mit den Grauen Anfurten (Mithlond), von wo die Schiffe nach Westen segeln.",
+      "en": "Westernmost elven realm beyond the Blue Mountains, home to the Grey Havens (Mithlond) from which ships sail West."
+    },
+    "e_haradwaith": {
+      "de": "Weite Wüsten- und Steppenlande im Süden – Heimat der Haradrim, Korsaren und Mûmakil, im Ringkrieg mit Mordor verbündet.",
+      "en": "Vast southern deserts and savannahs – home of the Haradrim, Corsairs, and Mûmakil, allied with Mordor."
+    },
+    "e_rhun": {
+      "de": "Ausgedehnte Steppenreiche rund um das Meer von Rhûn im Osten – Heimat der Ostlinge.",
+      "en": "Expansive eastern steppes around the Sea of Rhûn – homeland of the Easterlings."
+    },
+    "prov:3188": {
+      "de": "Uralter, dunkler Wald am Südostfuß des Nebelgebirges – Heimat Baumbarts und der Ents, Hüter der Bäume.",
+      "en": "Ancient, deep forest at the southeastern eaves of the Misty Mountains – home of Treebeard and the Ents."
+    },
+    "prov:1256": {
+      "de": "Langer Bergsee des Anduin zwischen Argonath, Amon Hen und den tosenden Rauros-Fällen – Ort des Zerbrechens der Gemeinschaft.",
+      "en": "Long lake of the Anduin between the Argonath, Amon Hen, and the Falls of Rauros – where the Fellowship broke."
+    }
+  }
+}
