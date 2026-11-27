@@ -1,0 +1,54 @@
+{
+  "_beschreibung": "Eigene Stilwerte für die Mittelerde-Karte im Stil von Realms in Exile (abgestimmt auf PARCHMENT und INK in middle_earth_hud.py).",
+  "scale": 2,
+  "tile_size": 512,
+  "chunk_size": 2048,
+  "chunk_margin": 128,
+  "seed": 3019,
+  "font": "assets/karte_stil/fonts/UncialAntiqua-Regular.ttf",
+  "farben": {
+    "pergament_hell": [224, 212, 186],
+    "pergament_basis": [211, 196, 168],
+    "pergament_fleck": [186, 168, 138],
+    "tinte": [54, 40, 28],
+    "tinte_weich": [78, 60, 44],
+    "tinte_wasser": [38, 72, 80],
+    "meer_tief": [132, 150, 144],
+    "meer_kueste": [112, 133, 129],
+    "see": [126, 146, 142],
+    "fluss_gross": [124, 144, 140],
+    "fluss_linie": [72, 60, 48],
+    "fluss_kern": [120, 140, 136],
+    "welle": [62, 54, 44],
+    "strasse": [86, 66, 48],
+    "gelaende_washes": {
+      "wueste": [222, 202, 164, 0.36],
+      "steppe": [204, 188, 154, 0.22],
+      "ackerland": [224, 212, 174, 0.25],
+      "sumpf": [172, 174, 146, 0.34],
+      "schnee": [232, 230, 224, 0.50],
+      "vulkan": [158, 142, 128, 0.44],
+      "wald_laub": [188, 186, 154, 0.20],
+      "wald_nadel": [178, 178, 150, 0.24],
+      "wald_dschungel": [174, 182, 148, 0.26]
+    }
+  },
+  "relief": {
+    "staerke": 0.14,
+    "licht_winkel_deg": 315
+  },
+  "kueste": {
+    "linienbreite_2x": 2.2,
+    "wellen_max_dist_1x": 52,
+    "wellen_abstand_2x": 10
+  },
+  "symbole": {
+    "gebirge_min_abstand_1x": 12.5,
+    "huegel_min_abstand_1x": 25.0,
+    "wald_laub_min_abstand_1x": 7.6,
+    "wald_nadel_min_abstand_1x": 7.2,
+    "wald_dschungel_min_abstand_1x": 8.8,
+    "sumpf_min_abstand_1x": 14.5,
+    "wueste_min_abstand_1x": 30.0
+  }
+}
