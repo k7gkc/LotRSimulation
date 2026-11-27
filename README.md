@@ -27,7 +27,11 @@ python3 middle_earth_hud.py
 | drag the zoom slider    | zoom the map 1× … 100× (bottom-right, lower) |
 | mouse wheel on the map  | zoom in/out toward the cursor                |
 | drag on the map         | pan when zoomed in (the gauntlet cursor closes into a fist and grabs the map) |
-| `0`                     | reset zoom to 1×                             |
+| `0`                     | reset zoom to 1× (journey view)              |
+| `F` / `F11`             | toggle fullscreen (also top-right button)    |
+| `Tab`                   | show / hide sidebar (also top-right button)  |
+| `L`                     | switch language DE / EN (also top-right btn) |
+| `B`                     | toggle dynamic War of the Ring borders       |
 | click/drag the timeline | jump to any moment (bottom-left)             |
 | `R`                     | reset to the start                           |
 | `Esc`                   | quit                                         |
@@ -115,12 +119,46 @@ defaults automatically.
 - `assets/MAP_LICENSE.txt` — source & licence of the map.
 - `locations.json` — created only by calibration (optional).
 
-## Map licence
+## Custom detailed map (optional, private CK3 data)
 
-The map is from **Wikimedia Commons** ("Map of Middle-Earth", author: *k1tesurfen*)
-and is licensed under **CC BY-SA 4.0**. It is embedded here for personal use;
-any redistribution requires attribution and the same licence. See
-`assets/MAP_LICENSE.txt`.
+In addition to the built-in Wikimedia map (`--map wikimedia`), the HUD supports a
+**self-drawn high-resolution Middle-earth map** (16,384 × 11,264 px tile pyramid,
+styled after *Realms in Exile* parchment maps) with zoom-dependent region hover,
+HUD region display (`zieht durch: Westfold (Rohan)`) and timeline-driven War of
+the Ring borders.
+
+> **Private use only:** The underlying geographical source data come from the
+> Crusader Kings III mod *LotR: Realms in Exile* and are **not** included in this
+> repository. Neither the mod data folder (`../ck3-kartendaten/`) nor the
+> generated cache (`.mapcache/`) may be committed or redistributed.
+
+### Setup & build (optional)
+
+1. Install optional map-generation dependencies:
+   ```bash
+   python3 -m pip install -r requirements-karte.txt
+   ```
+2. Import geographical data into `.mapcache/import/`:
+   ```bash
+   python3 tools/karte_import.py --map-data ../ck3-kartendaten
+   ```
+3. Draw the 5-level 512-px tile pyramid into `.mapcache/tiles/`:
+   ```bash
+   python3 tools/karte_zeichnen.py
+   ```
+4. Launch the simulation (uses the custom map automatically when `.mapcache/tiles/` exists):
+   ```bash
+   python3 middle_earth_hud.py --map eigene --lang de
+   # Fallback without mod data / Pillow / numpy:
+   python3 middle_earth_hud.py --map wikimedia
+   ```
+
+## Map & font licences
+
+- The fallback map is from **Wikimedia Commons** ("Map of Middle-Earth", author: *k1tesurfen*)
+  and is licensed under **CC BY-SA 4.0**. See `assets/MAP_LICENSE.txt`.
+- The map font **Uncial Antiqua** (`assets/karte_stil/fonts/UncialAntiqua-Regular.ttf`)
+  is licensed under the **SIL Open Font License 1.1** (`assets/karte_stil/fonts/OFL-UncialAntiqua.txt`).
 
 ## Timeline
 
