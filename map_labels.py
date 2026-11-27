@@ -105,6 +105,9 @@ class MapLabels:
         if typ == "meer":
             fg = tuple(self.farben.get("tinte_wasser", [42, 58, 70]))
             halo = tuple(self.farben.get("meer_tief", [140, 166, 174]))
+        elif typ == "fluss":
+            fg = (38, 66, 84)
+            halo = tuple(self.farben.get("pergament_hell", [238, 229, 208]))
         else:
             fg = tuple(self.farben.get("tinte", [48, 34, 24]))
             halo = tuple(self.farben.get("pergament_hell", [238, 229, 208]))
@@ -166,7 +169,8 @@ class MapLabels:
 
         for lb in self.labels:
             min_z = float(lb.get("min_zoom", 0.0))
-            if zoom < min_z:
+            max_z = float(lb.get("max_zoom", 99.0))
+            if zoom < min_z or zoom > max_z + 0.5:
                 continue
             lx_data = float(lb["x"])
             ly_data = float(lb["y"])
@@ -178,25 +182,34 @@ class MapLabels:
             if sx < -260 or sx > map_w + 260 or sy < -160 or sy > map_h + 160:
                 continue
 
-            raw_sz = float(lb["size"]) * px_per_1x * 1.15
-            # Zu winzige oder riesige Beschriftungen sanft begrenzen
-            if raw_sz < 9.0:
+            typ = lb.get("typ", "region")
+            scale_k = 1.05 if typ == "fluss" else 1.12
+            raw_sz = float(lb["size"]) * px_per_1x * scale_k
+            # Zu winzige Beschriftungen überspringen
+            if raw_sz < 8.5:
                 continue
             # Auf 2-px-Schritte quantisieren -> 100% Cache-Treffer beim Schieben!
-            size_px = max(11, min(58, int(round(raw_sz / 2.0) * 2)))
-            tracking_px = max(0, int(round(float(lb.get("tracking", 0)) * px_per_1x * 0.95)))
+            max_px = 24 if typ == "fluss" else 54
+            size_px = max(10, min(max_px, int(round(raw_sz / 2.0) * 2)))
+            tracking_px = max(0, int(round(float(lb.get("tracking", 0)) * px_per_1x * 0.90)))
             angle = float(lb.get("angle", 0.0))
-            typ = lb.get("typ", "region")
             text = lb.get("en") if lang == "en" else lb.get("text")
             if not text:
                 text = lb.get("text", "")
 
             sp = self._render_sprite(text, size_px, tracking_px, angle, typ)
-            surf.blit(sp, (int(round(sx - sp.get_width() * 0.5)), int(round(sy - sp.get_height() * 0.5))))
+            # Sanftes Ausblenden beim Überschreiten von max_zoom (z. B. riesige Reichsnamen im Detail-Zoom)
+            if zoom > max_z:
+                fade = max(0.0, 1.0 - (zoom - max_z) / 0.5)
+                sp2 = sp.copy()
+                sp2.set_alpha(int(255 * fade))
+                surf.blit(sp2, (int(round(sx - sp.get_width() * 0.5)), int(round(sy - sp.get_height() * 0.5))))
+            else:
+                surf.blit(sp, (int(round(sx - sp.get_width() * 0.5)), int(round(sy - sp.get_height() * 0.5))))
 
     def draw_moria_chambers(self, surf, view, base_w, base_h, map_w, map_h, zoom, moria_selected, lang="de"):
-        """Zeichnet die Namen der Innenberg-Hallen von Moria bei Auswahl oder sehr hohem Zoom."""
-        if not moria_selected and zoom < 3.8:
+        """Zeichnet die Namen der Innenberg-Hallen von Moria in der Detail-Stufe (>= 2.5x) oder bei Auswahl."""
+        if not moria_selected and zoom < 2.5:
             return
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:

@@ -279,17 +279,6 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
     water_pad[:, 2:] |= not_land[:, :-2]
     water_pad[:, :-2] |= not_land[:, 2:]
 
-    # Unterirdische Hallen (Moria, Erebor usw.) von Oberflächen-Bergsymbolen freihalten,
-    # damit der ausgehauene Grundriss im Berg nicht von Gipfeln überdeckt wird!
-    if sub_mask is not None:
-        sub_pad = sub_mask.copy()
-        for sh in (3, 6):
-            sub_pad[sh:, :] |= sub_mask[:-sh, :]
-            sub_pad[:-sh, :] |= sub_mask[sh:, :]
-            sub_pad[:, sh:] |= sub_mask[:, :-sh]
-            sub_pad[:, :-sh] |= sub_mask[:, sh:]
-        water_pad |= sub_pad
-
     # 1. Gebirge: Kamm-Stärke aus Höhe + lokaler Prominenz + Gebirgs-Dichte
     hm_half = heightmap[::2, ::2].astype(np.float32)
     # Schneller Box-Blur (Radius 9 auf 4096x2816 = ~18 px in 1x) zur Kamm-Erkennung
@@ -670,46 +659,9 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
         ca = np.clip(coast_band * 0.94, 0.0, 0.94)[:, :, None]
         rgb = rgb * (1.0 - ca) + ink * ca
 
-    # 6b. Innenberg-Ansicht für unterirdische Zwergenhallen (v. a. Moria / Khazad-dûm, Erebor)
-    sub_pids_full = _G.get("sub_pids")
-    if sub_pids_full is not None:
-        sp_sub = sub_pids_full[sy0:sy1, sx0:sx1]
-        if np.any(sp_sub > 0):
-            # Exakte Nearest-2x-Abbildung für gestochen scharfe Hallen, Gänge und Säulen
-            ox = x0_2x - sx0 * scale
-            oy = y0_2x - sy0 * scale
-            sp_2x = np.repeat(np.repeat(sp_sub, scale, axis=0), scale, axis=1)[oy:oy + h_2x, ox:ox + w_2x]
-            in_hall = sp_2x > 0
-            # Dunkler Felsrahmen (6 px rund um die ausgehauenen Kammern)
-            rock_dil = in_hall.copy()
-            for rstep in (2, 4, 6):
-                rock_dil[rstep:, :] |= in_hall[:-rstep, :]
-                rock_dil[:-rstep, :] |= in_hall[rstep:, :]
-                rock_dil[:, rstep:] |= in_hall[:, :-rstep]
-                rock_dil[:, :-rstep] |= in_hall[:, rstep:]
-            rock_rim = rock_dil & (~in_hall)
-            if np.any(rock_rim):
-                rock_col = np.array([86.0, 74.0, 62.0], dtype=np.float32)
-                rgb[rock_rim] = rgb[rock_rim] * 0.45 + rock_col * 0.55
-
-            # Heller, klar ablesbarer gehauener Steinboden in den Hallen & Gängen
-            floor_col = np.array([228.0, 212.0, 178.0], dtype=np.float32)
-            rgb[in_hall] = rgb[in_hall] * 0.35 + floor_col * 0.65
-
-            # Feine innere Kammer-Grenzen zwischen angrenzenden Hallen
-            inner_edge = np.zeros_like(in_hall)
-            inner_edge[:-1, :] |= (sp_2x[:-1, :] > 0) & (sp_2x[1:, :] > 0) & (sp_2x[:-1, :] != sp_2x[1:, :])
-            inner_edge[:, :-1] |= (sp_2x[:, :-1] > 0) & (sp_2x[:, 1:] > 0) & (sp_2x[:, :-1] != sp_2x[:, 1:])
-            rgb[inner_edge] = rgb[inner_edge] * 0.45 + np.array([112.0, 88.0, 62.0], dtype=np.float32) * 0.55
-
-            # Gestochen scharfe Außenwände & Säulen-Konturen (2 px in dunkler Sepia-Tinte)
-            wall_edge = np.zeros_like(in_hall)
-            wall_edge[:-1, :] |= (in_hall[:-1, :] != in_hall[1:, :])
-            wall_edge[1:, :] |= (in_hall[:-1, :] != in_hall[1:, :])
-            wall_edge[:, :-1] |= (in_hall[:, :-1] != in_hall[:, 1:])
-            wall_edge[:, 1:] |= (in_hall[:, :-1] != in_hall[:, 1:])
-            wall_col = np.array([54.0, 40.0, 28.0], dtype=np.float32)
-            rgb[wall_edge] = rgb[wall_edge] * 0.15 + wall_col * 0.85
+    # Hinweis: Unterirdische Hallen (Moria, Erebor, Gundabad) werden NICHT in die
+    # Grundkacheln gebacken, sondern erst in der Detail-Zoomstufe (>= 2.2x) bzw. bei
+    # Regionsauswahl dynamisch & gestochen scharf in region_overlay.py eingeblendet!
 
     # Ab hier Zeichenoperationen in PIL (Vektor-Flüsse, Straßen, Symbole, Schrift)
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))

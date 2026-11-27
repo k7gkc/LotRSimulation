@@ -60,9 +60,11 @@ class RegionOverlay:
 
         self._hl_cache = {}          # ("sel"|"hov", tier, idx, zkey) -> (surf, vx0, vy0)
         self._border_cache = {"zkey": None, "surf": None}
+        self._sub_cache = {"zkey": None, "surf": None}
         self._route_regions_cache = {}
         self._route_tier_hits = {}   # (tier, idx) -> [track_name, ...]
         self._moria_lut = None       # bool[max_pid] für die Innenberg-Hallen von Moria
+        self._sub_lut = None         # bool[max_pid] für alle unterirdischen Zwergenhallen (ab Zoom >= 2.0x)
 
         self._build_tier_luts()
 
@@ -152,13 +154,23 @@ class RegionOverlay:
             self.tier_id_to_key[tier] = idx_to_key
             self.tier_members[tier] = members
 
-        # Lookup-Tabelle aller Innenberg-Provinzen von Moria (Khazad-dûm)
+        # Lookup-Tabellen für Innenberg-Hallen (Moria & weitere unterirdische Zwergenreiche)
+        sub_duchies = {
+            "d_zirakzigil", "d_barazinbar", "d_bundushathur",
+            "d_erebor", "d_gundabad", "d_goblin_town",
+            "d_belegost", "d_nogrod", "d_thakalgund",
+        }
         moria_lut = np.zeros(max_pid, dtype=bool)
+        sub_lut = np.zeros(max_pid, dtype=bool)
         for pid_str, p in self.provs.items():
             pid = int(pid_str)
-            if pid < max_pid and p.get("k") == "k_khazad_dum":
-                moria_lut[pid] = True
+            if pid < max_pid:
+                if p.get("k") == "k_khazad_dum":
+                    moria_lut[pid] = True
+                if p.get("d") in sub_duchies or ("dwarven" in p.get("holding", "") and p.get("terrain") == "gebirge"):
+                    sub_lut[pid] = True
         self._moria_lut = moria_lut
+        self._sub_lut = sub_lut
 
     def is_moria_region(self, region_tuple):
         """Prüft, ob die gewählte Region zu Moria / Khazad-dûm (Innenberg-Ansicht) gehört."""
@@ -214,9 +226,10 @@ class RegionOverlay:
         return int(self.prov_full[fy, fx])
 
     def tier_for_zoom(self, zoom):
-        if zoom <= 1.15:
+        """3 klare Zoomstufen: Übersicht (< 1.50x) -> Regionen (1.50–2.35x) -> Details (>= 2.35x)."""
+        if zoom < 1.50:
             return "realm"
-        if zoom <= 2.30:
+        if zoom < 2.35:
             return "duchy"
         return "county"
 
@@ -555,11 +568,87 @@ class RegionOverlay:
     def draw_hover_highlight(self, surf, info, view, base_w, base_h, map_w, map_h):
         self.draw_region_highlight(surf, info, view, base_w, base_h, map_w, map_h, selected=False)
 
-    def draw_medium_borders(self, surf, zoom, view, base_w, base_h, map_w, map_h):
-        """Zeichnet ab mittlerem Zoom (> 1.15x) gestochen scharfe 1-px Sepia-Tintengrenzen."""
-        if zoom <= 1.15:
+    def draw_subterranean_halls(self, surf, zoom, view, base_w, base_h, map_w, map_h):
+        """Blendet unterirdische Zwergenhallen (Moria, Erebor, Gundabad) erst ab der
+        Detail-Zoomstufe (>= 2.0x) gestochen scharf im Berginneren ein – nicht bei Standard-Zoom!"""
+        if zoom < 2.00 or self._sub_lut is None:
             return
-        tier = "county" if zoom > 2.6 else "duchy"
+        vx, vy, vw, vh = view
+        dx, dy = map_w / vw, map_h / vh
+        fade = min(1.0, (zoom - 2.00) / 0.45)
+        alpha_q = int(round(fade * 10))  # 10 Stufen fürs sanfte Einblenden
+        zkey = (alpha_q, round(vw, 3), round(vh, 3), map_w, map_h)
+
+        c = self._sub_cache
+        if c.get("zkey") == zkey:
+            if c.get("surf") is None:
+                return
+            ox = int(round((c["vx0"] - vx) * dx))
+            oy = int(round((c["vy0"] - vy) * dy))
+            if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
+                surf.blit(c["surf"], (ox, oy))
+                return
+
+        np = self.np
+        pad = self.PAD_PX
+        pw = map_w + 2 * pad
+        ph_px = map_h + 2 * pad
+        vx0 = vx - pad / dx
+        vy0 = vy - pad / dy
+
+        xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
+        ys = np.round((vy0 + np.arange(ph_px, dtype=np.float64) / dy) * (self.fh / base_h)).astype(np.int32)
+        valid_x = (xs >= 0) & (xs < self.fw)
+        valid_y = (ys >= 0) & (ys < self.fh)
+        pids = self.prov_full[np.clip(ys, 0, self.fh - 1)[:, None], np.clip(xs, 0, self.fw - 1)[None, :]]
+        safe_pids = np.where(pids < len(self._sub_lut), pids, 0)
+        in_hall = self._sub_lut[safe_pids]
+        if not np.all(valid_x):
+            in_hall[:, ~valid_x] = False
+        if not np.all(valid_y):
+            in_hall[~valid_y, :] = False
+
+        if not np.any(in_hall):
+            self._sub_cache = {"zkey": zkey, "surf": None}
+            return
+
+        # Dunkler Felsrahmen rund um die ausgehauenen Hallen
+        rock_dil = in_hall.copy()
+        for rstep in (3, 7, 11):
+            if rstep < ph_px and rstep < pw:
+                rock_dil[rstep:, :] |= in_hall[:-rstep, :]
+                rock_dil[:-rstep, :] |= in_hall[rstep:, :]
+                rock_dil[:, rstep:] |= in_hall[:, :-rstep]
+                rock_dil[:, :-rstep] |= in_hall[:, rstep:]
+        rock_rim = rock_dil & (~in_hall)
+
+        # Innere Kammergrenzen & scharfe Außen-/Säulenwände
+        inner_e = np.zeros_like(in_hall)
+        inner_e[:-1, :] |= in_hall[:-1, :] & in_hall[1:, :] & (safe_pids[:-1, :] != safe_pids[1:, :])
+        inner_e[:, :-1] |= in_hall[:, :-1] & in_hall[:, 1:] & (safe_pids[:, :-1] != safe_pids[:, 1:])
+
+        wall_e = np.zeros_like(in_hall)
+        wall_e[1:, :]  |= in_hall[1:, :] & ~in_hall[:-1, :]
+        wall_e[:-1, :] |= in_hall[:-1, :] & ~in_hall[1:, :]
+        wall_e[:, 1:]  |= in_hall[:, 1:] & ~in_hall[:, :-1]
+        wall_e[:, :-1] |= in_hall[:, :-1] & ~in_hall[:, 1:]
+
+        k = alpha_q / 10.0
+        rgba = np.zeros((ph_px, pw, 4), dtype=np.uint8)
+        rgba[rock_rim] = (34, 28, 30, int(148 * k))
+        rgba[in_hall]  = (232, 212, 168, int(218 * k))
+        rgba[inner_e]  = (118, 86, 52, int(210 * k))
+        rgba[wall_e]   = (48, 34, 22, int(245 * k))
+
+        layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
+        self._sub_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        surf.blit(layer, (-pad, -pad))
+
+    def draw_medium_borders(self, surf, zoom, view, base_w, base_h, map_w, map_h):
+        """Zeichnet ab der Regionen-Stufe (>= 1.50x) gestochen scharfe 1-px Sepia-Tintengrenzen."""
+        if zoom < 1.50:
+            return
+        tier = "county" if zoom >= 2.35 else "duchy"
         vx, vy, vw, vh = view
         dx, dy = map_w / vw, map_h / vh
         zkey = (tier, round(vw, 3), round(vh, 3), map_w, map_h)

@@ -46,7 +46,18 @@ _DETAIL_CLOSE_RECT = None         # Schließen-Knopf (×) im Detailfenster
 REGION_OV = None                  # RegionOverlay-Instanz im Modus 'eigene' (oder None)
 WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
 MAP_LABELS = None                 # Dynamische zweisprachige Kartenbeschriftungen (DE/EN)
+CITY_ICONS = None                 # Handgezeichnete Städte- & Festungs-Icons ab Regionen-Zoom
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
+
+# Gedeckte, harmonische Tolkien-Atlas-Pigmente für die Routen auf der eigenen Pergamentkarte
+_TOLKIEN_TRACK_COLORS = {
+    "The Fellowship":           (196, 148, 56),   # Antikes Wappengold
+    "Frodo & Sam":              (164, 54, 46),    # Tiefes Krapprot / Siegellack
+    "Aragorn, Legolas & Gimli": (54, 96, 142),    # Gondor- & Waldläufer-Stahlblau
+    "Pippin":                   (72, 128, 74),    # Auenland-/Lórien-Moosgrün
+    "Merry":                    (172, 102, 48),   # Warmes Rohan-Ocker / Kupferbraun
+    "Gandalf the White":        (228, 222, 206),  # Warmes Silber-Elfenbein
+}
 
 # --------------------------------------------------------------------------- Paths
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -138,9 +149,10 @@ def update_layout(win_w, win_h):
         _PX_PER_BASE_1X = min(MAP_W / jw, MAP_H / jh)
         # Herauszoomen bis ganz Mittelerde vollständig ins Kartenfenster passt
         fit_all = min(MAP_W / BASE_W, MAP_H / BASE_H)
-        ZOOM_MIN = max(0.15, fit_all / _PX_PER_BASE_1X)
-        # Höchstzoom begrenzt auf native Schärfe (1:1) der feinsten Kachelstufe (16384x11264)
-        ZOOM_MAX = max(2.0, (MAP_SRC_W / BASE_W) / _PX_PER_BASE_1X)
+        ZOOM_MIN = max(0.18, fit_all / _PX_PER_BASE_1X)
+        # Benutzerfreundlicher Höchstzoom: bis ~5.5x (exakte 1:1-Schärfe, sanfte Regler-Kurve)
+        native_max = (MAP_SRC_W / BASE_W) / _PX_PER_BASE_1X
+        ZOOM_MAX = max(3.2, min(5.5, native_max))
     else:
         _PX_PER_BASE_1X = min(MAP_W / BASE_W, MAP_H / BASE_H)
         ZOOM_MIN = 1.0
@@ -395,6 +407,22 @@ def fmt_speed(speed):
     return f"{speed:.0f}x" if speed >= 10 else f"{speed:.1f}x"
 
 
+def fmt_zoom_label(z):
+    """Benutzerfreundliche Zoom-Anzeige inkl. aktiver Detailstufe."""
+    val = f"{z:.1f}x"
+    if MAP_MODE != "eigene":
+        return val
+    if z < 0.70:
+        tier = tr(LANG, "zoom_tier_world")
+    elif z < 1.50:
+        tier = tr(LANG, "zoom_tier_overview")
+    elif z < 2.35:
+        tier = tr(LANG, "zoom_tier_regions")
+    else:
+        tier = tr(LANG, "zoom_tier_details")
+    return f"{val} · {tier}"
+
+
 # --------------------------------------------------------------------------- Calibration & Map Coordinates I/O
 def load_calibration():
     """If a locations.json exists, it overrides the default Wikimedia place positions."""
@@ -423,10 +451,13 @@ def load_eigene_coordinates():
         print(f"[Karte] Konnte {EIGENE_LOCS_PATH} nicht laden:", exc)
         return False
 
-    # 1. LOCATIONS überschreiben
+    # 1. LOCATIONS überschreiben + gedeckte Tolkien-Routenfarben anwenden
     for name, xy in payload.get("locations", {}).items():
         if name in LOCATIONS:
             LOCATIONS[name] = (float(xy[0]), float(xy[1]))
+    for track in TRACKS:
+        if track["name"] in _TOLKIEN_TRACK_COLORS:
+            track["color"] = _TOLKIEN_TRACK_COLORS[track["name"]]
 
     # 2. Wegpunkt-Listen (in data.py) -> für saubere Zuordnung von rohen (x,y)-Keyframes
     wp_map = {}
@@ -1004,9 +1035,9 @@ def _mix(c, other, t):
 
 
 # Route graphics are drawn at SS x resolution and scaled down smoothly: pygame
-# draws thick lines and circles without anti-aliasing, so this keeps the ink
-# outlines from looking pixelated. All functions below take screen (1x) points.
-SS = 2
+# draws thick lines and circles without anti-aliasing, so SS=3 plus a soft
+# feathered ink rim keeps edges silky-smooth even at 1.0x..1.5x zoom!
+SS = 3
 
 
 def _ss(pts):
@@ -1160,12 +1191,14 @@ def _draw_ahead(layer, track, highlight, fade=False, offset=(0, 0), bounds=None)
         pts = [(x + ox, y + oy) for x, y in pts]
     lo_x, lo_y, hi_x, hi_y = bounds if bounds is not None else (-24, -24, MAP_W + 24, MAP_H + 24)
     # Vorab grob auf sichtbare Segmente begrenzen, um off-screen Striche zu sparen
-    dw_case = 4.2 if highlight else 3.0
-    dw_core = 2.2 if highlight else 1.5
+    dw_case = 4.0 if highlight else 2.8
+    dw_core = 2.1 if highlight else 1.4
+    soft_rim = (*casing[:3], 80 if not fade else 45)
     for piece in _dashes(pts, 7, 6):
         if (max(p[0] for p in piece) < lo_x or min(p[0] for p in piece) > hi_x or
                 max(p[1] for p in piece) < lo_y or min(p[1] for p in piece) > hi_y):
             continue
+        _thick_line(layer, soft_rim, piece, dw_case + 1.1)
         _thick_line(layer, casing, piece, dw_case)
         _thick_line(layer, ahead_col, piece, dw_core)
 
@@ -1413,9 +1446,13 @@ def draw_tracks(surf, day):
             return None
         done = _shift(_traveled_px(track, day))
         if len(done) > 1:
-            _thick_line(big, _fade(INK, f_flag), done, w + 2 * c_w)
+            ink_c = _fade(INK, f_flag)
+            # Weicher 3-stufiger Tintenrand gegen Treppchen bei 1.0x..1.5x + feiner Lichtfaden innen
+            _thick_line(big, (*ink_c[:3], 78 if not f_flag else 44), done, w + 2 * c_w + 1.3)
+            _thick_line(big, (*ink_c[:3], 228 if not f_flag else 160), done, w + 2 * c_w)
             _thick_line(big, col, done, w)
-            _chevrons(big, done, _mix(col, (255, 250, 236), 0.78))
+            _thick_line(big, _mix(col, (250, 244, 224), 0.28), done, max(0.8, w * 0.34))
+            _chevrons(big, done, _mix(col, (252, 246, 230), 0.72))
         return done[-1]
 
     pucks = []
@@ -1893,45 +1930,57 @@ def _draw_compact_pill(surf, fonts, text, sub=None):
 
 
 def _draw_region_detail_card(surf, fonts, det, mouse):
-    """Ausführliche Pergament-Detailkarte für eine angeklickte Region (links unten)."""
+    """Stilvolle, strukturierte Pergament-Folio-Detailkarte im Tolkien-Kartenstil (links unten)."""
     global _DETAIL_CARD_RECT, _DETAIL_CLOSE_RECT
-    pad = 14
-    card_w = min(430, max(310, MAP_W - 28))
+    pad = 16
+    card_w = min(442, max(320, MAP_W - 28))
     inner_w = card_w - 2 * pad
 
-    # Layout-Zeilen vorab berechnen für exakte Höhe
-    title_txt = f"{det['name']}  ·  {det['parent']}" if det["parent"] else det["name"]
-    t_lbl = tr(LANG, f"tier_{det['tier']}")
-    desc_lines = wrap_text(det["description"], fonts["tiny"], inner_w)
+    f_title = fonts.get("card_title", fonts["panel_med"])
+    f_title_sm = fonts.get("card_title_sm", fonts["panel_sm"])
+    f_body = fonts.get("card_body", fonts["tiny"])
+    f_lbl = fonts.get("card_lbl", fonts["tiny"])
+    f_stat = fonts.get("card_stat", fonts["tiny"])
+    f_tiny = fonts["tiny"]
 
-    terr_str = ""
-    if det["terrains"]:
-        terr_str = tr(LANG, "detail_terrain") + " · ".join(f"{n} {p}%" for n, p in det["terrains"])
+    # 1. Titel + übergeordnetes Reich + Beschreibung umbrechen
+    t_lbl = tr(LANG, f"tier_{det['tier']}")
+    desc_lines = wrap_text(det["description"], f_body, inner_w)
+
+    # Strukturierte Bevölkerungs-Zeilen (2 Spalten bei >= 2 Kulturen)
+    cults = det["cultures"]
+    cult_rows = (len(cults) + 1) // 2 if len(cults) > 1 else len(cults)
+
+    # Strukturierte Landschafts-Chips
+    terrains = det["terrains"]
     p_cnt, s_cnt = det["provinces"], det["settlements"]
     if LANG == "de":
-        places_str = f"{p_cnt} {'Provinz' if p_cnt == 1 else 'Provinzen'} · {s_cnt} {'Siedlung' if s_cnt == 1 else 'Siedlungen'}"
+        p_txt = f"{p_cnt} {'Provinz' if p_cnt == 1 else 'Provinzen'}"
+        s_txt = f"{s_cnt} {'Siedlung' if s_cnt == 1 else 'Siedlungen'}"
     else:
-        places_str = f"{p_cnt} {'province' if p_cnt == 1 else 'provinces'} · {s_cnt} {'settlement' if s_cnt == 1 else 'settlements'}"
+        p_txt = f"{p_cnt} {'province' if p_cnt == 1 else 'provinces'}"
+        s_txt = f"{s_cnt} {'settlement' if s_cnt == 1 else 'settlements'}"
 
-    fell_lines = []
-    if det["fellowship"]:
-        fnames = [tr_track_name(LANG, fn) for fn in det["fellowship"]]
-        fell_lines = wrap_text(tr(LANG, "detail_fellowship") + " · ".join(fnames), fonts["tiny"], inner_w)
+    # Gefährten-Gruppen mit eigener Routenfarbe
+    fell_items = []
+    for fn in det["fellowship"]:
+        tr_obj = next((t for t in TRACKS if t["name"] == fn), None)
+        col = tr_obj["color"] if tr_obj else (96, 128, 74)
+        fell_items.append((tr_track_name(LANG, fn), col))
 
-    # Kultur-Legende (kompakt in 1–2 Zeilen)
-    cult_lines = []
-    if det["cultures"]:
-        parts = [f"{n} {p}%" for n, p, _ in det["cultures"]]
-        cult_lines = wrap_text(" · ".join(parts), fonts["tiny"], inner_w)
-
-    h = 12 + 24 + 16                                # Titel + Unterzeile (Stufe + Kontrolle)
-    h += len(desc_lines) * 16 + 8                   # Beschreibung
-    if det["cultures"]:
-        h += 16 + 10 + 6 + len(cult_lines) * 16 + 6 # Bevölkerung + Farbbalken + Legende
-    h += 16 + 16                                    # Landschaft + Siedlungen
-    if fell_lines:
-        h += 4 + len(fell_lines) * 16
-    h += 12
+    # Gesamthöhe sauber aus den Sektionen berechnen
+    hdr_h = 58
+    y_calc = hdr_h + 10
+    y_calc += len(desc_lines) * 18 + 10
+    if cults:
+        y_calc += 16 + 14 + 10 + cult_rows * 19 + 10   # Abschnittstitel + Balken + 2-Spalten-Legende
+    y_calc += 16 + 24 + 24                              # Landschaft + Metrik-Leiste
+    if fell_items:
+        # 1 oder 2 Zeilen im Fußband
+        est_w = sum(f_tiny.size(n)[0] + 24 for n, _ in fell_items)
+        f_rows = 2 if est_w > inner_w else 1
+        y_calc += 10 + 18 + f_rows * 17 + 8
+    h = y_calc + 10
 
     card_x = 14
     card_y = max(62, MAP_H - h - 12)
@@ -1939,85 +1988,164 @@ def _draw_region_detail_card(surf, fonts, det, mouse):
     _DETAIL_CARD_RECT = card_rect
 
     card = pygame.Surface((card_w, h), pygame.SRCALPHA)
-    pygame.draw.rect(card, (246, 239, 218, 244), card.get_rect(), border_radius=8)
-    pygame.draw.rect(card, (156, 112, 44), card.get_rect(), 2, border_radius=8)
-    pygame.draw.rect(card, INK, card.get_rect().inflate(-2, -2), 1, border_radius=7)
+    full_r = card.get_rect()
 
-    # Schließen-Knopf (×) oben rechts auf der Karte
-    close_local = pygame.Rect(card_w - 28, 8, 20, 20)
+    # Pergament-Grundfläche & abgesetztes Kopfband
+    pygame.draw.rect(card, (245, 236, 212, 246), full_r, border_radius=8)
+    hdr_r = pygame.Rect(1, 1, card_w - 2, hdr_h)
+    pygame.draw.rect(card, (231, 218, 186, 248), hdr_r, border_top_left_radius=7, border_top_right_radius=7)
+    pygame.draw.line(card, (166, 134, 82, 220), (pad - 2, hdr_h), (card_w - pad + 2, hdr_h), 1)
+
+    # Doppelter Tolkien-Kartenrahmen (dunkle Sepia-Tinte außen + feines Antikes Gold innen)
+    pygame.draw.rect(card, (62, 42, 24, 245), full_r, 2, border_radius=8)
+    pygame.draw.rect(card, (176, 134, 62, 200), full_r.inflate(-6, -6), 1, border_radius=6)
+
+    # Zarte Rauten-Eckornamente
+    for ex, ey in ((8, 8), (card_w - 9, 8), (8, h - 9), (card_w - 9, h - 9)):
+        pts = [(ex, ey - 3), (ex + 3, ey), (ex, ey + 3), (ex - 3, ey)]
+        pygame.draw.polygon(card, (168, 126, 54), pts)
+
+    # Schließen-Siegel (×) oben rechts
+    close_local = pygame.Rect(card_w - 32, 11, 21, 21)
     _DETAIL_CLOSE_RECT = close_local.move(card_x, card_y)
     c_hov = _DETAIL_CLOSE_RECT.collidepoint(mouse)
-    pygame.draw.rect(card, (218, 204, 174) if c_hov else (232, 222, 198), close_local, border_radius=4)
-    pygame.draw.rect(card, INK, close_local, 1, border_radius=4)
+    pygame.draw.rect(card, (214, 198, 162) if c_hov else (226, 212, 180), close_local, border_radius=5)
+    pygame.draw.rect(card, (92, 66, 38), close_local, 1, border_radius=5)
     cx, cy = close_local.center
     pygame.draw.line(card, INK, (cx - 4, cy - 4), (cx + 4, cy + 4), 2)
     pygame.draw.line(card, INK, (cx + 4, cy - 4), (cx - 4, cy + 4), 2)
 
-    y = 10
-    # Titel (ggf. leicht kürzen vor dem ×-Button)
-    t_surf = fonts["panel_med"].render(title_txt, True, INK)
-    max_tw = card_w - pad - 36
+    # --- Sektion 1: Kopf (Titel in Uncial Antiqua + Status-Pills) ---
+    title_txt = det["name"]
+    max_tw = card_w - pad - 44
+    t_surf = f_title.render(title_txt, True, (46, 30, 18))
     if t_surf.get_width() > max_tw:
-        t_surf = fonts["panel_sm"].render(title_txt, True, INK)
-    card.blit(t_surf, (pad, y))
-    y += 23
+        t_surf = f_title_sm.render(title_txt, True, (46, 30, 18))
+    card.blit(t_surf, (pad, 7))
+    if det["parent"]:
+        p_surf = f_body.render("·  " + det["parent"], True, (112, 84, 52))
+        if pad + t_surf.get_width() + 10 + p_surf.get_width() < card_w - 38:
+            card.blit(p_surf, (pad + t_surf.get_width() + 8, 11))
 
-    # Unterzeile: Stufe + aktuelle Herrschaft (live aus WarBorders!)
+    # Status-Pills unter dem Titel (Stufe + Live-Herrschaft/Besatzung)
+    py_pill = 34
     x_cur = pad
-    s_tier = fonts["tiny"].render(t_lbl, True, (108, 84, 58))
-    card.blit(s_tier, (x_cur, y))
-    x_cur += s_tier.get_width() + 10
+    s_t = f_tiny.render(t_lbl, True, (86, 64, 42))
+    r_t = pygame.Rect(x_cur, py_pill, s_t.get_width() + 12, 17)
+    pygame.draw.rect(card, (220, 206, 174), r_t, border_radius=4)
+    pygame.draw.rect(card, (158, 132, 92), r_t, 1, border_radius=4)
+    card.blit(s_t, (r_t.x + 6, r_t.y + 1))
+    x_cur = r_t.right + 8
+
     if det["control"]:
-        pygame.draw.circle(card, det["control_color"], (x_cur + 4, y + 7), 4)
-        x_cur += 12
         ctrl_pre = tr(LANG, "detail_occupied") if det["is_occupied"] else tr(LANG, "detail_control")
-        ctrl_col = (148, 34, 28) if det["is_occupied"] else (68, 52, 36)
-        s_ctrl = fonts["tiny"].render(ctrl_pre + det["control"], True, ctrl_col)
-        card.blit(s_ctrl, (x_cur, y))
-    y += 18
+        ctrl_col = (146, 34, 28) if det["is_occupied"] else (58, 44, 30)
+        pill_bg = (242, 214, 206) if det["is_occupied"] else (236, 226, 200)
+        pill_bd = (176, 62, 52) if det["is_occupied"] else (156, 134, 96)
+        s_c = f_tiny.render(ctrl_pre + det["control"], True, ctrl_col)
+        r_c = pygame.Rect(x_cur, py_pill, s_c.get_width() + 22, 17)
+        pygame.draw.rect(card, pill_bg, r_c, border_radius=4)
+        pygame.draw.rect(card, pill_bd, r_c, 1, border_radius=4)
+        pygame.draw.circle(card, det["control_color"], (r_c.x + 8, r_c.centery), 4)
+        card.blit(s_c, (r_c.x + 16, r_c.y + 1))
 
-    pygame.draw.line(card, (194, 178, 148), (pad, y - 2), (card_w - pad, y - 2), 1)
-    y += 3
-
-    # Kurzbeschreibung
+    # --- Sektion 2: Kurzbeschreibung ---
+    y = hdr_h + 10
     for line in desc_lines:
-        card.blit(fonts["tiny"].render(line, True, INK), (pad, y))
-        y += 16
-    y += 5
+        card.blit(f_body.render(line, True, (52, 38, 26)), (pad, y))
+        y += 18
+    y += 8
 
-    # Bevölkerung & gestapelter Prozentbalken
-    if det["cultures"]:
-        card.blit(fonts["tiny"].render(tr(LANG, "detail_pop"), True, (96, 72, 48)), (pad, y))
+    # --- Sektion 3: Bevölkerung (strukturierter Segmentbalken + 2-Spalten-Legende) ---
+    if cults:
+        pygame.draw.line(card, (206, 190, 158), (pad, y - 4), (card_w - pad, y - 4), 1)
+        card.blit(f_lbl.render(tr(LANG, "detail_pop"), True, (118, 86, 48)), (pad, y))
         y += 16
-        bar_rect = pygame.Rect(pad, y, inner_w, 9)
-        pygame.draw.rect(card, (212, 198, 170), bar_rect, border_radius=3)
+
+        bar_h = 12
+        bar_rect = pygame.Rect(pad, y, inner_w, bar_h)
+        pygame.draw.rect(card, (214, 200, 170), bar_rect, border_radius=4)
         bx = pad
-        total_pct = sum(p for _, p, _ in det["cultures"]) or 100
-        for i, (_, pct, col) in enumerate(det["cultures"]):
-            seg_w = (pad + inner_w - bx) if i == len(det["cultures"]) - 1 else max(2, int(round(inner_w * pct / total_pct)))
+        total_pct = sum(p for _, p, _ in cults) or 100
+        for i, (_, pct, col) in enumerate(cults):
+            seg_w = (pad + inner_w - bx) if i == len(cults) - 1 else max(4, int(round(inner_w * pct / total_pct)))
             if seg_w > 0:
-                pygame.draw.rect(card, col, (bx, y, seg_w, 9))
+                seg_r = pygame.Rect(bx, y, seg_w, bar_h)
+                pygame.draw.rect(card, col, seg_r, border_radius=3 if len(cults) == 1 else 0)
+                # Feiner Lichtstreifen oben auf dem Balken für plastischen Atlas-Look
+                hi_col = _mix(col, (255, 250, 236), 0.28)
+                pygame.draw.rect(card, hi_col, (bx, y + 1, seg_w, 3))
+                if i > 0:
+                    pygame.draw.line(card, (62, 42, 24), (bx, y), (bx, y + bar_h - 1), 1)
                 bx += seg_w
-        pygame.draw.rect(card, INK, bar_rect, 1, border_radius=3)
-        y += 13
-        for line in cult_lines:
-            card.blit(fonts["tiny"].render(line, True, INK), (pad, y))
-            y += 16
-        y += 4
+        pygame.draw.rect(card, (76, 54, 34), bar_rect, 1, border_radius=4)
+        y += bar_h + 9
 
-    # Landschaft & Siedlungen
-    if terr_str:
-        card.blit(fonts["tiny"].render(terr_str, True, (76, 58, 40)), (pad, y))
-        y += 16
-    card.blit(fonts["tiny"].render(places_str, True, (96, 76, 54)), (pad, y))
+        # Saubere 2-Spalten-Kulturlegende mit Farbpunkt & rechtsbündiger Prozentzahl
+        col_w = (inner_w - 14) // 2 if len(cults) > 1 else inner_w
+        for idx_c, (cname, pct, col) in enumerate(cults):
+            ci = idx_c % 2 if len(cults) > 1 else 0
+            ri = idx_c // 2 if len(cults) > 1 else idx_c
+            lx = pad + ci * (col_w + 14)
+            ly = y + ri * 19
+            pygame.draw.circle(card, col, (lx + 5, ly + 7), 4)
+            pygame.draw.circle(card, (64, 44, 26), (lx + 5, ly + 7), 4, 1)
+            pct_s = f_stat.render(f"{pct}%", True, (62, 42, 24))
+            card.blit(pct_s, (lx + col_w - pct_s.get_width(), ly))
+            max_nw = col_w - pct_s.get_width() - 18
+            disp_n = cname
+            while len(disp_n) > 6 and f_tiny.size(disp_n)[0] > max_nw:
+                disp_n = disp_n[:-2] + "…"
+            card.blit(f_tiny.render(disp_n, True, (56, 42, 28)), (lx + 14, ly + 1))
+        y += cult_rows * 19 + 8
+
+    # --- Sektion 4: Landschaft & Gebiets-Metriken ---
+    pygame.draw.line(card, (206, 190, 158), (pad, y - 4), (card_w - pad, y - 4), 1)
+    card.blit(f_lbl.render(tr(LANG, "detail_terrain"), True, (118, 86, 48)), (pad, y))
     y += 16
 
-    # Reisebezug (welche Gruppen der Gefährten durchqueren dieses Gebiet?)
-    if fell_lines:
-        y += 3
-        for line in fell_lines:
-            card.blit(fonts["tiny"].render(line, True, (62, 82, 48)), (pad, y))
-            y += 16
+    tx = pad
+    for tname, tpct in terrains:
+        chip_txt = f"{tname} {tpct}%"
+        cs = f_tiny.render(chip_txt, True, (66, 50, 34))
+        cr = pygame.Rect(tx, y, cs.get_width() + 12, 18)
+        if cr.right <= card_w - pad:
+            pygame.draw.rect(card, (232, 222, 196), cr, border_radius=4)
+            pygame.draw.rect(card, (182, 162, 126), cr, 1, border_radius=4)
+            card.blit(cs, (cr.x + 6, cr.y + 2))
+            tx = cr.right + 6
+    y += 24
+
+    # Kompakte Metrik-Leiste: Provinzen | Siedlungen
+    s_p = f_stat.render(p_txt, True, (68, 50, 34))
+    s_s = f_stat.render(s_txt, True, (68, 50, 34))
+    card.blit(s_p, (pad, y))
+    sep_x = pad + s_p.get_width() + 12
+    pygame.draw.line(card, (176, 156, 120), (sep_x, y + 2), (sep_x, y + 14), 1)
+    card.blit(s_s, (sep_x + 12, y))
+    y += 22
+
+    # --- Sektion 5: Reisebezug (Fußband mit farbigen Gefährten-Punkten) ---
+    if fell_items:
+        y += 4
+        foot_h = h - y - 5
+        foot_r = pygame.Rect(6, y, card_w - 12, foot_h)
+        pygame.draw.rect(card, (233, 222, 194, 240), foot_r, border_radius=5)
+        pygame.draw.line(card, (192, 170, 128), (pad, y), (card_w - pad, y), 1)
+        fy = y + 5
+        card.blit(f_lbl.render(tr(LANG, "detail_fellowship").upper(), True, (84, 102, 60)), (pad, fy))
+        fy += 15
+        fx = pad
+        for fname, fcol in fell_items:
+            fs = f_tiny.render(fname, True, (48, 42, 30))
+            need_w = 14 + fs.get_width() + 12
+            if fx + need_w > card_w - pad and fx > pad:
+                fx = pad
+                fy += 16
+            pygame.draw.circle(card, fcol, (fx + 4, fy + 6), 4)
+            pygame.draw.circle(card, (56, 40, 24), (fx + 4, fy + 6), 4, 1)
+            card.blit(fs, (fx + 12, fy))
+            fx += need_w
 
     surf.blit(card, card_rect.topleft)
 
@@ -2206,7 +2334,15 @@ def draw_bottom_bar(surf, fonts, minute, speed, zoom, playing, mouse=(0, 0)):
 
     # --- Speed + zoom sliders (right) ---------------------------------------
     _draw_slider(surf, fonts, speed_geom(), tr(LANG, "speed"), fmt_speed(speed), speed_to_pos(speed))
-    _draw_slider(surf, fonts, zoom_geom(), tr(LANG, "zoom"), fmt_speed(zoom), zoom_to_pos(zoom))
+    zg = zoom_geom()
+    # Feine Stufen-Markierungen (1.0x Übersicht, 1.5x Regionen, 2.35x Details) auf dem Zoom-Regler
+    if MAP_MODE == "eigene":
+        sx0, sx1, sy = zg
+        for tz in (1.0, 1.50, 2.35):
+            if ZOOM_MIN < tz < ZOOM_MAX:
+                tx = int(round(sx0 + (sx1 - sx0) * zoom_to_pos(tz)))
+                pygame.draw.line(surf, (132, 114, 78), (tx, sy - 5), (tx, sy + 5), 1)
+    _draw_slider(surf, fonts, zg, tr(LANG, "zoom"), fmt_zoom_label(zoom), zoom_to_pos(zoom))
 
 
 def time_from_x(mx):
@@ -2242,13 +2378,29 @@ def wrap_text(text, font, max_w):
 
 def load_fonts():
     pygame.font.init()
+    uncial_path = os.path.join(ASSET_DIR, "karte_stil", "fonts", "UncialAntiqua-Regular.ttf")
+    if os.path.isfile(uncial_path):
+        try:
+            card_title = pygame.font.Font(uncial_path, 19)
+            card_title_sm = pygame.font.Font(uncial_path, 15)
+        except pygame.error:
+            card_title = pygame.font.SysFont("Palatino,Georgia,serif", 19, bold=True)
+            card_title_sm = pygame.font.SysFont("Palatino,Georgia,serif", 16, bold=True)
+    else:
+        card_title = pygame.font.SysFont("Palatino,Georgia,serif", 19, bold=True)
+        card_title_sm = pygame.font.SysFont("Palatino,Georgia,serif", 16, bold=True)
     return {
-        "place":     pygame.font.SysFont("Georgia,serif", 15),
-        "panel_lbl": pygame.font.SysFont("Arial", 13, bold=True),
-        "panel_big": pygame.font.SysFont("Georgia,serif", 30, bold=True),
-        "panel_med": pygame.font.SysFont("Arial", 18, bold=True),
-        "panel_sm":  pygame.font.SysFont("Arial", 15),
-        "tiny":      pygame.font.SysFont("Arial", 12),
+        "place":         pygame.font.SysFont("Georgia,serif", 15),
+        "panel_lbl":     pygame.font.SysFont("Arial", 13, bold=True),
+        "panel_big":     pygame.font.SysFont("Georgia,serif", 30, bold=True),
+        "panel_med":     pygame.font.SysFont("Arial", 18, bold=True),
+        "panel_sm":      pygame.font.SysFont("Arial", 15),
+        "tiny":          pygame.font.SysFont("Arial", 12),
+        "card_title":    card_title,
+        "card_title_sm": card_title_sm,
+        "card_body":     pygame.font.SysFont("Palatino,Georgia,serif", 13),
+        "card_lbl":      pygame.font.SysFont("Arial", 10, bold=True),
+        "card_stat":     pygame.font.SysFont("Arial", 12, bold=True),
     }
 
 
@@ -2305,7 +2457,9 @@ def run_calibration(screen, bg, fonts, tile_map=None, sharp=None):
             elif event.type == pygame.MOUSEWHEEL:
                 mx, my = pygame.mouse.get_pos()
                 if mx < MAP_W and my < MAP_H:
-                    set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
+                    # Sanfte, benutzerfreundliche Zoom-Kurve (verhindert Überschießen am macOS-Trackpad)
+                    step_y = max(-3, min(3, event.y))
+                    set_zoom(ZOOM * (1.09 ** step_y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 3:
                     panning = True
@@ -2391,7 +2545,7 @@ def _toggle_language():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, SHOW_WAR_BORDERS, SELECTED_REGION
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, SHOW_WAR_BORDERS, SELECTED_REGION
     args = parse_app_args()
     LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
@@ -2441,13 +2595,16 @@ def main():
         from region_overlay import RegionOverlay
         from war_borders import WarBorders
         from map_labels import MapLabels
+        from city_icons import CityIcons
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
         MAP_LABELS = MapLabels.load()
+        CITY_ICONS = CityIcons.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
         MAP_LABELS = None
+        CITY_ICONS = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -2528,7 +2685,9 @@ def main():
             elif event.type == pygame.MOUSEWHEEL:
                 mx, my = pygame.mouse.get_pos()
                 if mx < MAP_W and my < MAP_H:
-                    set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
+                    # Sanfte, benutzerfreundliche Zoom-Kurve (verhindert Überschießen am macOS-Trackpad)
+                    step_y = max(-3, min(3, event.y))
+                    set_zoom(ZOOM * (1.09 ** step_y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 pos = event.pos
                 if WAR_BORDERS is not None and borders_btn_rect().collidepoint(pos):
@@ -2611,6 +2770,7 @@ def main():
         if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
             WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H)
         if REGION_OV is not None:
+            REGION_OV.draw_subterranean_halls(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
             REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
             if SELECTED_REGION is not None:
                 REGION_OV.draw_region_highlight(screen, SELECTED_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, selected=True)
@@ -2619,6 +2779,8 @@ def main():
                     REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
         if MAP_LABELS is not None:
             MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
+        if CITY_ICONS is not None:
+            CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
         draw_waypoints(screen)
         draw_tracks(screen, day)
         draw_fallen(screen, day)
