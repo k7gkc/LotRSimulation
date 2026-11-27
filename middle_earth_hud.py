@@ -36,6 +36,11 @@ import pygame
 import data as _data_mod
 from data import LOCATIONS, TRACKS, EVENTS, MAX_DAY, FILMS, TOTAL_RUNTIME, FALLEN
 from map_config import parse_app_args, resolve_map_selection
+from i18n import tr, tr_film, tr_track_name, tr_location, tr_fallen, tr_event
+
+LANG = "de"                       # E3: Deutsch Standard, umschaltbar auf Englisch ('en')
+HOVER_REGION = None               # (tier, idx, name, parent) unter dem Mauszeiger
+REGION_OV = None                  # RegionOverlay-Instanz im Modus 'eigene' (oder None)
 
 # --------------------------------------------------------------------------- Paths
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -317,15 +322,20 @@ def traveled_spline(track, day):
     return out
 
 
-def current_event(minute):
-    """Latest event whose film_minute <= current film time."""
-    cur = EVENTS[0]
-    for ev in EVENTS:
+def current_event_with_idx(minute):
+    """Latest (index, event) whose film_minute <= current film time."""
+    cur_i, cur = 0, EVENTS[0]
+    for i, ev in enumerate(EVENTS):
         if ev[1] <= minute:
-            cur = ev
+            cur_i, cur = i, ev
         else:
             break
-    return cur
+    return cur_i, cur
+
+
+def current_event(minute):
+    """Latest event whose film_minute <= current film time."""
+    return current_event_with_idx(minute)[1]
 
 
 def track_label(track, day):
@@ -1360,7 +1370,7 @@ def draw_tracks(surf, day):
     _blit_down(surf, big, _bbox(TRACKS))
     placed = []
     for loc in first:
-        _draw_label(surf, world(LOCATIONS[loc]), loc, placed)
+        _draw_label(surf, world(LOCATIONS[loc]), tr_location(LANG, loc), placed)
 
 
 def _seg_dist(p, a, b):
@@ -1529,13 +1539,14 @@ def draw_cursor(surf):
 
 
 def update_hover(mouse, drag=None):
-    """Find the route under the mouse (a legend row, or a line on the map) and
-    pick the mouse cursor: gauntlet over the map, a closed fist while panning."""
-    global HOVER_TRACK
+    """Find the route/region under the mouse and pick the mouse cursor."""
+    global HOVER_TRACK, HOVER_REGION
     name = None
     on_ui = False
     on_map = mouse[0] < MAP_W and mouse[1] < MAP_H
-    if on_map and (sidebar_btn_rect().collidepoint(mouse) or fullscreen_btn_rect().collidepoint(mouse)):
+    if on_map and (sidebar_btn_rect().collidepoint(mouse)
+                   or fullscreen_btn_rect().collidepoint(mouse)
+                   or lang_btn_rect().collidepoint(mouse)):
         on_ui = True
         on_map = False
     if drag is None:
@@ -1552,6 +1563,10 @@ def update_hover(mouse, drag=None):
                     if d < best:
                         best, name = d, track["name"]
     HOVER_TRACK = name
+    if drag is None and on_map and REGION_OV is not None:
+        HOVER_REGION = REGION_OV.hover_info(screen_to_norm(mouse[0], mouse[1]), ZOOM, LANG)
+    else:
+        HOVER_REGION = None
     if drag == "pan":
         set_cursor("grab")
     elif drag is None and on_map:
@@ -1638,7 +1653,7 @@ def draw_fallen(surf, day):
             surf.blit(pygame.transform.smoothscale(big, (size, size)), (x - size // 2, y - size // 2))
 
 
-# --------------------------------------------------------------------------- Map overlay buttons (E1)
+# --------------------------------------------------------------------------- Map overlay buttons (E1 & E3)
 def sidebar_btn_rect():
     return pygame.Rect(MAP_W - 42, 12, 32, 30)
 
@@ -1647,17 +1662,23 @@ def fullscreen_btn_rect():
     return pygame.Rect(MAP_W - 80, 12, 32, 30)
 
 
+def lang_btn_rect():
+    return pygame.Rect(MAP_W - 126, 12, 40, 30)
+
+
 def draw_map_controls(surf, fonts, mouse):
-    """Umschaltknöpfe oben rechts auf der Karte: Vollbild (F) und Seitenleiste (Tab)."""
-    for rect, kind in ((fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")):
+    """Umschaltknöpfe oben rechts auf der Karte: Sprache (DE/EN), Vollbild (F) und Seitenleiste (Tab)."""
+    for rect, kind in ((lang_btn_rect(), "lang"), (fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")):
         hov = rect.collidepoint(mouse)
         bg = (46, 41, 52) if hov else (28, 25, 32)
         bd = GOLD if hov else (130, 114, 82)
         pygame.draw.rect(surf, bg, rect, border_radius=6)
         pygame.draw.rect(surf, bd, rect, 1, border_radius=6)
         cx, cy = rect.center
-        if kind == "sb":
-            # Pfeil nach rechts (ausblenden) oder links (einblenden)
+        if kind == "lang":
+            lbl = fonts["panel_lbl"].render(tr(LANG, "lang_btn"), True, GOLD)
+            surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
+        elif kind == "sb":
             if SIDEBAR_OPEN:
                 pts = [(cx - 4, cy - 6), (cx + 4, cy), (cx - 4, cy + 6)]
                 pygame.draw.line(surf, GOLD, (cx + 6, cy - 6), (cx + 6, cy + 6), 2)
@@ -1666,13 +1687,50 @@ def draw_map_controls(surf, fonts, mouse):
                 pygame.draw.line(surf, GOLD, (cx - 6, cy - 6), (cx - 6, cy + 6), 2)
             pygame.draw.lines(surf, GOLD, False, pts, 2)
         else:
-            # Vollbild-Ecken-Symbol
             r = 7 if not FULLSCREEN else 5
             for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
                 px, py = cx + sx * r, cy + sy * r
                 d = -4 if not FULLSCREEN else 4
                 pygame.draw.line(surf, GOLD, (px, py), (px + sx * d, py), 2)
                 pygame.draw.line(surf, GOLD, (px, py), (px, py + sy * d), 2)
+
+
+def draw_region_banner(surf, fonts):
+    """Zeigt unten links auf der Karte den Namen des gehoverten Gebiets bzw. die
+    durchquerten Gebiete einer gehoverten Route als Pergament-Plakette."""
+    if REGION_OV is None:
+        return
+    text = None
+    sub = None
+    if HOVER_TRACK is not None:
+        tr_obj = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
+        if tr_obj is not None:
+            regs = REGION_OV.route_regions(tr_obj["name"], _route(tr_obj), LANG)
+            if regs:
+                text = tr_track_name(LANG, tr_obj["name"])
+                sub = tr(LANG, "route_regions") + " → ".join(regs[:10]) + (" …" if len(regs) > 10 else "")
+    elif HOVER_REGION is not None:
+        tier, _, name, parent = HOVER_REGION
+        if name:
+            t_lbl = tr(LANG, f"tier_{tier}")
+            text = f"{name}  ·  {parent}" if parent else name
+            sub = t_lbl
+    if not text:
+        return
+
+    s_main = fonts["panel_med"].render(text, True, INK)
+    s_sub = fonts["tiny"].render(sub, True, (92, 70, 50)) if sub else None
+    bw = max(s_main.get_width(), s_sub.get_width() if s_sub else 0) + 24
+    bw = min(bw, MAP_W - 28)
+    bh = (s_main.get_height() + (s_sub.get_height() + 2 if s_sub else 0)) + 14
+    box = pygame.Rect(14, MAP_H - bh - 12, bw, bh)
+    pill = pygame.Surface((bw, bh), pygame.SRCALPHA)
+    pygame.draw.rect(pill, (244, 236, 214, 236), pill.get_rect(), border_radius=7)
+    pygame.draw.rect(pill, INK, pill.get_rect(), 1, border_radius=7)
+    pill.blit(s_main, (12, 6))
+    if s_sub:
+        pill.blit(s_sub, (12, 8 + s_main.get_height()))
+    surf.blit(pill, box.topleft)
 
 
 # --------------------------------------------------------------------------- HUD panel
@@ -1684,36 +1742,38 @@ def draw_panel(surf, fonts, minute, day, playing):
     pygame.draw.rect(surf, PANEL_BG, (px, 0, PANEL_W, MAP_H))
     pygame.draw.rect(surf, GOLD, (px, 0, 3, MAP_H))
 
-    _, _, date, film, title, text = current_event(minute)
-    name, short, tif, rt = split_minute(minute)
-    pad = 22
-    y = 22
+    ev_idx, ev = current_event_with_idx(minute)
+    date, film_disp, title, text = tr_event(LANG, ev_idx, ev)
+    film_en = ev[3]
+    _, _, tif, rt = split_minute(minute)
+    pad = 20
+    y = 16
 
-    surf.blit(fonts["panel_lbl"].render("DATE", True, HUD_DIM), (px + pad, y)); y += 22
-    surf.blit(fonts["panel_big"].render(date, True, GOLD), (px + pad, y)); y += 42
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "date"), True, HUD_DIM), (px + pad, y)); y += 19
+    surf.blit(fonts["panel_big"].render(date, True, GOLD), (px + pad, y)); y += 38
 
-    fc = FILM_COLORS.get(film, HUD_TEXT)
-    surf.blit(fonts["panel_lbl"].render("FILM (EXTENDED)", True, HUD_DIM), (px + pad, y)); y += 22
-    for line in wrap_text(film, fonts["panel_med"], PANEL_W - 2 * pad):
-        surf.blit(fonts["panel_med"].render(line, True, fc), (px + pad, y)); y += 26
+    fc = FILM_COLORS.get(film_en, HUD_TEXT)
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "film_ext"), True, HUD_DIM), (px + pad, y)); y += 19
+    for line in wrap_text(film_disp, fonts["panel_med"], PANEL_W - 2 * pad):
+        surf.blit(fonts["panel_med"].render(line, True, fc), (px + pad, y)); y += 23
     surf.blit(fonts["panel_sm"].render(f"{fmt_tc(tif)} / {fmt_tc(rt)}", True, HUD_DIM),
-              (px + pad, y)); y += 26
+              (px + pad, y)); y += 22
 
-    surf.blit(fonts["panel_lbl"].render("EVENT", True, HUD_DIM), (px + pad, y)); y += 24
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "event"), True, HUD_DIM), (px + pad, y)); y += 20
     for line in wrap_text(title, fonts["panel_med"], PANEL_W - 2 * pad):
-        surf.blit(fonts["panel_med"].render(line, True, HUD_TEXT), (px + pad, y)); y += 26
-    y += 4
+        surf.blit(fonts["panel_med"].render(line, True, HUD_TEXT), (px + pad, y)); y += 23
+    y += 2
     for line in wrap_text(text, fonts["panel_sm"], PANEL_W - 2 * pad):
-        surf.blit(fonts["panel_sm"].render(line, True, HUD_DIM), (px + pad, y)); y += 21
-    y += 14
+        surf.blit(fonts["panel_sm"].render(line, True, HUD_DIM), (px + pad, y)); y += 19
+    y += 10
 
-    # Legend: every group's colour + name (the names live here, not on the map)
-    pygame.draw.line(surf, (70, 64, 60), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 12
-    surf.blit(fonts["panel_lbl"].render("LEGEND", True, HUD_DIM), (px + pad, y)); y += 24
+    # Legend: every group's colour + name + aktuelles Gebiet (Schritt 6)
+    pygame.draw.line(surf, (70, 64, 60), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 10
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "legend"), True, HUD_DIM), (px + pad, y)); y += 21
     LEGEND_ROWS.clear()
     for track in TRACKS:
         active = track_active(track, day)
-        row = pygame.Rect(px + 8, y - 3, PANEL_W - 16, 46)
+        row = pygame.Rect(px + 8, y - 3, PANEL_W - 16, 44)
         LEGEND_ROWS.append((row, track["name"]))
         if track["name"] == HOVER_TRACK:                  # hovered: highlight the row
             pygame.draw.rect(surf, PANEL_BG2, row, border_radius=6)
@@ -1721,38 +1781,50 @@ def draw_panel(surf, fonts, minute, day, playing):
         col = track["color"] if active else (74, 70, 66)
         legend_seal(surf, (px + pad + 7, y + 9), col, track.get("icon", "star"))
         name_col = HUD_TEXT if active else (104, 98, 92)
-        surf.blit(fonts["panel_med"].render(track_label(track, day), True, name_col),
-                  (px + pad + 22, y)); y += 23
+        lbl_txt = tr_track_name(LANG, track_label(track, day))
+        surf.blit(fonts["panel_med"].render(lbl_txt, True, name_col),
+                  (px + pad + 22, y)); y += 22
         if active:
-            sub = "at " + nearest_location(track, day)
+            reg = REGION_OV.group_region_label(track_position(track, day), LANG) if REGION_OV else ""
+            if reg:
+                sub = tr(LANG, "through_prefix") + reg
+            else:
+                sub = tr(LANG, "at_prefix") + tr_location(LANG, nearest_location(track, day))
         elif day < track["keyframes"][0][0]:
-            sub = "- " + track.get("before", "yet to set out") + " -"
+            bef = tr(LANG, "with_pippin") if track.get("before") == "with Pippin" else tr(LANG, "yet_to_set_out")
+            sub = f"- {bef} -"
         else:
-            sub = "- journey ended -"
+            sub = f"- {tr(LANG, 'journey_ended')} -"
         sub_col = HUD_DIM if active else (90, 86, 82)
-        surf.blit(fonts["panel_sm"].render(sub, True, sub_col), (px + pad + 22, y)); y += 22
+        # Kürzen falls sehr lang, damit nichts rechts abgeschnitten wird
+        max_sub_w = PANEL_W - 2 * pad - 22
+        while len(sub) > 10 and fonts["panel_sm"].size(sub)[0] > max_sub_w:
+            sub = sub[:-2] + "…"
+        surf.blit(fonts["panel_sm"].render(sub, True, sub_col), (px + pad + 22, y)); y += 21
 
     # Fallen characters (e.g. Boromir): one compact line each
     for f in FALLEN:
         fallen = day >= f["day"]
         cx, cy = px + pad + 7, y + 9
+        fname, fnote, fwith = tr_fallen(LANG, f)
         if fallen:
-            pygame.draw.circle(surf, (40, 38, 46), (cx, cy), 11)        # medallion field
-            pygame.draw.circle(surf, (170, 175, 188), (cx, cy), 11, 1)  # silver rim
+            pygame.draw.circle(surf, (40, 38, 46), (cx, cy), 11)
+            pygame.draw.circle(surf, (170, 175, 188), (cx, cy), 11, 1)
             draw_symbol(surf, cx, cy, f["color"], f.get("symbol", "horn"), scale=0.95)
-            name = f["name"]
-            note = f["note"]
+            note = fnote
             name_col, note_col = HUD_TEXT, HUD_DIM
         else:
             pygame.draw.circle(surf, (74, 70, 66), (cx, cy), 5)
-            name = f["name"]
-            note = f.get("with", "with the Fellowship")
+            note = fwith
             name_col, note_col = (104, 98, 92), (90, 86, 82)
-        surf.blit(fonts["panel_med"].render(name, True, name_col), (px + pad + 22, y)); y += 23
-        surf.blit(fonts["panel_sm"].render(note, True, note_col), (px + pad + 22, y)); y += 22
+        surf.blit(fonts["panel_med"].render(fname, True, name_col), (px + pad + 22, y)); y += 22
+        max_sub_w = PANEL_W - 2 * pad - 22
+        while len(note) > 10 and fonts["panel_sm"].size(note)[0] > max_sub_w:
+            note = note[:-2] + "…"
+        surf.blit(fonts["panel_sm"].render(note, True, note_col), (px + pad + 22, y)); y += 21
 
-    status = "PLAYING" if playing else "PAUSED"
-    surf.blit(fonts["panel_sm"].render(status, True, GOLD), (px + pad, MAP_H - 26))
+    status = tr(LANG, "playing") if playing else tr(LANG, "paused")
+    surf.blit(fonts["panel_sm"].render(status, True, GOLD), (px + pad, MAP_H - 24))
 
 
 # --------------------------------------------------------------------------- Timeline + sliders
@@ -1828,7 +1900,8 @@ def draw_bottom_bar(surf, fonts, minute, speed, zoom, playing):
         bx0 = x0 + (x1 - x0) * off / TOTAL_RUNTIME
         bx1 = x0 + (x1 - x0) * (off + rt) / TOTAL_RUNTIME
         pygame.draw.line(surf, FILM_COLORS[name], (bx0, ty), (bx1, ty), 3)
-        lbl = fonts["panel_sm"].render(short, True, HUD_DIM)
+        _, short_disp = tr_film(LANG, name, short)
+        lbl = fonts["panel_sm"].render(short_disp, True, HUD_DIM)
         surf.blit(lbl, ((bx0 + bx1) / 2 - lbl.get_width() / 2, ty + 12))
         off += rt
 
@@ -1842,8 +1915,8 @@ def draw_bottom_bar(surf, fonts, minute, speed, zoom, playing):
     pygame.draw.circle(surf, (255, 255, 255), (int(hx), ty), 6)
 
     # --- Speed + zoom sliders (right) ---------------------------------------
-    _draw_slider(surf, fonts, speed_geom(), "SPEED", fmt_speed(speed), speed_to_pos(speed))
-    _draw_slider(surf, fonts, zoom_geom(), "ZOOM", fmt_speed(zoom), zoom_to_pos(zoom))
+    _draw_slider(surf, fonts, speed_geom(), tr(LANG, "speed"), fmt_speed(speed), speed_to_pos(speed))
+    _draw_slider(surf, fonts, zoom_geom(), tr(LANG, "zoom"), fmt_speed(zoom), zoom_to_pos(zoom))
 
 
 def time_from_x(mx):
@@ -1892,7 +1965,7 @@ def load_fonts():
 def draw_fallback_map(surf, fonts):
     """Used when no map image was found."""
     surf.fill(PARCHMENT, rect=pygame.Rect(0, 0, MAP_W, MAP_H))
-    msg = fonts["panel_med"].render("Map image missing (assets/middle_earth_bg.png)", True, (120, 60, 50))
+    msg = fonts["panel_med"].render(tr(LANG, "map_missing"), True, (120, 60, 50))
     surf.blit(msg, (40, 40))
 
 
@@ -1951,9 +2024,10 @@ def run_calibration(screen, bg, fonts, tile_map=None, sharp=None):
         banner = pygame.Surface((WIN_W, 40)); banner.set_alpha(220); banner.fill((20, 18, 24))
         screen.blit(banner, (0, 0))
         if idx < len(names):
-            txt = f"[{idx + 1}/{len(names)}] Klick auf:  {names[idx]}    (Rechtsklick=Schieben, Rad=Zoom, N=Weiter, Esc=Speichern)"
+            txt = tr(LANG, "calib_prompt").format(i=idx + 1, n=len(names), name=tr_location(LANG, names[idx]))
         else:
-            txt = f"Fertig! Esc zum Speichern ({os.path.basename(CALIB_PATH)})."
+            out_name = os.path.basename(EIGENE_LOCS_PATH if MAP_MODE == "eigene" else CALIB_PATH)
+            txt = tr(LANG, "calib_done").format(file=out_name)
         screen.blit(big.render(txt, True, (240, 230, 210)), (16, 9))
         pygame.display.flip()
         clock.tick(60)
@@ -2000,10 +2074,18 @@ def _toggle_sidebar():
     update_layout(WIN_W, WIN_H)
 
 
+def _toggle_language():
+    """Schaltet ohne Neustart zwischen Deutsch (de) und Englisch (en) um (E3)."""
+    global LANG
+    LANG = "en" if LANG == "de" else "de"
+    pygame.display.set_caption(tr(LANG, "window_title"))
+
+
 # --------------------------------------------------------------------------- Main loop
 def main():
-    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
+    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE, LANG, REGION_OV
     args = parse_app_args()
+    LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
     MAP_MODE = map_cfg["mode"]
     calibrate = args.calibrate
@@ -2035,13 +2117,19 @@ def main():
         raw = load_background_raw()
 
     screen = pygame.display.set_mode((init_w, init_h), pygame.RESIZABLE)
-    pygame.display.set_caption("Mittelerde-HUD – Der Ringkrieg")
+    pygame.display.set_caption(tr(LANG, "window_title"))
     update_layout(*screen.get_size())
     reset_view()
     fonts = load_fonts()
 
     if tile_map is not None and tile_map.overview is not None:
         tile_map.overview = tile_map.overview.convert()
+
+    if MAP_MODE == "eigene":
+        from region_overlay import RegionOverlay
+        REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
+    else:
+        REGION_OV = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -2086,6 +2174,8 @@ def main():
                     screen = _toggle_fullscreen(screen)
                 elif event.key == pygame.K_TAB:
                     _toggle_sidebar()
+                elif event.key == pygame.K_l:
+                    _toggle_language()
                 elif event.key in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS):
                     speed = pos_to_speed(speed_to_pos(speed) + 0.05)
                 elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
@@ -2095,7 +2185,9 @@ def main():
                 if mx < MAP_W and my < MAP_H:
                     set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if sidebar_btn_rect().collidepoint(event.pos):
+                if lang_btn_rect().collidepoint(event.pos):
+                    _toggle_language()
+                elif sidebar_btn_rect().collidepoint(event.pos):
                     _toggle_sidebar()
                 elif fullscreen_btn_rect().collidepoint(event.pos):
                     screen = _toggle_fullscreen(screen)
@@ -2145,9 +2237,15 @@ def main():
         day = minute_to_day(minute)
         draw_map_background(screen, bg, sharp, tile_map)
         screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))   # keep markers inside the map
+        if REGION_OV is not None:
+            view = current_view()
+            REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
+            if HOVER_REGION is not None and HOVER_TRACK is None:
+                REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
         draw_waypoints(screen)
         draw_tracks(screen, day)
         draw_fallen(screen, day)
+        draw_region_banner(screen, fonts)
         draw_map_controls(screen, fonts, mouse)
         screen.set_clip(None)
         draw_panel(screen, fonts, minute, day, playing)

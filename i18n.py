@@ -1,0 +1,227 @@
+"""
+Zweisprachigkeit (Deutsch Standard, umschaltbar auf Englisch ohne Neustart)
+gemäß Nachtrag E3.
+
+Enthält alle HUD-Beschriftungen, Filmtitel, Datumsangaben, Ereignistexte,
+Gruppen-/Gefallenen-Namen und deutschen Filmnamen für alle 28 Orte.
+Läuft ohne Pillow/numpy, damit auch --map wikimedia vollständig zweisprachig ist.
+"""
+
+UI = {
+    "de": {
+        "window_title": "Mittelerde-HUD – Der Ringkrieg",
+        "date": "DATUM",
+        "film_ext": "FILM (ERWEITERTE FASSUNG)",
+        "event": "EREIGNIS",
+        "legend": "LEGENDE",
+        "playing": "LÄUFT",
+        "paused": "PAUSIERT",
+        "speed": "TEMPO",
+        "zoom": "ZOOM",
+        "at_prefix": "bei ",
+        "through_prefix": "zieht durch: ",
+        "yet_to_set_out": "noch nicht aufgebrochen",
+        "journey_ended": "Reise beendet",
+        "with_pippin": "bei Pippin",
+        "with_fellowship": "bei den Gefährten",
+        "map_missing": "Kartenbild fehlt (assets/middle_earth_bg.png)",
+        "tier_realm": "Reich",
+        "tier_duchy": "Region",
+        "tier_county": "Gebiet",
+        "route_regions": "Durchquerte Gebiete: ",
+        "borders_on": "Grenzen: AN",
+        "borders_off": "Grenzen: AUS",
+        "war_phase_lbl": "RINGKRIEG",
+        "ctrl_mordor": "Unter Mordors Herrschaft",
+        "ctrl_isengard": "Von Isengart besetzt",
+        "ctrl_free": "Freie Völker",
+        "lang_btn": "DE",
+        "calib_prompt": "[{i}/{n}] Klick auf:  {name}    (Rechtsklick=Schieben, Rad=Zoom, N=Weiter, Esc=Speichern)",
+        "calib_done": "Fertig! Esc zum Speichern ({file}).",
+    },
+    "en": {
+        "window_title": "Middle-earth HUD – The War of the Ring",
+        "date": "DATE",
+        "film_ext": "FILM (EXTENDED)",
+        "event": "EVENT",
+        "legend": "LEGEND",
+        "playing": "PLAYING",
+        "paused": "PAUSED",
+        "speed": "SPEED",
+        "zoom": "ZOOM",
+        "at_prefix": "at ",
+        "through_prefix": "passing through: ",
+        "yet_to_set_out": "yet to set out",
+        "journey_ended": "journey ended",
+        "with_pippin": "with Pippin",
+        "with_fellowship": "with the Fellowship",
+        "map_missing": "Map image missing (assets/middle_earth_bg.png)",
+        "tier_realm": "Realm",
+        "tier_duchy": "Region",
+        "tier_county": "Province",
+        "route_regions": "Regions crossed: ",
+        "borders_on": "Borders: ON",
+        "borders_off": "Borders: OFF",
+        "war_phase_lbl": "WAR OF THE RING",
+        "ctrl_mordor": "Held by Mordor",
+        "ctrl_isengard": "Occupied by Isengard",
+        "ctrl_free": "Free Peoples",
+        "lang_btn": "EN",
+        "calib_prompt": "[{i}/{n}] Click on:  {name}    (Right-drag=Pan, Wheel=Zoom, N=Skip, Esc=Save)",
+        "calib_done": "Done! Press Esc to save ({file}).",
+    },
+}
+
+# Filmtitel & Kürzel (Schlüssel = englischer Titel aus data.py)
+FILMS_DE = {
+    "The Fellowship of the Ring": ("Die Gefährten", "DG"),
+    "The Two Towers": ("Die zwei Türme", "DzT"),
+    "The Return of the King": ("Die Rückkehr des Königs", "RdK"),
+}
+
+# Gruppen- & Legenden-Namen (Schlüssel = englischer Name aus data.py)
+TRACK_NAMES_DE = {
+    "The Fellowship": "Die Gefährten",
+    "Frodo & Sam": "Frodo & Sam",
+    "Aragorn, Legolas & Gimli": "Aragorn, Legolas & Gimli",
+    "Merry & Pippin": "Merry & Pippin",
+    "Pippin": "Pippin",
+    "Merry": "Merry",
+    "Gandalf the White": "Gandalf der Weiße",
+}
+
+FALLEN_DE = {
+    "Gandalf the Grey": {
+        "name": "Gandalf der Graue",
+        "note": "stürzte mit dem Balrog – kehrt als der Weiße zurück",
+        "with": "bei den Gefährten",
+    },
+    "Boromir": {
+        "name": "Boromir",
+        "note": "fiel bei der Verteidigung von Merry & Pippin",
+        "with": "bei den Gefährten",
+    },
+}
+
+# Deutsche Filmnamen für alle 28 Orte aus data.py (E3: deutsche Filmnamen!)
+LOCATIONS_DE = {
+    "Grey Havens": "Graue Anfurten",
+    "Hobbiton": "Hobbingen",
+    "Bree": "Bree",
+    "Weathertop": "Wetterspitze",
+    "Rivendell": "Bruchtal",
+    "Caradhras": "Caradhras",
+    "Moria": "Moria",
+    "Khazad-dum": "Khazad-dûm",
+    "Lothlorien": "Lothlórien",
+    "Argonath": "Argonath",
+    "Amon Hen": "Amon Hen",
+    "Emyn Muil": "Emyn Muil",
+    "Dead Marshes": "Totensümpfe",
+    "Black Gate": "Schwarzes Tor",
+    "Ithilien": "Ithilien",
+    "Minas Morgul": "Minas Morgul",
+    "Cirith Ungol": "Cirith Ungol",
+    "Mount Doom": "Schicksalsberg",
+    "Barad-dur": "Barad-dûr",
+    "Fangorn": "Fangorn",
+    "Isengard": "Isengart",
+    "Edoras": "Edoras",
+    "Helm's Deep": "Helms Klamm",
+    "Dunharrow": "Dunharg",
+    "Erech": "Erech",
+    "Pelargir": "Pelargir",
+    "Minas Tirith": "Minas Tirith",
+    "Cormallen": "Cormallen",
+}
+
+# Deutsche Übersetzung aller 23 Ereignisse aus data.py (Index entspricht EVENTS[i])
+EVENTS_DE = [
+    ("23. Sep. 3018", "Aufbruch aus Beutelsend",
+     "Frodo verlässt das Auenland mit dem Einen Ring in Richtung Bree."),
+    ("29. Sep. 3018", "Im Tänzelnden Pony",
+     "In Bree treffen die Hobbits auf Streicher (Aragorn)."),
+    ("6. Okt. 3018", "Die Wetterspitze",
+     "Frodo wird vom Hexenkönig mit einer Morgul-Klinge verwundet."),
+    ("20. Okt. 3018", "Ankunft in Bruchtal",
+     "Elrond heilt Frodo. Die freien Völker beraten über das Schicksal des Rings."),
+    ("25. Dez. 3018", "Die Gefährten brechen auf",
+     "Neun Gefährten verlassen Bruchtal und ziehen nach Süden."),
+    ("11. Jan. 3019", "Am Caradhras",
+     "Schneestürme zwingen die Gefährten auf den Weg durch Moria."),
+    ("13. Jan. 3019", "Die Minen von Moria",
+     "Die Gefährten betreten die uralten Zwergenhallen von Khazad-dûm."),
+    ("15. Jan. 3019", "Gandalfs Sturz",
+     "Auf der Brücke von Khazad-dûm stürzt Gandalf mit dem Balrog in die Tiefe."),
+    ("17. Jan. 3019", "Lothlórien",
+     "Galadriel empfängt die Gefährten im Goldenen Wald."),
+    ("16. Feb. 3019", "Abschied von Lórien",
+     "Sie fahren in Booten den Großen Fluss Anduin hinab."),
+    ("26. Feb. 3019", "Die Gemeinschaft zerbricht",
+     "Boromir fällt. Frodo & Sam ziehen nach Osten, Merry & Pippin werden verschleppt, "
+     "Aragorn, Legolas & Gimli nehmen die Verfolgung auf."),
+    ("29. Feb. 3019", "Fangorn & Gandalfs Rückkehr",
+     "Merry & Pippin treffen Baumbart. Gandalf kehrt als der Weiße zurück."),
+    ("2. März 3019", "Edoras",
+     "Gandalf befreit König Théoden aus Sarumans Bann."),
+    ("3. März 3019", "In den Totensümpfen",
+     "Gollum führt Frodo & Sam durch die Sümpfe zum Schwarzen Tor."),
+    ("4. März 3019", "Schlacht um Helms Klamm",
+     "Rohan hält die Hornburg; die Ents überrennen Isengart."),
+    ("5. März 3019", "Wiedersehen in Isengart",
+     "Théoden, Gandalf und die drei Jäger finden Merry & Pippin an den zerstörten Toren."),
+    ("5. März 3019", "Vor dem Schwarzen Tor",
+     "Das Tor ist verschlossen – Gollum kennt einen anderen Weg. Pippin blickt in den Palantír "
+     "und reitet mit Gandalf nach Minas Tirith; Merry bleibt bei Rohan."),
+    ("7. März 3019", "Ithilien & Faramir",
+     "Frodo & Sam werden von Faramirs Waldläufern gefasst."),
+    ("9. März 3019", "Gandalf & Pippin in Minas Tirith",
+     "Die Weiße Stadt Gondors rüstet sich gegen Mordor."),
+    ("12. März 3019", "Cirith Ungol",
+     "Kankra lauert im Pass. Im Süden eilt Aragorn den Korsaren nach Pelargir voraus."),
+    ("15. März 3019", "Schlacht auf den Pelennor-Feldern",
+     "Théoden fällt, der Hexenkönig wird erschlagen, Aragorn erreicht die Stadt mit der Flotte."),
+    ("25. März 3019", "Der Ring wird vernichtet",
+     "Das Heer vor dem Schwarzen Tor lenkt Saurons Auge ab – im Schicksalsberg vergeht der Ring. Sauron ist besiegt."),
+    ("1. Mai 3019", "Die Krönung",
+     "Aragorn wird als König Elessar gekrönt. Ein neues Zeitalter beginnt."),
+]
+
+
+def tr(lang, key):
+    return UI.get(lang, UI["de"]).get(key, key)
+
+
+def tr_film(lang, en_film, en_short):
+    if lang == "de" and en_film in FILMS_DE:
+        return FILMS_DE[en_film]
+    return en_film, en_short
+
+
+def tr_track_name(lang, name):
+    if lang == "de":
+        return TRACK_NAMES_DE.get(name, name)
+    return name
+
+
+def tr_location(lang, loc_en):
+    if lang == "de":
+        return LOCATIONS_DE.get(loc_en, loc_en)
+    return loc_en
+
+
+def tr_fallen(lang, f):
+    if lang == "de" and f["name"] in FALLEN_DE:
+        d = FALLEN_DE[f["name"]]
+        return d["name"], d["note"], d["with"]
+    return f["name"], f["note"], f.get("with", "with the Fellowship")
+
+
+def tr_event(lang, ev_idx, ev):
+    """Gibt (date, film_display, title, text) für EVENTS[ev_idx] in der aktiven Sprache zurück."""
+    _, _, date_en, film_en, title_en, text_en = ev
+    if lang == "de" and 0 <= ev_idx < len(EVENTS_DE):
+        d_de, t_de, txt_de = EVENTS_DE[ev_idx]
+        f_de, _ = tr_film("de", film_en, "")
+        return d_de, f_de, t_de, txt_de
+    return date_en, film_en, title_en, text_en
