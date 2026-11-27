@@ -1,1 +1,2 @@
 pygame>=2.5
+# Optional (nur für Import/Zeichnen der eigenen Karte): siehe requirements-karte.txt

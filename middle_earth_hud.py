@@ -33,6 +33,7 @@ import threading
 import pygame
 
 from data import LOCATIONS, TRACKS, EVENTS, MAX_DAY, FILMS, TOTAL_RUNTIME, FALLEN
+from map_config import parse_app_args, resolve_map_selection
 
 # --------------------------------------------------------------------------- Paths
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -1474,7 +1475,9 @@ def save_calibration(coords):
 
 # --------------------------------------------------------------------------- Main loop
 def main():
-    calibrate = "--calibrate" in sys.argv
+    args = parse_app_args()
+    map_cfg = resolve_map_selection(args.map, args.map_data)
+    calibrate = args.calibrate
     if not calibrate:
         load_calibration()
 
