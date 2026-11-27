@@ -30,6 +30,7 @@ import json
 import math
 import time
 import threading
+from collections import OrderedDict
 import pygame
 
 from data import LOCATIONS, TRACKS, EVENTS, MAX_DAY, FILMS, TOTAL_RUNTIME, FALLEN
@@ -41,11 +42,31 @@ BG_PATH = os.path.join(ASSET_DIR, "middle_earth_bg.png")
 SVG_PATH = os.path.join(ASSET_DIR, "middle_earth.svg")   # vector original, sharp when zoomed
 CALIB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "locations.json")
 
-# --------------------------------------------------------------------------- Layout
-MAP_W = 1000                      # target width of the map area (height follows the image)
-MAP_H = 750                       # adjusted to the image aspect ratio on load
-PANEL_W = 360                     # right-hand HUD panel
-BAR_H = 100                       # bottom bar (timeline left, speed + zoom sliders right)
+# --------------------------------------------------------------------------- Layout (E1: skalierbar, Vollbild, Sidebar)
+WIN_W = 1440                      # größeres Standardfenster (wird ggf. an Bildschirmgröße angepasst)
+WIN_H = 860
+PANEL_W = 360                     # rechte Seitenleiste (ein-/ausblendbar)
+SLIDER_W = 360                    # Breite der Regler in der unteren Leiste
+BAR_H = 100                       # untere Leiste (Zeitleiste links, Regler rechts)
+SIDEBAR_OPEN = True
+FULLSCREEN = False
+_WINDOWED_SIZE = (WIN_W, WIN_H)
+
+MAP_W = WIN_W - PANEL_W           # aktive Breite des Kartenbereichs (dynamisch)
+MAP_H = WIN_H - BAR_H             # aktive Höhe des Kartenbereichs (dynamisch)
+
+# Kanonischer Kartenraum (1000 x 1000*H/W) – garantiert verzerrungsfreies 1:1-Seitenverhältnis
+MAP_MODE = "wikimedia"
+MAP_SRC_W = 1280
+MAP_SRC_H = 960
+BASE_W = 1000.0
+BASE_H = 750.0
+
+# Startausschnitt „Reisegebiet“ auf der eigenen CK3-Karte (Auenland bis Mordor/Pelargir)
+JOURNEY_CX_NORM = 0.432           # ca. x=3540 / 8192
+JOURNEY_CY_NORM = 0.275           # ca. y=1550 / 5632
+JOURNEY_W_NORM = 0.270            # ca. 2212 Datenpixel Breite
+JOURNEY_H_NORM = 0.270            # ca. 1520 Datenpixel Höhe
 
 # --------------------------------------------------------------------------- Speed / zoom
 SPEED_MIN = 1.0
@@ -53,10 +74,11 @@ SPEED_MAX = 1000.0
 ZOOM_MIN = 1.0
 ZOOM_MAX = 100.0
 
-# Camera (set up in main once MAP_H is known): zoom factor and centre in base pixels.
+# Camera: zoom factor (1.0 = Startansicht) and centre in BASE_W x BASE_H coordinates.
 ZOOM = 1.0
-CAM_X = MAP_W / 2
-CAM_Y = MAP_H / 2
+CAM_X = BASE_W / 2
+CAM_Y = BASE_H / 2
+_PX_PER_BASE_1X = 1.0             # Bildschirm-Pixel je Base-Pixel bei ZOOM = 1.0
 
 # --------------------------------------------------------------------------- Colours
 PANEL_BG  = (24, 22, 28)
@@ -82,24 +104,78 @@ def lerp(a, b, t):
     return a + (b - a) * t
 
 
+def eff_scale():
+    """Bildschirm-Pixel pro Base-Pixel beim aktuellen Zoom."""
+    return _PX_PER_BASE_1X * ZOOM
+
+
+def update_layout(win_w, win_h):
+    """Aktualisiert Viewport, Seitenverhältnis-Skalierung und Zoomgrenzen verzerrungsfrei."""
+    global WIN_W, WIN_H, MAP_W, MAP_H, SLIDER_W, _PX_PER_BASE_1X, ZOOM_MIN, ZOOM_MAX, ZOOM
+    WIN_W = max(760, int(win_w))
+    WIN_H = max(560, int(win_h))
+    MAP_W = max(360, WIN_W - (PANEL_W if SIDEBAR_OPEN else 0))
+    MAP_H = max(360, WIN_H - BAR_H)
+    SLIDER_W = PANEL_W if SIDEBAR_OPEN else min(340, max(240, WIN_W // 4))
+
+    if MAP_MODE == "eigene":
+        jw = JOURNEY_W_NORM * BASE_W
+        jh = JOURNEY_H_NORM * BASE_H
+        _PX_PER_BASE_1X = min(MAP_W / jw, MAP_H / jh)
+        # Herauszoomen bis ganz Mittelerde vollständig ins Kartenfenster passt
+        fit_all = min(MAP_W / BASE_W, MAP_H / BASE_H)
+        ZOOM_MIN = max(0.15, fit_all / _PX_PER_BASE_1X)
+        # Höchstzoom begrenzt auf native Schärfe (1:1) der feinsten Kachelstufe (16384x11264)
+        ZOOM_MAX = max(2.0, (MAP_SRC_W / BASE_W) / _PX_PER_BASE_1X)
+    else:
+        _PX_PER_BASE_1X = min(MAP_W / BASE_W, MAP_H / BASE_H)
+        ZOOM_MIN = 1.0
+        ZOOM_MAX = 100.0
+
+    ZOOM = max(ZOOM_MIN, min(ZOOM_MAX, ZOOM))
+    clamp_camera()
+
+
+def reset_view():
+    """Setzt Kamera & Zoom auf die Startansicht (1x Reisegebiet bzw. Gesamtkarte)."""
+    global ZOOM, CAM_X, CAM_Y
+    ZOOM = max(ZOOM_MIN, min(ZOOM_MAX, 1.0))
+    if MAP_MODE == "eigene":
+        CAM_X = JOURNEY_CX_NORM * BASE_W
+        CAM_Y = JOURNEY_CY_NORM * BASE_H
+    else:
+        CAM_X = BASE_W / 2
+        CAM_Y = BASE_H / 2
+    clamp_camera()
+
+
 def world(p):
     """Normalised (0..1) map coordinate -> screen pixel, through the zoom camera."""
-    bx, by = p[0] * MAP_W, p[1] * MAP_H
-    return (int((bx - CAM_X) * ZOOM + MAP_W / 2),
-            int((by - CAM_Y) * ZOOM + MAP_H / 2))
+    bx, by = p[0] * BASE_W, p[1] * BASE_H
+    sc = eff_scale()
+    return (int((bx - CAM_X) * sc + MAP_W / 2),
+            int((by - CAM_Y) * sc + MAP_H / 2))
 
 
 def screen_to_base(sx, sy):
-    """Screen pixel in the map area -> base map pixel (0..MAP_W, 0..MAP_H)."""
-    return ((sx - MAP_W / 2) / ZOOM + CAM_X, (sy - MAP_H / 2) / ZOOM + CAM_Y)
+    """Screen pixel in the map area -> base map pixel (0..BASE_W, 0..BASE_H)."""
+    sc = eff_scale()
+    return ((sx - MAP_W / 2) / sc + CAM_X, (sy - MAP_H / 2) / sc + CAM_Y)
+
+
+def screen_to_norm(sx, sy):
+    """Screen pixel in the map area -> normalised (0..1, 0..1) map coordinate."""
+    bx, by = screen_to_base(sx, sy)
+    return (bx / BASE_W, by / BASE_H)
 
 
 def clamp_camera():
     """Keep the viewport inside the map; auto-centres when fully zoomed out."""
     global CAM_X, CAM_Y
-    hw, hh = MAP_W / (2 * ZOOM), MAP_H / (2 * ZOOM)
-    CAM_X = min(max(CAM_X, hw), MAP_W - hw)
-    CAM_Y = min(max(CAM_Y, hh), MAP_H - hh)
+    sc = eff_scale()
+    hw, hh = MAP_W / (2 * sc), MAP_H / (2 * sc)
+    CAM_X = BASE_W / 2 if hw >= BASE_W / 2 else min(max(CAM_X, hw), BASE_W - hw)
+    CAM_Y = BASE_H / 2 if hh >= BASE_H / 2 else min(max(CAM_Y, hh), BASE_H - hh)
 
 
 def set_zoom(z, focus=None):
@@ -109,15 +185,18 @@ def set_zoom(z, focus=None):
     if focus is not None:
         bx, by = screen_to_base(*focus)
         ZOOM = z
-        CAM_X = bx - (focus[0] - MAP_W / 2) / ZOOM
-        CAM_Y = by - (focus[1] - MAP_H / 2) / ZOOM
+        sc = eff_scale()
+        CAM_X = bx - (focus[0] - MAP_W / 2) / sc
+        CAM_Y = by - (focus[1] - MAP_H / 2) / sc
     else:
         ZOOM = z
     clamp_camera()
 
 
 def zoom_to_pos(z):
-    return math.log10(z / ZOOM_MIN) / math.log10(ZOOM_MAX / ZOOM_MIN)
+    if ZOOM_MAX <= ZOOM_MIN:
+        return 0.0
+    return max(0.0, min(1.0, math.log10(max(z, ZOOM_MIN) / ZOOM_MIN) / math.log10(ZOOM_MAX / ZOOM_MIN)))
 
 
 def pos_to_zoom(pos):
@@ -315,42 +394,38 @@ def load_calibration():
 
 # --------------------------------------------------------------------------- Background
 def load_background_raw():
-    """Load the map image (still unscaled) and adjust MAP_H to its aspect ratio.
-    Must be called before setting the display mode (no .convert() here)."""
-    global MAP_H
+    """Load the Wikimedia map image (unscaled) and set canonical BASE_W/BASE_H."""
+    global MAP_SRC_W, MAP_SRC_H, BASE_H
     if not os.path.exists(BG_PATH):
         return None
     img = pygame.image.load(BG_PATH)
     iw, ih = img.get_size()
-    MAP_H = int(MAP_W * ih / iw)
+    MAP_SRC_W, MAP_SRC_H = iw, ih
+    BASE_H = BASE_W * ih / iw
     return img
 
 
 def scale_background(raw):
-    """Scale the loaded image onto the map area (after the display mode is set)."""
-    return pygame.transform.smoothscale(raw.convert(), (MAP_W, MAP_H))
+    """Convert loaded PNG for fast blitting (keeps native resolution for clean scaling)."""
+    return raw.convert()
 
 
 class SharpMap:
-    """Renders the map straight from the SVG original, so it stays sharp at any
-    zoom level (the PNG only has ~1000 px to stretch).
+    """Renders the Wikimedia map straight from the SVG original, so it stays sharp
+    at any zoom level (the PNG only has ~1280 px to stretch).
 
     Rendering runs in a background thread and covers a 3x3-screen area around the
     view, so panning stays sharp and zooming re-uses the last sharp image as a
-    preview until the new one is ready. A whole-map render at OVERVIEW_SCALE x the
-    screen resolution (made once at start) bridges the gaps, e.g. right after a
-    fast zoom-out."""
+    preview until the new one is ready."""
 
-    PARCHMENT = (244, 238, 222)        # background colour of the PNG version
-    MARGIN = 3                         # rendered area = MARGIN x MARGIN screens
-    SETTLE_S = 0.06                    # view must be still this long before re-rendering
-    OVERVIEW_SCALE = 3                 # resolution of the whole-map fallback render
-    DOT = b"@DOT@"                     # placeholder for the road-dot length
-    DOT_PX = 0.6                       # road-dot length in screen px (shorter ones vanish)
+    PARCHMENT = (244, 238, 222)
+    MARGIN = 3
+    SETTLE_S = 0.06
+    OVERVIEW_SCALE = 3
+    DOT = b"@DOT@"
+    DOT_PX = 0.6
 
     def __init__(self, svg_bytes):
-        # Roads are drawn as zero-length dashes with round caps ("0,9"), which the
-        # SVG renderer drops. Give the dots a length per render (see _worker).
         svg_bytes = re.sub(rb'stroke-dasharray="0,([0-9.]+)"',
                            lambda m: b'stroke-dasharray="' + self.DOT + b',' + m.group(1) + b'"',
                            svg_bytes)
@@ -358,15 +433,15 @@ class SharpMap:
         self.head, self.body = svg_bytes[:head_end], svg_bytes[head_end:]
         vb = re.search(rb'viewBox="([^"]*)"', self.head).group(1).replace(b",", b" ").split()
         self.vb_x, self.vb_y, self.vb_w, self.vb_h = (float(v) for v in vb)
-        self.best = None                # (surface, (bx, by, bw, bh)) of the latest render
-        self.ready = None               # finished render handed over by the worker thread
+        self.best = None                # (surface, (bx, by, bw, bh))
+        self.ready = None
         self.busy = False
         self.lock = threading.Lock()
-        self.wanted_key = None          # view we are waiting to settle
+        self.wanted_key = None
         self.wanted_since = 0.0
-        full = (0.0, 0.0, float(MAP_W), float(MAP_H))
-        self._worker(full, (MAP_W * self.OVERVIEW_SCALE, MAP_H * self.OVERVIEW_SCALE))
-        self.overview, self.ready = self.ready, None    # whole map, sharp up to ~3x
+        full = (0.0, 0.0, float(BASE_W), float(BASE_H))
+        self._worker(full, (int(round(BASE_W * self.OVERVIEW_SCALE)), int(round(BASE_H * self.OVERVIEW_SCALE))))
+        self.overview, self.ready = self.ready, None
 
     @classmethod
     def load(cls):
@@ -379,10 +454,9 @@ class SharpMap:
             print("Could not load map SVG, zoom stays blurry:", exc)
             return None
 
-    # -- background rendering ------------------------------------------------
     def _worker(self, rect, size):
         bx, by, bw, bh = rect
-        kx, ky = self.vb_w / MAP_W, self.vb_h / MAP_H     # base pixels -> SVG units
+        kx, ky = self.vb_w / BASE_W, self.vb_h / BASE_H
         px_per_unit = size[0] / (bw * kx)
         dot = b"%.4f" % max(0.01, self.DOT_PX / px_per_unit)
         view = b'viewBox="%.3f %.3f %.3f %.3f" width="%d" height="%d" preserveAspectRatio="none"' % (
@@ -390,7 +464,7 @@ class SharpMap:
         try:
             svg = pygame.image.load(io.BytesIO(re.sub(rb'viewBox="[^"]*"', view, self.head)
                                                + self.body.replace(self.DOT, dot)), "map.svg")
-            img = pygame.Surface(svg.get_size())          # opaque, parchment behind the ink
+            img = pygame.Surface(svg.get_size())
             img.fill(self.PARCHMENT)
             img.blit(svg, (0, 0))
         except (pygame.error, ValueError) as exc:
@@ -401,12 +475,11 @@ class SharpMap:
             self.busy = False
 
     def _start(self, view):
-        """Render a MARGIN x MARGIN area around `view` (clamped to the map)."""
         vx, vy, vw, vh = view
-        bw, bh = min(MAP_W, vw * self.MARGIN), min(MAP_H, vh * self.MARGIN)
-        bx = min(max(vx + vw / 2 - bw / 2, 0), MAP_W - bw)
-        by = min(max(vy + vh / 2 - bh / 2, 0), MAP_H - bh)
-        scale = MAP_W / vw                                # screen px per base px
+        bw, bh = min(BASE_W, vw * self.MARGIN), min(BASE_H, vh * self.MARGIN)
+        bx = min(max(vx + vw / 2 - bw / 2, 0.0), max(0.0, BASE_W - bw))
+        by = min(max(vy + vh / 2 - bh / 2, 0.0), max(0.0, BASE_H - bh))
+        scale = MAP_W / vw
         size = (max(1, round(bw * scale)), max(1, round(bh * scale)))
         self.busy = True
         threading.Thread(target=self._worker, args=((bx, by, bw, bh), size), daemon=True).start()
@@ -416,13 +489,14 @@ class SharpMap:
             return True
         img, (bx, by, bw, bh) = self.best
         vx, vy, vw, vh = view
-        if abs((img.get_width() / bw) / (MAP_W / vw) - 1) > 0.01:     # zoom changed
+        if abs((img.get_width() / bw) / (MAP_W / vw) - 1) > 0.02:
             return True
-        return not (bx - 0.5 <= vx and vx + vw <= bx + bw + 0.5 and
-                    by - 0.5 <= vy and vy + vh <= by + bh + 0.5)
+        ix0, iy0 = max(vx, 0.0), max(vy, 0.0)
+        ix1, iy1 = min(vx + vw, BASE_W), min(vy + vh, BASE_H)
+        return not (bx - 0.5 <= ix0 and ix1 <= bx + bw + 0.5 and
+                    by - 0.5 <= iy0 and iy1 <= by + bh + 0.5)
 
     def update(self, view):
-        """Call once per frame with the visible base rect (bx, by, bw, bh)."""
         with self.lock:
             ready, self.ready = self.ready, None
         if ready is not None and ready[0] is not None:
@@ -430,83 +504,329 @@ class SharpMap:
         if self.busy or not self._needs_render(view):
             self.wanted_key = None
             return
-        key = tuple(round(v, 2) for v in view)
+        key = tuple(round(v, 2) for v in view) + (MAP_W, MAP_H)
         now = time.monotonic()
-        if key != self.wanted_key:                         # still moving: wait a moment
+        if key != self.wanted_key:
             self.wanted_key, self.wanted_since = key, now
         elif now - self.wanted_since >= self.SETTLE_S:
             self.wanted_key = None
             self._start(view)
 
-    # -- drawing -------------------------------------------------------------
     def draw(self, surf, view):
-        """Draw the map for `view`: the latest sharp render where it covers the
-        view, the whole-map overview underneath. Returns False if neither exists."""
+        surf.fill(self.PARCHMENT, rect=pygame.Rect(0, 0, MAP_W, MAP_H))
         if self.best is not None and _covers(self.best[1], view):
             return self._blit_part(surf, self.best, view)
         ok = self.overview is not None and self.overview[0] is not None
         if ok:
             self._blit_part(surf, self.overview, view)
         if self.best is not None:
-            self._blit_part(surf, self.best, view)          # sharp part on top
+            self._blit_part(surf, self.best, view)
             ok = True
         return ok
 
     @staticmethod
     def _blit_part(surf, render, view):
-        """Blit the part of `render` = (image, base rect) that lies inside `view`."""
         img, (bx, by, bw, bh) = render
         vx, vy, vw, vh = view
-        # intersection of the view and the rendered area, in base pixels
         ix0, iy0 = max(vx, bx), max(vy, by)
         ix1, iy1 = min(vx + vw, bx + bw), min(vy + vh, by + bh)
         if ix1 <= ix0 or iy1 <= iy0:
             return False
-        sx, sy = img.get_width() / bw, img.get_height() / bh   # image px per base px
-        dx, dy = MAP_W / vw, MAP_H / vh                         # screen px per base px
+        sx, sy = img.get_width() / bw, img.get_height() / bh
+        dx, dy = MAP_W / vw, MAP_H / vh
         src = pygame.Rect(int((ix0 - bx) * sx), int((iy0 - by) * sy),
                           max(1, int((ix1 - ix0) * sx)), max(1, int((iy1 - iy0) * sy)))
         src = src.clip(img.get_rect())
-        dst = pygame.Rect(int((ix0 - vx) * dx), int((iy0 - vy) * dy),
+        dst = pygame.Rect(int(round((ix0 - vx) * dx)), int(round((iy0 - vy) * dy)),
                           max(1, round((ix1 - ix0) * dx)), max(1, round((iy1 - iy0) * dy)))
         if src.w <= 0 or src.h <= 0:
             return False
         if abs(src.w - dst.w) <= 1 and abs(src.h - dst.h) <= 1:
-            surf.blit(img, dst.topleft, src)                    # 1:1 - fully sharp
+            surf.blit(img, dst.topleft, src)
         else:
             surf.blit(pygame.transform.smoothscale(img.subsurface(src), dst.size), dst.topleft)
         return True
 
 
-def draw_map_background(surf, bg, sharp=None):
+class TileMap:
+    """Kachel-Renderer für unsere eigene 5-stufige Mittelerde-Karte (.mapcache/tiles/).
+
+    - Wählt die feinste nötige Zoomstufe (0..max_level) passend zum aktuellen Zoom.
+    - Lädt fehlende 512-px-Kacheln asynchron in einem Hintergrund-Thread.
+    - Hält Rohkacheln (LRU) und skalierte Kacheln (LRU) für < 1 ms Blits beim Schieben.
+    - Fällt bei noch ladenden Kacheln nahtlos auf gröbere Cache-Stufen bzw. die
+      immer geladene Stufe-0-Übersicht zurück (keine weißen Blitzer).
+    """
+
+    RAW_CACHE_MAX = 180
+    SCALED_CACHE_MAX = 72
+    BG_COLOR = (132, 150, 144)         # Meer-Ton als ruhiger Rand
+
+    def __init__(self, tiles_dir, meta):
+        self.tiles_dir = tiles_dir
+        self.meta = meta
+        self.tile_size = int(meta["tile_size"])
+        self.max_level = int(meta["max_level"])
+        self.full_w = int(meta["full_width"])
+        self.full_h = int(meta["full_height"])
+        self.data_w = int(meta["data_width"])
+        self.data_h = int(meta["data_height"])
+        self.ext = meta.get("format", "png")
+        self.levels = {int(k): v for k, v in meta["levels"].items()}
+
+        self.raw_cache = OrderedDict()      # (level, tx, ty) -> pygame.Surface (converted)
+        self.scaled_cache = OrderedDict()   # (level, tx, ty, w, h) -> pygame.Surface
+        self.overview = None                # komplett zusammengesetzte Stufe 0
+
+        self._lock = threading.Lock()
+        self._wanted = []                   # priorisierte Liste (level, tx, ty)
+        self._pending = set()
+        self._loaded = []                   # [(key, raw_surface)] vom Worker -> Hauptthread
+        self._wake = threading.Event()
+        self._stop = False
+
+        self._load_overview()
+        self._thread = threading.Thread(target=self._loader_loop, daemon=True)
+        self._thread.start()
+
+    @classmethod
+    def load(cls, tiles_dir):
+        meta_path = os.path.join(tiles_dir, "meta.json")
+        if not os.path.isfile(meta_path):
+            return None
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                meta = json.load(f)
+            return cls(tiles_dir, meta)
+        except (OSError, ValueError, KeyError) as exc:
+            print("[TileMap] Konnte Kachel-Metadaten nicht laden:", exc)
+            return None
+
+    def _tile_path(self, level, tx, ty):
+        return os.path.join(self.tiles_dir, str(level), f"{tx}_{ty}.{self.ext}")
+
+    def _load_overview(self):
+        lvl0 = self.levels[0]
+        w, h = lvl0["width"], lvl0["height"]
+        ts = self.tile_size
+        surf = pygame.Surface((w, h))
+        surf.fill(self.BG_COLOR)
+        for ty in range(lvl0["rows"]):
+            for tx in range(lvl0["cols"]):
+                p = self._tile_path(0, tx, ty)
+                if os.path.isfile(p):
+                    try:
+                        img = pygame.image.load(p)
+                        surf.blit(img, (tx * ts, ty * ts))
+                    except pygame.error:
+                        pass
+        self.overview = surf.convert() if pygame.display.get_surface() else surf
+
+    def _loader_loop(self):
+        while not self._stop:
+            self._wake.wait(timeout=0.2)
+            while not self._stop:
+                with self._lock:
+                    if not self._wanted:
+                        self._wake.clear()
+                        break
+                    key = self._wanted.pop(0)
+                level, tx, ty = key
+                p = self._tile_path(level, tx, ty)
+                surf = None
+                if os.path.isfile(p):
+                    try:
+                        surf = pygame.image.load(p)
+                    except pygame.error:
+                        surf = None
+                with self._lock:
+                    self._pending.discard(key)
+                    if surf is not None:
+                        self._loaded.append((key, surf))
+
+    def _integrate_loaded(self):
+        with self._lock:
+            if not self._loaded:
+                return
+            batch, self._loaded = self._loaded, []
+        has_disp = pygame.display.get_surface() is not None
+        for key, raw in batch:
+            surf = raw.convert() if has_disp else raw
+            self.raw_cache[key] = surf
+            self.raw_cache.move_to_end(key)
+            while len(self.raw_cache) > self.RAW_CACHE_MAX:
+                self.raw_cache.popitem(last=False)
+
+    def _choose_level(self, vw_base):
+        """Wählt die passende Zoomstufe (0..max_level) für den sichtbaren Base-Ausschnitt."""
+        # Bildschirm-Pixel pro Level-max-Pixel
+        px_per_full = (MAP_W / vw_base) * (BASE_W / self.full_w)
+        # Level L hat Auflösung full_w / 2^(max_level - L)
+        for lvl in range(self.max_level + 1):
+            lvl_ratio = self.levels[lvl]["width"] / self.full_w
+            if lvl_ratio >= px_per_full * 0.92:
+                return lvl
+        return self.max_level
+
+    def _get_scaled(self, key, raw, dst_w, dst_h):
+        if raw.get_width() == dst_w and raw.get_height() == dst_h:
+            return raw
+        skey = (key[0], key[1], key[2], dst_w, dst_h)
+        hit = self.scaled_cache.get(skey)
+        if hit is not None:
+            self.scaled_cache.move_to_end(skey)
+            return hit
+        # smoothscale für hochwertige Darstellung, Ergebnis sofort im LRU-Cache
+        scaled = pygame.transform.smoothscale(raw, (dst_w, dst_h))
+        self.scaled_cache[skey] = scaled
+        while len(self.scaled_cache) > self.SCALED_CACHE_MAX:
+            self.scaled_cache.popitem(last=False)
+        return scaled
+
+    def _blit_fallback_for_tile(self, surf, level, tx, ty, dst_x, dst_y, dst_w, dst_h):
+        """Zeichnet für eine noch ladende Kachel den passenden Ausschnitt aus einer gröberen Stufe."""
+        ts = self.tile_size
+        # Suche gröbere Stufe im raw_cache
+        for anc in range(level - 1, 0, -1):
+            shift = level - anc
+            atx, aty = tx >> shift, ty >> shift
+            araw = self.raw_cache.get((anc, atx, aty))
+            if araw is not None:
+                self.raw_cache.move_to_end((anc, atx, aty))
+                div = 1 << shift
+                sub_sz = ts // div
+                sx = (tx & (div - 1)) * sub_sz
+                sy = (ty & (div - 1)) * sub_sz
+                sub = araw.subsurface(pygame.Rect(sx, sy, sub_sz, sub_sz))
+                surf.blit(pygame.transform.scale(sub, (dst_w, dst_h)), (dst_x, dst_y))
+                return
+        # Rückfall auf immer vorhandene Stufe-0-Übersicht
+        if self.overview is not None:
+            lvl_info = self.levels[level]
+            ox0 = (tx * ts) / lvl_info["width"] * self.overview.get_width()
+            oy0 = (ty * ts) / lvl_info["height"] * self.overview.get_height()
+            ow = ts / lvl_info["width"] * self.overview.get_width()
+            oh = ts / lvl_info["height"] * self.overview.get_height()
+            src = pygame.Rect(int(ox0), int(oy0), max(1, int(round(ow))), max(1, int(round(oh))))
+            src = src.clip(self.overview.get_rect())
+            if src.w > 0 and src.h > 0:
+                surf.blit(pygame.transform.scale(self.overview.subsurface(src), (dst_w, dst_h)), (dst_x, dst_y))
+
+    def draw(self, surf, view):
+        """Zeichnet den sichtbaren Ausschnitt `view = (vx, vy, vw, vh)` in Base-Koordinaten."""
+        self._integrate_loaded()
+        surf.fill(self.BG_COLOR, rect=pygame.Rect(0, 0, MAP_W, MAP_H))
+
+        vx, vy, vw, vh = view
+        level = self._choose_level(vw)
+        lvl_info = self.levels[level]
+        lw, lh = lvl_info["width"], lvl_info["height"]
+        cols, rows = lvl_info["cols"], lvl_info["rows"]
+        ts = self.tile_size
+
+        # Sichtbarer Bereich in Kachel-Pixeln dieser Zoomstufe
+        kx = lw / BASE_W
+        ky = lh / BASE_H
+        px0, py0 = vx * kx, vy * ky
+        px1, py1 = (vx + vw) * kx, (vy + vh) * ky
+
+        tx0 = max(0, int(math.floor(px0 / ts)))
+        ty0 = max(0, int(math.floor(py0 / ts)))
+        tx1 = min(cols - 1, int(math.floor((px1 - 1e-4) / ts)))
+        ty1 = min(rows - 1, int(math.floor((py1 - 1e-4) / ts)))
+
+        screen_per_tile_x = (MAP_W / vw) / kx
+        screen_per_tile_y = (MAP_H / vh) / ky
+        tile_dst_w = max(1, int(round(ts * screen_per_tile_x)))
+        tile_dst_h = max(1, int(round(ts * screen_per_tile_y)))
+
+        missing = []
+        cx_t = (px0 + px1) * 0.5 / ts
+        cy_t = (py0 + py1) * 0.5 / ts
+
+        for ty in range(ty0, ty1 + 1):
+            dst_y = int(round((ty * ts - py0) * screen_per_tile_y))
+            next_y = int(round(((ty + 1) * ts - py0) * screen_per_tile_y))
+            dh = max(1, next_y - dst_y)
+            for tx in range(tx0, tx1 + 1):
+                dst_x = int(round((tx * ts - px0) * screen_per_tile_x))
+                next_x = int(round(((tx + 1) * ts - px0) * screen_per_tile_x))
+                dw = max(1, next_x - dst_x)
+
+                key = (level, tx, ty)
+                raw = self.raw_cache.get(key)
+                if raw is not None:
+                    self.raw_cache.move_to_end(key)
+                    # Einheitliche Zielgröße pro Zoomstufe für hohen Cache-Treffer beim Schieben!
+                    scaled = self._get_scaled(key, raw, tile_dst_w, tile_dst_h)
+                    surf.blit(scaled, (dst_x, dst_y))
+                else:
+                    self._blit_fallback_for_tile(surf, level, tx, ty, dst_x, dst_y, dw, dh)
+                    dist2 = (tx + 0.5 - cx_t) ** 2 + (ty + 0.5 - cy_t) ** 2
+                    missing.append((dist2, key))
+
+        if missing:
+            missing.sort(key=lambda item: item[0])
+            with self._lock:
+                # Aktuelle sichtbare Kacheln priorisieren (ersetzt veraltete Queue)
+                new_q = []
+                for _, key in missing:
+                    if key not in self._pending:
+                        self._pending.add(key)
+                        new_q.append(key)
+                if new_q:
+                    self._wanted = new_q + [k for k in self._wanted if k not in set(new_q)][:16]
+                    self._wake.set()
+        return True
+
+
+def current_view():
+    """Sichtbarer Ausschnitt (vx, vy, vw, vh) in kanonischen BASE_W x BASE_H-Koordinaten."""
+    sc = eff_scale()
+    vw, vh = MAP_W / sc, MAP_H / sc
+    return (CAM_X - vw / 2, CAM_Y - vh / 2, vw, vh)
+
+
+def draw_map_background(surf, bg, sharp=None, tile_map=None):
     """Blit the (zoomed) visible portion of the map into the map area."""
-    if ZOOM <= 1.0001:
-        surf.blit(bg, (0, 0))
+    view = current_view()
+    if tile_map is not None:
+        tile_map.draw(surf, view)
         return
-    vw, vh = MAP_W / ZOOM, MAP_H / ZOOM
-    view = (CAM_X - vw / 2, CAM_Y - vh / 2, vw, vh)         # same view as world() uses
     if sharp is not None:
         sharp.update(view)
         if sharp.draw(surf, view):
             return
-    _draw_png_crop(surf, bg)
+    _draw_png_crop(surf, bg, view)
 
 
 def _covers(rect, view):
     bx, by, bw, bh = rect
     vx, vy, vw, vh = view
-    return (bx - 0.5 <= vx and by - 0.5 <= vy and
-            vx + vw <= bx + bw + 0.5 and vy + vh <= by + bh + 0.5)
+    ix0, iy0 = max(vx, 0.0), max(vy, 0.0)
+    ix1, iy1 = min(vx + vw, BASE_W), min(vy + vh, BASE_H)
+    return (bx - 0.5 <= ix0 and by - 0.5 <= iy0 and
+            ix1 <= bx + bw + 0.5 and iy1 <= by + bh + 0.5)
 
 
-def _draw_png_crop(surf, bg):
-    """Quick but blurry: stretch the matching crop of the 1000 px PNG."""
-    sw, sh = MAP_W / ZOOM, MAP_H / ZOOM
-    sx = int(min(max(CAM_X - sw / 2, 0), MAP_W - sw))
-    sy = int(min(max(CAM_Y - sh / 2, 0), MAP_H - sh))
-    sw, sh = max(1, int(sw)), max(1, int(sh))
-    view = bg.subsurface(pygame.Rect(sx, sy, sw, sh))
-    surf.blit(pygame.transform.smoothscale(view, (MAP_W, MAP_H)), (0, 0))
+def _draw_png_crop(surf, bg, view):
+    """Quick fallback: stretch the matching crop of the Wikimedia PNG."""
+    surf.fill(PARCHMENT, rect=pygame.Rect(0, 0, MAP_W, MAP_H))
+    vx, vy, vw, vh = view
+    ix0, iy0 = max(vx, 0.0), max(vy, 0.0)
+    ix1, iy1 = min(vx + vw, BASE_W), min(vy + vh, BASE_H)
+    if ix1 <= ix0 or iy1 <= iy0:
+        return
+    sx = bg.get_width() / BASE_W
+    sy = bg.get_height() / BASE_H
+    dx = MAP_W / vw
+    dy = MAP_H / vh
+    src = pygame.Rect(int(ix0 * sx), int(iy0 * sy),
+                      max(1, int((ix1 - ix0) * sx)), max(1, int((iy1 - iy0) * sy))).clip(bg.get_rect())
+    dst = pygame.Rect(int(round((ix0 - vx) * dx)), int(round((iy0 - vy) * dy)),
+                      max(1, round((ix1 - ix0) * dx)), max(1, round((iy1 - iy0) * dy)))
+    if src.w > 0 and src.h > 0:
+        surf.blit(pygame.transform.smoothscale(bg.subsurface(src), dst.size), dst.topleft)
 
 
 # --------------------------------------------------------------------------- Map markers
@@ -532,7 +852,7 @@ def _route(track):
 
 
 def _view_key():
-    return (round(ZOOM, 4), round(CAM_X, 2), round(CAM_Y, 2))
+    return (round(ZOOM, 4), round(CAM_X, 2), round(CAM_Y, 2), MAP_W, MAP_H, round(_PX_PER_BASE_1X, 4))
 
 
 def _screen_routes():
@@ -672,13 +992,20 @@ def _circle(surf, color, p, r):
     pygame.draw.circle(surf, color, (p[0] * SS, p[1] * SS), r * SS)
 
 
-def _big_layer(slot):
-    """Reusable transparent SS x layer (one per slot), cleared."""
+def _big_layer(slot, dirty=None):
+    """Reusable transparent SS x layer (one per slot), clears only the dirty rect."""
     size = (MAP_W * SS, MAP_H * SS)
     layer = _SCREEN_CACHE.get(slot)
     if layer is None or layer.get_size() != size:
         layer = _SCREEN_CACHE[slot] = pygame.Surface(size, pygame.SRCALPHA)
-    layer.fill((0, 0, 0, 0))
+        _SCREEN_CACHE[slot + "_dirty"] = None
+    prev = _SCREEN_CACHE.get(slot + "_dirty")
+    if prev is not None:
+        layer.fill((0, 0, 0, 0), pygame.Rect(prev.x * SS, prev.y * SS, prev.w * SS, prev.h * SS))
+    elif dirty is None:
+        layer.fill((0, 0, 0, 0))
+    if dirty is not None:
+        _SCREEN_CACHE[slot + "_dirty"] = dirty.copy()
     return layer
 
 
@@ -704,30 +1031,61 @@ def _blit_down(surf, layer, rect, alpha=None):
     surf.blit(img, rect.topleft)
 
 
-def _draw_ahead(layer, track, highlight, fade=False):
+def _draw_ahead(layer, track, highlight, fade=False, offset=(0, 0), bounds=None):
     """The whole route as a dashed quill line (the road still ahead shows through)."""
     col = track["color"]
     ahead_col = _fade(col if highlight else _mix(col, INK, 0.35), fade)
     casing = _fade(INK if highlight else INK_SOFT, fade)
-    for piece in _dashes(_screen_routes()[track["name"]], 9, 7):
+    ox, oy = offset
+    pts = _screen_routes()[track["name"]]
+    if ox or oy:
+        pts = [(x + ox, y + oy) for x, y in pts]
+    lo_x, lo_y, hi_x, hi_y = bounds if bounds is not None else (-24, -24, MAP_W + 24, MAP_H + 24)
+    # Vorab grob auf sichtbare Segmente begrenzen, um off-screen Striche zu sparen
+    for piece in _dashes(pts, 9, 7):
+        if (max(p[0] for p in piece) < lo_x or min(p[0] for p in piece) > hi_x or
+                max(p[1] for p in piece) < lo_y or min(p[1] for p in piece) > hi_y):
+            continue
         _thick_line(layer, casing, piece, 6 if highlight else 4)
         _thick_line(layer, ahead_col, piece, 3 if highlight else 2)
 
 
-def _ahead_layer(hovered):
-    """Dashed lines of all non-hovered routes, cached until view or hover change."""
-    key = (_view_key(), hovered["name"] if hovered else None)
-    if _SCREEN_CACHE.get("ahead_key") != key:
-        big = _big_layer("big_ahead")
+_AHEAD_PAD = 220                   # Puffer-Rand für blitzschnelles Schieben ohne Neuzeichnen
+
+
+def _blit_ahead_layer(surf, hovered):
+    """Zeichnet alle gestrichelten Voraus-Routen; verschiebt beim Panning per 1:1-Blit."""
+    global MAP_W, MAP_H
+    hname = hovered["name"] if hovered else None
+    zkey = (round(ZOOM, 4), round(_PX_PER_BASE_1X, 4), MAP_W, MAP_H, hname)
+    cached = _SCREEN_CACHE.get("ahead_pad")
+    sc = eff_scale()
+    if cached is not None and cached["zkey"] == zkey:
+        dx = int(round((cached["cam_x"] - CAM_X) * sc))
+        dy = int(round((cached["cam_y"] - CAM_Y) * sc))
+        if abs(dx) <= _AHEAD_PAD and abs(dy) <= _AHEAD_PAD:
+            surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
+            return
+
+    pw, ph = MAP_W + 2 * _AHEAD_PAD, MAP_H + 2 * _AHEAD_PAD
+    big = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
+    bounds = (-24, -24, pw + 24, ph + 24)
+    off = (_AHEAD_PAD, _AHEAD_PAD)
+    old_w, old_h = MAP_W, MAP_H
+    MAP_W, MAP_H = pw, ph
+    try:
         for track in TRACKS:
             if track is not hovered:
-                _draw_ahead(big, track, False, fade=hovered is not None)
+                _draw_ahead(big, track, False, fade=hovered is not None, offset=off, bounds=bounds)
         if hovered is not None:
-            _draw_ahead(big, hovered, True)
-        layer = pygame.Surface((MAP_W, MAP_H), pygame.SRCALPHA)
-        _blit_down(layer, big, _bbox(TRACKS))
-        _SCREEN_CACHE["ahead"], _SCREEN_CACHE["ahead_key"] = layer, key
-    return _SCREEN_CACHE["ahead"]
+            _draw_ahead(big, hovered, True, offset=off, bounds=bounds)
+    finally:
+        MAP_W, MAP_H = old_w, old_h
+    layer = pygame.transform.smoothscale(big, (pw, ph))
+    _SCREEN_CACHE["ahead_pad"] = {
+        "zkey": zkey, "cam_x": CAM_X, "cam_y": CAM_Y, "surf": layer,
+    }
+    surf.blit(layer, (-_AHEAD_PAD, -_AHEAD_PAD))
 
 
 def _draw_route(layer, track, day, highlight, fade=False):
@@ -830,12 +1188,18 @@ def _draw_puck(surf, p, color, highlight, fade=False, icon="star"):
     _seal(surf, p[0] * SS, p[1] * SS, r, _fade(color, fade), icon, _fade(INK, fade))
 
 
+_LEGEND_SEALS = {}
+
+
 def legend_seal(surf, center, color, icon, r=9):
-    """Small anti-aliased seal for the legend (drawn at SS x and scaled down)."""
+    """Small anti-aliased seal for the legend (cached by appearance)."""
+    key = (color, icon, r)
+    small = _LEGEND_SEALS.get(key)
     size = int((r + 4) * 2)
-    big = pygame.Surface((size * SS, size * SS), pygame.SRCALPHA)
-    _seal(big, size * SS / 2, size * SS / 2, r * SS, color, icon)
-    small = pygame.transform.smoothscale(big, (size, size))
+    if small is None:
+        big = pygame.Surface((size * SS, size * SS), pygame.SRCALPHA)
+        _seal(big, size * SS / 2, size * SS / 2, r * SS, color, icon)
+        small = _LEGEND_SEALS[key] = pygame.transform.smoothscale(big, (size, size))
     surf.blit(small, (center[0] - size // 2, center[1] - size // 2))
 
 
@@ -900,8 +1264,9 @@ def draw_tracks(surf, day):
     and scaled down once."""
     hovered = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
     fade = hovered is not None
-    surf.blit(_ahead_layer(hovered), (0, 0))
-    big = _big_layer("big")
+    _blit_ahead_layer(surf, hovered)
+    bb = _bbox(TRACKS)
+    big = _big_layer("big", dirty=bb)
     pucks = []
     for track in TRACKS:
         if track is hovered:
@@ -1111,12 +1476,16 @@ def update_hover(mouse, drag=None):
     pick the mouse cursor: gauntlet over the map, a closed fist while panning."""
     global HOVER_TRACK
     name = None
-    on_legend = False
+    on_ui = False
     on_map = mouse[0] < MAP_W and mouse[1] < MAP_H
+    if on_map and (sidebar_btn_rect().collidepoint(mouse) or fullscreen_btn_rect().collidepoint(mouse)):
+        on_ui = True
+        on_map = False
     if drag is None:
-        for rect, track_name in LEGEND_ROWS:
-            if rect.collidepoint(mouse):
-                name, on_legend = track_name, True
+        if SIDEBAR_OPEN:
+            for rect, track_name in LEGEND_ROWS:
+                if rect.collidepoint(mouse):
+                    name, on_ui = track_name, True
         if name is None and on_map:
             best = 9.0                                       # hit radius in px
             for track in TRACKS:
@@ -1130,7 +1499,7 @@ def update_hover(mouse, drag=None):
         set_cursor("grab")
     elif drag is None and on_map:
         set_cursor("open")
-    elif on_legend:
+    elif on_ui:
         set_cursor("point")
     else:
         set_cursor("arrow")
@@ -1212,8 +1581,48 @@ def draw_fallen(surf, day):
             surf.blit(pygame.transform.smoothscale(big, (size, size)), (x - size // 2, y - size // 2))
 
 
+# --------------------------------------------------------------------------- Map overlay buttons (E1)
+def sidebar_btn_rect():
+    return pygame.Rect(MAP_W - 42, 12, 32, 30)
+
+
+def fullscreen_btn_rect():
+    return pygame.Rect(MAP_W - 80, 12, 32, 30)
+
+
+def draw_map_controls(surf, fonts, mouse):
+    """Umschaltknöpfe oben rechts auf der Karte: Vollbild (F) und Seitenleiste (Tab)."""
+    for rect, kind in ((fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")):
+        hov = rect.collidepoint(mouse)
+        bg = (46, 41, 52) if hov else (28, 25, 32)
+        bd = GOLD if hov else (130, 114, 82)
+        pygame.draw.rect(surf, bg, rect, border_radius=6)
+        pygame.draw.rect(surf, bd, rect, 1, border_radius=6)
+        cx, cy = rect.center
+        if kind == "sb":
+            # Pfeil nach rechts (ausblenden) oder links (einblenden)
+            if SIDEBAR_OPEN:
+                pts = [(cx - 4, cy - 6), (cx + 4, cy), (cx - 4, cy + 6)]
+                pygame.draw.line(surf, GOLD, (cx + 6, cy - 6), (cx + 6, cy + 6), 2)
+            else:
+                pts = [(cx + 4, cy - 6), (cx - 4, cy), (cx + 4, cy + 6)]
+                pygame.draw.line(surf, GOLD, (cx - 6, cy - 6), (cx - 6, cy + 6), 2)
+            pygame.draw.lines(surf, GOLD, False, pts, 2)
+        else:
+            # Vollbild-Ecken-Symbol
+            r = 7 if not FULLSCREEN else 5
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                px, py = cx + sx * r, cy + sy * r
+                d = -4 if not FULLSCREEN else 4
+                pygame.draw.line(surf, GOLD, (px, py), (px + sx * d, py), 2)
+                pygame.draw.line(surf, GOLD, (px, py), (px, py + sy * d), 2)
+
+
 # --------------------------------------------------------------------------- HUD panel
 def draw_panel(surf, fonts, minute, day, playing):
+    if not SIDEBAR_OPEN:
+        LEGEND_ROWS.clear()
+        return
     px = MAP_W
     pygame.draw.rect(surf, PANEL_BG, (px, 0, PANEL_W, MAP_H))
     pygame.draw.rect(surf, GOLD, (px, 0, 3, MAP_H))
@@ -1290,8 +1699,12 @@ def draw_panel(surf, fonts, minute, day, playing):
 
 
 # --------------------------------------------------------------------------- Timeline + sliders
+def _bar_split_x():
+    return WIN_W - SLIDER_W
+
+
 def timeline_geom():
-    return 74, MAP_W - 24, MAP_H + 40             # x0, x1, y (room for the play button)
+    return 74, _bar_split_x() - 24, MAP_H + 40    # x0, x1, y (room for the play button)
 
 
 def play_button_geom():
@@ -1314,19 +1727,21 @@ def draw_play_button(surf, playing):
 
 
 def speed_geom():
-    return MAP_W + 24, MAP_W + PANEL_W - 24, MAP_H + 32   # x0, x1, y
+    sx = _bar_split_x()
+    return sx + 24, WIN_W - 24, MAP_H + 32        # x0, x1, y
 
 
 def zoom_geom():
-    return MAP_W + 24, MAP_W + PANEL_W - 24, MAP_H + 78   # x0, x1, y
+    sx = _bar_split_x()
+    return sx + 24, WIN_W - 24, MAP_H + 78        # x0, x1, y
 
 
 def timeline_hit_rect():
-    return pygame.Rect(0, MAP_H, MAP_W, BAR_H)
+    return pygame.Rect(0, MAP_H, _bar_split_x(), BAR_H)
 
 
 def slider_hit_rect():
-    return pygame.Rect(MAP_W, MAP_H, PANEL_W, BAR_H)
+    return pygame.Rect(_bar_split_x(), MAP_H, SLIDER_W, BAR_H)
 
 
 def _draw_slider(surf, fonts, geom, label, value_text, pos):
@@ -1341,9 +1756,10 @@ def _draw_slider(surf, fonts, geom, label, value_text, pos):
 
 
 def draw_bottom_bar(surf, fonts, minute, speed, zoom, playing):
-    pygame.draw.rect(surf, PANEL_BG2, pygame.Rect(0, MAP_H, MAP_W + PANEL_W, BAR_H))
-    pygame.draw.line(surf, GOLD, (0, MAP_H), (MAP_W + PANEL_W, MAP_H), 2)
-    pygame.draw.line(surf, (70, 64, 60), (MAP_W, MAP_H), (MAP_W, MAP_H + BAR_H), 1)
+    sx = _bar_split_x()
+    pygame.draw.rect(surf, PANEL_BG2, pygame.Rect(0, MAP_H, WIN_W, BAR_H))
+    pygame.draw.line(surf, GOLD, (0, MAP_H), (WIN_W, MAP_H), 2)
+    pygame.draw.line(surf, (70, 64, 60), (sx, MAP_H), (sx, MAP_H + BAR_H), 1)
 
     # --- Play / Stop button + timeline (left) --------------------------------
     draw_play_button(surf, playing)
@@ -1424,18 +1840,23 @@ def draw_fallback_map(surf, fonts):
 
 
 # --------------------------------------------------------------------------- Calibration mode
-def run_calibration(screen, bg, fonts):
-    """Measure place positions by clicking and save them to locations.json."""
+def run_calibration(screen, bg, fonts, tile_map=None, sharp=None):
+    """Measure place positions by clicking (supports zoom/pan) and save them."""
+    global CAM_X, CAM_Y
     names = list(LOCATIONS.keys())
     coords = dict(LOCATIONS)
     idx = 0
     clock = pygame.time.Clock()
     big = pygame.font.SysFont("Arial", 20, bold=True)
+    panning = False
 
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit(); sys.exit()
+            elif event.type == pygame.VIDEORESIZE:
+                screen = pygame.display.set_mode((event.w, event.h), pygame.RESIZABLE)
+                update_layout(event.w, event.h)
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     save_calibration(coords); pygame.quit(); sys.exit()
@@ -1445,62 +1866,123 @@ def run_calibration(screen, bg, fonts):
                     idx = min(len(names), idx + 1)
                 elif event.key == pygame.K_LEFT:
                     idx = max(0, idx - 1)
-            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if idx < len(names) and event.pos[1] < MAP_H:
-                    coords[names[idx]] = (event.pos[0] / MAP_W, event.pos[1] / MAP_H)
+                elif event.key == pygame.K_0:
+                    reset_view()
+            elif event.type == pygame.MOUSEWHEEL:
+                mx, my = pygame.mouse.get_pos()
+                if mx < MAP_W and my < MAP_H:
+                    set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 3:
+                    panning = True
+                elif event.button == 1 and idx < len(names) and event.pos[0] < MAP_W and event.pos[1] < MAP_H:
+                    coords[names[idx]] = screen_to_norm(event.pos[0], event.pos[1])
                     idx += 1
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 3:
+                panning = False
+            elif event.type == pygame.MOUSEMOTION and panning:
+                sc = eff_scale()
+                CAM_X -= event.rel[0] / sc
+                CAM_Y -= event.rel[1] / sc
+                clamp_camera()
 
-        screen.blit(bg, (0, 0))
+        draw_map_background(screen, bg, sharp, tile_map)
         for i, n in enumerate(names):
             x, y = world(coords[n])
             pygame.draw.circle(screen, (200, 40, 40) if i < idx else (120, 120, 120), (x, y), 4)
 
-        banner = pygame.Surface((MAP_W, 40)); banner.set_alpha(220); banner.fill((20, 18, 24))
+        banner = pygame.Surface((WIN_W, 40)); banner.set_alpha(220); banner.fill((20, 18, 24))
         screen.blit(banner, (0, 0))
         if idx < len(names):
-            txt = f"[{idx + 1}/{len(names)}] Click on:  {names[idx]}    (N=skip, Backspace=back, Esc=save)"
+            txt = f"[{idx + 1}/{len(names)}] Klick auf:  {names[idx]}    (Rechtsklick=Schieben, Rad=Zoom, N=Weiter, Esc=Speichern)"
         else:
-            txt = "Done! Press Esc to save (locations.json)."
+            txt = f"Fertig! Esc zum Speichern ({os.path.basename(CALIB_PATH)})."
         screen.blit(big.render(txt, True, (240, 230, 210)), (16, 9))
         pygame.display.flip()
         clock.tick(60)
 
 
 def save_calibration(coords):
-    data = {n: [round(x, 4), round(y, 4)] for n, (x, y) in coords.items()}
+    data = {n: [round(x, 5), round(y, 5)] for n, (x, y) in coords.items()}
     with open(CALIB_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print("Saved:", CALIB_PATH)
 
 
+def _toggle_fullscreen(screen):
+    """Schaltet ohne Neustart zwischen Fenster- und Vollbildmodus um (E1)."""
+    global FULLSCREEN, _WINDOWED_SIZE
+    if not FULLSCREEN:
+        _WINDOWED_SIZE = (WIN_W, WIN_H)
+        FULLSCREEN = True
+        screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    else:
+        FULLSCREEN = False
+        screen = pygame.display.set_mode(_WINDOWED_SIZE, pygame.RESIZABLE)
+    update_layout(*screen.get_size())
+    return screen
+
+
+def _toggle_sidebar():
+    """Blendet die rechte Seitenleiste ohne Neustart ein oder aus (E1)."""
+    global SIDEBAR_OPEN
+    SIDEBAR_OPEN = not SIDEBAR_OPEN
+    update_layout(WIN_W, WIN_H)
+
+
 # --------------------------------------------------------------------------- Main loop
 def main():
+    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
     args = parse_app_args()
     map_cfg = resolve_map_selection(args.map, args.map_data)
+    MAP_MODE = map_cfg["mode"]
     calibrate = args.calibrate
-    if not calibrate:
+    if not calibrate and MAP_MODE == "wikimedia":
         load_calibration()
 
-    global CAM_X, CAM_Y
     pygame.init()
-    raw = load_background_raw()                  # adjusts MAP_H, still unscaled
-    CAM_X, CAM_Y = MAP_W / 2, MAP_H / 2          # camera centred on the map
-    win_w, win_h = MAP_W + PANEL_W, MAP_H + BAR_H
-    screen = pygame.display.set_mode((win_w, win_h))
-    pygame.display.set_caption("Middle-earth HUD - The War of the Ring")
+
+    # Größeres Fenster passend zum Bildschirm wählen (E1)
+    info = pygame.display.Info()
+    init_w = min(1480, max(1060, int(info.current_w * 0.90))) if info.current_w > 0 else 1440
+    init_h = min(900, max(720, int(info.current_h * 0.88))) if info.current_h > 0 else 860
+    _WINDOWED_SIZE = (init_w, init_h)
+
+    raw = None
+    tile_map = None
+    if MAP_MODE == "eigene":
+        tile_map = TileMap.load(map_cfg["tiles_dir"])
+        if tile_map is not None:
+            MAP_SRC_W, MAP_SRC_H = tile_map.full_w, tile_map.full_h
+            BASE_H = BASE_W * MAP_SRC_H / MAP_SRC_W
+        else:
+            print("[Karte] Kachel-Renderer konnte nicht starten, Rückfall auf Wikimedia.")
+            MAP_MODE = "wikimedia"
+
+    if MAP_MODE == "wikimedia":
+        raw = load_background_raw()
+
+    screen = pygame.display.set_mode((init_w, init_h), pygame.RESIZABLE)
+    pygame.display.set_caption("Mittelerde-HUD – Der Ringkrieg")
+    update_layout(*screen.get_size())
+    reset_view()
     fonts = load_fonts()
+
+    if tile_map is not None and tile_map.overview is not None:
+        tile_map.overview = tile_map.overview.convert()
 
     if raw is not None:
         bg = scale_background(raw)
     else:
-        bg = pygame.Surface((MAP_W, MAP_H))
-        draw_fallback_map(bg, fonts)
+        bg = pygame.Surface((max(1, MAP_W), max(1, MAP_H)))
+        if MAP_MODE == "wikimedia":
+            draw_fallback_map(bg, fonts)
+
+    sharp = SharpMap.load() if MAP_MODE == "wikimedia" else None
 
     if calibrate:
-        run_calibration(screen, bg, fonts)
+        run_calibration(screen, bg, fonts, tile_map=tile_map, sharp=sharp)
         return
-
-    sharp = SharpMap.load()                      # None -> zoom falls back to the PNG
 
     clock = pygame.time.Clock()
     minute = 0.0                 # current position in the trilogy runtime
@@ -1513,15 +1995,25 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit(); sys.exit()
+            elif event.type == pygame.VIDEORESIZE and not FULLSCREEN:
+                screen = pygame.display.set_mode((max(760, event.w), max(560, event.h)), pygame.RESIZABLE)
+                update_layout(*screen.get_size())
             elif event.type == pygame.KEYDOWN:
                 if event.key in (pygame.K_ESCAPE, pygame.K_q):
-                    pygame.quit(); sys.exit()
+                    if event.key == pygame.K_ESCAPE and FULLSCREEN:
+                        screen = _toggle_fullscreen(screen)
+                    else:
+                        pygame.quit(); sys.exit()
                 elif event.key == pygame.K_SPACE:
                     playing = not playing
                 elif event.key == pygame.K_r:
                     minute = 0.0
                 elif event.key == pygame.K_0:
-                    set_zoom(ZOOM_MIN)
+                    reset_view()
+                elif event.key in (pygame.K_f, pygame.K_F11):
+                    screen = _toggle_fullscreen(screen)
+                elif event.key == pygame.K_TAB:
+                    _toggle_sidebar()
                 elif event.key in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS):
                     speed = pos_to_speed(speed_to_pos(speed) + 0.05)
                 elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
@@ -1531,7 +2023,11 @@ def main():
                 if mx < MAP_W and my < MAP_H:
                     set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if play_button_rect().collidepoint(event.pos):
+                if sidebar_btn_rect().collidepoint(event.pos):
+                    _toggle_sidebar()
+                elif fullscreen_btn_rect().collidepoint(event.pos):
+                    screen = _toggle_fullscreen(screen)
+                elif play_button_rect().collidepoint(event.pos):
                     if minute >= TOTAL_RUNTIME:     # restart if already at the end
                         minute = 0.0
                     playing = not playing
@@ -1544,7 +2040,7 @@ def main():
                 elif timeline_hit_rect().collidepoint(event.pos):
                     drag = "time"; playing = False
                     minute = time_from_x(event.pos[0])
-                elif event.pos[1] < MAP_H:          # left-drag on the map pans
+                elif event.pos[0] < MAP_W and event.pos[1] < MAP_H:          # left-drag on the map pans
                     drag = "pan"
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
                 drag = None
@@ -1556,12 +2052,14 @@ def main():
                 elif drag == "time":
                     minute = time_from_x(event.pos[0])
                 elif drag == "pan":
-                    CAM_X -= event.rel[0] / ZOOM
-                    CAM_Y -= event.rel[1] / ZOOM
+                    sc = eff_scale()
+                    CAM_X -= event.rel[0] / sc
+                    CAM_Y -= event.rel[1] / sc
                     clamp_camera()
 
         keys = pygame.key.get_pressed()
-        update_hover(pygame.mouse.get_pos(), drag)
+        mouse = pygame.mouse.get_pos()
+        update_hover(mouse, drag)
         if keys[pygame.K_LEFT]:
             minute = max(0, minute - speed / 60 * dt * 3); playing = False
         if keys[pygame.K_RIGHT]:
@@ -1573,11 +2071,12 @@ def main():
                 minute = TOTAL_RUNTIME; playing = False
 
         day = minute_to_day(minute)
-        draw_map_background(screen, bg, sharp)
+        draw_map_background(screen, bg, sharp, tile_map)
         screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))   # keep markers inside the map
         draw_waypoints(screen)
         draw_tracks(screen, day)
         draw_fallen(screen, day)
+        draw_map_controls(screen, fonts, mouse)
         screen.set_clip(None)
         draw_panel(screen, fonts, minute, day, playing)
         draw_bottom_bar(screen, fonts, minute, speed, ZOOM, playing)
