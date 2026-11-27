@@ -41,6 +41,8 @@ from i18n import tr, tr_film, tr_track_name, tr_location, tr_fallen, tr_event
 LANG = "de"                       # E3: Deutsch Standard, umschaltbar auf Englisch ('en')
 HOVER_REGION = None               # (tier, idx, name, parent) unter dem Mauszeiger
 REGION_OV = None                  # RegionOverlay-Instanz im Modus 'eigene' (oder None)
+WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
+SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
 
 # --------------------------------------------------------------------------- Paths
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1327,22 +1329,57 @@ def _fan_out(pucks, near=14, radius=11):
 
 def draw_tracks(surf, day):
     """All routes, their stations and current positions; the hovered route on top
-    (the others fade into the parchment). Everything is drawn on one SS x layer
-    and scaled down once."""
+    (the others fade into the parchment). Cached with a pan margin so panning stays < 1 ms."""
     hovered = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
     fade = hovered is not None
     _blit_ahead_layer(surf, hovered)
-    bb = _bbox(TRACKS)
-    big = _big_layer("big", dirty=bb)
+
+    hname = hovered["name"] if hovered else None
+    tkey = (round(ZOOM, 4), round(_PX_PER_BASE_1X, 4), MAP_W, MAP_H, hname, round(day, 2))
+    cached = _SCREEN_CACHE.get("travel_pad")
+    sc = eff_scale()
+    if cached is not None and cached["tkey"] == tkey:
+        dx = int(round((cached["cam_x"] - CAM_X) * sc))
+        dy = int(round((cached["cam_y"] - CAM_Y) * sc))
+        if abs(dx) <= _AHEAD_PAD and abs(dy) <= _AHEAD_PAD:
+            surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
+            if hovered is not None:
+                placed = []
+                for loc in cached["first"]:
+                    _draw_label(surf, world(LOCATIONS[loc]), tr_location(LANG, loc), placed)
+            return
+
+    pw, ph = MAP_W + 2 * _AHEAD_PAD, MAP_H + 2 * _AHEAD_PAD
+    big = _SCREEN_CACHE.get("big_travel_pad")
+    if big is None or big.get_size() != (pw * SS, ph * SS):
+        big = _SCREEN_CACHE["big_travel_pad"] = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
+    else:
+        big.fill((0, 0, 0, 0))
+
+    ox, oy = _AHEAD_PAD, _AHEAD_PAD
+
+    def _shift(pts):
+        return [(x + ox, y + oy) for x, y in pts]
+
+    def _draw_route_pad(track, highlight, f_flag=False):
+        col = _fade(track["color"], f_flag)
+        w = ROUTE_W + (2 if highlight else 0)
+        if day < track["keyframes"][0][0]:
+            return None
+        done = _shift(_traveled_px(track, day))
+        if len(done) > 1:
+            _thick_line(big, _fade(INK, f_flag), done, w + 2 * CASING)
+            _thick_line(big, col, done, w)
+            _chevrons(big, done, _mix(col, (255, 250, 236), 0.75))
+        return done[-1]
+
     pucks = []
     for track in TRACKS:
         if track is hovered:
             continue
-        pos = _draw_route(big, track, day, False, fade)
+        pos = _draw_route_pad(track, False, fade)
         if pos is not None and track_active(track, day):
             pucks.append((pos, track))
-    # Stations: one seal per place, filled in the colour of the group that got
-    # there last (hollow while nobody has reached it yet).
     latest = {}
     for track in TRACKS:
         if track is hovered:
@@ -1352,22 +1389,29 @@ def draw_tracks(surf, day):
             if prev is None or (d <= day and (prev[0] > day or d >= prev[0])):
                 latest[loc] = (d, track["color"])
     for loc, (d, color) in latest.items():
-        _draw_station(big, world(LOCATIONS[loc]), color if d <= day else (250, 244, 228), INK,
-                      fade=fade)
+        wx, wy = world(LOCATIONS[loc])
+        _draw_station(big, (wx + ox, wy + oy), color if d <= day else (250, 244, 228), INK, fade=fade)
     for pos, track in _fan_out(pucks):
         _draw_puck(big, pos, track["color"], False, fade, track.get("icon", "star"))
 
     first = {}
     if hovered is not None:
-        pos = _draw_route(big, hovered, day, True)
-        for d, loc in _stations(hovered):               # first arrival per place
+        pos = _draw_route_pad(hovered, True)
+        for d, loc in _stations(hovered):
             first.setdefault(loc, d)
         for loc, d in first.items():
-            _draw_station(big, world(LOCATIONS[loc]),
+            wx, wy = world(LOCATIONS[loc])
+            _draw_station(big, (wx + ox, wy + oy),
                           hovered["color"] if day >= d else (250, 244, 228), INK, 6)
         if pos is not None and track_active(hovered, day):
             _draw_puck(big, pos, hovered["color"], True, icon=hovered.get("icon", "star"))
-    _blit_down(surf, big, _bbox(TRACKS))
+
+    # Nur relevanten Ausschnitt (inkl. Padding) glatt herunterskalieren
+    layer = pygame.transform.smoothscale(big, (pw, ph))
+    _SCREEN_CACHE["travel_pad"] = {
+        "tkey": tkey, "cam_x": CAM_X, "cam_y": CAM_Y, "surf": layer, "first": list(first.keys()),
+    }
+    surf.blit(layer, (-ox, -oy))
     placed = []
     for loc in first:
         _draw_label(surf, world(LOCATIONS[loc]), tr_location(LANG, loc), placed)
@@ -1546,7 +1590,8 @@ def update_hover(mouse, drag=None):
     on_map = mouse[0] < MAP_W and mouse[1] < MAP_H
     if on_map and (sidebar_btn_rect().collidepoint(mouse)
                    or fullscreen_btn_rect().collidepoint(mouse)
-                   or lang_btn_rect().collidepoint(mouse)):
+                   or lang_btn_rect().collidepoint(mouse)
+                   or (WAR_BORDERS is not None and borders_btn_rect().collidepoint(mouse))):
         on_ui = True
         on_map = False
     if drag is None:
@@ -1653,7 +1698,7 @@ def draw_fallen(surf, day):
             surf.blit(pygame.transform.smoothscale(big, (size, size)), (x - size // 2, y - size // 2))
 
 
-# --------------------------------------------------------------------------- Map overlay buttons (E1 & E3)
+# --------------------------------------------------------------------------- Map overlay buttons (E1, E2 & E3)
 def sidebar_btn_rect():
     return pygame.Rect(MAP_W - 42, 12, 32, 30)
 
@@ -1666,16 +1711,28 @@ def lang_btn_rect():
     return pygame.Rect(MAP_W - 126, 12, 40, 30)
 
 
-def draw_map_controls(surf, fonts, mouse):
-    """Umschaltknöpfe oben rechts auf der Karte: Sprache (DE/EN), Vollbild (F) und Seitenleiste (Tab)."""
-    for rect, kind in ((lang_btn_rect(), "lang"), (fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")):
+def borders_btn_rect():
+    return pygame.Rect(MAP_W - 232, 12, 100, 30)
+
+
+def draw_map_controls(surf, fonts, mouse, day=0.0):
+    """Umschaltknöpfe oben rechts auf der Karte + Ringkrieg-Phasenplakette oben links."""
+    btns = [(lang_btn_rect(), "lang"), (fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")]
+    if WAR_BORDERS is not None:
+        btns.insert(0, (borders_btn_rect(), "borders"))
+    for rect, kind in btns:
         hov = rect.collidepoint(mouse)
         bg = (46, 41, 52) if hov else (28, 25, 32)
-        bd = GOLD if hov else (130, 114, 82)
+        bd = GOLD if (hov or (kind == "borders" and SHOW_WAR_BORDERS)) else (130, 114, 82)
         pygame.draw.rect(surf, bg, rect, border_radius=6)
         pygame.draw.rect(surf, bd, rect, 1, border_radius=6)
         cx, cy = rect.center
-        if kind == "lang":
+        if kind == "borders":
+            btxt = tr(LANG, "borders_on" if SHOW_WAR_BORDERS else "borders_off")
+            col = GOLD if SHOW_WAR_BORDERS else HUD_DIM
+            lbl = fonts["tiny"].render(btxt, True, col)
+            surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
+        elif kind == "lang":
             lbl = fonts["panel_lbl"].render(tr(LANG, "lang_btn"), True, GOLD)
             surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
         elif kind == "sb":
@@ -1693,6 +1750,36 @@ def draw_map_controls(surf, fonts, mouse):
                 d = -4 if not FULLSCREEN else 4
                 pygame.draw.line(surf, GOLD, (px, py), (px + sx * d, py), 2)
                 pygame.draw.line(surf, GOLD, (px, py), (px, py + sy * d), 2)
+
+    # Ringkrieg-Phasenanzeige oben links (E2), wenn dynamische Grenzen aktiv sind
+    if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
+        phase_txt = WAR_BORDERS.current_phase_label(day, LANG)
+        s_lbl = fonts["tiny"].render(tr(LANG, "war_phase_lbl"), True, (110, 74, 44))
+        s_ph = fonts["panel_sm"].render(phase_txt, True, INK)
+        # Kompakte Farb-Legende der Hauptfraktionen
+        fac_items = [
+            ((56, 84, 122), "Gondor"),
+            ((54, 96, 46), "Rohan"),
+            ((78, 58, 102), "Isengart" if LANG == "de" else "Isengard"),
+            ((156, 36, 30), "Mordor"),
+        ]
+        leg_w = sum(fonts["tiny"].size(n)[0] + 22 for _, n in fac_items)
+        bw = min(MAP_W - 260, max(s_ph.get_width() + 24, leg_w + 20))
+        bh = s_lbl.get_height() + s_ph.get_height() + 26
+        if bw > 140:
+            pill = pygame.Surface((bw, bh), pygame.SRCALPHA)
+            pygame.draw.rect(pill, (244, 236, 214, 228), pill.get_rect(), border_radius=7)
+            pygame.draw.rect(pill, INK, pill.get_rect(), 1, border_radius=7)
+            pill.blit(s_lbl, (11, 5))
+            pill.blit(s_ph, (11, 6 + s_lbl.get_height()))
+            fx = 12
+            fy = 10 + s_lbl.get_height() + s_ph.get_height()
+            for fcol, fname in fac_items:
+                pygame.draw.circle(pill, fcol, (fx + 4, fy + 6), 4)
+                fs = fonts["tiny"].render(fname, True, INK)
+                pill.blit(fs, (fx + 12, fy))
+                fx += fs.get_width() + 22
+            surf.blit(pill, (12, 12))
 
 
 def draw_region_banner(surf, fonts):
@@ -2083,7 +2170,7 @@ def _toggle_language():
 
 # --------------------------------------------------------------------------- Main loop
 def main():
-    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE, LANG, REGION_OV
+    global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE, LANG, REGION_OV, WAR_BORDERS, SHOW_WAR_BORDERS
     args = parse_app_args()
     LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
@@ -2127,9 +2214,12 @@ def main():
 
     if MAP_MODE == "eigene":
         from region_overlay import RegionOverlay
+        from war_borders import WarBorders
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
+        WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
     else:
         REGION_OV = None
+        WAR_BORDERS = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -2176,6 +2266,8 @@ def main():
                     _toggle_sidebar()
                 elif event.key == pygame.K_l:
                     _toggle_language()
+                elif event.key == pygame.K_b:
+                    SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
                 elif event.key in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS):
                     speed = pos_to_speed(speed_to_pos(speed) + 0.05)
                 elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
@@ -2185,7 +2277,9 @@ def main():
                 if mx < MAP_W and my < MAP_H:
                     set_zoom(ZOOM * (1.2 ** event.y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if lang_btn_rect().collidepoint(event.pos):
+                if WAR_BORDERS is not None and borders_btn_rect().collidepoint(event.pos):
+                    SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
+                elif lang_btn_rect().collidepoint(event.pos):
                     _toggle_language()
                 elif sidebar_btn_rect().collidepoint(event.pos):
                     _toggle_sidebar()
@@ -2237,8 +2331,10 @@ def main():
         day = minute_to_day(minute)
         draw_map_background(screen, bg, sharp, tile_map)
         screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))   # keep markers inside the map
+        view = current_view()
+        if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
+            WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H)
         if REGION_OV is not None:
-            view = current_view()
             REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
             if HOVER_REGION is not None and HOVER_TRACK is None:
                 REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
@@ -2246,7 +2342,7 @@ def main():
         draw_tracks(screen, day)
         draw_fallen(screen, day)
         draw_region_banner(screen, fonts)
-        draw_map_controls(screen, fonts, mouse)
+        draw_map_controls(screen, fonts, mouse, day=day)
         screen.set_clip(None)
         draw_panel(screen, fonts, minute, day, playing)
         draw_bottom_bar(screen, fonts, minute, speed, ZOOM, playing)

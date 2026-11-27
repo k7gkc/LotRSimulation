@@ -379,36 +379,49 @@ class RegionOverlay:
             surf.blit(pygame.transform.smoothscale(ov.subsurface(src), dst.size), dst.topleft)
 
     def draw_medium_borders(self, surf, zoom, view, base_w, base_h, map_w, map_h):
-        """Zeichnet ab mittlerem Zoom (> 1.15x) feine Sepia-Tintenlinien für Gebietsgrenzen."""
+        """Zeichnet ab mittlerem Zoom (> 1.15x) feine Sepia-Tintenlinien (220-px-Puffer für schnelles Panning)."""
         if zoom <= 1.15:
             return
         tier = "county" if zoom > 2.6 else "duchy"
         vx, vy, vw, vh = view
-        vkey = (tier, round(vx, 1), round(vy, 1), round(vw, 1), round(vh, 1), map_w, map_h)
-        if self._border_cache["key"] != vkey:
-            gx0 = max(0, int(vx / base_w * self.gw))
-            gy0 = max(0, int(vy / base_h * self.gh))
-            gx1 = min(self.gw, int((vx + vw) / base_w * self.gw) + 2)
-            gy1 = min(self.gh, int((vy + vh) / base_h * self.gh) + 2)
-            if gx1 <= gx0 or gy1 <= gy0:
-                self._border_cache = {"key": vkey, "surf": None, "dst": None}
-                return
-            sub = self.tier_edges[tier][gy0:gy1, gx0:gx1]
-            h, w = sub.shape
-            rgba = self.np.zeros((h, w, 4), dtype=self.np.uint8)
-            alpha = 95 if tier == "duchy" else 78
-            rgba[sub] = (68, 48, 32, alpha)
-            raw = pygame.image.frombuffer(rgba.tobytes(), (w, h), "RGBA").convert_alpha()
-            bx0 = gx0 / self.gw * base_w
-            by0 = gy0 / self.gh * base_h
-            bx1 = gx1 / self.gw * base_w
-            by1 = gy1 / self.gh * base_h
-            dx, dy = map_w / vw, map_h / vh
-            dst = pygame.Rect(
-                int(round((bx0 - vx) * dx)), int(round((by0 - vy) * dy)),
-                max(1, int(round((bx1 - bx0) * dx))), max(1, int(round((by1 - by0) * dy))),
-            )
-            scaled = pygame.transform.smoothscale(raw, dst.size)
-            self._border_cache = {"key": vkey, "surf": scaled, "dst": dst.topleft}
-        if self._border_cache["surf"] is not None:
-            surf.blit(self._border_cache["surf"], self._border_cache["dst"])
+        dx, dy = map_w / vw, map_h / vh
+        zkey = (tier, round(vw, 2), round(vh, 2), map_w, map_h)
+
+        c = self._border_cache
+        if c.get("zkey") == zkey and c.get("surf") is not None:
+            ox = int(round((c["bx0"] - vx) * dx))
+            oy = int(round((c["by0"] - vy) * dy))
+            if (ox <= 0 or c["gx0"] == 0) and (oy <= 0 or c["gy0"] == 0):
+                if (ox + c["surf"].get_width() >= map_w or c["gx1"] == self.gw) and (
+                    oy + c["surf"].get_height() >= map_h or c["gy1"] == self.gh
+                ):
+                    surf.blit(c["surf"], (ox, oy))
+                    return
+
+        pad_x = 220.0 / dx
+        pad_y = 220.0 / dy
+        gx0 = max(0, int((vx - pad_x) / base_w * self.gw))
+        gy0 = max(0, int((vy - pad_y) / base_h * self.gh))
+        gx1 = min(self.gw, int((vx + vw + pad_x) / base_w * self.gw) + 2)
+        gy1 = min(self.gh, int((vy + vh + pad_y) / base_h * self.gh) + 2)
+        if gx1 <= gx0 or gy1 <= gy0:
+            self._border_cache = {"zkey": zkey, "surf": None}
+            return
+        sub = self.tier_edges[tier][gy0:gy1, gx0:gx1]
+        h, w = sub.shape
+        rgba = self.np.zeros((h, w, 4), dtype=self.np.uint8)
+        alpha = 95 if tier == "duchy" else 78
+        rgba[sub] = (68, 48, 32, alpha)
+        raw = pygame.image.frombuffer(rgba.tobytes(), (w, h), "RGBA").convert_alpha()
+        bx0 = gx0 / self.gw * base_w
+        by0 = gy0 / self.gh * base_h
+        bx1 = gx1 / self.gw * base_w
+        by1 = gy1 / self.gh * base_h
+        dst_w = max(1, int(round((bx1 - bx0) * dx)))
+        dst_h = max(1, int(round((by1 - by0) * dy)))
+        scaled = pygame.transform.smoothscale(raw, (dst_w, dst_h))
+        self._border_cache = {
+            "zkey": zkey, "surf": scaled,
+            "bx0": bx0, "by0": by0, "gx0": gx0, "gy0": gy0, "gx1": gx1, "gy1": gy1,
+        }
+        surf.blit(scaled, (int(round((bx0 - vx) * dx)), int(round((by0 - vy) * dy))))
