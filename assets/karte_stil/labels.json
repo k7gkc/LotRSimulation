@@ -46,6 +46,7 @@
     {"text": "Mûmakan", "en": "Mûmakan", "x": 5420, "y": 4380, "size": 38, "typ": "region", "angle": 0},
 
     {"text": "Nebelgebirge", "en": "Misty Mountains", "x": 3628, "y": 1150, "size": 25, "typ": "gebirge", "angle": -82, "tracking": 3},
+    {"text": "Moria", "en": "Moria", "x": 3668, "y": 1352, "size": 15, "typ": "region", "angle": 0, "min_zoom": 1.4},
     {"text": "Weißes Gebirge", "en": "White Mountains", "x": 3745, "y": 1768, "size": 24, "typ": "gebirge", "angle": -15, "tracking": 2},
     {"text": "Blaue Berge", "en": "Blue Mountains", "x": 2715, "y": 1225, "size": 23, "typ": "gebirge", "angle": -74, "tracking": 2},
     {"text": "Graue Berge", "en": "Grey Mountains", "x": 4070, "y": 675, "size": 24, "typ": "gebirge", "angle": -10, "tracking": 2},

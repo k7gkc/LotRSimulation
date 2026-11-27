@@ -45,6 +45,7 @@ _DETAIL_CARD_RECT = None          # aktuelles Rechteck des Detailfensters links 
 _DETAIL_CLOSE_RECT = None         # Schließen-Knopf (×) im Detailfenster
 REGION_OV = None                  # RegionOverlay-Instanz im Modus 'eigene' (oder None)
 WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
+MAP_LABELS = None                 # Dynamische zweisprachige Kartenbeschriftungen (DE/EN)
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
 
 # --------------------------------------------------------------------------- Paths
@@ -240,7 +241,7 @@ def track_active(track, day):
     return kfs[0][0] <= day <= kfs[-1][0]
 
 
-SEG_SAMPLES = 16          # line segments drawn per route leg (smoothness of the curve)
+SEG_SAMPLES = 10          # line segments drawn per route leg (smoothness of the curve)
 
 
 def _cr_segment(p0, p1, p2, p3, t, alpha=0.5):
@@ -453,15 +454,45 @@ def load_eigene_coordinates():
         if len(parts) == 2:
             wp_map[(round(float(parts[0]), 4), round(float(parts[1]), 4))] = (float(xy[0]), float(xy[1]))
 
-    # 4. Alle rohen (x, y)-Keyframes in TRACKS umschreiben
+    # 4. Hochauflösende Etappen (legs) + Fallback auf wp_map in TRACKS einsetzen
+    legs = payload.get("legs", {})
     for track in TRACKS:
+        kfs = track["keyframes"]
         new_kfs = []
-        for day, loc in track["keyframes"]:
-            if isinstance(loc, str):
-                new_kfs.append((day, loc))
+        i = 0
+        n_kf = len(kfs)
+        while i < n_kf:
+            day_i, loc_i = kfs[i]
+            if isinstance(loc_i, str):
+                new_kfs.append((day_i, loc_i))
+                # Nächsten benannten Ort suchen (dazwischen liegen ggf. alte grobe Wegpunkte)
+                j = i + 1
+                while j < n_kf and not isinstance(kfs[j][1], str):
+                    j += 1
+                if j < n_kf:
+                    day_j, loc_j = kfs[j]
+                    leg_key = f"{loc_i}->{loc_j}"
+                    leg_pts = legs.get(leg_key)
+                    if leg_pts and loc_i != loc_j and day_j > day_i:
+                        # Zeitpunkte nach Bogenlänge längs der präzisen Straßen-/Flussetappe verteilen
+                        p_start = LOCATIONS[loc_i]
+                        p_end = LOCATIONS[loc_j]
+                        chain = [p_start] + [(float(p[0]), float(p[1])) for p in leg_pts] + [p_end]
+                        cum = [0.0]
+                        for a, b in zip(chain, chain[1:]):
+                            cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+                        tot = cum[-1] or 1.0
+                        for idx_p, pt in enumerate(leg_pts):
+                            frac = cum[idx_p + 1] / tot
+                            d_pt = day_i + (day_j - day_i) * frac
+                            new_kfs.append((d_pt, (float(pt[0]), float(pt[1]))))
+                        i = j
+                        continue
+                i += 1
             else:
-                key = (round(loc[0], 4), round(loc[1], 4))
-                new_kfs.append((day, wp_map.get(key, loc)))
+                key = (round(loc_i[0], 4), round(loc_i[1], 4))
+                new_kfs.append((day_i, wp_map.get(key, loc_i)))
+                i += 1
         track["keyframes"] = new_kfs
 
     _SPLINES.clear()
@@ -912,8 +943,8 @@ def _draw_png_crop(surf, bg, view):
 # quill line for the road still ahead, stations as small seals.
 INK = (52, 36, 24)                 # sepia ink for casings and outlines
 INK_SOFT = (52, 36, 24, 150)
-ROUTE_W = 5                        # core width of the travelled route (px)
-CASING = 2                         # ink border on each side (px)
+ROUTE_W = 3.2                      # filigrane Grundbreite der gelaufenen Route (px)
+CASING = 1.2                       # feiner Sepia-Tintenrand je Seite (px)
 HOVER_TRACK = None                 # name of the route under the mouse (or None)
 LEGEND_ROWS = []                   # [(pygame.Rect, track name)] filled by draw_panel
 _SPLINES = {}
@@ -982,14 +1013,22 @@ def _ss(pts):
     return [(x * SS, y * SS) for x, y in pts]
 
 
+def _route_widths(highlight=False):
+    """Zoom-angepasste filigrane Linienbreiten: im hohen Zoom feiner, damit Straßen/Flüsse sichtbar bleiben."""
+    z_fac = 0.84 if ZOOM >= 3.2 else (0.92 if ZOOM >= 2.0 else 1.0)
+    core = (ROUTE_W + (1.2 if highlight else 0.0)) * z_fac
+    case = CASING * (0.9 if ZOOM >= 3.0 else 1.0)
+    return core, case
+
+
 def _thick_line(surf, color, pts, width):
     """Polyline with round joins and caps (pygame's own thick lines have gaps)."""
     if len(pts) < 2:
         return
-    # Drop points closer than ~2 px to the previous one (the spline is dense).
+    # Drop points closer than ~1.5 px to the previous one (preserves fine bends at high zoom).
     kept = [pts[0]]
     for p in pts[1:-1]:
-        if abs(p[0] - kept[-1][0]) + abs(p[1] - kept[-1][1]) >= 2.5:
+        if abs(p[0] - kept[-1][0]) + abs(p[1] - kept[-1][1]) >= 1.5:
             kept.append(p)
     kept.append(pts[-1])
     pts = _ss(kept)
@@ -1037,10 +1076,11 @@ def _dashes(pts, on, off):
     return pieces
 
 
-def _chevrons(surf, pts, color, every=64):
+def _chevrons(surf, pts, color, every=56):
     """Small direction arrows along a polyline, like a navigation app."""
     dist_to_next = every * 0.6
-    s = 3.2
+    s = 2.3 if ZOOM >= 2.6 else 2.6
+    lw = max(1, int(round(1.35 * SS)))
     for a, b in zip(pts, pts[1:]):
         seg = math.dist(a, b)
         while seg > 0 and dist_to_next <= seg:
@@ -1050,7 +1090,7 @@ def _chevrons(surf, pts, color, every=64):
             tip = (cx + dx * s, cy + dy * s)
             l = (cx - dx * s - dy * s, cy - dy * s + dx * s)
             r = (cx - dx * s + dy * s, cy - dy * s - dx * s)
-            pygame.draw.lines(surf, color, False, _ss([l, tip, r]), 2 * SS)
+            pygame.draw.lines(surf, color, False, _ss([l, tip, r]), lw)
             dist_to_next += every
         dist_to_next -= seg
 
@@ -1120,12 +1160,14 @@ def _draw_ahead(layer, track, highlight, fade=False, offset=(0, 0), bounds=None)
         pts = [(x + ox, y + oy) for x, y in pts]
     lo_x, lo_y, hi_x, hi_y = bounds if bounds is not None else (-24, -24, MAP_W + 24, MAP_H + 24)
     # Vorab grob auf sichtbare Segmente begrenzen, um off-screen Striche zu sparen
-    for piece in _dashes(pts, 9, 7):
+    dw_case = 4.2 if highlight else 3.0
+    dw_core = 2.2 if highlight else 1.5
+    for piece in _dashes(pts, 7, 6):
         if (max(p[0] for p in piece) < lo_x or min(p[0] for p in piece) > hi_x or
                 max(p[1] for p in piece) < lo_y or min(p[1] for p in piece) > hi_y):
             continue
-        _thick_line(layer, casing, piece, 6 if highlight else 4)
-        _thick_line(layer, ahead_col, piece, 3 if highlight else 2)
+        _thick_line(layer, casing, piece, dw_case)
+        _thick_line(layer, ahead_col, piece, dw_core)
 
 
 _AHEAD_PAD = 220                   # Puffer-Rand für blitzschnelles Schieben ohne Neuzeichnen
@@ -1174,11 +1216,11 @@ def _draw_route(layer, track, day, highlight, fade=False):
     return done[-1]
 
 
-def _draw_station(surf, p, fill, ring, r=5, fade=False):
+def _draw_station(surf, p, fill, ring, r=3.6, fade=False):
     fill, ring = _fade(fill, fade), _fade(ring, fade)
-    _circle(surf, ring, p, r + 2)
+    _circle(surf, ring, p, r + 1.4)
     _circle(surf, fill, p, r)
-    _circle(surf, ring, p, max(1, r - 3))                      # seal centre
+    _circle(surf, ring, p, max(1.0, r - 2.1))                      # seal centre
 
 
 # Group emblems drawn on the position seal and in the legend. Shapes use
@@ -1256,7 +1298,7 @@ def _seal(surf, cx, cy, r, color, icon, ring=INK):
 def _draw_puck(surf, p, color, highlight, fade=False, icon="star"):
     """Current position: the group's seal with its emblem (no halo, so the line
     runs cleanly into the seal where the solid route turns into the dashed one)."""
-    r = (12 if highlight else 10) * SS
+    r = (10.5 if highlight else 8.8) * SS
     _seal(surf, p[0] * SS, p[1] * SS, r, _fade(color, fade), icon, _fade(INK, fade))
 
 
@@ -1366,14 +1408,14 @@ def draw_tracks(surf, day):
 
     def _draw_route_pad(track, highlight, f_flag=False):
         col = _fade(track["color"], f_flag)
-        w = ROUTE_W + (2 if highlight else 0)
+        w, c_w = _route_widths(highlight)
         if day < track["keyframes"][0][0]:
             return None
         done = _shift(_traveled_px(track, day))
         if len(done) > 1:
-            _thick_line(big, _fade(INK, f_flag), done, w + 2 * CASING)
+            _thick_line(big, _fade(INK, f_flag), done, w + 2 * c_w)
             _thick_line(big, col, done, w)
-            _chevrons(big, done, _mix(col, (255, 250, 236), 0.75))
+            _chevrons(big, done, _mix(col, (255, 250, 236), 0.78))
         return done[-1]
 
     pucks = []
@@ -1405,7 +1447,7 @@ def draw_tracks(surf, day):
         for loc, d in first.items():
             wx, wy = world(LOCATIONS[loc])
             _draw_station(big, (wx + ox, wy + oy),
-                          hovered["color"] if day >= d else (250, 244, 228), INK, 6)
+                          hovered["color"] if day >= d else (250, 244, 228), INK, 4.8)
         if pos is not None and track_active(hovered, day):
             _draw_puck(big, pos, hovered["color"], True, icon=hovered.get("icon", "star"))
 
@@ -1865,7 +1907,11 @@ def _draw_region_detail_card(surf, fonts, det, mouse):
     terr_str = ""
     if det["terrains"]:
         terr_str = tr(LANG, "detail_terrain") + " · ".join(f"{n} {p}%" for n, p in det["terrains"])
-    places_str = tr(LANG, "detail_places").format(p=det["provinces"], s=det["settlements"])
+    p_cnt, s_cnt = det["provinces"], det["settlements"]
+    if LANG == "de":
+        places_str = f"{p_cnt} {'Provinz' if p_cnt == 1 else 'Provinzen'} · {s_cnt} {'Siedlung' if s_cnt == 1 else 'Siedlungen'}"
+    else:
+        places_str = f"{p_cnt} {'province' if p_cnt == 1 else 'provinces'} · {s_cnt} {'settlement' if s_cnt == 1 else 'settlements'}"
 
     fell_lines = []
     if det["fellowship"]:
@@ -2345,7 +2391,7 @@ def _toggle_language():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, SHOW_WAR_BORDERS, SELECTED_REGION
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, SHOW_WAR_BORDERS, SELECTED_REGION
     args = parse_app_args()
     LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
@@ -2394,11 +2440,14 @@ def main():
     if MAP_MODE == "eigene":
         from region_overlay import RegionOverlay
         from war_borders import WarBorders
+        from map_labels import MapLabels
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
+        MAP_LABELS = MapLabels.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
+        MAP_LABELS = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -2568,9 +2617,14 @@ def main():
             if HOVER_REGION is not None and HOVER_TRACK is None:
                 if SELECTED_REGION is None or (HOVER_REGION[0], HOVER_REGION[1]) != SELECTED_REGION:
                     REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
+        if MAP_LABELS is not None:
+            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
         draw_waypoints(screen)
         draw_tracks(screen, day)
         draw_fallen(screen, day)
+        if MAP_LABELS is not None:
+            moria_sel = REGION_OV is not None and REGION_OV.is_moria_region(SELECTED_REGION)
+            MAP_LABELS.draw_moria_chambers(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, moria_sel, LANG)
         draw_region_banner(screen, fonts, day=day, mouse=mouse)
         draw_map_controls(screen, fonts, mouse, day=day)
         screen.set_clip(None)

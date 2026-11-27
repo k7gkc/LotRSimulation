@@ -62,6 +62,7 @@ class RegionOverlay:
         self._border_cache = {"zkey": None, "surf": None}
         self._route_regions_cache = {}
         self._route_tier_hits = {}   # (tier, idx) -> [track_name, ...]
+        self._moria_lut = None       # bool[max_pid] für die Innenberg-Hallen von Moria
 
         self._build_tier_luts()
 
@@ -150,6 +151,24 @@ class RegionOverlay:
             self.tier_luts[tier] = lut
             self.tier_id_to_key[tier] = idx_to_key
             self.tier_members[tier] = members
+
+        # Lookup-Tabelle aller Innenberg-Provinzen von Moria (Khazad-dûm)
+        moria_lut = np.zeros(max_pid, dtype=bool)
+        for pid_str, p in self.provs.items():
+            pid = int(pid_str)
+            if pid < max_pid and p.get("k") == "k_khazad_dum":
+                moria_lut[pid] = True
+        self._moria_lut = moria_lut
+
+    def is_moria_region(self, region_tuple):
+        """Prüft, ob die gewählte Region zu Moria / Khazad-dûm (Innenberg-Ansicht) gehört."""
+        if region_tuple is None or region_tuple[1] == 0:
+            return False
+        tier, idx = region_tuple[0], region_tuple[1]
+        mems = self.tier_members.get(tier, {}).get(idx, ())
+        if not mems:
+            return False
+        return self.provs.get(mems[0], {}).get("k") == "k_khazad_dum"
 
     # ----------------------------------------------------------------------- Namensauflösung (DE / EN)
     def title_name(self, tkey, lang="de"):
@@ -476,7 +495,52 @@ class RegionOverlay:
             e2[:, :-1] |= e1[:, 1:] & mask[:, :-1]
 
         rgba = np.zeros((ph_px, pw, 4), dtype=np.uint8)
-        if selected:
+        is_moria = selected and self.is_moria_region((tier, idx))
+        if is_moria and self._moria_lut is not None:
+            # Innenberg-Schnittansicht für Moria / Khazad-dûm:
+            # 1. Gesamtes zusammenhängendes Hallennetz sichtbar machen
+            moria_all = self._moria_lut[safe_pids]
+            if not np.all(valid_x):
+                moria_all[:, ~valid_x] = False
+            if not np.all(valid_y):
+                moria_all[~valid_y, :] = False
+
+            # 2. Dunkler Fels-Schnitt um das gesamte Berginnere (starker Kontrast gegen die Bergkette!)
+            rock_dil = moria_all.copy()
+            for rstep in (3, 7, 12, 17):
+                if rstep < ph_px and rstep < pw:
+                    rock_dil[rstep:, :] |= moria_all[:-rstep, :]
+                    rock_dil[:-rstep, :] |= moria_all[rstep:, :]
+                    rock_dil[:, rstep:] |= moria_all[:, :-rstep]
+                    rock_dil[:, :-rstep] |= moria_all[:, rstep:]
+            rock_bg = rock_dil & (~moria_all)
+            rgba[rock_bg] = (24, 20, 26, 152)
+
+            # 3. Benachbarte Kammern von Khazad-dûm in warmem Sandstein-Fackellicht
+            other_halls = moria_all & (~mask)
+            rgba[other_halls] = (224, 186, 118, 156)
+
+            # 4. Ausgewählte Halle / Region hell leuchtend in Gold-Sandstein
+            rgba[mask] = (252, 218, 128, 204)
+
+            # 5. Innere Raumgrenzen zwischen den einzelnen Hallen von Khazad-dûm
+            inner_e = np.zeros_like(moria_all)
+            inner_e[:-1, :] |= moria_all[:-1, :] & moria_all[1:, :] & (safe_pids[:-1, :] != safe_pids[1:, :])
+            inner_e[:, :-1] |= moria_all[:, :-1] & moria_all[:, 1:] & (safe_pids[:, :-1] != safe_pids[:, 1:])
+            rgba[inner_e] = (108, 72, 34, 215)
+
+            # 6. Gestochen scharfe Außenwände & Säulen-Konturen aller Kammern
+            m_wall = np.zeros_like(moria_all)
+            m_wall[1:, :]  |= moria_all[1:, :] & ~moria_all[:-1, :]
+            m_wall[:-1, :] |= moria_all[:-1, :] & ~moria_all[1:, :]
+            m_wall[:, 1:]  |= moria_all[:, 1:] & ~moria_all[:, :-1]
+            m_wall[:, :-1] |= moria_all[:, :-1] & ~moria_all[:, 1:]
+            rgba[m_wall] = (46, 30, 16, 245)
+
+            # 7. Goldene Hervorhebung der gewählten Kammer/Region
+            rgba[e2] = (196, 128, 24, 248)
+            rgba[e1] = (44, 26, 12, 248)
+        elif selected:
             rgba[mask] = (238, 198, 92, 68)
             rgba[e2] = (176, 114, 24, 240)
             rgba[e1] = (54, 34, 14, 235)

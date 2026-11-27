@@ -234,7 +234,37 @@ def _place_poisson_from_mask(score_2x_down, min_dist_1x, threshold, rng, max_cou
     return placed
 
 
-def generate_all_symbols(water_mask, heightmap, densities, stil):
+# Unterirdische Zwergenhallen (Innenberg-Ansichten in CK3, v. a. Moria/Khazad-dûm)
+SUBTERRANEAN_DUCHIES = {
+    "d_zirakzigil", "d_barazinbar", "d_bundushathur",
+    "d_erebor", "d_gundabad", "d_goblin_town",
+    "d_belegost", "d_nogrod", "d_thakalgund",
+    "d_kurud_ursel", "d_agarizlumul", "d_ursel_zabad",
+    "d_zudra_garith", "d_markhu_khazad",
+}
+
+
+def build_subterranean_mask(import_dir):
+    """Erstellt 1x-Maske & Provinz-Raster für unterirdische Zwergenhallen (z. B. Moria)."""
+    pids = np.load(os.path.join(import_dir, "provinces.npy"))
+    with open(os.path.join(import_dir, "region_tree.json"), encoding="utf-8") as f:
+        provs = json.load(f)["provinces"]
+    max_p = int(pids.max()) + 1
+    lut = np.zeros(max_p, dtype=bool)
+    for pid_str, p in provs.items():
+        pid = int(pid_str)
+        if pid <= 0 or pid >= max_p:
+            continue
+        d = p.get("d", "")
+        hld = p.get("holding", "")
+        if d in SUBTERRANEAN_DUCHIES or ("dwarven" in hld and p.get("terrain") == "gebirge"):
+            lut[pid] = True
+    mask = lut[pids]
+    sub_pids = np.where(mask, pids, 0).astype(np.uint16)
+    return mask, sub_pids
+
+
+def generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=None):
     """Erzeugt deterministisch alle Geländesymbole für ganz Mittelerde (in 1x-Koordinaten)."""
     rng = np.random.default_rng(stil.get("seed", 3019))
     cfg = stil["symbole"]
@@ -248,6 +278,17 @@ def generate_all_symbols(water_mask, heightmap, densities, stil):
     water_pad[:-2, :] |= not_land[2:, :]
     water_pad[:, 2:] |= not_land[:, :-2]
     water_pad[:, :-2] |= not_land[:, 2:]
+
+    # Unterirdische Hallen (Moria, Erebor usw.) von Oberflächen-Bergsymbolen freihalten,
+    # damit der ausgehauene Grundriss im Berg nicht von Gipfeln überdeckt wird!
+    if sub_mask is not None:
+        sub_pad = sub_mask.copy()
+        for sh in (3, 6):
+            sub_pad[sh:, :] |= sub_mask[:-sh, :]
+            sub_pad[:-sh, :] |= sub_mask[sh:, :]
+            sub_pad[:, sh:] |= sub_mask[:, :-sh]
+            sub_pad[:, :-sh] |= sub_mask[:, sh:]
+        water_pad |= sub_pad
 
     # 1. Gebirge: Kamm-Stärke aus Höhe + lokaler Prominenz + Gebirgs-Dichte
     hm_half = heightmap[::2, ::2].astype(np.float32)
@@ -629,6 +670,47 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
         ca = np.clip(coast_band * 0.94, 0.0, 0.94)[:, :, None]
         rgb = rgb * (1.0 - ca) + ink * ca
 
+    # 6b. Innenberg-Ansicht für unterirdische Zwergenhallen (v. a. Moria / Khazad-dûm, Erebor)
+    sub_pids_full = _G.get("sub_pids")
+    if sub_pids_full is not None:
+        sp_sub = sub_pids_full[sy0:sy1, sx0:sx1]
+        if np.any(sp_sub > 0):
+            # Exakte Nearest-2x-Abbildung für gestochen scharfe Hallen, Gänge und Säulen
+            ox = x0_2x - sx0 * scale
+            oy = y0_2x - sy0 * scale
+            sp_2x = np.repeat(np.repeat(sp_sub, scale, axis=0), scale, axis=1)[oy:oy + h_2x, ox:ox + w_2x]
+            in_hall = sp_2x > 0
+            # Dunkler Felsrahmen (6 px rund um die ausgehauenen Kammern)
+            rock_dil = in_hall.copy()
+            for rstep in (2, 4, 6):
+                rock_dil[rstep:, :] |= in_hall[:-rstep, :]
+                rock_dil[:-rstep, :] |= in_hall[rstep:, :]
+                rock_dil[:, rstep:] |= in_hall[:, :-rstep]
+                rock_dil[:, :-rstep] |= in_hall[:, rstep:]
+            rock_rim = rock_dil & (~in_hall)
+            if np.any(rock_rim):
+                rock_col = np.array([86.0, 74.0, 62.0], dtype=np.float32)
+                rgb[rock_rim] = rgb[rock_rim] * 0.45 + rock_col * 0.55
+
+            # Heller, klar ablesbarer gehauener Steinboden in den Hallen & Gängen
+            floor_col = np.array([228.0, 212.0, 178.0], dtype=np.float32)
+            rgb[in_hall] = rgb[in_hall] * 0.35 + floor_col * 0.65
+
+            # Feine innere Kammer-Grenzen zwischen angrenzenden Hallen
+            inner_edge = np.zeros_like(in_hall)
+            inner_edge[:-1, :] |= (sp_2x[:-1, :] > 0) & (sp_2x[1:, :] > 0) & (sp_2x[:-1, :] != sp_2x[1:, :])
+            inner_edge[:, :-1] |= (sp_2x[:, :-1] > 0) & (sp_2x[:, 1:] > 0) & (sp_2x[:, :-1] != sp_2x[:, 1:])
+            rgb[inner_edge] = rgb[inner_edge] * 0.45 + np.array([112.0, 88.0, 62.0], dtype=np.float32) * 0.55
+
+            # Gestochen scharfe Außenwände & Säulen-Konturen (2 px in dunkler Sepia-Tinte)
+            wall_edge = np.zeros_like(in_hall)
+            wall_edge[:-1, :] |= (in_hall[:-1, :] != in_hall[1:, :])
+            wall_edge[1:, :] |= (in_hall[:-1, :] != in_hall[1:, :])
+            wall_edge[:, :-1] |= (in_hall[:, :-1] != in_hall[:, 1:])
+            wall_edge[:, 1:] |= (in_hall[:, :-1] != in_hall[:, 1:])
+            wall_col = np.array([54.0, 40.0, 28.0], dtype=np.float32)
+            rgb[wall_edge] = rgb[wall_edge] * 0.15 + wall_col * 0.85
+
     # Ab hier Zeichenoperationen in PIL (Vektor-Flüsse, Straßen, Symbole, Schrift)
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     draw = ImageDraw.Draw(img, "RGBA")
@@ -746,13 +828,15 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
             continue
         img.paste(sp, (px, py), sp)
 
-    # 10. Beschriftungen (Uncial Antiqua mit Halo)
-    for lx, ly, sp in label_sprites:
-        px = lx - sp.width // 2 - x0_2x
-        py = ly - sp.height // 2 - y0_2x
-        if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
-            continue
-        img.paste(sp, (px, py), sp)
+    # 10. Beschriftungen nur einbacken, falls explizit angefordert (im Live-HUD
+    # werden alle Karten-Labels dynamisch zweisprachig DE/EN gerendert!)
+    if label_sprites:
+        for lx, ly, sp in label_sprites:
+            px = lx - sp.width // 2 - x0_2x
+            py = ly - sp.height // 2 - y0_2x
+            if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
+                continue
+            img.paste(sp, (px, py), sp)
 
     return img
 
@@ -845,7 +929,7 @@ def _build_pyramid_levels(tiles_dir, max_level, full_w, full_h, tile_sz, bg_col)
 
 
 # --------------------------------------------------------------------------- Initialisierung & Hauptprogramm
-def prepare_global_data(import_dir=IMPORT_DIR):
+def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False):
     t0 = time.perf_counter()
     print("[Zeichner] Lade Stil, Import-Daten und erzeuge Symbole ...", flush=True)
     with open(STIL_JSON, encoding="utf-8") as f:
@@ -862,11 +946,14 @@ def prepare_global_data(import_dir=IMPORT_DIR):
     with open(os.path.join(import_dir, "rivers.json"), encoding="utf-8") as f:
         rivers = json.load(f)["rivers"]
 
+    print("[Zeichner] Erkenne unterirdische Zwergenhallen (Moria, Erebor, ...) ...", flush=True)
+    sub_mask, sub_pids = build_subterranean_mask(import_dir)
+
     print("[Zeichner] Berechne Küstendistanzfeld ...", flush=True)
     water_dist = compute_water_distance(water_mask, max_dist=stil["kueste"]["wellen_max_dist_1x"] + 8)
 
     print("[Zeichner] Platziere Geländesymbole (organisch, Nord->Süd) ...", flush=True)
-    sym_buckets, sym_bsize = generate_all_symbols(water_mask, heightmap, densities, stil)
+    sym_buckets, sym_bsize = generate_all_symbols(water_mask, heightmap, densities, stil, sub_mask=sub_mask)
 
     # Flüsse räumlich bucketen
     riv_bsize = 256
@@ -879,14 +966,15 @@ def prepare_global_data(import_dir=IMPORT_DIR):
             for bx in range(min(xs) // riv_bsize, max(xs) // riv_bsize + 1):
                 river_buckets[(bx, by)].append(ridx)
 
-    # Symbol-Sprites & Label-Sprites einmalig vorab rendern
+    # Symbol-Sprites (und optional Label-Sprites für statische Exporte) vorab rendern
     sym_bank = build_symbol_bank()
     font_path = os.path.join(REPO_DIR, stil["font"])
     scale = stil["scale"]
     label_sprites = []
-    for lb in labels_cfg:
-        sp = _render_label_sprite(lb, font_path, scale, stil["farben"])
-        label_sprites.append((int(round(lb["x"] * scale)), int(round(lb["y"] * scale)), sp))
+    if bake_labels:
+        for lb in labels_cfg:
+            sp = _render_label_sprite(lb, font_path, scale, stil["farben"])
+            label_sprites.append((int(round(lb["x"] * scale)), int(round(lb["y"] * scale)), sp))
 
     _G.clear()
     _G.update({
@@ -895,6 +983,7 @@ def prepare_global_data(import_dir=IMPORT_DIR):
         "heightmap": heightmap,
         "water_dist": water_dist,
         "densities": densities,
+        "sub_pids": sub_pids,
         "rivers": rivers,
         "river_buckets": dict(river_buckets),
         "riv_bsize": riv_bsize,
