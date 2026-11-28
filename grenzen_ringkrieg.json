@@ -43,24 +43,24 @@
     {
       "day": 155,
       "date": "3019-02-25",
-      "titles": ["c_helmsdeep"],
+      "titles": ["c_gapofrohan"],
       "faction": "isengard",
       "phase_de": "Vorstoß Isengarts an den Furten des Isen",
       "phase_en": "Isengard advances across the Fords of Isen",
       "source": "Mod 00_k_rohan.txt (7052.2.25) + Ergänzung Filme (Die zwei Türme)",
-      "reason_de": "Nach Théodreds Tod an den Furten des Isen dringen Sarumans Truppen in die Westfold vor.",
-      "reason_en": "After Théodred falls at the Fords of Isen, Saruman's forces push into the Westfold."
+      "reason_de": "Nach Théodreds Tod an den Furten des Isen besetzen Sarumans Truppen die Pforte von Rohan (Helms Klamm hält).",
+      "reason_en": "After Théodred falls at the Fords of Isen, Saruman's forces occupy the Gap of Rohan while Helm's Deep holds."
     },
     {
       "day": 162,
       "date": "3019-03-02",
-      "titles": ["d_westfold"],
+      "titles": ["c_gapofrohan", "c_grimslade", "c_westfold_vale", "c_upfolde", "b_deepingcoomb"],
       "faction": "isengard",
-      "phase_de": "Isengart besetzt die Westfold – Marsch auf Helms Klamm",
-      "phase_en": "Isengard overruns the Westfold – march on Helm's Deep",
+      "phase_de": "Isengart besetzt die Westfold – Belagerung von Helms Klamm",
+      "phase_en": "Isengard overruns the Westfold – Siege of Helm's Deep",
       "source": "Ergänzung Filme (Die zwei Türme) / Anhang B",
-      "reason_de": "Zweite Schlacht an den Furten des Isen: Sarumans Uruk-hai überrennen die Westfold bis vor die Hornburg.",
-      "reason_en": "Second Battle of the Fords of Isen: Saruman's Uruk-hai overrun the Westfold to the Hornburg."
+      "reason_de": "Zweite Schlacht an den Furten des Isen: Sarumans Uruk-hai überrennen die Westfold bis ins Klamm-Tal; die Hornburg (b_helmsdeep) selbst bleibt in Rohans Hand.",
+      "reason_en": "Second Battle of the Fords of Isen: Saruman's Uruk-hai overrun the Westfold to the Deeping Coomb, while the Hornburg itself (b_helmsdeep) holds."
     },
     {
       "day": 163,
@@ -120,13 +120,13 @@
     {
       "day": 173,
       "date": "3019-03-13",
-      "titles": ["d_minas_tirith", "d_pelargir"],
+      "titles": ["b_pelannor", "b_harlond_gondor", "c_malridh", "d_pelargir"],
       "faction": "mordor",
       "phase_de": "Belagerung von Minas Tirith (Pelennor) & Korsaren bei Pelargir",
       "phase_en": "Siege of Minas Tirith (Pelennor) & Corsairs at Pelargir",
       "source": "Ergänzung Filme (Die Rückkehr des Königs) / Anhang B",
-      "reason_de": "Der Rammas Echor fällt, Mordor belagert Minas Tirith auf den Pelennor-Feldern; im Süden besetzen Korsaren Pelargir (am selben Tag von Aragorn befreit).",
-      "reason_en": "The Rammas Echor falls and Mordor besieges Minas Tirith; Corsairs hold Pelargir until Aragorn arrives."
+      "reason_de": "Der Rammas Echor fällt und Mordor besetzt die Pelennor-Felder und Harlond, während die Stadt Minas Tirith selbst (b_minas_tirith) standhält; im Süden besetzen Korsaren Pelargir.",
+      "reason_en": "The Rammas Echor falls and Mordor occupies the Pelennor Fields and Harlond while Minas Tirith itself (b_minas_tirith) holds; Corsairs take Pelargir."
     },
     {
       "day": 174,
@@ -142,7 +142,7 @@
     {
       "day": 175,
       "date": "3019-03-15",
-      "titles": ["d_minas_tirith", "c_osgiliath", "d_doranorien"],
+      "titles": ["b_pelannor", "b_harlond_gondor", "c_malridh", "c_osgiliath", "d_doranorien"],
       "faction": "gondor",
       "phase_de": "Sieg auf den Pelennor-Feldern – Osgiliath & Anórien befreit",
       "phase_en": "Victory on the Pelennor Fields – Osgiliath & Anórien liberated",
@@ -164,17 +164,6 @@
     {
       "day": 185,
       "date": "3019-03-25",
-      "titles": ["k_nurn"],
-      "faction": "free",
-      "phase_de": "Befreiung von Núrn",
-      "phase_en": "Liberation of Núrn",
-      "source": "Mod history/titles/00_e_mordor.txt (7052.3.25: k_nurn -> lineofkidjun1)",
-      "reason_de": "Die befreiten Völker von Núrn erhalten das Land um das Meer von Núrnen.",
-      "reason_en": "The freed peoples of Núrn inherit the lands around the Sea of Núrnen."
-    },
-    {
-      "day": 185,
-      "date": "3019-03-25",
       "titles": ["e_mordor", "k_gorgoroth", "d_barad_dur", "d_udun", "d_ephel_duath", "d_minas_ithil", "d_harithilien"],
       "faction": "fallen",
       "phase_de": "Der Ring vergeht – Fall Saurons & Zusammenbruch Mordors",
@@ -182,6 +171,17 @@
       "source": "Mod history/titles/00_e_mordor.txt (7052.3.25: e_mordor/k_gorgoroth/d_udun/c_morannon/c_barad_dur -> 0/wastelands)",
       "reason_de": "Mit der Vernichtung des Einen Rings stürzt Barad-dûr ein; Mordors Reich löst sich auf, Núrn wird frei.",
       "reason_en": "With the One Ring destroyed, Barad-dûr falls; Mordor collapses and Núrn is freed."
+    },
+    {
+      "day": 185,
+      "date": "3019-03-25",
+      "titles": ["k_nurn"],
+      "faction": "free",
+      "phase_de": "Der Ring vergeht – Fall Saurons & Befreiung von Núrn",
+      "phase_en": "The Ring is destroyed – Fall of Sauron & liberation of Núrn",
+      "source": "Mod history/titles/00_e_mordor.txt (7052.3.25: k_nurn -> lineofkidjun1)",
+      "reason_de": "Die befreiten Völker von Núrn erhalten das Land um das Meer von Núrnen (nach dem Zerfall von e_mordor).",
+      "reason_en": "The freed peoples of Núrn inherit the lands around the Sea of Núrnen after e_mordor collapses."
     },
     {
       "day": 188,
