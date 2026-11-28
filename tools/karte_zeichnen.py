@@ -48,12 +48,13 @@ LABELS_JSON = os.path.join(STIL_DIR, "labels.json")
 _G = {}
 
 _SYMBOL_LAYER_RANK = {
-    "field_patch": 0, "dune": 0, "marsh": 0, "grass": 0,
+    "field_patch": 0, "dune": 0, "marsh": 0, "marsh_fallen": 0, "grass": 0,
+    "mordor_crack": 0, "mordor_pit": 0,
     "hill": 1, "rock": 1, "bush": 1,
-    "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
+    "dead_tree": 2, "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
     "mtn_sharp": 2, "mtn_round": 2, "mtn_crag": 2, "mtn_snow": 2, "mtn_mordor": 2,
     "mtn_volcano": 2, "mtn_erebor": 2, "mtn_caradhras": 2,
-    "village": 3, "spiderweb": 3,
+    "village": 3, "orc_camp": 3, "spiderweb": 3,
 }
 
 
@@ -288,6 +289,7 @@ def build_biome_masks_half(import_dir, densities):
     #                 5=lothlorien, 6=shire, 7=rohan, 8=gondor
     cat_lut = np.zeros(max_p, dtype=np.uint8)
     emyn_lut = np.zeros(max_p, dtype=bool)
+    dead_marsh_lut = np.zeros(max_p, dtype=bool)
     spider_duchies = {
         "d_amon_lanc", "d_taur_nu_fuin", "d_taur_e_ndaedlos",
         "d_emyn_i_firith", "d_gwath_anglennol", "d_dundaedelu",
@@ -298,13 +300,17 @@ def build_biome_masks_half(import_dir, densities):
         pid = int(pid_str)
         if pid <= 0 or pid >= max_p:
             continue
-        e, k, d = p.get("e", ""), p.get("k", ""), p.get("d", "")
+        e, k, d, c = p.get("e", ""), p.get("k", ""), p.get("d", ""), p.get("c", "")
         sh = (p.get("short") or "").lower()
         if "emynmuil" in sh or d == "d_emyn_muil" or sh in ("dol_varad", "b_amon_lhaw", "b_amon_lhaw_2", "b_amon_hen"):
             emyn_lut[pid] = True
-        if k == "k_nurn":
+        if c == "c_dead_marshes" or sh in ("dead_marshes", "haudh_en_ohtarrin_morin", "eithil_celebrin") or c == "c_nindalf":
+            dead_marsh_lut[pid] = True
+        if d == "d_lithlad" or k == "k_gorgoroth" or any(w in sh for w in mordor_impass_words):
+            cat_lut[pid] = 1
+        elif k == "k_nurn":
             cat_lut[pid] = 2
-        elif e == "e_mordor" or k == "k_gorgoroth" or any(w in sh for w in mordor_impass_words):
+        elif e == "e_mordor":
             cat_lut[pid] = 1
         elif d in spider_duchies or k == "k_amon_lanc":
             cat_lut[pid] = 4
@@ -352,6 +358,7 @@ def build_biome_masks_half(import_dir, densities):
         "rohan": soft_mask(cat == 7, 6),
         "gondor": soft_mask(cat == 8, 6),
         "emyn_muil": emyn_lut[pids_half].astype(np.uint8) * 255,
+        "dead_marshes": dead_marsh_lut[pids_half].astype(np.uint8) * 255,
     }
 
 
@@ -377,11 +384,13 @@ def generate_all_symbols(
     water_pad[:, :-2] |= not_land[:, 2:]
 
     mordor_half = biome_masks["mordor_core"] if biome_masks else None
+    mordor_nurn_half = biome_masks.get("mordor_nurn") if biome_masks else None
     mirk_half = biome_masks["mirkwood"] if biome_masks else None
     spider_half = biome_masks["mirkwood_spider"] if biome_masks else None
     fangorn_half = biome_masks["fangorn_old"] if biome_masks else None
     lorien_half = biome_masks["lothlorien"] if biome_masks else None
     emyn_half = biome_masks.get("emyn_muil") if biome_masks else None
+    dead_marsh_half = biome_masks.get("dead_marshes") if biome_masks else None
 
     # 1. Gebirge: 3 Formen (spitz, verwittert-rund, Fels/Tafel), Ausrichtung an Höhenkämmen, Größe nach Höhe
     hm_half = heightmap[::2, ::2].astype(np.float32)
@@ -563,6 +572,21 @@ def generate_all_symbols(
     leaf_score = raw_leaf * clump * leaf_edge
     jung_score = raw_jung * clump
     leaf_score = np.where(pine_score > leaf_score, leaf_score * 0.30, leaf_score)
+    # In Mordor (Gorgoroth, Udûn, Lithlad) und den Totensümpfen wachsen KEINE grünen Wälder!
+    if mordor_half is not None:
+        mordor_barren = mordor_half > 22
+        pine_score[mordor_barren] = 0.0
+        leaf_score[mordor_barren] = 0.0
+        jung_score[mordor_barren] = 0.0
+    if mordor_nurn_half is not None:
+        nurn_mask = mordor_nurn_half > 35
+        pine_score[nurn_mask] = 0.0
+        leaf_score[nurn_mask] = 0.0
+        jung_score[nurn_mask] = 0.0
+    if dead_marsh_half is not None:
+        dm_mask = dead_marsh_half > 128
+        pine_score[dm_mask] = 0.0
+        leaf_score[dm_mask] = 0.0
 
     def _pine_kind(x, y, v, r):
         hx, hy = int(x) // 2, int(y) // 2
@@ -748,6 +772,10 @@ def generate_all_symbols(
 
     # Feldmuster: grobe Hauptfelder im echten Ackerland -> Tier 1 (Stufe 3), feine Zusatzfelder -> Tier 2 (Stufe 4)
     farm_base = densities["ackerland"].astype(np.float32).copy()
+    if mordor_half is not None:
+        farm_base[mordor_half > 22] = 0.0
+    if dead_marsh_half is not None:
+        farm_base[dead_marsh_half > 128] = 0.0
     fields_major = _place_poisson_from_mask(
         farm_base,
         min_dist_1x=58.0,
@@ -778,10 +806,16 @@ def generate_all_symbols(
         kind_fn=lambda x, y, v, r: ("field_patch", int(r.integers(0, 6))),
     )
 
-    # Büsche an Waldrändern & Hügeln -> Tier 2 (nur Stufe 4)
+    # Büsche an Waldrändern & Hügeln -> Tier 2 (nur Stufe 4), NICHT in Mordor!
     forest_any = np.maximum(raw_leaf, raw_pine)
     bush_score = np.where((forest_any > 22.0) & (forest_any < 135.0), 110.0, 0.0).astype(np.float32)
     bush_score = np.maximum(bush_score, np.where(densities["huegel"] > 70, 80.0, 0.0).astype(np.float32))
+    if mordor_half is not None:
+        bush_score[mordor_half > 22] = 0.0
+    if mordor_nurn_half is not None:
+        bush_score[mordor_nurn_half > 35] = 0.0
+    if dead_marsh_half is not None:
+        bush_score[dead_marsh_half > 128] = 0.0
     bushes = _place_poisson_from_mask(
         bush_score,
         min_dist_1x=22.0,
@@ -793,7 +827,7 @@ def generate_all_symbols(
         kind_fn=lambda x, y, v, r: ("bush", int(r.integers(0, 6))),
     )
 
-    # Grasbüschel auf offenen Ebenen & Steppen -> Tier 2 (nur Stufe 4)
+    # Grasbüschel auf offenen Ebenen & Steppen -> Tier 2 (nur Stufe 4), NICHT in Mordor!
     open_plains = (
         (water_mask[::2, ::2] == 0)
         & (forest_any < 40.0)
@@ -803,7 +837,9 @@ def generate_all_symbols(
     )
     grass_score = np.where(open_plains, 90.0 * value_noise(gx, gy, 20.0, 9103), 0.0).astype(np.float32)
     if mordor_half is not None:
-        grass_score[mordor_half > 80] = 0.0
+        grass_score[mordor_half > 22] = 0.0
+    if mordor_nurn_half is not None:
+        grass_score[mordor_nurn_half > 35] = 0.0
     grasses = _place_poisson_from_mask(
         grass_score,
         min_dist_1x=26.0,
@@ -814,6 +850,106 @@ def generate_all_symbols(
         scale_fn=lambda x, y, v, r: float(r.uniform(0.75, 1.18)),
         kind_fn=lambda x, y, v, r: ("grass", int(r.integers(0, 6))),
     )
+
+    # 6. Mordor-Ödland-Details (Gorgoroth, Udûn, Lithlad): Aschegruben, vulkanische Bodenrisse,
+    #    Ork-Heerlager & verdorrte Stümpfe statt grüner Vegetation!
+    mordor_pits = []
+    mordor_cracks = []
+    orc_camps = []
+    dead_trees = []
+    if mordor_half is not None:
+        mordor_flat = (mordor_half > 95) & (water_mask[::2, ::2] == 0) & (mtn_score < 62.0)
+        # Schutzradius direkt um Schicksalsberg & Barad-dûr, damit Wahrzeichen klar frei bleiben
+        md_y = np.arange(mh, dtype=np.float32)[:, None] * 2.0
+        md_x = np.arange(mw, dtype=np.float32)[None, :] * 2.0
+        clear_landmarks = (
+            ((md_x - 4309.0) ** 2 + (md_y - 1822.0) ** 2 > 34.0 ** 2)
+            & ((md_x - 4342.2) ** 2 + (md_y - 1801.4) ** 2 > 22.0 ** 2)
+        )
+        mordor_zone = mordor_flat & clear_landmarks
+        pit_score = np.where(mordor_zone, 165.0 * (0.45 + 0.55 * value_noise(gx, gy, 18.0, 9211)), 0.0).astype(np.float32)
+        mordor_pits = _place_poisson_from_mask(
+            pit_score,
+            min_dist_1x=28.0,
+            threshold=95.0,
+            rng=rng,
+            max_count=320,
+            exclude_mask=no_tree,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.72, 1.18)),
+            kind_fn=lambda x, y, v, r: ("mordor_pit", int(r.integers(0, 6))),
+        )
+        crack_score = np.where(mordor_zone, 160.0 * (0.40 + 0.60 * value_noise(gx, gy, 22.0, 9227)), 0.0).astype(np.float32)
+        mordor_cracks = _place_poisson_from_mask(
+            crack_score,
+            min_dist_1x=32.0,
+            threshold=96.0,
+            rng=rng,
+            max_count=260,
+            exclude_mask=no_tree,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.75, 1.20)),
+            kind_fn=lambda x, y, v, r: ("mordor_crack", int(r.integers(0, 6))),
+        )
+        # Ork-Zeltlager v. a. auf der Ebene von Gorgoroth, in Udûn und längs der Heeresstraßen
+        gorg_focus = (md_x >= 4195.0) & (md_x <= 4520.0) & (md_y >= 1705.0) & (md_y <= 1985.0)
+        camp_score = np.where(
+            mordor_zone & gorg_focus,
+            175.0 * (0.35 + 0.65 * value_noise(gx, gy, 16.0, 9241)),
+            np.where(mordor_zone, 110.0 * value_noise(gx, gy, 20.0, 9241), 0.0),
+        ).astype(np.float32)
+        orc_camps = _place_poisson_from_mask(
+            camp_score,
+            min_dist_1x=34.0,
+            threshold=102.0,
+            rng=rng,
+            max_count=125,
+            exclude_mask=no_tree,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.78, 1.12)),
+            kind_fn=lambda x, y, v, r: ("orc_camp", int(r.integers(0, 6))),
+        )
+        # Verdorrte, verkohlte Baumstümpfe an Mordors Rändern, Núrn und den Totensümpfen
+        dead_zone = mordor_zone.copy()
+        if mordor_nurn_half is not None:
+            dead_zone |= ((mordor_nurn_half > 80) & (water_mask[::2, ::2] == 0) & (mtn_score < 60.0))
+        if dead_marsh_half is not None:
+            dead_zone |= ((dead_marsh_half > 128) & (water_mask[::2, ::2] == 0))
+        dead_score = np.where(dead_zone, 145.0 * value_noise(gx, gy, 19.0, 9257), 0.0).astype(np.float32)
+        dead_trees = _place_poisson_from_mask(
+            dead_score,
+            min_dist_1x=28.0,
+            threshold=86.0,
+            rng=rng,
+            max_count=340,
+            exclude_mask=no_tree,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.76, 1.16)),
+            kind_fn=lambda x, y, v, r: ("dead_tree", int(r.integers(0, 6))),
+        )
+
+    # 7. Totensümpfe (Dead Marshes): versunkene Gefallene, gebrochene Waffen/Schilde & Irrlichter
+    marsh_fallen_major = []
+    marsh_fallen_detail = []
+    if dead_marsh_half is not None:
+        dm_land = (dead_marsh_half > 128) & (water_mask[::2, ::2] == 0)
+        dm_score = np.where(dm_land, 210.0, 0.0).astype(np.float32)
+        marsh_fallen_major = _place_poisson_from_mask(
+            dm_score,
+            min_dist_1x=16.5,
+            threshold=100.0,
+            rng=rng,
+            max_count=160,
+            exclude_mask=water_pad,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.84, 1.18)),
+            kind_fn=lambda x, y, v, r: ("marsh_fallen", int(r.integers(0, 8))),
+        )
+        marsh_fallen_detail = _place_poisson_from_mask(
+            dm_score,
+            min_dist_1x=11.0,
+            threshold=100.0,
+            rng=rng,
+            max_count=220,
+            exclude_mask=water_pad,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.68, 0.96)),
+            kind_fn=lambda x, y, v, r: ("marsh_fallen", int(r.integers(0, 8))),
+        )
 
     # Felsbrocken an Gebirgsrändern & in den Emyn Muil -> Tier 2 (nur Stufe 4)
     rock_score = np.where((mtn_score > 30.0) & (mtn_score < 115.0), 105.0, 0.0).astype(np.float32)
@@ -833,10 +969,11 @@ def generate_all_symbols(
     # Alle Symbole mit detail_tier kennzeichnen: 0 = alle Stufen, 1 = Stufe 3–4, 2 = nur Stufe 4
     all_syms = []
     for lst, tier in (
-        (dunes, 0), (marshes, 0), (hills, 0), (emyn_hills, 0), (emyn_crags, 0),
+        (dunes, 0), (marshes, 0), (marsh_fallen_major, 0), (hills, 0), (emyn_hills, 0), (emyn_crags, 0),
+        (mordor_cracks, 0), (mordor_pits, 0), (orc_camps, 0),
         (leaves, 0), (pines, 0), (jungles, 0), (fangorn_giants, 0),
         (med_mtns, 0), (big_mtns, 0), (special_mtns, 0), (spiderwebs, 0),
-        (fields_major, 1), (villages_major, 1),
+        (fields_major, 1), (villages_major, 1), (marsh_fallen_detail, 1), (dead_trees, 1),
         (fields_minor, 2), (villages_minor, 2),
         (grasses, 2), (bushes, 2), (rocks, 2),
     ):

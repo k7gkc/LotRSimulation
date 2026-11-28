@@ -743,6 +743,293 @@ def make_tree_jungle(variant=0, size=(32, 32), light_col=TREE_JUNGLE_LIGHT, dark
     return _downscale(img, w, h)
 
 
+def make_mordor_pit(variant=0, size=(46, 30), mode="papier"):
+    """Dunkle Asche- & Schlackegrube / Vulkankrater für Mordor (Gorgoroth & Udûn)."""
+    rng = random.Random(8100 + variant * 67)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (32, 22, 18, 240) if mode == "papier" else (18, 12, 14, 248)
+    rim_l = (118, 98, 86, 225) if mode == "papier" else (68, 56, 56, 232)
+    rim_d = (72, 56, 48, 235) if mode == "papier" else (38, 30, 32, 242)
+    pit_c = (38, 26, 22, 240) if mode == "papier" else (20, 14, 16, 248)
+    ember = (196, 78, 32, 175) if mode == "farbe" else (164, 72, 36, 130)
+    smoke = (128, 118, 108, 92) if mode == "papier" else (88, 82, 84, 105)
+
+    cx = W * (0.50 + rng.uniform(-0.05, 0.05))
+    cy = H * (0.58 + rng.uniform(-0.04, 0.04))
+    rx = W * rng.uniform(0.32, 0.42)
+    ry = H * rng.uniform(0.20, 0.27)
+
+    # Äußerer ausgefranzter Kraterwall
+    outer = []
+    inner = []
+    n = 18
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        j = 0.88 + 0.16 * math.sin(a * 3 + variant * 1.4) + rng.uniform(-0.06, 0.06)
+        outer.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j))
+        inner.append((cx + math.cos(a) * rx * 0.62 * j, cy + math.sin(a) * ry * 0.56 * j + ry * 0.08))
+    d.polygon(outer, fill=rim_l)
+    # Schattenseite rechts/unten am Kraterwall
+    d.polygon([(cx, cy)] + outer[0:n // 2 + 1], fill=rim_d)
+    d.polygon(outer, outline=ink, width=max(2, int(1.1 * ss)))
+    # Tiefes dunkles Loch im Zentrum
+    d.polygon(inner, fill=pit_c)
+    d.polygon(inner, outline=ink, width=max(1, int(0.95 * ss)))
+
+    # Feine Schraffur innen am Kraterhang + winzige Glutader bei manchen Varianten
+    for k in range(5):
+        ang = math.pi * (1.15 + k * 0.16)
+        p0 = (cx + math.cos(ang) * rx * 0.60, cy + math.sin(ang) * ry * 0.54)
+        p1 = (cx + math.cos(ang) * rx * 0.30, cy + math.sin(ang) * ry * 0.28 + ry * 0.12)
+        d.line([p0, p1], fill=(24, 16, 14, 180), width=max(1, int(0.8 * ss)))
+    if variant % 2 == 0:
+        d.line([(cx - rx * 0.24, cy + ry * 0.08), (cx, cy + ry * 0.14), (cx + rx * 0.22, cy + ry * 0.04)],
+               fill=ember, width=max(1, int(1.0 * ss)))
+    # Zarte Rauchschwade aufsteigend
+    if variant % 3 != 2:
+        pts_sm = [
+            (cx - rx * 0.06, cy - ry * 0.05),
+            (cx + rx * 0.08, cy - ry * 0.65),
+            (cx - rx * 0.05, cy - ry * 1.25),
+            (cx + rx * 0.12, cy - ry * 1.75),
+        ]
+        d.line(pts_sm, fill=smoke, width=max(2, int(1.7 * ss)), joint="curve")
+
+    return _downscale(img, w, h)
+
+
+def make_mordor_crack(variant=0, size=(54, 28), mode="papier"):
+    """Zackiger vulkanischer Bodenriss / Felsspalte in Gorgoroth & Mordor."""
+    rng = random.Random(8200 + variant * 79)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (30, 20, 16, 238) if mode == "papier" else (16, 10, 12, 246)
+    shade = (86, 68, 58, 165) if mode == "papier" else (48, 36, 36, 190)
+    ember = (198, 74, 28, 150) if mode == "farbe" else (152, 68, 36, 105)
+
+    # Hauptspalte (leicht schräger Zickzack)
+    pts = []
+    n_seg = 7
+    y_cur = H * rng.uniform(0.38, 0.62)
+    for i in range(n_seg + 1):
+        t = i / float(n_seg)
+        x = W * (0.08 + 0.84 * t)
+        y = y_cur + rng.uniform(-H * 0.16, H * 0.16)
+        pts.append((x, max(H * 0.15, min(H * 0.85, y))))
+
+    # Breiter Schattenrand, dann tiefschwarzer Riss, optional zarte Glutlinie im Kern
+    d.line([(x, y + 1.1 * ss) for x, y in pts], fill=shade, width=max(2, int(2.6 * ss)), joint="curve")
+    d.line(pts, fill=ink, width=max(2, int(1.5 * ss)))
+    if variant % 2 == 0:
+        d.line(pts[2:-2], fill=ember, width=max(1, int(0.65 * ss)))
+
+    # 2–3 kleine Seitenrisse
+    for k in (2, 4):
+        bx, by = pts[k]
+        dir_y = -1.0 if (k + variant) % 2 == 0 else 1.0
+        b1 = (bx + rng.uniform(-W * 0.08, W * 0.10), by + dir_y * H * rng.uniform(0.16, 0.28))
+        b2 = (b1[0] + rng.uniform(-W * 0.06, W * 0.08), b1[1] + dir_y * H * rng.uniform(0.08, 0.16))
+        d.line([(bx, by), b1, b2], fill=ink, width=max(1, int(0.95 * ss)))
+
+    return _downscale(img, w, h)
+
+
+def make_orc_camp(variant=0, size=(48, 34), mode="papier"):
+    """Ork-Heerlager in Mordor: dunkle spitze Kriegszelte, schräge Palisaden-Pfähle,
+    kleine Feuergrube & zerrissenes schwarzes/karmesinrotes Banner.
+    """
+    rng = random.Random(8300 + variant * 97)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (28, 20, 18, 245) if mode == "papier" else (16, 12, 14, 250)
+    tent_l = (78, 62, 54, 242) if mode == "papier" else (58, 46, 46, 245)
+    tent_d = (48, 38, 34, 246) if mode == "papier" else (32, 24, 26, 250)
+    banner_c = (138, 42, 34, 232) if mode == "papier" else (164, 42, 34, 240)
+    fire_c = (218, 96, 32, 220)
+    lw = max(2, int(1.05 * ss))
+    lw_t = max(1, int(0.75 * ss))
+
+    # Schmutziger Lager-Schatten am Boden
+    d.ellipse([W * 0.10, H * 0.62, W * 0.90, H * 0.90], fill=(32, 22, 18, 56))
+
+    # Schiefe schwarze Palisaden-Stacheln im Hintergrund
+    for i in range(6):
+        px = W * (0.14 + i * 0.14 + rng.uniform(-0.02, 0.02))
+        py = H * (0.64 + rng.uniform(-0.04, 0.04))
+        lean = rng.uniform(-W * 0.04, W * 0.04)
+        d.line([(px, py), (px + lean, py - H * rng.uniform(0.16, 0.24))], fill=ink, width=lw_t)
+
+    # 2–3 spitze, kantige Ork-Zelte mit gekreuzten Stangenspitzen
+    tents = [
+        (W * 0.30, H * 0.76, W * 0.22, H * 0.36),
+        (W * 0.68, H * 0.78, W * 0.20, H * 0.33),
+        (W * 0.50, H * 0.84, W * 0.24, H * 0.40),
+    ]
+    if variant % 2 == 1:
+        tents = [tents[1], tents[0], (W * 0.46, H * 0.84, W * 0.25, H * 0.42)]
+
+    for tx, ty, tw, th in tents:
+        apex = (tx + rng.uniform(-tw * 0.08, tw * 0.08), ty - th)
+        bl = (tx - tw * 0.54, ty)
+        br = (tx + tw * 0.54, ty)
+        bm = (tx + tw * 0.04, ty + H * 0.04)
+        # Gekreuzte Zeltstangen über der Spitze (Ork-Look!)
+        d.line([(apex[0] - tw * 0.12, apex[1] - th * 0.18), (apex[0] + tw * 0.08, apex[1] + th * 0.12)], fill=ink, width=lw_t)
+        d.line([(apex[0] + tw * 0.12, apex[1] - th * 0.16), (apex[0] - tw * 0.08, apex[1] + th * 0.12)], fill=ink, width=lw_t)
+        d.polygon([apex, bl, bm], fill=tent_l)
+        d.polygon([apex, bm, br], fill=tent_d)
+        # Dunkler Zelteingang
+        d.polygon([
+            (tx - tw * 0.10, ty + H * 0.02),
+            (tx, ty - th * 0.34),
+            (tx + tw * 0.10, ty + H * 0.02),
+        ], fill=ink)
+        d.line([bl, apex, br, bm, bl], fill=ink, width=lw)
+
+    # Zerrissene Kriegsstandarte & winzige Lagerfeuer-Glut
+    bx = W * (0.76 if variant % 2 == 0 else 0.22)
+    d.line([(bx, H * 0.80), (bx, H * 0.26)], fill=ink, width=lw)
+    d.polygon([(bx, H * 0.27), (bx + W * 0.15, H * 0.32), (bx + W * 0.10, H * 0.36),
+               (bx + W * 0.14, H * 0.41), (bx, H * 0.42)], fill=banner_c, outline=ink)
+    fx, fy = W * (0.20 if variant % 2 == 0 else 0.80), H * 0.82
+    d.ellipse([fx - 2.6 * ss, fy - 1.6 * ss, fx + 2.6 * ss, fy + 1.6 * ss], fill=ink)
+    d.ellipse([fx - 1.5 * ss, fy - 1.2 * ss, fx + 1.5 * ss, fy + 1.0 * ss], fill=fire_c)
+
+    return _downscale(img, w, h)
+
+
+def make_dead_tree(variant=0, size=(28, 36), mode="papier"):
+    """Verdorrter, verkohlter Dornenbaum / kahler Stumpf für Mordor & Totensümpfe."""
+    rng = random.Random(8400 + variant * 71)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (42, 32, 26, 232) if mode == "papier" else (24, 20, 20, 240)
+    bark = (74, 58, 48, 220) if mode == "papier" else (48, 40, 38, 230)
+    bx = W * (0.50 + rng.uniform(-0.08, 0.08))
+    by = H * 0.88
+    mid = (bx + W * rng.uniform(-0.10, 0.10), H * 0.56)
+    top = (mid[0] + W * rng.uniform(-0.12, 0.12), H * 0.22)
+    tw = max(2, int(2.1 * ss))
+
+    d.line([(bx, by), mid, top], fill=bark, width=tw, joint="curve")
+    d.line([(bx, by), mid, top], fill=ink, width=max(1, int(1.2 * ss)), joint="curve")
+    # Knorrige kahle Äste & Dornen
+    for side in (-1, 1):
+        b0 = (mid[0], mid[1] + H * rng.uniform(-0.06, 0.06))
+        b1 = (b0[0] + side * W * rng.uniform(0.18, 0.28), b0[1] - H * rng.uniform(0.14, 0.24))
+        b2 = (b1[0] + side * W * rng.uniform(0.06, 0.14), b1[1] - H * rng.uniform(0.08, 0.16))
+        d.line([b0, b1, b2], fill=ink, width=max(1, int(1.0 * ss)))
+        # Kleiner Seiten-Zweig
+        d.line([b1, (b1[0] - side * W * 0.06, b1[1] - H * 0.11)], fill=ink, width=max(1, int(0.75 * ss)))
+    # Wurzeln
+    d.line([(bx, by), (bx - W * 0.14, H * 0.94)], fill=ink, width=max(1, int(0.95 * ss)))
+    d.line([(bx, by), (bx + W * 0.14, H * 0.93)], fill=ink, width=max(1, int(0.95 * ss)))
+
+    return _downscale(img, w, h)
+
+
+def make_marsh_fallen(variant=0, size=(44, 32), mode="papier"):
+    """Totensümpfe (Dead Marshes): dunkler Moor-Tümpel mit Schilf, versunkenen Schilden,
+    gebrochenen Schwertern/Speeren, blassen Gefallenen-Umrissen im Wasser und Irrlichtern.
+    """
+    rng = random.Random(8500 + variant * 89)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (42, 38, 32, 224) if mode == "papier" else (24, 30, 28, 232)
+    pool_c = (78, 92, 86, 152) if mode == "papier" else (42, 58, 56, 178)
+    pool_rim = (58, 66, 58, 175) if mode == "papier" else (30, 42, 40, 195)
+    ghost_c = (212, 220, 204, 148) if mode == "papier" else (188, 212, 196, 165)
+    rust = (118, 92, 68, 224) if mode == "papier" else (112, 86, 64, 232)
+    steel = (146, 150, 144, 215)
+    wisp_glow = (196, 234, 178, 118)
+    wisp_core = (242, 252, 222, 225)
+    lw = max(1, int(0.90 * ss))
+    lw_f = max(1, int(0.65 * ss))
+
+    # 1. Dunkler Moor-Tümpel (flache organische Lache)
+    cx, cy = W * 0.50, H * 0.66
+    rx, ry = W * 0.40, H * 0.21
+    pool = []
+    for i in range(16):
+        a = 2 * math.pi * i / 16.0
+        j = 0.88 + 0.14 * math.sin(a * 3 + variant)
+        pool.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j))
+    d.polygon(pool, fill=pool_c)
+    d.line(pool + [pool[0]], fill=pool_rim, width=lw_f)
+
+    # 2. Blasser versunkener Gefallener / Helm / Schädel schwach unter der Wasseroberfläche
+    gx = cx + W * rng.uniform(-0.12, 0.10)
+    gy = cy + H * rng.uniform(-0.04, 0.04)
+    if variant % 3 != 2:
+        # Blasses geisterhaftes Antlitz / Helm-Silhouette im dunklen Wasser
+        d.ellipse([gx - W * 0.09, gy - H * 0.075, gx + W * 0.09, gy + H * 0.075], fill=ghost_c)
+        d.ellipse([gx - W * 0.04, gy - H * 0.02, gx - W * 0.012, gy + H * 0.015], fill=pool_rim)
+        d.ellipse([gx + W * 0.012, gy - H * 0.02, gx + W * 0.04, gy + H * 0.015], fill=pool_rim)
+        # Versunkener Brustpanzer / Körper-Umriss im Wasser
+        d.ellipse([gx + W * 0.06, gy - H * 0.06, gx + W * 0.22, gy + H * 0.08], fill=(*ghost_c[:3], 88))
+    else:
+        # Halb versunkener zerbrochener Elben-/Gondor-Schild im Moor
+        sh_r = [cx - W * 0.16, cy - H * 0.11, cx + W * 0.10, cy + H * 0.11]
+        d.ellipse(sh_r, fill=rust, outline=ink, width=lw)
+        d.line([(cx - W * 0.10, cy - H * 0.06), (cx + W * 0.04, cy + H * 0.06)], fill=ink, width=lw_f)
+
+    # 3. Aus dem Sumpf ragende Waffen der Letzten Allianz (gebrochenes Schwert / schiefer Speer / Schild)
+    if variant % 2 == 0:
+        # Schief steckendes Schwert (Heft ragt aus dem Moor)
+        sx, sy = cx + W * rng.uniform(-0.18, 0.16), cy - H * 0.02
+        tilt = W * rng.uniform(-0.08, 0.08)
+        top = (sx + tilt, sy - H * 0.36)
+        d.line([(sx, sy), top], fill=steel, width=max(2, int(1.3 * ss)))
+        d.line([(sx, sy), top], fill=ink, width=lw_f)
+        # Parierstange
+        gx0, gy0 = sx + tilt * 0.65, sy - H * 0.24
+        d.line([(gx0 - W * 0.08, gy0 + H * 0.02), (gx0 + W * 0.08, gy0 - H * 0.02)], fill=ink, width=max(2, int(1.25 * ss)))
+    else:
+        # Gebrochener Speerschaft mit zerfetztem Banner-Rest
+        sx, sy = cx + W * rng.uniform(-0.16, 0.14), cy
+        top = (sx + W * 0.14, sy - H * 0.44)
+        d.line([(sx, sy), top], fill=ink, width=lw)
+        d.polygon([top, (top[0] - W * 0.10, top[1] + H * 0.07), (top[0] - W * 0.03, top[1] + H * 0.12)],
+                  fill=(*rust[:3], 185), outline=ink)
+
+    # 4. Gebogene Sumpf-Schilfhalme am Rand
+    for rx_f in (0.16, 0.22, 0.78, 0.84):
+        rx0 = W * rx_f
+        ry0 = H * 0.70
+        bend = W * (0.04 if rx_f < 0.5 else -0.04)
+        d.line([(rx0, ry0), (rx0 + bend, ry0 - H * 0.22)], fill=ink, width=lw_f)
+
+    # 5. Kleines fahles Irrlicht (Corpse-Candle) über dem dunklen Tümpel
+    if variant % 3 != 1:
+        wx = cx + W * rng.uniform(-0.16, 0.18)
+        wy = cy - H * rng.uniform(0.18, 0.30)
+        d.ellipse([wx - 2.8 * ss, wy - 2.8 * ss, wx + 2.8 * ss, wy + 2.8 * ss], fill=wisp_glow)
+        d.ellipse([wx - 1.1 * ss, wy - 1.4 * ss, wx + 1.1 * ss, wy + 1.1 * ss], fill=wisp_core)
+
+    return _downscale(img, w, h)
+
+
 def make_spiderweb(variant=0, size=(42, 42)):
     """Feines, unheimliches Spinnennetz-Symbol für den dunklen Düsterwald (Mirkwood)."""
     rng = random.Random(9100 + variant * 73)
@@ -999,7 +1286,13 @@ def build_symbol_bank(mode="papier"):
             "tree_mirkwood": [make_tree_pine(i, size=(25, 38)) for i in range(8)],
             "tree_jungle":   [make_tree_jungle(i, size=(30, 30)) for i in range(8)],
             "marsh":         [make_marsh(i, size=(38, 22)) for i in range(6)],
+            "marsh_fallen":  [make_marsh_fallen(i, size=(44, 32), mode="papier") for i in range(8)],
             "dune":          [make_dune(i, size=(62, 22)) for i in range(6)],
+            # Mordor-Spezialdetails (Aschegruben, Bodenrisse, Orklager, verdorrte Stümpfe)
+            "mordor_pit":    [make_mordor_pit(i, size=(46, 30), mode="papier") for i in range(6)],
+            "mordor_crack":  [make_mordor_crack(i, size=(54, 28), mode="papier") for i in range(6)],
+            "orc_camp":      [make_orc_camp(i, size=(48, 34), mode="papier") for i in range(6)],
+            "dead_tree":     [make_dead_tree(i, size=(28, 36), mode="papier") for i in range(6)],
             # Detail-Symbole (Stufe 3 / 4)
             "village":     [make_village(i, mode="papier") for i in range(6)],
             "field_patch": [make_field_patch(i, mode="papier") for i in range(6)],
@@ -1046,7 +1339,12 @@ def build_symbol_bank(mode="papier"):
         "spiderweb":     [make_spiderweb(i, size=(44, 44)) for i in range(4)],
         "tree_jungle":   [make_tree_jungle(i, size=(30, 30), light_col=(82, 138, 72, 248), dark_col=(38, 78, 42, 250), ink_col=(22, 42, 24, 255)) for i in range(8)],
         "marsh":         [make_marsh(i, size=(38, 22)) for i in range(6)],
+        "marsh_fallen":  [make_marsh_fallen(i, size=(44, 32), mode="farbe") for i in range(8)],
         "dune":          [make_dune(i, size=(62, 22)) for i in range(6)],
+        "mordor_pit":    [make_mordor_pit(i, size=(46, 30), mode="farbe") for i in range(6)],
+        "mordor_crack":  [make_mordor_crack(i, size=(54, 28), mode="farbe") for i in range(6)],
+        "orc_camp":      [make_orc_camp(i, size=(48, 34), mode="farbe") for i in range(6)],
+        "dead_tree":     [make_dead_tree(i, size=(28, 36), mode="farbe") for i in range(6)],
         "village":       [make_village(i, mode="farbe") for i in range(6)],
         "field_patch":   [make_field_patch(i, mode="farbe") for i in range(6)],
         "bush":          [make_bush(i, mode="farbe") for i in range(6)],
