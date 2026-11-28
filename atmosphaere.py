@@ -547,15 +547,17 @@ class AtmosphereLayer:
             int(round(max_a * fac)), fast_zoom=fast_zoom,
         )
 
-    def _draw_eruption(self, surf, view, base_w, base_h, map_w, map_h, zoom, now):
+    def _draw_eruption(self, surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style="papier"):
         strength = self._erupt_strength
         if strength <= 0.01 or self._erupt_glow_outer is None:
             return
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
             return
-        sx = (self._erupt_nx * base_w - vx) / vw * map_w
-        sy = (self._erupt_ny * base_h - vy) / vh * map_h
+        nx = self._erupt_nx_f if map_style == "farbe" else self._erupt_nx
+        ny = self._erupt_ny_f if map_style == "farbe" else self._erupt_ny
+        sx = (nx * base_w - vx) / vw * map_w
+        sy = (ny * base_h - vy) / vh * map_h
         if sx < -100 or sx > map_w + 100 or sy < -100 or sy > map_h + 100:
             return
 
@@ -914,7 +916,16 @@ class AtmosphereLayer:
         c_ash = tuple(ecols.get("ash", (74, 62, 58)))
 
         bd_x = (self._barad_nx * base_w - vx) * sx_scale
-        bd_y = (self._barad_ny * base_h - vy) * sy_scale
+        bd_y_base = (self._barad_ny * base_h - vy) * sy_scale
+        # Ab Zoom >= 1,45 wird das Barad-dûr-Turm-Icon gezeichnet -> das Auge sitzt exakt
+        # oben zwischen den beiden Turmhörnern (ca. 0,77 * Icon-Höhe über dem Turmfuß), nicht darunter!
+        if zoom >= 1.45:
+            base_px = 28 if zoom < 2.5 else 34
+            tower_px = max(20, min(46, int(round(base_px * 1.24 / 2.0) * 2)))
+            crown_off = tower_px * 0.77 * min(1.0, (zoom - 1.45) / 0.15 + 0.5)
+        else:
+            crown_off = 0.0
+        bd_y = bd_y_base - crown_off
         scale_z = max(0.8, min(1.9, 0.78 + zoom * 0.32))
 
         kind = st[0]
@@ -995,7 +1006,7 @@ class AtmosphereLayer:
         now = time.perf_counter()
         self._draw_caradhras_storm(surf, view, base_w, base_h, map_w, map_h, zoom, day, now, fast_zoom=fast_zoom)
         self._draw_beacons(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
-        self._draw_eruption(surf, view, base_w, base_h, map_w, map_h, zoom, now)
+        self._draw_eruption(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
         self._draw_eye(surf, view, base_w, base_h, map_w, map_h, zoom, now, fast_zoom=fast_zoom)
         if mouse is not None and fonts is not None and not fast_zoom:
             self._draw_beacon_tooltip(surf, mouse, map_w, map_h, lang, fonts)
