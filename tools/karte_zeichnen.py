@@ -47,6 +47,14 @@ LABELS_JSON = os.path.join(STIL_DIR, "labels.json")
 # Gemeinsamer schreibgeschützter Zustand für Worker-Prozesse (Copy-on-Write via fork)
 _G = {}
 
+_SYMBOL_LAYER_RANK = {
+    "field_patch": 0, "dune": 0, "marsh": 0, "grass": 0,
+    "hill": 1, "rock": 1, "bush": 1,
+    "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
+    "mtn_sharp": 2, "mtn_round": 2, "mtn_crag": 2, "mtn_snow": 2, "mtn_mordor": 2, "mtn_volcano": 2,
+    "village": 3, "spiderweb": 3,
+}
+
 
 # --------------------------------------------------------------------------- Prozedurales Rauschen (nahtlos)
 def _hash2d(ix, iy, seed):
@@ -342,15 +350,19 @@ def build_biome_masks_half(import_dir, densities):
     }
 
 
-def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=None, mode="papier"):
-    """Erzeugt deterministisch alle Geländesymbole für ganz Mittelerde (in 1x-Koordinaten)."""
+def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=None, mode="papier", buildings=None):
+    """Erzeugt deterministisch alle Geländesymbole für ganz Mittelerde (in 1x-Koordinaten, Paket B.1).
+    Jeder Eintrag ist (x, y, scale, kind, variant, detail_tier):
+      - detail_tier 0: Grundkarte (alle Kachelstufen 0..4)
+      - detail_tier 1: Siedlungen & Feldmuster (ab Stufe 3)
+      - detail_tier 2: Büsche, Grasbüschel, Felsbrocken (nur Stufe 4)
+    """
     rng = np.random.default_rng(stil.get("seed", 3019))
     cfg = stil["symbole"]
     h, w = water_mask.shape
 
     # Wasser + direkter 4-px-Ufersaum für saubere Küsten aussparen
     not_land = water_mask > 0
-    # Einfache 3-px-Dilation von Wasser auf 1x
     water_pad = not_land.copy()
     water_pad[2:, :] |= not_land[:-2, :]
     water_pad[:-2, :] |= not_land[2:, :]
@@ -363,52 +375,102 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
     fangorn_half = biome_masks["fangorn_old"] if biome_masks else None
     lorien_half = biome_masks["lothlorien"] if biome_masks else None
 
-    # 1. Gebirge: Kamm-Stärke aus Höhe + lokaler Prominenz + Gebirgs-Dichte
+    # 1. Gebirge: 3 Formen (spitz, verwittert-rund, Fels/Tafel), Ausrichtung an Höhenkämmen, Größe nach Höhe
     hm_half = heightmap[::2, ::2].astype(np.float32)
     hm_blur = np.array(
         Image.fromarray((hm_half * (255.0 / 65535.0)).astype(np.uint8)).filter(ImageFilter.BoxBlur(7)),
         dtype=np.float32,
     ) * (65535.0 / 255.0)
+    # Lokaler Höhen-Gradient zur Kamm-Ausrichtung (gx > 0 -> Kamm steigt nach Osten -> links/rechts geneigte Varianten!)
+    gy_hm, gx_hm = np.gradient(hm_blur)
+    slope_mag = np.hypot(gx_hm, gy_hm)
     prominence = np.clip((hm_half - hm_blur) / 9000.0, 0.0, 1.5)
     mtn_dens = densities["gebirge"].astype(np.float32) * (1.0 / 255.0)
     snow_dens = densities["schnee"].astype(np.float32) * (1.0 / 255.0)
 
     elev_norm = np.clip((hm_half - 19500.0) / 34000.0, 0.0, 1.4)
-    mtn_score = np.clip((mtn_dens * 0.42 + elev_norm * 0.85 + prominence * 0.60) * ((mtn_dens > 0.25) | (elev_norm > 0.32)), 0.0, 2.0) * 127.0
+    mtn_score = np.clip(
+        (mtn_dens * 0.42 + elev_norm * 0.85 + prominence * 0.60) * ((mtn_dens > 0.25) | (elev_norm > 0.32)),
+        0.0, 2.0,
+    ) * 127.0
     mtn_score[water_mask[::2, ::2] > 0] = 0.0
+
+    def _pick_ridge_var(hx, hy, r):
+        """Wählt Variante 0..7 passend zur lokalen Kammneigung (verhindert gleichförmige Reihen)."""
+        gx_v = float(gx_hm[hy, hx])
+        if gx_v < -220.0:
+            pool = (0, 1, 2, 3)   # links geneigt
+        elif gx_v > 220.0:
+            pool = (4, 5, 6, 7)   # rechts geneigt
+        else:
+            pool = (0, 1, 2, 3, 4, 5, 6, 7)
+        return int(pool[int(r.integers(0, len(pool)))])
 
     def _mtn_big_kind(x, y, v, r):
         hx, hy = int(x) // 2, int(y) // 2
+        var = _pick_ridge_var(hx, hy, r)
         if mordor_half is not None and mordor_half[hy, hx] > 90:
-            return ("mtn_mordor", int(r.integers(0, 4)))
-        if snow_dens[hy, hx] > 0.35 or hm_half[hy, hx] > 43500:
-            return ("mtn_snow", int(r.integers(0, 4)))
-        return ("mtn_big", int(r.integers(0, 6)))
+            return ("mtn_mordor", var)
+        if snow_dens[hy, hx] > 0.30 or hm_half[hy, hx] > 41500:
+            return ("mtn_snow", var)
+        # Steile Felskanten / hohe Steigung -> Fels-/Tafelberg; scharfe Grate -> spitz; breitere Kämme -> rund
+        pr = float(prominence[hy, hx])
+        sl = float(slope_mag[hy, hx])
+        if sl > 1350.0 and r.random() < 0.58:
+            return ("mtn_crag", var)
+        if pr < 0.28 and hm_half[hy, hx] < 32000 and r.random() < 0.60:
+            return ("mtn_round", var)
+        return ("mtn_sharp" if r.random() < 0.72 else "mtn_crag", var)
 
     def _mtn_med_kind(x, y, v, r):
         hx, hy = int(x) // 2, int(y) // 2
+        var = _pick_ridge_var(hx, hy, r)
         if mordor_half is not None and mordor_half[hy, hx] > 90:
-            return ("mtn_mordor", int(r.integers(0, 4)))
-        return ("mtn", int(r.integers(0, 6)))
+            return ("mtn_mordor", var)
+        if snow_dens[hy, hx] > 0.42 or hm_half[hy, hx] > 44000:
+            return ("mtn_snow", var)
+        pr = float(prominence[hy, hx])
+        sl = float(slope_mag[hy, hx])
+        if hm_half[hy, hx] < 29000 or pr < 0.22:
+            # Vorgebirge & alte Ketten (z. B. Ered Luin): verwittert-rund + eingestreute Felsen
+            return ("mtn_round" if r.random() < 0.68 else "mtn_crag", var)
+        if sl > 1250.0 and r.random() < 0.48:
+            return ("mtn_crag", var)
+        u = r.random()
+        if u < 0.46:
+            return ("mtn_sharp", var)
+        if u < 0.76:
+            return ("mtn_round", var)
+        return ("mtn_crag", var)
+
+    def _mtn_scale_high(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        e = float(elev_norm[hy, hx])
+        return float(0.66 + 0.54 * min(1.15, e) * r.uniform(0.86, 1.15))
+
+    def _mtn_scale_med(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        e = float(elev_norm[hy, hx])
+        return float(0.46 + 0.42 * min(1.0, e) * r.uniform(0.84, 1.16))
 
     big_mtns = _place_poisson_from_mask(
         mtn_score,
-        min_dist_1x=cfg["gebirge_min_abstand_1x"] * 1.15,
+        min_dist_1x=cfg["gebirge_min_abstand_1x"] * 1.18,
         threshold=122.0,
         rng=rng,
         max_count=20000,
         exclude_mask=water_pad,
-        scale_fn=lambda x, y, v, r: float(0.68 + 0.50 * min(1.0, (v - 118.0) / 110.0) * r.uniform(0.88, 1.14)),
+        scale_fn=_mtn_scale_high,
         kind_fn=_mtn_big_kind,
     )
     med_mtns = _place_poisson_from_mask(
         mtn_score,
-        min_dist_1x=cfg["gebirge_min_abstand_1x"] * 0.88,
+        min_dist_1x=cfg["gebirge_min_abstand_1x"] * 0.90,
         threshold=84.0,
         rng=rng,
         max_count=24000,
         exclude_mask=water_pad,
-        scale_fn=lambda x, y, v, r: float(0.48 + 0.40 * min(1.0, (v - 80.0) / 90.0) * r.uniform(0.84, 1.14)),
+        scale_fn=_mtn_scale_med,
         kind_fn=_mtn_med_kind,
     )
 
@@ -429,36 +491,44 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         rng=rng,
         max_count=12000,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(0.68 + 0.34 * min(1.0, v / 255.0) * r.uniform(0.86, 1.14)),
-        kind_fn=lambda x, y, v, r: ("hill", int(r.integers(0, 6))),
+        scale_fn=lambda x, y, v, r: float(0.66 + 0.36 * min(1.0, v / 255.0) * r.uniform(0.84, 1.16)),
+        kind_fn=lambda x, y, v, r: ("hill", int(r.integers(0, 8))),
     )
 
-    # 3. Wälder mit regionsspezifischen Tolkien-Baumarten (Fangorn/Alter Wald, Lothlórien, Düsterwald!)
+    # 3. Wälder: 8–10 Varianten je Art, lockere auslaufende Waldränder (Paket B.1)
     mh, mw = densities["wald_laub"].shape
     gx = np.arange(mw, dtype=np.float32)[None, :]
     gy = np.arange(mh, dtype=np.float32)[:, None]
-    clump = 0.62 + 0.58 * value_noise(gx, gy, 18.0, 8801)
+    clump = 0.56 + 0.64 * value_noise(gx, gy, 16.0, 8801)
+    edge_noise = value_noise(gx, gy, 9.0, 8837)
 
-    pine_score = densities["wald_nadel"].astype(np.float32) * clump
-    leaf_score = densities["wald_laub"].astype(np.float32) * clump
-    jung_score = densities["wald_dschungel"].astype(np.float32) * clump
-    leaf_score = np.where(pine_score > leaf_score, leaf_score * 0.32, leaf_score)
+    raw_pine = densities["wald_nadel"].astype(np.float32)
+    raw_leaf = densities["wald_laub"].astype(np.float32)
+    raw_jung = densities["wald_dschungel"].astype(np.float32)
+
+    # Waldränder organischer auflockern: bei mittlerer Dichte (< 140) leicht zufällig ausdünnen
+    pine_edge = np.where(raw_pine < 140.0, 0.65 + 0.55 * edge_noise, 1.0)
+    leaf_edge = np.where(raw_leaf < 140.0, 0.65 + 0.55 * edge_noise, 1.0)
+    pine_score = raw_pine * clump * pine_edge
+    leaf_score = raw_leaf * clump * leaf_edge
+    jung_score = raw_jung * clump
+    leaf_score = np.where(pine_score > leaf_score, leaf_score * 0.30, leaf_score)
 
     def _pine_kind(x, y, v, r):
         hx, hy = int(x) // 2, int(y) // 2
         if mirk_half is not None and mirk_half[hy, hx] > 90:
-            return ("tree_mirkwood", int(r.integers(0, 6)))
-        return ("tree_pine", int(r.integers(0, 6)))
+            return ("tree_mirkwood", int(r.integers(0, 8)))
+        return ("tree_pine", int(r.integers(0, 10)))
 
     def _leaf_kind(x, y, v, r):
         hx, hy = int(x) // 2, int(y) // 2
         if lorien_half is not None and lorien_half[hy, hx] > 80:
-            return ("tree_mallorn", int(r.integers(0, 6)))
+            return ("tree_mallorn", int(r.integers(0, 8)))
         if fangorn_half is not None and fangorn_half[hy, hx] > 80:
-            return ("tree_ancient", int(r.integers(0, 6)))
+            return ("tree_ancient", int(r.integers(0, 8)))
         if mirk_half is not None and mirk_half[hy, hx] > 90:
-            return ("tree_mirkwood", int(r.integers(0, 6)))
-        return ("tree_leaf", int(r.integers(0, 6)))
+            return ("tree_mirkwood", int(r.integers(0, 8)))
+        return ("tree_leaf", int(r.integers(0, 10)))
 
     pines = _place_poisson_from_mask(
         pine_score,
@@ -467,7 +537,7 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         rng=rng,
         max_count=34000,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(0.62 + 0.40 * min(1.0, v / 220.0) * r.uniform(0.84, 1.16)),
+        scale_fn=lambda x, y, v, r: float(0.58 + 0.44 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18)),
         kind_fn=_pine_kind,
     )
     leaves = _place_poisson_from_mask(
@@ -477,7 +547,7 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         rng=rng,
         max_count=46000,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(0.60 + 0.42 * min(1.0, v / 220.0) * r.uniform(0.84, 1.16)),
+        scale_fn=lambda x, y, v, r: float(0.56 + 0.46 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18)),
         kind_fn=_leaf_kind,
     )
     jungles = _place_poisson_from_mask(
@@ -487,8 +557,8 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         rng=rng,
         max_count=26000,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(0.65 + 0.42 * min(1.0, v / 220.0) * r.uniform(0.85, 1.15)),
-        kind_fn=lambda x, y, v, r: ("tree_jungle", int(r.integers(0, 4))),
+        scale_fn=lambda x, y, v, r: float(0.62 + 0.44 * min(1.0, v / 220.0) * r.uniform(0.84, 1.16)),
+        kind_fn=lambda x, y, v, r: ("tree_jungle", int(r.integers(0, 8))),
     )
 
     # Spinnweben im dunklen Süd-/Zentral-Düsterwald (nur im Farb-Look!)
@@ -514,7 +584,7 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         max_count=8000,
         exclude_mask=no_tree,
         scale_fn=lambda x, y, v, r: float(0.75 + 0.35 * r.uniform(0.85, 1.15)),
-        kind_fn=lambda x, y, v, r: ("marsh", int(r.integers(0, 5))),
+        kind_fn=lambda x, y, v, r: ("marsh", int(r.integers(0, 6))),
     )
     dunes = _place_poisson_from_mask(
         densities["wueste"].astype(np.float32),
@@ -524,17 +594,140 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         max_count=10000,
         exclude_mask=no_tree,
         scale_fn=lambda x, y, v, r: float(0.75 + 0.45 * r.uniform(0.85, 1.15)),
-        kind_fn=lambda x, y, v, r: ("dune", int(r.integers(0, 4))),
+        kind_fn=lambda x, y, v, r: ("dune", int(r.integers(0, 6))),
     )
 
-    # Zusammenführen und räumlich in 256-px-Zellen (1x) einsortieren
-    all_syms = dunes + marshes + hills + leaves + pines + jungles + med_mtns + big_mtns + special_mtns + spiderwebs
-    layer_rank = {
-        "dune": 0, "marsh": 0, "hill": 1,
-        "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
-        "mtn": 2, "mtn_big": 2, "mtn_snow": 2, "mtn_mordor": 2, "mtn_volcano": 2,
-        "spiderweb": 3,
-    }
+    # 5. Detail-Symbole für Stufe 3/4 (Paket B.1):
+    #    - Tier 1 (Stufe 3 & 4): Dörfer (Siedlungen aus map_object_data) + Feldmuster im Ackerland
+    #    - Tier 2 (nur Stufe 4): Büsche an Waldrändern/Hügeln, Grasbüschel, Felsbrocken
+    villages = []
+    if buildings:
+        # Große Städte aus city_icons aussparen, damit sie nicht mit Dörfern kollidieren
+        try:
+            from city_icons import CITIES as _CURATED_CITIES
+            major_xy = [(float(c["x"]), float(c["y"])) for c in _CURATED_CITIES]
+        except Exception:
+            major_xy = []
+        v_grid = {}
+        v_cell = 26.0
+        for bid in sorted(buildings.keys(), key=lambda s: int(s) if str(s).isdigit() else 0):
+            bx, by = buildings[bid]
+            ix, iy = int(round(bx)), int(round(by))
+            if ix < 8 or ix >= w - 8 or iy < 8 or iy >= h - 8:
+                continue
+            if no_tree[iy, ix]:
+                continue
+            hx, hy = ix // 2, iy // 2
+            # Keine Dörfer in Mordor-Aschewüste, tiefstem Sumpf oder Wüstenkern
+            if mordor_half is not None and mordor_half[hy, hx] > 95:
+                continue
+            if densities["wueste"][hy, hx] > 180 or densities["sumpf"][hy, hx] > 150:
+                continue
+            if any((bx - mx) ** 2 + (by - my) ** 2 < 20.0 ** 2 for mx, my in major_xy):
+                continue
+            gx_v, gy_v = int(bx // v_cell), int(by // v_cell)
+            too_close = False
+            for ny in range(gy_v - 1, gy_v + 2):
+                for nx in range(gx_v - 1, gx_v + 2):
+                    for ox_v, oy_v in v_grid.get((nx, ny), ()):
+                        if (bx - ox_v) ** 2 + (by - oy_v) ** 2 < v_cell * v_cell:
+                            too_close = True
+                            break
+                    if too_close:
+                        break
+                if too_close:
+                    break
+            if too_close:
+                continue
+            v_grid.setdefault((gx_v, gy_v), []).append((bx, by))
+            sc_v = float(rng.uniform(0.74, 1.06))
+            villages.append((float(bx), float(by), sc_v, "village", int(rng.integers(0, 6))))
+
+    # Feldmuster im Ackerland (und rund um Dörfer auf fruchtbaren Ebenen) -> Tier 1 (Stufe 3 & 4)
+    farm_score = densities["ackerland"].astype(np.float32).copy()
+    # Auch fruchtbare Regionen um Dörfer im Auenland/Rohan/Gondor sanft anreichern
+    for vx_v, vy_v, _, _, _ in villages:
+        hx, hy = int(vx_v) // 2, int(vy_v) // 2
+        if 4 <= hx < mw - 4 and 4 <= hy < mh - 4:
+            if (raw_leaf[hy, hx] < 70 and raw_pine[hy, hx] < 70 and mtn_score[hy, hx] < 40
+                    and densities["wueste"][hy, hx] < 60):
+                farm_score[hy - 2:hy + 3, hx - 2:hx + 3] = np.maximum(
+                    farm_score[hy - 2:hy + 3, hx - 2:hx + 3], 72.0
+                )
+    fields = _place_poisson_from_mask(
+        farm_score,
+        min_dist_1x=28.0,
+        threshold=55.0,
+        rng=rng,
+        max_count=9000,
+        exclude_mask=no_tree,
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.76, 1.14)),
+        kind_fn=lambda x, y, v, r: ("field_patch", int(r.integers(0, 6))),
+    )
+
+    # Büsche an Waldrändern & Hügeln -> Tier 2 (nur Stufe 4)
+    forest_any = np.maximum(raw_leaf, raw_pine)
+    bush_score = np.where((forest_any > 22.0) & (forest_any < 135.0), 110.0, 0.0).astype(np.float32)
+    bush_score = np.maximum(bush_score, np.where(densities["huegel"] > 70, 80.0, 0.0).astype(np.float32))
+    bushes = _place_poisson_from_mask(
+        bush_score,
+        min_dist_1x=22.0,
+        threshold=75.0,
+        rng=rng,
+        max_count=16000,
+        exclude_mask=no_tree,
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.72, 1.15)),
+        kind_fn=lambda x, y, v, r: ("bush", int(r.integers(0, 6))),
+    )
+
+    # Grasbüschel auf offenen Ebenen & Steppen -> Tier 2 (nur Stufe 4)
+    open_plains = (
+        (water_mask[::2, ::2] == 0)
+        & (forest_any < 40.0)
+        & (mtn_score < 40.0)
+        & (densities["wueste"] < 70)
+        & (densities["schnee"] < 70)
+    )
+    grass_score = np.where(open_plains, 90.0 * value_noise(gx, gy, 20.0, 9103), 0.0).astype(np.float32)
+    if mordor_half is not None:
+        grass_score[mordor_half > 80] = 0.0
+    grasses = _place_poisson_from_mask(
+        grass_score,
+        min_dist_1x=26.0,
+        threshold=52.0,
+        rng=rng,
+        max_count=14000,
+        exclude_mask=no_tree,
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.75, 1.18)),
+        kind_fn=lambda x, y, v, r: ("grass", int(r.integers(0, 6))),
+    )
+
+    # Felsbrocken an Gebirgsrändern -> Tier 2 (nur Stufe 4)
+    rock_score = np.where((mtn_score > 30.0) & (mtn_score < 115.0), 105.0, 0.0).astype(np.float32)
+    rocks = _place_poisson_from_mask(
+        rock_score,
+        min_dist_1x=22.0,
+        threshold=70.0,
+        rng=rng,
+        max_count=14000,
+        exclude_mask=water_pad,
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.70, 1.18)),
+        kind_fn=lambda x, y, v, r: ("rock", int(r.integers(0, 6))),
+    )
+
+    # Alle Symbole mit detail_tier kennzeichnen: 0 = alle Stufen, 1 = Stufe 3–4, 2 = nur Stufe 4
+    all_syms = []
+    for lst, tier in (
+        (dunes, 0), (marshes, 0), (hills, 0),
+        (leaves, 0), (pines, 0), (jungles, 0),
+        (med_mtns, 0), (big_mtns, 0), (special_mtns, 0), (spiderwebs, 0),
+        (fields, 1), (villages, 1),
+        (grasses, 2), (bushes, 2), (rocks, 2),
+    ):
+        for s in lst:
+            all_syms.append((s[0], s[1], s[2], s[3], s[4], tier))
+
+    layer_rank = _SYMBOL_LAYER_RANK
     all_syms.sort(key=lambda s: (layer_rank[s[3]], s[1]))
 
     buckets = defaultdict(list)
@@ -621,10 +814,10 @@ def _render_label_sprite(label_info, font_path, scale, farben):
 
 
 # --------------------------------------------------------------------------- Chunk-Renderer
-def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
+def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
     """
-    Rendert einen beliebigen Ausschnitt in 2x-Zielkoordinaten (x0_2x..x0_2x+w_2x)
-    als fertiges PIL-RGB-Bild. Komplett deterministisch und nahtlos über Chunks.
+    Rendert die Basis-Ebenen (Pergament, Geländelasuren, Relief, Wasser, Küsten,
+    Wellen) in 2x-Zielkoordinaten (x0_2x..x0_2x+w_2x) als PIL-RGB-Bild.
     """
     stil = _G["stil"]
     farben = stil["farben"]
@@ -820,13 +1013,18 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
     # Regionsauswahl dynamisch & gestochen scharf in region_overlay.py eingeblendet!
 
     # Ab hier Zeichenoperationen in PIL (Vektor-Flüsse, Straßen, Symbole, Schrift)
-    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
-    draw = ImageDraw.Draw(img, "RGBA")
+    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
 
-    # 7. Flüsse aus rivers.json – zweipassig (dunkle Uferkontur + klarer blaugrüner Wasserkern)
-    riv_bank = tuple(farben["fluss_linie"]) + (225,)
-    riv_core = tuple(farben["fluss_kern"]) + (245,)
-    riv_glint = (158, 198, 212, 165)
+
+def _collect_chunk_vectors(x0_2x, y0_2x, w_2x, h_2x):
+    """Sammelt alle sichtbaren Fluss-Segmente und Symbole im Chunk einmalig."""
+    stil = _G["stil"]
+    scale = stil["scale"]
+    river_buckets = _G["river_buckets"]
+    riv_bsize = _G["riv_bsize"]
+    sym_buckets = _G["sym_buckets"]
+    sym_bsize = _G["sym_bsize"]
+
     rx0_b = max(0, (x0_2x // scale - 24) // riv_bsize)
     ry0_b = max(0, (y0_2x // scale - 24) // riv_bsize)
     rx1_b = ((x0_2x + w_2x) // scale + 24) // riv_bsize
@@ -851,8 +1049,34 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
                     rw = max(ws[i], ws[i + 1])
                     visible_segs.append((ax, ay, bxp, byp, rw))
 
-    # Pass 1: dunkle schieferblaue Uferkontur (damit Zusammenflüsse sauber ineinanderfließen)
-    for ax, ay, bxp, byp, rw in visible_segs:
+    sbx0 = max(0, (x0_2x // scale - 90) // sym_bsize)
+    sby0 = max(0, (y0_2x // scale - 90) // sym_bsize)
+    sbx1 = ((x0_2x + w_2x) // scale + 90) // sym_bsize
+    sby1 = ((y0_2x + h_2x) // scale + 90) // sym_bsize
+    local_syms = []
+    for by in range(sby0, sby1 + 1):
+        for bx in range(sbx0, sbx1 + 1):
+            lst = sym_buckets.get((bx, by))
+            if lst:
+                local_syms.extend(lst)
+    local_syms.sort(key=lambda s: (_SYMBOL_LAYER_RANK[s[3]], s[1]))
+    return visible_segs, local_syms
+
+
+def _draw_rivers_roads(img, visible_segs, x0_2x, y0_2x, w_2x, h_2x, min_river_width=1):
+    """Zeichnet Flüsse (>= min_river_width) und Straßen auf ein Chunk-Bild."""
+    stil = _G["stil"]
+    farben = stil["farben"]
+    scale = stil["scale"]
+    roads = _G["roads"]
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    riv_bank = tuple(farben["fluss_linie"]) + (225,)
+    riv_core = tuple(farben["fluss_kern"]) + (245,)
+    riv_glint = (158, 198, 212, 165)
+
+    segs = [s for s in visible_segs if s[4] >= min_river_width]
+    for ax, ay, bxp, byp, rw in segs:
         lw_b = max(3, int(round(2.6 + rw * 0.95)))
         draw.line([(ax, ay), (bxp, byp)], fill=riv_bank, width=lw_b)
         if lw_b >= 4:
@@ -860,8 +1084,7 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
             draw.ellipse([ax - r_j, ay - r_j, ax + r_j, ay + r_j], fill=riv_bank)
             draw.ellipse([bxp - r_j, byp - r_j, bxp + r_j, byp + r_j], fill=riv_bank)
 
-    # Pass 2: heller blaugrüner Wasserkern (sofort als Fluss erkennbar!)
-    for ax, ay, bxp, byp, rw in visible_segs:
+    for ax, ay, bxp, byp, rw in segs:
         lw_c = max(2, int(round(1.4 + rw * 0.72)))
         draw.line([(ax, ay), (bxp, byp)], fill=riv_core, width=lw_c)
         if lw_c >= 3:
@@ -871,7 +1094,6 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
         if rw >= 4 and lw_c >= 4:
             draw.line([(ax, ay), (bxp, byp)], fill=riv_glint, width=max(1, lw_c - 3))
 
-    # 8. Hauptstraßen als feine gepunktete Sepia-Linien
     road_col = tuple(farben["strasse"]) + (195,)
     for road in roads:
         pts = road["punkte"]
@@ -894,29 +1116,14 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
                 d += step
             carry = d - seg
 
-    # 9. Geländesymbole (bereits global nach Schicht & Nord->Süd sortiert)
-    sbx0 = max(0, (x0_2x // scale - 90) // sym_bsize)
-    sby0 = max(0, (y0_2x // scale - 90) // sym_bsize)
-    sbx1 = ((x0_2x + w_2x) // scale + 90) // sym_bsize
-    sby1 = ((y0_2x + h_2x) // scale + 90) // sym_bsize
-    local_syms = []
-    for by in range(sby0, sby1 + 1):
-        for bx in range(sbx0, sbx1 + 1):
-            lst = sym_buckets.get((bx, by))
-            if lst:
-                local_syms.extend(lst)
-    # Nochmal lokal nach Schicht & Nord->Süd sortieren (über Bucket-Grenzen hinweg)
-    layer_rank = {
-        "dune": 0, "marsh": 0, "hill": 1,
-        "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
-        "mtn": 2, "mtn_big": 2, "mtn_snow": 2, "mtn_mordor": 2, "mtn_volcano": 2,
-        "spiderweb": 3,
-    }
-    local_syms.sort(key=lambda s: (layer_rank[s[3]], s[1]))
 
-    # Kleine Skalierungs-Cache-Map pro Chunk (auf 0.05 gerundet -> extrem schnell!)
-    scaled_cache = {}
-    for sx, sy, sc, kd, var in local_syms:
+def _paste_symbols(img, local_syms, x0_2x, y0_2x, w_2x, h_2x, scaled_cache, tier_filter):
+    """Fügt Symbole mit `tier in tier_filter` auf das Chunk-Bild ein."""
+    scale = _G["stil"]["scale"]
+    sym_bank = _G["sym_bank"]
+    for sx, sy, sc, kd, var, tier in local_syms:
+        if tier not in tier_filter:
+            continue
         cx = int(round(sx * scale - x0_2x))
         cy = int(round(sy * scale - y0_2x))
         if cx < -110 or cx > w_2x + 110 or cy < -110 or cy > h_2x + 110:
@@ -930,15 +1137,22 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
             nh = max(6, int(round(base.height * sc_q)))
             sp = base if (nw == base.width and nh == base.height) else base.resize((nw, nh), Image.Resampling.BILINEAR)
             scaled_cache[ckey] = sp
-        # Ankerpunkt: unten-mitte (Fuß des Berges / Baumstamms)
+        anchor_y = 0.50 if kd == "field_patch" else 0.78
         px = cx - sp.width // 2
-        py = cy - int(sp.height * 0.78)
+        py = cy - int(sp.height * anchor_y)
         if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
             continue
         img.paste(sp, (px, py), sp)
 
-    # 10. Beschriftungen nur einbacken, falls explizit angefordert (im Live-HUD
-    # werden alle Karten-Labels dynamisch zweisprachig DE/EN gerendert!)
+
+def render_region_2x(x0_2x, y0_2x, w_2x, h_2x, min_river_width=1, max_detail_tier=2):
+    """Rendert einen Ausschnitt bei 2x-Auflösung mit wählbarer Fluss- und Detailstufe."""
+    img = _render_base_2x(x0_2x, y0_2x, w_2x, h_2x)
+    visible_segs, local_syms = _collect_chunk_vectors(x0_2x, y0_2x, w_2x, h_2x)
+    _draw_rivers_roads(img, visible_segs, x0_2x, y0_2x, w_2x, h_2x, min_river_width=min_river_width)
+    scaled_cache = {}
+    _paste_symbols(img, local_syms, x0_2x, y0_2x, w_2x, h_2x, scaled_cache, set(range(max_detail_tier + 1)))
+    label_sprites = _G["label_sprites"]
     if label_sprites:
         for lx, ly, sp in label_sprites:
             px = lx - sp.width // 2 - x0_2x
@@ -946,39 +1160,16 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x):
             if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
                 continue
             img.paste(sp, (px, py), sp)
-
     return img
 
 
-# --------------------------------------------------------------------------- Worker für Parallel-Kachelung
-def _worker_chunk(task):
-    """Rendert einen Chunk (+ Margin) und speichert seine 512-px-Kacheln (Level 4)."""
-    cx, cy, chunk_sz, margin, tile_sz, level_dir, full_w, full_h = task
-    x0 = cx * chunk_sz
-    y0 = cy * chunk_sz
-    cw = min(chunk_sz, full_w - x0)
-    ch = min(chunk_sz, full_h - y0)
-    if cw <= 0 or ch <= 0:
-        return 0
-
-    # Rendern mit Überlappung (margin) für nahtlose Kachelgrenzen
-    rx0 = max(0, x0 - margin)
-    ry0 = max(0, y0 - margin)
-    rx1 = min(full_w, x0 + cw + margin)
-    ry1 = min(full_h, y0 + ch + margin)
-
-    big = render_region_2x(rx0, ry0, rx1 - rx0, ry1 - ry0)
-    # Nutzbereich ausschneiden
-    ox = x0 - rx0
-    oy = y0 - ry0
-    core = big.crop((ox, oy, ox + cw, oy + ch))
-
+# --------------------------------------------------------------------------- Worker für zoomstufen-adaptive Parallel-Kachelung (Paket B.1)
+def _save_core_tiles(core, x0, y0, cw, ch, tile_sz, out_dir, bg_col):
     saved = 0
     tx_start = x0 // tile_sz
     ty_start = y0 // tile_sz
     tx_end = (x0 + cw + tile_sz - 1) // tile_sz
     ty_end = (y0 + ch + tile_sz - 1) // tile_sz
-
     for ty in range(ty_start, ty_end):
         for tx in range(tx_start, tx_end):
             lx = tx * tile_sz - x0
@@ -987,53 +1178,116 @@ def _worker_chunk(task):
             th = min(tile_sz, ch - ly)
             sub = core.crop((lx, ly, lx + tw, ly + th))
             if tw < tile_sz or th < tile_sz:
-                padded = Image.new("RGB", (tile_sz, tile_sz), tuple(_G["stil"]["farben"]["meer_tief"]))
+                padded = Image.new("RGB", (tile_sz, tile_sz), bg_col)
                 padded.paste(sub, (0, 0))
                 sub = padded
-            sub.save(os.path.join(level_dir, f"{tx}_{ty}.png"), format="PNG", compress_level=3)
+            sub.save(os.path.join(out_dir, f"{tx}_{ty}.png"), format="PNG", compress_level=3)
             saved += 1
     return saved
 
 
-def _build_pyramid_levels(tiles_dir, max_level, full_w, full_h, tile_sz, bg_col):
-    """Erzeugt Levels (max_level-1 .. 0) durch sauberes 2x2-LANCZOS-Downsampling."""
+def _worker_chunk(task):
+    """
+    Rendert einen 2x-Chunk (Stufen 1..4 in einem gemeinsamen Basisdurchlauf, Paket B.1):
+      - Stufe 1 (0–1): nur große Ströme (width >= 3), ruhige Grundsymbole (Tier 0)
+      - Stufe 2:       mittlere + große Flüsse (width >= 2), Grundsymbole (Tier 0)
+      - Stufe 3:       alle Flüsse (width >= 1), Grundsymbole + Dörfer & Felder (Tier 0–1)
+      - Stufe 4:       alle Flüsse (width >= 1), volle Details inkl. Büsche/Gras/Felsen (Tier 0–2)
+    """
+    cx, cy, chunk_sz, margin, tile_sz, tmp_dir, full_w, full_h = task
+    x0 = cx * chunk_sz
+    y0 = cy * chunk_sz
+    cw = min(chunk_sz, full_w - x0)
+    ch = min(chunk_sz, full_h - y0)
+    if cw <= 0 or ch <= 0:
+        return (0, cx, cy, None, 0, 0)
+
+    rx0 = max(0, x0 - margin)
+    ry0 = max(0, y0 - margin)
+    rx1 = min(full_w, x0 + cw + margin)
+    ry1 = min(full_h, y0 + ch + margin)
+    rw, rh = rx1 - rx0, ry1 - ry0
+    ox, oy = x0 - rx0, y0 - ry0
+    bg_col = tuple(_G["stil"]["farben"]["meer_tief"])
+
+    # Basis (Pergament, Gelände, Relief, Küsten, Wellen) einmalig berechnen
+    base_img = _render_base_2x(rx0, ry0, rw, rh)
+    visible_segs, local_syms = _collect_chunk_vectors(rx0, ry0, rw, rh)
+    scaled_cache = {}
+    saved = 0
+
+    # --- Stufe 1 (ruhige Übersicht: nur große Flüsse width >= 3, nur Grundsymbole Tier 0) ---
+    img_l1 = base_img.copy()
+    _draw_rivers_roads(img_l1, visible_segs, rx0, ry0, rw, rh, min_river_width=3)
+    _paste_symbols(img_l1, local_syms, rx0, ry0, rw, rh, scaled_cache, {0})
+    core_l1 = img_l1.crop((ox, oy, ox + cw, oy + ch))
+    l1_w, l1_h = max(1, cw // 8), max(1, ch // 8)
+    l1_small = core_l1.resize((l1_w, l1_h), Image.Resampling.LANCZOS)
+    l1_bytes = l1_small.tobytes()
+    del img_l1, core_l1, l1_small
+
+    # --- Stufe 2 (Regionen: mittlere & große Flüsse width >= 2, Grundsymbole Tier 0) ---
+    img_l2 = base_img.copy()
+    _draw_rivers_roads(img_l2, visible_segs, rx0, ry0, rw, rh, min_river_width=2)
+    _paste_symbols(img_l2, local_syms, rx0, ry0, rw, rh, scaled_cache, {0})
+    core_l2 = img_l2.crop((ox, oy, ox + cw, oy + ch))
+    l2_w, l2_h = max(1, cw // 4), max(1, ch // 4)
+    core_l2_small = core_l2.resize((l2_w, l2_h), Image.Resampling.LANCZOS)
+    saved += _save_core_tiles(
+        core_l2_small, x0 // 4, y0 // 4, l2_w, l2_h, tile_sz, os.path.join(tmp_dir, "2"), bg_col
+    )
+    del img_l2, core_l2, core_l2_small
+
+    # --- Stufe 3 & 4 direkt auf base_img (in-place -> spart 1 volle Kopie!) ---
+    _draw_rivers_roads(base_img, visible_segs, rx0, ry0, rw, rh, min_river_width=1)
+    # Tier 0 + Tier 1 (Dörfer & Felder) -> Stufe 3
+    _paste_symbols(base_img, local_syms, rx0, ry0, rw, rh, scaled_cache, {0, 1})
+    core_l3 = base_img.crop((ox, oy, ox + cw, oy + ch))
+    l3_w, l3_h = max(1, cw // 2), max(1, ch // 2)
+    core_l3_small = core_l3.resize((l3_w, l3_h), Image.Resampling.LANCZOS)
+    saved += _save_core_tiles(
+        core_l3_small, x0 // 2, y0 // 2, l3_w, l3_h, tile_sz, os.path.join(tmp_dir, "3"), bg_col
+    )
+    del core_l3, core_l3_small
+
+    # Tier 2 (Büsche, Grasbüschel, Felsbrocken) -> Stufe 4
+    _paste_symbols(base_img, local_syms, rx0, ry0, rw, rh, scaled_cache, {2})
+    core_l4 = base_img.crop((ox, oy, ox + cw, oy + ch))
+    saved += _save_core_tiles(
+        core_l4, x0, y0, cw, ch, tile_sz, os.path.join(tmp_dir, "4"), bg_col
+    )
+    return (saved, cx, cy, l1_bytes, l1_w, l1_h)
+
+
+def _finalize_levels_1_and_0(tmp_dir, l1_pieces, chunk_sz, full_w, full_h, tile_sz, bg_col):
+    """Setzt Stufe 1 (2048x1408) aus den ruhigen Chunk-Streifen zusammen und verkleinert auf Stufe 0."""
+    w1, h1 = full_w // 8, full_h // 8
+    canvas1 = Image.new("RGB", (w1, h1), bg_col)
+    for cx, cy, raw_b, pw, ph in l1_pieces:
+        if raw_b is None:
+            continue
+        sub = Image.frombytes("RGB", (pw, ph), raw_b)
+        canvas1.paste(sub, ((cx * chunk_sz) // 8, (cy * chunk_sz) // 8))
+
+    lvl1_dir = os.path.join(tmp_dir, "1")
+    os.makedirs(lvl1_dir, exist_ok=True)
+    _save_core_tiles(canvas1, 0, 0, w1, h1, tile_sz, lvl1_dir, bg_col)
+
+    w0, h0 = (w1 + 1) // 2, (h1 + 1) // 2
+    canvas0 = canvas1.resize((w0, h0), Image.Resampling.LANCZOS)
+    lvl0_dir = os.path.join(tmp_dir, "0")
+    os.makedirs(lvl0_dir, exist_ok=True)
+    _save_core_tiles(canvas0, 0, 0, w0, h0, tile_sz, lvl0_dir, bg_col)
+
     levels_meta = {}
-    levels_meta[str(max_level)] = {
-        "width": full_w,
-        "height": full_h,
-        "cols": (full_w + tile_sz - 1) // tile_sz,
-        "rows": (full_h + tile_sz - 1) // tile_sz,
-    }
     w, h = full_w, full_h
-    for lvl in range(max_level - 1, -1, -1):
-        src_dir = os.path.join(tiles_dir, str(lvl + 1))
-        dst_dir = os.path.join(tiles_dir, str(lvl))
-        os.makedirs(dst_dir, exist_ok=True)
-        src_cols = (w + tile_sz - 1) // tile_sz
-        src_rows = (h + tile_sz - 1) // tile_sz
+    for lvl in (4, 3, 2, 1, 0):
+        cols = (w + tile_sz - 1) // tile_sz
+        rows = (h + tile_sz - 1) // tile_sz
+        levels_meta[str(lvl)] = {"width": w, "height": h, "cols": cols, "rows": rows}
+        print(f"  [Pyramide] Stufe {lvl}: {w}x{h} ({cols}x{rows} = {cols * rows} Kacheln)", flush=True)
         w = (w + 1) // 2
         h = (h + 1) // 2
-        dst_cols = (w + tile_sz - 1) // tile_sz
-        dst_rows = (h + tile_sz - 1) // tile_sz
-        for ty in range(dst_rows):
-            for tx in range(dst_cols):
-                quad = Image.new("RGB", (tile_sz * 2, tile_sz * 2), bg_col)
-                for dy in (0, 1):
-                    for dx in (0, 1):
-                        sx, sy = tx * 2 + dx, ty * 2 + dy
-                        if sx < src_cols and sy < src_rows:
-                            p = os.path.join(src_dir, f"{sx}_{sy}.png")
-                            if os.path.isfile(p):
-                                quad.paste(Image.open(p), (dx * tile_sz, dy * tile_sz))
-                down = quad.resize((tile_sz, tile_sz), Image.Resampling.LANCZOS)
-                down.save(os.path.join(dst_dir, f"{tx}_{ty}.png"), format="PNG", compress_level=3)
-        levels_meta[str(lvl)] = {
-            "width": w,
-            "height": h,
-            "cols": dst_cols,
-            "rows": dst_rows,
-        }
-        print(f"  [Pyramide] Stufe {lvl}: {w}x{h} ({dst_cols}x{dst_rows} = {dst_cols * dst_rows} Kacheln)", flush=True)
     return levels_meta
 
 
@@ -1085,6 +1339,11 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
     densities = {k: dens_npz[k] for k in dens_npz.files}
     with open(os.path.join(import_dir, "rivers.json"), encoding="utf-8") as f:
         rivers = json.load(f)["rivers"]
+    buildings = {}
+    obj_path = os.path.join(import_dir, "objects.json")
+    if os.path.isfile(obj_path):
+        with open(obj_path, encoding="utf-8") as f:
+            buildings = json.load(f).get("buildings", {})
 
     print("[Zeichner] Erstelle Tolkien-Biom-Masken (Mordor, Düsterwald, Fangorn, Lothlórien, ...) ...", flush=True)
     biome_masks = build_biome_masks_half(import_dir, densities)
@@ -1092,9 +1351,9 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
     print("[Zeichner] Berechne Küstendistanzfeld ...", flush=True)
     water_dist = compute_water_distance(water_mask, max_dist=stil["kueste"]["wellen_max_dist_1x"] + 8)
 
-    print("[Zeichner] Platziere Geländesymbole (organisch, Nord->Süd) ...", flush=True)
+    print("[Zeichner] Platziere Geländesymbole & Detail-Ebenen (Nord->Süd) ...", flush=True)
     sym_buckets, sym_bsize = generate_all_symbols(
-        water_mask, heightmap, densities, stil, biome_masks=biome_masks, mode=mode
+        water_mask, heightmap, densities, stil, biome_masks=biome_masks, mode=mode, buildings=buildings
     )
 
     # Flüsse räumlich bucketen
@@ -1250,43 +1509,47 @@ def main():
     tmp_dir = f"{tiles_dir}.tmp.{os.getpid()}"
     if os.path.exists(tmp_dir):
         shutil.rmtree(tmp_dir)
-    lvl4_dir = os.path.join(tmp_dir, str(max_level))
-    os.makedirs(lvl4_dir, exist_ok=True)
+    for lvl_s in ("4", "3", "2", "1", "0"):
+        os.makedirs(os.path.join(tmp_dir, lvl_s), exist_ok=True)
 
     try:
         n_cx = (full_w + chunk_sz - 1) // chunk_sz
         n_cy = (full_h + chunk_sz - 1) // chunk_sz
         tasks = [
-            (cx, cy, chunk_sz, margin, tile_sz, lvl4_dir, full_w, full_h)
+            (cx, cy, chunk_sz, margin, tile_sz, tmp_dir, full_w, full_h)
             for cy in range(n_cy)
             for cx in range(n_cx)
         ]
 
         workers = max(1, args.workers)
-        print(f"[Zeichner] Rendere {len(tasks)} Chunks ({full_w}x{full_h} px) auf {workers} Workern ...", flush=True)
+        print(f"[Zeichner] Rendere {len(tasks)} Chunks (Stufen 4..1 adaptiv, {full_w}x{full_h} px) auf {workers} Workern ...", flush=True)
         t_ren = time.perf_counter()
+        l1_pieces = []
 
         if workers > 1 and "fork" in mp.get_all_start_methods():
             ctx = mp.get_context("fork")
             done = 0
             total_tiles = 0
             with ctx.Pool(processes=workers) as pool:
-                for saved in pool.imap_unordered(_worker_chunk, tasks):
+                for saved, rcx, rcy, raw_b, pw, ph in pool.imap_unordered(_worker_chunk, tasks):
                     done += 1
                     total_tiles += saved
+                    l1_pieces.append((rcx, rcy, raw_b, pw, ph))
                     if done % 8 == 0 or done == len(tasks):
                         print(f"  [Chunks] {done}/{len(tasks)} fertig ({total_tiles} Kacheln, {time.perf_counter() - t_ren:.1f} s)",
                               flush=True)
         else:
             total_tiles = 0
             for idx, task in enumerate(tasks, 1):
-                total_tiles += _worker_chunk(task)
+                saved, rcx, rcy, raw_b, pw, ph = _worker_chunk(task)
+                total_tiles += saved
+                l1_pieces.append((rcx, rcy, raw_b, pw, ph))
                 if idx % 8 == 0 or idx == len(tasks):
                     print(f"  [Chunks] {idx}/{len(tasks)} fertig ({total_tiles} Kacheln)", flush=True)
 
-        print("[Zeichner] Erzeuge Pyramidenstufen 3..0 ...", flush=True)
-        levels_meta = _build_pyramid_levels(
-            tmp_dir, max_level, full_w, full_h, tile_sz, tuple(stil["farben"]["meer_tief"])
+        print("[Zeichner] Erzeuge ruhige Übersichtsstufen 1 & 0 ...", flush=True)
+        levels_meta = _finalize_levels_1_and_0(
+            tmp_dir, l1_pieces, chunk_sz, full_w, full_h, tile_sz, tuple(stil["farben"]["meer_tief"])
         )
 
         elapsed = round(time.perf_counter() - t_start, 2)

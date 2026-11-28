@@ -1,6 +1,10 @@
 """
-Eigene prozedural gezeichnete Kartensymbole im Federzeichnungs-Stil
-(Gebirge, Hügel, Laub- und Nadelbäume, Dschungel, Sumpf-Schilf, Dünen).
+Eigene prozedural gezeichnete Kartensymbole im Federzeichnungs-Stil (Paket B.1):
+  - Drei Bergformen (spitz, verwittert-rund, Fels/Tafel) mit je >= 8 Varianten,
+    dazu Schneegipfel (8), Mordor-Grate (8) und Vulkan (Schicksalsberg)
+  - Abwechslungsreiche Wälder (8–10 Varianten je Typ, lockere Gruppen & Einzelbäume)
+  - Detail-Symbole für Stufe 3/4: Dörfer (Siedlungsgruppen), Feldmuster im Ackerland,
+    Büsche, Grasbüschel und Felsbrocken
 
 Alle Symbole werden bei 4x Übersampling mit Pillow gezeichnet und mit LANCZOS
 herunterskaliert, sodass feine Sepia-Federstriche auch bei starkem Zoom sauber
@@ -33,123 +37,250 @@ def _downscale(img, w, h):
     return img.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def make_mountain(variant=0, snow=False, volcano=False, size=(104, 66), palette=None):
+def _jitter_col(col, rng, amt=10):
+    r, g, b, a = col
+    dr = int(rng.uniform(-amt, amt))
+    dg = int(rng.uniform(-amt, amt))
+    db = int(rng.uniform(-amt * 0.8, amt * 0.8))
+    return (
+        max(0, min(255, r + dr)),
+        max(0, min(255, g + dg)),
+        max(0, min(255, b + db)),
+        a,
+    )
+
+
+def make_mountain(variant=0, shape="sharp", snow=False, volcano=False, size=(104, 66), palette=None):
     """
-    Handgezeichnetes Bergmassiv im Tolkien-/Realms-in-Exile-Stil:
-    unregelmäßige, zerklüftete Grate (keine geometrischen Dreiecke), helle
-    Westflanke, tief schattierte Ostflanke mit Feder-Schraffur, organisch
-    auslaufende Basis. Optional mit Farb-Palette (grau/dunkelgrau/Obsidian/Lava).
+    Handgezeichnetes Bergmassiv im Tolkien-/Realms-in-Exile-Stil in drei klar
+    unterscheidbaren Formen (Paket B.1):
+      - shape='sharp': spitze, zerklüftete Hochgebirgsgipfel & Grate
+      - shape='round': verwitterte, breite, abgerundete Kuppen & Rücken
+      - shape='crag' : steile Felswände, Scharten und Tafel-/Klippenmassive
+
+    Varianten 0..7 variieren Neigung (links/mitte/rechts), Nebengipfel,
+    Gratverlauf und Schraffur, sodass bei 4x keine gleichförmigen Reihen entstehen.
     """
-    rng = random.Random(1100 + variant * 43 + (500 if snow else 0))
+    shape_seed = {"sharp": 1100, "round": 1500, "crag": 1900}.get(shape, 1100)
+    rng = random.Random(shape_seed + variant * 67 + (500 if snow else 0))
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    px = W * (0.48 + rng.uniform(-0.08, 0.08))
-    py = H * (0.12 + rng.uniform(0.0, 0.12))
-    lx = W * (0.04 + rng.uniform(0.0, 0.05))
-    rx = W * (0.96 - rng.uniform(0.0, 0.05))
-    base_y = H * 0.86
+    # Gezielte Neigung je nach Variante (0..2 links, 3..4 mittig, 5..7 rechts)
+    # -> ermöglicht Ausrichtung an lokalen Kammrichtungen aus der Höhenkarte
+    lean_map = (-0.11, -0.07, -0.04, -0.01, 0.02, 0.05, 0.08, 0.11)
+    lean = lean_map[variant % len(lean_map)] + rng.uniform(-0.02, 0.02)
+
+    px = W * (0.50 + lean)
+    if shape == "round":
+        py = H * (0.24 + rng.uniform(0.0, 0.10))
+    elif shape == "crag":
+        py = H * (0.16 + rng.uniform(0.0, 0.10))
+    else:
+        py = H * (0.10 + rng.uniform(0.0, 0.10))
+
+    lx = W * (0.04 + rng.uniform(0.0, 0.06))
+    rx = W * (0.96 - rng.uniform(0.0, 0.06))
+    base_y = H * 0.87
 
     pal = palette or {}
     ink_col = pal.get("ink", INK)
     ink_soft = pal.get("ink_soft", INK_SOFT)
     ink_faint = pal.get("ink_faint", INK_FAINT)
-    light_col = pal.get("light", VOLCANO_LIGHT if volcano else LIGHT_MTN)
-    shade_col = pal.get("shade", VOLCANO_SHADE if volcano else SHADE_MTN)
-    dark_col = pal.get("dark", VOLCANO_SHADE if volcano else SHADE_MTN_DARK)
+    light_col = _jitter_col(pal.get("light", VOLCANO_LIGHT if volcano else LIGHT_MTN), rng, 8)
+    shade_col = _jitter_col(pal.get("shade", VOLCANO_SHADE if volcano else SHADE_MTN), rng, 7)
+    dark_col = _jitter_col(pal.get("dark", VOLCANO_SHADE if volcano else SHADE_MTN_DARK), rng, 6)
     snow_col = pal.get("snow", SNOW_CAP)
     fiery_volcano = pal.get("fiery", False)
 
-    def draw_peak(cx, cy, bx0, bx1, by, is_main=True):
-        # Zerklüftete West- und Ost-Flanke mit 3 Zwischenpunkten
+    def draw_sharp_peak(cx, cy, bx0, bx1, by, is_main=True):
         w_pts = [
             (bx0, by),
-            (bx0 * 0.72 + cx * 0.28, by * 0.74 + cy * 0.26 + rng.uniform(-H * 0.03, H * 0.03)),
-            (bx0 * 0.38 + cx * 0.62, by * 0.42 + cy * 0.58 + rng.uniform(-H * 0.04, H * 0.02)),
+            (bx0 * 0.72 + cx * 0.28, by * 0.76 + cy * 0.24 + rng.uniform(-H * 0.04, H * 0.04)),
+            (bx0 * 0.36 + cx * 0.64, by * 0.44 + cy * 0.56 + rng.uniform(-H * 0.05, H * 0.03)),
             (cx, cy),
         ]
         e_pts = [
             (cx, cy),
-            (cx * 0.62 + bx1 * 0.38, cy * 0.58 + by * 0.42 + rng.uniform(-H * 0.03, H * 0.04)),
-            (cx * 0.28 + bx1 * 0.72, cy * 0.26 + by * 0.74 + rng.uniform(-H * 0.03, H * 0.03)),
+            (cx * 0.62 + bx1 * 0.38, cy * 0.58 + by * 0.42 + rng.uniform(-H * 0.04, H * 0.05)),
+            (cx * 0.28 + bx1 * 0.72, cy * 0.24 + by * 0.76 + rng.uniform(-H * 0.04, H * 0.04)),
             (bx1, by),
         ]
-        # Geschwungener Mittelgrat vom Gipfel zur Basis (leicht gezackt)
-        r1 = (cx + rng.uniform(-W * 0.04, W * 0.03), cy + (by - cy) * 0.30)
-        r2 = (cx + rng.uniform(-W * 0.07, W * 0.03), cy + (by - cy) * 0.62)
-        r3 = (cx + rng.uniform(-W * 0.09, W * 0.04), by * 0.99)
+        r1 = (cx + rng.uniform(-W * 0.05, W * 0.03), cy + (by - cy) * 0.30)
+        r2 = (cx + rng.uniform(-W * 0.08, W * 0.04), cy + (by - cy) * 0.62)
+        r3 = (cx + rng.uniform(-W * 0.10, W * 0.05), by * 0.99)
         ridge = [(cx, cy), r1, r2, r3]
-
-        # Organisch gewellte Basis (vermeidet harte horizontale Kante)
         wb_mid = ((bx0 + r3[0]) * 0.5, by + rng.uniform(-H * 0.04, H * 0.03))
         eb_mid = ((bx1 + r3[0]) * 0.5, by + rng.uniform(-H * 0.04, H * 0.04))
 
         d.polygon(w_pts + [r1, r2, r3, wb_mid], fill=light_col)
         d.polygon(e_pts + [eb_mid, r3, r2, r1], fill=shade_col)
-
-        # Dunkler Kernschatten auf dem inneren Teil der Ostflanke
-        deep_poly = [
+        d.polygon([
             (cx, cy),
-            (cx * 0.50 + e_pts[1][0] * 0.50, cy * 0.50 + e_pts[1][1] * 0.50),
-            (r2[0] * 0.45 + bx1 * 0.55, by * 0.94),
+            (cx * 0.48 + e_pts[1][0] * 0.52, cy * 0.48 + e_pts[1][1] * 0.52),
+            (r2[0] * 0.44 + bx1 * 0.56, by * 0.94),
             r3, r2, r1,
-        ]
-        d.polygon(deep_poly, fill=dark_col)
+        ], fill=dark_col)
 
-        # Schneekappe (gezackter Rand)
         if snow and is_main and not volcano:
-            t = 0.42 if pal else 0.38
+            t = 0.44 if pal else 0.40
             sl = (cx + (w_pts[2][0] - cx) * t * 1.4, cy + (w_pts[2][1] - cy) * t * 1.4)
             sr = (cx + (e_pts[1][0] - cx) * t * 1.4, cy + (e_pts[1][1] - cy) * t * 1.4)
             d.polygon([(cx, cy), sl, r1, sr], fill=snow_col)
 
-        # Schraffurstriche auf Ostflanke (federzeichnerisch)
         for k in range(5 if is_main else 3):
-            f = 0.18 + k * 0.15
+            f = 0.16 + k * 0.15
             sx = cx + (r3[0] - cx) * f
             sy = cy + (r3[1] - cy) * f
-            ex = sx + (bx1 - r3[0]) * rng.uniform(0.32, 0.72)
-            ey = sy + (by - sy) * rng.uniform(0.28, 0.52)
-            d.line([(sx, sy), (ex, ey)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+            ex = sx + (bx1 - r3[0]) * rng.uniform(0.32, 0.74)
+            ey = sy + (by - sy) * rng.uniform(0.26, 0.52)
+            d.line([(sx, sy), (ex, ey)], fill=ink_soft, width=max(1, int(0.95 * ss)))
 
-        # Feine Ausläufer-Striche auf der hellen Westflanke
         for f in (0.34, 0.62):
             sx = cx + (r3[0] - cx) * f
             sy = cy + (r3[1] - cy) * f
-            ex = sx - (r3[0] - bx0) * rng.uniform(0.24, 0.46)
+            ex = sx - (r3[0] - bx0) * rng.uniform(0.22, 0.46)
             ey = sy + (by - sy) * 0.22
             d.line([(sx, sy), (ex, ey)], fill=ink_faint, width=max(1, int(0.85 * ss)))
 
-        # Federkontur (West + Ost + Mittelgrat; Basis bewusst offen lassen!)
-        lw = max(2, int((1.75 if is_main else 1.45) * ss))
+        lw = max(2, int((1.70 if is_main else 1.38) * ss))
         d.line(w_pts, fill=ink_col, width=lw, joint="curve")
         d.line(e_pts, fill=ink_col, width=lw, joint="curve")
-        d.line(ridge, fill=ink_col, width=max(1, int(1.35 * ss)), joint="curve")
+        d.line(ridge, fill=ink_col, width=max(1, int(1.30 * ss)), joint="curve")
 
-    # Optionaler Schulter-/Nebengipfel links oder rechts -> wirkt wie echtes Massiv
-    if not volcano and variant % 2 == 0:
-        draw_peak(
-            lx + (px - lx) * 0.56, py + (base_y - py) * 0.30,
-            lx * 0.5, px + (rx - px) * 0.25, base_y * 0.94, is_main=False,
-        )
-    if not volcano and variant % 3 == 1:
-        draw_peak(
-            px + (rx - px) * 0.48, py + (base_y - py) * 0.34,
-            px - (px - lx) * 0.20, rx * 1.01, base_y * 0.95, is_main=False,
-        )
+    def draw_round_peak(cx, cy, bx0, bx1, by, is_main=True):
+        # Verwitterte, runde Bergkuppe mit sanft gewölbter Silhouette
+        n_w, n_e = 7, 7
+        w_pts, e_pts = [], []
+        for i in range(n_w + 1):
+            t = i / n_w
+            ang = math.pi * 0.5 * t
+            x = bx0 + (cx - bx0) * (1.0 - math.cos(ang))
+            y = by - (by - cy) * (math.sin(ang) ** 1.15)
+            if 0 < i < n_w:
+                y += rng.uniform(-H * 0.025, H * 0.025)
+            w_pts.append((x, y))
+        for i in range(n_e + 1):
+            t = i / n_e
+            ang = math.pi * 0.5 * t
+            x = cx + (bx1 - cx) * math.sin(ang)
+            y = cy + (by - cy) * (1.0 - math.cos(ang) ** 1.15)
+            if 0 < i < n_e:
+                y += rng.uniform(-H * 0.025, H * 0.025)
+            e_pts.append((x, y))
 
-    draw_peak(px, py, lx, rx, base_y, is_main=True)
+        r1 = (cx + rng.uniform(-W * 0.02, W * 0.04), cy + (by - cy) * 0.34)
+        r2 = (cx + rng.uniform(-W * 0.03, W * 0.06), cy + (by - cy) * 0.68)
+        r3 = (cx + rng.uniform(-W * 0.04, W * 0.07), by * 0.99)
+        ridge = [(cx, cy), r1, r2, r3]
+
+        d.polygon(w_pts + [r1, r2, r3, ((bx0 + r3[0]) * 0.5, by + H * 0.02)], fill=light_col)
+        d.polygon(e_pts + [((bx1 + r3[0]) * 0.5, by + H * 0.02), r3, r2, r1], fill=shade_col)
+        # Weicher Schattenstreifen am östlichen Rücken
+        d.polygon([(cx, cy), e_pts[2], e_pts[4], (r2[0] * 0.5 + bx1 * 0.5, by * 0.95), r3, r2, r1], fill=dark_col)
+
+        if snow and is_main and not volcano:
+            d.polygon([w_pts[-3], w_pts[-2], (cx, cy), e_pts[1], e_pts[2], r1], fill=snow_col)
+
+        # Weiche, leicht gebogene Schraffurstriche
+        for k in range(5 if is_main else 3):
+            f = 0.20 + k * 0.15
+            sx = cx + (r3[0] - cx) * f
+            sy = cy + (r3[1] - cy) * f
+            ex = sx + (bx1 - r3[0]) * rng.uniform(0.36, 0.72)
+            ey = sy + (by - sy) * rng.uniform(0.18, 0.36)
+            d.line([(sx, sy), ((sx + ex) * 0.5, (sy + ey) * 0.5 - ss * 2), (ex, ey)],
+                   fill=ink_soft, width=max(1, int(0.9 * ss)), joint="curve")
+
+        lw = max(2, int((1.55 if is_main else 1.30) * ss))
+        d.line(w_pts + e_pts[1:], fill=ink_col, width=lw, joint="curve")
+        d.line(ridge[1:], fill=ink_faint, width=max(1, int(1.10 * ss)), joint="curve")
+
+    def draw_crag_peak(cx, cy, bx0, bx1, by, is_main=True):
+        # Kantiger Fels-/Tafelberg mit abgeflachter oder gestufter Krone und steilen Felswänden
+        top_w = (bx1 - bx0) * rng.uniform(0.14, 0.24)
+        tl = (cx - top_w * 0.52, cy + rng.uniform(-H * 0.02, H * 0.03))
+        tr = (cx + top_w * 0.48, cy + rng.uniform(-H * 0.03, H * 0.02))
+        tm = (cx + rng.uniform(-top_w * 0.18, top_w * 0.18), cy - rng.uniform(0.0, H * 0.04))
+
+        w_cliff = [
+            (bx0, by),
+            (bx0 * 0.60 + tl[0] * 0.40, by * 0.58 + tl[1] * 0.42),
+            (bx0 * 0.18 + tl[0] * 0.82, by * 0.34 + tl[1] * 0.66 + rng.uniform(-H * 0.03, H * 0.03)),
+            tl,
+        ]
+        e_cliff = [
+            tr,
+            (tr[0] * 0.84 + bx1 * 0.16, tr[1] * 0.62 + by * 0.38),
+            (tr[0] * 0.38 + bx1 * 0.62, tr[1] * 0.28 + by * 0.72),
+            (bx1, by),
+        ]
+        # Steile Felskante von tr/tm hinab zur Basis
+        c1 = (tr[0] + rng.uniform(-W * 0.03, W * 0.02), tr[1] + (by - tr[1]) * 0.36)
+        c2 = (tr[0] + rng.uniform(-W * 0.05, W * 0.04), tr[1] + (by - tr[1]) * 0.72)
+        c3 = (tr[0] + rng.uniform(-W * 0.05, W * 0.05), by * 0.98)
+        crag_ridge = [tr, c1, c2, c3]
+
+        d.polygon(w_cliff + [tm, tr, c1, c2, c3, ((bx0 + c3[0]) * 0.5, by)], fill=light_col)
+        d.polygon(e_cliff + [((bx1 + c3[0]) * 0.5, by), c3, c2, c1], fill=shade_col)
+        d.polygon([tr, e_cliff[1], (c2[0] * 0.45 + bx1 * 0.55, by * 0.94), c3, c2, c1], fill=dark_col)
+
+        if snow and is_main and not volcano:
+            sl = (tl[0] - top_w * 0.35, tl[1] + (by - tl[1]) * 0.22)
+            sr = (tr[0] + top_w * 0.28, tr[1] + (by - tr[1]) * 0.20)
+            d.polygon([sl, tl, tm, tr, sr, c1], fill=snow_col)
+
+        # Vertikale Felsklüfte (charakteristisch für Klippen & Tafelberge!)
+        for k in range(4 if is_main else 2):
+            f = 0.20 + k * 0.20
+            fx = tl[0] + (tr[0] - tl[0]) * f
+            fy = min(tl[1], tr[1]) + H * 0.04
+            d.line([(fx, fy), (fx + rng.uniform(-ss * 3, ss * 4), fy + (by - fy) * rng.uniform(0.35, 0.65))],
+                   fill=ink_faint, width=max(1, int(0.85 * ss)))
+        for k in range(4 if is_main else 2):
+            f = 0.16 + k * 0.20
+            sx = tr[0] + (c3[0] - tr[0]) * f
+            sy = tr[1] + (c3[1] - tr[1]) * f
+            ex = sx + (bx1 - c3[0]) * rng.uniform(0.35, 0.72)
+            ey = sy + (by - sy) * rng.uniform(0.28, 0.52)
+            d.line([(sx, sy), (ex, ey)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+
+        lw = max(2, int((1.70 if is_main else 1.38) * ss))
+        d.line(w_cliff + [tm] + e_cliff, fill=ink_col, width=lw)
+        d.line(crag_ridge, fill=ink_col, width=max(1, int(1.30 * ss)))
+
+    draw_fn = {"sharp": draw_sharp_peak, "round": draw_round_peak, "crag": draw_crag_peak}.get(shape, draw_sharp_peak)
+
+    # Abwechslungsreiche Neben- und Schultergipfel je Variante
+    if not volcano:
+        if variant in (0, 2, 4, 6):
+            draw_fn(
+                lx + (px - lx) * rng.uniform(0.42, 0.60),
+                py + (base_y - py) * rng.uniform(0.26, 0.42),
+                lx * 0.45,
+                px + (rx - px) * 0.24,
+                base_y * 0.94,
+                is_main=False,
+            )
+        if variant in (1, 2, 5, 7):
+            draw_fn(
+                px + (rx - px) * rng.uniform(0.42, 0.58),
+                py + (base_y - py) * rng.uniform(0.28, 0.44),
+                px - (px - lx) * 0.22,
+                rx * 1.01,
+                base_y * 0.95,
+                is_main=False,
+            )
+
+    draw_fn(px, py, lx, rx, base_y, is_main=True)
 
     if volcano:
         cw = W * 0.11 if fiery_volcano else W * 0.085
         if fiery_volcano:
-            # Schicksalsberg im Farb-Stil: glühend rote Vulkanspitze, Lava-Adern & dunkle Rauchfahne
-            # Roter Glutschein um den Gipfel
             d.ellipse([px - cw * 1.9, py - cw * 1.1, px + cw * 1.9, py + cw * 1.3], fill=(220, 48, 22, 105))
-            # Glühende rote Spitze am Vulkankegel
             tip_poly = [
                 (px - cw * 1.15, py + H * 0.18),
                 (px - cw * 0.55, py + H * 0.06),
@@ -160,23 +291,19 @@ def make_mountain(variant=0, snow=False, volcano=False, size=(104, 66), palette=
                 (px - cw * 0.15, py + H * 0.22),
             ]
             d.polygon(tip_poly, fill=(216, 46, 22, 238))
-            # Zwei feine Lava-Rinnsale die Flanke hinab
             d.line([(px - cw * 0.25, py + cw * 0.2), (px - cw * 0.85, py + H * 0.32), (px - cw * 1.25, py + H * 0.48)],
                    fill=(238, 86, 28, 235), width=max(2, int(1.6 * ss)), joint="curve")
             d.line([(px + cw * 0.20, py + cw * 0.2), (px + cw * 0.90, py + H * 0.35), (px + cw * 1.10, py + H * 0.46)],
                    fill=(228, 64, 24, 225), width=max(2, int(1.4 * ss)), joint="curve")
-            # Heller Magmakern im Krater
             d.ellipse([px - cw, py - cw * 0.32, px + cw, py + cw * 0.44],
                       fill=(242, 68, 24, 255), outline=(44, 18, 14, 255), width=ss)
             d.ellipse([px - cw * 0.55, py - cw * 0.16, px + cw * 0.55, py + cw * 0.26],
                       fill=(255, 186, 54, 255))
-            # Dunkle aufsteigende Aschewolke
             d.arc([px - cw * 0.2, py - H * 0.28, px + cw * 3.6, py + cw * 0.22],
                   185, 325, fill=(44, 34, 34, 185), width=int(2.4 * ss))
             d.arc([px + cw * 0.3, py - H * 0.22, px + cw * 3.2, py + cw * 0.18],
                   190, 315, fill=(92, 46, 36, 130), width=int(1.6 * ss))
         else:
-            # Papier-Stil: dunkler Krater mit dezenter rötlicher Glut & Rauchfahne
             d.ellipse([px - cw, py - cw * 0.30, px + cw, py + cw * 0.42], fill=(138, 46, 30, 245), outline=ink_col, width=ss)
             d.ellipse([px - cw * 0.45, py - cw * 0.12, px + cw * 0.45, py + cw * 0.20], fill=(212, 92, 42, 235))
             d.arc([px - cw * 0.3, py - H * 0.24, px + cw * 3.4, py + cw * 0.25],
@@ -186,10 +313,7 @@ def make_mountain(variant=0, snow=False, volcano=False, size=(104, 66), palette=
 
 
 def make_hill(variant=0, size=(72, 28)):
-    """
-    Sehr dezente, flache Hügel-Bögen im Stil von flatmap.dds:
-    offene Federstriche mit zarter Ostschattierung, keine ausgefüllten Kuppeln.
-    """
+    """Sehr dezente, flache Hügel-Bögen im Stil von flatmap.dds."""
     rng = random.Random(2100 + variant * 41)
     ss = 4
     w, h = size
@@ -197,10 +321,9 @@ def make_hill(variant=0, size=(72, 28)):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # 1 bis 2 flache geschwungene Rückenlinien
-    curves = [(0.08, 0.88, 0.78, 0.30 + rng.uniform(-0.06, 0.08))]
+    curves = [(0.08, 0.88, 0.80, 0.28 + rng.uniform(-0.06, 0.10))]
     if variant % 2 == 0:
-        curves.append((0.36, 0.95, 0.88, 0.54))
+        curves.append((0.34, 0.95, 0.88, 0.52 + rng.uniform(-0.04, 0.06)))
 
     for x0f, x1f, ybf, ytf in curves:
         pts = []
@@ -208,11 +331,9 @@ def make_hill(variant=0, size=(72, 28)):
         for i in range(n + 1):
             t = i / n
             x = W * (x0f + (x1f - x0f) * t)
-            # Asymmetrischer sanfter Hügelrücken
-            arch = math.sin(math.pi * (t ** 0.92)) ** 1.15
+            arch = math.sin(math.pi * (t ** rng.uniform(0.88, 0.98))) ** 1.15
             y = H * (ybf - (ybf - ytf) * arch)
             pts.append((x, y))
-        # Zarter Schatten nur entlang der rechten Flanke (offen nach unten)
         mid = int(n * 0.52)
         for k in range(4):
             idx = mid + k * 2
@@ -228,92 +349,127 @@ def make_hill(variant=0, size=(72, 28)):
     return _downscale(img, w, h)
 
 
-def make_tree_leaf(variant=0, size=(30, 34), light_col=TREE_LEAF_LIGHT, dark_col=TREE_LEAF_DARK, ink_col=INK):
-    """Laubbaum / kleine Laubbaum-Gruppe mit runder Krone, Schatten und Stamm."""
-    rng = random.Random(3100 + variant * 53)
+def make_tree_leaf(variant=0, size=(30, 34), light_col=TREE_LEAF_LIGHT, dark_col=TREE_LEAF_DARK, ink_col=INK, ancient=False):
+    """Abwechslungsreicher Laubbaum / lockere Baumgruppe (10+ distinkte Varianten)."""
+    rng = random.Random(3100 + variant * 79 + (900 if ancient else 0))
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    trees = [(W * 0.50, H * 0.44, W * rng.uniform(0.22, 0.28))]
-    if variant % 2 == 1:
-        trees.insert(0, (W * 0.30, H * 0.50, W * 0.19))
-        trees.append((W * 0.70, H * 0.52, W * 0.19))
+    lc = _jitter_col(light_col, rng, 11)
+    dc = _jitter_col(dark_col, rng, 9)
+
+    # 4 verschiedene Kompositionen: Einzelbaum, breite Krone, 2er-Paar, 3er-Gruppe
+    comp = variant % 4
+    if comp == 0:
+        trees = [(W * (0.50 + rng.uniform(-0.05, 0.05)), H * 0.42, W * rng.uniform(0.24, 0.30))]
+    elif comp == 1:
+        trees = [
+            (W * 0.36, H * 0.48, W * rng.uniform(0.18, 0.22)),
+            (W * 0.64, H * 0.43, W * rng.uniform(0.21, 0.25)),
+        ]
+    elif comp == 2:
+        trees = [
+            (W * 0.28, H * 0.52, W * rng.uniform(0.16, 0.20)),
+            (W * 0.72, H * 0.50, W * rng.uniform(0.16, 0.20)),
+            (W * 0.50, H * 0.40, W * rng.uniform(0.20, 0.25)),
+        ]
+    else:
+        trees = [(W * 0.50, H * 0.46, W * rng.uniform(0.27, 0.32))]
 
     for cx, cy, r in trees:
-        trunk_w = max(2, int(r * 0.18))
-        d.line([(cx, cy + r * 0.52), (cx, cy + r * 1.35)], fill=ink_col, width=trunk_w)
+        trunk_w = max(2, int(r * (0.24 if ancient else 0.17)))
+        lean_x = rng.uniform(-r * 0.14, r * 0.14)
+        d.line([(cx, cy + r * 0.48), (cx + lean_x, cy + r * 1.38)], fill=ink_col, width=trunk_w)
+        if ancient:
+            d.line([(cx + lean_x, cy + r * 1.30), (cx + lean_x - r * 0.28, cy + r * 1.44)], fill=ink_col, width=max(2, trunk_w // 2))
+            d.line([(cx + lean_x, cy + r * 1.30), (cx + lean_x + r * 0.26, cy + r * 1.42)], fill=ink_col, width=max(2, trunk_w // 2))
         lobes = []
         n = 16
+        k_freq = 3 + (variant % 3)
+        aspect = rng.uniform(0.78, 1.02)
         for i in range(n):
             a = 2 * math.pi * i / n
-            rr = r * (0.86 + 0.16 * math.sin(a * 3 + variant) + rng.uniform(-0.06, 0.06))
-            lobes.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * 0.90))
-        d.polygon(lobes, fill=light_col)
-        sh = [(cx + r * 0.05, cy - r * 0.62)]
+            rr = r * (0.84 + 0.18 * math.sin(a * k_freq + variant * 1.3) + rng.uniform(-0.07, 0.07))
+            lobes.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * aspect))
+        d.polygon(lobes, fill=lc)
+        sh = [(cx + r * 0.04, cy - r * 0.58 * aspect)]
         for i in range(n):
-            a = -math.pi * 0.35 + math.pi * 0.95 * i / (n - 1)
-            rr = r * (0.86 + 0.14 * math.sin(a * 3 + variant))
-            sh.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * 0.90))
-        d.polygon(sh, fill=dark_col)
-        d.polygon(lobes, outline=ink_col, width=max(2, int(1.2 * ss)))
+            a = -math.pi * 0.32 + math.pi * 0.94 * i / (n - 1)
+            rr = r * (0.84 + 0.15 * math.sin(a * k_freq + variant * 1.3))
+            sh.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * aspect))
+        d.polygon(sh, fill=dc)
+        d.polygon(lobes, outline=ink_col, width=max(2, int(1.15 * ss)))
 
     return _downscale(img, w, h)
 
 
 def make_tree_pine(variant=0, size=(24, 38), light_col=TREE_PINE_LIGHT, dark_col=TREE_PINE_DARK, ink_col=INK):
-    """Spitzer Nadelbaum (Fichte/Tanne) im Federzeichnungs-Stil."""
-    rng = random.Random(4100 + variant * 61)
+    """Abwechslungsreicher Nadelbaum / Nadelbaum-Paar (10 distinkte Varianten)."""
+    rng = random.Random(4100 + variant * 83)
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    cx = W * (0.5 + rng.uniform(-0.04, 0.04))
-    top_y = H * (0.10 + rng.uniform(0.0, 0.08))
-    bot_y = H * 0.80
-    trunk_y = H * 0.93
+    lc = _jitter_col(light_col, rng, 10)
+    dc = _jitter_col(dark_col, rng, 8)
 
-    d.line([(cx, bot_y - ss * 2), (cx, trunk_y)], fill=ink_col, width=max(2, int(1.5 * ss)))
+    # Manche Varianten zeichnen ein kleines Doppel-Tannenpaar (vermeidet Gleichförmigkeit!)
+    if variant % 3 == 1:
+        stems = [
+            (W * 0.34, H * 0.22, H * 0.84, 0.72),
+            (W * 0.64, H * 0.08, H * 0.82, 0.88),
+        ]
+    else:
+        stems = [(W * (0.50 + rng.uniform(-0.06, 0.06)), H * (0.08 + rng.uniform(0.0, 0.10)), H * 0.81, 1.0)]
 
-    tiers = 4 if variant % 2 == 0 else 3
-    for t in range(tiers):
-        f0 = t / tiers
-        f1 = (t + 1.15) / tiers
-        y0 = top_y + (bot_y - top_y) * f0 * 0.82
-        y1 = top_y + (bot_y - top_y) * min(1.0, f1)
-        hw = W * (0.14 + 0.24 * (t + 1) / tiers) * rng.uniform(0.92, 1.08)
-        d.polygon([(cx, y0), (cx - hw, y1), (cx, y1 + ss * 1.2)], fill=light_col)
-        d.polygon([(cx, y0), (cx + hw, y1), (cx, y1 + ss * 1.2)], fill=dark_col)
-        d.line([(cx - hw, y1), (cx, y0), (cx + hw, y1)], fill=ink_col, width=max(2, int(1.2 * ss)))
+    for cx, top_y, bot_y, wf in stems:
+        trunk_y = min(H * 0.94, bot_y + H * 0.13)
+        d.line([(cx, bot_y - ss * 2), (cx, trunk_y)], fill=ink_col, width=max(2, int(1.4 * ss)))
+        tiers = 3 + ((variant + int(cx)) % 3)  # 3, 4 oder 5 Stufen
+        for t in range(tiers):
+            f0 = t / tiers
+            f1 = (t + 1.18) / tiers
+            y0 = top_y + (bot_y - top_y) * f0 * 0.82
+            y1 = top_y + (bot_y - top_y) * min(1.0, f1)
+            hw_l = W * wf * (0.13 + 0.23 * (t + 1) / tiers) * rng.uniform(0.88, 1.12)
+            hw_r = W * wf * (0.13 + 0.23 * (t + 1) / tiers) * rng.uniform(0.88, 1.12)
+            d.polygon([(cx, y0), (cx - hw_l, y1), (cx, y1 + ss * 1.2)], fill=lc)
+            d.polygon([(cx, y0), (cx + hw_r, y1), (cx, y1 + ss * 1.2)], fill=dc)
+            d.line([(cx - hw_l, y1), (cx, y0), (cx + hw_r, y1)], fill=ink_col, width=max(2, int(1.15 * ss)))
 
     return _downscale(img, w, h)
 
 
 def make_tree_jungle(variant=0, size=(32, 32), light_col=TREE_JUNGLE_LIGHT, dark_col=TREE_JUNGLE_DARK, ink_col=INK):
-    """Breitkroniger Dschungelbaum für den tiefen Süden (Mûmakan)."""
-    rng = random.Random(5100 + variant * 47)
+    """Breitkroniger Dschungelbaum für den tiefen Süden (8 Varianten)."""
+    rng = random.Random(5100 + variant * 61)
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    cx, cy = W * 0.5, H * 0.44
-    rx, ry = W * 0.34, H * 0.24
-    d.line([(cx, cy + ry * 0.6), (cx, H * 0.88)], fill=ink_col, width=int(1.6 * ss))
+    lc = _jitter_col(light_col, rng, 10)
+    dc = _jitter_col(dark_col, rng, 9)
+    cx = W * (0.50 + rng.uniform(-0.06, 0.06))
+    cy = H * (0.42 + rng.uniform(-0.04, 0.06))
+    rx, ry = W * rng.uniform(0.30, 0.37), H * rng.uniform(0.20, 0.27)
+    d.line([(cx, cy + ry * 0.6), (cx + rng.uniform(-ss * 2, ss * 2), H * 0.88)], fill=ink_col, width=int(1.5 * ss))
     pts = []
+    k = 4 + (variant % 3)
     for i in range(18):
         a = 2 * math.pi * i / 18
-        j = 0.88 + 0.16 * math.sin(a * 5 + variant)
+        j = 0.86 + 0.18 * math.sin(a * k + variant) + rng.uniform(-0.04, 0.04)
         pts.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j))
-    d.polygon(pts, fill=light_col)
+    d.polygon(pts, fill=lc)
     sh = [(cx, cy - ry * 0.4)] + pts[0:7]
-    d.polygon(sh, fill=dark_col)
-    d.polygon(pts, outline=ink_col, width=int(1.2 * ss))
+    d.polygon(sh, fill=dc)
+    d.polygon(pts, outline=ink_col, width=int(1.15 * ss))
     return _downscale(img, w, h)
 
 
@@ -332,7 +488,6 @@ def make_spiderweb(variant=0, size=(42, 42)):
     n_spokes = 7 + (variant % 2)
     angles = [2 * math.pi * i / n_spokes + rng.uniform(-0.14, 0.14) for i in range(n_spokes)]
 
-    # Zarter dunkler Schatten hinter dem Netz + feine silbergraue Fäden
     for col, lw_k, off in (((12, 14, 14, 185), 1.55, ss), ((198, 206, 200, 175), 0.95, 0)):
         lw = max(1, int(round(lw_k * ss)))
         for a in angles:
@@ -402,33 +557,195 @@ def make_dune(variant=0, size=(64, 22)):
     return _downscale(img, w, h)
 
 
+# --------------------------------------------------------------------------- Detail-Symbole für Stufe 3 / 4 (Paket B.1)
+def make_village(variant=0, size=(34, 24), mode="papier"):
+    """Kleine handgezeichnete Häusergruppe (Dorf/Weiler aus map_object_data) für Stufe 3–4."""
+    rng = random.Random(8100 + variant * 59)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    wall_col = (232, 222, 198, 245) if mode == "papier" else (228, 218, 196, 245)
+    roof_cols = (
+        [(142, 92, 62, 245), (126, 84, 58, 245), (156, 114, 72, 245)]
+        if mode == "farbe"
+        else [(132, 98, 70, 240), (114, 86, 62, 240), (148, 118, 84, 240)]
+    )
+    ink = (54, 38, 26, 235)
+    lw = max(1, int(0.95 * ss))
+
+    # 3 bis 4 winzige Häuschen leicht gestaffelt
+    n_h = 3 + (variant % 2)
+    offsets = [
+        (0.24, 0.72, 0.22, 0.24),
+        (0.52, 0.64, 0.25, 0.28),
+        (0.76, 0.76, 0.20, 0.22),
+        (0.42, 0.82, 0.20, 0.22),
+    ][:n_h]
+    for idx, (xf, yf, wf, hf) in enumerate(offsets):
+        cx = W * (xf + rng.uniform(-0.04, 0.04))
+        by = H * (yf + rng.uniform(-0.03, 0.03))
+        bw = W * wf
+        bh = H * hf
+        roof_c = roof_cols[(variant + idx) % len(roof_cols)]
+        d.rectangle([cx - bw * 0.5, by - bh, cx + bw * 0.5, by], fill=wall_col, outline=ink, width=lw)
+        roof = [(cx - bw * 0.62, by - bh), (cx, by - bh - bh * 0.75), (cx + bw * 0.62, by - bh)]
+        d.polygon(roof, fill=roof_c, outline=ink, width=lw)
+        # Kleiner Schattenstrich unter dem Dorf
+        d.line([(cx - bw * 0.55, by + ss), (cx + bw * 0.60, by + ss)], fill=(78, 58, 40, 90), width=lw)
+
+    return _downscale(img, w, h)
+
+
+def make_field_patch(variant=0, size=(56, 36), mode="papier"):
+    """Subtiles handgezeichnetes Feld-/Parzellenmuster im Ackerland um Siedlungen (Stufe 3–4)."""
+    rng = random.Random(8300 + variant * 47)
+    ss = 3
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    furrow = (118, 96, 62, 92) if mode == "papier" else (96, 118, 62, 110)
+    hedge = (86, 72, 46, 125) if mode == "papier" else (58, 88, 46, 138)
+    angle = rng.uniform(-0.45, 0.45)
+    ca, sa = math.cos(angle), math.sin(angle)
+
+    def rot(px, py):
+        rx = (px - W * 0.5) * ca - (py - H * 0.5) * sa + W * 0.5
+        ry = (px - W * 0.5) * sa + (py - H * 0.5) * ca + H * 0.5
+        return (rx, ry)
+
+    # 2 kleine aneinandergrenzende Parzellen mit feinen Furchenstrichen
+    for box in ((W * 0.14, H * 0.18, W * 0.52, H * 0.78), (W * 0.54, H * 0.24, W * 0.86, H * 0.82)):
+        x0, y0, x1, y1 = box
+        corners = [rot(x0, y0), rot(x1, y0), rot(x1, y1), rot(x0, y1), rot(x0, y0)]
+        d.line(corners, fill=hedge, width=max(1, int(0.85 * ss)))
+        n_lines = 4
+        for k in range(1, n_lines):
+            f = k / n_lines
+            if (variant + int(x0)) % 2 == 0:
+                p0, p1 = rot(x0 + 3, y0 + (y1 - y0) * f), rot(x1 - 3, y0 + (y1 - y0) * f)
+            else:
+                p0, p1 = rot(x0 + (x1 - x0) * f, y0 + 3), rot(x0 + (x1 - x0) * f, y1 - 3)
+            d.line([p0, p1], fill=furrow, width=max(1, int(0.75 * ss)))
+
+    return _downscale(img, w, h)
+
+
+def make_bush(variant=0, size=(20, 14), mode="papier"):
+    """Kleiner Busch / Strauchbüschel für Waldränder und Hügel (nur Stufe 4)."""
+    rng = random.Random(8500 + variant * 37)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    fill_c = _jitter_col((154, 148, 114, 185) if mode == "papier" else (92, 134, 68, 195), rng, 10)
+    sh_c = _jitter_col((104, 92, 68, 185) if mode == "papier" else (54, 88, 46, 195), rng, 8)
+    ink = (68, 52, 36, 185) if mode == "papier" else (32, 52, 28, 190)
+
+    n_blobs = 2 + (variant % 2)
+    for i in range(n_blobs):
+        cx = W * (0.30 + i * (0.42 / max(1, n_blobs - 1)) + rng.uniform(-0.06, 0.06))
+        cy = H * (0.58 + rng.uniform(-0.08, 0.08))
+        rx = W * rng.uniform(0.18, 0.25)
+        ry = H * rng.uniform(0.24, 0.34)
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=fill_c, outline=ink, width=max(1, int(0.85 * ss)))
+        d.pieslice([cx - rx, cy - ry, cx + rx, cy + ry], -20, 120, fill=sh_c)
+    return _downscale(img, w, h)
+
+
+def make_grass(variant=0, size=(18, 12), mode="papier"):
+    """Zartes Grasbüschel für weite Ebenen & Steppen (nur Stufe 4)."""
+    rng = random.Random(8700 + variant * 29)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    col = (102, 86, 62, 145) if mode == "papier" else (68, 98, 52, 160)
+    by = H * 0.84
+    lw = max(1, int(0.85 * ss))
+    for bx in (-0.28, -0.10, 0.08, 0.26):
+        sx = W * (0.50 + bx)
+        ex = sx + W * bx * rng.uniform(0.45, 0.85)
+        ey = by - H * rng.uniform(0.38, 0.66)
+        d.line([(sx, by), (ex, ey)], fill=col, width=lw)
+    return _downscale(img, w, h)
+
+
+def make_rock(variant=0, size=(22, 14), mode="papier"):
+    """Kleine Felsbrocken & Geröllgruppe für Gebirgsränder (nur Stufe 4)."""
+    rng = random.Random(8900 + variant * 53)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    light_c = (188, 174, 152, 215) if mode == "papier" else (146, 150, 156, 220)
+    shade_c = (112, 94, 74, 215) if mode == "papier" else (86, 92, 100, 220)
+    ink = (64, 48, 34, 210) if mode == "papier" else (40, 44, 52, 215)
+    lw = max(1, int(0.85 * ss))
+
+    for cx, by, rw, rh in ((W * 0.42, H * 0.84, W * 0.28, H * 0.56), (W * 0.72, H * 0.88, W * 0.18, H * 0.36)):
+        p_top = (cx + rng.uniform(-rw * 0.25, rw * 0.15), by - rh)
+        p_l = (cx - rw, by)
+        p_r = (cx + rw, by)
+        p_m = (cx + rw * 0.18, by)
+        d.polygon([p_l, (cx - rw * 0.6, by - rh * 0.72), p_top, p_m], fill=light_c)
+        d.polygon([p_top, (cx + rw * 0.7, by - rh * 0.55), p_r, p_m], fill=shade_c)
+        d.line([p_l, (cx - rw * 0.6, by - rh * 0.72), p_top, (cx + rw * 0.7, by - rh * 0.55), p_r], fill=ink, width=lw)
+    return _downscale(img, w, h)
+
+
 def build_symbol_bank(mode="papier"):
     """Erzeugt alle Symbol-Varianten einmalig im Speicher (für 'papier' oder 'farbe')."""
     if mode != "farbe":
+        mordor_paper = {
+            "light": (144, 130, 120, 255), "shade": (82, 68, 60, 250), "dark": (56, 44, 38, 255),
+        }
         return {
-            "mtn": [make_mountain(i, snow=False, size=(94, 60)) for i in range(6)],
-            "mtn_big": [make_mountain(i + 10, snow=False, size=(126, 82)) for i in range(6)],
-            "mtn_snow": [make_mountain(i + 20, snow=True, size=(118, 76)) for i in range(4)],
-            "mtn_mordor": [make_mountain(i + 30, snow=False, size=(118, 76), palette={
-                "light": (144, 130, 120, 255), "shade": (82, 68, 60, 250), "dark": (56, 44, 38, 255),
-            }) for i in range(4)],
-            "mtn_volcano": [make_mountain(99, volcano=True, size=(128, 86))],
-            "hill": [make_hill(i, size=(68, 26)) for i in range(6)],
-            "tree_leaf": [make_tree_leaf(i, size=(28, 32)) for i in range(6)],
-            "tree_pine": [make_tree_pine(i, size=(22, 36)) for i in range(6)],
-            "tree_ancient": [make_tree_leaf(i, size=(30, 34)) for i in range(6)],
-            "tree_mallorn": [make_tree_leaf(i, size=(28, 32)) for i in range(6)],
-            "tree_mirkwood": [make_tree_pine(i, size=(24, 38)) for i in range(6)],
-            "tree_jungle": [make_tree_jungle(i, size=(30, 30)) for i in range(4)],
-            "marsh": [make_marsh(i, size=(38, 22)) for i in range(5)],
-            "dune": [make_dune(i, size=(62, 22)) for i in range(4)],
+            # 3 Bergformen x 8 Varianten + Schnee (8) + Mordor (8) + Vulkan (Paket B.1)
+            "mtn_sharp":   [make_mountain(i, shape="sharp", size=(108, 72)) for i in range(8)],
+            "mtn_round":   [make_mountain(i, shape="round", size=(106, 62)) for i in range(8)],
+            "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68)) for i in range(8)],
+            "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78)) for i in range(8)],
+            "mtn_mordor":  [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(118, 76), palette=mordor_paper) for i in range(8)],
+            "mtn_volcano": [make_mountain(99, shape="sharp", volcano=True, size=(128, 86))],
+            "hill":        [make_hill(i, size=(68, 26)) for i in range(8)],
+            # Abwechslungsreiche Wälder (8–10 Varianten)
+            "tree_leaf":     [make_tree_leaf(i, size=(28, 32)) for i in range(10)],
+            "tree_pine":     [make_tree_pine(i, size=(24, 36)) for i in range(10)],
+            "tree_ancient":  [make_tree_leaf(i, size=(32, 36), ancient=True) for i in range(8)],
+            "tree_mallorn":  [make_tree_leaf(i, size=(28, 34)) for i in range(8)],
+            "tree_mirkwood": [make_tree_pine(i, size=(25, 38)) for i in range(8)],
+            "tree_jungle":   [make_tree_jungle(i, size=(30, 30)) for i in range(8)],
+            "marsh":         [make_marsh(i, size=(38, 22)) for i in range(6)],
+            "dune":          [make_dune(i, size=(62, 22)) for i in range(6)],
+            # Detail-Symbole (Stufe 3 / 4)
+            "village":     [make_village(i, mode="papier") for i in range(6)],
+            "field_patch": [make_field_patch(i, mode="papier") for i in range(6)],
+            "bush":        [make_bush(i, mode="papier") for i in range(6)],
+            "grass":       [make_grass(i, mode="papier") for i in range(6)],
+            "rock":        [make_rock(i, mode="papier") for i in range(6)],
         }
 
-    # --- Tolkien-Farb-Atlas-Stil (graue Berge, tiefe grüne Wälder, goldener Lórien, dunkler Düsterwald + Spinnweben, feuriger Schicksalsberg) ---
+    # --- Tolkien-Farb-Atlas-Stil ---
     grey_mtn = {
         "ink": (34, 38, 44, 255), "ink_soft": (50, 56, 64, 220), "ink_faint": (76, 82, 92, 160),
         "light": (166, 170, 176, 255), "shade": (98, 104, 114, 248), "dark": (62, 68, 78, 255),
         "snow": (244, 248, 252, 255),
+    }
+    round_mtn = {
+        "ink": (40, 44, 48, 255), "ink_soft": (58, 62, 68, 215), "ink_faint": (82, 86, 92, 155),
+        "light": (158, 164, 162, 255), "shade": (98, 104, 106, 246), "dark": (66, 72, 76, 252),
+        "snow": (242, 246, 250, 255),
     }
     mordor_mtn = {
         "ink": (22, 18, 20, 255), "ink_soft": (38, 30, 32, 230), "ink_faint": (64, 52, 52, 175),
@@ -440,23 +757,25 @@ def build_symbol_bank(mode="papier"):
         "fiery": True,
     }
     return {
-        "mtn": [make_mountain(i, snow=False, size=(94, 60), palette=grey_mtn) for i in range(6)],
-        "mtn_big": [make_mountain(i + 10, snow=False, size=(126, 82), palette=grey_mtn) for i in range(6)],
-        "mtn_snow": [make_mountain(i + 20, snow=True, size=(118, 76), palette=grey_mtn) for i in range(4)],
-        "mtn_mordor": [make_mountain(i + 30, snow=False, size=(122, 78), palette=mordor_mtn) for i in range(4)],
-        "mtn_volcano": [make_mountain(99, volcano=True, size=(142, 96), palette=volcano_pal)],
-        "hill": [make_hill(i, size=(68, 26)) for i in range(6)],
-        # Normale Laub- & Nadelwälder in sattem Naturgrün
-        "tree_leaf": [make_tree_leaf(i, size=(28, 32), light_col=(118, 158, 86, 248), dark_col=(56, 94, 48, 248), ink_col=(28, 44, 24, 255)) for i in range(6)],
-        "tree_pine": [make_tree_pine(i, size=(22, 36), light_col=(74, 114, 72, 248), dark_col=(36, 66, 42, 252), ink_col=(20, 36, 24, 255)) for i in range(6)],
-        # Fangorn & Alter Wald: tiefes, uriges Moos-/Smaragdgrün
-        "tree_ancient": [make_tree_leaf(i, size=(32, 36), light_col=(68, 116, 62, 252), dark_col=(28, 62, 34, 255), ink_col=(18, 34, 20, 255)) for i in range(6)],
-        # Lothlórien: leuchtendes Gold der Mallorn-Bäume!
-        "tree_mallorn": [make_tree_leaf(i, size=(30, 34), light_col=(226, 186, 72, 252), dark_col=(168, 122, 38, 252), ink_col=(76, 54, 22, 255)) for i in range(6)],
-        # Düsterwald (Mirkwood): tiefdunkles Schwarzgrün + Spinnweben!
-        "tree_mirkwood": [make_tree_pine(i, size=(25, 40), light_col=(44, 62, 48, 252), dark_col=(18, 28, 24, 255), ink_col=(10, 14, 14, 255)) for i in range(6)],
-        "spiderweb": [make_spiderweb(i, size=(44, 44)) for i in range(4)],
-        "tree_jungle": [make_tree_jungle(i, size=(30, 30), light_col=(82, 138, 72, 248), dark_col=(38, 78, 42, 250), ink_col=(22, 42, 24, 255)) for i in range(4)],
-        "marsh": [make_marsh(i, size=(38, 22)) for i in range(5)],
-        "dune": [make_dune(i, size=(62, 22)) for i in range(4)],
+        "mtn_sharp":   [make_mountain(i, shape="sharp", size=(108, 72), palette=grey_mtn) for i in range(8)],
+        "mtn_round":   [make_mountain(i, shape="round", size=(106, 62), palette=round_mtn) for i in range(8)],
+        "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68), palette=grey_mtn) for i in range(8)],
+        "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78), palette=grey_mtn) for i in range(8)],
+        "mtn_mordor":  [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(122, 78), palette=mordor_mtn) for i in range(8)],
+        "mtn_volcano": [make_mountain(99, shape="sharp", volcano=True, size=(142, 96), palette=volcano_pal)],
+        "hill":        [make_hill(i, size=(68, 26)) for i in range(8)],
+        "tree_leaf":     [make_tree_leaf(i, size=(28, 32), light_col=(118, 158, 86, 248), dark_col=(56, 94, 48, 248), ink_col=(28, 44, 24, 255)) for i in range(10)],
+        "tree_pine":     [make_tree_pine(i, size=(24, 36), light_col=(74, 114, 72, 248), dark_col=(36, 66, 42, 252), ink_col=(20, 36, 24, 255)) for i in range(10)],
+        "tree_ancient":  [make_tree_leaf(i, size=(32, 36), light_col=(68, 116, 62, 252), dark_col=(28, 62, 34, 255), ink_col=(18, 34, 20, 255), ancient=True) for i in range(8)],
+        "tree_mallorn":  [make_tree_leaf(i, size=(30, 34), light_col=(226, 186, 72, 252), dark_col=(168, 122, 38, 252), ink_col=(76, 54, 22, 255)) for i in range(8)],
+        "tree_mirkwood": [make_tree_pine(i, size=(25, 40), light_col=(44, 62, 48, 252), dark_col=(18, 28, 24, 255), ink_col=(10, 14, 14, 255)) for i in range(8)],
+        "spiderweb":     [make_spiderweb(i, size=(44, 44)) for i in range(4)],
+        "tree_jungle":   [make_tree_jungle(i, size=(30, 30), light_col=(82, 138, 72, 248), dark_col=(38, 78, 42, 250), ink_col=(22, 42, 24, 255)) for i in range(8)],
+        "marsh":         [make_marsh(i, size=(38, 22)) for i in range(6)],
+        "dune":          [make_dune(i, size=(62, 22)) for i in range(6)],
+        "village":       [make_village(i, mode="farbe") for i in range(6)],
+        "field_patch":   [make_field_patch(i, mode="farbe") for i in range(6)],
+        "bush":          [make_bush(i, mode="farbe") for i in range(6)],
+        "grass":         [make_grass(i, mode="farbe") for i in range(6)],
+        "rock":          [make_rock(i, mode="farbe") for i in range(6)],
     }
