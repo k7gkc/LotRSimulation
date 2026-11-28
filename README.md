@@ -153,6 +153,20 @@ the Ring borders.
    python3 middle_earth_hud.py --map wikimedia
    ```
 
+## Automated test suite (Prüfstand)
+
+Run the full headless test suite (smoke test across all 3 map modes, fixed-state
+screenshots + HTML gallery, 1440×860 performance check, review regression tests
+F1/F3/F4/F8, and data/translation/calendar validation) with a single command:
+
+```bash
+python3 tools/pruefen.py
+```
+
+Screenshots and the performance history log are written outside the repository
+under `../pruefbilder/`. Use `--bilder-out <dir>` to override the image output
+directory or `--skip-bilder` for a quick check without rendering screenshots.
+
 ## Map & font licences
 
 - The fallback map is from **Wikimedia Commons** ("Map of Middle-Earth", author: *k1tesurfen*)
