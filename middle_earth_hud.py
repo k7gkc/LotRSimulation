@@ -1845,6 +1845,8 @@ def draw_cursor(surf):
 def update_hover(mouse, drag=None):
     """Find the route/region under the mouse and pick the mouse cursor."""
     global HOVER_TRACK, HOVER_REGION
+    if is_zooming():
+        return
     name = None
     on_ui = False
     on_map = mouse[0] < MAP_W and mouse[1] < MAP_H

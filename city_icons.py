@@ -576,6 +576,17 @@ class CityIcons:
         self._sprites = {}
         self._font = None
         self._caption_cache = {}
+        # Alle Stadt-/Festungs-Sprites einmalig vorwärmen -> kein Einzelbild-Spike beim Überqueren von Zoom 1,45x/2,5x
+        seen = set()
+        for city in CITIES:
+            kind = city["kind"]
+            if kind == "label_only":
+                continue
+            for base_px in (28, 34):
+                px = max(20, min(46, int(round(base_px * city["size"] / 2.0) * 2)))
+                if (kind, px) not in seen:
+                    seen.add((kind, px))
+                    self._sprites[(kind, px)] = _render_icon_sprite(kind, px)
 
     @classmethod
     def load(cls):
