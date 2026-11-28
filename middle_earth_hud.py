@@ -106,6 +106,12 @@ ZOOM = 1.0
 CAM_X = BASE_W / 2
 CAM_Y = BASE_H / 2
 _PX_PER_BASE_1X = 1.0             # Bildschirm-Pixel je Base-Pixel bei ZOOM = 1.0
+_LAST_ZOOM_TS = 0.0               # Zeitstempel der letzten Zoomänderung (Review F2: schneller Zoom-Modus)
+ZOOM_SETTLE_S = 0.16              # Nach 160 ms ohne Zoomänderung werden Ebenen scharf neu gerendert
+
+
+def is_zooming():
+    return (time.monotonic() - _LAST_ZOOM_TS) < ZOOM_SETTLE_S
 
 # --------------------------------------------------------------------------- Colours
 PANEL_BG  = (24, 22, 28)
@@ -208,8 +214,10 @@ def clamp_camera():
 
 def set_zoom(z, focus=None):
     """Set the zoom factor, keeping the point under `focus` (screen px) fixed."""
-    global ZOOM, CAM_X, CAM_Y
+    global ZOOM, CAM_X, CAM_Y, _LAST_ZOOM_TS
     z = max(ZOOM_MIN, min(ZOOM_MAX, z))
+    if abs(z - ZOOM) > 1e-6:
+        _LAST_ZOOM_TS = time.monotonic()
     if focus is not None:
         bx, by = screen_to_base(*focus)
         ZOOM = z
@@ -809,7 +817,7 @@ class TileMap:
                 return lvl
         return self.max_level
 
-    def _get_scaled(self, key, raw, dst_w, dst_h):
+    def _get_scaled(self, key, raw, dst_w, dst_h, fast_scale=False):
         if raw.get_width() == dst_w and raw.get_height() == dst_h:
             return raw
         skey = (key[0], key[1], key[2], dst_w, dst_h)
@@ -817,6 +825,9 @@ class TileMap:
         if hit is not None:
             self.scaled_cache.move_to_end(skey)
             return hit
+        if fast_scale:
+            # Während laufenden Zooms schnelles scale statt smoothscale (~10x schneller, kein Cache-Müll!)
+            return pygame.transform.scale(raw, (dst_w, dst_h))
         # smoothscale für hochwertige Darstellung, Ergebnis sofort im LRU-Cache
         scaled = pygame.transform.smoothscale(raw, (dst_w, dst_h))
         self.scaled_cache[skey] = scaled
@@ -853,7 +864,7 @@ class TileMap:
             if src.w > 0 and src.h > 0:
                 surf.blit(pygame.transform.scale(self.overview.subsurface(src), (dst_w, dst_h)), (dst_x, dst_y))
 
-    def draw(self, surf, view):
+    def draw(self, surf, view, fast_scale=False):
         """Zeichnet den sichtbaren Ausschnitt `view = (vx, vy, vw, vh)` in Base-Koordinaten."""
         self._integrate_loaded()
         surf.fill(self.BG_COLOR, rect=pygame.Rect(0, 0, MAP_W, MAP_H))
@@ -899,7 +910,7 @@ class TileMap:
                 if raw is not None:
                     self.raw_cache.move_to_end(key)
                     # Einheitliche Zielgröße pro Zoomstufe für hohen Cache-Treffer beim Schieben!
-                    scaled = self._get_scaled(key, raw, tile_dst_w, tile_dst_h)
+                    scaled = self._get_scaled(key, raw, tile_dst_w, tile_dst_h, fast_scale=fast_scale)
                     surf.blit(scaled, (dst_x, dst_y))
                 else:
                     self._blit_fallback_for_tile(surf, level, tx, ty, dst_x, dst_y, dw, dh)
@@ -937,11 +948,11 @@ def current_view():
     return (CAM_X - vw / 2, CAM_Y - vh / 2, vw, vh)
 
 
-def draw_map_background(surf, bg, sharp=None, tile_map=None):
+def draw_map_background(surf, bg, sharp=None, tile_map=None, fast_zoom=False):
     """Blit the (zoomed) visible portion of the map into the map area."""
     view = current_view()
     if tile_map is not None:
-        tile_map.draw(surf, view)
+        tile_map.draw(surf, view, fast_scale=fast_zoom)
         return
     if sharp is not None:
         sharp.update(view)
@@ -1045,10 +1056,10 @@ def _mix(c, other, t):
     return tuple(int(a * (1 - t) + b * t) for a, b in zip(c, other))
 
 
-# Route graphics are drawn at SS x resolution and scaled down smoothly: pygame
-# draws thick lines and circles without anti-aliasing, so SS=3 plus a soft
-# feathered ink rim keeps edges silky-smooth even at 1.0x..1.5x zoom!
-SS = 3
+# Route graphics are drawn at SS x resolution and scaled down smoothly: SS=2
+# paired with our 3-layer feathered ink rim keeps diagonal edges smooth even at
+# 1.0x..1.5x zoom while cutting rebuild area by 2.25x compared to SS=3 (Review F2).
+SS = 2
 
 
 def _ss(pts):
@@ -1214,11 +1225,47 @@ def _draw_ahead(layer, track, highlight, fade=False, offset=(0, 0), bounds=None)
         _thick_line(layer, ahead_col, piece, dw_core)
 
 
-_AHEAD_PAD = 220                   # Puffer-Rand für blitzschnelles Schieben ohne Neuzeichnen
+_AHEAD_PAD = 180                   # Puffer-Rand für blitzschnelles Schieben ohne Neuzeichnen
 
 
-def _blit_ahead_layer(surf, hovered):
-    """Zeichnet alle gestrichelten Voraus-Routen; verschiebt beim Panning per 1:1-Blit."""
+def _blit_scaled_pad(surf, cached, view):
+    """Skaliert eine gepufferte Routen-Fläche während aktivem Zoom (< 0,5 ms, Review F2)."""
+    c_surf = cached.get("surf")
+    if c_surf is None:
+        return False
+    vx, vy, vw, vh = view
+    vx0, vy0 = cached.get("vx0", 0.0), cached.get("vy0", 0.0)
+    vw_cov, vh_cov = cached.get("vw_cov", 0.0), cached.get("vh_cov", 0.0)
+    if vw <= 0 or vh <= 0 or vw_cov <= 0 or vh_cov <= 0:
+        return False
+    ix0, iy0 = max(vx, vx0), max(vy, vy0)
+    ix1, iy1 = min(vx + vw, vx0 + vw_cov), min(vy + vh, vy0 + vh_cov)
+    if ix1 <= ix0 or iy1 <= iy0:
+        return False
+    pw, ph = c_surf.get_size()
+    sx0 = max(0, min(pw, int(round((ix0 - vx0) / vw_cov * pw))))
+    sy0 = max(0, min(ph, int(round((iy0 - vy0) / vh_cov * ph))))
+    sx1 = max(0, min(pw, int(round((ix1 - vx0) / vw_cov * pw))))
+    sy1 = max(0, min(ph, int(round((iy1 - vy0) / vh_cov * ph))))
+    sw, sh = sx1 - sx0, sy1 - sy0
+    dx0 = int(round((ix0 - vx) / vw * MAP_W))
+    dy0 = int(round((iy0 - vy) / vh * MAP_H))
+    dx1 = int(round((ix1 - vx) / vw * MAP_W))
+    dy1 = int(round((iy1 - vy) / vh * MAP_H))
+    dw, dh = dx1 - dx0, dy1 - dy0
+    if sw <= 0 or sh <= 0 or dw <= 0 or dh <= 0:
+        return False
+    sub = c_surf.subsurface(pygame.Rect(sx0, sy0, sw, sh))
+    if sw == dw and sh == dh:
+        surf.blit(sub, (dx0, dy0))
+    else:
+        surf.blit(pygame.transform.scale(sub, (dw, dh)), (dx0, dy0))
+    return True
+
+
+def _blit_ahead_layer(surf, hovered, fast_zoom=False):
+    """Zeichnet alle gestrichelten Voraus-Routen; verschiebt beim Panning per 1:1-Blit
+    und skaliert während laufenden Zooms den vorhandenen Cache (< 0,5 ms)."""
     hname = hovered["name"] if hovered else None
     zkey = (round(ZOOM, 4), round(_PX_PER_BASE_1X, 4), MAP_W, MAP_H, hname)
     cached = _SCREEN_CACHE.get("ahead_pad")
@@ -1230,8 +1277,16 @@ def _blit_ahead_layer(surf, hovered):
             surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
             return
 
+    if fast_zoom and cached is not None and cached.get("hname") == hname:
+        if _blit_scaled_pad(surf, cached, current_view()):
+            return
+
     pw, ph = MAP_W + 2 * _AHEAD_PAD, MAP_H + 2 * _AHEAD_PAD
-    big = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
+    big = _SCREEN_CACHE.get("big_ahead_pad")
+    if big is None or big.get_size() != (pw * SS, ph * SS):
+        big = _SCREEN_CACHE["big_ahead_pad"] = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
+    else:
+        big.fill((0, 0, 0, 0))
     bounds = (-24, -24, pw + 24, ph + 24)
     off = (_AHEAD_PAD, _AHEAD_PAD)
     for track in TRACKS:
@@ -1240,8 +1295,12 @@ def _blit_ahead_layer(surf, hovered):
     if hovered is not None:
         _draw_ahead(big, hovered, True, offset=off, bounds=bounds)
     layer = pygame.transform.smoothscale(big, (pw, ph))
+    vx, vy, vw, vh = current_view()
+    vx0 = vx - _AHEAD_PAD / sc
+    vy0 = vy - _AHEAD_PAD / sc
     _SCREEN_CACHE["ahead_pad"] = {
-        "zkey": zkey, "cam_x": CAM_X, "cam_y": CAM_Y, "surf": layer,
+        "zkey": zkey, "hname": hname, "cam_x": CAM_X, "cam_y": CAM_Y,
+        "vx0": vx0, "vy0": vy0, "vw_cov": pw / sc, "vh_cov": ph / sc, "surf": layer,
     }
     surf.blit(layer, (-_AHEAD_PAD, -_AHEAD_PAD))
 
@@ -1416,12 +1475,12 @@ def _fan_out(pucks, near=14, radius=11):
     return out
 
 
-def draw_tracks(surf, day):
+def draw_tracks(surf, day, fast_zoom=False):
     """All routes, their stations and current positions; the hovered route on top
-    (the others fade into the parchment). Cached with a pan margin so panning stays < 1 ms."""
+    (the others fade into the parchment). Cached with a pan margin so panning & zooming stay < 2 ms."""
     hovered = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
     fade = hovered is not None
-    _blit_ahead_layer(surf, hovered)
+    _blit_ahead_layer(surf, hovered, fast_zoom=fast_zoom)
 
     hname = hovered["name"] if hovered else None
     tkey = (round(ZOOM, 4), round(_PX_PER_BASE_1X, 4), MAP_W, MAP_H, hname, round(day, 2))
@@ -1432,6 +1491,14 @@ def draw_tracks(surf, day):
         dy = int(round((cached["cam_y"] - CAM_Y) * sc))
         if abs(dx) <= _AHEAD_PAD and abs(dy) <= _AHEAD_PAD:
             surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
+            if hovered is not None:
+                placed = []
+                for loc in cached["first"]:
+                    _draw_label(surf, world(LOCATIONS[loc]), tr_location(LANG, loc), placed)
+            return
+
+    if fast_zoom and cached is not None and cached.get("hname") == hname:
+        if _blit_scaled_pad(surf, cached, current_view()):
             if hovered is not None:
                 placed = []
                 for loc in cached["first"]:
@@ -1501,8 +1568,11 @@ def draw_tracks(surf, day):
 
     # Nur relevanten Ausschnitt (inkl. Padding) glatt herunterskalieren
     layer = pygame.transform.smoothscale(big, (pw, ph))
+    vx, vy, vw, vh = current_view()
     _SCREEN_CACHE["travel_pad"] = {
-        "tkey": tkey, "cam_x": CAM_X, "cam_y": CAM_Y, "surf": layer, "first": list(first.keys()),
+        "tkey": tkey, "hname": hname, "cam_x": CAM_X, "cam_y": CAM_Y,
+        "vx0": vx - ox / sc, "vy0": vy - oy / sc, "vw_cov": pw / sc, "vh_cov": ph / sc,
+        "surf": layer, "first": list(first.keys()),
     }
     surf.blit(layer, (-ox, -oy))
     placed = []
@@ -2813,25 +2883,26 @@ def main():
                 minute = TOTAL_RUNTIME; playing = False
 
         day = minute_to_day(minute)
-        draw_map_background(screen, bg, sharp, tile_map)
+        zooming = is_zooming()
+        draw_map_background(screen, bg, sharp, tile_map, fast_zoom=zooming)
         screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))
         view = current_view()
         if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
-            WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H)
+            WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
         if REGION_OV is not None:
-            REGION_OV.draw_subterranean_halls(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
-            REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H)
+            REGION_OV.draw_subterranean_halls(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
+            REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
             if SELECTED_REGION is not None:
-                REGION_OV.draw_region_highlight(screen, SELECTED_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, selected=True)
+                REGION_OV.draw_region_highlight(screen, SELECTED_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, selected=True, fast_zoom=zooming)
             if HOVER_REGION is not None and HOVER_TRACK is None:
                 if SELECTED_REGION is None or (HOVER_REGION[0], HOVER_REGION[1]) != SELECTED_REGION:
-                    REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H)
+                    REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
         if MAP_LABELS is not None:
-            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE)
+            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE, fast_zoom=zooming)
         if CITY_ICONS is not None:
             CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
         draw_waypoints(screen)
-        draw_tracks(screen, day)
+        draw_tracks(screen, day, fast_zoom=zooming)
         draw_fallen(screen, day)
         if MAP_LABELS is not None:
             moria_sel = REGION_OV is not None and REGION_OV.is_moria_region(SELECTED_REGION)

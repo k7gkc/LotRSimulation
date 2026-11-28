@@ -51,6 +51,7 @@ class MapLabels:
         self._fonts = {}
         self._chamber_font_cache = {}
         self._sprite_cache = OrderedDict()
+        self._last_label_sprite = {}   # (text, angle, typ, map_style, on_dark) -> (size_px, surf)
 
     @classmethod
     def load(cls):
@@ -176,11 +177,12 @@ class MapLabels:
         surf = pygame.transform.smoothscale(big, (tw1, th1))
 
         self._sprite_cache[key] = surf
+        self._last_label_sprite[(text, round(angle, 1), typ, map_style, on_dark)] = (size_px, surf)
         while len(self._sprite_cache) > self.CACHE_MAX:
             self._sprite_cache.popitem(last=False)
         return surf
 
-    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de", map_style="papier"):
+    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de", map_style="papier", fast_zoom=False):
         """Zeichnet alle sichtbaren geografischen Beschriftungen in der aktuellen Sprache."""
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
@@ -223,7 +225,22 @@ class MapLabels:
                 text = lb.get("text", "")
             on_dark = (map_style == "farbe") and (lb.get("text", "") in dark_names or text in dark_names)
 
-            sp = self._render_sprite(text, size_px, tracking_px, angle, typ, map_style=map_style, on_dark=on_dark)
+            if fast_zoom:
+                # Während laufenden Zooms: bereits gecachtes Sprite dieses Labels blitzschnell skalieren!
+                prev = self._last_label_sprite.get((text, round(angle, 1), typ, map_style, on_dark))
+                if prev is not None:
+                    prev_sz, prev_sp = prev
+                    if abs(prev_sz - size_px) <= 2:
+                        sp = prev_sp
+                    else:
+                        sc = size_px / max(1.0, float(prev_sz))
+                        nw = max(2, int(round(prev_sp.get_width() * sc)))
+                        nh = max(2, int(round(prev_sp.get_height() * sc)))
+                        sp = pygame.transform.scale(prev_sp, (nw, nh))
+                else:
+                    sp = self._render_sprite(text, size_px, tracking_px, angle, typ, map_style=map_style, on_dark=on_dark)
+            else:
+                sp = self._render_sprite(text, size_px, tracking_px, angle, typ, map_style=map_style, on_dark=on_dark)
             # Sanftes Ausblenden beim Überschreiten von max_zoom (z. B. riesige Reichsnamen im Detail-Zoom)
             if zoom > max_z:
                 fade = max(0.0, 1.0 - (zoom - max_z) / 0.5)

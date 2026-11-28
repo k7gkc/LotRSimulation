@@ -242,8 +242,44 @@ class WarBorders:
         meta = self.factions[fname]
         return (fname, meta["de"], meta["en"], tuple(meta["border"][:3]), bool(ph["occ"][pid]))
 
-    def draw(self, surf, day, view, base_w, base_h, map_w, map_h):
-        """Rendert Fraktionsgrenzen & besetzte Gebiete direkt in 1:1-Bildschirmauflösung (100% scharf!)."""
+    def _blit_scaled_cache(self, surf, c, view, map_w, map_h):
+        """Skaliert die vorhandene Border-Cache-Fläche während laufenden Zooms blitzschnell (< 0,5 ms)."""
+        c_surf = c.get("surf")
+        if c_surf is None:
+            return False
+        vx, vy, vw, vh = view
+        vx0, vy0 = c["vx0"], c["vy0"]
+        vw_cov, vh_cov = c["vw_cov"], c["vh_cov"]
+        if vw <= 0 or vh <= 0 or vw_cov <= 0 or vh_cov <= 0:
+            return False
+        ix0, iy0 = max(vx, vx0), max(vy, vy0)
+        ix1, iy1 = min(vx + vw, vx0 + vw_cov), min(vy + vh, vy0 + vh_cov)
+        if ix1 <= ix0 or iy1 <= iy0:
+            return False
+        pw, ph = c_surf.get_size()
+        sx0 = max(0, min(pw, int(round((ix0 - vx0) / vw_cov * pw))))
+        sy0 = max(0, min(ph, int(round((iy0 - vy0) / vh_cov * ph))))
+        sx1 = max(0, min(pw, int(round((ix1 - vx0) / vw_cov * pw))))
+        sy1 = max(0, min(ph, int(round((iy1 - vy0) / vh_cov * ph))))
+        sw, sh = sx1 - sx0, sy1 - sy0
+        dx0 = int(round((ix0 - vx) / vw * map_w))
+        dy0 = int(round((iy0 - vy) / vh * map_h))
+        dx1 = int(round((ix1 - vx) / vw * map_w))
+        dy1 = int(round((iy1 - vy) / vh * map_h))
+        dw, dh = dx1 - dx0, dy1 - dy0
+        if sw <= 0 or sh <= 0 or dw <= 0 or dh <= 0:
+            return False
+        sub = c_surf.subsurface(pygame.Rect(sx0, sy0, sw, sh))
+        if sw == dw and sh == dh:
+            surf.blit(sub, (dx0, dy0))
+        else:
+            surf.blit(pygame.transform.scale(sub, (dw, dh)), (dx0, dy0))
+        return True
+
+    def draw(self, surf, day, view, base_w, base_h, map_w, map_h, fast_zoom=False):
+        """Rendert Fraktionsgrenzen & besetzte Gebiete in 1:1-Bildschirmauflösung.
+        Während laufenden Zooms (fast_zoom=True) wird der vorhandene Cache skaliert (< 0,5 ms)
+        und erst nach dem Zoomen wieder gestochen scharf neu berechnet (Review F2)."""
         idx, ph = self.phase_for_day(day)
         vx, vy, vw, vh = view
         dx, dy = map_w / vw, map_h / vh
@@ -257,12 +293,19 @@ class WarBorders:
                 surf.blit(c["surf"], (ox, oy))
                 return
 
+        # Während aktivem Zoomen: vorhandenen Cache dieser Phase skalieren statt 2 Mio. Pixel neu zu samplen
+        if fast_zoom and c.get("phase_idx") == idx and c.get("surf") is not None:
+            if self._blit_scaled_cache(surf, c, view, map_w, map_h):
+                return
+
         np = self.np
         pad = self.PAD_PX
         pw = map_w + 2 * pad
         ph_px = map_h + 2 * pad
         vx0 = vx - pad / dx
         vy0 = vy - pad / dy
+        vw_cov = pw / dx
+        vh_cov = ph_px / dy
 
         # Exakte 1:1 Bildschirm-Pixel-Koordinaten direkt aus dem vollen 8192x5632-Provinzraster samplen!
         xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
@@ -304,5 +347,8 @@ class WarBorders:
         rgba[e2] = self.border_lut[sub[e2]]
 
         layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
-        self._cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        self._cache = {
+            "zkey": zkey, "phase_idx": idx, "surf": layer,
+            "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov,
+        }
         surf.blit(layer, (-pad, -pad))

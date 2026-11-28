@@ -452,7 +452,41 @@ class RegionOverlay:
         }
 
     # ----------------------------------------------------------------------- Gestochen scharfes Screen-Space-Rendering
-    def draw_region_highlight(self, surf, region_tuple, view, base_w, base_h, map_w, map_h, selected=False):
+    def _blit_scaled_cache(self, surf, c, view, map_w, map_h):
+        """Skaliert eine vorhandene Overlay-Cache-Fläche während aktivem Zoom (< 0,4 ms)."""
+        c_surf = c.get("surf")
+        if c_surf is None:
+            return False
+        vx, vy, vw, vh = view
+        vx0, vy0 = c.get("vx0", 0.0), c.get("vy0", 0.0)
+        vw_cov, vh_cov = c.get("vw_cov", 0.0), c.get("vh_cov", 0.0)
+        if vw <= 0 or vh <= 0 or vw_cov <= 0 or vh_cov <= 0:
+            return False
+        ix0, iy0 = max(vx, vx0), max(vy, vy0)
+        ix1, iy1 = min(vx + vw, vx0 + vw_cov), min(vy + vh, vy0 + vh_cov)
+        if ix1 <= ix0 or iy1 <= iy0:
+            return False
+        pw, ph = c_surf.get_size()
+        sx0 = max(0, min(pw, int(round((ix0 - vx0) / vw_cov * pw))))
+        sy0 = max(0, min(ph, int(round((iy0 - vy0) / vh_cov * ph))))
+        sx1 = max(0, min(pw, int(round((ix1 - vx0) / vw_cov * pw))))
+        sy1 = max(0, min(ph, int(round((iy1 - vy0) / vh_cov * ph))))
+        sw, sh = sx1 - sx0, sy1 - sy0
+        dx0 = int(round((ix0 - vx) / vw * map_w))
+        dy0 = int(round((iy0 - vy) / vh * map_h))
+        dx1 = int(round((ix1 - vx) / vw * map_w))
+        dy1 = int(round((iy1 - vy) / vh * map_h))
+        dw, dh = dx1 - dx0, dy1 - dy0
+        if sw <= 0 or sh <= 0 or dw <= 0 or dh <= 0:
+            return False
+        sub = c_surf.subsurface(pygame.Rect(sx0, sy0, sw, sh))
+        if sw == dw and sh == dh:
+            surf.blit(sub, (dx0, dy0))
+        else:
+            surf.blit(pygame.transform.scale(sub, (dw, dh)), (dx0, dy0))
+        return True
+
+    def draw_region_highlight(self, surf, region_tuple, view, base_w, base_h, map_w, map_h, selected=False, fast_zoom=False):
         """Zeichnet Hover- oder ausgewählte Region in exakter 1:1-Bildschirmauflösung (100% scharf!)."""
         if region_tuple is None or region_tuple[1] == 0:
             return
@@ -472,12 +506,19 @@ class RegionOverlay:
                 surf.blit(c["surf"], (ox, oy))
                 return
 
+        if fast_zoom and c is not None and c.get("id_key") == (tier, idx):
+            if c.get("surf") is not None:
+                self._blit_scaled_cache(surf, c, view, map_w, map_h)
+            return
+
         np = self.np
         pad = self.PAD_PX
         pw = map_w + 2 * pad
         ph_px = map_h + 2 * pad
         vx0 = vx - pad / dx
         vy0 = vy - pad / dy
+        vw_cov = pw / dx
+        vh_cov = ph_px / dy
 
         xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
         ys = np.round((vy0 + np.arange(ph_px, dtype=np.float64) / dy) * (self.fh / base_h)).astype(np.int32)
@@ -565,13 +606,18 @@ class RegionOverlay:
             rgba[e1] = (146, 98, 36, 205)
 
         layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
-        self._hl_cache[mode] = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        self._hl_cache[mode] = {
+            "zkey": zkey, "id_key": (tier, idx), "surf": layer,
+            "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov,
+        }
         surf.blit(layer, (-pad, -pad))
 
-    def draw_hover_highlight(self, surf, info, view, base_w, base_h, map_w, map_h):
-        self.draw_region_highlight(surf, info, view, base_w, base_h, map_w, map_h, selected=False)
+    def draw_hover_highlight(self, surf, info, view, base_w, base_h, map_w, map_h, fast_zoom=False):
+        if fast_zoom:
+            return
+        self.draw_region_highlight(surf, info, view, base_w, base_h, map_w, map_h, selected=False, fast_zoom=False)
 
-    def draw_subterranean_halls(self, surf, zoom, view, base_w, base_h, map_w, map_h):
+    def draw_subterranean_halls(self, surf, zoom, view, base_w, base_h, map_w, map_h, fast_zoom=False):
         """Blendet unterirdische Zwergenhallen (Moria, Erebor, Gundabad) erst ab der
         Detail-Zoomstufe (>= 2.0x) gestochen scharf im Berginneren ein – nicht bei Standard-Zoom!"""
         if zoom < 2.00 or self._sub_lut is None:
@@ -592,12 +638,19 @@ class RegionOverlay:
                 surf.blit(c["surf"], (ox, oy))
                 return
 
+        if fast_zoom:
+            if c.get("surf") is not None:
+                self._blit_scaled_cache(surf, c, view, map_w, map_h)
+            return
+
         np = self.np
         pad = self.PAD_PX
         pw = map_w + 2 * pad
         ph_px = map_h + 2 * pad
         vx0 = vx - pad / dx
         vy0 = vy - pad / dy
+        vw_cov = pw / dx
+        vh_cov = ph_px / dy
 
         xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
         ys = np.round((vy0 + np.arange(ph_px, dtype=np.float64) / dy) * (self.fh / base_h)).astype(np.int32)
@@ -644,10 +697,10 @@ class RegionOverlay:
         rgba[wall_e]   = (48, 34, 22, int(245 * k))
 
         layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
-        self._sub_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        self._sub_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov}
         surf.blit(layer, (-pad, -pad))
 
-    def draw_medium_borders(self, surf, zoom, view, base_w, base_h, map_w, map_h):
+    def draw_medium_borders(self, surf, zoom, view, base_w, base_h, map_w, map_h, fast_zoom=False):
         """Zeichnet ab der Regionen-Stufe (>= 1.50x) gestochen scharfe 1-px Sepia-Tintengrenzen."""
         if zoom < 1.50:
             return
@@ -664,12 +717,19 @@ class RegionOverlay:
                 surf.blit(c["surf"], (ox, oy))
                 return
 
+        if fast_zoom:
+            if c.get("surf") is not None:
+                self._blit_scaled_cache(surf, c, view, map_w, map_h)
+            return
+
         np = self.np
         pad = self.PAD_PX
         pw = map_w + 2 * pad
         ph_px = map_h + 2 * pad
         vx0 = vx - pad / dx
         vy0 = vy - pad / dy
+        vw_cov = pw / dx
+        vh_cov = ph_px / dy
 
         xs = np.round((vx0 + np.arange(pw, dtype=np.float64) / dx) * (self.fw / base_w)).astype(np.int32)
         ys = np.round((vy0 + np.arange(ph_px, dtype=np.float64) / dy) * (self.fh / base_h)).astype(np.int32)
@@ -691,5 +751,5 @@ class RegionOverlay:
         alpha = 110 if tier == "duchy" else 88
         rgba[edge] = (62, 44, 28, alpha)
         layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
-        self._border_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0}
+        self._border_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov}
         surf.blit(layer, (-pad, -pad))
