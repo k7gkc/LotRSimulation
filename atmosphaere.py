@@ -36,6 +36,72 @@ def _make_radial_glow(size, rgb, power=2.0, peak_alpha=210):
     return surf
 
 
+def _smoothstep(t):
+    t = max(0.0, min(1.0, float(t)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _make_shadow_cloud(cols, w=96, h=60, seed_offset=0.0):
+    """
+    Backt EINMALIG beim Laden eine weiche, niedrig aufgelöste braungraue Wolken-Surface
+    (dichter im Osten über Mordor, weich gefiedert nach Westen Richtung Gondor/Rohan).
+    Reines Python/pygame ohne Pillow/numpy; Laufzeit ~15 ms einmalig beim Start.
+    """
+    raw = pygame.Surface((w, h), pygame.SRCALPHA)
+    c_core = cols.get("core", [48, 40, 35])
+    c_mid = cols.get("mid", [78, 67, 58])
+    c_edge = cols.get("edge", [112, 100, 88])
+    px = pygame.PixelArray(raw)
+    pi2 = math.pi * 2.0
+
+    for y in range(h):
+        ny = (y + 0.5) / h            # 0..1 Nord->Süd
+        dy = (ny - 0.50) * 2.0        # -1..1
+        for x in range(w):
+            nx = (x + 0.5) / w        # 0..1 West->Ost (1 = Mordor)
+            # Asymmetrische Wolken-Hülle: dichter im Osten (nx ~ 0.65), weicher Auslauf im Westen
+            dx = (nx - 0.56) / 0.52
+            r2 = dx * dx + dy * dy * 1.18
+            if r2 >= 1.35:
+                continue
+
+            # 3 Oktaven weiches deterministisches Wolken-Rauschen (organische Schwaden)
+            ang1 = nx * pi2 * 2.2 + seed_offset
+            ang2 = ny * pi2 * 2.4 + seed_offset * 0.7
+            n1 = 0.5 + 0.5 * math.sin(ang1 + 0.8 * math.cos(ang2)) * math.cos(ang2 - 0.6 * math.sin(ang1))
+            n2 = 0.5 + 0.5 * math.sin(nx * pi2 * 4.7 - ny * pi2 * 3.1 + seed_offset * 1.9)
+            n3 = 0.5 + 0.5 * math.cos(nx * pi2 * 7.3 + ny * pi2 * 5.9 + seed_offset * 2.8)
+            noise = 0.56 * n1 + 0.30 * n2 + 0.14 * n3
+
+            # Weicher Rand: Rauschen franst den Rand sanft aus, kein harter Kasten
+            edge_dist = math.sqrt(max(0.0, r2)) - (noise - 0.45) * 0.34
+            env = _smoothstep(1.0 - edge_dist)
+            if env <= 0.01:
+                continue
+
+            # Ost-West-Dichtegradient: Mordor (rechts) tiefer dunkel, Westfront transparenter
+            east_weight = 0.58 + 0.42 * _smoothstep(nx)
+            density = env * east_weight * (0.76 + 0.32 * noise)
+            density = max(0.0, min(1.0, density))
+
+            # Farbverlauf: edge -> mid -> core
+            if density > 0.55:
+                u = (density - 0.55) / 0.45
+                r = int(c_mid[0] + (c_core[0] - c_mid[0]) * u)
+                g = int(c_mid[1] + (c_core[1] - c_mid[1]) * u)
+                b = int(c_mid[2] + (c_core[2] - c_mid[2]) * u)
+            else:
+                u = density / 0.55
+                r = int(c_edge[0] + (c_mid[0] - c_edge[0]) * u)
+                g = int(c_edge[1] + (c_mid[1] - c_edge[1]) * u)
+                b = int(c_edge[2] + (c_mid[2] - c_edge[2]) * u)
+
+            a = int(round(255.0 * (density ** 0.92)))
+            px[x, y] = raw.map_rgb((r, g, b, max(0, min(255, a))))
+    del px
+    return pygame.transform.smoothscale(raw, (w * 2, h * 2))
+
+
 class AtmosphereLayer:
     """Laufzeit-Ebene „Atmosphäre“ (ein-/ausblendbar über Taste A / Ebenen-Menü)."""
 
@@ -73,6 +139,17 @@ class AtmosphereLayer:
         self._glow_outer = _make_radial_glow(64, c_outer, power=1.8, peak_alpha=220)
         self._glow_inner = _make_radial_glow(32, c_inner, power=1.6, peak_alpha=240)
         self._glow_scaled_cache = {}
+
+        # C.2 Schatten aus Mordor (einmalig vorgebackene Niedrigauflösungs-Wolken)
+        self._shadow_cfg = cfg.get("mordor_shadow") or {}
+        scols = self._shadow_cfg.get("colors", {})
+        if self._shadow_cfg:
+            self._shadow_cloud_main = _make_shadow_cloud(scols, w=96, h=60, seed_offset=0.4)
+            self._shadow_cloud_wisp = _make_shadow_cloud(scols, w=80, h=50, seed_offset=2.7)
+        else:
+            self._shadow_cloud_main = None
+            self._shadow_cloud_wisp = None
+        self._shadow_scaled_cache = {}
 
     @classmethod
     def load(cls, json_path=None):
@@ -178,12 +255,135 @@ class AtmosphereLayer:
         """Anzahl aktuell brennender Leuchtfeuer (für Tests und Inspektion)."""
         return sum(1 for v in self._beacon_states if v > 0.05)
 
+    def shadow_state(self, day):
+        """
+        Liefert (reach, alpha_factor) für den Schatten aus Mordor an Story-Tag `day`:
+          - Vor start_day (10. März, Tag 170): (0.0, 0.0)
+          - start_day..peak_day (10.–14. März): Ausbreitung von Mordor nach Westen bis Rohan
+          - end_day..end_day+recede_span (15. März): Rückzug nach Osten und Auflösen
+        """
+        scfg = self._shadow_cfg
+        if not scfg or self._shadow_cloud_main is None:
+            return 0.0, 0.0
+        d0 = float(scfg.get("start_day", 170.0))
+        dp = float(scfg.get("peak_day", 174.0))
+        d1 = float(scfg.get("end_day", 175.0))
+        rec_span = max(0.25, float(scfg.get("recede_span_days", 0.95)))
+        if day < d0 or day >= d1 + rec_span:
+            return 0.0, 0.0
+
+        if day <= dp:
+            u = (day - d0) / max(0.1, dp - d0)
+            # Bereits am 10. März („Tag ohne Morgen“) zieht eine erste dunkle Wand über Mordor/Ithilien
+            reach = 0.22 + 0.78 * _smoothstep(u)
+            alpha = 0.48 + 0.52 * _smoothstep(min(1.0, u * 1.4))
+            return reach, alpha
+        if day <= d1:
+            return 1.0, 1.0
+        # 15. März: im Laufe des Tages Rückzug nach Osten
+        r = (day - d1) / rec_span
+        reach = max(0.0, 1.0 - _smoothstep(r) * 0.88)
+        alpha = max(0.0, 1.0 - _smoothstep(r))
+        return reach, alpha
+
+    def _blit_cloud_world_rect(
+        self, surf, cache_tag, cloud_surf, box_1x, view, base_w, base_h, map_w, map_h, alpha_i, fast_zoom,
+    ):
+        if alpha_i <= 1:
+            return
+        x0, y0, x1, y1 = box_1x
+        bx0 = (x0 / self.map_w) * base_w
+        by0 = (y0 / self.map_h) * base_h
+        bx1 = (x1 / self.map_w) * base_w
+        by1 = (y1 / self.map_h) * base_h
+        bw = bx1 - bx0
+        bh = by1 - by0
+        if bw <= 0 or bh <= 0:
+            return
+
+        vx, vy, vw, vh = view
+        ix0, iy0 = max(vx, bx0), max(vy, by0)
+        ix1, iy1 = min(vx + vw, bx1), min(vy + vh, by1)
+        if ix1 <= ix0 or iy1 <= iy0:
+            return
+
+        full_dw = int(round(bw / vw * map_w))
+        full_dh = int(round(bh / vh * map_h))
+        if not fast_zoom and 8 <= full_dw <= 1650 and 8 <= full_dh <= 1150:
+            # Pan-Cache: skaliert die weiche Wolke nur bei Zoom-/Größenänderung, beim Schieben reiner 1:1-Blit!
+            qw = max(8, int(round(full_dw / 6.0)) * 6)
+            qh = max(8, int(round(full_dh / 6.0)) * 6)
+            ck = (cache_tag, qw, qh)
+            scaled = self._shadow_scaled_cache.get(ck)
+            if scaled is None:
+                if len(self._shadow_scaled_cache) > 12:
+                    self._shadow_scaled_cache.clear()
+                scaled = pygame.transform.smoothscale(cloud_surf, (qw, qh))
+                self._shadow_scaled_cache[ck] = scaled
+            dx0 = int(round((bx0 - vx) / vw * map_w))
+            dy0 = int(round((by0 - vy) / vh * map_h))
+            scaled.set_alpha(max(0, min(255, alpha_i)))
+            surf.blit(scaled, (dx0, dy0))
+            return
+
+        cw, ch = cloud_surf.get_size()
+        sx0 = max(0, min(cw - 1, int(math.floor((ix0 - bx0) / bw * cw))))
+        sy0 = max(0, min(ch - 1, int(math.floor((iy0 - by0) / bh * ch))))
+        sx1 = max(sx0 + 1, min(cw, int(math.ceil((ix1 - bx0) / bw * cw))))
+        sy1 = max(sy0 + 1, min(ch, int(math.ceil((iy1 - by0) / bh * ch))))
+
+        dx0 = int(round((ix0 - vx) / vw * map_w))
+        dy0 = int(round((iy0 - vy) / vh * map_h))
+        dx1 = int(round((ix1 - vx) / vw * map_w))
+        dy1 = int(round((iy1 - vy) / vh * map_h))
+        dw, dh = dx1 - dx0, dy1 - dy0
+        if dw <= 0 or dh <= 0:
+            return
+
+        sub = cloud_surf.subsurface(pygame.Rect(sx0, sy0, sx1 - sx0, sy1 - sy0))
+        scaled = pygame.transform.scale(sub, (dw, dh)) if fast_zoom else pygame.transform.smoothscale(sub, (dw, dh))
+        scaled.set_alpha(max(0, min(255, alpha_i)))
+        surf.blit(scaled, (dx0, dy0))
+
     def draw_under_routes(
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         map_style="papier", fast_zoom=False,
     ):
-        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (reserviert für C.2)."""
-        return
+        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (C.2 Schatten aus Mordor)."""
+        reach, alpha_f = self.shadow_state(day)
+        if alpha_f <= 0.01 or self._shadow_cloud_main is None:
+            return
+        scfg = self._shadow_cfg
+        b_start = scfg.get("bbox_1x_start", [4140.0, 1660.0, 4640.0, 2060.0])
+        b_peak = scfg.get("bbox_1x_peak", [3620.0, 1580.0, 4660.0, 2170.0])
+        box = [b_start[i] + (b_peak[i] - b_start[i]) * reach for i in range(4)]
+
+        max_a = float(scfg.get("max_alpha_farbe" if map_style == "farbe" else "max_alpha_papier", 140))
+        now = time.perf_counter()
+        drift_spd = float(scfg.get("drift_px_per_sec", 7.5))
+        # Sanftes, langsames Treiben nach Westen (periodisch, ohne Kanten zu zerreißen)
+        drift_x = math.sin(now * 0.22) * drift_spd * 1.4
+        drift_y = math.cos(now * 0.17) * drift_spd * 0.65
+
+        box_main = [box[0] - drift_x, box[1] + drift_y, box[2] - drift_x, box[3] + drift_y]
+        self._blit_cloud_world_rect(
+            surf, "main", self._shadow_cloud_main, box_main, view, base_w, base_h, map_w, map_h,
+            int(round(max_a * alpha_f)), fast_zoom=fast_zoom,
+        )
+        # Zweite, leicht versetzte Schwaden-Schicht für organische Tiefenbewegung
+        if not fast_zoom and self._shadow_cloud_wisp is not None:
+            drift2_x = math.cos(now * 0.31 + 1.2) * drift_spd * 2.1
+            drift2_y = math.sin(now * 0.24 + 0.5) * drift_spd * 1.1
+            box_wisp = [
+                box[0] + 35.0 - drift2_x,
+                box[1] + 22.0 + drift2_y,
+                box[2] - 25.0 - drift2_x,
+                box[3] - 28.0 + drift2_y,
+            ]
+            self._blit_cloud_world_rect(
+                surf, "wisp", self._shadow_cloud_wisp, box_wisp, view, base_w, base_h, map_w, map_h,
+                int(round(max_a * 0.42 * alpha_f)), fast_zoom=False,
+            )
 
     def draw_over_routes(
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,

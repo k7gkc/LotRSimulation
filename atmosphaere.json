@@ -66,5 +66,28 @@
         "source_ref": "b_amon_anwar_firienholt"
       }
     ]
+  },
+  "mordor_shadow": {
+    "name": {
+      "de": "Der Schatten aus Mordor",
+      "en": "The Shadow from Mordor"
+    },
+    "start_date": "3019-03-10",
+    "start_day": 170,
+    "peak_date": "3019-03-14",
+    "peak_day": 174,
+    "end_date": "3019-03-15",
+    "end_day": 175,
+    "recede_span_days": 0.95,
+    "bbox_1x_start": [4140.0, 1660.0, 4640.0, 2060.0],
+    "bbox_1x_peak": [3620.0, 1580.0, 4660.0, 2170.0],
+    "drift_px_per_sec": 7.5,
+    "max_alpha_papier": 140,
+    "max_alpha_farbe": 152,
+    "colors": {
+      "core": [48, 40, 35],
+      "mid": [78, 67, 58],
+      "edge": [112, 100, 88]
+    }
   }
 }
