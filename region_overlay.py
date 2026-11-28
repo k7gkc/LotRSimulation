@@ -421,22 +421,58 @@ class RegionOverlay:
             control_color = fcol
             is_occupied = occ
 
-        # 4. Charakteristik / Beschreibung (kuratiert -> übergeordneter Titel -> automatisch)
+        # 4. Charakteristik / Beschreibung (strikt ortsgenau: exakter Treffer -> sauberer geografischer Kontext,
+        #    KEIN blindes Kopieren spezifischer Stadt-/Herzogtumstexte wie „Tänzelndes Pony“ auf Nachbargebiete!)
         descs = self.infos.get("descriptions", {})
         desc = ""
-        for cand in (tkey, self.provs.get(mems[0], {}).get("d") if mems else None,
-                     self.provs.get(mems[0], {}).get("k") if mems else None,
-                     self.provs.get(mems[0], {}).get("e") if mems else None):
-            if cand and cand in descs:
-                desc = descs[cand].get(lang) or descs[cand].get("de", "")
-                break
+        if tkey and tkey in descs:
+            desc = descs[tkey].get(lang) or descs[tkey].get("de", "")
         if not desc:
-            main_t = top_terrains[0][0] if top_terrains else ("Land" if lang == "de" else "land")
-            main_c = top_cults[0][0] if top_cults else ""
-            if lang == "de":
-                desc = f"Geprägt von {main_t}" + (f" und der Bevölkerung der {main_c}." if main_c else ".")
+            p0 = self.provs.get(mems[0], {}) if mems else {}
+            d_key = p0.get("d")
+            r_key = self._realm_key_for_prov(p0)
+            d_name = self.title_name(d_key, lang) if (d_key and d_key != tkey) else ""
+            r_name = self.title_name(r_key, lang) if (r_key and r_key != tkey) else ""
+            # Eltern-Kontext ohne Doppelungen zusammenbauen
+            if d_name and r_name and d_name.lower() != r_name.lower() and r_name.lower() not in d_name.lower():
+                ctx_loc = f"{d_name} ({r_name})"
             else:
-                desc = f"Characterised by {main_t.lower()}" + (f" and inhabited by {main_c}." if main_c else ".")
+                ctx_loc = d_name or r_name
+
+            t_names = [t[0] for t in top_terrains[:2]]
+            if len(t_names) >= 2:
+                terr_de = f"{t_names[0]} und {t_names[1]}"
+                terr_en = f"{t_names[0].lower()} and {t_names[1].lower()}"
+            elif len(t_names) == 1:
+                terr_de = t_names[0]
+                terr_en = t_names[0].lower()
+            else:
+                terr_de = "abwechslungsreichem Gelände"
+                terr_en = "varied terrain"
+
+            is_wild = (len(cult_weights) == 0) or (len(cult_weights) == 1 and "wastelands" in cult_weights)
+            main_c = top_cults[0][0] if top_cults else ""
+
+            if lang == "de":
+                prefix = f"Teilgebiet von {ctx_loc}" if (tier == "county" and ctx_loc) else (
+                    f"Landschaft in {ctx_loc}" if ctx_loc else "Landschaft Mittelerdes"
+                )
+                if is_wild:
+                    desc = f"{prefix}, geprägt von {terr_de} – im Ringkrieg weitgehend unbewohnte Wildnis."
+                elif main_c:
+                    desc = f"{prefix}, geprägt von {terr_de} und besiedelt von {main_c}."
+                else:
+                    desc = f"{prefix}, geprägt von {terr_de}."
+            else:
+                prefix = f"Sub-region of {ctx_loc}" if (tier == "county" and ctx_loc) else (
+                    f"Region of {ctx_loc}" if ctx_loc else "Region of Middle-earth"
+                )
+                if is_wild:
+                    desc = f"{prefix}, marked by {terr_en} – largely uninhabited wilderness during the War of the Ring."
+                elif main_c:
+                    desc = f"{prefix}, marked by {terr_en} and inhabited by {main_c}."
+                else:
+                    desc = f"{prefix}, marked by {terr_en}."
 
         # 5. Reisebezug: welche Gruppen der Gefährten ziehen hier durch?
         self._ensure_route_hits(tracks, route_fn)
