@@ -88,7 +88,7 @@ SHOT_META = {
     "17_mondschrift_nachher":    ("Mondschrift · Nachher (Tag 115)", "Westtor von Moria am 16. Jan. – Zeichen wieder erloschen"),
     "18_mondschrift_lorien_aktiv": ("Mondschrift · Lórien (Tag 145)", "Zweite Stelle: Silberschimmer im Garten von Lórien am 15. Feb."),
     "19_ebenen_und_hilfe":       ("Ebenen-Menü & Tasten-Hilfe (H)", "Aufgeklapptes Ebenen-Menü und Tasten-Hilfe (Regel 6)"),
-    "20_leuchtfeuer_vorher":     ("C.1 Leuchtfeuer · Vorher (Min 505)", "Vor der Zündung – alle 7 Gipfel in Anórien noch dunkel"),
+    "20_leuchtfeuer_vorher":     ("C.1 Leuchtfeuer · Vorher (Min 500)", "Vor der Zündung – alle 7 Gipfel in Anórien noch dunkel"),
     "21_leuchtfeuer_aktiv":      ("C.1 Leuchtfeuer · Aktiv (Min 540)", "Alle 7 Leuchtfeuer brennen Ost -> West entlang des Weißen Gebirges"),
     "22_leuchtfeuer_nachher":    ("C.1 Leuchtfeuer · Nachher (Tag 176)", "Nach der Schlacht auf dem Pelennor – alle Feuer erloschen"),
     "23_schatten_vorher":        ("C.2 Schatten · Vorher (Tag 169)", "9. März – Gondor und Ithilien noch klar"),
@@ -266,7 +266,7 @@ def _eigene_shots(ctx):
     hud.CAM_X = (3955.0 / 8192.0) * hud.BASE_W
     hud.CAM_Y = (1825.0 / 5632.0) * hud.BASE_H
     hud.set_zoom(2.1)
-    yield _jump_minute(pygame, hud, 505.0)
+    yield _jump_minute(pygame, hud, 500.5)
     yield from _settle(8, 0.03)
     ctx["shot_name"][0] = "20_leuchtfeuer_vorher"
     yield []

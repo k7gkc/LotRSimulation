@@ -2,9 +2,9 @@
   "version": 1,
   "map_size": [8192, 5632],
   "beacons": {
-    "film_minute": 515.0,
-    "chain_duration_s": 5.0,
-    "flare_duration_s": 0.8,
+    "film_minute": 503.0,
+    "chain_duration_s": 5.5,
+    "flare_duration_s": 0.9,
     "end_date": "3019-03-15",
     "end_day": 175,
     "subtitle": {
@@ -79,15 +79,16 @@
     "end_date": "3019-03-15",
     "end_day": 175,
     "recede_span_days": 0.95,
-    "bbox_1x_start": [4140.0, 1660.0, 4640.0, 2060.0],
-    "bbox_1x_peak": [3540.0, 1580.0, 4660.0, 2170.0],
-    "drift_px_per_sec": 7.5,
-    "max_alpha_papier": 158,
-    "max_alpha_farbe": 168,
+    "origin_1x": [4342.2, 1801.4],
+    "bbox_1x_start": [4210.0, 1710.0, 4490.0, 1940.0],
+    "bbox_1x_peak": [3480.0, 1520.0, 4690.0, 2210.0],
+    "drift_px_per_sec": 8.5,
+    "max_alpha_papier": 174,
+    "max_alpha_farbe": 186,
     "colors": {
-      "core": [48, 40, 35],
-      "mid": [78, 67, 58],
-      "edge": [112, 100, 88]
+      "core": [36, 28, 25],
+      "mid": [66, 56, 48],
+      "edge": [102, 90, 78]
     }
   },
   "caradhras_storm": {
@@ -173,5 +174,38 @@
         "triggers_extinction": true
       }
     ]
+  },
+  "mount_doom_eruption": {
+    "name": {
+      "de": "Ausbruch des Schicksalsbergs",
+      "en": "Eruption of Mount Doom"
+    },
+    "date": "3019-03-25",
+    "day": 185,
+    "pos_1x": [4309.0, 1822.0],
+    "duration_s": 3.4,
+    "window_start_offset": -0.08,
+    "window_end_offset": 0.85,
+    "colors": {
+      "magma_outer": [224, 58, 20],
+      "magma_core": [255, 204, 72],
+      "ash_plume": [58, 46, 42],
+      "spark": [255, 162, 48]
+    }
+  },
+  "mordor_clearing": {
+    "name": {
+      "de": "Aufklaren über Mordor",
+      "en": "Clearing Skies over Mordor"
+    },
+    "start_date": "3019-03-25",
+    "start_day": 185,
+    "fade_start_offset": 0.85,
+    "fade_span_days": 0.9,
+    "bbox_1x": [4130.0, 1650.0, 4880.0, 2150.0],
+    "max_alpha_papier": 78,
+    "max_alpha_farbe": 86,
+    "color_papier": [232, 222, 198],
+    "color_farbe": [196, 188, 164]
   }
 }

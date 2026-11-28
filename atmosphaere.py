@@ -243,6 +243,46 @@ class AtmosphereLayer:
         self._eye_ext_done = False
         self._eye_active_state = None  # ("pulse", moment, strength) | ("extinction", progress) | None
 
+        # Schicksalsberg-Ausbruch (beim Einwurf des Rings Tag 185) & Aufklaren über Mordor danach
+        self._erupt_cfg = cfg.get("mount_doom_eruption") or {}
+        if self._erupt_cfg:
+            ep = self._erupt_cfg.get("pos_1x", [4309.0, 1822.0])
+            self._erupt_nx = float(ep[0]) / self.map_w
+            self._erupt_ny = float(ep[1]) / self.map_h
+            ec = self._erupt_cfg.get("colors", {})
+            self._erupt_glow_outer = _make_radial_glow(72, ec.get("magma_outer", (224, 58, 20)), power=1.55, peak_alpha=240)
+            self._erupt_glow_core = _make_radial_glow(40, ec.get("magma_core", (255, 204, 72)), power=1.5, peak_alpha=250)
+            self._erupt_ash = _make_radial_glow(64, ec.get("ash_plume", (58, 46, 42)), power=1.4, peak_alpha=190)
+            # 24 deterministische Glut-Funken für die Eruption
+            self._erupt_sparks = [
+                (
+                    math.radians(-145 + (i * 110.0 / 23.0)),
+                    0.55 + 0.55 * ((i * 0.6180339) % 1.0),
+                    (i * 0.273) % 1.0,
+                )
+                for i in range(24)
+            ]
+        else:
+            self._erupt_nx = 0.0
+            self._erupt_ny = 0.0
+            self._erupt_glow_outer = None
+            self._erupt_glow_core = None
+            self._erupt_ash = None
+            self._erupt_sparks = []
+        self._erupt_rt_start = None
+        self._erupt_done = False
+        self._erupt_strength = 0.0
+
+        self._clear_cfg = cfg.get("mordor_clearing") or {}
+        if self._clear_cfg:
+            c_pap = self._clear_cfg.get("color_papier", [232, 222, 198])
+            c_far = self._clear_cfg.get("color_farbe", [196, 188, 164])
+            self._clear_surf_papier = _make_radial_glow(96, c_pap, power=1.35, peak_alpha=230)
+            self._clear_surf_farbe = _make_radial_glow(96, c_far, power=1.35, peak_alpha=230)
+        else:
+            self._clear_surf_papier = None
+            self._clear_surf_farbe = None
+
     @classmethod
     def load(cls, json_path=None):
         path = json_path or DEFAULT_JSON
@@ -285,6 +325,7 @@ class AtmosphereLayer:
 
         self._update_beacons(minute, day, is_jump, t_now)
         self._update_eye(day, playing, is_jump, t_now)
+        self._update_eruption(day, playing, is_jump, t_now)
 
         self._last_minute = float(minute)
         self._last_day = float(day)
@@ -440,6 +481,129 @@ class AtmosphereLayer:
         """Liefert den aktuellen Zustand von C.4 (für Tests und Inspektion)."""
         return self._eye_active_state
 
+    def _update_eruption(self, day, playing, is_jump, now):
+        cfg = self._erupt_cfg
+        if not cfg or self._erupt_glow_outer is None:
+            self._erupt_strength = 0.0
+            return
+        d_ev = float(cfg.get("day", 185.0))
+        dur = max(0.8, float(cfg.get("duration_s", 3.4)))
+        w0 = d_ev + float(cfg.get("window_start_offset", -0.08))
+        w1 = d_ev + float(cfg.get("window_end_offset", 0.85))
+
+        if day < w0:
+            self._erupt_done = False
+            self._erupt_rt_start = None
+            self._erupt_strength = 0.0
+            return
+
+        if is_jump or not playing:
+            if is_jump:
+                self._erupt_rt_start = None
+            if w0 <= day <= w1:
+                self._erupt_strength = 1.0
+            else:
+                self._erupt_done = True
+                self._erupt_strength = 0.0
+            return
+
+        prev_day = self._last_day if self._last_day is not None else day
+        if not self._erupt_done and prev_day < d_ev <= day:
+            self._erupt_rt_start = now
+
+        if self._erupt_rt_start is not None:
+            age = max(0.0, now - self._erupt_rt_start)
+            if age <= dur:
+                u = age / dur
+                env = min(1.0, u / 0.12) * min(1.0, (1.0 - u) / 0.30)
+                self._erupt_strength = max(0.15, env)
+                return
+            self._erupt_rt_start = None
+            self._erupt_done = True
+        self._erupt_strength = 0.0
+
+    def _draw_mordor_clearing(self, surf, view, base_w, base_h, map_w, map_h, day, map_style, fast_zoom):
+        cfg = self._clear_cfg
+        if not cfg:
+            return
+        d0 = float(cfg.get("start_day", 185.0)) + float(cfg.get("fade_start_offset", 0.85))
+        if day < d0:
+            return
+        span = max(0.2, float(cfg.get("fade_span_days", 0.9)))
+        fac = _smoothstep((day - d0) / span)
+        if fac <= 0.01:
+            return
+        base_s = self._clear_surf_farbe if map_style == "farbe" else self._clear_surf_papier
+        if base_s is None:
+            return
+        max_a = float(cfg.get("max_alpha_farbe" if map_style == "farbe" else "max_alpha_papier", 78))
+        box = cfg.get("bbox_1x", [4130.0, 1650.0, 4880.0, 2150.0])
+        self._blit_cloud_world_rect(
+            surf, f"clear_{map_style}", base_s, box, view, base_w, base_h, map_w, map_h,
+            int(round(max_a * fac)), fast_zoom=fast_zoom,
+        )
+
+    def _draw_eruption(self, surf, view, base_w, base_h, map_w, map_h, zoom, now):
+        strength = self._erupt_strength
+        if strength <= 0.01 or self._erupt_glow_outer is None:
+            return
+        vx, vy, vw, vh = view
+        if vw <= 0 or vh <= 0:
+            return
+        sx = (self._erupt_nx * base_w - vx) / vw * map_w
+        sy = (self._erupt_ny * base_h - vy) / vh * map_h
+        if sx < -100 or sx > map_w + 100 or sy < -100 or sy > map_h + 100:
+            return
+
+        ix, iy = int(round(sx)), int(round(sy))
+        sc = max(0.75, min(2.0, 0.72 + zoom * 0.36))
+        ec = self._erupt_cfg.get("colors", {})
+        c_spark = tuple(ec.get("spark", (255, 162, 48)))
+        c_core = tuple(ec.get("magma_core", (255, 204, 72)))
+        c_outer = tuple(ec.get("magma_outer", (224, 58, 20)))
+
+        # 1. Aufsteigende dunkle Aschewolke über dem Krater
+        ash_sz = int(round((54.0 + 10.0 * math.sin(now * 3.8)) * sc))
+        spr_a = self._scaled_sprite("erupt_ash", self._erupt_ash, ash_sz)
+        spr_a.set_alpha(min(255, int(round(175 * strength))))
+        surf.blit(spr_a, (ix - spr_a.get_width() // 2 + int(4 * sc), iy - spr_a.get_height() // 2 - int(18 * sc)))
+
+        # 2. Glühende Lavawolke & heißer Magmakern
+        pulse = 0.88 + 0.12 * math.sin(now * 9.5)
+        out_sz = int(round((62.0 + 10.0 * math.sin(now * 7.2)) * sc))
+        spr_o = self._scaled_sprite("erupt_out", self._erupt_glow_outer, out_sz)
+        spr_o.set_alpha(min(255, int(round(235 * strength * pulse))))
+        surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2 - int(6 * sc)))
+
+        core_sz = int(round((28.0 + 5.0 * math.sin(now * 11.4)) * sc))
+        spr_c = self._scaled_sprite("erupt_core", self._erupt_glow_core, core_sz)
+        spr_c.set_alpha(min(255, int(round(250 * strength))))
+        surf.blit(spr_c, (ix - spr_c.get_width() // 2, iy - spr_c.get_height() // 2 - int(8 * sc)))
+
+        # 3. Aufschießende Lava-Fontäne & fliegende Glut-Funken
+        jet_h = (16.0 + 5.0 * math.sin(now * 12.0)) * sc
+        jet_w = 4.6 * sc
+        pygame.draw.polygon(surf, c_outer, [
+            (ix - jet_w, iy - 4 * sc),
+            (ix - jet_w * 0.45, iy - jet_h * 0.7),
+            (ix + math.sin(now * 8.0) * 2.0 * sc, iy - jet_h),
+            (ix + jet_w * 0.45, iy - jet_h * 0.7),
+            (ix + jet_w, iy - 4 * sc),
+        ])
+        pygame.draw.polygon(surf, c_core, [
+            (ix - jet_w * 0.5, iy - 4 * sc),
+            (ix, iy - jet_h * 0.72),
+            (ix + jet_w * 0.5, iy - 4 * sc),
+        ])
+        for ang, spd, ph in self._erupt_sparks:
+            t = (now * spd * 1.15 + ph) % 1.0
+            dist = (6.0 + 30.0 * t) * sc
+            px = ix + math.cos(ang) * dist
+            py = iy - 7.0 * sc + math.sin(ang) * dist + (t * t * 14.0 * sc)
+            col = c_core if t < 0.35 else c_spark
+            r_sp = max(1, int(round((2.2 - t * 1.3) * min(1.5, sc))))
+            pygame.draw.circle(surf, col, (int(round(px)), int(round(py))), r_sp)
+
     def shadow_state(self, day):
         """
         Liefert (reach, alpha_factor) für den Schatten aus Mordor an Story-Tag `day`:
@@ -534,19 +698,22 @@ class AtmosphereLayer:
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         map_style="papier", fast_zoom=False,
     ):
-        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (C.2 Schatten aus Mordor)."""
+        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (C.2 Schatten & Mordor-Aufklaren)."""
+        # Nach dem Fall Saurons (Tag >= 185,85): Mordor klart sichtbar auf
+        self._draw_mordor_clearing(surf, view, base_w, base_h, map_w, map_h, day, map_style, fast_zoom)
+
         reach, alpha_f = self.shadow_state(day)
         if alpha_f <= 0.01 or self._shadow_cloud_main is None:
             return
         scfg = self._shadow_cfg
-        b_start = scfg.get("bbox_1x_start", [4140.0, 1660.0, 4640.0, 2060.0])
-        b_peak = scfg.get("bbox_1x_peak", [3620.0, 1580.0, 4660.0, 2170.0])
+        b_start = scfg.get("bbox_1x_start", [4210.0, 1710.0, 4490.0, 1940.0])
+        b_peak = scfg.get("bbox_1x_peak", [3480.0, 1520.0, 4690.0, 2210.0])
         box = [b_start[i] + (b_peak[i] - b_start[i]) * reach for i in range(4)]
 
-        max_a = float(scfg.get("max_alpha_farbe" if map_style == "farbe" else "max_alpha_papier", 140))
+        max_a = float(scfg.get("max_alpha_farbe" if map_style == "farbe" else "max_alpha_papier", 174))
         now = time.perf_counter()
-        drift_spd = float(scfg.get("drift_px_per_sec", 7.5))
-        # Sanftes, langsames Treiben nach Westen (periodisch, ohne Kanten zu zerreißen)
+        drift_spd = float(scfg.get("drift_px_per_sec", 8.5))
+        # Sanftes, langsames Treiben nach Westen von Barad-dûr aus
         drift_x = math.sin(now * 0.22) * drift_spd * 1.4
         drift_y = math.cos(now * 0.17) * drift_spd * 0.65
 
@@ -567,7 +734,7 @@ class AtmosphereLayer:
             ]
             self._blit_cloud_world_rect(
                 surf, "wisp", self._shadow_cloud_wisp, box_wisp, view, base_w, base_h, map_w, map_h,
-                int(round(max_a * 0.42 * alpha_f)), fast_zoom=False,
+                int(round(max_a * 0.48 * alpha_f)), fast_zoom=False,
             )
 
     def storm_intensity(self, day):
@@ -771,10 +938,11 @@ class AtmosphereLayer:
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         mouse=None, lang="de", fonts=None, map_style="papier", fast_zoom=False,
     ):
-        """Zeichnet Leuchtfeuer (C.1), Caradhras-Schneesturm (C.3) und Das Auge (C.4) über der Karte."""
+        """Zeichnet Leuchtfeuer (C.1), Caradhras-Schneesturm (C.3), Auge (C.4) & Schicksalsberg-Ausbruch."""
         now = time.perf_counter()
         self._draw_caradhras_storm(surf, view, base_w, base_h, map_w, map_h, zoom, day, now, fast_zoom=fast_zoom)
         self._draw_beacons(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
+        self._draw_eruption(surf, view, base_w, base_h, map_w, map_h, zoom, now)
         self._draw_eye(surf, view, base_w, base_h, map_w, map_h, zoom, now, fast_zoom=fast_zoom)
         if mouse is not None and fonts is not None and not fast_zoom:
             self._draw_beacon_tooltip(surf, mouse, map_w, map_h, lang, fonts)
@@ -794,6 +962,29 @@ class AtmosphereLayer:
         c_core = tuple(bcols.get("flame_core", (255, 244, 188)))
         c_cairn = tuple(bcols.get("cairn", (74, 58, 44)))
         dark_boost = 1.12 if map_style == "farbe" else 1.0
+
+        # Wenn die 5,5-s-Zündkette aktiv läuft: wandernden goldenen Signal-Funken zwischen Gipfel i und i+1 zeigen
+        if self._beacon_chain_start is not None and len(self._beacon_peaks) >= 2:
+            chain_dur = max(0.5, float(self._beacons_cfg.get("chain_duration_s", 5.5)))
+            step = chain_dur / (len(self._beacon_peaks) - 1)
+            elapsed = max(0.0, now - self._beacon_chain_start)
+            seg_idx = int(elapsed // step)
+            if 0 <= seg_idx < len(self._beacon_peaks) - 1:
+                u_seg = (elapsed - seg_idx * step) / step
+                p0 = self._beacon_peaks[seg_idx]
+                p1 = self._beacon_peaks[seg_idx + 1]
+                x0 = (p0["nx"] * base_w - vx) * sx_scale
+                y0 = (p0["ny"] * base_h - vy) * sy_scale
+                x1 = (p1["nx"] * base_w - vx) * sx_scale
+                y1 = (p1["ny"] * base_h - vy) * sy_scale
+                arc_h = max(8.0, min(28.0, math.hypot(x1 - x0, y1 - y0) * 0.28))
+                tx = x0 + (x1 - x0) * u_seg
+                ty = y0 + (y1 - y0) * u_seg - math.sin(u_seg * math.pi) * arc_h
+                if -40 <= tx <= map_w + 40 and -40 <= ty <= map_h + 40:
+                    spr_w = self._scaled_sprite("b_inner", self._glow_inner, int(round(18 * max(0.8, min(1.6, zoom)))))
+                    spr_w.set_alpha(210)
+                    surf.blit(spr_w, (int(round(tx)) - spr_w.get_width() // 2, int(round(ty)) - spr_w.get_height() // 2))
+                    pygame.draw.circle(surf, c_core, (int(round(tx)), int(round(ty))), max(2, int(round(2.4 * min(1.5, zoom)))))
 
         for i, pk in enumerate(self._beacon_peaks):
             st = self._beacon_states[i]

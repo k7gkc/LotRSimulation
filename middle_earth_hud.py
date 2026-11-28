@@ -3170,7 +3170,7 @@ def main():
                             map_style=MAP_STYLE, fast_zoom=zooming, skip_names=hover_station_names)
         if CITY_ICONS is not None:
             CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG,
-                            skip_names=hover_station_names)
+                            skip_names=hover_station_names, day=day)
         draw_waypoints(screen)
         draw_tracks(screen, day, fast_zoom=zooming)
         draw_fallen(screen, day)
