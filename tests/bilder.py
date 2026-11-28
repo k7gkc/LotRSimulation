@@ -101,8 +101,13 @@ SHOT_META = {
     "30_caradhras_nachher":      ("C.3 Caradhras · Nachher (Tag 112,5)", "13. Jan. – Schneesturm abgeklungen"),
     "31_auge_vorher":            ("C.4 Das Auge · Vorher (Tag 12)", "5. Okt. – kein Ring getragen, Barad-dûr ruhig"),
     "32_auge_wetterspitze":      ("C.4 Das Auge · Wetterspitze (Tag 13)", "6. Okt. – roter Schein von Barad-dûr und roter Ring an der Wetterspitze"),
-    "33_auge_schicksalsberg":    ("C.4 Das Auge · Schicksalsberg (Tag 185)", "25. März – Blick auf den Schicksalsberg kurz vor der Vernichtung"),
-    "34_auge_erloschen":         ("C.4 Das Auge · Erloschen (Tag 186)", "Nach der Vernichtung des Rings – Barad-dûr erloschen, kein Auge mehr"),
+    "33_auge_schicksalsberg":    ("C.4 Das Auge · Schicksalsberg (Tag 185)", "25. März – Blick auf den Schicksalsberg & Ausbruch beim Einwurf des Rings"),
+    "34_auge_erloschen":         ("C.4/C.5 Nach dem Fall (Tag 188)", "Barad-dûr verschwunden, Schicksalsberg ruhiger Berg, Mordor aufgeklart"),
+    "35_paket_d_tag173_alle":    ("D · Tag 173 mit ALLEN Ebenen AN", "Lesbarkeitsprobe: Grenzen, Atmosphäre, Weitere Wege, Schlachten & Rohirrim-Zug"),
+    "36_schlacht_hornburg_de":   ("D.2/D.3 Hornburg & Isengart-Zug (DE)", "Heereszug Isengarts, pulsierende Schwerter & Schlacht-Detailkarte DE"),
+    "37_schlacht_pelennor_en":   ("D.2 Pelennor-Schlachtkarte (EN)", "Schlacht-Detailkarte auf Englisch & Korsarenflotte unter Aragorn"),
+    "38_heereszug_morannon":     ("D.3 Heer des Westens (Tag 182)", "Gondor-Heereszug zum Schwarzen Tor & Nebenschauplätze Lórien/Thal"),
+    "39_wahrzeichen_geisterpass": ("Wahrzeichen · Rohan & Geisterpass", "Edoras, Helms Klamm, Isengart & Pfade der Toten (Geisterpass)"),
 }
 
 
@@ -355,6 +360,68 @@ def _eigene_shots(ctx):
     yield _jump_day(pygame, hud, 188.0)
     yield from _settle(4, 0.02)
     ctx["shot_name"][0] = "34_auge_erloschen"
+    yield []
+
+    # --- Paket D: Weitere Wege, Schlachten & Heereszüge + neue Wahrzeichen ---
+    # 35 Tag 173 mit ALLEN Ebenen AN (Pflicht-Lesbarkeitsbild)
+    hud.reset_view()
+    hud.CAM_X = (3980.0 / 8192.0) * hud.BASE_W
+    hud.CAM_Y = (1880.0 / 5632.0) * hud.BASE_H
+    hud.set_zoom(1.35)
+    yield _jump_day(pygame, hud, 173.0)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "35_paket_d_tag173_alle"
+    yield []
+
+    # 36 Hornburg (Tag 163): Heereszug Isengarts + Schlacht-Detailkarte DE
+    hud.reset_view()
+    hud.set_zoom(2.1, focus=loc_screen(hud, "Helm's Deep"))
+    yield _jump_day(pygame, hud, 163.0)
+    yield from _settle(8, 0.03)
+    hp = loc_screen(hud, "Helm's Deep")
+    mouse[:] = [int(hp[0]), int(hp[1])]
+    yield [ev(pygame, pygame.MOUSEMOTION, pos=tuple(mouse), rel=(0, 0), buttons=(0, 0, 0))]
+    yield mouse_click(pygame, (int(hp[0]), int(hp[1])))
+    yield []
+    ctx["shot_name"][0] = "36_schlacht_hornburg_de"
+    yield []
+    yield key_tap(pygame, pygame.K_ESCAPE)
+
+    # 37 Pelennor (Tag 175): Schlacht-Detailkarte EN + Korsarenflotte unter Aragorn
+    yield key_tap(pygame, pygame.K_l)
+    hud.reset_view()
+    hud.set_zoom(2.0, focus=loc_screen(hud, "Minas Tirith"))
+    yield _jump_day(pygame, hud, 175.0)
+    yield from _settle(8, 0.03)
+    pp = hud.world((4117.3 / 8192.0, 1883.5 / 5632.0))
+    mouse[:] = [int(pp[0]), int(pp[1])]
+    yield [ev(pygame, pygame.MOUSEMOTION, pos=tuple(mouse), rel=(0, 0), buttons=(0, 0, 0))]
+    yield mouse_click(pygame, (int(pp[0]), int(pp[1])))
+    yield []
+    ctx["shot_name"][0] = "37_schlacht_pelennor_en"
+    yield []
+    yield key_tap(pygame, pygame.K_ESCAPE)
+    yield key_tap(pygame, pygame.K_l)
+    mouse[:] = [hud.WIN_W - 4, hud.WIN_H - 4]
+
+    # 38 Heer des Westens (Tag 182) & Nebenschauplätze
+    hud.reset_view()
+    hud.CAM_X = (4120.0 / 8192.0) * hud.BASE_W
+    hud.CAM_Y = (1620.0 / 5632.0) * hud.BASE_H
+    hud.set_zoom(1.3)
+    yield _jump_day(pygame, hud, 182.0)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "38_heereszug_morannon"
+    yield []
+
+    # 39 Ikonische Wahrzeichen: Rohan, Edoras, Helms Klamm, Isengart & Geisterpass (Pfade der Toten)
+    hud.reset_view()
+    hud.CAM_X = (3640.0 / 8192.0) * hud.BASE_W
+    hud.CAM_Y = (1675.0 / 5632.0) * hud.BASE_H
+    hud.set_zoom(2.35)
+    yield _jump_day(pygame, hud, 168.0)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "39_wahrzeichen_geisterpass"
     yield []
 
     yield [ev(pygame, pygame.QUIT)]

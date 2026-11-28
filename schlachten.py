@@ -381,7 +381,7 @@ class BattlesLayer:
             if sb is None or day < sb["start_day"]:
                 self.selected_id = None
 
-    def draw_card(self, surf, fonts, day, map_w, map_h, lang="de", has_region_card=False):
+    def draw_card(self, surf, fonts, day, map_w, map_h, lang="de", has_region_card=False, has_bottom_pill=False):
         """Zeichnet die Schlacht-Detailkarte im Pergament-Folio-Stil (Hover oder angeklickt)."""
         self._card_rect = None
         self._close_rect = None
@@ -423,9 +423,10 @@ class BattlesLayer:
         h += len(sum_lines) * 18 + 10
         h += 15 + len(grp_lines) * 17 + pad
 
-        # Position links unten (oder über der Regions-Detailkarte, falls diese offen ist)
+        # Position links unten (über ggf. aktiver Routen-Hover-Leiste oder neben der Regions-Detailkarte)
         bx = 16
-        by = map_h - h - 16
+        bottom_margin = 56 if has_bottom_pill else 16
+        by = map_h - h - bottom_margin
         if has_region_card:
             bx = min(map_w - card_w - 16, 372)
         by = max(56, by)

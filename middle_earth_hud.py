@@ -3268,6 +3268,7 @@ def main():
             BATTLES.draw_card(
                 screen, fonts, day, MAP_W, MAP_H, lang=LANG,
                 has_region_card=(SELECTED_REGION is not None),
+                has_bottom_pill=(HOVER_TRACK is not None),
             )
         draw_map_controls(screen, fonts, mouse, day=day)
         if MOON_RUNES is not None and SHOW_MAP_ART:
