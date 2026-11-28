@@ -102,6 +102,32 @@ def _make_shadow_cloud(cols, w=96, h=60, seed_offset=0.0):
     return pygame.transform.smoothscale(raw, (w * 2, h * 2))
 
 
+def _make_snow_swirl(rgb, size=64):
+    """Erzeugt einmalig eine weiche weiße Schneewirbel-Surface mit Spiral-Schleiern."""
+    raw = pygame.Surface((size, size), pygame.SRCALPHA)
+    r0, g0, b0 = int(rgb[0]), int(rgb[1]), int(rgb[2])
+    px = pygame.PixelArray(raw)
+    half = size / 2.0
+    for y in range(size):
+        dy = (y + 0.5 - half) / half
+        for x in range(size):
+            dx = (x + 0.5 - half) / half
+            r = math.hypot(dx, dy)
+            if r >= 1.0:
+                continue
+            ang = math.atan2(dy, dx)
+            # Zweifache Wirbelarme + weiche Wolken-Hülle
+            spiral = 0.5 + 0.5 * math.sin(ang * 2.0 + r * 5.8)
+            wisp = 0.5 + 0.5 * math.cos(dx * 5.2 - dy * 3.8)
+            env = _smoothstep(1.0 - r)
+            dens = env * (0.48 + 0.34 * spiral + 0.18 * wisp)
+            a = int(round(225.0 * (dens ** 1.05)))
+            if a > 0:
+                px[x, y] = raw.map_rgb((r0, g0, b0, min(255, a)))
+    del px
+    return pygame.transform.smoothscale(raw, (size * 2, size * 2))
+
+
 class AtmosphereLayer:
     """Laufzeit-Ebene „Atmosphäre“ (ein-/ausblendbar über Taste A / Ebenen-Menü)."""
 
@@ -151,6 +177,30 @@ class AtmosphereLayer:
             self._shadow_cloud_wisp = None
         self._shadow_scaled_cache = {}
 
+        # C.3 Schneesturm am Caradhras
+        self._storm_cfg = cfg.get("caradhras_storm") or {}
+        if self._storm_cfg:
+            sp = self._storm_cfg.get("pos_1x", [3659.0, 1258.0])
+            self._storm_nx = float(sp[0]) / self.map_w
+            self._storm_ny = float(sp[1]) / self.map_h
+            self._storm_r_norm = float(self._storm_cfg.get("radius_1x", 64.0)) / self.map_w
+            st_cols = self._storm_cfg.get("colors", {})
+            self._snow_swirl = _make_snow_swirl(st_cols.get("veil", [244, 248, 255]), size=56)
+            # Deterministische Flocken-Parameter (kein random im Bildaufbau)
+            cnt = int(self._storm_cfg.get("flake_count", 56))
+            self._snow_flakes = []
+            for i in range(cnt):
+                # Quasi-zufällige Halton/Golden-Ratio-Verteilung über den Passkreis
+                u = ((i * 0.61803398875) % 1.0) * 2.0 - 1.0
+                v = (((i * 0.38196601125 + 0.17) * 7.3) % 1.0) * 2.0 - 1.0
+                spd = 0.28 + 0.42 * ((i * 0.293) % 1.0)
+                sz = 1 if (i % 3 != 0) else 2
+                streak = (i % 4 == 0)
+                self._snow_flakes.append((u, v, spd, sz, streak, i * 0.73))
+        else:
+            self._snow_swirl = None
+            self._snow_flakes = []
+
     @classmethod
     def load(cls, json_path=None):
         path = json_path or DEFAULT_JSON
@@ -164,7 +214,7 @@ class AtmosphereLayer:
         return cls(cfg)
 
     def _scaled_sprite(self, key, base_surf, target_size):
-        sz = max(6, min(140, int(round(target_size / 2.0)) * 2))
+        sz = max(6, min(280, int(round(target_size / 2.0)) * 2))
         ck = (key, sz)
         cached = self._glow_scaled_cache.get(ck)
         if cached is None:
@@ -385,12 +435,121 @@ class AtmosphereLayer:
                 int(round(max_a * 0.42 * alpha_f)), fast_zoom=False,
             )
 
+    def storm_intensity(self, day):
+        """Intensität 0..1 des Schneesturms am Caradhras (11.–12. Jan. 3019 = Tage 110..111)."""
+        cfg = self._storm_cfg
+        if not cfg or self._snow_swirl is None:
+            return 0.0
+        d0 = float(cfg.get("start_day", 110.0))
+        d1 = float(cfg.get("end_day", 111.0)) + float(cfg.get("end_exclusive_margin", 1.0))
+        if day < d0 or day >= d1:
+            return 0.0
+        span = max(0.2, d1 - d0)
+        # Rascher Aufbau zu Beginn des 11. Jan., klares Abklingen am Ende des 12. Jan.
+        ramp_in = _smoothstep((day - d0) / min(0.18, span * 0.2)) if day < d0 + 0.18 else 1.0
+        ramp_out = _smoothstep((d1 - day) / min(0.22, span * 0.22)) if day > d1 - 0.22 else 1.0
+        return max(0.35, min(1.0, ramp_in * ramp_out))
+
+    def _draw_caradhras_storm(self, surf, view, base_w, base_h, map_w, map_h, zoom, day, now, fast_zoom=False):
+        inten = self.storm_intensity(day)
+        if inten <= 0.01 or self._snow_swirl is None:
+            return
+        vx, vy, vw, vh = view
+        if vw <= 0 or vh <= 0:
+            return
+        bx = self._storm_nx * base_w
+        by = self._storm_ny * base_h
+        sx = (bx - vx) / vw * map_w
+        sy = (by - vy) / vh * map_h
+        screen_r = (self._storm_r_norm * base_w) / vw * map_w
+        detail_zoom = float(self._storm_cfg.get("detail_zoom", 1.5))
+
+        if zoom < detail_zoom:
+            draw_r = max(14.0, screen_r * 0.95)
+        else:
+            draw_r = max(22.0, screen_r * 1.15)
+
+        if sx < -draw_r - 16 or sx > map_w + draw_r + 16 or sy < -draw_r - 16 or sy > map_h + draw_r + 16:
+            return
+
+        ix, iy = int(round(sx)), int(round(sy))
+        st_cols = self._storm_cfg.get("colors", {})
+        c_flake = tuple(st_cols.get("flake", (255, 255, 255)))
+        c_streak = tuple(st_cols.get("streak", (216, 232, 248)))
+        c_swirl = tuple(st_cols.get("swirl", (236, 244, 255)))
+
+        if zoom < detail_zoom:
+            # Unter Zoom 1,5: kleiner, klar erkennbarer weißer Wirbel über dem Pass
+            sz = max(24, int(round(draw_r * 2.0)))
+            spr = self._scaled_sprite("snow_small", self._snow_swirl, sz)
+            spr.set_alpha(int(round(165 * inten)))
+            ox = int(round(math.cos(now * 1.1) * 1.8))
+            oy = int(round(math.sin(now * 0.9) * 1.2))
+            surf.blit(spr, (ix - spr.get_width() // 2 + ox, iy - spr.get_height() // 2 + oy))
+            # Zwei feine gebogene Wind-Schleifen als Wirbel-Andeutung
+            arc_r = max(7, int(round(draw_r * 0.58)))
+            rot = (now * 1.25) % (math.pi * 2.0)
+            for k in range(2):
+                a0 = rot + k * math.pi
+                pts = []
+                for step in range(9):
+                    u = step / 8.0
+                    ang = a0 + u * 2.1
+                    rr = arc_r * (0.45 + 0.55 * u)
+                    pts.append((ix + math.cos(ang) * rr, iy + math.sin(ang) * rr))
+                pygame.draw.lines(surf, c_swirl, False, pts, 1)
+            return
+
+        # Ab Zoom >= 1,5: volle weiße Schneeschleier und wehende Flocken im Umkreis des Passes
+        sz_main = max(44, min(260, int(round(draw_r * 2.05))))
+        spr1 = self._scaled_sprite("snow_main", self._snow_swirl, sz_main)
+        drift1_x = math.sin(now * 0.85) * (draw_r * 0.14)
+        drift1_y = math.cos(now * 0.65) * (draw_r * 0.08)
+        spr1.set_alpha(int(round(175 * inten)))
+        surf.blit(spr1, (int(round(ix - spr1.get_width() / 2 + drift1_x)),
+                         int(round(iy - spr1.get_height() / 2 + drift1_y))))
+
+        if not fast_zoom:
+            sz_sub = max(36, min(220, int(round(draw_r * 1.55))))
+            spr2 = self._scaled_sprite("snow_sub", self._snow_swirl, sz_sub)
+            drift2_x = math.cos(now * 1.15 + 1.4) * (draw_r * 0.18)
+            drift2_y = math.sin(now * 0.95 + 0.7) * (draw_r * 0.12)
+            spr2.set_alpha(int(round(135 * inten)))
+            surf.blit(spr2, (int(round(ix - spr2.get_width() / 2 + drift2_x)),
+                             int(round(iy - spr2.get_height() / 2 + drift2_y))))
+
+        # Wehende Schneeflocken und feine Windschlieren (diagonal nach SW treibend, im Passkreis gehalten)
+        wind_x, wind_y = -0.92, 0.39
+        rad_lim = draw_r * 0.92
+        for u0, v0, spd, sz_f, is_streak, ph in self._snow_flakes:
+            # Kontinuierliches Wrappen im lokalen Pass-Quadrat (-1..1), dann kreisförmig begrenzen
+            t_shift = now * spd
+            fu = ((u0 + wind_x * t_shift + 1.0) % 2.0) - 1.0
+            fv = ((v0 + wind_y * t_shift + 0.10 * math.sin(now * 2.6 + ph) + 1.0) % 2.0) - 1.0
+            d2 = fu * fu + fv * fv
+            if d2 > 0.92:
+                continue
+            fx = ix + fu * rad_lim
+            fy = iy + fv * rad_lim
+            if is_streak:
+                slen = max(4.0, min(11.0, draw_r * 0.13))
+                pygame.draw.line(
+                    surf, c_streak,
+                    (int(round(fx)), int(round(fy))),
+                    (int(round(fx - wind_x * slen)), int(round(fy - wind_y * slen))),
+                    1,
+                )
+            else:
+                r_dot = max(1, int(round(sz_f * min(1.6, 0.75 + zoom * 0.22))))
+                pygame.draw.circle(surf, c_flake, (int(round(fx)), int(round(fy))), r_dot)
+
     def draw_over_routes(
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         mouse=None, lang="de", fonts=None, map_style="papier", fast_zoom=False,
     ):
-        """Zeichnet Leuchtfeuer (C.1) und weitere überlagernde Effekte über der Karte."""
+        """Zeichnet Leuchtfeuer (C.1), Caradhras-Schneesturm (C.3) und weitere Effekte über der Karte."""
         now = time.perf_counter()
+        self._draw_caradhras_storm(surf, view, base_w, base_h, map_w, map_h, zoom, day, now, fast_zoom=fast_zoom)
         self._draw_beacons(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
         if mouse is not None and fonts is not None and not fast_zoom:
             self._draw_beacon_tooltip(surf, mouse, map_w, map_h, lang, fonts)

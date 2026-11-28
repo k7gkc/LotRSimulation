@@ -89,5 +89,26 @@
       "mid": [78, 67, 58],
       "edge": [112, 100, 88]
     }
+  },
+  "caradhras_storm": {
+    "name": {
+      "de": "Schneesturm am Caradhras",
+      "en": "Snowstorm on Caradhras"
+    },
+    "start_date": "3019-01-11",
+    "start_day": 110,
+    "end_date": "3019-01-12",
+    "end_day": 111,
+    "end_exclusive_margin": 1.0,
+    "pos_1x": [3659.0, 1258.0],
+    "radius_1x": 64.0,
+    "detail_zoom": 1.5,
+    "flake_count": 56,
+    "colors": {
+      "veil": [244, 248, 255],
+      "swirl": [236, 244, 255],
+      "flake": [255, 255, 255],
+      "streak": [216, 232, 248]
+    }
   }
 }
