@@ -101,6 +101,12 @@ def _smoke_scenario(ctx):
     yield key_tap(pygame, pygame.K_b)
     yield []
 
+    for lk in (pygame.K_k, pygame.K_a, pygame.K_w, pygame.K_s, pygame.K_h):
+        yield key_tap(pygame, lk)
+        yield []
+        yield key_tap(pygame, lk)
+        yield []
+
     yield key_tap(pygame, pygame.K_c)
     yield []
     yield key_tap(pygame, pygame.K_c)

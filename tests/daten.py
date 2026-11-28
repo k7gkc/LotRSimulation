@@ -119,15 +119,23 @@ def _check_locations_and_waypoints(errors):
                 i += 1
 
 
+def _is_nonempty_text(v):
+    if isinstance(v, str):
+        return bool(v.strip())
+    if isinstance(v, list) and v:
+        return all(isinstance(x, str) and bool(x.strip()) for x in v)
+    return False
+
+
 def _check_bilingual_pair(obj, ctx_label, errors, de_key="de", en_key="en"):
     if not isinstance(obj, dict):
         errors.append(f"Erwartete Dict für {ctx_label}")
         return
     v_de = obj.get(de_key)
     v_en = obj.get(en_key)
-    if not isinstance(v_de, str) or not v_de.strip():
+    if not _is_nonempty_text(v_de):
         errors.append(f"Fehlender/leerer DE-Text ({de_key}) in {ctx_label}")
-    if not isinstance(v_en, str) or not v_en.strip():
+    if not _is_nonempty_text(v_en):
         errors.append(f"Fehlender/leerer EN-Text ({en_key}) in {ctx_label}")
 
 
@@ -218,7 +226,7 @@ def _check_translations(errors):
         _check_bilingual_pair(ch, f"map_labels.MORIA_CHAMBER_LABELS[{idx}]", errors)
 
     # 8. Künftige JSON-Dateien aus Paket B–D automatisch mitprüfen, sobald vorhanden
-    for rel in ("atmosphaere.json", "weitere_wege.json", "schlachten.json", "mondschrift.json"):
+    for rel in ("kartenschmuck.json", "mondschrift.json", "atmosphaere.json", "weitere_wege.json", "schlachten.json"):
         p = os.path.join(REPO_DIR, rel)
         if os.path.isfile(p):
             with open(p, encoding="utf-8") as f:

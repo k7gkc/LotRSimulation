@@ -1,0 +1,114 @@
+{
+  "_beschreibung": "Daten für Paket B.2 (Kartenschmuck): Kompassrose, Maßstabsleiste (geeicht am Auenland: 40 Wegstunden = 120 Meilen), Weltkarten-Rahmen, zweisprachige Kartusche, 5 eigene Schiffe & Seeungeheuer im offenen Meer sowie dezente Papier-Alterung.",
+  "scale_bar": {
+    "px_per_league_1x": 6.20,
+    "miles_per_league": 3,
+    "shire_width_px_1x": 248,
+    "shire_leagues": 40,
+    "unit_leagues_de": "Wegstunden",
+    "unit_leagues_en": "leagues",
+    "unit_miles_de": "Meilen",
+    "unit_miles_en": "miles",
+    "calibration_de": "Eichung: Auenland West–Ost = 40 Wegstunden (120 Meilen)",
+    "calibration_en": "Calibrated to The Shire W–E = 40 leagues (120 miles)"
+  },
+  "compass": {
+    "x": 2680.0,
+    "y": 1880.0,
+    "radius_1x": 112.0,
+    "min_zoom": 0.25,
+    "max_zoom": 3.4,
+    "cardinals_de": ["N", "O", "S", "W"],
+    "cardinals_en": ["N", "E", "S", "W"]
+  },
+  "cartouche": {
+    "x": 1650.0,
+    "y": 3380.0,
+    "width_1x": 1480.0,
+    "height_1x": 520.0,
+    "min_zoom": 0.20,
+    "max_zoom": 2.4,
+    "title_de": "Mittelerde",
+    "title_en": "Middle-earth",
+    "subtitle_de": "Ende des Dritten Zeitalters",
+    "subtitle_en": "End of the Third Age"
+  },
+  "border": {
+    "margin_1x": 24.0,
+    "inner_offset_1x": 14.0
+  },
+  "sea_art": [
+    {
+      "id": "ship_elven",
+      "kind": "elven_ship",
+      "x": 2560.0,
+      "y": 1460.0,
+      "size_1x": 96.0,
+      "flip_x": true,
+      "min_zoom": 0.35,
+      "max_zoom": 4.5,
+      "name_de": "Elbenschiff im Belegaer",
+      "name_en": "Elven Swan-ship in Belegaer"
+    },
+    {
+      "id": "ship_gondor",
+      "kind": "gondor_ship",
+      "x": 3340.0,
+      "y": 2240.0,
+      "size_1x": 92.0,
+      "flip_x": false,
+      "min_zoom": 0.35,
+      "max_zoom": 4.5,
+      "name_de": "Schiff Gondors in der Bucht von Belfalas",
+      "name_en": "Gondorian vessel in the Bay of Belfalas"
+    },
+    {
+      "id": "ship_corsair",
+      "kind": "corsair_ship",
+      "x": 3480.0,
+      "y": 2600.0,
+      "size_1x": 94.0,
+      "flip_x": true,
+      "min_zoom": 0.30,
+      "max_zoom": 4.5,
+      "name_de": "Korsarenschiff vor Umbar",
+      "name_en": "Corsair galley off Umbar"
+    },
+    {
+      "id": "serpent_belegaer",
+      "kind": "sea_serpent",
+      "x": 2140.0,
+      "y": 2180.0,
+      "size_1x": 235.0,
+      "flip_x": false,
+      "min_zoom": 0.20,
+      "max_zoom": 3.5,
+      "name_de": "Seeschlange im westlichen Belegaer",
+      "name_en": "Sea serpent in western Belegaer"
+    },
+    {
+      "id": "leviathan_south",
+      "kind": "leviathan",
+      "x": 2820.0,
+      "y": 2520.0,
+      "size_1x": 225.0,
+      "flip_x": true,
+      "min_zoom": 0.20,
+      "max_zoom": 3.5,
+      "name_de": "Seeungeheuer der südlichen See",
+      "name_en": "Sea monster of the southern seas"
+    }
+  ],
+  "aging": {
+    "fold_x_norm": 0.48,
+    "fold_y_norm": 0.42,
+    "vignette_alpha": 44,
+    "stains": [
+      {"x_norm": 0.355, "y_norm": 0.145, "r_1x": 115.0, "alpha": 16},
+      {"x_norm": 0.575, "y_norm": 0.235, "r_1x": 140.0, "alpha": 14},
+      {"x_norm": 0.440, "y_norm": 0.355, "r_1x": 125.0, "alpha": 14},
+      {"x_norm": 0.310, "y_norm": 0.380, "r_1x": 150.0, "alpha": 15},
+      {"x_norm": 0.525, "y_norm": 0.140, "r_1x": 100.0, "alpha": 13}
+    ]
+  }
+}

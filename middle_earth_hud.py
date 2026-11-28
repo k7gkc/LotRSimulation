@@ -47,7 +47,15 @@ REGION_OV = None                  # RegionOverlay-Instanz im Modus 'eigene' (ode
 WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
 MAP_LABELS = None                 # Dynamische zweisprachige Kartenbeschriftungen (DE/EN)
 CITY_ICONS = None                 # Handgezeichnete Städte- & Festungs-Icons ab Regionen-Zoom
+MAP_ART = None                    # Kartenschmuck (Kompassrose, Maßstab, Rahmen, Kartusche, Schiffe, B.2)
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
+SHOW_MAP_ART = True               # Kartenschmuck standardmäßig aktiv (Taste K)
+SHOW_ATMOSPHERE = True            # Atmosphäre (Taste A, Paket C)
+SHOW_OTHER_PATHS = True           # Weitere Wege (Taste W, Paket D)
+SHOW_BATTLES = True               # Schlachten & Heereszüge (Taste S, Paket D)
+LAYERS_MENU_OPEN = False          # Aufgeklapptes Ebenen-Menü oben rechts (Regel 6)
+SHOW_HELP = False                 # Tasten-Hilfe-Einblendung (Taste H, Regel 6)
+_LAYER_ITEM_RECTS = []            # [(rect, layer_id)] für Klicks im Ebenen-Menü
 MAP_STYLE = "papier"              # 'papier' (Pergament-Look) oder 'farbe' (Tolkien-Farb-Atlas, Taste C)
 _TILE_MAPS = {}                   # {'papier': TileMap, 'farbe': TileMap} für sofortiges Umschalten
 
@@ -1965,25 +1973,53 @@ def lang_btn_rect():
     return pygame.Rect(MAP_W - 132, 12, 42, 32)
 
 
-def borders_btn_rect():
-    return pygame.Rect(MAP_W - 246, 12, 108, 32)
+def layers_btn_rect():
+    return pygame.Rect(MAP_W - 234, 12, 96, 32)
+
+
+borders_btn_rect = layers_btn_rect
 
 
 def style_btn_rect():
-    return pygame.Rect(MAP_W - 350, 12, 98, 32)
+    return pygame.Rect(MAP_W - 338, 12, 98, 32)
+
+
+def _layer_entries():
+    """Alle 5 Ebenen für das Ebenen-Menü (Regel 6) mit aktuellem Status & Kurztaste."""
+    return [
+        ("borders",     tr(LANG, "layer_borders"),     "B", SHOW_WAR_BORDERS),
+        ("map_art",     tr(LANG, "layer_map_art"),     "K", SHOW_MAP_ART),
+        ("atmosphere",  tr(LANG, "layer_atmosphere"),  "A", SHOW_ATMOSPHERE),
+        ("other_paths", tr(LANG, "layer_other_paths"), "W", SHOW_OTHER_PATHS),
+        ("battles",     tr(LANG, "layer_battles"),     "S", SHOW_BATTLES),
+    ]
+
+
+def _toggle_layer(layer_id):
+    global SHOW_WAR_BORDERS, SHOW_MAP_ART, SHOW_ATMOSPHERE, SHOW_OTHER_PATHS, SHOW_BATTLES
+    if layer_id == "borders":
+        SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
+    elif layer_id == "map_art":
+        SHOW_MAP_ART = not SHOW_MAP_ART
+    elif layer_id == "atmosphere":
+        SHOW_ATMOSPHERE = not SHOW_ATMOSPHERE
+    elif layer_id == "other_paths":
+        SHOW_OTHER_PATHS = not SHOW_OTHER_PATHS
+    elif layer_id == "battles":
+        SHOW_BATTLES = not SHOW_BATTLES
 
 
 def draw_map_controls(surf, fonts, mouse, day=0.0):
-    """Umschaltknöpfe oben rechts auf der Karte + Ringkrieg-Phasenplakette oben links."""
+    """Umschaltknöpfe oben rechts (inkl. Ebenen-Menü nach Regel 6) + Ringkrieg-Phasenplakette oben links."""
+    global _LAYER_ITEM_RECTS
     btns = [(lang_btn_rect(), "lang"), (fullscreen_btn_rect(), "fs"), (sidebar_btn_rect(), "sb")]
-    if WAR_BORDERS is not None:
-        btns.insert(0, (borders_btn_rect(), "borders"))
+    btns.insert(0, (layers_btn_rect(), "layers"))
     if "farbe" in _TILE_MAPS:
         btns.insert(0, (style_btn_rect(), "style"))
     for rect, kind in btns:
         hov = rect.collidepoint(mouse)
         bg = (46, 41, 52) if hov else (28, 25, 32)
-        bd = GOLD if (hov or (kind == "borders" and SHOW_WAR_BORDERS) or (kind == "style" and MAP_STYLE == "farbe")) else (130, 114, 82)
+        bd = GOLD if (hov or (kind == "layers" and LAYERS_MENU_OPEN) or (kind == "style" and MAP_STYLE == "farbe")) else (130, 114, 82)
         pygame.draw.rect(surf, bg, rect, border_radius=6)
         pygame.draw.rect(surf, bd, rect, 1, border_radius=6)
         cx, cy = rect.center
@@ -1992,11 +2028,19 @@ def draw_map_controls(surf, fonts, mouse, day=0.0):
             col = GOLD if MAP_STYLE == "farbe" else (216, 206, 184)
             lbl = fonts["tiny"].render(stxt, True, col)
             surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
-        elif kind == "borders":
-            btxt = tr(LANG, "borders_on" if SHOW_WAR_BORDERS else "borders_off")
-            col = GOLD if SHOW_WAR_BORDERS else HUD_DIM
-            lbl = fonts["tiny"].render(btxt, True, col)
-            surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
+        elif kind == "layers":
+            ltxt = tr(LANG, "layers_btn")
+            col = GOLD if LAYERS_MENU_OPEN else (228, 218, 196)
+            lbl = fonts["tiny"].render(ltxt, True, col)
+            surf.blit(lbl, lbl.get_rect(center=(cx - 6, cy)))
+            # Sauberes gezeichnetes Dreieck statt Unicode-Pfeil (keine fehlende Glyphe auf macOS)
+            tx = rect.right - 13
+            ty = cy
+            if LAYERS_MENU_OPEN:
+                tri = [(tx - 4, ty + 2), (tx + 4, ty + 2), (tx, ty - 3)]
+            else:
+                tri = [(tx - 4, ty - 2), (tx + 4, ty - 2), (tx, ty + 3)]
+            pygame.draw.polygon(surf, col, tri)
         elif kind == "lang":
             lbl = fonts["panel_lbl"].render(tr(LANG, "lang_btn"), True, GOLD)
             surf.blit(lbl, lbl.get_rect(center=(cx, cy)))
@@ -2016,6 +2060,34 @@ def draw_map_controls(surf, fonts, mouse, day=0.0):
                 pygame.draw.line(surf, GOLD, (px, py), (px + sx * d, py), 2)
                 pygame.draw.line(surf, GOLD, (px, py), (px, py + sy * d), 2)
 
+    # Aufklappbares Ebenen-Menü (Regel 6)
+    _LAYER_ITEM_RECTS = []
+    if LAYERS_MENU_OPEN:
+        entries = _layer_entries()
+        mw_menu = 186
+        row_h = 28
+        mh_menu = len(entries) * row_h + 12
+        anchor = layers_btn_rect()
+        mx = max(8, min(MAP_W - mw_menu - 8, anchor.right - mw_menu))
+        my = anchor.bottom + 6
+        menu_rect = pygame.Rect(mx, my, mw_menu, mh_menu)
+        pygame.draw.rect(surf, (24, 21, 28), menu_rect, border_radius=7)
+        pygame.draw.rect(surf, GOLD, menu_rect, 1, border_radius=7)
+        for idx, (lid, label, key_lbl, enabled) in enumerate(entries):
+            rr = pygame.Rect(mx + 5, my + 6 + idx * row_h, mw_menu - 10, row_h - 2)
+            _LAYER_ITEM_RECTS.append((rr, lid))
+            if rr.collidepoint(mouse):
+                pygame.draw.rect(surf, (48, 43, 56), rr, border_radius=5)
+            # Häkchen-Kästchen
+            cb = pygame.Rect(rr.left + 8, rr.centery - 6, 12, 12)
+            pygame.draw.rect(surf, GOLD if enabled else (110, 100, 86), cb, 1, border_radius=2)
+            if enabled:
+                pygame.draw.rect(surf, GOLD, cb.inflate(-4, -4), border_radius=1)
+            t_col = (238, 228, 206) if enabled else HUD_DIM
+            surf.blit(fonts["panel_sm"].render(label, True, t_col), (cb.right + 8, rr.top + 4))
+            k_img = fonts["tiny"].render(key_lbl, True, (176, 162, 134))
+            surf.blit(k_img, k_img.get_rect(midright=(rr.right - 8, rr.centery)))
+
     # Ringkrieg-Phasenanzeige oben links (E2), wenn dynamische Grenzen aktiv sind
     if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
         phase_txt = WAR_BORDERS.current_phase_label(day, LANG)
@@ -2029,7 +2101,7 @@ def draw_map_controls(surf, fonts, mouse, day=0.0):
             ((156, 36, 30), "Mordor"),
         ]
         leg_w = sum(fonts["tiny"].size(n)[0] + 22 for _, n in fac_items)
-        right_reserve = 372 if "farbe" in _TILE_MAPS else 264
+        right_reserve = 360 if "farbe" in _TILE_MAPS else 256
         bw = min(MAP_W - right_reserve, max(s_ph.get_width() + 24, leg_w + 20))
         bh = s_lbl.get_height() + s_ph.get_height() + 26
         if bw > 140:
@@ -2046,6 +2118,50 @@ def draw_map_controls(surf, fonts, mouse, day=0.0):
                 pill.blit(fs, (fx + 12, fy))
                 fx += fs.get_width() + 22
             surf.blit(pill, (12, 12))
+
+
+def draw_help_overlay(surf, fonts):
+    """Kompakte Tasten-Hilfe (Taste H, Regel 6) – zweisprachig DE/EN."""
+    if not SHOW_HELP or MAP_W < 280 or MAP_H < 200:
+        return
+    w = min(460, MAP_W - 36)
+    h = min(310, MAP_H - 36)
+    box = pygame.Rect((MAP_W - w) // 2, (MAP_H - h) // 2, w, h)
+    panel = pygame.Surface((w, h), pygame.SRCALPHA)
+    pygame.draw.rect(panel, (24, 21, 28, 238), panel.get_rect(), border_radius=10)
+    pygame.draw.rect(panel, (*GOLD, 220), panel.get_rect(), 2, border_radius=10)
+    surf.blit(panel, box.topleft)
+
+    x = box.left + 20
+    y = box.top + 16
+    surf.blit(fonts["panel_big"].render(tr(LANG, "help_title"), True, GOLD), (x, y))
+    cl = fonts["tiny"].render(tr(LANG, "help_close"), True, HUD_DIM)
+    surf.blit(cl, cl.get_rect(topright=(box.right - 18, y + 6)))
+    y += 38
+    pygame.draw.line(surf, (86, 74, 54), (x, y), (box.right - 20, y), 1)
+    y += 12
+
+    col1_x = x
+    col2_x = box.left + w // 2 + 8
+    surf.blit(fonts["tiny"].render(tr(LANG, "help_sec_play"), True, GOLD), (col1_x, y))
+    surf.blit(fonts["tiny"].render(tr(LANG, "help_sec_layers"), True, GOLD), (col2_x, y))
+    y += 22
+
+    left_items = [
+        tr(LANG, "help_play"),
+        tr(LANG, "help_skip"),
+        tr(LANG, "help_zoom"),
+        tr(LANG, "help_style"),
+        tr(LANG, "help_lang"),
+        tr(LANG, "help_ui"),
+    ]
+    for i, txt in enumerate(left_items):
+        surf.blit(fonts["panel_sm"].render(txt, True, HUD_TEXT), (col1_x, y + i * 26))
+
+    for i, (_, label, key_lbl, enabled) in enumerate(_layer_entries()):
+        st = "✓" if enabled else "·"
+        line = f"{key_lbl}  ·  {label} ({st})"
+        surf.blit(fonts["panel_sm"].render(line, True, HUD_TEXT if enabled else HUD_DIM), (col2_x, y + i * 26))
 
 
 def draw_region_banner(surf, fonts, day=0.0, mouse=(0, 0)):
@@ -2732,7 +2848,9 @@ def _toggle_map_style():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, SHOW_WAR_BORDERS, SELECTED_REGION, MAP_STYLE
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART
+    global SHOW_WAR_BORDERS, SHOW_MAP_ART, SHOW_ATMOSPHERE, SHOW_OTHER_PATHS, SHOW_BATTLES
+    global LAYERS_MENU_OPEN, SHOW_HELP, SELECTED_REGION, MAP_STYLE
     args = parse_app_args()
     LANG = args.lang
     map_cfg = resolve_map_selection(args.map, args.map_data)
@@ -2791,15 +2909,18 @@ def main():
         from war_borders import WarBorders
         from map_labels import MapLabels
         from city_icons import CityIcons
+        from kartenschmuck import MapArt
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
         MAP_LABELS = MapLabels.load()
         CITY_ICONS = CityIcons.load()
+        MAP_ART = MapArt.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
         MAP_LABELS = None
         CITY_ICONS = None
+        MAP_ART = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -2853,7 +2974,11 @@ def main():
                         bg = scale_background(raw)
             elif event.type == pygame.KEYDOWN:
                 if event.key in (pygame.K_ESCAPE, pygame.K_q):
-                    if event.key == pygame.K_ESCAPE and SELECTED_REGION is not None:
+                    if event.key == pygame.K_ESCAPE and SHOW_HELP:
+                        SHOW_HELP = False
+                    elif event.key == pygame.K_ESCAPE and LAYERS_MENU_OPEN:
+                        LAYERS_MENU_OPEN = False
+                    elif event.key == pygame.K_ESCAPE and SELECTED_REGION is not None:
                         SELECTED_REGION = None
                     elif event.key == pygame.K_ESCAPE and FULLSCREEN:
                         screen = _toggle_fullscreen(screen)
@@ -2873,6 +2998,16 @@ def main():
                     _toggle_language()
                 elif event.key == pygame.K_b:
                     SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
+                elif event.key == pygame.K_k:
+                    SHOW_MAP_ART = not SHOW_MAP_ART
+                elif event.key == pygame.K_a:
+                    SHOW_ATMOSPHERE = not SHOW_ATMOSPHERE
+                elif event.key == pygame.K_w:
+                    SHOW_OTHER_PATHS = not SHOW_OTHER_PATHS
+                elif event.key == pygame.K_s:
+                    SHOW_BATTLES = not SHOW_BATTLES
+                elif event.key == pygame.K_h:
+                    SHOW_HELP = not SHOW_HELP
                 elif event.key == pygame.K_c:
                     nxt = _toggle_map_style()
                     if nxt is not None:
@@ -2889,18 +3024,32 @@ def main():
                     set_zoom(ZOOM * (1.09 ** step_y), focus=(mx, my))
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 pos = event.pos
-                if "farbe" in _TILE_MAPS and style_btn_rect().collidepoint(pos):
+                hit_layer_item = None
+                if LAYERS_MENU_OPEN:
+                    for rr, lid in _LAYER_ITEM_RECTS:
+                        if rr.collidepoint(pos):
+                            hit_layer_item = lid
+                            break
+                if hit_layer_item is not None:
+                    _toggle_layer(hit_layer_item)
+                elif layers_btn_rect().collidepoint(pos):
+                    LAYERS_MENU_OPEN = not LAYERS_MENU_OPEN
+                elif "farbe" in _TILE_MAPS and style_btn_rect().collidepoint(pos):
+                    LAYERS_MENU_OPEN = False
                     nxt = _toggle_map_style()
                     if nxt is not None:
                         tile_map = nxt
-                elif WAR_BORDERS is not None and borders_btn_rect().collidepoint(pos):
-                    SHOW_WAR_BORDERS = not SHOW_WAR_BORDERS
                 elif lang_btn_rect().collidepoint(pos):
+                    LAYERS_MENU_OPEN = False
                     _toggle_language()
                 elif sidebar_btn_rect().collidepoint(pos):
+                    LAYERS_MENU_OPEN = False
                     _toggle_sidebar()
                 elif fullscreen_btn_rect().collidepoint(pos):
+                    LAYERS_MENU_OPEN = False
                     screen = _toggle_fullscreen(screen)
+                elif LAYERS_MENU_OPEN:
+                    LAYERS_MENU_OPEN = False
                 elif _DETAIL_CLOSE_RECT is not None and _DETAIL_CLOSE_RECT.collidepoint(pos):
                     SELECTED_REGION = None
                 elif _DETAIL_CARD_RECT is not None and _DETAIL_CARD_RECT.collidepoint(pos):
@@ -2973,6 +3122,9 @@ def main():
         draw_map_background(screen, bg, sharp, tile_map, fast_zoom=zooming)
         screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))
         view = current_view()
+        if MAP_ART is not None and SHOW_MAP_ART:
+            MAP_ART.draw_under_routes(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG,
+                                      map_style=MAP_STYLE, fast_zoom=zooming)
         if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
             WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
         if REGION_OV is not None:
@@ -3000,8 +3152,11 @@ def main():
         if MAP_LABELS is not None:
             moria_sel = REGION_OV is not None and REGION_OV.is_moria_region(SELECTED_REGION)
             MAP_LABELS.draw_moria_chambers(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, moria_sel, LANG)
+        if MAP_ART is not None and SHOW_MAP_ART:
+            MAP_ART.draw_hud_overlay(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE)
         draw_region_banner(screen, fonts, day=day, mouse=mouse)
         draw_map_controls(screen, fonts, mouse, day=day)
+        draw_help_overlay(screen, fonts)
         screen.set_clip(None)
         draw_panel(screen, fonts, minute, day, playing)
         draw_bottom_bar(screen, fonts, minute, speed, ZOOM, playing, mouse=mouse)
