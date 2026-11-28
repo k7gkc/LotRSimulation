@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "map_size": [8192, 5632],
+  "outcome_styles": {
+    "free": {
+      "label": {"de": "Sieg der Freien Völker", "en": "Victory of the Free Peoples"},
+      "color": [58, 108, 158],
+      "pale": [116, 146, 176]
+    },
+    "enemy": {
+      "label": {"de": "Vorstoß der Schattenmächte", "en": "Advance of the Shadow"},
+      "color": [158, 52, 46],
+      "pale": [166, 108, 102]
+    },
+    "contested": {
+      "label": {"de": "Abwehr / Rückzug unter Verlusten", "en": "Hard-fought escape / losses"},
+      "color": [146, 118, 66],
+      "pale": [158, 140, 104]
+    }
+  },
+  "battles": [
+    {
+      "id": "weathertop",
+      "name": {"de": "Überfall auf der Wetterspitze", "en": "Attack on Weathertop"},
+      "date_display": {"de": "6. Okt. 3018", "en": "Oct 6, 3018"},
+      "start_date": "3018-10-06",
+      "start_day": 13,
+      "end_date": "3018-10-06",
+      "end_day": 13,
+      "pos_1x": [3330.0, 1050.0],
+      "side_theater": false,
+      "outcome_side": "contested",
+      "opponents": {"de": "Aragorn & vier Hobbits vs. fünf Nazgûl", "en": "Aragorn & four Hobbits vs. five Nazgûl"},
+      "outcome": {"de": "Angreifer vertrieben, Frodo durch Morgulklinge verwundet", "en": "Attackers driven back, Frodo wounded by a Morgul-blade"},
+      "summary": {
+        "de": "In der Nacht greifen fünf Ringgeister das Lager am Fuß der alten Warte an. Mit Feuer vertreibt Streicher sie, doch Frodo trägt eine schwere Klingenwunde davon.",
+        "en": "At night five Ringwraiths assail the camp beneath the ruined watchtower. Strider drives them off with fire, yet Frodo suffers a grave blade wound."
+      },
+      "groups": ["The Fellowship"]
+    },
+    {
+      "id": "ford_of_bruinen",
+      "name": {"de": "Furt des Bruinen", "en": "Ford of Bruinen"},
+      "date_display": {"de": "20. Okt. 3018", "en": "Oct 20, 3018"},
+      "start_date": "3018-10-20",
+      "start_day": 27,
+      "end_date": "3018-10-20",
+      "end_day": 27,
+      "pos_1x": [3602.1, 1071.1],
+      "side_theater": false,
+      "outcome_side": "free",
+      "opponents": {"de": "Frodo & Verteidiger Bruchtals vs. alle neun Nazgûl", "en": "Frodo & Rivendell's defenders vs. all nine Nazgûl"},
+      "outcome": {"de": "Sieg der Freien Völker – die Flut reißt die Reiter fort", "en": "Free Peoples victory – the rising flood sweeps the Riders away"},
+      "summary": {
+        "de": "Kurz vor dem rettenden Ufer holen die neun Schwarzen Reiter Frodo ein. Eine gewaltige Sturzflut des Bruinen zerstört ihre Pferde und zwingt sie zur Flucht nach Mordor.",
+        "en": "Just across the river border the nine Black Riders close in on Frodo. A sudden surge of the Bruinen shatters their mounts and forces them back toward Mordor."
+      },
+      "groups": ["The Fellowship"]
+    },
+    {
+      "id": "moria_mazarbul",
+      "name": {"de": "Kammer von Mazarbul & Brücke von Khazad-dûm", "en": "Chamber of Mazarbul & Bridge of Khazad-dûm"},
+      "date_display": {"de": "15. Jan. 3019", "en": "Jan 15, 3019"},
+      "start_date": "3019-01-15",
+      "start_day": 114,
+      "end_date": "3019-01-15",
+      "end_day": 114,
+      "pos_1x": [3697.5, 1301.5],
+      "side_theater": false,
+      "outcome_side": "contested",
+      "opponents": {"de": "Die neun Gefährten vs. Moria-Orks, Höhlentroll & Balrog", "en": "The Fellowship vs. Moria Orcs, cave-troll & Balrog"},
+      "outcome": {"de": "Durchbruch ins Osttal, Gandalf stürzt mit dem Balrog", "en": "Escape to Dimrill Dale, Gandalf falls with the Balrog"},
+      "summary": {
+        "de": "Nach dem Gefecht an Balins Grab versperrt ein Balrog den Ausgang über die schmale Steinbrücke. Gandalf sprengt den Bogen, rettet die Gefährten und stürzt selbst in die Tiefe.",
+        "en": "After fighting at Balin's tomb, a Balrog blocks the narrow stone bridge near the East-gate. Gandalf breaks the span to save the company and plunges into the abyss."
+      },
+      "groups": ["The Fellowship"]
+    },
+    {
+      "id": "fords_of_isen_1",
+      "name": {"de": "Erste Schlacht an den Furten des Isen", "en": "First Battle of the Fords of Isen"},
+      "date_display": {"de": "25. Feb. 3019", "en": "Feb 25, 3019"},
+      "start_date": "3019-02-25",
+      "start_day": 155,
+      "end_date": "3019-02-25",
+      "end_day": 155,
+      "pos_1x": [3538.2, 1595.9],
+      "side_theater": false,
+      "outcome_side": "contested",
+      "opponents": {"de": "Westmark-Aufgebot unter Théodred vs. Truppen Isengarts", "en": "West-mark riders under Théodred vs. Isengard forces"},
+      "outcome": {"de": "Furten zunächst gehalten, doch Prinz Théodred fällt", "en": "Fords held for the day, yet Prince Théodred is slain"},
+      "summary": {
+        "de": "Sarumans Verbände stoßen gezielt gegen den Erben Rohans an der Isen-Furt vor. Elfhelms Entsatz rettet die Stellung, aber Théodred erliegt seinen Verletzungen.",
+        "en": "Saruman's troops strike directly at Rohan's heir guarding the river crossing. Reinforcements under Elfhelm preserve the ford, but Théodred dies of his wounds."
+      },
+      "groups": []
+    },
+    {
+      "id": "amon_hen",
+      "name": {"de": "Gefecht am Amon Hen", "en": "Skirmish at Amon Hen"},
+      "date_display": {"de": "26. Feb. 3019", "en": "Feb 26, 3019"},
+      "start_date": "3019-02-26",
+      "start_day": 156,
+      "end_date": "3019-02-26",
+      "end_day": 156,
+      "pos_1x": [4018.0, 1649.0],
+      "side_theater": false,
+      "outcome_side": "contested",
+      "opponents": {"de": "Die Gefährten vs. Uruk-hai aus Isengart & Mordor-Orks", "en": "The Fellowship vs. Isengard Uruk-hai & Mordor Orcs"},
+      "outcome": {"de": "Bruch der Gemeinschaft – Boromir fällt, Merry & Pippin verschleppt", "en": "Breaking of the Fellowship – Boromir falls, Merry & Pippin captured"},
+      "summary": {
+        "de": "Am Westufer des Nen Hithoel überfallen Uruk-hai das Lager und zerstreuen die Gemeinschaft. Boromir fällt bei der Verteidigung von Merry und Pippin, während Frodo und Sam nach Osten übersetzen.",
+        "en": "On the western shore of Nen Hithoel, Uruk-hai ambush the camp and scatter the company. Boromir dies defending Merry and Pippin while Frodo and Sam cross eastward."
+      },
+      "groups": ["The Fellowship"]
+    },
+    {
+      "id": "fords_of_isen_2",
+      "name": {"de": "Zweite Schlacht an den Furten des Isen", "en": "Second Battle of the Fords of Isen"},
+      "date_display": {"de": "2. März 3019", "en": "Mar 2, 3019"},
+      "start_date": "3019-03-02",
+      "start_day": 162,
+      "end_date": "3019-03-02",
+      "end_day": 162,
+      "pos_1x": [3538.2, 1595.9],
+      "side_theater": false,
+      "outcome_side": "enemy",
+      "opponents": {"de": "Erkenbrands Westmark-Reiter vs. Hauptheer Isengarts", "en": "Erkenbrand's Westfold riders vs. Main host of Isengard"},
+      "outcome": {"de": "Sieg Isengarts – Durchbruch in die Westfold", "en": "Isengard victory – breakthrough into the Westfold"},
+      "summary": {
+        "de": "Saruman wirft seine volle Streitmacht über den Isen und zersprengt die Verteidiger der Westmark. Der Weg zur Hornburg in Helms Klamm liegt für das Invasionsheer offen.",
+        "en": "Saruman commits his full army across the Isen and scatters the defenders of the Westfold. The road to the Hornburg in Helm's Deep now lies open to the invaders."
+      },
+      "groups": []
+    },
+    {
+      "id": "isengard_ents",
+      "name": {"de": "Angriff der Ents auf Isengart", "en": "Last March of the Ents on Isengard"},
+      "date_display": {"de": "2.–3. März 3019", "en": "Mar 2–3, 3019"},
+      "start_date": "3019-03-02",
+      "start_day": 162,
+      "end_date": "3019-03-03",
+      "end_day": 163,
+      "pos_1x": [3528.9, 1534.3],
+      "side_theater": false,
+      "outcome_side": "free",
+      "opponents": {"de": "Ents & Huorns aus Fangorn vs. Garnison Isengarts", "en": "Ents & Huorns of Fangorn vs. Isengard garrison"},
+      "outcome": {"de": "Sieg der Ents – Ringwall geschleift, Saruman im Orthanc eingeschlossen", "en": "Ent victory – ring-wall shattered, Saruman trapped in Orthanc"},
+      "summary": {
+        "de": "Nach dem Entthing stürmen die Baumhirten das Tal von Nan Curunír, brechen die Mauern und leiten den Isen in die Schmiedegruben. Sarumans Kriegsmaschine ist ausgeschaltet.",
+        "en": "Following the Entmoot, the tree-herders storm Nan Curunír, tear down the walls, and flood the pits with the Isen. Saruman's war-industry is dismantled."
+      },
+      "groups": ["Pippin"]
+    },
+    {
+      "id": "hornburg",
+      "name": {"de": "Schlacht um die Hornburg (Helms Klamm)", "en": "Battle of the Hornburg (Helm's Deep)"},
+      "date_display": {"de": "3.–4. März 3019", "en": "Mar 3–4, 3019"},
+      "start_date": "3019-03-03",
+      "start_day": 163,
+      "end_date": "3019-03-04",
+      "end_day": 164,
+      "pos_1x": [3569.0, 1650.7],
+      "side_theater": false,
+      "outcome_side": "free",
+      "opponents": {"de": "Rohan & Gefährten vs. 10.000 Uruk-hai & Dunländer", "en": "Rohan & companions vs. 10,000 Uruk-hai & Dunlendings"},
+      "outcome": {"de": "Sieg Rohans – die Hornburg hält, Entsatz im Morgengrauen", "en": "Rohan victory – the Hornburg holds, relief arrives at dawn"},
+      "summary": {
+        "de": "Trotz der Sprengung der Klamm-Mauer halten die Verteidiger die Hornburg die ganze Nacht. Bei Sonnenaufgang zerschmettern Gandalf, Erkenbrand und der Huorn-Wald das Belagerungsheer.",
+        "en": "Even after the Deeping Wall is breached, the defenders hold the Hornburg through the night. At dawn Gandalf, Erkenbrand, and the Huorns crush the besieging host."
+      },
+      "groups": ["Aragorn, Legolas & Gimli", "Gandalf the White"]
+    },
+    {
+      "id": "osgiliath_rammas",
+      "name": {"de": "Kämpfe um Osgiliath und Rammas Echor", "en": "Battle of Osgiliath and the Rammas Echor"},
+      "date_display": {"de": "12.–13. März 3019", "en": "Mar 12–13, 3019"},
+      "start_date": "3019-03-12",
+      "start_day": 172,
+      "end_date": "3019-03-13",
+      "end_day": 173,
+      "pos_1x": [4131.0, 1877.0],
+      "side_theater": false,
+      "outcome_side": "enemy",
+      "opponents": {"de": "Gondors Garnison unter Faramir vs. Heer aus Minas Morgul", "en": "Gondor garrison under Faramir vs. Host of Minas Morgul"},
+      "outcome": {"de": "Sieg Mordors – Anduin-Übergang erzwungen, Pelennor überrannt", "en": "Mordor victory – Anduin crossed, Pelennor overrun"},
+      "summary": {
+        "de": "Das Heer des Hexenkönigs erzwingt den Flussübergang bei Osgiliath und durchbricht den äußeren Schutzwall. Faramirs Nachhut weicht unter schweren Verlusten nach Minas Tirith zurück.",
+        "en": "The Witch-king's army forces the crossing at Osgiliath and breaches the outer Pelennor wall. Faramir's rearguard falls back to Minas Tirith under heavy losses."
+      },
+      "groups": ["Gandalf the White", "Pippin"]
+    },
+    {
+      "id": "pelargir",
+      "name": {"de": "Schlacht bei Pelargir", "en": "Battle of Pelargir"},
+      "date_display": {"de": "13. März 3019", "en": "Mar 13, 3019"},
+      "start_date": "3019-03-13",
+      "start_day": 173,
+      "end_date": "3019-03-13",
+      "end_day": 173,
+      "pos_1x": [4027.4, 2057.3],
+      "side_theater": false,
+      "outcome_side": "free",
+      "opponents": {"de": "Aragorn, Graue Schar & Heer der Toten vs. Korsaren von Umbar", "en": "Aragorn, Grey Company & Army of the Dead vs. Corsairs of Umbar"},
+      "outcome": {"de": "Sieg der Freien Völker – Korsarenflotte erobert", "en": "Free Peoples victory – Corsair fleet captured"},
+      "summary": {
+        "de": "Das Schattenheer der Eidbrecher jagt die Besatzungen der Korsarenschiffe in kopflose Flucht. Aragorn entlässt die Toten aus ihrem Schwur und sammelt Süd-Gondors Aufgebot für die Fahrt nach Norden.",
+        "en": "The spectral Oathbreakers drive the Corsair crews off their ships in panic. Aragorn releases the Dead from their oath and gathers southern Gondor's levies to sail north."
+      },
+      "groups": ["Aragorn, Legolas & Gimli"]
+    },
+    {
+      "id": "pelennor",
+      "name": {"de": "Schlacht auf den Pelennor-Feldern", "en": "Battle of the Pelennor Fields"},
+      "date_display": {"de": "15. März 3019", "en": "Mar 15, 3019"},
+      "start_date": "3019-03-15",
+      "start_day": 175,
+      "end_date": "3019-03-15",
+      "end_day": 175,
+      "pos_1x": [4117.3, 1883.5],
+      "side_theater": false,
+      "outcome_side": "free",
+      "opponents": {"de": "Gondor, Rohan & Aragorns Entsatz vs. Mordor & Haradrim", "en": "Gondor, Rohan & Aragorn's relief vs. Mordor & Haradrim"},
+      "outcome": {"de": "Sieg der Freien Völker – Minas Tirith hält, Belagerung gebrochen", "en": "Free Peoples victory – Minas Tirith holds, siege broken"},
+      "summary": {
+        "de": "Der Reiterangriff Rohans sprengt die Belagerung, der Hexenkönig fällt vor den Mauern, und Aragorns Eintreffen am Harlond besiegelt die Niederlage von Mordors Hauptheer.",
+        "en": "Rohan's cavalry charge shatters the siege lines, the Witch-king falls on the field, and Aragorn's landing at Harlond seals the defeat of Mordor's main host."
+      },
+      "groups": ["Aragorn, Legolas & Gimli", "Merry", "Pippin", "Gandalf the White"]
+    },
+    {
+      "id": "morannon",
+      "name": {"de": "Schlacht am Morannon (Schwarzes Tor)", "en": "Battle of the Morannon (Black Gate)"},
+      "date_display": {"de": "25. März 3019", "en": "Mar 25, 3019"},
+      "start_date": "3019-03-25",
+      "start_day": 185,
+      "end_date": "3019-03-25",
+      "end_day": 185,
+      "pos_1x": [4215.6, 1710.1],
+      "side_theater": false,
+      "outcome_side": "free",
+      "opponents": {"de": "Heer des Westens vs. Streitmacht Mordors", "en": "Host of the West vs. Armies of Mordor"},
+      "outcome": {"de": "Endgültiger Sieg mit der Vernichtung des Einen Rings", "en": "Decisive victory as the One Ring is destroyed"},
+      "summary": {
+        "de": "Vor dem Schwarzen Tor bindet das kleine Heer des Westens Saurons gesamte Aufmerksamkeit. Als der Ring im Schicksalsberg vergeht, bricht Mordors Herrschaft augenblicklich zusammen.",
+        "en": "Before the Black Gate the small Host of the West draws all of Sauron's attention. When the Ring perishes in Mount Doom, Mordor's dominion collapses at once."
+      },
+      "groups": ["Aragorn, Legolas & Gimli", "Pippin", "Gandalf the White"]
+    },
+    {
+      "id": "lorien_assaults",
+      "name": {"de": "Angriffe auf Lothlórien", "en": "Assaults on Lothlórien"},
+      "date_display": {"de": "11.–22. März 3019", "en": "Mar 11–22, 3019"},
+      "start_date": "3019-03-11",
+      "start_day": 171,
+      "end_date": "3019-03-22",
+      "end_day": 182,
+      "pos_1x": [3878.0, 1344.0],
+      "side_theater": true,
+      "outcome_side": "free",
+      "opponents": {"de": "Galadhrim von Lórien vs. Truppen aus Dol Guldur", "en": "Galadhrim of Lórien vs. Forces from Dol Guldur"},
+      "outcome": {"de": "Sieg der Freien Völker – alle drei Vorstöße abgewiesen", "en": "Free Peoples victory – all three assaults repelled"},
+      "summary": {
+        "de": "Dreimal (am 11., 15. und 22. März) dringen Heere aus Dol Guldur an die Grenzen des Goldenen Waldes vor. Die Elben wehren jeden Angriff erfolgreich ab.",
+        "en": "Three times (March 11, 15, and 22) armies from Dol Guldur strike the borders of the Golden Wood. The Elves turn back every assault."
+      },
+      "groups": []
+    },
+    {
+      "id": "dale_erebor",
+      "name": {"de": "Schlacht um Thal und den Einsamen Berg", "en": "Battle of Dale and Erebor"},
+      "date_display": {"de": "17.–27. März 3019", "en": "Mar 17–27, 3019"},
+      "start_date": "3019-03-17",
+      "start_day": 177,
+      "end_date": "3019-03-27",
+      "end_day": 187,
+      "pos_1x": [4339.7, 894.0],
+      "side_theater": true,
+      "outcome_side": "free",
+      "opponents": {"de": "Menschen von Thal & Zwerge vom Erebor vs. Ostlinge", "en": "Men of Dale & Dwarves of Erebor vs. Easterlings"},
+      "outcome": {"de": "Sieg nach Belagerung – König Brand und Dáin Eisenfuß fallen", "en": "Victory after siege – King Brand and Dáin Ironfoot fall"},
+      "summary": {
+        "de": "Ein großes Ostling-Heer drängt Zwerge und Menschen in den Berg zurück. Nach der Nachricht von Saurons Fall sprengt ein Ausfall am 27. März die Belagerung im Norden.",
+        "en": "A massive Easterling host drives the Dwarves and Men back into the mountain. Once news of Sauron's downfall arrives, a sortie on March 27 breaks the northern siege."
+      },
+      "groups": []
+    },
+    {
+      "id": "fall_of_dol_guldur",
+      "name": {"de": "Fall von Dol Guldur", "en": "Fall of Dol Guldur"},
+      "date_display": {"de": "28. März 3019", "en": "Mar 28, 3019"},
+      "start_date": "3019-03-28",
+      "start_day": 188,
+      "end_date": "3019-03-28",
+      "end_day": 188,
+      "pos_1x": [4031.6, 1328.7],
+      "side_theater": true,
+      "outcome_side": "free",
+      "opponents": {"de": "Elben von Lórien unter Celeborn & Galadriel vs. Dol Guldur", "en": "Elves of Lórien under Celeborn & Galadriel vs. Dol Guldur"},
+      "outcome": {"de": "Sieg der Freien Völker – Festung geschleift, Düsterwald befreit", "en": "Free Peoples victory – fortress razed, Mirkwood freed"},
+      "summary": {
+        "de": "Celeborn führt die Galadhrim über den Anduin und erstürmt die dunkle Feste im südlichen Düsterwald. Galadriel legt die Mauern nieder und reinigt den Hügel.",
+        "en": "Celeborn leads the Galadhrim across the Anduin and storms the dark stronghold in southern Mirkwood. Galadriel casts down its walls and cleanses the hill."
+      },
+      "groups": []
+    }
+  ]
+}

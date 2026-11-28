@@ -52,6 +52,7 @@ MOON_RUNES = None                 # Versteckte Mondschrift (Moria-Westtor & Lór
 ATMOSPHERE = None                 # Atmosphäre auf der Zeitleiste (Leuchtfeuer, Schatten, Sturm, Auge, Paket C)
 OTHER_PATHS = None                # Weitere Wege (Schwarze Reiter, Gollum, Uruk-hai, Korsaren, Morgul, D.1)
 OTHER_PATH_ROWS = []              # [(pygame.Rect, path_id)] für Einzel-Umschalter in der Legende
+BATTLES = None                    # Schlachten & Heereszüge (Paket D.2 & D.3)
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
 SHOW_MAP_ART = True               # Kartenschmuck standardmäßig aktiv (Taste K)
 SHOW_ATMOSPHERE = True            # Atmosphäre (Taste A, Paket C)
@@ -2893,7 +2894,7 @@ def _toggle_map_style():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES, ATMOSPHERE, OTHER_PATHS
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES, ATMOSPHERE, OTHER_PATHS, BATTLES
     global SHOW_WAR_BORDERS, SHOW_MAP_ART, SHOW_ATMOSPHERE, SHOW_OTHER_PATHS, SHOW_BATTLES
     global LAYERS_MENU_OPEN, SHOW_HELP, SELECTED_REGION, MAP_STYLE
     args = parse_app_args()
@@ -2958,6 +2959,7 @@ def main():
         from mondschrift import MoonRunes
         from atmosphaere import AtmosphereLayer
         from weitere_wege import OtherPathsLayer
+        from schlachten import BattlesLayer
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
         MAP_LABELS = MapLabels.load()
@@ -2966,6 +2968,7 @@ def main():
         MOON_RUNES = MoonRunes.load()
         ATMOSPHERE = AtmosphereLayer.load()
         OTHER_PATHS = OtherPathsLayer.load()
+        BATTLES = BattlesLayer.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
@@ -2975,6 +2978,7 @@ def main():
         MOON_RUNES = None
         ATMOSPHERE = None
         OTHER_PATHS = None
+        BATTLES = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -3033,6 +3037,8 @@ def main():
                         SHOW_HELP = False
                     elif event.key == pygame.K_ESCAPE and LAYERS_MENU_OPEN:
                         LAYERS_MENU_OPEN = False
+                    elif event.key == pygame.K_ESCAPE and BATTLES is not None and BATTLES.selected_id is not None:
+                        BATTLES.clear_selection()
                     elif event.key == pygame.K_ESCAPE and SELECTED_REGION is not None:
                         SELECTED_REGION = None
                     elif event.key == pygame.K_ESCAPE and FULLSCREEN:
@@ -3062,6 +3068,8 @@ def main():
                     SHOW_OTHER_PATHS = not SHOW_OTHER_PATHS
                 elif event.key == pygame.K_s:
                     SHOW_BATTLES = not SHOW_BATTLES
+                    if not SHOW_BATTLES and BATTLES is not None:
+                        BATTLES.clear_selection()
                 elif event.key == pygame.K_h:
                     SHOW_HELP = not SHOW_HELP
                 elif event.key == pygame.K_c:
@@ -3110,6 +3118,10 @@ def main():
                     SELECTED_REGION = None
                 elif _DETAIL_CARD_RECT is not None and _DETAIL_CARD_RECT.collidepoint(pos):
                     pass  # Klick im Detailfenster nicht an die Karte durchreichen
+                elif BATTLES is not None and SHOW_BATTLES and BATTLES._close_rect is not None and BATTLES._close_rect.collidepoint(pos):
+                    BATTLES.clear_selection()
+                elif BATTLES is not None and SHOW_BATTLES and BATTLES._card_rect is not None and BATTLES._card_rect.collidepoint(pos):
+                    pass  # Klick in der Schlacht-Karte nicht an die Karte durchreichen
                 elif OTHER_PATHS is not None and SIDEBAR_OPEN and any(r.collidepoint(pos) for r, _ in OTHER_PATH_ROWS):
                     for rr, pid in OTHER_PATH_ROWS:
                         if rr.collidepoint(pos):
@@ -3139,16 +3151,19 @@ def main():
                     pan_start = pos
                     pan_moved = False
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-                if drag == "pan" and not pan_moved and REGION_OV is not None:
-                    # Sauberer Klick ohne Ziehen -> Region auswählen / abwählen!
+                if drag == "pan" and not pan_moved:
                     pos = event.pos
                     if pos[0] < MAP_W and pos[1] < MAP_H:
-                        clicked = REGION_OV.region_at_norm(screen_to_norm(pos[0], pos[1]), ZOOM, LANG)
-                        if clicked is not None and clicked[1] > 0:
-                            sel = (clicked[0], clicked[1])
-                            SELECTED_REGION = None if SELECTED_REGION == sel else sel
-                        else:
-                            SELECTED_REGION = None
+                        if BATTLES is not None and SHOW_BATTLES and BATTLES.handle_click(pos):
+                            pass
+                        elif REGION_OV is not None:
+                            # Sauberer Klick ohne Ziehen -> Region auswählen / abwählen!
+                            clicked = REGION_OV.region_at_norm(screen_to_norm(pos[0], pos[1]), ZOOM, LANG)
+                            if clicked is not None and clicked[1] > 0:
+                                sel = (clicked[0], clicked[1])
+                                SELECTED_REGION = None if SELECTED_REGION == sel else sel
+                            else:
+                                SELECTED_REGION = None
                 drag = None
                 pan_start = None
                 pan_moved = False
@@ -3210,6 +3225,8 @@ def main():
                 screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, day, minute,
                 map_style=MAP_STYLE, fast_zoom=zooming,
             )
+        if BATTLES is not None and SHOW_BATTLES:
+            BATTLES.draw_marches(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, fast_zoom=zooming)
         hover_station_names = None
         if HOVER_TRACK is not None:
             ht_obj = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
@@ -3229,6 +3246,11 @@ def main():
             )
         draw_tracks(screen, day, fast_zoom=zooming)
         draw_fallen(screen, day)
+        if BATTLES is not None and SHOW_BATTLES:
+            BATTLES.draw_markers(
+                screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM,
+                mouse=mouse, suppress_hover=(HOVER_TRACK is not None or LAYERS_MENU_OPEN),
+            )
         if MAP_LABELS is not None:
             moria_sel = REGION_OV is not None and REGION_OV.is_moria_region(SELECTED_REGION)
             MAP_LABELS.draw_moria_chambers(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, moria_sel, LANG)
@@ -3242,6 +3264,11 @@ def main():
         if MAP_ART is not None and SHOW_MAP_ART:
             MAP_ART.draw_hud_overlay(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE)
         draw_region_banner(screen, fonts, day=day, mouse=mouse)
+        if BATTLES is not None and SHOW_BATTLES:
+            BATTLES.draw_card(
+                screen, fonts, day, MAP_W, MAP_H, lang=LANG,
+                has_region_card=(SELECTED_REGION is not None),
+            )
         draw_map_controls(screen, fonts, mouse, day=day)
         if MOON_RUNES is not None and SHOW_MAP_ART:
             MOON_RUNES.draw_hud_and_tooltip(
