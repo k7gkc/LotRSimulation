@@ -54,7 +54,9 @@ _SYMBOL_LAYER_RANK = {
     "dead_tree": 2, "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
     "mtn_sharp": 2, "mtn_round": 2, "mtn_crag": 2, "mtn_snow": 2, "mtn_mordor": 2,
     "mtn_volcano": 2, "mtn_erebor": 2, "mtn_caradhras": 2, "mtn_gundabad": 2,
-    "ruin_arnor": 3, "ruin_elven": 3, "elven_spire": 3, "angmar_spire": 3, "oasis": 3,
+    "ruin_arnor": 3, "ruin_elven": 3, "relic_ancient": 3, "elven_spire": 3, "angmar_spire": 3, "oasis": 3,
+    "landmark_weathertop": 3, "landmark_elostirion": 3, "landmark_annuminas": 3,
+    "landmark_fornost": 3, "landmark_ost_edhil": 3, "landmark_tharbad": 3, "landmark_carn_dum": 3,
     "village": 3, "village_shire": 3, "village_rohan": 3, "village_gondor": 3, "village_harad": 3, "village_rhun": 3,
     "orc_camp": 3, "spiderweb": 3,
 }
@@ -518,13 +520,20 @@ def generate_all_symbols(
         kind_fn=_mtn_med_kind,
     )
 
-    # Herausragende Berg-Wahrzeichen direkt in die Karte einzeichnen (Erebor, Caradhras, Gundabad, Schicksalsberg)
-    # Gewöhnliche Berge im direkten Umkreis aussparen, damit jedes Wahrzeichen organisch wirkt.
+    # Herausragende Berg- & Vorzeit-Wahrzeichen direkt in die Karte einzeichnen
+    # (Erebor, Caradhras, Gundabad, Schicksalsberg + Wetterspitze & alte Vorzeit-Stätten)
     hero_mtns = [
-        (4334.9, 880.7,  1.34, "mtn_erebor",    0, 30.0),
-        (3659.0, 1258.0, 1.26, "mtn_caradhras", 0, 24.0),
-        (3722.0, 770.0,  1.34, "mtn_gundabad",  0, 28.0),
+        (4334.9, 880.7,  1.34, "mtn_erebor",          0, 30.0),
+        (3659.0, 1258.0, 1.26, "mtn_caradhras",       0, 24.0),
+        (3722.0, 770.0,  1.34, "mtn_gundabad",        0, 28.0),
         (4309.0, 1822.0, 1.32 if mode == "farbe" else 1.20, "mtn_volcano", 0, 24.0),
+        (3329.5, 1050.2, 1.12, "landmark_weathertop", 0, 18.0),
+        (2794.0, 1070.9, 1.04, "landmark_elostirion", 0, 15.0),
+        (3009.2, 920.0,  1.04, "landmark_annuminas",  0, 15.0),
+        (3153.3, 923.3,  1.06, "landmark_fornost",    0, 15.0),
+        (3470.1, 1328.3, 1.06, "landmark_ost_edhil",  0, 15.0),
+        (3293.1, 1310.9, 1.04, "landmark_tharbad",    0, 14.0),
+        (3413.6, 667.6,  1.12, "landmark_carn_dum",   0, 16.0),
     ]
     def _clear_around_hero(lst):
         out = []
@@ -538,8 +547,7 @@ def generate_all_symbols(
     med_mtns = _clear_around_hero(med_mtns)
     special_mtns = [(hx, hy, hsc, hk, hv) for hx, hy, hsc, hk, hv, _ in hero_mtns]
 
-    # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen + saubere Lichtungen für Folio-Vignetten
-    # (Drachen im Nordosten des Erebor, Mûmakil in Harad & Mûmakan, Ostling-Lager in Rhûn)
+    # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen + saubere Lichtungen für Folio-Vignetten & Vorzeit-Wahrzeichen
     mtn_core_1x = np.repeat(np.repeat(mtn_score > 105.0, 2, axis=0), 2, axis=1)
     vig_clear_1x = np.zeros((h, w), dtype=bool)
     for vx, vy, rx_v, ry_v in (
@@ -549,6 +557,13 @@ def generate_all_symbols(
         (4460, 2760, 74, 48),  # Mûmakil Nah-Harad
         (5280, 4180, 76, 50),  # Mûmakil Mûmakan
         (5135, 1480, 64, 36),  # Ostling-Wagenlager Rhûn
+        (3330, 1050, 20, 16),  # Wetterspitze (Amon Sûl)
+        (2794, 1071, 16, 14),  # Elostirion (Weiße Türme)
+        (3009, 920,  16, 14),  # Annúminas
+        (3153, 923,  16, 14),  # Fornost Erain
+        (3470, 1328, 16, 14),  # Ost-in-Edhil
+        (3293, 1311, 15, 13),  # Tharbad
+        (3414, 668,  18, 15),  # Carn Dûm
     ):
         y0_v, y1_v = max(0, vy - ry_v), min(h, vy + ry_v + 1)
         x0_v, x1_v = max(0, vx - rx_v), min(w, vx + rx_v + 1)
@@ -1030,6 +1045,7 @@ def generate_all_symbols(
     #    Sandstein-Tafelberge, Forochel-/Forodwaith-Packeis)
     ruins_arnor = []
     ruins_elven = []
+    ancient_relics = []
     elven_spires = []
     eriador_barrows = []
     angmar_spires = []
@@ -1064,17 +1080,29 @@ def generate_all_symbols(
             )
         barrow_h = biome_masks.get("barrow_downs")
         if barrow_h is not None:
-            # Hügelgräberhöhen (Tyrn Gorthad): markante Dichte alter Grabhügel & Dolmen direkt im Gelände
-            barrow_core = ((x_h - 3155.0) ** 2 + (y_h - 1074.0) ** 2) < 55.0 ** 2
+            # Hügelgräberhöhen (Tyrn Gorthad): gezielt 6–7 markante, gut erkennbare Grabhügel statt Teppich!
+            barrow_core = ((x_h - 3150.0) ** 2 + (y_h - 1072.0) ** 2) < 42.0 ** 2
             sc_bd = np.where(
-                ((barrow_h > 128) | barrow_core) & land_half & (forest_any < 95.0),
-                np.where(barrow_core, 225.0, 165.0 * (0.45 + 0.55 * value_noise(gx, gy, 16.0, 9307))),
+                barrow_core & land_half & (forest_any < 95.0),
+                215.0 * (0.55 + 0.45 * value_noise(gx, gy, 18.0, 9307)),
                 0.0,
             ).astype(np.float32)
             eriador_barrows = _place_poisson_from_mask(
-                sc_bd, min_dist_1x=17.5, threshold=84.0, rng=rng, max_count=75, exclude_mask=water_pad,
-                scale_fn=lambda x, y, v, r: float(r.uniform(0.82, 1.24)),
+                sc_bd, min_dist_1x=28.0, threshold=105.0, rng=rng, max_count=7, exclude_mask=water_pad | vig_clear_1x,
+                scale_fn=lambda x, y, v, r: float(r.uniform(1.06, 1.32)),
                 kind_fn=lambda x, y, v, r: ("barrow_eriador", int(r.integers(0, 6))),
+            )
+        # Alte Überbleibsel aus Vorzeiten (Steinkreise, zerbrochene Viadukte, Dúnedain-Obelisken) in Eriador & Eregion
+        if arnor_h is not None:
+            relic_zone = (arnor_h > 128) & land_half & (forest_any < 65.0)
+            ereg_tmp = biome_masks.get("eregion")
+            if ereg_tmp is not None:
+                relic_zone |= ((ereg_tmp > 128) & land_half & (forest_any < 65.0))
+            sc_rel = np.where(relic_zone, 165.0 * value_noise(gx, gy, 26.0, 9317), 0.0).astype(np.float32)
+            ancient_relics = _place_poisson_from_mask(
+                sc_rel, min_dist_1x=84.0, threshold=98.0, rng=rng, max_count=44, exclude_mask=no_tree,
+                scale_fn=lambda x, y, v, r: float(r.uniform(0.88, 1.18)),
+                kind_fn=lambda x, y, v, r: ("relic_ancient", int(r.integers(0, 6))),
             )
         ereg_h = biome_masks.get("eregion")
         if ereg_h is not None:
@@ -1177,7 +1205,7 @@ def generate_all_symbols(
         (leaves, 0), (pines, 0), (jungles, 0), (fangorn_giants, 0),
         (med_mtns, 0), (big_mtns, 0), (special_mtns, 0), (spiderwebs, 0),
         (fields_major, 1), (villages_major, 1), (marsh_fallen_detail, 1), (dead_trees, 1),
-        (ruins_arnor, 1), (ruins_elven, 1), (rohan_barrows, 1), (vineyards, 1),
+        (ruins_arnor, 1), (ruins_elven, 1), (ancient_relics, 1), (rohan_barrows, 1), (vineyards, 1),
         (fields_minor, 2), (villages_minor, 2),
         (grasses, 2), (bushes, 2), (rocks, 2),
     ):

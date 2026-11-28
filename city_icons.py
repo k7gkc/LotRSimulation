@@ -49,11 +49,12 @@ RING_FALL_DAY = 185.85
 # Hinweis: Erebor, Caradhras und Schicksalsberg sind direkt in die Kartenkacheln gezeichnet
 # (kein aufgeklebtes Berg-Overlay) und erhalten hier nur eine saubere DE/EN-Beschriftung ab 1,55x.
 CITIES = [
-    # --- Direkt in die Karte gezeichnete Berg-Wahrzeichen (nur Beschriftung, kein Overlay-Icon) ---
+    # --- Direkt in die Karte gezeichnete Berg- & Vorzeit-Wahrzeichen (nur Beschriftung, kein Overlay-Icon) ---
     {"de": "Erebor",         "en": "Lonely Mountain", "x": 4334.9, "y": 890.0,  "kind": "label_only", "tier": 1, "size": 1.0},
     {"de": "Caradhras",      "en": "Caradhras",       "x": 3659.0, "y": 1266.0, "kind": "label_only", "tier": 1, "size": 1.0},
     {"de": "Berg Gundabad",  "en": "Mount Gundabad",  "x": 3722.0, "y": 782.0,  "kind": "label_only", "tier": 1, "size": 1.0},
     {"de": "Schicksalsberg", "en": "Mount Doom",      "x": 4309.0, "y": 1830.0, "kind": "label_only", "tier": 1, "size": 1.0},
+    {"de": "Wetterspitze",   "en": "Weathertop",      "x": 3329.5, "y": 1061.0, "kind": "label_only", "tier": 1, "size": 1.0},
 
     # --- Große Hauptstädte & Festungen (tier 1: ab ~1.45x) ---
     {"de": "Minas Tirith",   "en": "Minas Tirith",   "x": 4106.1, "y": 1882.9, "kind": "white_city",   "tier": 1, "size": 1.24},
@@ -75,9 +76,8 @@ CITIES = [
     {"de": "Bree",           "en": "Bree",           "x": 3205.2, "y": 1052.8, "kind": "town",         "tier": 1, "size": 1.00},
     {"de": "Pelargir",       "en": "Pelargir",       "x": 4027.0, "y": 2057.0, "kind": "town",         "tier": 1, "size": 1.02},
 
-    # --- Kleinere Orte, Pässe & Wahrzeichen (tier 2: ab Detail-Zoom ~2.05x) ---
+    # --- Kleinere Orte, Pässe & Vorzeit-Wahrzeichen (tier 2: ab Detail-Zoom ~2.05x) ---
     {"de": "Pfade der Toten", "en": "Paths of the Dead", "x": 3671.0, "y": 1764.0, "kind": "ghost_pass", "tier": 2, "size": 1.14},
-    {"de": "Wetterspitze",   "en": "Weathertop",     "x": 3330.0, "y": 1050.0, "kind": "ruin",         "tier": 2, "size": 0.96},
     {"de": "Cirith Ungol",   "en": "Cirith Ungol",   "x": 4234.0, "y": 1849.0, "kind": "fortress",     "tier": 2, "size": 0.90},
     {"de": "Dunharg",        "en": "Dunharrow",      "x": 3677.0, "y": 1734.0, "kind": "ruin",         "tier": 2, "size": 0.90},
     {"de": "Erech",          "en": "Erech",          "x": 3664.3, "y": 1794.1, "kind": "ruin",         "tier": 2, "size": 0.90},
@@ -86,7 +86,12 @@ CITIES = [
     {"de": "Cair Andros",    "en": "Cair Andros",    "x": 4130.0, "y": 1810.6, "kind": "fortress",     "tier": 2, "size": 0.90},
     {"de": "Thal",           "en": "Dale",           "x": 4339.7, "y": 894.0,  "kind": "town",         "tier": 2, "size": 0.94},
     {"de": "Seestadt",       "en": "Lake-town",      "x": 4348.8, "y": 965.9,  "kind": "town",         "tier": 2, "size": 0.94},
-    {"de": "Tharbad",        "en": "Tharbad",        "x": 3293.1, "y": 1310.9, "kind": "ruin",         "tier": 2, "size": 0.90},
+    {"de": "Tharbad",        "en": "Tharbad",        "x": 3293.1, "y": 1320.0, "kind": "label_only",   "tier": 2, "size": 0.96},
+    {"de": "Elostirion",     "en": "Elostirion",     "x": 2794.0, "y": 1080.0, "kind": "label_only",   "tier": 2, "size": 0.96},
+    {"de": "Annúminas",      "en": "Annúminas",      "x": 3009.2, "y": 930.0,  "kind": "label_only",   "tier": 2, "size": 0.96},
+    {"de": "Fornost Erain",  "en": "Fornost Erain",  "x": 3153.3, "y": 933.0,  "kind": "label_only",   "tier": 2, "size": 0.96},
+    {"de": "Ost-in-Edhil",   "en": "Ost-in-Edhil",   "x": 3470.1, "y": 1338.0, "kind": "label_only",   "tier": 2, "size": 0.96},
+    {"de": "Carn Dûm",       "en": "Carn Dûm",       "x": 3413.6, "y": 678.0,  "kind": "label_only",   "tier": 2, "size": 0.96},
     {"de": "Moria-Westtor",  "en": "West Gate",      "x": 3626.0, "y": 1309.5, "kind": "dwarven_gate", "tier": 2, "size": 0.96},
     {"de": "Moria-Osttor",   "en": "East Gate",      "x": 3697.5, "y": 1301.5, "kind": "dwarven_gate", "tier": 2, "size": 0.96},
 ]

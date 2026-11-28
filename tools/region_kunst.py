@@ -1096,24 +1096,273 @@ def make_rhun_nomads(size_2x=230, mode="papier"):
     return _down(img, w, h)
 
 
+def make_weathertop_landmark(size=(106, 86), mode="papier"):
+    """Wetterspitze (Amon Sûl): steiler, schroffer Felsberg gekrönt von der markanten
+    zerbrochenen Rundturm-Ruine & alten Ringmauer des Nordkönigreichs Arnor.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (42, 34, 28, 244) if mode == "papier" else (28, 30, 34, 248)
+    ink_s = (72, 60, 48, 200) if mode == "papier" else (50, 54, 60, 205)
+    rock_l = (182, 166, 144, 248) if mode == "papier" else (142, 146, 140, 250)
+    rock_d = (122, 108, 92, 248) if mode == "papier" else (86, 92, 90, 252)
+    turf = (146, 152, 112, 232) if mode == "papier" else (112, 134, 82, 235)
+    stone_l = (224, 216, 198, 248)
+    stone_d = (152, 144, 130, 248)
+    lw = max(2, int(1.15 * ss))
+    lw_t = max(1, int(0.75 * ss))
+    by = H * 0.90
+
+    # Steiler, charakteristisch gekappter Fels- & Grashügel von Amon Sûl
+    hill_pts = [
+        (W * 0.06, by), (W * 0.16, H * 0.68), (W * 0.25, H * 0.50),
+        (W * 0.34, H * 0.38), (W * 0.66, H * 0.38),
+        (W * 0.76, H * 0.52), (W * 0.85, H * 0.70), (W * 0.94, by),
+    ]
+    d.polygon(hill_pts, fill=rock_l)
+    # Schattenseite rechts & steile Klippenkante
+    d.polygon([
+        (W * 0.52, H * 0.38), (W * 0.66, H * 0.38), (W * 0.76, H * 0.52),
+        (W * 0.85, H * 0.70), (W * 0.94, by), (W * 0.54, by),
+    ], fill=rock_d)
+    # Grasbewachsene Fußböschung links/rechts
+    d.polygon([(W * 0.06, by), (W * 0.16, H * 0.68), (W * 0.28, H * 0.76), (W * 0.34, by)], fill=turf)
+    d.polygon([(W * 0.72, H * 0.74), (W * 0.85, H * 0.70), (W * 0.94, by), (W * 0.66, by)], fill=turf)
+    # Steile Felsschraffur am Hang
+    for k in range(5):
+        fx = W * (0.26 + k * 0.11)
+        d.line([(fx, H * 0.44), (fx + W * (0.04 if fx > W * 0.5 else -0.04), H * 0.78)], fill=ink_s, width=lw_t)
+    d.line(hill_pts, fill=ink, width=lw)
+
+    # Äußere zerbrochene Ringmauer am Gipfelplateau
+    d.polygon([
+        (W * 0.31, H * 0.42), (W * 0.33, H * 0.32), (W * 0.38, H * 0.35), (W * 0.41, H * 0.31),
+        (W * 0.43, H * 0.41),
+    ], fill=stone_l, outline=ink)
+    d.polygon([
+        (W * 0.57, H * 0.41), (W * 0.60, H * 0.31), (W * 0.65, H * 0.35), (W * 0.69, H * 0.33),
+        (W * 0.70, H * 0.42),
+    ], fill=stone_d, outline=ink)
+
+    # Markante geborstene Rundturm-Krone des alten Wachturms Amon Sûl (mit Zacken & Bogenfenster)
+    tower = [
+        (W * 0.39, H * 0.40), (W * 0.40, H * 0.14), (W * 0.45, H * 0.21),
+        (W * 0.49, H * 0.11), (W * 0.54, H * 0.18), (W * 0.58, H * 0.15),
+        (W * 0.61, H * 0.25), (W * 0.61, H * 0.40),
+    ]
+    d.polygon(tower, fill=stone_l)
+    d.polygon([
+        (W * 0.51, H * 0.15), (W * 0.54, H * 0.18), (W * 0.58, H * 0.15),
+        (W * 0.61, H * 0.25), (W * 0.61, H * 0.40), (W * 0.51, H * 0.40),
+    ], fill=stone_d)
+    d.polygon(tower, outline=ink, width=lw)
+    # Dunkler gewölbter Bogeneingang + altes Turmfenster
+    d.pieslice([W * 0.46, H * 0.29, W * 0.54, H * 0.44], 180, 360, fill=(32, 28, 26, 240), outline=ink, width=lw_t)
+    d.rectangle([W * 0.485, H * 0.20, W * 0.515, H * 0.26], fill=(32, 28, 26, 230))
+    # Kleine zerbrochene Steine am Plateau
+    for rx, ry in ((0.35, 0.44), (0.64, 0.45), (0.44, 0.43)):
+        d.ellipse([W * rx - 2.2 * ss, H * ry - 1.3 * ss, W * rx + 2.2 * ss, H * ry + 1.3 * ss], fill=stone_d, outline=ink, width=max(1, lw_t))
+
+    return _down(img, w, h)
+
+
+def make_ancient_landmark(kind="annuminas", size=(86, 68), mode="papier"):
+    """Große, direkt in die Karte eingebettete Vorzeit-Wahrzeichen:
+    - elostirion:   Drei schlanke Weiße Türme auf den Turmbergen (Emyn Beraid)
+    - annuminas:    Ruinen der weißen Königsstadt Elendils am Evendim-See
+    - fornost:      Zerstörte Zitadelle & Totenmannsdeich von Arthedain
+    - ost_in_edhil: Zerbrochene silberweiße Elbenkuppel & Ringschmiede-Arkaden (Eregion)
+    - tharbad:      Gebrochene monumentale Königsbrücke & Festungsruine über die Grauflut
+    - carn_dum:     Zackige schwarze Eisenkrone der alten Hexenfestung Angmars
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (44, 36, 28, 238) if mode == "papier" else (30, 32, 36, 244)
+    stone_l = (234, 228, 212, 245)
+    stone_d = (168, 160, 146, 245)
+    marble = (248, 246, 238, 248)
+    marble_sh = (206, 212, 220, 245)
+    roof_b = (118, 150, 182, 244) if mode == "farbe" else (148, 154, 160, 238)
+    iron_l = (96, 98, 108, 248)
+    iron_d = (44, 46, 54, 252)
+    moss = (116, 142, 88, 210) if mode == "farbe" else (138, 148, 108, 200)
+    lw = max(2, int(1.0 * ss))
+    by = H * 0.86
+
+    if kind == "elostirion":
+        # Grüne Turmberge + 3 schlanke weiße Elben-/Númenor-Türme (höchster: Elostirion in der Mitte)
+        d.pieslice([W * 0.08, H * 0.58, W * 0.92, H * 1.16], 180, 360, fill=moss, outline=ink, width=lw)
+        for tx, ty, tw_t in ((0.28, 0.34, 0.11), (0.50, 0.10, 0.14), (0.72, 0.30, 0.11)):
+            cx = W * tx
+            d.rectangle([cx - W * tw_t * 0.5, H * ty + H * 0.11, cx + W * tw_t * 0.5, by - H * 0.08], fill=marble, outline=ink, width=lw)
+            d.rectangle([cx, H * ty + H * 0.11, cx + W * tw_t * 0.5, by - H * 0.08], fill=marble_sh)
+            d.polygon([(cx - W * tw_t * 0.66, H * ty + H * 0.11), (cx, H * ty), (cx + W * tw_t * 0.66, H * ty + H * 0.11)], fill=roof_b, outline=ink)
+        # Sternenglanz auf Elostirions Spitze
+        d.ellipse([W * 0.485, H * 0.075, W * 0.515, H * 0.115], fill=(255, 246, 198, 245))
+
+    elif kind == "annuminas":
+        # Weiße Königsstadt-Ruine am Evendim-See: geborstene Kuppel, Säulen & Ufermauer
+        d.rectangle([W * 0.14, by - H * 0.16, W * 0.86, by], fill=stone_l, outline=ink, width=lw)
+        # Geborstene Kuppelhalle
+        d.pieslice([W * 0.34, H * 0.24, W * 0.68, H * 0.72], 195, 340, fill=marble, outline=ink, width=lw)
+        # Zwei verwitterte weiße Wachtürme
+        for tx, th_t in ((0.22, 0.30), (0.76, 0.36)):
+            pts = [(W * (tx - 0.06), by - H * 0.14), (W * (tx - 0.05), H * th_t),
+                   (W * (tx + 0.01), H * (th_t + 0.06)), (W * (tx + 0.06), H * (th_t - 0.03)),
+                   (W * (tx + 0.07), by - H * 0.14)]
+            d.polygon(pts, fill=marble, outline=ink)
+        d.pieslice([W * 0.44, by - H * 0.14, W * 0.56, by + H * 0.04], 180, 360, fill=(42, 38, 36, 225))
+
+    elif kind == "fornost":
+        # Fornost Erain (Totenmannsdeich): gestufte alte Dúnedain-Ringmauer & gebrochene Zitadelle
+        d.pieslice([W * 0.08, H * 0.60, W * 0.92, H * 1.14], 180, 360, fill=moss, outline=ink, width=lw)
+        wall = [
+            (W * 0.16, by - H * 0.04), (W * 0.18, H * 0.52), (W * 0.30, H * 0.56),
+            (W * 0.36, H * 0.44), (W * 0.64, H * 0.44), (W * 0.70, H * 0.58),
+            (W * 0.82, H * 0.50), (W * 0.84, by - H * 0.04),
+        ]
+        d.polygon(wall, fill=stone_l, outline=ink)
+        keep = [
+            (W * 0.40, H * 0.52), (W * 0.41, H * 0.18), (W * 0.47, H * 0.26),
+            (W * 0.53, H * 0.14), (W * 0.59, H * 0.28), (W * 0.60, H * 0.52),
+        ]
+        d.polygon(keep, fill=stone_l)
+        d.polygon([(W * 0.51, H * 0.19), (W * 0.53, H * 0.14), (W * 0.59, H * 0.28), (W * 0.60, H * 0.52), (W * 0.51, H * 0.52)], fill=stone_d)
+        d.polygon(keep, outline=ink, width=lw)
+        d.pieslice([W * 0.46, by - H * 0.22, W * 0.54, by - H * 0.02], 180, 360, fill=(38, 34, 30, 230))
+
+    elif kind == "ost_in_edhil":
+        # Eregion / Ost-in-Edhil: zerbrochene silberweiße Elbensäulen, spitzer Bogen & geborstene Kuppel
+        d.ellipse([W * 0.14, by - H * 0.08, W * 0.86, by + H * 0.06], fill=moss)
+        # Vier schlanke Elbensäulen unterschiedlicher Bruchhöhe
+        for sx, sy in ((0.22, 0.34), (0.36, 0.20), (0.64, 0.24), (0.78, 0.42)):
+            d.rectangle([W * sx - W * 0.032, H * sy, W * sx + W * 0.032, by], fill=marble, outline=ink, width=lw)
+            d.rectangle([W * sx, H * sy, W * sx + W * 0.032, by], fill=marble_sh)
+        # Gebrochener hoher Spitzbogen zwischen mittleren Säulen
+        d.arc([W * 0.34, H * 0.14, W * 0.66, H * 0.54], 185, 325, fill=ink, width=max(2, int(1.6 * ss)))
+        d.arc([W * 0.35, H * 0.15, W * 0.65, H * 0.53], 185, 320, fill=marble, width=max(1, int(0.8 * ss)))
+        # Zierlicher Stechpalmen-Busch am Fuß
+        d.ellipse([W * 0.44, by - H * 0.16, W * 0.58, by], fill=(64, 108, 66, 235), outline=ink, width=max(1, lw - 1))
+
+    elif kind == "tharbad":
+        # Tharbad: monumentale eingestürzte Königsbrücke & zwei verwitterte Brückentürme über die Grauflut
+        # Zwei kräftige Brückenköpfe links & rechts mit gebrochenen Bögen zur Mitte
+        for side in (-1, 1):
+            bx0 = W * (0.14 if side < 0 else 0.58)
+            bx1 = W * (0.42 if side < 0 else 0.86)
+            d.rectangle([bx0, by - H * 0.20, bx1, by - H * 0.02], fill=stone_l, outline=ink, width=lw)
+            # Brückenbogen-Aussparung
+            ax = (bx0 + bx1) * 0.5
+            d.pieslice([ax - W * 0.08, by - H * 0.14, ax + W * 0.08, by + H * 0.06], 180, 360, fill=(84, 128, 152, 220), outline=ink, width=max(1, lw - 1))
+            # Zerbrochener Brücken-Wachturm am jeweiligen Ufer
+            tx = W * (0.22 if side < 0 else 0.78)
+            th_t = H * (0.28 if side < 0 else 0.34)
+            d.polygon([
+                (tx - W * 0.06, by - H * 0.18), (tx - W * 0.05, th_t),
+                (tx + W * 0.02, th_t + H * 0.08), (tx + W * 0.06, th_t + H * 0.02),
+                (tx + W * 0.06, by - H * 0.18),
+            ], fill=stone_l, outline=ink)
+        # Eingestürzter Mittelpfeiler im Fluss
+        d.polygon([(W * 0.46, by), (W * 0.47, by - H * 0.14), (W * 0.54, by - H * 0.10), (W * 0.55, by)], fill=stone_d, outline=ink)
+
+    elif kind == "carn_dum":
+        # Carn Dûm: düstere gezackte schwarze Eisen-Zitadelle des Hexenkönigs auf schroffem Grat
+        base = [(W * 0.10, by), (W * 0.24, H * 0.56), (W * 0.76, H * 0.56), (W * 0.90, by)]
+        d.polygon(base, fill=iron_d, outline=ink)
+        crown = [
+            (W * 0.20, H * 0.62), (W * 0.23, H * 0.26), (W * 0.31, H * 0.46),
+            (W * 0.38, H * 0.18), (W * 0.45, H * 0.38), (W * 0.50, H * 0.08),
+            (W * 0.56, H * 0.36), (W * 0.64, H * 0.16), (W * 0.70, H * 0.44),
+            (W * 0.77, H * 0.24), (W * 0.80, H * 0.62),
+        ]
+        d.polygon(crown, fill=iron_l)
+        d.polygon([(W * 0.50, H * 0.08), (W * 0.56, H * 0.36), (W * 0.64, H * 0.16),
+                   (W * 0.70, H * 0.44), (W * 0.77, H * 0.24), (W * 0.80, H * 0.62), (W * 0.50, H * 0.62)], fill=iron_d)
+        d.polygon(crown, outline=ink, width=lw)
+        d.polygon([(W * 0.45, by), (W * 0.47, H * 0.64), (W * 0.53, H * 0.64), (W * 0.55, by)], fill=(18, 16, 22, 245))
+
+    return _down(img, w, h)
+
+
+def make_relic_ancient(variant=0, size=(38, 34), mode="papier"):
+    """Kleine, atmosphärische Überbleibsel aus Vorzeiten (Erstes & Zweites Zeitalter):
+    Steinkreise, zerbrochene Königsstatuen, alte Viadukt-Bögen, Dúnedain-Meilensteine & Obelisken.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (54, 46, 36, 226) if mode == "papier" else (38, 36, 32, 234)
+    stone_l = (212, 206, 190, 234)
+    stone_d = (146, 140, 128, 236)
+    moss = (114, 138, 86, 185) if mode == "farbe" else (136, 144, 106, 175)
+    lw = max(1, int(0.9 * ss))
+    by = H * 0.84
+
+    v = variant % 6
+    if v in (0, 3):
+        # Uralter Steinkreis (Megalith-Ring aus verwitterten stehenden Steinen)
+        d.ellipse([W * 0.14, H * 0.66, W * 0.86, H * 0.90], fill=moss)
+        for sx, sy, sh in ((0.22, 0.74, 0.28), (0.38, 0.66, 0.30), (0.56, 0.65, 0.26), (0.74, 0.73, 0.28), (0.48, 0.82, 0.22)):
+            pts = [(W * (sx - 0.045), H * sy), (W * (sx - 0.03), H * (sy - sh)),
+                   (W * (sx + 0.03), H * (sy - sh * 0.92)), (W * (sx + 0.045), H * sy)]
+            d.polygon(pts, fill=stone_l if sx < 0.55 else stone_d, outline=ink)
+    elif v in (1, 4):
+        # Zerbrochener alter Viadukt / Königsstraßen-Steinbogen
+        for sx in (0.18, 0.44, 0.70):
+            d.rectangle([W * sx, H * 0.44, W * (sx + 0.12), by], fill=stone_l, outline=ink, width=lw)
+        d.arc([W * 0.22, H * 0.34, W * 0.52, H * 0.68], 180, 360, fill=ink, width=max(2, int(1.4 * ss)))
+        d.arc([W * 0.48, H * 0.36, W * 0.78, H * 0.70], 190, 315, fill=ink, width=max(2, int(1.3 * ss)))
+        d.line([(W * 0.12, by), (W * 0.88, by)], fill=ink, width=lw)
+    else:
+        # Verwitterter Dúnedain-Obelisk / gestürzte Königsstatue mit Sockel
+        d.rectangle([W * 0.28, by - H * 0.14, W * 0.72, by], fill=stone_d, outline=ink, width=lw)
+        ob = [(W * 0.42, by - H * 0.14), (W * 0.45, H * 0.18), (W * 0.50, H * 0.12),
+              (W * 0.55, H * 0.18), (W * 0.58, by - H * 0.14)]
+        d.polygon(ob, fill=stone_l)
+        d.polygon([(W * 0.50, H * 0.12), (W * 0.55, H * 0.18), (W * 0.58, by - H * 0.14), (W * 0.50, by - H * 0.14)], fill=stone_d)
+        d.polygon(ob, outline=ink, width=lw)
+        d.ellipse([W * 0.18, by - H * 0.06, W * 0.82, by + H * 0.04], fill=moss)
+
+    return _down(img, w, h)
+
+
 def build_regional_symbol_bank(mode="papier"):
-    """Liefert alle regionalen Kleinsymbole & kulturspezifischen Dorfstile für sym_bank."""
+    """Liefert alle regionalen Kleinsymbole, Vorzeit-Wahrzeichen & kulturspezifischen Dorfstile für sym_bank."""
     return {
-        "village_shire":  [make_village_shire(i, mode=mode) for i in range(6)],
-        "village_rohan":  [make_village_rohan(i, mode=mode) for i in range(6)],
-        "village_gondor": [make_village_gondor(i, mode=mode) for i in range(6)],
-        "village_harad":  [make_village_harad(i, mode=mode) for i in range(6)],
-        "village_rhun":   [make_village_rhun(i, mode=mode) for i in range(6)],
-        "ruin_arnor":     [make_ruin_arnor(i, mode=mode) for i in range(6)],
-        "ruin_elven":     [make_ruin_elven(i, mode=mode) for i in range(6)],
-        "elven_spire":    [make_elven_spire(i, mode=mode) for i in range(6)],
-        "barrow_eriador": [make_barrow_eriador(i, mode=mode) for i in range(6)],
-        "angmar_spire":   [make_angmar_spire(i, mode=mode) for i in range(6)],
-        "barrow_rohan":   [make_barrow_rohan(i, mode=mode) for i in range(6)],
-        "vineyard":       [make_vineyard(i, mode=mode) for i in range(6)],
-        "oasis":          [make_oasis(i, mode=mode) for i in range(6)],
-        "desert_mesa":    [make_desert_mesa(i, mode=mode) for i in range(6)],
-        "ice_floe":       [make_ice_floe(i, mode=mode) for i in range(6)],
+        "village_shire":       [make_village_shire(i, mode=mode) for i in range(6)],
+        "village_rohan":       [make_village_rohan(i, mode=mode) for i in range(6)],
+        "village_gondor":      [make_village_gondor(i, mode=mode) for i in range(6)],
+        "village_harad":       [make_village_harad(i, mode=mode) for i in range(6)],
+        "village_rhun":        [make_village_rhun(i, mode=mode) for i in range(6)],
+        "ruin_arnor":          [make_ruin_arnor(i, mode=mode) for i in range(6)],
+        "ruin_elven":          [make_ruin_elven(i, mode=mode) for i in range(6)],
+        "relic_ancient":       [make_relic_ancient(i, mode=mode) for i in range(6)],
+        "elven_spire":         [make_elven_spire(i, mode=mode) for i in range(6)],
+        "barrow_eriador":      [make_barrow_eriador(i, mode=mode) for i in range(6)],
+        "angmar_spire":        [make_angmar_spire(i, mode=mode) for i in range(6)],
+        "barrow_rohan":        [make_barrow_rohan(i, mode=mode) for i in range(6)],
+        "vineyard":            [make_vineyard(i, mode=mode) for i in range(6)],
+        "oasis":               [make_oasis(i, mode=mode) for i in range(6)],
+        "desert_mesa":         [make_desert_mesa(i, mode=mode) for i in range(6)],
+        "ice_floe":            [make_ice_floe(i, mode=mode) for i in range(6)],
+        "landmark_weathertop": [make_weathertop_landmark(mode=mode)],
+        "landmark_elostirion": [make_ancient_landmark("elostirion", mode=mode)],
+        "landmark_annuminas":  [make_ancient_landmark("annuminas", mode=mode)],
+        "landmark_fornost":    [make_ancient_landmark("fornost", mode=mode)],
+        "landmark_ost_edhil":  [make_ancient_landmark("ost_in_edhil", mode=mode)],
+        "landmark_tharbad":    [make_ancient_landmark("tharbad", mode=mode)],
+        "landmark_carn_dum":   [make_ancient_landmark("carn_dum", mode=mode)],
     }
 
 
