@@ -327,8 +327,9 @@ def _walk_dates_json(node, path, max_day, total_runtime, errors):
                 except ValueError as exc:
                     errors.append(f"{path}: {exc}")
 
-        # Zeitfenster-Grenzen prüfen
-        min_allowed = -1.0 if node.get("allow_pre_start") else 0.0
+        # Zeitfenster-Grenzen prüfen (Vorlauf-Anker wie Ausmarsch der Schwarzen Reiter aus Minas Morgul
+        # ab 20. Juni 3018 = Tag -94 dürfen bei explizitem allow_pre_start=True vor Tag 0 liegen)
+        min_allowed = -120.0 if node.get("allow_pre_start") else 0.0
         for k in ("day", "start_day", "end_day"):
             if k in node and isinstance(node[k], (int, float)):
                 if not (min_allowed <= float(node[k]) <= max_day):

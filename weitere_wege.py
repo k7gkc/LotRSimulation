@@ -106,10 +106,15 @@ class OtherPathsLayer:
         for p in cfg.get("paths", []):
             pid = p["id"]
             kfs = []
+            pre_min_anchors = []
             for kf in p.get("keyframes", []):
                 px, py = kf["pos_1x"]
-                kfs.append((float(kf["day"]), float(px) / self.map_w, float(py) / self.map_h))
+                d_val = float(kf["day"])
+                kfs.append((d_val, float(px) / self.map_w, float(py) / self.map_h))
+                if "film_minute" in kf and kf["film_minute"] is not None:
+                    pre_min_anchors.append((float(kf["film_minute"]), d_val))
             kfs.sort(key=lambda t: t[0])
+            pre_min_anchors.sort(key=lambda t: t[0])
             entry = {
                 "id": pid,
                 "name": p.get("name", {"de": pid, "en": pid}),
@@ -120,6 +125,7 @@ class OtherPathsLayer:
                 "switch_day": float(p["switch_day"]) if p.get("switch_day") is not None else None,
                 "note": p.get("note", {"de": "", "en": ""}),
                 "keyframes": kfs,
+                "pre_min_anchors": pre_min_anchors,
             }
             self.paths.append(entry)
             self.enabled[pid] = True
@@ -176,9 +182,32 @@ class OtherPathsLayer:
     def is_enabled(self, pid):
         return bool(self.enabled.get(pid, True))
 
-    def path_active(self, entry, day):
+    def effective_day(self, entry, day, minute=None):
+        """Rechnet während des Film-Vorlaufs (z. B. Min 18..40: Ritt der Schwarzen Reiter
+        aus Minas Morgul bis ins Auenland) die Filmminute sauber auf den Vorlauf-Tag um.
+        """
+        anchors = entry.get("pre_min_anchors")
+        if anchors and minute is not None and day <= 0.0:
+            m0, d0 = anchors[0]
+            m_end, d_end = anchors[-1]
+            if minute < m0:
+                return d0 - 1.0  # noch nicht aufgebrochen
+            if minute <= m_end:
+                for i in range(len(anchors) - 1):
+                    ma, da = anchors[i]
+                    mb, db = anchors[i + 1]
+                    if ma <= minute <= mb:
+                        u = (minute - ma) / max(1e-6, mb - ma)
+                        return da + (db - da) * u
+                return d_end
+        return float(day)
+
+    def path_active(self, entry, day, minute=None):
         kfs = entry["keyframes"]
-        return bool(kfs) and kfs[0][0] <= day <= kfs[-1][0]
+        if not kfs:
+            return False
+        ed = self.effective_day(entry, day, minute=minute)
+        return kfs[0][0] <= ed <= kfs[-1][0]
 
     def path_color(self, entry, day):
         sw = entry["switch_day"]
@@ -213,7 +242,7 @@ class OtherPathsLayer:
         self._seal_cache[key] = sp
         return sp
 
-    def draw(self, surf, day, view, base_w, base_h, map_w, map_h, zoom, fade_all=False, fast_zoom=False):
+    def draw(self, surf, day, view, base_w, base_h, map_w, map_h, zoom, fade_all=False, fast_zoom=False, minute=None):
         """Zeichnet alle eingeschalteten weiteren Wege dünner & blasser als die Gefährten."""
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
@@ -221,8 +250,6 @@ class OtherPathsLayer:
         sx_scale = map_w / vw
         sy_scale = map_h / vh
 
-        # Transparente Zwischen-Surface nur so groß wie der sichtbare Bereich? Nein: direkt auf kleine
-        # Einzel-Linien mit gedämpften Farben zeichnen -> < 0,15 ms pro Frame (kein Fullscreen-Alpha-Clear!).
         for entry in self.paths:
             pid = entry["id"]
             if not self.enabled.get(pid, True):
@@ -230,12 +257,13 @@ class OtherPathsLayer:
             pts_d = self._dense[pid]
             if len(pts_d) < 2:
                 continue
+            eff_d = self.effective_day(entry, day, minute=minute)
             d_start = pts_d[0][0]
-            if day < d_start:
+            if eff_d < d_start:
                 continue
 
-            # Zurückgelegte Strecke bis `day` (nach Wegende blasser liegen lassen)
-            ended = day > pts_d[-1][0]
+            # Zurückgelegte Strecke bis `eff_d` (nach Wegende blasser liegen lassen)
+            ended = eff_d > pts_d[-1][0]
             sw = entry["switch_day"]
             base_col = entry["color"]
             sw_col = entry["color_after_switch"] or base_col
@@ -253,14 +281,14 @@ class OtherPathsLayer:
             for i in range(len(pts_d) - 1):
                 d0, x0, y0 = pts_d[i]
                 d1, x1, y1 = pts_d[i + 1]
-                if d0 > day:
+                if d0 > eff_d:
                     break
                 p0_sc = ((x0 * base_w - vx) * sx_scale, (y0 * base_h - vy) * sy_scale)
-                if d1 <= day:
+                if d1 <= eff_d:
                     p1_sc = ((x1 * base_w - vx) * sx_scale, (y1 * base_h - vy) * sy_scale)
                     cur_pos = p1_sc
                 else:
-                    t = (day - d0) / max(1e-6, d1 - d0)
+                    t = (eff_d - d0) / max(1e-6, d1 - d0)
                     xm = x0 + (x1 - x0) * t
                     ym = y0 + (y1 - y0) * t
                     p1_sc = ((xm * base_w - vx) * sx_scale, (ym * base_h - vy) * sy_scale)
@@ -270,7 +298,7 @@ class OtherPathsLayer:
                 if not target:
                     target.append(p0_sc)
                 target.append(p1_sc)
-                if d1 > day:
+                if d1 > eff_d:
                     break
 
             w_line = 2 if zoom >= 1.8 else 1

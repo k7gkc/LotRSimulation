@@ -10,20 +10,31 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Suche nach dem Ring von der Sarn-Furt bis zur Furt des Bruinen",
-        "en": "Hunt for the Ring from Sarn Ford to the Ford of Bruinen"
+        "de": "Ausmarsch aus Minas Morgul über Osgiliath, Rohan, Isengart und Tharbad bis ins Auenland, nach Bree, zur Wetterspitze und zur Furt des Bruinen",
+        "en": "Ride out of Minas Morgul via Osgiliath, Rohan, Isengard and Tharbad into the Shire, Bree, Weathertop and the Ford of Bruinen"
       },
       "keyframes": [
-        {"date": "3018-09-22", "day": -1, "allow_pre_start": true, "pos_1x": [3123.1, 1157.8]},
-        {"date": "3018-09-23", "day": 0,  "pos_1x": [3048.0, 1086.0]},
-        {"day": 2.5,                      "pos_1x": [3002.0, 1044.0]},
-        {"date": "3018-09-29", "day": 6,  "pos_1x": [3073.7, 1067.3]},
-        {"date": "3018-09-30", "day": 7,  "pos_1x": [3205.2, 1052.8]},
-        {"date": "3018-10-03", "day": 10, "pos_1x": [3322.0, 1052.0]},
-        {"date": "3018-10-06", "day": 13, "pos_1x": [3330.0, 1050.0]},
-        {"day": 18.0,                     "pos_1x": [3455.0, 1056.0]},
-        {"day": 23.0,                     "pos_1x": [3548.0, 1064.0]},
-        {"date": "3018-10-20", "day": 27, "pos_1x": [3602.1, 1071.1]}
+        {"date": "3018-06-20", "day": -94, "film_minute": 18.0, "allow_pre_start": true, "pos_1x": [4205.0, 1854.0]},
+        {"date": "3018-07-01", "day": -83, "film_minute": 21.0, "allow_pre_start": true, "pos_1x": [4131.0, 1877.0]},
+        {"day": -64.0,                     "film_minute": 23.5, "allow_pre_start": true, "pos_1x": [4092.0, 1812.0]},
+        {"day": -46.0,                     "film_minute": 25.5, "allow_pre_start": true, "pos_1x": [3948.0, 1748.0]},
+        {"day": -28.0,                     "film_minute": 27.5, "allow_pre_start": true, "pos_1x": [3775.0, 1708.0]},
+        {"day": -16.0,                     "film_minute": 29.0, "allow_pre_start": true, "pos_1x": [3680.8, 1703.2]},
+        {"day": -9.0,                      "film_minute": 30.0, "allow_pre_start": true, "pos_1x": [3569.0, 1650.7]},
+        {"date": "3018-09-18", "day": -5,  "film_minute": 31.5, "allow_pre_start": true, "pos_1x": [3528.9, 1534.3]},
+        {"day": -4.0,                      "film_minute": 33.2, "allow_pre_start": true, "pos_1x": [3414.0, 1470.0]},
+        {"date": "3018-09-20", "day": -3,  "film_minute": 35.0, "allow_pre_start": true, "pos_1x": [3293.1, 1310.9]},
+        {"day": -2.0,                      "film_minute": 36.8, "allow_pre_start": true, "pos_1x": [3216.0, 1210.0]},
+        {"date": "3018-09-22", "day": -1,  "film_minute": 38.5, "allow_pre_start": true, "pos_1x": [3123.1, 1157.8]},
+        {"date": "3018-09-23", "day": 0,   "film_minute": 40.0,                          "pos_1x": [3048.0, 1086.0]},
+        {"day": 2.5,                                                                     "pos_1x": [3002.0, 1044.0]},
+        {"date": "3018-09-29", "day": 6,                                                 "pos_1x": [3073.7, 1067.3]},
+        {"date": "3018-09-30", "day": 7,                                                 "pos_1x": [3205.2, 1052.8]},
+        {"date": "3018-10-03", "day": 10,                                                "pos_1x": [3322.0, 1052.0]},
+        {"date": "3018-10-06", "day": 13,                                                "pos_1x": [3330.0, 1050.0]},
+        {"day": 18.0,                                                                    "pos_1x": [3455.0, 1056.0]},
+        {"day": 23.0,                                                                    "pos_1x": [3548.0, 1064.0]},
+        {"date": "3018-10-20", "day": 27,                                                "pos_1x": [3602.1, 1071.1]}
       ]
     },
     {
@@ -34,8 +45,8 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Folgt den Gefährten ab Moria bis zu den Emyn Muil",
-        "en": "Trails the Fellowship from Moria to the Emyn Muil"
+        "de": "Folgt den Gefährten aus Moria am Rand Lothlóriens vorbei den Anduin hinab bis zu den Emyn Muil",
+        "en": "Trails the Fellowship out of Moria past Lothlórien and down the Anduin to the Emyn Muil"
       },
       "keyframes": [
         {"date": "3019-01-15", "day": 114, "pos_1x": [3697.5, 1301.5]},
@@ -55,10 +66,14 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Gewaltmarsch mit Merry und Pippin bis zum Fangorn-Waldrand",
-        "en": "Forced march with Merry and Pippin to the eaves of Fangorn"
+        "de": "Ausmarsch aus Isengart zum Überfall am Amon Hen, dann Gewaltmarsch mit Merry und Pippin bis zum Fangorn",
+        "en": "March out of Isengard to ambush the Fellowship at Amon Hen, then forced march back to Fangorn"
       },
       "keyframes": [
+        {"date": "3019-02-19", "day": 149, "pos_1x": [3528.9, 1534.3]},
+        {"day": 151.0,                     "pos_1x": [3655.0, 1548.0]},
+        {"day": 153.0,                     "pos_1x": [3795.0, 1578.0]},
+        {"day": 154.5,                     "pos_1x": [3920.0, 1614.0]},
         {"date": "3019-02-26", "day": 156, "pos_1x": [4018.0, 1649.0]},
         {"date": "3019-02-27", "day": 157, "pos_1x": [3910.0, 1606.0]},
         {"date": "3019-02-28", "day": 158, "pos_1x": [3778.0, 1560.0]},
@@ -123,13 +138,16 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Rückkehr vom Bruinen nach Barad-dûr, Führung aus Minas Morgul bis zum Fall auf dem Pelennor",
-        "en": "Returns from the Bruinen to Barad-dûr, leads from Minas Morgul until falling on the Pelennor"
+        "de": "Rückkehr nach der Bruinen-Flut über Eregion und Rohan nach Barad-dûr, dann ab Minas Morgul bis zum Fall auf dem Pelennor",
+        "en": "Returns after the Bruinen flood via Eregion and Rohan to Barad-dûr, then leads from Minas Morgul until falling on the Pelennor"
       },
       "keyframes": [
         {"date": "3018-10-20", "day": 27,  "pos_1x": [3602.1, 1071.1]},
-        {"day": 52.0,                      "pos_1x": [3810.0, 1280.0]},
-        {"day": 74.0,                      "pos_1x": [4060.0, 1520.0]},
+        {"day": 40.0,                      "pos_1x": [3556.0, 1215.0]},
+        {"day": 54.0,                      "pos_1x": [3538.0, 1590.0]},
+        {"day": 68.0,                      "pos_1x": [3775.0, 1708.0]},
+        {"day": 80.0,                      "pos_1x": [4060.0, 1785.0]},
+        {"day": 86.0,                      "pos_1x": [4215.6, 1710.1]},
         {"date": "3018-12-25", "day": 93,  "pos_1x": [4342.2, 1801.4]},
         {"date": "3019-02-15", "day": 145, "pos_1x": [4205.0, 1854.0]},
         {"date": "3019-03-10", "day": 170, "pos_1x": [4205.0, 1854.0]},

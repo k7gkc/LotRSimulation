@@ -2571,7 +2571,7 @@ def draw_panel(surf, fonts, minute, day, playing):
             rx = px + pad + col_i * (col_w + 6)
             pid = entry["id"]
             on = SHOW_OTHER_PATHS and OTHER_PATHS.is_enabled(pid)
-            active_p = OTHER_PATHS.path_active(entry, day)
+            active_p = OTHER_PATHS.path_active(entry, day, minute=minute)
             row = pygame.Rect(rx - 2, ry - 1, col_w + 2, row_h - 1)
             OTHER_PATH_ROWS.append((row, pid))
             cb = pygame.Rect(rx, ry + 3, 10, 10)
@@ -3251,7 +3251,7 @@ def main():
         if OTHER_PATHS is not None and SHOW_OTHER_PATHS:
             OTHER_PATHS.draw(
                 screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM,
-                fade_all=(HOVER_TRACK is not None), fast_zoom=zooming,
+                fade_all=(HOVER_TRACK is not None), fast_zoom=zooming, minute=minute,
             )
         draw_tracks(screen, day, fast_zoom=zooming)
         draw_fallen(screen, day)
