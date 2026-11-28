@@ -50,11 +50,11 @@ _G = {}
 _SYMBOL_LAYER_RANK = {
     "field_patch": 0, "vineyard": 0, "dune": 0, "marsh": 0, "marsh_fallen": 0, "grass": 0,
     "mordor_crack": 0, "mordor_pit": 0, "ice_floe": 0,
-    "hill": 1, "barrow_rohan": 1, "desert_mesa": 1, "rock": 1, "bush": 1,
+    "hill": 1, "barrow_rohan": 1, "barrow_eriador": 1, "desert_mesa": 1, "rock": 1, "bush": 1,
     "dead_tree": 2, "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
     "mtn_sharp": 2, "mtn_round": 2, "mtn_crag": 2, "mtn_snow": 2, "mtn_mordor": 2,
-    "mtn_volcano": 2, "mtn_erebor": 2, "mtn_caradhras": 2,
-    "ruin_arnor": 3, "ruin_elven": 3, "angmar_spire": 3, "oasis": 3,
+    "mtn_volcano": 2, "mtn_erebor": 2, "mtn_caradhras": 2, "mtn_gundabad": 2,
+    "ruin_arnor": 3, "ruin_elven": 3, "elven_spire": 3, "angmar_spire": 3, "oasis": 3,
     "village": 3, "village_shire": 3, "village_rohan": 3, "village_gondor": 3, "village_harad": 3, "village_rhun": 3,
     "orc_camp": 3, "spiderweb": 3,
 }
@@ -295,6 +295,7 @@ def build_biome_masks_half(import_dir, densities):
     arnor_lut = np.zeros(max_p, dtype=bool)
     eregion_lut = np.zeros(max_p, dtype=bool)
     angmar_lut = np.zeros(max_p, dtype=bool)
+    barrow_lut = np.zeros(max_p, dtype=bool)
     dorwinion_lut = np.zeros(max_p, dtype=bool)
     harad_lut = np.zeros(max_p, dtype=bool)
     spider_duchies = {
@@ -319,6 +320,8 @@ def build_biome_masks_half(import_dir, densities):
             eregion_lut[pid] = True
         if k == "k_angmar":
             angmar_lut[pid] = True
+        if d == "d_tyrn_gorthad" and c != "c_buckland":
+            barrow_lut[pid] = True
         if k == "k_dorwinion":
             dorwinion_lut[pid] = True
         if e in ("e_dune_sea", "e_haradwaith", "e_umbar", "e_bellakar", "e_thani_hazad", "e_harshandatt"):
@@ -379,6 +382,8 @@ def build_biome_masks_half(import_dir, densities):
         "arnor": arnor_lut[pids_half].astype(np.uint8) * 255,
         "eregion": eregion_lut[pids_half].astype(np.uint8) * 255,
         "angmar": angmar_lut[pids_half].astype(np.uint8) * 255,
+        "angmar_soft": soft_mask(angmar_lut[pids_half], 6),
+        "barrow_downs": barrow_lut[pids_half].astype(np.uint8) * 255,
         "dorwinion": dorwinion_lut[pids_half].astype(np.uint8) * 255,
         "harad_desert": harad_lut[pids_half].astype(np.uint8) * 255,
     }
@@ -513,11 +518,12 @@ def generate_all_symbols(
         kind_fn=_mtn_med_kind,
     )
 
-    # Herausragende Berg-Wahrzeichen direkt in die Karte einzeichnen (Erebor, Caradhras, Schicksalsberg)
+    # Herausragende Berg-Wahrzeichen direkt in die Karte einzeichnen (Erebor, Caradhras, Gundabad, Schicksalsberg)
     # Gewöhnliche Berge im direkten Umkreis aussparen, damit jedes Wahrzeichen organisch wirkt.
     hero_mtns = [
         (4334.9, 880.7,  1.34, "mtn_erebor",    0, 30.0),
         (3659.0, 1258.0, 1.26, "mtn_caradhras", 0, 24.0),
+        (3722.0, 770.0,  1.34, "mtn_gundabad",  0, 28.0),
         (4309.0, 1822.0, 1.32 if mode == "farbe" else 1.20, "mtn_volcano", 0, 24.0),
     ]
     def _clear_around_hero(lst):
@@ -532,9 +538,24 @@ def generate_all_symbols(
     med_mtns = _clear_around_hero(med_mtns)
     special_mtns = [(hx, hy, hsc, hk, hv) for hx, hy, hsc, hk, hv, _ in hero_mtns]
 
-    # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen
+    # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen + saubere Lichtungen für Folio-Vignetten
+    # (Drachen im Nordosten des Erebor, Mûmakil in Harad & Mûmakan, Ostling-Lager in Rhûn)
     mtn_core_1x = np.repeat(np.repeat(mtn_score > 105.0, 2, axis=0), 2, axis=1)
-    no_tree = water_pad | mtn_core_1x
+    vig_clear_1x = np.zeros((h, w), dtype=bool)
+    for vx, vy, rx_v, ry_v in (
+        (4590, 650, 78, 44),   # Drache Verdorrte Heide
+        (4190, 610, 64, 38),   # Kaltdrache Graue Berge
+        (4815, 695, 62, 36),   # Nordwyrm nordöstlich Erebor/Eisenhügel
+        (4460, 2760, 74, 48),  # Mûmakil Nah-Harad
+        (5280, 4180, 76, 50),  # Mûmakil Mûmakan
+        (5135, 1480, 64, 36),  # Ostling-Wagenlager Rhûn
+    ):
+        y0_v, y1_v = max(0, vy - ry_v), min(h, vy + ry_v + 1)
+        x0_v, x1_v = max(0, vx - rx_v), min(w, vx + rx_v + 1)
+        yy_v = (np.arange(y0_v, y1_v, dtype=np.float32)[:, None] - vy) / float(ry_v)
+        xx_v = (np.arange(x0_v, x1_v, dtype=np.float32)[None, :] - vx) / float(rx_v)
+        vig_clear_1x[y0_v:y1_v, x0_v:x1_v] |= (xx_v * xx_v + yy_v * yy_v) <= 1.0
+    no_tree = water_pad | mtn_core_1x | vig_clear_1x
 
     # 2. Hügel (ruhig & locker, damit Ebenen luftig bleiben)
     hill_score = densities["huegel"].astype(np.float32) * np.clip((hm_half - 13000.0) / 14000.0, 0.45, 1.2)
@@ -999,15 +1020,18 @@ def generate_all_symbols(
         threshold=70.0,
         rng=rng,
         max_count=14000,
-        exclude_mask=water_pad,
+        exclude_mask=water_pad | vig_clear_1x,
         scale_fn=lambda x, y, v, r: float(r.uniform(0.70, 1.18)),
         kind_fn=lambda x, y, v, r: ("rock", int(r.integers(0, 6))),
     )
 
-    # 8. Regionale Charakter-Symbole gegen Eintönigkeit (Arnor-Ruinen, Elben-Säulen, Angmar-Spitzen,
-    #    Rohan-Grabhügel, Dorwinion-Weinberge, Harad-Oasen & Sandstein-Tafelberge, Forochel-Packeis)
+    # 8. Regionale Charakter-Symbole gegen Eintönigkeit (Arnor-Ruinen, Hügelgräberhöhen, Graue Anfurten
+    #    Elbentürme, Elben-Säulen, Angmar-Spitzen, Rohan-Grabhügel, Dorwinion-Weinberge, Harad-Oasen &
+    #    Sandstein-Tafelberge, Forochel-/Forodwaith-Packeis)
     ruins_arnor = []
     ruins_elven = []
+    elven_spires = []
+    eriador_barrows = []
     angmar_spires = []
     rohan_barrows = []
     vineyards = []
@@ -1017,22 +1041,66 @@ def generate_all_symbols(
 
     if biome_masks is not None:
         land_half = (water_mask[::2, ::2] == 0) & (mtn_score < 58.0)
+        y_h = (np.arange(mh, dtype=np.float32) * 2.0)[:, None]
+        x_h = (np.arange(mw, dtype=np.float32) * 2.0)[None, :]
         arnor_h = biome_masks.get("arnor")
         if arnor_h is not None:
-            sc_a = np.where((arnor_h > 128) & land_half & (forest_any < 70.0), 150.0 * value_noise(gx, gy, 24.0, 9301), 0.0).astype(np.float32)
+            # Gezielte Verdichtung rund um Fornost Erain, Annúminas, Wetterspitze & Tharbad
+            arnor_hubs = (
+                (((x_h - 3157.0) ** 2 + (y_h - 945.0) ** 2) < 42.0 ** 2)
+                | (((x_h - 3024.0) ** 2 + (y_h - 915.0) ** 2) < 38.0 ** 2)
+                | (((x_h - 3319.0) ** 2 + (y_h - 1034.0) ** 2) < 36.0 ** 2)
+                | (((x_h - 3278.0) ** 2 + (y_h - 1315.0) ** 2) < 34.0 ** 2)
+            )
+            sc_a = np.where(
+                arnor_hubs & land_half,
+                215.0,
+                np.where((arnor_h > 128) & land_half & (forest_any < 75.0), 158.0 * value_noise(gx, gy, 22.0, 9301), 0.0),
+            ).astype(np.float32)
             ruins_arnor = _place_poisson_from_mask(
-                sc_a, min_dist_1x=54.0, threshold=86.0, rng=rng, max_count=160, exclude_mask=no_tree,
-                scale_fn=lambda x, y, v, r: float(r.uniform(0.82, 1.18)),
+                sc_a, min_dist_1x=36.0, threshold=82.0, rng=rng, max_count=230, exclude_mask=no_tree,
+                scale_fn=lambda x, y, v, r: float(r.uniform(0.84, 1.22)),
                 kind_fn=lambda x, y, v, r: ("ruin_arnor", int(r.integers(0, 6))),
+            )
+        barrow_h = biome_masks.get("barrow_downs")
+        if barrow_h is not None:
+            # Hügelgräberhöhen (Tyrn Gorthad): markante Dichte alter Grabhügel & Dolmen direkt im Gelände
+            barrow_core = ((x_h - 3155.0) ** 2 + (y_h - 1074.0) ** 2) < 55.0 ** 2
+            sc_bd = np.where(
+                ((barrow_h > 128) | barrow_core) & land_half & (forest_any < 95.0),
+                np.where(barrow_core, 225.0, 165.0 * (0.45 + 0.55 * value_noise(gx, gy, 16.0, 9307))),
+                0.0,
+            ).astype(np.float32)
+            eriador_barrows = _place_poisson_from_mask(
+                sc_bd, min_dist_1x=17.5, threshold=84.0, rng=rng, max_count=75, exclude_mask=water_pad,
+                scale_fn=lambda x, y, v, r: float(r.uniform(0.82, 1.24)),
+                kind_fn=lambda x, y, v, r: ("barrow_eriador", int(r.integers(0, 6))),
             )
         ereg_h = biome_masks.get("eregion")
         if ereg_h is not None:
-            sc_e = np.where((ereg_h > 128) & land_half, 155.0 * value_noise(gx, gy, 20.0, 9311), 0.0).astype(np.float32)
+            ost_edhil = ((x_h - 3462.0) ** 2 + (y_h - 1311.0) ** 2) < 44.0 ** 2
+            sc_e = np.where(
+                (ost_edhil | (ereg_h > 128)) & land_half,
+                np.where(ost_edhil, 210.0, 160.0 * value_noise(gx, gy, 20.0, 9311)),
+                0.0,
+            ).astype(np.float32)
             ruins_elven = _place_poisson_from_mask(
-                sc_e, min_dist_1x=44.0, threshold=84.0, rng=rng, max_count=85, exclude_mask=no_tree,
-                scale_fn=lambda x, y, v, r: float(r.uniform(0.84, 1.18)),
+                sc_e, min_dist_1x=34.0, threshold=82.0, rng=rng, max_count=115, exclude_mask=no_tree,
+                scale_fn=lambda x, y, v, r: float(r.uniform(0.84, 1.20)),
                 kind_fn=lambda x, y, v, r: ("ruin_elven", int(r.integers(0, 6))),
             )
+        # Graue Anfurten (Mithlond) & Golf von Lhûn (Forlond / Harlond): weiße Elbenstadt-Türme entlang der Küste
+        havens_zone = (
+            (((x_h - 2726.0) ** 2 + (y_h - 1025.0) ** 2) < 42.0 ** 2)
+            | (((x_h - 2455.0) ** 2 + (y_h - 1025.0) ** 2) < 30.0 ** 2)
+            | (((x_h - 2560.0) ** 2 + (y_h - 1068.0) ** 2) < 28.0 ** 2)
+        )
+        sc_hs = np.where(havens_zone & land_half, 210.0, 0.0).astype(np.float32)
+        elven_spires = _place_poisson_from_mask(
+            sc_hs, min_dist_1x=15.0, threshold=100.0, rng=rng, max_count=26, exclude_mask=water_pad,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.82, 1.18)),
+            kind_fn=lambda x, y, v, r: ("elven_spire", int(r.integers(0, 6))),
+        )
         ang_h = biome_masks.get("angmar")
         if ang_h is not None:
             sc_an = np.where((ang_h > 128) & land_half, 165.0 * value_noise(gx, gy, 18.0, 9323), 0.0).astype(np.float32)
@@ -1079,22 +1147,22 @@ def generate_all_symbols(
                 kind_fn=lambda x, y, v, r: ("desert_mesa", int(r.integers(0, 6))),
             )
 
-    # Nördliches Eismeer (Eisbucht von Forochel + gesamtes Nordmeer y < 740): großflächige Packeis-Schollen
+    # Nördliches Eismeer (Eisbucht von Forochel + gesamtes Nordmeer & Forodwaith-Buchten y < 760): großflächige Packeis-Schollen
     north_sea = np.zeros((mh, mw), dtype=np.float32)
     y_1x_grid = (np.arange(mh, dtype=np.float32) * 2.0)[:, None]
     x_1x_grid = (np.arange(mw, dtype=np.float32) * 2.0)[None, :]
-    is_ocean_half = (water_mask[::2, ::2] == 1)
-    # Hohe Dichte im tiefen Polareis (y < 480) & in der Eisbucht von Forochel, auslaufend bis y = 760
+    # Auch vereiste Buchten in Forodwaith (wm == 2) einschließen, nicht nur offenes Meer (wm == 1)!
+    is_polar_water = (water_mask[::2, ::2] == 1) | ((water_mask[::2, ::2] == 2) & (y_1x_grid < 620.0))
     polar_band = np.clip((740.0 - y_1x_grid) / 360.0, 0.0, 1.0)
     forochel_boost = ((x_1x_grid >= 2650.0) & (x_1x_grid <= 3320.0) & (y_1x_grid <= 680.0)).astype(np.float32) * 0.65
     ice_noise = 0.45 + 0.55 * value_noise(gx, gy, 24.0, 9419)
     north_sea = np.where(
-        is_ocean_half & (y_1x_grid < 760.0),
+        is_polar_water & (y_1x_grid < 760.0),
         220.0 * np.clip(polar_band + forochel_boost, 0.0, 1.0) * ice_noise,
         0.0,
     ).astype(np.float32)
     ice_floes = _place_poisson_from_mask(
-        north_sea, min_dist_1x=34.0, threshold=76.0, rng=rng, max_count=340, exclude_mask=None,
+        north_sea, min_dist_1x=32.0, threshold=74.0, rng=rng, max_count=420, exclude_mask=None,
         scale_fn=lambda x, y, v, r: float(r.uniform(0.78, 1.38) * (1.15 if y < 440 else 0.95)),
         kind_fn=lambda x, y, v, r: ("ice_floe", int(r.integers(0, 6))),
     )
@@ -1103,6 +1171,7 @@ def generate_all_symbols(
     all_syms = []
     for lst, tier in (
         (dunes, 0), (marshes, 0), (marsh_fallen_major, 0), (hills, 0), (emyn_hills, 0), (emyn_crags, 0),
+        (eriador_barrows, 0), (elven_spires, 0),
         (mordor_cracks, 0), (mordor_pits, 0), (orc_camps, 0),
         (angmar_spires, 0), (oases, 0), (desert_mesas, 0), (ice_floes, 0),
         (leaves, 0), (pines, 0), (jungles, 0), (fangorn_giants, 0),
@@ -1311,6 +1380,20 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
             fa = (arctic_f * (0.46 if _G.get("mode") == "farbe" else 0.28))[:, None, None]
             rgb = rgb * (1.0 - fa) + frost_col * fa
 
+        # Angmar düsterer absetzen (nach der Nord-Frost-Lasur, damit das Hexenreich kalt-dunkel bleibt!)
+        ang_m = biome_masks.get("angmar_soft")
+        if ang_m is not None:
+            a_up = upsample_half(ang_m) * (1.0 / 255.0)
+            if a_up.max() >= 0.03:
+                if _G.get("mode") == "farbe":
+                    ang_col = np.array([62.0, 68.0, 76.0], dtype=np.float32)
+                    ang_str = 0.54
+                else:
+                    ang_col = np.array([148.0, 142.0, 134.0], dtype=np.float32)
+                    ang_str = 0.32
+                aa = np.clip(a_up * ang_str, 0.0, 0.80)[:, :, None]
+                rgb = rgb * (1.0 - aa) + ang_col * aa
+
         # Im Farb-Look: dezenter roter Vulkanglut-Schein auf dem Ascheboden um den Schicksalsberg
         if _G.get("mode") == "farbe":
             vx_2x, vy_2x = 4309.0 * scale, 1822.0 * scale
@@ -1346,23 +1429,23 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
         c_coast = np.array(farben["meer_kueste"], dtype=np.float32)
         sea_col = c_deep * (1.0 - near_t) + c_coast * near_t
 
-        # Nördliches Eismeer: im Farb-Stil nach Norden hin deutlich helleres Gletscher-/Eisblau,
-        # im Papier-Stil sanft kühleres Frost-Silber
-        y1_sea = (y0_2x + np.arange(h_2x, dtype=np.float32)) * (1.0 / scale)
-        if y1_sea.min() < 980.0:
-            north_t = (np.clip((960.0 - y1_sea) / 560.0, 0.0, 1.0) ** 1.20)[:, None, None]
-            if _G.get("mode") == "farbe":
-                ice_sea = np.array([176.0, 214.0, 232.0], dtype=np.float32)
-                sea_col = sea_col * (1.0 - north_t * 0.72) + ice_sea * (north_t * 0.72)
-            else:
-                ice_sea = np.array([196.0, 210.0, 212.0], dtype=np.float32)
-                sea_col = sea_col * (1.0 - north_t * 0.42) + ice_sea * (north_t * 0.42)
-
         # Seen (2) & große Flüsse (3, z. B. Anduin, Gwathló, Lhûn) deutlich blauer einfärben
         is_inland_u8 = ((wm_sub == 2) | (wm_sub == 3)).astype(np.uint8) * 255
         inland_t = np.clip(upsample_1x(is_inland_u8) * (1.0 / 255.0), 0.0, 1.0)[:, :, None]
         c_riv = np.array(farben["fluss_gross"], dtype=np.float32)
         water_col = sea_col * (1.0 - inland_t) + c_riv * inland_t
+
+        # Nördliches Eismeer (NACH inland_t, damit auch die vereisten Polarbuchten in Forodwaith
+        # mit wm == 2 gletscher-hellblau statt knallblau werden!):
+        y1_sea = (y0_2x + np.arange(h_2x, dtype=np.float32)) * (1.0 / scale)
+        if y1_sea.min() < 980.0:
+            north_t = (np.clip((960.0 - y1_sea) / 560.0, 0.0, 1.0) ** 1.15)[:, None, None]
+            if _G.get("mode") == "farbe":
+                ice_sea = np.array([180.0, 218.0, 236.0], dtype=np.float32)
+                water_col = water_col * (1.0 - north_t * 0.78) + ice_sea * (north_t * 0.78)
+            else:
+                ice_sea = np.array([202.0, 214.0, 218.0], dtype=np.float32)
+                water_col = water_col * (1.0 - north_t * 0.48) + ice_sea * (north_t * 0.48)
 
         # Pergament-Flecken + antike Meeres-Marmorierung (Vorbild CK3 flatmap.dds!) durchs Wasser scheinen lassen
         ds_sea = 8
@@ -1470,34 +1553,41 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
             masked_sp = Image.fromarray(sp_np)
             img.paste(masked_sp, (dx_a, dy_a), masked_sp)
 
-    # 8. Vorgebackene große Tolkien-Folio-Landschaftsvignetten (Verdorrte Heide Drache,
-    #    Rohan-Pferdeherde, Harad-Kamelkarawane, Mûmakil, Rhûn-Wagenlager) streng auf Land!
-    land_vignettes = _G.get("land_vignettes")
-    if land_vignettes:
-        land_mask_arr = None
-        for vx_2x, vy_2x, sp, _vname in land_vignettes:
-            px = int(round(vx_2x - sp.width * 0.5 - x0_2x))
-            py = int(round(vy_2x - sp.height * 0.5 - y0_2x))
-            if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
-                continue
-            sx_a = max(0, -px)
-            sy_a = max(0, -py)
-            sx_b = min(sp.width, w_2x - px)
-            sy_b = min(sp.height, h_2x - py)
-            dx_a = max(0, px)
-            dy_a = max(0, py)
-            sub_sp = sp.crop((sx_a, sy_a, sx_b, sy_b))
-            if land_mask_arr is None:
-                land_mask_arr = np.clip((0.35 - water_alpha) / 0.30, 0.0, 1.0)
-            l_sub = land_mask_arr[dy_a:dy_a + sub_sp.height, dx_a:dx_a + sub_sp.width]
-            if l_sub.max() <= 0.01:
-                continue
-            sp_np = np.array(sub_sp, dtype=np.uint8)
-            sp_np[:, :, 3] = np.clip(sp_np[:, :, 3].astype(np.float32) * l_sub, 0, 255).astype(np.uint8)
-            masked_sp = Image.fromarray(sp_np)
-            img.paste(masked_sp, (dx_a, dy_a), masked_sp)
-
     return img
+
+
+def _paste_land_vignettes(img, x0_2x, y0_2x, w_2x, h_2x):
+    """Fügt große Tolkien-Folio-Vignetten (Drachen im Nordosten des Erebor, Mûmakil in Harad
+    & Mûmakan, Ostling-Wagenlager in Rhûn) NACH Flüssen & Geländesymbolen sauber auf Land ein,
+    damit keine Bäume, Büsche oder Flüsse sie überlagern."""
+    land_vignettes = _G.get("land_vignettes")
+    if not land_vignettes:
+        return
+    scale = _G["stil"]["scale"]
+    water_mask = _G["water_mask"]
+    H1, W1 = water_mask.shape
+    for vx_2x, vy_2x, sp, _vname in land_vignettes:
+        px = int(round(vx_2x - sp.width * 0.5 - x0_2x))
+        py = int(round(vy_2x - sp.height * 0.5 - y0_2x))
+        if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
+            continue
+        sx_a = max(0, -px)
+        sy_a = max(0, -py)
+        sx_b = min(sp.width, w_2x - px)
+        sy_b = min(sp.height, h_2x - py)
+        dx_a = max(0, px)
+        dy_a = max(0, py)
+        sub_sp = sp.crop((sx_a, sy_a, sx_b, sy_b))
+        # Wasser-Ausschluss auf Basis der exakten 1x-water_mask
+        xs_1 = np.clip((x0_2x + np.arange(dx_a, dx_a + sub_sp.width)) // scale, 0, W1 - 1)
+        ys_1 = np.clip((y0_2x + np.arange(dy_a, dy_a + sub_sp.height)) // scale, 0, H1 - 1)
+        on_land = (water_mask[ys_1[:, None], xs_1[None, :]] == 0).astype(np.float32)
+        if on_land.max() <= 0.01:
+            continue
+        sp_np = np.array(sub_sp, dtype=np.uint8)
+        sp_np[:, :, 3] = np.clip(sp_np[:, :, 3].astype(np.float32) * on_land, 0, 255).astype(np.uint8)
+        masked_sp = Image.fromarray(sp_np)
+        img.paste(masked_sp, (dx_a, dy_a), masked_sp)
 
 
 def _collect_chunk_vectors(x0_2x, y0_2x, w_2x, h_2x):
@@ -1636,6 +1726,7 @@ def render_region_2x(x0_2x, y0_2x, w_2x, h_2x, min_river_width=1, max_detail_tie
     _draw_rivers_roads(img, visible_segs, x0_2x, y0_2x, w_2x, h_2x, min_river_width=min_river_width)
     scaled_cache = {}
     _paste_symbols(img, local_syms, x0_2x, y0_2x, w_2x, h_2x, scaled_cache, set(range(max_detail_tier + 1)))
+    _paste_land_vignettes(img, x0_2x, y0_2x, w_2x, h_2x)
     label_sprites = _G["label_sprites"]
     if label_sprites:
         for lx, ly, sp in label_sprites:
@@ -1704,6 +1795,7 @@ def _worker_chunk(task):
     img_l1 = base_img.copy()
     _draw_rivers_roads(img_l1, visible_segs, rx0, ry0, rw, rh, min_river_width=3)
     _paste_symbols(img_l1, local_syms, rx0, ry0, rw, rh, scaled_cache, {0})
+    _paste_land_vignettes(img_l1, rx0, ry0, rw, rh)
     core_l1 = img_l1.crop((ox, oy, ox + cw, oy + ch))
     l1_w, l1_h = max(1, cw // 8), max(1, ch // 8)
     l1_small = core_l1.resize((l1_w, l1_h), Image.Resampling.LANCZOS)
@@ -1714,6 +1806,7 @@ def _worker_chunk(task):
     img_l2 = base_img.copy()
     _draw_rivers_roads(img_l2, visible_segs, rx0, ry0, rw, rh, min_river_width=2)
     _paste_symbols(img_l2, local_syms, rx0, ry0, rw, rh, scaled_cache, {0})
+    _paste_land_vignettes(img_l2, rx0, ry0, rw, rh)
     core_l2 = img_l2.crop((ox, oy, ox + cw, oy + ch))
     l2_w, l2_h = max(1, cw // 4), max(1, ch // 4)
     core_l2_small = core_l2.resize((l2_w, l2_h), Image.Resampling.LANCZOS)
@@ -1726,6 +1819,7 @@ def _worker_chunk(task):
     _draw_rivers_roads(base_img, visible_segs, rx0, ry0, rw, rh, min_river_width=1)
     # Tier 0 + Tier 1 (Dörfer & Felder) -> Stufe 3
     _paste_symbols(base_img, local_syms, rx0, ry0, rw, rh, scaled_cache, {0, 1})
+    _paste_land_vignettes(base_img, rx0, ry0, rw, rh)
     core_l3 = base_img.crop((ox, oy, ox + cw, oy + ch))
     l3_w, l3_h = max(1, cw // 2), max(1, ch // 2)
     core_l3_small = core_l3.resize((l3_w, l3_h), Image.Resampling.LANCZOS)
@@ -1734,7 +1828,7 @@ def _worker_chunk(task):
     )
     del core_l3, core_l3_small
 
-    # Tier 2 (Büsche, Grasbüschel, Felsbrocken) -> Stufe 4
+    # Tier 2 (Büsche, Grasbüschel, Felsbrocken – Vignetten-Lichtungen sind bereits ausgespart!) -> Stufe 4
     _paste_symbols(base_img, local_syms, rx0, ry0, rw, rh, scaled_cache, {2})
     core_l4 = base_img.crop((ox, oy, ox + cw, oy + ch))
     saved += _save_core_tiles(

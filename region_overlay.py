@@ -20,11 +20,15 @@ REGION_INFOS_PATH = os.path.join(REPO_DIR, "region_infos.json")
 _EMPIRE_AS_REALM = {
     "e_gondor", "e_mordor", "e_arnor", "e_lindon",
     "e_rhun", "e_haradwaith", "e_rhovanion",
+    "e_blue_mountains", "e_yellow_mountains",
 }
 _INDEPENDENT_KINGDOMS = {
     "k_isengard", "k_rohan", "k_imladris", "k_lothlorien",
     "k_khazad_dum", "k_lasgalen", "k_dale", "k_dunland",
     "k_angmar", "k_umbar", "k_harondor",
+    "k_erebor", "k_iron_hills", "k_grey_mountains", "k_gundabad",
+    "k_belegost", "k_nogrod", "k_buzra_dum",
+    "k_barazimab_ul", "k_blackflame", "k_mablad_dum",
 }
 
 # Harmonische Balkenfarben für Bevölkerungs-Zusammensetzung

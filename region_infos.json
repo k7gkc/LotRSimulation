@@ -42,6 +42,15 @@
     "sindar": {"de": "Sindar (Elben)", "en": "Sindar (Elves)"},
     "silvan": {"de": "Waldelben", "en": "Silvan Elves"},
     "longbeards": {"de": "Langbärte (Zwerge)", "en": "Longbeards (Dwarves)"},
+    "broadbeams": {"de": "Breitstrahlen (Zwerge)", "en": "Broadbeams (Dwarves)"},
+    "firebeards": {"de": "Feuerbärte (Zwerge)", "en": "Firebeards (Dwarves)"},
+    "iron_hills": {"de": "Eisenhügel-Zwerge", "en": "Iron Hills Dwarves"},
+    "blacklocks": {"de": "Schwarzlocken (Zwerge)", "en": "Blacklocks (Dwarves)"},
+    "blacklocks_nargubraz": {"de": "Schwarzlocken-Zwerge", "en": "Blacklock Dwarves"},
+    "stiffbeards": {"de": "Steifbärte (Zwerge)", "en": "Stiffbeards (Dwarves)"},
+    "lasgalendrim": {"de": "Waldelben (Düsterwald)", "en": "Woodland Elves (Mirkwood)"},
+    "ghrazim": {"de": "Gundabad-Orks", "en": "Gundabad Orcs"},
+    "maskbearer_goblin": {"de": "Gundabad-Orks", "en": "Gundabad Goblins"},
     "mordor_uruk": {"de": "Mordor-Uruks & Orks", "en": "Mordor Uruks & Orcs"},
     "isengard_uruk": {"de": "Uruk-hai (Isengart)", "en": "Uruk-hai (Isengard)"},
     "morannon_orc": {"de": "Mordor-Orks", "en": "Mordor Orcs"},
@@ -573,6 +582,86 @@
     "k_lasgalen": {
       "de": "Riesiger Urwald östlich des Anduin – im Norden das Waldlandreich König Thranduils, im Süden vom Schatten Dol Guldurs bedroht.",
       "en": "Vast primeval forest east of the Anduin – Thranduil's Woodland Realm in the north, shadowed by Dol Guldur in the south."
+    },
+    "d_aradhrynd": {
+      "de": "Das Waldlandreich im nördlichen Düsterwald rund um den Waldfluss – Heimat der Waldelben unter König Thranduil.",
+      "en": "The Woodland Realm of northern Mirkwood along the Forest River – home of the Silvan Elves ruled by King Thranduil."
+    },
+    "c_aradhrynd": {
+      "de": "Thranduils Hallen – kunstvolle unterirdische Elbenfestung am Waldfluss im Nordosten des Düsterwalds, Sitz von König Thranduil und Heimat von Legolas.",
+      "en": "The Elvenking's Halls – carved woodland-elven halls beside the Forest River in north-eastern Mirkwood, seat of King Thranduil and home of Legolas."
+    },
+    "k_gundabad": {
+      "de": "Berg Gundabad am Schnittpunkt von Nebel- und Graugebirge – heilige Erweckungsstätte Durins des Unsterblichen, im Dritten Zeitalter mächtige Nordfestung der Orks.",
+      "en": "Mount Gundabad where the Misty and Grey Mountains meet – sacred awakening hall of Durin the Deathless, held in the Third Age as the great northern fortress of the Orcs."
+    },
+    "d_gundabad": {
+      "de": "Tiefes Bergmassiv unter dem dreizackigen Gundabad – uralte Zwergenhallen, im Ringkrieg von Orkhorden besetzt.",
+      "en": "Deep mountain massif beneath triple-peaked Gundabad – ancient dwarven halls overrun by northern Orc hosts during the War of the Ring."
+    },
+    "c_gundabad": {
+      "de": "Die düsteren Gipfel und Hallen von Berg Gundabad – Sammelplatz der Nordorks und Ausgangspunkt der Heere in der Schlacht der Fünf Heere.",
+      "en": "The brooding peaks and caverns of Mount Gundabad – rallying point of the northern Orcs and launchpad of the host at the Battle of Five Armies."
+    },
+    "k_erebor": {
+      "de": "Das Königreich unter dem Berg im Einsamen Berg (Erebor) – reichstes Zwergenreich des Dritten Zeitalters unter König Dáin Eisenfuß.",
+      "en": "The Kingdom under the Mountain in the Lonely Mountain (Erebor) – wealthiest dwarven realm of the Third Age under King Dáin Ironfoot."
+    },
+    "k_grey_mountains": {
+      "de": "Die Grauen Berge (Ered Mithrin) – uraltes Zwergensiedlungsland im hohen Norden, aus dem Durins Volk im Dritten Zeitalter von Kalt- und Feuerdrachen vertrieben wurde.",
+      "en": "The Grey Mountains (Ered Mithrin) – ancient northern dwarven mining range from which Durin's Folk were driven by Cold-drakes and Fire-drakes."
+    },
+    "d_withered_heath": {
+      "de": "Die Verdorrte Heide im Osten der Grauen Berge – berüchtigte Brutstätte der großen Drachen des Nordens.",
+      "en": "The Withered Heath in the eastern Grey Mountains – notorious breeding-ground of the great dragons of the north."
+    },
+    "e_blue_mountains": {
+      "de": "Die Blauen Berge (Ered Luin) westlich des Auenlands – uralte Heimat der Zwerge mit den versunkenen Städten Belegost und Nogrod sowie Thorins Hallen im Süden.",
+      "en": "The Blue Mountains (Ered Luin) west of the Shire – ancient dwarven homeland holding the ruined halls of Belegost and Nogrod and Thorin's Halls to the south."
+    },
+    "k_belegost": {
+      "de": "Nördliche Blaue Berge um die uralte Zwergenfestung Belegost (Mickelburg) – Stammland der Breitstrahlen-Zwerge.",
+      "en": "Northern Blue Mountains around the ancient dwarven fortress of Belegost – ancestral seat of the Broadbeam Dwarves."
+    },
+    "d_belegost": {
+      "de": "Alte Hallen von Belegost in den nördlichen Ered Luin, einst berühmt für kunstvolle Schmiedekunst und Kettenhemden.",
+      "en": "Ancient halls of Belegost in the northern Ered Luin, famed of old for master smithcraft and linked mail."
+    },
+    "k_nogrod": {
+      "de": "Mittlere Blaue Berge um die alte Zwergenstadt Nogrod am Berg Dolmed – einst Sitz der Feuerbärte-Zwerge.",
+      "en": "Central Blue Mountains around the ancient dwarven city of Nogrod near Mount Dolmed – former seat of the Firebeard Dwarves."
+    },
+    "d_nogrod": {
+      "de": "Tief in die Ered Luin geschlagene Minen und Schmieden der alten Feuerbärte von Nogrod.",
+      "en": "Deep mines and forges carved into the Ered Luin by the Firebeard Dwarves of Nogrod."
+    },
+    "k_buzra_dum": {
+      "de": "Südliche Blaue Berge westlich des Auenlands – Zufluchtsort von Thorin Eichenschild und den vertriebenen Langbärten vor der Rückeroberung des Erebor.",
+      "en": "Southern Blue Mountains west of the Shire – refuge of Thorin Oakenshield and the exiled Longbeards before the reclamation of Erebor."
+    },
+    "d_dronun_dum": {
+      "de": "Zwergenhallen in den südlichen Blauen Bergen unweit des Auenlands, wo Thorin und sein Volk Schmieden und Minen anlegten.",
+      "en": "Dwarven halls in the southern Blue Mountains west of the Shire, where Thorin and his kin established mines and forges."
+    },
+    "e_yellow_mountains": {
+      "de": "Die Gelben Berge im fernen Südosten – abgeschiedene Gebirgsreiche der Schwarzlocken-Zwerge jenseits von Harad und Mûmakan.",
+      "en": "The Yellow Mountains of the far south-east – remote mountain realms of the Blacklock Dwarves beyond Harad and Mûmakan."
+    },
+    "k_barazimab_ul": {
+      "de": "Zwergenreich Barazimabûl in den Gelben Bergen – tief in die südöstlichen Gebirgszüge gehauene Hallen der Schwarzlocken.",
+      "en": "Dwarven realm of Barazimabûl in the Yellow Mountains – mountain halls carved deep into the south-eastern peaks by the Blacklocks."
+    },
+    "k_blackflame": {
+      "de": "Bergreich Narâgarasi in den westlichen Gelben Bergen, bewohnt von den abgelegenen Clans der Schwarzlocken-Zwerge.",
+      "en": "Mountain realm of Narâgarasi in the western Yellow Mountains, home to distant clans of Blacklock Dwarves."
+    },
+    "k_mablad_dum": {
+      "de": "Östliche Gebirgsfestung Mablâd-dûm in den Gelben Bergen – Außenposten der südlichen Zwergenreiche.",
+      "en": "Eastern mountain citadel of Mablâd-dûm in the Yellow Mountains – outpost of the southern dwarven realms."
+    },
+    "d_azanulinbar_dum": {
+      "de": "Kernhallen von Azanulinbar-dûm im Herzen der Eisenhügel – Bergbau- und Schmiedezentrum von Dáins Volk.",
+      "en": "Core halls of Azanulinbar-dûm in the heart of the Iron Hills – mining and forging stronghold of Dáin's folk."
     },
     "k_dale": {
       "de": "Wiedererblühtes Menschenkönigreich am Fuß des Einsamen Bergs, eng verbündet mit den Zwergen vom Erebor und im Ringkrieg von Ostlingen belagert.",

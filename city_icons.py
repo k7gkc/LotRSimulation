@@ -52,6 +52,7 @@ CITIES = [
     # --- Direkt in die Karte gezeichnete Berg-Wahrzeichen (nur Beschriftung, kein Overlay-Icon) ---
     {"de": "Erebor",         "en": "Lonely Mountain", "x": 4334.9, "y": 890.0,  "kind": "label_only", "tier": 1, "size": 1.0},
     {"de": "Caradhras",      "en": "Caradhras",       "x": 3659.0, "y": 1266.0, "kind": "label_only", "tier": 1, "size": 1.0},
+    {"de": "Berg Gundabad",  "en": "Mount Gundabad",  "x": 3722.0, "y": 782.0,  "kind": "label_only", "tier": 1, "size": 1.0},
     {"de": "Schicksalsberg", "en": "Mount Doom",      "x": 4309.0, "y": 1830.0, "kind": "label_only", "tier": 1, "size": 1.0},
 
     # --- Große Hauptstädte & Festungen (tier 1: ab ~1.45x) ---
@@ -63,7 +64,8 @@ CITIES = [
     {"de": "Helms Klamm",    "en": "Helm's Deep",    "x": 3569.0, "y": 1650.7, "kind": "helms_deep",   "tier": 1, "size": 1.14},
     {"de": "Bruchtal",       "en": "Rivendell",      "x": 3648.7, "y": 1063.7, "kind": "rivendell",    "tier": 1, "size": 1.16},
     {"de": "Caras Galadhon", "en": "Caras Galadhon", "x": 3822.0, "y": 1340.6, "kind": "lothlorien",   "tier": 1, "size": 1.16},
-    {"de": "Graue Anfurten", "en": "Grey Havens",    "x": 2726.0, "y": 1025.0, "kind": "grey_havens",  "tier": 1, "size": 1.16},
+    {"de": "Thranduils Hallen", "en": "Elvenking's Halls", "x": 4249.0, "y": 918.5, "kind": "elvenking_halls", "tier": 1, "size": 1.14},
+    {"de": "Graue Anfurten", "en": "Grey Havens",    "x": 2726.0, "y": 1025.0, "kind": "grey_havens",  "tier": 1, "size": 1.22},
     {"de": "Dol Amroth",     "en": "Dol Amroth",     "x": 3626.1, "y": 2045.3, "kind": "dol_amroth",   "tier": 1, "size": 1.12},
     {"de": "Dol Guldur",     "en": "Dol Guldur",     "x": 4031.6, "y": 1328.7, "kind": "dol_guldur",   "tier": 1, "size": 1.14},
     {"de": "Osgiliath",      "en": "Osgiliath",      "x": 4131.0, "y": 1877.0, "kind": "osgiliath",    "tier": 1, "size": 1.06},
@@ -447,24 +449,68 @@ def _render_icon_sprite(kind, target_px=30):
         for lx, ly in ((0.0, 14.4), (-5.4, 13.6), (5.4, 13.6)):
             pygame.draw.circle(s, (255, 248, 206), (int(cx + lx * u), int(by - ly * u)), max(1, int(0.95 * u)))
 
+    elif kind == "elvenking_halls":
+        # Thranduils Hallen im nördlichen Düsterwald: steinerne Wald-Elbenhalle im Hügel unter Buchen & Kiefern + Bogenbrücke
+        # Bewaldeter Hügel + dunkle Düsterwald-Bäume & goldene Herbstkronen im Hintergrund
+        hill = [(cx - 11.4 * u, by), (cx - 8.2 * u, by - 9.6 * u), (cx, by - 13.8 * u),
+                (cx + 8.2 * u, by - 9.6 * u), (cx + 11.4 * u, by)]
+        pygame.draw.polygon(s, (86, 102, 74), hill)
+        pygame.draw.polygon(s, INK, hill, lw)
+        # Bäume oben auf dem Hügel (dunkles Düsterwaldgrün & herbstliches Gold)
+        for tx, ty, tr, col in (
+            (-6.2, 11.5, 4.0, (54, 88, 52)), (6.2, 11.5, 4.0, (54, 88, 52)),
+            (-2.8, 15.2, 4.4, (176, 134, 58)), (3.0, 15.0, 4.2, (164, 118, 50)),
+            (0.0, 17.5, 4.6, (66, 108, 58)),
+        ):
+            pygame.draw.circle(s, col, (int(cx + tx * u), int(by - ty * u)), max(2, int(tr * u)))
+            pygame.draw.circle(s, INK, (int(cx + tx * u), int(by - ty * u)), max(2, int(tr * u)), max(1, lw - 1))
+        # Kunstvoll gemeißeltes Elben-Höhlentor in den Fels
+        gate_frame = [(cx - 4.4 * u, by - 2.6 * u), (cx - 3.8 * u, by - 9.2 * u), (cx, by - 11.6 * u),
+                      (cx + 3.8 * u, by - 9.2 * u), (cx + 4.4 * u, by - 2.6 * u)]
+        pygame.draw.polygon(s, PARCH_HI, gate_frame)
+        pygame.draw.polygon(s, INK, gate_frame, lw)
+        # Spitzbogen-Eingang mit warmem Fackelschein
+        arch = [(cx - 2.4 * u, by - 2.6 * u), (cx - 2.2 * u, by - 7.4 * u), (cx, by - 9.6 * u),
+                (cx + 2.2 * u, by - 7.4 * u), (cx + 2.4 * u, by - 2.6 * u)]
+        pygame.draw.polygon(s, (56, 42, 32), arch)
+        pygame.draw.circle(s, (248, 224, 152), (int(cx), int(by - 5.6 * u)), max(1, int(1.4 * u)))
+        # Zierliche Bogenbrücke über den Waldfluss im Vordergrund
+        pygame.draw.rect(s, WATER_BLU, pygame.Rect(cx - 10.6 * u, by - 2.6 * u, 21.2 * u, 2.8 * u))
+        bridge = [(cx - 6.8 * u, by - 1.2 * u), (cx - 3.0 * u, by - 3.6 * u), (cx + 3.0 * u, by - 3.6 * u),
+                  (cx + 6.8 * u, by - 1.2 * u), (cx + 6.8 * u, by - 0.2 * u), (cx - 6.8 * u, by - 0.2 * u)]
+        pygame.draw.polygon(s, PARCH_HI, bridge)
+        pygame.draw.polygon(s, INK, bridge, max(1, lw - 1))
+
     elif kind == "grey_havens":
-        # Lindon / Graue Anfurten: weiße Elben-Hafentürme am Meer + weißes Schwanenschiff
-        # Wasserlinie
-        pygame.draw.rect(s, WATER_BLU, pygame.Rect(cx - 10.5 * u, by - 3.6 * u, 21.0 * u, 3.8 * u))
-        # Zwei weiße Hafentürme links & rechts der Einfahrt
-        for dx, ht in ((-6.8, 17.5), (6.8, 14.5)):
+        # Lindon / Graue Anfurten (Mithlond): prachtvolle weiße Elben-Hafenstadt mit schlanken Türmen,
+        # Kuppeln, geschwungener Marmor-Kaimauer, Leuchtfeuer & Schwanenschiff am Golf von Lhûn
+        pygame.draw.rect(s, WATER_BLU, pygame.Rect(cx - 12.2 * u, by - 3.8 * u, 24.4 * u, 4.0 * u))
+        # Geschwungene weiße Hafenmolen links & rechts
+        for sx0, sx1 in ((-11.8, -3.2), (3.2, 11.8)):
+            quay = pygame.Rect(cx + sx0 * u, by - 6.2 * u, (sx1 - sx0) * u, 3.0 * u)
+            pygame.draw.rect(s, PARCH_HI, quay)
+            pygame.draw.rect(s, INK, quay, lw)
+        # Gestaffelte weiße Elbentürme & Kuppeln beiderseits der Hafenbucht
+        for dx, ht, bw, is_main in (
+            (-9.2, 13.8, 2.8, False), (-6.2, 20.2, 3.6, True), (-3.8, 12.2, 2.4, False),
+            (4.0, 12.8, 2.4, False),  (6.8, 18.0, 3.4, True),  (9.6, 13.0, 2.6, False),
+        ):
             x0 = cx + dx * u
-            tw = pygame.Rect(x0 - 2.0 * u, by - ht * u, 4.0 * u, ht * u)
+            tw = pygame.Rect(x0 - bw * 0.5 * u, by - ht * u, bw * u, (ht - 5.4) * u)
             pygame.draw.rect(s, PARCH_HI, tw)
             pygame.draw.rect(s, INK, tw, lw)
-            spire = [(x0 - 2.5 * u, by - ht * u), (x0, by - (ht + 5.0) * u), (x0 + 2.5 * u, by - ht * u)]
+            sh = 5.4 if is_main else 3.8
+            spire = [(x0 - bw * 0.68 * u, by - ht * u), (x0, by - (ht + sh) * u), (x0 + bw * 0.68 * u, by - ht * u)]
             pygame.draw.polygon(s, GONDOR_BLU, spire)
             pygame.draw.polygon(s, INK, spire, lw)
-        # Weißes Schwanenschiff im Hafenbecken
-        hull = [(cx - 4.2 * u, by - 2.5 * u), (cx + 4.2 * u, by - 2.5 * u), (cx + 2.8 * u, by - 0.8 * u), (cx - 2.8 * u, by - 0.8 * u)]
+            if is_main:
+                # Warmes goldenes Leuchtfeuer-Spitzlicht
+                pygame.draw.circle(s, (255, 242, 184), (int(x0), int(by - (ht + sh + 0.6) * u)), max(1, int(1.1 * u)))
+        # Weißes Elben-Schwanenschiff im Hafenbecken
+        hull = [(cx - 3.8 * u, by - 2.4 * u), (cx + 3.8 * u, by - 2.4 * u), (cx + 2.4 * u, by - 0.7 * u), (cx - 2.4 * u, by - 0.7 * u)]
         pygame.draw.polygon(s, PARCH_HI, hull)
         pygame.draw.polygon(s, INK, hull, max(1, lw - 1))
-        sail = [(cx - 0.4 * u, by - 13.5 * u), (cx + 3.4 * u, by - 6.8 * u), (cx - 0.4 * u, by - 3.0 * u)]
+        sail = [(cx - 0.3 * u, by - 12.8 * u), (cx + 3.2 * u, by - 6.6 * u), (cx - 0.3 * u, by - 2.8 * u)]
         pygame.draw.polygon(s, SNOW_HI, sail)
         pygame.draw.polygon(s, INK, sail, max(1, lw - 1))
 

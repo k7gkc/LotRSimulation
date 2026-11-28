@@ -428,6 +428,84 @@ def make_caradhras_mountain(size=(152, 108), palette=None):
     return _downscale(img, w, h)
 
 
+def make_gundabad_mountain(size=(162, 114), mode="papier"):
+    """Berg Gundabad: düsterer, schroffer dunkelgrauer Dreizack-Berg am Treffpunkt von
+    Nebel- und Graugebirge – uralte Erweckungshalle der Zwerge, im Ringkrieg Ork-Festung.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if mode == "farbe":
+        ink_col = (20, 22, 26, 255)
+        ink_soft = (34, 38, 44, 232)
+        light_col = (106, 110, 118, 255)
+        shade_col = (62, 66, 74, 252)
+        dark_col = (34, 38, 44, 255)
+        snow_col = (218, 226, 234, 240)
+    else:
+        ink_col = (34, 32, 32, 255)
+        ink_soft = (54, 50, 48, 225)
+        light_col = (132, 128, 124, 255)
+        shade_col = (84, 80, 78, 250)
+        dark_col = (52, 48, 48, 255)
+        snow_col = (224, 222, 214, 230)
+
+    by = H * 0.90
+    cx = W * 0.50
+    py = H * 0.06
+
+    # Mächtiger dunkelgrauer Dreizack-Gipfel mit gespaltener Mittelkrone ("Cloven Spire")
+    outline = [
+        (W * 0.05, by), (W * 0.16, H * 0.52), (W * 0.24, H * 0.26), (W * 0.34, H * 0.44),
+        (W * 0.45, H * 0.12), (W * 0.49, H * 0.19), (W * 0.54, py),
+        (W * 0.65, H * 0.42), (W * 0.76, H * 0.24), (W * 0.84, H * 0.52), (W * 0.95, by),
+    ]
+    ridge = [(W * 0.54, py), (W * 0.52, H * 0.38), (W * 0.55, H * 0.66), (W * 0.51, by * 0.98)]
+
+    d.polygon(outline, fill=light_col)
+    # Schattenseite rechts + tiefe Felsschluchten
+    d.polygon([
+        (W * 0.54, py), (W * 0.65, H * 0.42), (W * 0.76, H * 0.24), (W * 0.84, H * 0.52),
+        (W * 0.95, by), ridge[3], ridge[2], ridge[1],
+    ], fill=shade_col)
+    d.polygon([
+        (W * 0.76, H * 0.24), (W * 0.84, H * 0.52), (W * 0.95, by), (W * 0.72, by),
+    ], fill=dark_col)
+    # Schattenfacette am linken Zacken
+    d.polygon([(W * 0.24, H * 0.26), (W * 0.34, H * 0.44), (W * 0.32, by), (W * 0.24, by)], fill=shade_col)
+
+    # Karge, kalte Frost-/Schneestreifen nur auf den obersten Kämmen
+    for sp_poly in (
+        [(W * 0.42, H * 0.24), (W * 0.45, H * 0.12), (W * 0.49, H * 0.19), (W * 0.54, py), (W * 0.58, H * 0.22), (W * 0.51, H * 0.28), (W * 0.46, H * 0.22)],
+        [(W * 0.21, H * 0.37), (W * 0.24, H * 0.26), (W * 0.28, H * 0.35), (W * 0.24, H * 0.36)],
+        [(W * 0.73, H * 0.35), (W * 0.76, H * 0.24), (W * 0.79, H * 0.35), (W * 0.75, H * 0.34)],
+    ):
+        d.polygon(sp_poly, fill=snow_col)
+
+    # Steile dunkle Felsschraffur
+    for k in range(6):
+        f = 0.24 + k * 0.11
+        sx = W * 0.53
+        sy = py + (by - py) * f
+        d.line([(sx, sy), (sx + W * (0.10 + 0.03 * (k % 2)), sy + H * 0.08)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+
+    d.line(outline, fill=ink_col, width=max(2, int(1.85 * ss)), joint="curve")
+    d.line(ridge, fill=ink_col, width=max(2, int(1.35 * ss)), joint="curve")
+
+    # Düsteres, eisenbeschlagenes Bergtor am Fuß des Gundabad
+    gw, gh = W * 0.075, H * 0.13
+    gx0, gy0 = cx - gw * 0.5, by - gh
+    d.polygon([
+        (gx0 - W * 0.015, by), (gx0, gy0 + gh * 0.25), (cx, gy0),
+        (gx0 + gw, gy0 + gh * 0.25), (gx0 + gw + W * 0.015, by),
+    ], fill=(22, 20, 24, 248), outline=(92, 96, 106, 240), width=max(1, int(1.15 * ss)))
+
+    return _downscale(img, w, h)
+
+
 def make_hill(variant=0, size=(72, 28)):
     """Sehr dezente, flache Hügel-Bögen im Stil von flatmap.dds."""
     rng = random.Random(2100 + variant * 41)
@@ -1277,6 +1355,7 @@ def build_symbol_bank(mode="papier"):
             "mtn_volcano":   [make_mountain(99, shape="sharp", volcano=True, size=(136, 92), palette=mordor_paper)],
             "mtn_erebor":    [make_erebor_mountain(size=(164, 114))],
             "mtn_caradhras": [make_caradhras_mountain(size=(152, 108))],
+            "mtn_gundabad":  [make_gundabad_mountain(size=(162, 114), mode="papier")],
             "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
             # Abwechslungsreiche Wälder (8–10 Varianten)
             "tree_leaf":     [make_tree_leaf(i, size=(28, 32)) for i in range(10)],
@@ -1330,6 +1409,7 @@ def build_symbol_bank(mode="papier"):
         "mtn_volcano":   [make_mountain(99, shape="sharp", volcano=True, size=(146, 98), palette=mordor_mtn)],
         "mtn_erebor":    [make_erebor_mountain(size=(164, 114), palette=grey_mtn)],
         "mtn_caradhras": [make_caradhras_mountain(size=(152, 108), palette=grey_mtn)],
+        "mtn_gundabad":  [make_gundabad_mountain(size=(162, 114), mode="farbe")],
         "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
         "tree_leaf":     [make_tree_leaf(i, size=(28, 32), light_col=(118, 158, 86, 248), dark_col=(56, 94, 48, 248), ink_col=(28, 44, 24, 255)) for i in range(10)],
         "tree_pine":     [make_tree_pine(i, size=(24, 36), light_col=(74, 114, 72, 248), dark_col=(36, 66, 42, 252), ink_col=(20, 36, 24, 255)) for i in range(10)],

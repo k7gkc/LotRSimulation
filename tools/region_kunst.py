@@ -504,7 +504,106 @@ def make_ice_floe(variant=0, size=(52, 26), mode="papier"):
     return _down(img, w, h)
 
 
-# --------------------------------------------------------------------------- 3. 5 Große Tolkien-Folio-Vignetten
+def make_barrow_eriador(variant=0, size=(44, 34), mode="papier"):
+    """Hügelgräberhöhen (Tyrn Gorthad): alte Dúnedain-/Cardolan-Grabhügel mit
+    Steinkammer-Eingängen, verwitterten Menhiren & grauem Nebelgras.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (52, 46, 38, 228) if mode == "papier" else (36, 38, 34, 238)
+    turf_l = (144, 152, 118, 232) if mode == "farbe" else (168, 166, 134, 226)
+    turf_d = (98, 108, 84, 234) if mode == "farbe" else (130, 128, 102, 228)
+    stone_l = (206, 204, 194, 238)
+    stone_d = (140, 138, 130, 238)
+    portal = (34, 32, 36, 232)
+    lw = max(1, int(0.95 * ss))
+
+    # Großer Grabhügel (bei geraden Varianten Doppelhügel für charakteristische Silhouette)
+    by = H * 0.84
+    if variant % 2 == 0:
+        d.pieslice([W * 0.44, H * 0.44, W * 0.94, H * 1.12], 180, 360, fill=turf_d, outline=ink, width=lw)
+        d.pieslice([W * 0.08, H * 0.34, W * 0.72, H * 1.18], 180, 360, fill=turf_l, outline=ink, width=lw)
+        d.pieslice([W * 0.40, H * 0.34, W * 0.72, H * 1.18], 270, 360, fill=turf_d)
+        cx = W * 0.40
+    else:
+        d.pieslice([W * 0.12, H * 0.36, W * 0.88, H * 1.16], 180, 360, fill=turf_l, outline=ink, width=lw)
+        d.pieslice([W * 0.50, H * 0.36, W * 0.88, H * 1.16], 270, 360, fill=turf_d)
+        cx = W * 0.50
+    d.line([(W * 0.06, by), (W * 0.94, by)], fill=ink, width=lw)
+
+    # Dunkler Steinkammer-Eingang (Dolmen / Trilithen-Tor) im Hügel
+    pw = W * 0.14
+    ph = H * 0.22
+    d.rectangle([cx - pw * 0.72, by - ph, cx + pw * 0.72, by], fill=portal, outline=ink, width=lw)
+    # Deckstein & zwei seitliche Tragsteine
+    d.rectangle([cx - pw * 1.05, by - ph - 2.2 * ss, cx + pw * 1.05, by - ph + 0.8 * ss], fill=stone_l, outline=ink, width=lw)
+    d.rectangle([cx - pw * 0.95, by - ph, cx - pw * 0.62, by], fill=stone_d, outline=ink, width=max(1, lw - 1))
+    d.rectangle([cx + pw * 0.62, by - ph, cx + pw * 0.95, by], fill=stone_d, outline=ink, width=max(1, lw - 1))
+
+    # Verwitterte stehende Menhire auf oder neben dem Hügel
+    menhirs = [
+        (cx - W * 0.05, H * 0.40, W * 0.07, H * 0.22),
+        (cx + W * 0.24, by, W * 0.06, H * 0.20),
+    ]
+    if variant % 3 == 1:
+        menhirs.append((cx - W * 0.26, by, W * 0.055, H * 0.18))
+    for mx, my, mw_m, mh_m in menhirs:
+        pts = [
+            (mx - mw_m * 0.5, my), (mx - mw_m * 0.36, my - mh_m * 0.88),
+            (mx + mw_m * 0.12, my - mh_m), (mx + mw_m * 0.5, my - mh_m * 0.72),
+            (mx + mw_m * 0.45, my),
+        ]
+        d.polygon(pts, fill=stone_l, outline=ink)
+
+    return _down(img, w, h)
+
+
+def make_elven_spire(variant=0, size=(36, 44), mode="papier"):
+    """Graue Anfurten (Mithlond) & Lindon: schlanke weiße Elben-Hafentürme,
+    lichte Kuppeln & geschwungene Arkaden direkt im Kachelbild.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    ink = (54, 48, 42, 224) if mode == "papier" else (36, 42, 52, 232)
+    marble = (248, 246, 238, 244)
+    marble_sh = (210, 214, 220, 242) if mode == "farbe" else (216, 210, 196, 240)
+    roof = (118, 152, 184, 244) if mode == "farbe" else (146, 156, 162, 238)
+    gold = (212, 178, 92, 240)
+    lw = max(1, int(0.85 * ss))
+    by = H * 0.88
+
+    # Terrassen-Sockel mit Elbenbogen
+    d.rectangle([W * 0.16, by - H * 0.14, W * 0.84, by], fill=marble, outline=ink, width=lw)
+    d.pieslice([W * 0.38, by - H * 0.12, W * 0.62, by + H * 0.04], 180, 360, fill=ink)
+
+    # Schlanker Hauptturm + 1–2 zierliche Begleittürmchen
+    towers = [(W * 0.50, H * 0.14, W * 0.20)]
+    if variant % 2 == 0:
+        towers.append((W * 0.28, H * 0.36, W * 0.14))
+        towers.append((W * 0.74, H * 0.42, W * 0.13))
+    else:
+        towers.append((W * 0.72, H * 0.32, W * 0.15))
+
+    for tx, ty, tw_t in towers:
+        d.rectangle([tx - tw_t * 0.5, ty + H * 0.14, tx + tw_t * 0.5, by - H * 0.13], fill=marble, outline=ink, width=lw)
+        d.rectangle([tx, ty + H * 0.14, tx + tw_t * 0.5, by - H * 0.13], fill=marble_sh)
+        # Geschwungener Spitzhelm / silberblaue Elben-Kuppel
+        spire = [(tx - tw_t * 0.64, ty + H * 0.14), (tx, ty), (tx + tw_t * 0.64, ty + H * 0.14)]
+        d.polygon(spire, fill=roof, outline=ink)
+        d.ellipse([tx - 1.1 * ss, ty - 1.6 * ss, tx + 1.1 * ss, ty + 0.6 * ss], fill=gold)
+
+    return _down(img, w, h)
+
+
+# --------------------------------------------------------------------------- 3. Große Tolkien-Folio-Vignetten
 def _vignette_palette(mode):
     if mode == "farbe":
         return {
@@ -739,8 +838,10 @@ def make_harad_caravan(size_2x=240, mode="papier"):
     return _down(img, w, h)
 
 
-def make_mumakil_train(size_2x=240, mode="papier"):
-    """Zwei mächtige Olifanten (Mûmakil) mit Stoßzähnen & Kriegstürmen für Harad & Mûmakan."""
+def make_soaring_dragon(size_2x=228, mode="papier", cold=False, flip_x=False):
+    """Gleitender / kreisender Tolkien-Kaltdrache bzw. Nordwyrm für die Grauen Berge
+    und die Weiten nordöstlich des Erebor – fließender Kupferstich ohne Strichbeine.
+    """
     ss = 3
     w = int(round(size_2x))
     h = int(round(size_2x * 0.56))
@@ -748,46 +849,219 @@ def make_mumakil_train(size_2x=240, mode="papier"):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
     pal = _vignette_palette(mode)
-    lw = max(1, int(round(0.90 * ss)))
+    lw = max(2, int(round(0.82 * ss)))
+    lw_t = max(1, int(round(0.45 * ss)))
+
+    if cold:
+        col_l = (118, 134, 146, 186) if mode == "farbe" else (136, 134, 128, 174)
+        col_d = (72, 86, 102, 202) if mode == "farbe" else (92, 88, 84, 190)
+        col_w = (146, 164, 178, 154) if mode == "farbe" else (162, 160, 152, 144)
+    else:
+        col_l = pal["dragon_l"]
+        col_d = pal["dragon_d"]
+        col_w = pal["dragon_w"]
+
+    # Eleganter bogenförmiger Flugleib (langer gewundener Schwanz links -> geschwungener Hals rechts unten)
+    spine = _bez((W * 0.06, H * 0.72), (W * 0.24, H * 0.42), (W * 0.48, H * 0.74), (W * 0.72, H * 0.46), 24)
+    neck = _bez((W * 0.72, H * 0.46), (W * 0.80, H * 0.36), (W * 0.82, H * 0.52), (W * 0.88, H * 0.46), 12)
+    full_s = spine + neck[1:]
+
+    upper, lower = [], []
+    n = len(full_s)
+    for i, (px, py) in enumerate(full_s):
+        u = i / float(n - 1)
+        rad = H * (0.010 + 0.064 * math.sin(math.pi * min(1.0, u * 1.03)) ** 1.1)
+        if u > 0.75:
+            rad *= 0.62
+        p0 = full_s[max(0, i - 1)]
+        p1 = full_s[min(n - 1, i + 1)]
+        tx, ty = p1[0] - p0[0], p1[1] - p0[1]
+        tl = math.hypot(tx, ty) or 1.0
+        nx, ny = ty / tl, -tx / tl
+        upper.append((px + nx * rad, py + ny * rad))
+        lower.append((px - nx * rad, py - ny * rad))
+
+    # Großer oberer ausgebreiteter Schwingenflügel
+    w1_root = (W * 0.58, H * 0.56)
+    w1_elb = (W * 0.46, H * 0.14)
+    w1_tips = [(W * 0.22, H * 0.12), (W * 0.28, H * 0.30), (W * 0.38, H * 0.44), (W * 0.49, H * 0.54)]
+    d.polygon([w1_root, w1_elb] + w1_tips, fill=col_w)
+    for tp in w1_tips:
+        d.line([w1_elb, tp], fill=pal["ink_s"], width=lw_t)
+    d.line([w1_root, w1_elb, w1_tips[0]], fill=pal["ink"], width=lw)
+    for i in range(len(w1_tips) - 1):
+        arc = _qbez(w1_tips[i], ((w1_tips[i][0] + w1_tips[i + 1][0]) * 0.5 + W * 0.02,
+                                 (w1_tips[i][1] + w1_tips[i + 1][1]) * 0.5 - H * 0.03), w1_tips[i + 1], 7)
+        d.line(arc, fill=pal["ink"], width=lw_t, joint="curve")
+
+    # Hinterer Flügel rechts oben
+    w2_root = (W * 0.64, H * 0.50)
+    w2_elb = (W * 0.62, H * 0.16)
+    w2_tips = [(W * 0.80, H * 0.14), (W * 0.78, H * 0.28), (W * 0.72, H * 0.40), (W * 0.67, H * 0.48)]
+    d.polygon([w2_root, w2_elb] + w2_tips, fill=col_d)
+    for tp in w2_tips:
+        d.line([w2_elb, tp], fill=pal["ink_s"], width=lw_t)
+    d.line([w2_root, w2_elb, w2_tips[0]], fill=pal["ink"], width=lw)
+
+    # Körper + Bauchrillen + Rückenkamm
+    d.polygon(upper + list(reversed(lower)), fill=col_l)
+    for i in range(5, n - 4, 2):
+        d.line([upper[i], lower[i]], fill=pal["ink_f"], width=lw_t)
+    for i in range(6, n - 5, 3):
+        ux, uy = upper[i]
+        d.line([(ux, uy), (ux - W * 0.005, uy - H * 0.022)], fill=pal["ink"], width=lw_t)
+    d.line(upper, fill=pal["ink"], width=lw, joint="curve")
+    d.line(lower, fill=pal["ink"], width=lw, joint="curve")
+
+    # Pfeilspitzen-Schwanz
+    t0 = full_s[0]
+    d.polygon([(t0[0], t0[1]), (t0[0] - W * 0.03, t0[1] - H * 0.02),
+               (t0[0] - W * 0.04, t0[1] + H * 0.04), (t0[0] + W * 0.01, t0[1] + H * 0.03)],
+              fill=col_d, outline=pal["ink"])
+
+    # Gehörnter Kopf rechts
+    hx, hy = full_s[-1]
+    head = [(hx - W * 0.02, hy - H * 0.03), (hx + W * 0.06, hy - H * 0.04),
+            (hx + W * 0.10, hy + H * 0.01), (hx + W * 0.04, hy + H * 0.04), (hx - W * 0.02, hy + H * 0.03)]
+    d.polygon(head, fill=col_d, outline=pal["ink"])
+    d.line([(hx - W * 0.01, hy - H * 0.03), (hx - W * 0.07, hy - H * 0.12)], fill=pal["ink"], width=lw)
+    d.ellipse([hx + W * 0.02, hy - H * 0.02, hx + W * 0.036, hy - H * 0.004], fill=pal["gold"])
+
+    res = _down(img, w, h)
+    if flip_x:
+        res = res.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return res
+
+
+def make_mumakil_train(size_2x=260, mode="papier"):
+    """Zwei edel gravierte Kriegs-Olifanten (Mûmakil) mit geschwungenen organischen Silhouetten,
+    doppelten Stoßzahnpaaren, kunstvollen Kriegstürmen & karmesinroten Bannern für Harad & Mûmakan.
+    """
+    ss = 4
+    w = int(round(size_2x))
+    h = int(round(size_2x * 0.62))
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    pal = _vignette_palette(mode)
+    lw = max(2, int(round(0.78 * ss)))
+    lw_t = max(1, int(round(0.46 * ss)))
+    hide_mid = (112, 98, 84, 212) if mode == "farbe" else (126, 110, 92, 198)
+    wood_c = (124, 78, 44, 224) if mode == "farbe" else (136, 94, 58, 212)
+    ivory = (246, 240, 220, 238)
 
     def _mumak(cx, by, sc):
-        u = sc * W * 0.13
-        # 4 säulenartige Beine
-        for ox in (-0.85, -0.40, 0.35, 0.78):
-            d.rectangle([cx + ox * u - 0.16 * u, by - 0.95 * u, cx + ox * u + 0.16 * u, by],
-                        fill=pal["hide_d"], outline=pal["ink"])
-        # Mächtiger gewölbter Rücken & Kopf links
-        body = [
-            (cx - 1.15 * u, by - 1.10 * u), (cx - 0.85 * u, by - 1.75 * u),
-            (cx + 0.35 * u, by - 1.85 * u), (cx + 1.05 * u, by - 1.40 * u),
-            (cx + 1.02 * u, by - 0.82 * u), (cx - 1.05 * u, by - 0.82 * u),
-        ]
-        d.polygon(body, fill=pal["hide_l"], outline=pal["ink"])
-        # Großes Ohr & Rüssel links
-        d.ellipse([cx - 1.10 * u, by - 1.60 * u, cx - 0.55 * u, by - 1.02 * u], fill=pal["hide_d"], outline=pal["ink"])
-        trunk = _bez((cx - 1.12 * u, by - 1.25 * u), (cx - 1.55 * u, by - 1.00 * u),
-                     (cx - 1.50 * u, by - 0.40 * u), (cx - 1.75 * u, by - 0.25 * u), 12)
-        d.line(trunk, fill=pal["hide_l"], width=max(3, int(0.28 * u)))
-        d.line(trunk, fill=pal["ink"], width=lw)
-        # Zwei lange geschwungene Stoßzähne
-        for dy_t in (0.0, 0.12):
-            tusk = _qbez((cx - 1.10 * u, by - (1.05 - dy_t) * u),
-                         (cx - 1.55 * u, by - (0.85 - dy_t) * u),
-                         (cx - 1.85 * u, by - (1.28 - dy_t) * u), 10)
-            d.line(tusk, fill=pal["cloth"], width=max(2, int(0.14 * u)))
-            d.line(tusk, fill=pal["ink"], width=max(1, int(0.55 * ss)))
-        # Kriegsturm (Howdah) mit karmesinroter Decke & Speeren obenauf
-        d.polygon([(cx - 0.62 * u, by - 1.78 * u), (cx + 0.55 * u, by - 1.78 * u),
-                   (cx + 0.65 * u, by - 1.18 * u), (cx - 0.68 * u, by - 1.18 * u)], fill=pal["crimson"], outline=pal["ink"])
-        d.rectangle([cx - 0.45 * u, by - 2.38 * u, cx + 0.42 * u, by - 1.76 * u], fill=pal["hide_d"], outline=pal["ink"])
-        # Zinnen & roter Wimpel auf dem Turm
-        d.line([(cx + 0.35 * u, by - 2.38 * u), (cx + 0.35 * u, by - 2.95 * u)], fill=pal["ink"], width=lw)
-        d.polygon([(cx + 0.35 * u, by - 2.95 * u), (cx + 0.85 * u, by - 2.82 * u), (cx + 0.35 * u, by - 2.68 * u)],
-                  fill=pal["crimson"], outline=pal["ink"])
+        u = sc * W * 0.135
+        # Weicher Bodenschatten unter dem Olifanten
+        d.ellipse([cx - 1.35 * u, by - 0.14 * u, cx + 1.25 * u, by + 0.14 * u], fill=(56, 42, 28, 48))
 
-    _mumak(W * 0.68, H * 0.80, 0.82)
-    _mumak(W * 0.36, H * 0.86, 1.00)
-    d.line([(W * 0.10, H * 0.89), (W * 0.90, H * 0.89)], fill=pal["ink_f"], width=max(1, int(0.65 * ss)))
+        # 1. Hintere (schattierte) Beine – organisch verjüngt mit runden Elefantenfüßen
+        for bx_o in (-0.52, 0.56):
+            lx = cx + bx_o * u
+            leg = [
+                (lx - 0.21 * u, by - 0.96 * u), (lx + 0.18 * u, by - 0.96 * u),
+                (lx + 0.15 * u, by - 0.12 * u), (lx + 0.20 * u, by - 0.02 * u),
+                (lx - 0.22 * u, by - 0.02 * u), (lx - 0.18 * u, by - 0.15 * u),
+            ]
+            d.polygon(leg, fill=pal["hide_d"], outline=pal["ink"])
+
+        # 2. Geschwungener Schwanz rechts
+        tail = _qbez((cx + 1.04 * u, by - 1.22 * u), (cx + 1.24 * u, by - 0.98 * u), (cx + 1.20 * u, by - 0.62 * u), 8)
+        d.line(tail, fill=pal["ink"], width=lw)
+
+        # 3. Organischer Elefanten-Körper (gewölbter Rücken, abfallende Kruppe, hoher Schädeldom links)
+        back = _bez((cx - 0.96 * u, by - 1.48 * u), (cx - 0.55 * u, by - 1.98 * u),
+                    (cx + 0.42 * u, by - 1.92 * u), (cx + 1.06 * u, by - 1.38 * u), 18)
+        rump = _qbez((cx + 1.06 * u, by - 1.38 * u), (cx + 1.14 * u, by - 1.02 * u), (cx + 0.88 * u, by - 0.78 * u), 10)
+        belly = _qbez((cx + 0.88 * u, by - 0.78 * u), (cx + 0.05 * u, by - 0.66 * u), (cx - 0.82 * u, by - 0.80 * u), 12)
+        head_dome = _bez((cx - 0.82 * u, by - 0.80 * u), (cx - 1.24 * u, by - 0.96 * u),
+                         (cx - 1.34 * u, by - 1.56 * u), (cx - 0.96 * u, by - 1.48 * u), 14)
+        body_pts = back + rump[1:] + belly[1:] + head_dome[1:]
+        d.polygon(body_pts, fill=pal["hide_l"])
+        # Bauch-Schattierung
+        d.polygon([
+            (cx - 0.84 * u, by - 0.82 * u), (cx + 0.86 * u, by - 0.80 * u),
+            (cx + 0.98 * u, by - 1.06 * u), (cx - 0.94 * u, by - 1.08 * u),
+        ], fill=hide_mid)
+        d.line(body_pts, fill=pal["ink"], width=lw, joint="curve")
+
+        # 4. Vordere kräftige Säulenbeine (über den Körperansatz gelegt für Tiefe)
+        for bx_o in (-0.78, 0.34):
+            lx = cx + bx_o * u
+            leg = [
+                (lx - 0.22 * u, by - 1.02 * u), (lx + 0.20 * u, by - 1.02 * u),
+                (lx + 0.17 * u, by - 0.10 * u), (lx + 0.22 * u, by + 0.02 * u),
+                (lx - 0.23 * u, by + 0.02 * u), (lx - 0.19 * u, by - 0.14 * u),
+            ]
+            d.polygon(leg, fill=pal["hide_l"])
+            # Feine Kniefalten & Zehen
+            d.line(leg[1:5], fill=pal["ink"], width=lw)
+            d.line([leg[5], leg[0]], fill=pal["ink"], width=lw)
+            d.line([(lx - 0.14 * u, by - 0.48 * u), (lx + 0.12 * u, by - 0.45 * u)], fill=pal["ink_s"], width=lw_t)
+
+        # 5. Kräftiger, organisch geschwungener Rüssel (nach vorn und unten eingerollt)
+        tr_out = _bez((cx - 1.24 * u, by - 1.36 * u), (cx - 1.66 * u, by - 1.12 * u),
+                      (cx - 1.62 * u, by - 0.44 * u), (cx - 1.92 * u, by - 0.32 * u), 14)
+        tr_in = _bez((cx - 1.84 * u, by - 0.22 * u), (cx - 1.44 * u, by - 0.36 * u),
+                     (cx - 1.42 * u, by - 0.88 * u), (cx - 1.04 * u, by - 0.94 * u), 14)
+        d.polygon(tr_out + tr_in, fill=pal["hide_l"])
+        d.line(tr_out, fill=pal["ink"], width=lw, joint="curve")
+        d.line(tr_in, fill=pal["ink"], width=lw, joint="curve")
+
+        # 6. Großes geschwungenes Elefantenohr mit Faltenschatten
+        ear = _bez((cx - 0.92 * u, by - 1.56 * u), (cx - 0.46 * u, by - 1.66 * u),
+                   (cx - 0.44 * u, by - 1.02 * u), (cx - 0.86 * u, by - 1.04 * u), 14)
+        d.polygon(ear, fill=hide_mid)
+        d.line(ear, fill=pal["ink"], width=lw, joint="curve")
+        # Kleines Auge & Stirnpanzer-Platte
+        d.ellipse([cx - 1.14 * u, by - 1.36 * u, cx - 1.05 * u, by - 1.27 * u], fill=pal["ink"])
+
+        # 7. Zwei Paare langer, mächtig nach vorn geschwungener Stoßzähne (typisch Mûmakil!)
+        for dy_t, len_k in ((0.00, 1.08), (0.14, 0.88)):
+            t_up = _qbez((cx - 1.16 * u, by - (1.06 - dy_t) * u),
+                         (cx - (1.62 * len_k) * u, by - (0.86 - dy_t) * u),
+                         (cx - (2.10 * len_k) * u, by - (1.36 - dy_t * 0.7) * u), 12)
+            t_lo = _qbez((cx - (2.10 * len_k) * u, by - (1.36 - dy_t * 0.7) * u),
+                         (cx - (1.58 * len_k) * u, by - (0.72 - dy_t) * u),
+                         (cx - 1.10 * u, by - (0.94 - dy_t) * u), 12)
+            d.polygon(t_up + t_lo, fill=ivory)
+            d.line(t_up, fill=pal["ink"], width=lw_t, joint="curve")
+            d.line(t_lo, fill=pal["ink"], width=lw_t, joint="curve")
+
+        # 8. Kunstvolle karmesinrote Prunkdecke mit Goldsaum über den Flanken
+        drape = [
+            (cx - 0.66 * u, by - 1.82 * u), (cx + 0.58 * u, by - 1.80 * u),
+            (cx + 0.72 * u, by - 1.14 * u), (cx + 0.32 * u, by - 1.02 * u),
+            (cx - 0.34 * u, by - 1.02 * u), (cx - 0.72 * u, by - 1.16 * u),
+        ]
+        d.polygon(drape, fill=pal["crimson"], outline=pal["ink"])
+        d.line([(cx - 0.68 * u, by - 1.16 * u), (cx - 0.34 * u, by - 1.05 * u),
+                (cx + 0.32 * u, by - 1.05 * u), (cx + 0.68 * u, by - 1.14 * u)], fill=pal["gold"], width=lw)
+
+        # 9. Holzkriegsturm (Howdah) mit Balustrade, Bogen-Baldachin, Speeren & wehendem Banner
+        d.polygon([
+            (cx - 0.50 * u, by - 1.80 * u), (cx - 0.56 * u, by - 2.38 * u),
+            (cx + 0.52 * u, by - 2.38 * u), (cx + 0.46 * u, by - 1.80 * u),
+        ], fill=wood_c, outline=pal["ink"])
+        # Schattierte Holzstreben & goldene Zierleiste
+        for sx in (-0.30, 0.00, 0.28):
+            d.line([(cx + sx * u, by - 2.38 * u), (cx + sx * u, by - 1.80 * u)], fill=pal["ink_s"], width=lw_t)
+        d.line([(cx - 0.56 * u, by - 2.38 * u), (cx + 0.52 * u, by - 2.38 * u)], fill=pal["gold"], width=lw)
+        # Gewölbtes karmesinrotes Sonnendach (Baldachin)
+        d.pieslice([cx - 0.56 * u, by - 2.78 * u, cx + 0.52 * u, by - 2.16 * u], 180, 360, fill=pal["crimson"], outline=pal["ink"], width=lw)
+        # Schräg abstehende Haradrim-Speere + wehendes Schwalbenschwanz-Banner
+        for sp_x, sp_dx in ((-0.46, -0.32), (-0.18, -0.14), (0.26, 0.22)):
+            d.line([(cx + sp_x * u, by - 2.32 * u), (cx + (sp_x + sp_dx) * u, by - 2.86 * u)], fill=pal["ink"], width=lw_t)
+        d.line([(cx + 0.44 * u, by - 2.38 * u), (cx + 0.44 * u, by - 3.16 * u)], fill=pal["ink"], width=lw)
+        d.polygon([
+            (cx + 0.44 * u, by - 3.16 * u), (cx + 1.12 * u, by - 3.04 * u),
+            (cx + 0.92 * u, by - 2.94 * u), (cx + 1.12 * u, by - 2.84 * u),
+            (cx + 0.44 * u, by - 2.84 * u),
+        ], fill=pal["crimson"], outline=pal["ink"])
+
+    # Gestaffeltes Paar: kleinerer Olifant leicht hinten rechts, mächtiger Leit-Olifant vorn links
+    _mumak(W * 0.68, H * 0.80, 0.78)
+    _mumak(W * 0.38, H * 0.88, 1.00)
 
     return _down(img, w, h)
 
@@ -803,15 +1077,12 @@ def make_rhun_nomads(size_2x=230, mode="papier"):
     pal = _vignette_palette(mode)
     lw = max(1, int(round(0.88 * ss)))
 
-    # Großer Ostling-Kriegswagen (Wain) links + zwei geschmückte Jurten rechts
     wx, wy = W * 0.30, H * 0.78
-    # Wagenkasten mit gewölbter Plane
     d.pieslice([wx - W * 0.14, wy - H * 0.42, wx + W * 0.14, wy - H * 0.04], 180, 360, fill=pal["cloth"], outline=pal["ink"], width=lw)
     d.rectangle([wx - W * 0.15, wy - H * 0.22, wx + W * 0.15, wy - H * 0.08], fill=pal["hide_d"], outline=pal["ink"], width=lw)
     for rx in (wx - W * 0.09, wx + W * 0.09):
         r = H * 0.09
         d.ellipse([rx - r, wy - r * 1.4, rx + r, wy + r * 0.6], fill=pal["hide_l"], outline=pal["ink"], width=lw)
-    # Zwei verzierte Jurten mit karmesinroten Bannern
     for jx, jy, jw, jh in ((W * 0.62, H * 0.78, W * 0.16, H * 0.36), (W * 0.80, H * 0.82, W * 0.13, H * 0.30)):
         d.rectangle([jx - jw * 0.5, jy - jh * 0.5, jx + jw * 0.5, jy], fill=pal["cloth"], outline=pal["ink"], width=lw)
         d.polygon([(jx - jw * 0.56, jy - jh * 0.48), (jx, jy - jh), (jx + jw * 0.56, jy - jh * 0.48)],
@@ -826,7 +1097,7 @@ def make_rhun_nomads(size_2x=230, mode="papier"):
 
 
 def build_regional_symbol_bank(mode="papier"):
-    """Liefert alle neuen regionalen Kleinsymbole & kulturspezifischen Dorfstile für sym_bank."""
+    """Liefert alle regionalen Kleinsymbole & kulturspezifischen Dorfstile für sym_bank."""
     return {
         "village_shire":  [make_village_shire(i, mode=mode) for i in range(6)],
         "village_rohan":  [make_village_rohan(i, mode=mode) for i in range(6)],
@@ -835,6 +1106,8 @@ def build_regional_symbol_bank(mode="papier"):
         "village_rhun":   [make_village_rhun(i, mode=mode) for i in range(6)],
         "ruin_arnor":     [make_ruin_arnor(i, mode=mode) for i in range(6)],
         "ruin_elven":     [make_ruin_elven(i, mode=mode) for i in range(6)],
+        "elven_spire":    [make_elven_spire(i, mode=mode) for i in range(6)],
+        "barrow_eriador": [make_barrow_eriador(i, mode=mode) for i in range(6)],
         "angmar_spire":   [make_angmar_spire(i, mode=mode) for i in range(6)],
         "barrow_rohan":   [make_barrow_rohan(i, mode=mode) for i in range(6)],
         "vineyard":       [make_vineyard(i, mode=mode) for i in range(6)],
@@ -846,11 +1119,16 @@ def build_regional_symbol_bank(mode="papier"):
 
 def build_regional_vignettes(mode="papier", scale=2):
     """Große, direkt in die Karte eingebettete Tolkien-Folio-Vignetten (nur auf Land).
-    Liefert Liste von `(x_2x, y_2x, pil_rgba, name)`.
+    Liefert Liste von `(x_2x, y_2x, pil_rgba, name)` — frei von Symbol-/Fluss-Überlagerung!
     """
     return [
-        (4560.0 * scale, 680.0 * scale,  make_withered_dragon(138 * scale, mode=mode), "withered_dragon"),
-        (4340.0 * scale, 2660.0 * scale, make_mumakil_train(108 * scale, mode=mode),   "harad_mumakil"),
-        (4750.0 * scale, 4300.0 * scale, make_mumakil_train(114 * scale, mode=mode),   "mumakan_mumakil"),
-        (5135.0 * scale, 1480.0 * scale, make_rhun_nomads(118 * scale, mode=mode),     "rhun_nomads"),
+        # 3 Drachen im Drachengebiet nordöstlich des Erebor & um die Grauen Berge
+        (4590.0 * scale, 650.0 * scale,  make_withered_dragon(142 * scale, mode=mode),                   "withered_dragon"),
+        (4190.0 * scale, 610.0 * scale,  make_soaring_dragon(118 * scale, mode=mode, cold=True),         "grey_mtns_cold_drake"),
+        (4815.0 * scale, 695.0 * scale,  make_soaring_dragon(112 * scale, mode=mode, cold=False, flip_x=True), "east_wyrm"),
+        # 2 Mûmakil-Herden in offenen Ebenen von Nah-Harad & Mûmakan
+        (4460.0 * scale, 2760.0 * scale, make_mumakil_train(134 * scale, mode=mode),                     "harad_mumakil"),
+        (5280.0 * scale, 4180.0 * scale, make_mumakil_train(138 * scale, mode=mode),                     "mumakan_mumakil"),
+        # Ostling-Wagenlager in Rhûn
+        (5135.0 * scale, 1480.0 * scale, make_rhun_nomads(118 * scale, mode=mode),                       "rhun_nomads"),
     ]
