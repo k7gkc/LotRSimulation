@@ -566,6 +566,8 @@ def generate_all_symbols(
 
     def _pine_kind(x, y, v, r):
         hx, hy = int(x) // 2, int(y) // 2
+        if fangorn_half is not None and fangorn_half[hy, hx] > 80:
+            return ("tree_ancient", int(r.integers(0, 12)))
         if mirk_half is not None and mirk_half[hy, hx] > 90:
             return ("tree_mirkwood", int(r.integers(0, 8)))
         return ("tree_pine", int(r.integers(0, 10)))
@@ -575,10 +577,24 @@ def generate_all_symbols(
         if lorien_half is not None and lorien_half[hy, hx] > 80:
             return ("tree_mallorn", int(r.integers(0, 8)))
         if fangorn_half is not None and fangorn_half[hy, hx] > 80:
-            return ("tree_ancient", int(r.integers(0, 8)))
+            return ("tree_ancient", int(r.integers(0, 12)))
         if mirk_half is not None and mirk_half[hy, hx] > 90:
             return ("tree_mirkwood", int(r.integers(0, 8)))
         return ("tree_leaf", int(r.integers(0, 10)))
+
+    def _pine_scale(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        base = float(0.58 + 0.44 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18))
+        if fangorn_half is not None and fangorn_half[hy, hx] > 80:
+            return float(base * r.uniform(1.08, 1.38))
+        return base
+
+    def _leaf_scale(x, y, v, r):
+        hx, hy = int(x) // 2, int(y) // 2
+        base = float(0.56 + 0.46 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18))
+        if fangorn_half is not None and fangorn_half[hy, hx] > 80:
+            return float(base * r.uniform(1.10, 1.44))
+        return base
 
     pines = _place_poisson_from_mask(
         pine_score,
@@ -587,7 +603,7 @@ def generate_all_symbols(
         rng=rng,
         max_count=34000,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(0.58 + 0.44 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18)),
+        scale_fn=_pine_scale,
         kind_fn=_pine_kind,
     )
     leaves = _place_poisson_from_mask(
@@ -597,9 +613,23 @@ def generate_all_symbols(
         rng=rng,
         max_count=46000,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(0.56 + 0.46 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18)),
+        scale_fn=_leaf_scale,
         kind_fn=_leaf_kind,
     )
+    # Zusätzliche mächtige Baumriesen im Fangorn-Kern für dichte, vielfältige Urwald-Staffelung
+    fangorn_giants = []
+    if fangorn_half is not None:
+        fangorn_core = np.where(fangorn_half > 135, 220.0, 0.0).astype(np.float32)
+        fangorn_giants = _place_poisson_from_mask(
+            fangorn_core,
+            min_dist_1x=14.5,
+            threshold=120.0,
+            rng=rng,
+            max_count=360,
+            exclude_mask=no_tree,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.95, 1.48)),
+            kind_fn=lambda x, y, v, r: ("tree_ancient", int(r.integers(0, 12))),
+        )
     jungles = _place_poisson_from_mask(
         jung_score,
         min_dist_1x=cfg["wald_dschungel_min_abstand_1x"],
@@ -804,7 +834,7 @@ def generate_all_symbols(
     all_syms = []
     for lst, tier in (
         (dunes, 0), (marshes, 0), (hills, 0), (emyn_hills, 0), (emyn_crags, 0),
-        (leaves, 0), (pines, 0), (jungles, 0),
+        (leaves, 0), (pines, 0), (jungles, 0), (fangorn_giants, 0),
         (med_mtns, 0), (big_mtns, 0), (special_mtns, 0), (spiderwebs, 0),
         (fields_major, 1), (villages_major, 1),
         (fields_minor, 2), (villages_minor, 2),

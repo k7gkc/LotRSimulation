@@ -1518,11 +1518,11 @@ def _get_filigree_seal(color, icon, r_px=7.4, fade=False, highlight=False):
     return sp
 
 
-def _get_group_enclosure(kind, w_px, h_px):
+def _get_group_enclosure(kind, w_px, h_px, hostile=False):
     """Cached 4x-supersampelte filigrane Umschließung (Kapsel oder Kreis) für vereinte Gruppen/Heere."""
     wq = int(round(w_px))
     hq = int(round(h_px))
-    key = (kind, wq, hq)
+    key = (kind, wq, hq, bool(hostile))
     sp = _GROUP_ENCLOSURES.get(key)
     if sp is not None:
         return sp
@@ -1534,17 +1534,24 @@ def _get_group_enclosure(kind, w_px, h_px):
     rw, rh = wq * ss, hq * ss
     rad = rh // 2
 
-    # Sanfter warmer Schatten darunter
+    # Sanfter Schatten darunter
     sh_rect = pygame.Rect(rx, ry + int(1.0 * ss), rw, rh)
-    pygame.draw.rect(big, (38, 28, 18, 52), sh_rect, border_radius=rad)
-    # Warme, leicht durchscheinende Pergament-Füllung (bindet die Siegel als Einheit zusammen)
+    pygame.draw.rect(big, (32, 22, 18, 62 if hostile else 52), sh_rect, border_radius=rad)
     main_rect = pygame.Rect(rx, ry, rw, rh)
-    pygame.draw.rect(big, (248, 242, 224, 152), main_rect, border_radius=rad)
-    # Feine goldene Innenlinie + präzise Sepia-Haarlinie außen
-    pygame.draw.rect(big, (176, 138, 66, 195), main_rect.inflate(-int(2.2 * ss), -int(2.2 * ss)),
-                     max(1, int(round(0.85 * ss))), border_radius=max(2, rad - int(1.1 * ss)))
-    pygame.draw.rect(big, (58, 44, 30, 212), main_rect,
-                     max(1, int(round(0.95 * ss))), border_radius=rad)
+    if hostile:
+        # Dunkle, rauchig-karmesinrote Umfassung für vereinte Schattenheere (z. B. Hexenkönig + Morgul-Heer)
+        pygame.draw.rect(big, (44, 30, 32, 158), main_rect, border_radius=rad)
+        pygame.draw.rect(big, (166, 68, 58, 205), main_rect.inflate(-int(2.2 * ss), -int(2.2 * ss)),
+                         max(1, int(round(0.85 * ss))), border_radius=max(2, rad - int(1.1 * ss)))
+        pygame.draw.rect(big, (28, 18, 20, 224), main_rect,
+                         max(1, int(round(0.95 * ss))), border_radius=rad)
+    else:
+        # Warme Pergament-und-Gold-Umfassung für Gefährten & gemeinsam ziehende Gruppen
+        pygame.draw.rect(big, (248, 242, 224, 152), main_rect, border_radius=rad)
+        pygame.draw.rect(big, (176, 138, 66, 195), main_rect.inflate(-int(2.2 * ss), -int(2.2 * ss)),
+                         max(1, int(round(0.85 * ss))), border_radius=max(2, rad - int(1.1 * ss)))
+        pygame.draw.rect(big, (58, 44, 30, 212), main_rect,
+                         max(1, int(round(0.95 * ss))), border_radius=rad)
 
     sp = _GROUP_ENCLOSURES[key] = pygame.transform.smoothscale(big, (wq + pad * 2, hq + pad * 2))
     return sp
@@ -1597,9 +1604,9 @@ def draw_waypoints(surf):
             pygame.draw.circle(surf, INK, world(p), 3)
 
 
-def _cluster_seals(items, near=17.5):
-    """Fasst aktive Siegel, die gemeinsam reisen oder sich an einem Ort vereinen,
-    per Zusammenhangskomponenten zu Gruppen zusammen."""
+def _cluster_seals(items, near=13.0):
+    """Fasst aktive Siegel derselben Seite, die gemeinsam reisen oder sich an einem Ort vereinen,
+    per Zusammenhangskomponenten zu Gruppen zusammen (trennt feindliche Schattenheere von Helden)."""
     n = len(items)
     visited = [False] * n
     clusters = []
@@ -1609,12 +1616,13 @@ def _cluster_seals(items, near=17.5):
         comp = []
         stack = [i]
         visited[i] = True
+        side_i = bool(items[i].get("hostile", False))
         while stack:
             cur = stack.pop()
             comp.append(items[cur])
             px, py = items[cur]["pos"]
             for j in range(n):
-                if not visited[j]:
+                if not visited[j] and bool(items[j].get("hostile", False)) == side_i:
                     qx, qy = items[j]["pos"]
                     if math.hypot(px - qx, py - qy) <= near:
                         visited[j] = True
@@ -1690,8 +1698,8 @@ def draw_united_seals(surf, day, other_seals=None):
         sp = item["surf"]
         surf.blit(sp, (int(round(px)) - sp.get_width() // 2, int(round(py)) - sp.get_height() // 2))
 
-    # 3. Aktive Siegel clustern und vereinte Gruppen umschließen
-    for comp in _cluster_seals(active_seals, near=17.5):
+    # 3. Aktive Siegel clustern und vereinte Gruppen umschließen (feindliche Heere getrennt)
+    for comp in _cluster_seals(active_seals, near=13.0):
         if len(comp) == 1:
             it = comp[0]
             px, py = it["pos"]
@@ -1704,20 +1712,21 @@ def draw_united_seals(surf, day, other_seals=None):
         cx = sum(it["pos"][0] for it in comp) / len(comp)
         cy = sum(it["pos"][1] for it in comp) / len(comp)
         max_r = max(it["r"] for it in comp)
+        is_hostile = bool(comp[0].get("hostile", False))
 
         if len(comp) == 2:
-            # Kompakte waagerechte Kapsel für ein vereintes Paar (z. B. Merry + Théoden & Éowyn)
+            # Kompakte waagerechte Kapsel für ein vereintes Paar (z. B. Uruk-hai + Merry & Pippin, Frodo + Gollum)
             dx = max(6.8, max_r * 0.94)
             cap_w = int(round(dx * 2 + max_r * 2 + 8.5))
             cap_h = int(round(max_r * 2 + 7.5))
-            enc = _get_group_enclosure("pill", cap_w, cap_h)
+            enc = _get_group_enclosure("pill", cap_w, cap_h, hostile=is_hostile)
             surf.blit(enc, (int(round(cx)) - enc.get_width() // 2, int(round(cy)) - enc.get_height() // 2))
             positions = [(cx - dx, cy), (cx + dx, cy)]
         else:
             # Feiner kreisförmiger Sammelring für 3+ vereinte Gruppen/Heere
             ring_r = max(8.2, 5.4 + len(comp) * 1.25)
             diam = int(round((ring_r + max_r) * 2 + 8.0))
-            enc = _get_group_enclosure("ring", diam, diam)
+            enc = _get_group_enclosure("ring", diam, diam, hostile=is_hostile)
             surf.blit(enc, (int(round(cx)) - enc.get_width() // 2, int(round(cy)) - enc.get_height() // 2))
             positions = [
                 (

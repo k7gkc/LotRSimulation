@@ -365,24 +365,87 @@ def _render_icon_sprite(kind, target_px=30):
             pygame.draw.circle(s, INK, (int(cx + ax * u), int(by)), max(2, int(2.2 * u)), max(1, lw - 1))
 
     elif kind == "lothlorien":
-        # Lothlórien (Caras Galadhon): goldene Mallorn-Baumkronen mit zarten silbergoldenen Talan-Plattformen
-        # Drei schlanke silbergraue Stämme
-        for dx, ht in ((-4.8, 12.0), (0.0, 17.5), (4.8, 12.5)):
-            pygame.draw.line(s, (162, 158, 148), (cx + dx * u, by), (cx + dx * u, by - ht * u), max(2, int(2.2 * u)))
-            pygame.draw.line(s, INK, (cx + dx * u, by), (cx + dx * u, by - ht * u), max(1, lw - 1))
-        # Goldene Mallorn-Kronen
-        for dx, cy_c, rx, ry, col in (
-            (-5.4, 13.5, 5.2, 4.2, GOLD_ACC),
-            (5.4, 14.0, 5.2, 4.2, GOLD_ACC),
-            (0.0, 18.8, 7.0, 5.2, GOLD_HI),
-        ):
-            r = pygame.Rect(cx + (dx - rx) * u, by - (cy_c + ry) * u, rx * 2 * u, ry * 2 * u)
-            pygame.draw.ellipse(s, col, r)
-            pygame.draw.ellipse(s, INK, r, lw)
-        # Helle Talan-Plattform + silberner Sternenlicht-Punkt im Zentrum
-        pygame.draw.rect(s, PARCH_HI, pygame.Rect(cx - 4.2 * u, by - 12.8 * u, 8.4 * u, 2.2 * u))
-        pygame.draw.rect(s, INK, pygame.Rect(cx - 4.2 * u, by - 12.8 * u, 8.4 * u, 2.2 * u), max(1, lw - 1))
-        pygame.draw.circle(s, (255, 250, 214), (int(cx), int(by - 18.6 * u)), max(2, int(1.6 * u)))
+        # Lothlórien (Caras Galadhon): silberweißer Großer Mallorn mit geschwungenen Ästen,
+        # luftiger goldener Laubkrone und filigranem Elben-Talan (Baum-Pavillon) + Lichtbogen
+        # Sanfter silbergrüner Hügel des Caras Galadhon mit kleinem Bogen-Tor
+        mound = [
+            (cx - 10.2 * u, by), (cx - 6.8 * u, by - 3.6 * u), (cx, by - 4.8 * u),
+            (cx + 6.8 * u, by - 3.6 * u), (cx + 10.2 * u, by),
+        ]
+        pygame.draw.polygon(s, (158, 176, 134), mound)
+        pygame.draw.polygon(s, INK, mound, lw)
+        # Feines silbernes Tor im Hügel
+        pygame.draw.ellipse(s, PARCH_HI, pygame.Rect(cx - 1.5 * u, by - 3.2 * u, 3.0 * u, 3.6 * u))
+        pygame.draw.ellipse(s, INK, pygame.Rect(cx - 1.5 * u, by - 3.2 * u, 3.0 * u, 3.6 * u), max(1, lw - 1))
+
+        # Organisch geschwungener, nach oben verjüngter silberweißer Mallorn-Hauptstamm + Äste
+        silver_bark = (218, 214, 204)
+        silver_sh = (176, 172, 162)
+        trunk = [
+            (cx - 2.6 * u, by - 3.4 * u), (cx - 1.6 * u, by - 10.2 * u),
+            (cx - 5.4 * u, by - 15.0 * u), (cx - 4.4 * u, by - 15.8 * u),
+            (cx - 0.8 * u, by - 12.2 * u), (cx - 0.7 * u, by - 16.5 * u),
+            (cx + 0.7 * u, by - 16.5 * u), (cx + 0.8 * u, by - 12.2 * u),
+            (cx + 4.4 * u, by - 15.8 * u), (cx + 5.4 * u, by - 15.0 * u),
+            (cx + 1.6 * u, by - 10.2 * u), (cx + 2.6 * u, by - 3.4 * u),
+        ]
+        pygame.draw.polygon(s, silver_bark, trunk)
+        # Zarte Schattenseite rechts am Stamm
+        pygame.draw.polygon(s, silver_sh, [
+            (cx, by - 3.6 * u), (cx + 2.5 * u, by - 3.4 * u),
+            (cx + 1.5 * u, by - 10.2 * u), (cx + 0.6 * u, by - 15.0 * u), (cx, by - 15.0 * u),
+        ])
+        pygame.draw.polygon(s, INK, trunk, lw)
+
+        # Zwei schlanke geschwungene Neben-Mallorns links und rechts
+        for side in (-1, 1):
+            st_pts = [
+                (cx + side * 6.8 * u, by - 2.6 * u),
+                (cx + side * 6.0 * u, by - 11.4 * u),
+                (cx + side * 5.2 * u, by - 11.4 * u),
+                (cx + side * 5.6 * u, by - 2.6 * u),
+            ]
+            pygame.draw.polygon(s, silver_bark, st_pts)
+            pygame.draw.polygon(s, INK, st_pts, max(1, lw - 1))
+
+        # Mehrstufige, organisch gelockte goldene Mallorn-Laubkrone (kein steifes Oval!)
+        canopy_puffs = (
+            (-6.6, 13.8, 4.0, 3.0, (192, 148, 54)),
+            (6.6,  13.8, 4.0, 3.0, (186, 142, 48)),
+            (-4.2, 17.6, 4.6, 3.4, GOLD_ACC),
+            (4.2,  17.6, 4.6, 3.4, (196, 152, 54)),
+            (-1.8, 21.0, 4.4, 3.2, GOLD_HI),
+            (1.8,  20.8, 4.4, 3.2, GOLD_ACC),
+            (0.0,  22.6, 4.2, 2.8, (244, 212, 114)),
+        )
+        for dx_p, cy_p, rx_p, ry_p, col_p in canopy_puffs:
+            r_p = pygame.Rect(cx + (dx_p - rx_p) * u, by - (cy_p + ry_p) * u, rx_p * 2 * u, ry_p * 2 * u)
+            pygame.draw.ellipse(s, col_p, r_p)
+            pygame.draw.ellipse(s, (*INK[:3], 185), r_p, max(1, lw - 1))
+
+        # Zarter Elben-Talan (Baum-Pavillon) gebettet in die Hauptäste + feine Lichtbrücke
+        talan_base = [
+            (cx - 4.0 * u, by - 12.6 * u), (cx + 4.0 * u, by - 12.6 * u),
+            (cx + 2.8 * u, by - 11.2 * u), (cx - 2.8 * u, by - 11.2 * u),
+        ]
+        pygame.draw.polygon(s, PARCH_HI, talan_base)
+        pygame.draw.polygon(s, INK, talan_base, max(1, lw - 1))
+        # Schlanker geschwungener Elben-Pavillon über dem Talan
+        pav = pygame.Rect(cx - 2.0 * u, by - 16.0 * u, 4.0 * u, 3.5 * u)
+        pygame.draw.rect(s, (248, 244, 232), pav)
+        pygame.draw.rect(s, INK, pav, max(1, lw - 1))
+        pav_roof = [
+            (cx - 3.2 * u, by - 15.8 * u), (cx - 1.0 * u, by - 17.8 * u),
+            (cx, by - 20.0 * u), (cx + 1.0 * u, by - 17.8 * u), (cx + 3.2 * u, by - 15.8 * u),
+        ]
+        pygame.draw.polygon(s, (238, 234, 220), pav_roof)
+        pygame.draw.polygon(s, INK, pav_roof, max(1, lw - 1))
+        # Zarte geschwungene Hängebrücke / Treppe zu den Seitenzweigen
+        pygame.draw.arc(s, PARCH_HI, pygame.Rect(cx + 2.6 * u, by - 14.0 * u, 4.2 * u, 3.2 * u), math.pi, 2 * math.pi, max(1, lw))
+        pygame.draw.arc(s, PARCH_HI, pygame.Rect(cx - 6.8 * u, by - 14.0 * u, 4.2 * u, 3.2 * u), math.pi, 2 * math.pi, max(1, lw))
+        # Drei winzige warme Elben-Laternen / Sternenlichter
+        for lx, ly in ((0.0, 14.4), (-5.4, 13.6), (5.4, 13.6)):
+            pygame.draw.circle(s, (255, 248, 206), (int(cx + lx * u), int(by - ly * u)), max(1, int(0.95 * u)))
 
     elif kind == "grey_havens":
         # Lindon / Graue Anfurten: weiße Elben-Hafentürme am Meer + weißes Schwanenschiff

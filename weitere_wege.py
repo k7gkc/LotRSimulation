@@ -356,6 +356,10 @@ class OtherPathsLayer:
                     if draw_seals:
                         surf.blit(sp, (int(round(px)) - sp.get_width() // 2, int(round(py)) - sp.get_height() // 2))
                     else:
+                        is_hostile = (
+                            pid in ("black_riders", "morgul_host", "witch_king")
+                            or (pid == "corsair_fleet" and (sw is None or eff_d < sw))
+                        )
                         seals_out.append({
                             "pos": (px, py),
                             "surf": sp,
@@ -364,5 +368,6 @@ class OtherPathsLayer:
                             "ended": ended,
                             "secondary": True,
                             "highlight": False,
+                            "hostile": is_hostile,
                         })
         return seals_out

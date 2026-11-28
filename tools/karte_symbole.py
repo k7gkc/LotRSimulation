@@ -522,6 +522,160 @@ def make_tree_leaf(variant=0, size=(30, 34), light_col=TREE_LEAF_LIGHT, dark_col
     return _downscale(img, w, h)
 
 
+def make_tree_ancient(variant=0, size=(48, 56), light_col=TREE_LEAF_LIGHT, dark_col=TREE_LEAF_DARK, ink_col=INK):
+    """Mächtige, vielfältige Urwald-Bäume für Fangorn & den Alten Wald (12 stark verschiedene Varianten):
+    knorrige Uralt-Eichen/Ents, überhängende Weiden/Huorns, schiefe Riesen-Eiben und verwachsene Doppelstämme.
+    """
+    rng = random.Random(3900 + variant * 131)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    # Kräftige natürliche Farbvariation zwischen Moosgrün, tiefem Waldgrün und warmem Oliv-Umbra
+    tint_shifts = (
+        (0, 0, 0),
+        (-10, 8, -6),
+        (10, 4, -10),
+        (-14, -4, 4),
+    )
+    ts = tint_shifts[variant % 4]
+    lc_base = tuple(max(0, min(255, light_col[i] + ts[i])) for i in range(3)) + (light_col[3],)
+    dc_base = tuple(max(0, min(255, dark_col[i] + ts[i] // 2)) for i in range(3)) + (dark_col[3],)
+    lc = _jitter_col(lc_base, rng, 10)
+    dc = _jitter_col(dc_base, rng, 8)
+    hi = _jitter_col((min(255, lc[0] + 20), min(255, lc[1] + 22), min(255, lc[2] + 10), lc[3]), rng, 6)
+    bark = (max(0, ink_col[0] + 18), max(0, ink_col[1] + 10), max(0, ink_col[2] + 4), 255)
+    lw_out = max(2, int(1.20 * ss))
+
+    arch = variant % 4
+
+    def _draw_roots(bx, by, tw, spread):
+        # Ausladende knorrige Wurzelanläufe
+        for dir_x, rf in ((-1.0, 1.0), (1.0, 0.95), (-0.45, 0.72), (0.45, 0.78)):
+            rx = bx + dir_x * spread * rf * rng.uniform(0.85, 1.15)
+            ry = min(H * 0.96, by + H * 0.08 * rf)
+            d.line([(bx, by - H * 0.05), (bx + dir_x * spread * 0.45, by + H * 0.01), (rx, ry)],
+                   fill=ink_col, width=max(2, int(tw * 0.55)), joint="curve")
+
+    def _canopy_puff(cx, cy, rx, ry, k_lobes, fill_l, fill_d):
+        n = 20
+        pts = []
+        ph = variant * 1.17 + cx * 0.01
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            j = 0.84 + 0.19 * math.sin(a * k_lobes + ph) + rng.uniform(-0.05, 0.05)
+            pts.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j))
+        d.polygon(pts, fill=fill_l)
+        sh = [(cx + rx * 0.02, cy - ry * 0.52)]
+        for i in range(n):
+            a = -math.pi * 0.28 + math.pi * 0.98 * i / (n - 1)
+            j = 0.84 + 0.16 * math.sin(a * k_lobes + ph)
+            sh.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j))
+        d.polygon(sh, fill=fill_d)
+        # Kleiner Moos-Lichtreflex links oben
+        d.ellipse(
+            [cx - rx * 0.55, cy - ry * 0.58, cx - rx * 0.05, cy - ry * 0.12],
+            fill=(*hi[:3], 130),
+        )
+        d.polygon(pts, outline=ink_col, width=lw_out)
+
+    if arch == 0:
+        # 1. Mächtige knorrige Uralt-Eiche / Baumhirten-Riese mit mehrstufiger ausladender Krone
+        bx = W * (0.50 + rng.uniform(-0.05, 0.05))
+        by = H * 0.88
+        tw = max(4, int(W * 0.12))
+        lean = W * rng.uniform(-0.07, 0.07)
+        trunk = [
+            (bx - tw * 0.72, by), (bx - tw * 0.42 + lean * 0.4, H * 0.62),
+            (bx - tw * 0.28 + lean, H * 0.40), (bx + tw * 0.28 + lean, H * 0.40),
+            (bx + tw * 0.46 + lean * 0.4, H * 0.62), (bx + tw * 0.72, by),
+        ]
+        d.polygon(trunk, fill=bark)
+        d.polygon(trunk, outline=ink_col, width=lw_out)
+        _draw_roots(bx, by, tw, W * 0.20)
+        # Kräftige Hauptäste
+        d.line([(bx + lean * 0.7, H * 0.50), (W * 0.24, H * 0.36)], fill=ink_col, width=max(2, tw // 2))
+        d.line([(bx + lean * 0.7, H * 0.48), (W * 0.78, H * 0.34)], fill=ink_col, width=max(2, tw // 2))
+        # Drei üppig überlappende Kronen-Etagen
+        _canopy_puff(W * 0.28, H * 0.40, W * 0.23, H * 0.19, 4, lc, dc)
+        _canopy_puff(W * 0.73, H * 0.38, W * 0.23, H * 0.19, 5, lc, dc)
+        _canopy_puff(W * 0.50 + lean * 0.6, H * 0.24, W * 0.30, H * 0.21, 5, lc, dc)
+
+    elif arch == 1:
+        # 2. Moosige Urwald-Weide / Huorn mit breiter überhängender Laubkaskade
+        bx = W * (0.50 + rng.uniform(-0.06, 0.06))
+        by = H * 0.89
+        tw = max(4, int(W * 0.11))
+        lean = W * rng.uniform(-0.09, 0.09)
+        d.line([(bx, by), (bx + lean * 0.5, H * 0.60), (bx + lean, H * 0.38)], fill=bark, width=tw, joint="curve")
+        d.line([(bx - tw * 0.35, by), (bx + lean - tw * 0.2, H * 0.40)], fill=ink_col, width=max(2, int(1.1 * ss)))
+        d.line([(bx + tw * 0.35, by), (bx + lean + tw * 0.2, H * 0.40)], fill=ink_col, width=max(2, int(1.1 * ss)))
+        _draw_roots(bx, by, tw, W * 0.22)
+        # Breite hängende Krone mit tiefen Lappen
+        cx, cy = W * 0.50 + lean * 0.6, H * 0.33
+        rx, ry = W * 0.40, H * 0.24
+        pts = []
+        for i in range(24):
+            a = 2 * math.pi * i / 24
+            droop = 1.24 if math.sin(a) > 0.15 else 0.92
+            j = (0.86 + 0.15 * math.sin(a * 6 + variant)) * droop
+            pts.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j))
+        d.polygon(pts, fill=lc)
+        sh = [(cx, cy - ry * 0.45)] + [p for p in pts if p[0] >= cx - rx * 0.05]
+        if len(sh) >= 3:
+            d.polygon(sh, fill=dc)
+        # Hängende Moos-Strähnen innen
+        for sx_f in (-0.52, -0.22, 0.10, 0.42):
+            sx = cx + rx * sx_f
+            d.line([(sx, cy + ry * 0.15), (sx + rng.uniform(-3 * ss, 3 * ss), cy + ry * 0.92)],
+                   fill=(*ink_col[:3], 150), width=max(1, int(0.85 * ss)))
+        d.polygon(pts, outline=ink_col, width=lw_out)
+
+    elif arch == 2:
+        # 3. Hoch aufragende Urwald-Eibe / knorriger Riesen-Nadelbaum + Moos-Unterholz
+        cx = W * (0.50 + rng.uniform(-0.06, 0.06))
+        by = H * 0.90
+        tw = max(3, int(W * 0.085))
+        d.line([(cx, H * 0.30), (cx + W * 0.03, H * 0.64), (cx, by)], fill=ink_col, width=tw, joint="curve")
+        _draw_roots(cx, by, tw, W * 0.17)
+        tiers = 5
+        top_y = H * 0.06
+        bot_y = H * 0.78
+        for t in range(tiers):
+            f0 = t / tiers
+            f1 = (t + 1.22) / tiers
+            y0 = top_y + (bot_y - top_y) * f0 * 0.80
+            y1 = top_y + (bot_y - top_y) * min(1.0, f1)
+            hw_l = W * (0.14 + 0.29 * (t + 1) / tiers) * rng.uniform(0.86, 1.14)
+            hw_r = W * (0.14 + 0.29 * (t + 1) / tiers) * rng.uniform(0.86, 1.14)
+            droop_l = rng.uniform(0.0, H * 0.04)
+            droop_r = rng.uniform(0.0, H * 0.04)
+            d.polygon([(cx, y0), (cx - hw_l, y1 + droop_l), (cx, y1 + ss * 2.0)], fill=lc)
+            d.polygon([(cx, y0), (cx + hw_r, y1 + droop_r), (cx, y1 + ss * 2.0)], fill=dc)
+            d.line([(cx - hw_l, y1 + droop_l), (cx, y0), (cx + hw_r, y1 + droop_r)], fill=ink_col, width=lw_out)
+        # Kleiner knorriger Begleit-Busch am Fuß
+        _canopy_puff(cx + W * (0.24 if variant % 2 == 0 else -0.24), H * 0.68, W * 0.16, H * 0.13, 4, lc, dc)
+
+    else:
+        # 4. Verwachsenes Urwald-Doppelbaum-Paar (zwei geneigte alte Stämme mit dichter Zwillingskrone)
+        for bx_f, top_y_f, rx_f, ry_f, tilt in (
+            (0.36, 0.34, 0.26, 0.22, -0.07),
+            (0.66, 0.24, 0.28, 0.23, 0.06),
+        ):
+            bx = W * bx_f
+            by = H * 0.89
+            tw = max(3, int(W * 0.085))
+            tx = bx + W * tilt
+            d.line([(bx, by), (tx, H * (top_y_f + 0.16))], fill=bark, width=tw)
+            d.line([(bx, by), (tx, H * (top_y_f + 0.16))], fill=ink_col, width=max(2, int(tw * 0.45)))
+            _draw_roots(bx, by, tw, W * 0.14)
+            _canopy_puff(tx, H * top_y_f, W * rx_f, H * ry_f, 4 + (variant % 2), lc, dc)
+
+    return _downscale(img, w, h)
+
+
 def make_tree_pine(variant=0, size=(24, 38), light_col=TREE_PINE_LIGHT, dark_col=TREE_PINE_DARK, ink_col=INK):
     """Abwechslungsreicher Nadelbaum / Nadelbaum-Paar (10 distinkte Varianten)."""
     rng = random.Random(4100 + variant * 83)
@@ -840,7 +994,7 @@ def build_symbol_bank(mode="papier"):
             # Abwechslungsreiche Wälder (8–10 Varianten)
             "tree_leaf":     [make_tree_leaf(i, size=(28, 32)) for i in range(10)],
             "tree_pine":     [make_tree_pine(i, size=(24, 36)) for i in range(10)],
-            "tree_ancient":  [make_tree_leaf(i, size=(32, 36), ancient=True) for i in range(8)],
+            "tree_ancient":  [make_tree_ancient(i, size=(48, 56)) for i in range(12)],
             "tree_mallorn":  [make_tree_leaf(i, size=(28, 34)) for i in range(8)],
             "tree_mirkwood": [make_tree_pine(i, size=(25, 38)) for i in range(8)],
             "tree_jungle":   [make_tree_jungle(i, size=(30, 30)) for i in range(8)],
@@ -886,7 +1040,7 @@ def build_symbol_bank(mode="papier"):
         "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
         "tree_leaf":     [make_tree_leaf(i, size=(28, 32), light_col=(118, 158, 86, 248), dark_col=(56, 94, 48, 248), ink_col=(28, 44, 24, 255)) for i in range(10)],
         "tree_pine":     [make_tree_pine(i, size=(24, 36), light_col=(74, 114, 72, 248), dark_col=(36, 66, 42, 252), ink_col=(20, 36, 24, 255)) for i in range(10)],
-        "tree_ancient":  [make_tree_leaf(i, size=(32, 36), light_col=(68, 116, 62, 252), dark_col=(28, 62, 34, 255), ink_col=(18, 34, 20, 255), ancient=True) for i in range(8)],
+        "tree_ancient":  [make_tree_ancient(i, size=(48, 56), light_col=(74, 126, 64, 252), dark_col=(28, 66, 36, 255), ink_col=(18, 34, 20, 255)) for i in range(12)],
         "tree_mallorn":  [make_tree_leaf(i, size=(30, 34), light_col=(226, 186, 72, 252), dark_col=(168, 122, 38, 252), ink_col=(76, 54, 22, 255)) for i in range(8)],
         "tree_mirkwood": [make_tree_pine(i, size=(25, 40), light_col=(44, 62, 48, 252), dark_col=(18, 28, 24, 255), ink_col=(10, 14, 14, 255)) for i in range(8)],
         "spiderweb":     [make_spiderweb(i, size=(44, 44)) for i in range(4)],
