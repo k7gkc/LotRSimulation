@@ -3411,7 +3411,7 @@ def main():
         if WAR_BORDERS is not None and SHOW_WAR_BORDERS:
             WAR_BORDERS.draw(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
         if REGION_OV is not None:
-            REGION_OV.draw_subterranean_halls(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
+            REGION_OV.draw_subterranean_halls(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming, map_style=MAP_STYLE)
             REGION_OV.draw_medium_borders(screen, ZOOM, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
             if SELECTED_REGION is not None:
                 REGION_OV.draw_region_highlight(screen, SELECTED_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, selected=True, fast_zoom=zooming)

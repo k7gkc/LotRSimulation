@@ -110,16 +110,26 @@ class WarBorders:
         base_pid_faction = {}
         base_realm_map = self.cfg.get("base_realm_factions", {})
         mordor_inner_impass = set(self.cfg.get("mordor_inner_impass_pids", ()))
+        rohan_inner_impass = set(self.cfg.get("rohan_inner_impass_pids", ()))
+        gondor_inner_impass = set(self.cfg.get("gondor_inner_impass_pids", ()))
         for pid_str, p in self.provs.items():
             pid = int(pid_str)
             if pid >= max_pid or p.get("kind") in ("sea", "lake", "river"):
                 continue
-            # Innere Gorgoroth-Aschewüste / innere Mordor-Grate mit zu Mordor zählen (kein Loch im Zentrum!)
+            # Innere unpassierbare Steilhänge/Ödland-Inseln (Mordor, Rohan-Wold, Belfalas) ihrem Reich
+            # zuordnen, damit keine störenden „Amöben-Löcher“ mitten in den Reichen ausgespart werden
             if p.get("kind") == "impassable":
                 if pid in mordor_inner_impass:
                     title_to_pids.setdefault("e_mordor", []).append(pid)
                     title_to_pids.setdefault("k_gorgoroth", []).append(pid)
                     base_pid_faction[pid] = "mordor"
+                elif pid in rohan_inner_impass:
+                    title_to_pids.setdefault("k_rohan", []).append(pid)
+                    title_to_pids.setdefault("e_calenardhon", []).append(pid)
+                    base_pid_faction[pid] = "rohan"
+                elif pid in gondor_inner_impass:
+                    title_to_pids.setdefault("e_gondor", []).append(pid)
+                    base_pid_faction[pid] = "gondor"
                 continue
             for tier in ("b", "c", "d", "k", "e"):
                 tid = p.get(tier)

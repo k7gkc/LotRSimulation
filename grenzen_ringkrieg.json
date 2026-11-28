@@ -32,6 +32,8 @@
     "k_khazad_dum": "free"
   },
   "mordor_inner_impass_pids": [731, 732, 733, 734, 735, 736, 741, 743, 744, 745, 746, 748],
+  "rohan_inner_impass_pids": [1381, 1382, 1383, 7978],
+  "gondor_inner_impass_pids": [1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376],
   "mod_history_rules": [
     {
       "titles": ["c_isengard"],

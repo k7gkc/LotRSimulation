@@ -1079,14 +1079,23 @@ def generate_all_symbols(
                 kind_fn=lambda x, y, v, r: ("desert_mesa", int(r.integers(0, 6))),
             )
 
-    # Eisbucht von Forochel: treibende gravierte Packeis-Schollen direkt auf dem Nordmeer
-    forochel_sea = np.zeros((mh, mw), dtype=np.float32)
-    forochel_sea[420 // 2:650 // 2, 2740 // 2:3220 // 2] = np.where(
-        water_mask[::2, ::2][420 // 2:650 // 2, 2740 // 2:3220 // 2] == 1, 180.0, 0.0
-    )
+    # Nördliches Eismeer (Eisbucht von Forochel + gesamtes Nordmeer y < 740): großflächige Packeis-Schollen
+    north_sea = np.zeros((mh, mw), dtype=np.float32)
+    y_1x_grid = (np.arange(mh, dtype=np.float32) * 2.0)[:, None]
+    x_1x_grid = (np.arange(mw, dtype=np.float32) * 2.0)[None, :]
+    is_ocean_half = (water_mask[::2, ::2] == 1)
+    # Hohe Dichte im tiefen Polareis (y < 480) & in der Eisbucht von Forochel, auslaufend bis y = 760
+    polar_band = np.clip((740.0 - y_1x_grid) / 360.0, 0.0, 1.0)
+    forochel_boost = ((x_1x_grid >= 2650.0) & (x_1x_grid <= 3320.0) & (y_1x_grid <= 680.0)).astype(np.float32) * 0.65
+    ice_noise = 0.45 + 0.55 * value_noise(gx, gy, 24.0, 9419)
+    north_sea = np.where(
+        is_ocean_half & (y_1x_grid < 760.0),
+        220.0 * np.clip(polar_band + forochel_boost, 0.0, 1.0) * ice_noise,
+        0.0,
+    ).astype(np.float32)
     ice_floes = _place_poisson_from_mask(
-        forochel_sea, min_dist_1x=34.0, threshold=100.0, rng=rng, max_count=65, exclude_mask=None,
-        scale_fn=lambda x, y, v, r: float(r.uniform(0.76, 1.22)),
+        north_sea, min_dist_1x=34.0, threshold=76.0, rng=rng, max_count=340, exclude_mask=None,
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.78, 1.38) * (1.15 if y < 440 else 0.95)),
         kind_fn=lambda x, y, v, r: ("ice_floe", int(r.integers(0, 6))),
     )
 
@@ -1294,6 +1303,14 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
             ba = np.clip(b_up * bstr, 0.0, 0.88)[:, :, None]
             rgb = rgb * (1.0 - ba) + np.array(bcol, dtype=np.float32) * ba
 
+        # Arktische Frost-/Schnee-Lasur im hohen Norden (Forodwaith, Forochel, Nordöde y < 740)
+        y1_col = (y0_2x + np.arange(h_2x, dtype=np.float32)) * (1.0 / scale)
+        if y1_col.min() < 760.0:
+            arctic_f = np.clip((740.0 - y1_col) / 360.0, 0.0, 1.0) ** 1.35
+            frost_col = np.array([234.0, 240.0, 244.0] if _G.get("mode") == "farbe" else [236.0, 234.0, 224.0], dtype=np.float32)
+            fa = (arctic_f * (0.46 if _G.get("mode") == "farbe" else 0.28))[:, None, None]
+            rgb = rgb * (1.0 - fa) + frost_col * fa
+
         # Im Farb-Look: dezenter roter Vulkanglut-Schein auf dem Ascheboden um den Schicksalsberg
         if _G.get("mode") == "farbe":
             vx_2x, vy_2x = 4309.0 * scale, 1822.0 * scale
@@ -1328,6 +1345,18 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
         c_deep = np.array(farben["meer_tief"], dtype=np.float32)
         c_coast = np.array(farben["meer_kueste"], dtype=np.float32)
         sea_col = c_deep * (1.0 - near_t) + c_coast * near_t
+
+        # Nördliches Eismeer: im Farb-Stil nach Norden hin deutlich helleres Gletscher-/Eisblau,
+        # im Papier-Stil sanft kühleres Frost-Silber
+        y1_sea = (y0_2x + np.arange(h_2x, dtype=np.float32)) * (1.0 / scale)
+        if y1_sea.min() < 980.0:
+            north_t = (np.clip((960.0 - y1_sea) / 560.0, 0.0, 1.0) ** 1.20)[:, None, None]
+            if _G.get("mode") == "farbe":
+                ice_sea = np.array([176.0, 214.0, 232.0], dtype=np.float32)
+                sea_col = sea_col * (1.0 - north_t * 0.72) + ice_sea * (north_t * 0.72)
+            else:
+                ice_sea = np.array([196.0, 210.0, 212.0], dtype=np.float32)
+                sea_col = sea_col * (1.0 - north_t * 0.42) + ice_sea * (north_t * 0.42)
 
         # Seen (2) & große Flüsse (3, z. B. Anduin, Gwathló, Lhûn) deutlich blauer einfärben
         is_inland_u8 = ((wm_sub == 2) | (wm_sub == 3)).astype(np.uint8) * 255

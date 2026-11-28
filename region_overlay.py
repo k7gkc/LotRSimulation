@@ -578,41 +578,41 @@ class RegionOverlay:
             if not np.all(valid_y):
                 moria_all[~valid_y, :] = False
 
-            # 2. Dunkler Fels-Schnitt um das gesamte Berginnere (starker Kontrast gegen die Bergkette!)
+            # 2. Dezenter Fels-Schnitt um das Berginnere (harmonisch, kein harter schwarzer Block)
             rock_dil = moria_all.copy()
-            for rstep in (3, 7, 12, 17):
+            for rstep in (3, 6):
                 if rstep < ph_px and rstep < pw:
                     rock_dil[rstep:, :] |= moria_all[:-rstep, :]
                     rock_dil[:-rstep, :] |= moria_all[rstep:, :]
                     rock_dil[:, rstep:] |= moria_all[:, :-rstep]
                     rock_dil[:, :-rstep] |= moria_all[:, rstep:]
             rock_bg = rock_dil & (~moria_all)
-            rgba[rock_bg] = (24, 20, 26, 152)
+            rgba[rock_bg] = (32, 26, 28, 96)
 
-            # 3. Benachbarte Kammern von Khazad-dûm in warmem Sandstein-Fackellicht
+            # 3. Benachbarte Kammern von Khazad-dûm in gedämpftem Fels-Sandstein
             other_halls = moria_all & (~mask)
-            rgba[other_halls] = (224, 186, 118, 156)
+            rgba[other_halls] = (192, 168, 128, 138)
 
-            # 4. Ausgewählte Halle / Region hell leuchtend in Gold-Sandstein
-            rgba[mask] = (252, 218, 128, 204)
+            # 4. Ausgewählte Halle / Region sanft beleuchtet in warmem Bernstein-Stein
+            rgba[mask] = (232, 200, 128, 178)
 
             # 5. Innere Raumgrenzen zwischen den einzelnen Hallen von Khazad-dûm
             inner_e = np.zeros_like(moria_all)
             inner_e[:-1, :] |= moria_all[:-1, :] & moria_all[1:, :] & (safe_pids[:-1, :] != safe_pids[1:, :])
             inner_e[:, :-1] |= moria_all[:, :-1] & moria_all[:, 1:] & (safe_pids[:, :-1] != safe_pids[:, 1:])
-            rgba[inner_e] = (108, 72, 34, 215)
+            rgba[inner_e] = (98, 72, 42, 185)
 
-            # 6. Gestochen scharfe Außenwände & Säulen-Konturen aller Kammern
+            # 6. Feine Außenwände der Kammern
             m_wall = np.zeros_like(moria_all)
             m_wall[1:, :]  |= moria_all[1:, :] & ~moria_all[:-1, :]
             m_wall[:-1, :] |= moria_all[:-1, :] & ~moria_all[1:, :]
             m_wall[:, 1:]  |= moria_all[:, 1:] & ~moria_all[:, :-1]
             m_wall[:, :-1] |= moria_all[:, :-1] & ~moria_all[:, 1:]
-            rgba[m_wall] = (46, 30, 16, 245)
+            rgba[m_wall] = (54, 38, 24, 210)
 
-            # 7. Goldene Hervorhebung der gewählten Kammer/Region
-            rgba[e2] = (196, 128, 24, 248)
-            rgba[e1] = (44, 26, 12, 248)
+            # 7. Zarte goldene Hervorhebung der gewählten Kammer/Region
+            rgba[e2] = (186, 132, 42, 220)
+            rgba[e1] = (54, 34, 18, 225)
         elif selected:
             rgba[mask] = (238, 198, 92, 68)
             rgba[e2] = (176, 114, 24, 240)
@@ -633,16 +633,17 @@ class RegionOverlay:
             return
         self.draw_region_highlight(surf, info, view, base_w, base_h, map_w, map_h, selected=False, fast_zoom=False)
 
-    def draw_subterranean_halls(self, surf, zoom, view, base_w, base_h, map_w, map_h, fast_zoom=False):
-        """Blendet unterirdische Zwergenhallen (Moria, Erebor, Gundabad) erst ab der
-        Detail-Zoomstufe (>= 2.0x) gestochen scharf im Berginneren ein – nicht bei Standard-Zoom!"""
-        if zoom < 2.00 or self._sub_lut is None:
+    def draw_subterranean_halls(self, surf, zoom, view, base_w, base_h, map_w, map_h, fast_zoom=False, map_style="papier"):
+        """Blendet unterirdische Zwergenhallen (Moria, Erebor, Gundabad) erst ab dem hohen
+        Detail-Zoom (>= 2.35x) dezent wie einen gravierten Bergschnitt ein – harmonisch im
+        Fels-/Pergament-Ton statt greller gelber Flächen."""
+        if zoom < 2.35 or self._sub_lut is None:
             return
         vx, vy, vw, vh = view
         dx, dy = map_w / vw, map_h / vh
-        fade = min(1.0, (zoom - 2.00) / 0.45)
+        fade = min(1.0, (zoom - 2.35) / 0.65)
         alpha_q = int(round(fade * 10))  # 10 Stufen fürs sanfte Einblenden
-        zkey = (alpha_q, round(vw, 3), round(vh, 3), map_w, map_h)
+        zkey = (alpha_q, map_style, round(vw, 3), round(vh, 3), map_w, map_h)
 
         c = self._sub_cache
         if c.get("zkey") == zkey:
@@ -693,9 +694,9 @@ class RegionOverlay:
             }
             return
 
-        # Dunkler Felsrahmen rund um die ausgehauenen Hallen
+        # Dezenter schmaler Fels-Schatten (kein dicker schwarzer Klecks!)
         rock_dil = in_hall.copy()
-        for rstep in (3, 7, 11):
+        for rstep in (2, 4):
             if rstep < ph_px and rstep < pw:
                 rock_dil[rstep:, :] |= in_hall[:-rstep, :]
                 rock_dil[:-rstep, :] |= in_hall[rstep:, :]
@@ -703,7 +704,7 @@ class RegionOverlay:
                 rock_dil[:, :-rstep] |= in_hall[:, rstep:]
         rock_rim = rock_dil & (~in_hall)
 
-        # Innere Kammergrenzen & scharfe Außen-/Säulenwände
+        # Feine innere Kammer-Grundrisse & dezente steingraue Außenlinien
         inner_e = np.zeros_like(in_hall)
         inner_e[:-1, :] |= in_hall[:-1, :] & in_hall[1:, :] & (safe_pids[:-1, :] != safe_pids[1:, :])
         inner_e[:, :-1] |= in_hall[:, :-1] & in_hall[:, 1:] & (safe_pids[:, :-1] != safe_pids[:, 1:])
@@ -716,10 +717,16 @@ class RegionOverlay:
 
         k = alpha_q / 10.0
         rgba = np.zeros((ph_px, pw, 4), dtype=np.uint8)
-        rgba[rock_rim] = (34, 28, 30, int(148 * k))
-        rgba[in_hall]  = (232, 212, 168, int(218 * k))
-        rgba[inner_e]  = (118, 86, 52, int(210 * k))
-        rgba[wall_e]   = (48, 34, 22, int(245 * k))
+        if map_style == "farbe":
+            rgba[rock_rim] = (34, 34, 38, int(56 * k))
+            rgba[in_hall]  = (142, 138, 134, int(128 * k))
+            rgba[inner_e]  = (76, 72, 68, int(152 * k))
+            rgba[wall_e]   = (52, 48, 44, int(178 * k))
+        else:
+            rgba[rock_rim] = (44, 36, 30, int(52 * k))
+            rgba[in_hall]  = (174, 162, 140, int(132 * k))
+            rgba[inner_e]  = (94, 78, 58, int(150 * k))
+            rgba[wall_e]   = (60, 46, 34, int(178 * k))
 
         layer = pygame.image.frombuffer(rgba.tobytes(), (pw, ph_px), "RGBA").convert_alpha()
         self._sub_cache = {"zkey": zkey, "surf": layer, "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov}

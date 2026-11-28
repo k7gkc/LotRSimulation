@@ -539,9 +539,10 @@ def _vignette_palette(mode):
     }
 
 
-def make_withered_dragon(size_2x=340, mode="papier"):
-    """Großer geflügelter Tolkien-Drache (Kaltdrache / Smaug-Stil) in der Verdorrten Heide,
-    inspiriert direkt von Tolkiens Hobbit-Karte und der CK3 flatmap.dds!
+def make_withered_dragon(size_2x=270, mode="papier"):
+    """Fein gravierter Tolkien-Drache (Kupferstich-Stil wie auf Tolkiens Hobbit-Karte)
+    für die Verdorrte Heide – geschwungener, geringelter Drachenleib, gefächerte Schwingen
+    und gehörnter Kopf ohne steife Strichbeine.
     """
     ss = 3
     w = int(round(size_2x))
@@ -550,23 +551,23 @@ def make_withered_dragon(size_2x=340, mode="papier"):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
     pal = _vignette_palette(mode)
-    lw = max(2, int(round(0.95 * ss)))
-    lw_t = max(1, int(round(0.55 * ss)))
+    lw = max(2, int(round(0.85 * ss)))
+    lw_t = max(1, int(round(0.48 * ss)))
 
-    # 1. Geschwungener, S-förmig gewundener Drachenleib (von Schwanz links bis Kopf rechts)
-    spine = _bez((W * 0.08, H * 0.54), (W * 0.24, H * 0.84), (W * 0.44, H * 0.30), (W * 0.66, H * 0.52), 26)
-    neck = _bez((W * 0.66, H * 0.52), (W * 0.74, H * 0.58), (W * 0.76, H * 0.36), (W * 0.82, H * 0.34), 14)
-    full_s = spine + neck[1:]
+    # 1. Eleganter S-geschwungener Drachenleib (eingerollter Schwanz links -> Brust -> hochgereckter Hals rechts)
+    tail_c = _bez((W * 0.14, H * 0.68), (W * 0.04, H * 0.52), (W * 0.18, H * 0.38), (W * 0.28, H * 0.62), 16)
+    torso = _bez((W * 0.28, H * 0.62), (W * 0.38, H * 0.80), (W * 0.52, H * 0.44), (W * 0.68, H * 0.56), 20)
+    neck = _bez((W * 0.68, H * 0.56), (W * 0.76, H * 0.60), (W * 0.74, H * 0.36), (W * 0.82, H * 0.32), 14)
+    full_s = tail_c + torso[1:] + neck[1:]
 
-    # Verjüngter Körper-Querschnitt entlang der Wirbelsäule
     upper, lower = [], []
     n = len(full_s)
     for i, (px, py) in enumerate(full_s):
         u = i / float(n - 1)
-        # Dickster Teil in der Mitte (u ~ 0.45..0.65), spitz am Schwanz (u=0)
-        rad = H * (0.015 + 0.095 * math.sin(math.pi * min(1.0, u * 1.05)) ** 0.85)
-        if u > 0.78:
-            rad *= 0.65
+        # Schlanke, harmonische Verjüngung: spitzer Schwanz -> kräftige Brust (u~0.62) -> edler Hals
+        rad = H * (0.012 + 0.072 * math.sin(math.pi * min(1.0, u * 1.04)) ** 1.05)
+        if u > 0.76:
+            rad *= 0.62
         p0 = full_s[max(0, i - 1)]
         p1 = full_s[min(n - 1, i + 1)]
         tx, ty = p1[0] - p0[0], p1[1] - p0[1]
@@ -575,64 +576,66 @@ def make_withered_dragon(size_2x=340, mode="papier"):
         upper.append((px + nx * rad, py + ny * rad))
         lower.append((px - nx * rad, py - ny * rad))
 
-    # 2. Hinterer Drachenflügel (schattiert, hinter dem Leib)
-    w_back = [
-        (W * 0.52, H * 0.44), (W * 0.40, H * 0.14), (W * 0.58, H * 0.10),
-        (W * 0.66, H * 0.24), (W * 0.60, H * 0.30), (W * 0.56, H * 0.42),
-    ]
-    d.polygon(w_back, fill=pal["dragon_d"])
-    d.line([(W * 0.52, H * 0.44), (W * 0.40, H * 0.14)], fill=pal["ink"], width=lw)
-    d.line([(W * 0.40, H * 0.14), (W * 0.58, H * 0.10)], fill=pal["ink"], width=lw_t)
-    d.line(w_back + [w_back[0]], fill=pal["ink"], width=lw_t)
+    # 2. Hinterer Flügel (dunkler schattiert, leicht nach vorn geschwungen)
+    b_root = (W * 0.54, H * 0.50)
+    b_elbow = (W * 0.50, H * 0.18)
+    b_tips = [(W * 0.64, H * 0.14), (W * 0.67, H * 0.28), (W * 0.62, H * 0.38), (W * 0.58, H * 0.48)]
+    d.polygon([b_root, b_elbow] + b_tips, fill=pal["dragon_d"])
+    for tp in b_tips:
+        d.line([b_elbow, tp], fill=pal["ink_s"], width=lw_t)
+    d.line([b_root, b_elbow, b_tips[0]], fill=pal["ink"], width=lw)
+    for i in range(len(b_tips) - 1):
+        arc = _qbez(b_tips[i], ((b_tips[i][0] + b_tips[i + 1][0]) * 0.5 - W * 0.015,
+                                (b_tips[i][1] + b_tips[i + 1][1]) * 0.5 - H * 0.025), b_tips[i + 1], 7)
+        d.line(arc, fill=pal["ink"], width=lw_t, joint="curve")
 
-    # 3. Drachenkörper + feine Bauchrillen-Schraffur
+    # 3. Drachenkörper mit feinen Bauchschuppen & zarten Rückenzacken
     body_poly = upper + list(reversed(lower))
     d.polygon(body_poly, fill=pal["dragon_l"])
-    for i in range(4, n - 4, 2):
+    for i in range(6, n - 5, 2):
         d.line([upper[i], lower[i]], fill=pal["ink_f"], width=lw_t)
-    # Feine Rückenzacken
-    for i in range(5, n - 5, 3):
+    for i in range(8, n - 6, 3):
         ux, uy = upper[i]
-        d.line([(ux, uy), (ux - W * 0.008, uy - H * 0.036)], fill=pal["ink"], width=lw_t)
+        d.line([(ux, uy), (ux - W * 0.006, uy - H * 0.026)], fill=pal["ink"], width=lw_t)
     d.line(upper, fill=pal["ink"], width=lw, joint="curve")
     d.line(lower, fill=pal["ink"], width=lw, joint="curve")
 
-    # Pfeilspitzen-Schwanz links
-    t_tip = [
-        (W * 0.08, H * 0.54), (W * 0.04, H * 0.46), (W * 0.02, H * 0.54),
-        (W * 0.05, H * 0.60),
-    ]
+    # Zierliche Pfeilspitze am eingerollten Schwanzende
+    t0 = full_s[0]
+    t_tip = [(t0[0], t0[1]), (t0[0] + W * 0.028, t0[1] + H * 0.022),
+             (t0[0] + W * 0.008, t0[1] + H * 0.052), (t0[0] - W * 0.014, t0[1] + H * 0.028)]
     d.polygon(t_tip, fill=pal["dragon_d"], outline=pal["ink"])
 
-    # 4. Großer vorderer Fledermaus-/Drachenflügel mit Rippenstrahlen
-    root = (W * 0.58, H * 0.48)
-    elbow = (W * 0.44, H * 0.16)
-    tips = [(W * 0.28, H * 0.18), (W * 0.31, H * 0.34), (W * 0.40, H * 0.44), (W * 0.49, H * 0.48)]
-    wing_poly = [root, elbow] + tips
-    d.polygon(wing_poly, fill=pal["dragon_w"])
+    # 4. Großer vorderer Schwingen-Flügel mit gebogener Vorderkante & Fächerrippen
+    root = (W * 0.57, H * 0.52)
+    elbow = (W * 0.42, H * 0.16)
+    tips = [(W * 0.24, H * 0.22), (W * 0.29, H * 0.36), (W * 0.38, H * 0.46), (W * 0.48, H * 0.52)]
+    d.polygon([root, elbow] + tips, fill=pal["dragon_w"])
     for tp in tips:
         d.line([elbow, tp], fill=pal["ink_s"], width=lw_t)
     d.line([root, elbow, tips[0]], fill=pal["ink"], width=lw)
     for i in range(len(tips) - 1):
-        arc_pts = _qbez(tips[i], ((tips[i][0] + tips[i + 1][0]) * 0.5 + W * 0.02, (tips[i][1] + tips[i + 1][1]) * 0.5 - H * 0.03), tips[i + 1], 8)
-        d.line(arc_pts, fill=pal["ink"], width=lw_t, joint="curve")
+        arc = _qbez(tips[i], ((tips[i][0] + tips[i + 1][0]) * 0.5 + W * 0.018,
+                              (tips[i][1] + tips[i + 1][1]) * 0.5 - H * 0.030), tips[i + 1], 8)
+        d.line(arc, fill=pal["ink"], width=lw_t, joint="curve")
 
-    # 5. Krallenbeine & gehörnter Drachenkopf rechts mit zarter Feuer-/Rauchzunge
-    for lx, ly in ((0.42, 0.54), (0.62, 0.56)):
-        d.line([(W * lx, H * ly), (W * (lx - 0.02), H * (ly + 0.16)), (W * (lx + 0.02), H * (ly + 0.22))],
-               fill=pal["ink"], width=lw)
+    # 5. Gehörnter Drachenkopf rechts mit winziger geschwungener Flammenzunge (keine Strichbeine!)
     head = [
-        (W * 0.80, H * 0.30), (W * 0.88, H * 0.29), (W * 0.94, H * 0.35),
-        (W * 0.86, H * 0.38), (W * 0.80, H * 0.37),
+        (W * 0.80, H * 0.29), (W * 0.87, H * 0.28), (W * 0.93, H * 0.33),
+        (W * 0.86, H * 0.36), (W * 0.80, H * 0.35),
     ]
-    jaw = [(W * 0.82, H * 0.38), (W * 0.91, H * 0.42), (W * 0.83, H * 0.43)]
+    jaw = [(W * 0.82, H * 0.36), (W * 0.90, H * 0.40), (W * 0.83, H * 0.41)]
     d.polygon(head, fill=pal["dragon_d"], outline=pal["ink"])
     d.polygon(jaw, fill=pal["dragon_d"], outline=pal["ink"])
-    # Hörner & zarter Rauch/Feuerhauch
-    d.line([(W * 0.81, H * 0.30), (W * 0.74, H * 0.20)], fill=pal["ink"], width=lw)
-    d.line([(W * 0.83, H * 0.30), (W * 0.77, H * 0.23)], fill=pal["ink"], width=lw_t)
-    d.line([(W * 0.92, H * 0.37), (W * 0.98, H * 0.36)], fill=pal["crimson"], width=lw_t)
-    d.ellipse([W * 0.84, H * 0.315, W * 0.86, H * 0.335], fill=pal["gold"])
+    d.line([(W * 0.81, H * 0.29), (W * 0.74, H * 0.20)], fill=pal["ink"], width=lw)
+    d.line([(W * 0.83, H * 0.29), (W * 0.77, H * 0.23)], fill=pal["ink"], width=lw_t)
+    flame = _qbez((W * 0.92, H * 0.35), (W * 0.96, H * 0.32), (W * 0.99, H * 0.35), 6)
+    d.line(flame, fill=pal["crimson"], width=lw_t)
+    d.ellipse([W * 0.84, H * 0.305, W * 0.858, H * 0.323], fill=pal["gold"])
+
+    # Zarte Schatten-Schraffur unter dem ruhenden Drachen
+    for gx, gw in ((0.22, 0.24), (0.48, 0.26)):
+        d.line([(W * gx, H * 0.76), (W * (gx + gw), H * 0.76)], fill=pal["ink_f"], width=lw_t)
 
     return _down(img, w, h)
 
@@ -846,10 +849,8 @@ def build_regional_vignettes(mode="papier", scale=2):
     Liefert Liste von `(x_2x, y_2x, pil_rgba, name)`.
     """
     return [
-        (4560.0 * scale, 680.0 * scale,  make_withered_dragon(185 * scale, mode=mode), "withered_dragon"),
-        (3845.0 * scale, 1510.0 * scale, make_rohan_horses(110 * scale, mode=mode),    "rohan_horses"),
-        (4580.0 * scale, 3190.0 * scale, make_harad_caravan(132 * scale, mode=mode),   "harad_caravan"),
-        (4340.0 * scale, 2660.0 * scale, make_mumakil_train(118 * scale, mode=mode),   "harad_mumakil"),
-        (4750.0 * scale, 4300.0 * scale, make_mumakil_train(126 * scale, mode=mode),   "mumakan_mumakil"),
-        (5135.0 * scale, 1480.0 * scale, make_rhun_nomads(124 * scale, mode=mode),     "rhun_nomads"),
+        (4560.0 * scale, 680.0 * scale,  make_withered_dragon(138 * scale, mode=mode), "withered_dragon"),
+        (4340.0 * scale, 2660.0 * scale, make_mumakil_train(108 * scale, mode=mode),   "harad_mumakil"),
+        (4750.0 * scale, 4300.0 * scale, make_mumakil_train(114 * scale, mode=mode),   "mumakan_mumakil"),
+        (5135.0 * scale, 1480.0 * scale, make_rhun_nomads(118 * scale, mode=mode),     "rhun_nomads"),
     ]

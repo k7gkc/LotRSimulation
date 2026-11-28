@@ -23,19 +23,16 @@ DATA_W = 8192.0
 DATA_H = 5632.0
 
 # Beschriftungen für die Innenberg-Ansicht von Moria / Khazad-dûm (1x-Datenkoordinaten)
+# Hinweis: Westtor, Osttor und Caradhras stehen bereits in city_icons.py – hier nur echte
+# Innenkammern ohne Doppelungen und mit sauberem Abstand gegen Text-Überlagerungen!
 MORIA_CHAMBER_LABELS = [
-    {"de": "Westtor", "en": "West Gate", "x": 3628, "y": 1310, "prio": 1},
-    {"de": "Zentrale Hallen", "en": "Central Halls", "x": 3648, "y": 1312, "prio": 2},
-    {"de": "Endlose Treppe", "en": "Endless Stair", "x": 3660, "y": 1307, "prio": 2},
-    {"de": "Kammer von Mazarbul", "en": "Chamber of Mazarbul", "x": 3668, "y": 1287, "prio": 1},
-    {"de": "Halle der Tausend Säulen", "en": "Hall of a Thousand Pillars", "x": 3675, "y": 1301, "prio": 2},
-    {"de": "Durins Halle", "en": "Durin's Hall", "x": 3675, "y": 1326, "prio": 1},
-    {"de": "Osttor & Brücke", "en": "East Gate & Bridge", "x": 3697, "y": 1301, "prio": 1},
-    {"de": "Große Minen", "en": "Great Mines", "x": 3642, "y": 1276, "prio": 2},
-    {"de": "Caradhras-Pass", "en": "Redhorn Pass", "x": 3655, "y": 1255, "prio": 1},
-    {"de": "Minen des Caradhras", "en": "Mines of Caradhras", "x": 3678, "y": 1234, "prio": 2},
-    {"de": "Durins Weg", "en": "Durin's Way", "x": 3746, "y": 1256, "prio": 2},
-    {"de": "Schattenbachtal", "en": "Dimrill Dale", "x": 3726, "y": 1304, "prio": 1},
+    {"de": "Kammer von Mazarbul", "en": "Chamber of Mazarbul", "x": 3692, "y": 1284, "prio": 1},
+    {"de": "Durins Halle", "en": "Durin's Hall", "x": 3675, "y": 1332, "prio": 1},
+    {"de": "Schattenbachtal", "en": "Dimrill Dale", "x": 3742, "y": 1308, "prio": 1},
+    {"de": "Endlose Treppe", "en": "Endless Stair", "x": 3648, "y": 1244, "prio": 2},
+    {"de": "Halle der Tausend Säulen", "en": "Hall of a Thousand Pillars", "x": 3706, "y": 1258, "prio": 2},
+    {"de": "Große Minen", "en": "Great Mines", "x": 3628, "y": 1274, "prio": 2},
+    {"de": "Durins Weg", "en": "Durin's Way", "x": 3748, "y": 1252, "prio": 2},
 ]
 
 
@@ -258,8 +255,9 @@ class MapLabels:
                 surf.blit(sp, (int(round(sx - sp.get_width() * 0.5)), int(round(sy - sp.get_height() * 0.5))))
 
     def draw_moria_chambers(self, surf, view, base_w, base_h, map_w, map_h, zoom, moria_selected, lang="de"):
-        """Zeichnet die Namen der Innenberg-Hallen von Moria in der Detail-Stufe (>= 2.5x) oder bei Auswahl."""
-        if not moria_selected and zoom < 2.5:
+        """Zeichnet die Namen der Innenberg-Hallen von Moria erst bei Auswahl oder sehr hohem Zoom (>= 3.2x),
+        als filigrane, überlagerungsfreie Pergament-Halo-Schrift statt klobiger gestapelter Textboxen."""
+        if not moria_selected and zoom < 3.2:
             return
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
@@ -272,10 +270,20 @@ class MapLabels:
         if mx1 < vx or mx0 > vx + vw or my1 < vy or my0 > vy + vh:
             return
 
-        font_sz = 11
+        font_sz = 10 if zoom < 3.8 else 11
         font = self._get_chamber_font(font_sz)
         placed = []
-        show_prio2 = zoom >= 3.2 or (moria_selected and zoom >= 2.2)
+        # Sperrzonen rund um bestehende Stadt-/Pass-Beschriftungen (Caradhras, Moria-Westtor, Moria-Osttor)
+        for rx1, ry1, pw_r, ph_r in (
+            (3659.0, 1266.0, 112, 34),
+            (3628.0, 1310.0, 96, 26),
+            (3697.5, 1301.5, 96, 26),
+        ):
+            sx_r = int(round((rx1 / DATA_W * base_w - vx) / vw * map_w))
+            sy_r = int(round((ry1 / DATA_H * base_h - vy) / vh * map_h))
+            placed.append(pygame.Rect(sx_r - pw_r // 2, sy_r - ph_r // 2, pw_r, ph_r))
+
+        show_prio2 = zoom >= 4.0 or (moria_selected and zoom >= 3.2)
 
         for ch in MORIA_CHAMBER_LABELS:
             if ch["prio"] > 1 and not show_prio2:
@@ -288,26 +296,15 @@ class MapLabels:
                 continue
 
             txt = ch["en"] if lang == "en" else ch["de"]
-            lbl = font.render(txt, True, (34, 24, 16))
-            box = lbl.get_rect(center=(sx, sy)).inflate(8, 3)
-            # Nicht unter dem Ringkrieg-Banner oben links zeichnen
+            lbl = font.render(txt, True, (44, 30, 18))
+            halo = font.render(txt, True, (244, 236, 214))
+            box = lbl.get_rect(center=(sx, sy)).inflate(12, 6)
             if box.left < 275 and box.top < 72:
                 continue
-            # Bei Überlappung leicht nach oben/unten ausweichen, sonst weglassen
-            ok = True
             if box.collidelist(placed) >= 0:
-                ok = False
-                for dy in (-17, 17, -30, 30):
-                    cand = box.move(0, dy)
-                    if cand.collidelist(placed) < 0 and not (cand.left < 275 and cand.top < 72):
-                        box = cand
-                        ok = True
-                        break
-            if not ok:
                 continue
             placed.append(box)
-            pill = pygame.Surface(box.size, pygame.SRCALPHA)
-            pygame.draw.rect(pill, (250, 242, 218, 206), pill.get_rect(), border_radius=4)
-            pygame.draw.rect(pill, (124, 88, 42, 210), pill.get_rect(), 1, border_radius=4)
-            pill.blit(lbl, lbl.get_rect(center=pill.get_rect().center))
-            surf.blit(pill, box.topleft)
+            cx_t, cy_t = box.center
+            for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)):
+                surf.blit(halo, halo.get_rect(center=(cx_t + ox, cy_t + oy)))
+            surf.blit(lbl, lbl.get_rect(center=(cx_t, cy_t)))
