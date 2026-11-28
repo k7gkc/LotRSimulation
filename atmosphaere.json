@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "map_size": [8192, 5632],
+  "beacons": {
+    "film_minute": 515.0,
+    "chain_duration_s": 5.0,
+    "flare_duration_s": 0.8,
+    "end_date": "3019-03-15",
+    "end_day": 175,
+    "subtitle": {
+      "de": "Leuchtfeuer von Gondor",
+      "en": "Warning Beacon of Gondor"
+    },
+    "tooltip_lit": {
+      "de": "Signalfeuer auf dem Kamm des Weißen Gebirges – ruft Rohan zur Hilfe.",
+      "en": "Signal pyre along the White Mountains ridge – calling Rohan to aid Gondor."
+    },
+    "colors": {
+      "glow_outer": [232, 118, 28],
+      "glow_inner": [255, 198, 72],
+      "flame_mid": [248, 138, 36],
+      "flame_core": [255, 244, 188],
+      "cairn": [74, 58, 44]
+    },
+    "peaks": [
+      {
+        "id": "amon_din",
+        "name": {"de": "Amon Dîn", "en": "Amon Dîn"},
+        "pos_1x": [4087.0, 1859.0],
+        "source_ref": "b_amon_dim"
+      },
+      {
+        "id": "eilenach",
+        "name": {"de": "Eilenach", "en": "Eilenach"},
+        "pos_1x": [4046.0, 1837.0],
+        "source_ref": "d_druadan_forest_peak"
+      },
+      {
+        "id": "nardol",
+        "name": {"de": "Nardol", "en": "Nardol"},
+        "pos_1x": [4012.0, 1824.0],
+        "source_ref": "b_nardol"
+      },
+      {
+        "id": "erelas",
+        "name": {"de": "Erelas", "en": "Erelas"},
+        "pos_1x": [3968.0, 1815.0],
+        "source_ref": "b_erelas"
+      },
+      {
+        "id": "min_rimmon",
+        "name": {"de": "Min-Rimmon", "en": "Min-Rimmon"},
+        "pos_1x": [3905.0, 1824.0],
+        "source_ref": "b_min_rimmon"
+      },
+      {
+        "id": "calenhad",
+        "name": {"de": "Calenhad", "en": "Calenhad"},
+        "pos_1x": [3873.0, 1794.0],
+        "source_ref": "b_calenhad"
+      },
+      {
+        "id": "halifirien",
+        "name": {"de": "Halifirien", "en": "Halifirien"},
+        "pos_1x": [3823.0, 1797.0],
+        "source_ref": "b_amon_anwar_firienholt"
+      }
+    ]
+  }
+}

@@ -49,6 +49,7 @@ MAP_LABELS = None                 # Dynamische zweisprachige Kartenbeschriftunge
 CITY_ICONS = None                 # Handgezeichnete Städte- & Festungs-Icons ab Regionen-Zoom
 MAP_ART = None                    # Kartenschmuck (Kompassrose, Maßstab, Rahmen, Kartusche, Schiffe, B.2)
 MOON_RUNES = None                 # Versteckte Mondschrift (Moria-Westtor & Lórien-Spiegel, B.3)
+ATMOSPHERE = None                 # Atmosphäre auf der Zeitleiste (Leuchtfeuer, Schatten, Sturm, Auge, Paket C)
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
 SHOW_MAP_ART = True               # Kartenschmuck standardmäßig aktiv (Taste K)
 SHOW_ATMOSPHERE = True            # Atmosphäre (Taste A, Paket C)
@@ -2854,7 +2855,7 @@ def _toggle_map_style():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES, ATMOSPHERE
     global SHOW_WAR_BORDERS, SHOW_MAP_ART, SHOW_ATMOSPHERE, SHOW_OTHER_PATHS, SHOW_BATTLES
     global LAYERS_MENU_OPEN, SHOW_HELP, SELECTED_REGION, MAP_STYLE
     args = parse_app_args()
@@ -2917,12 +2918,14 @@ def main():
         from city_icons import CityIcons
         from kartenschmuck import MapArt
         from mondschrift import MoonRunes
+        from atmosphaere import AtmosphereLayer
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
         MAP_LABELS = MapLabels.load()
         CITY_ICONS = CityIcons.load()
         MAP_ART = MapArt.load()
         MOON_RUNES = MoonRunes.load()
+        ATMOSPHERE = AtmosphereLayer.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
@@ -2930,6 +2933,7 @@ def main():
         CITY_ICONS = None
         MAP_ART = None
         MOON_RUNES = None
+        ATMOSPHERE = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -2960,6 +2964,7 @@ def main():
 
     while True:
         dt = clock.tick(60) / 1000.0
+        timeline_jumped = False
         # Immer synchron mit tatsächlicher SDL2-Fenstergröße bleiben (verhindert versetzte Klicks auf macOS!)
         cur_surf = pygame.display.get_surface()
         if cur_surf is not None:
@@ -2997,6 +3002,7 @@ def main():
                     playing = not playing
                 elif event.key == pygame.K_r:
                     minute = 0.0
+                    timeline_jumped = True
                 elif event.key == pygame.K_0:
                     reset_view()
                 elif event.key in (pygame.K_f, pygame.K_F11):
@@ -3066,6 +3072,7 @@ def main():
                 elif play_button_rect().collidepoint(pos):
                     if minute >= TOTAL_RUNTIME:
                         minute = 0.0
+                        timeline_jumped = True
                     playing = not playing
                 elif slider_hit_rect().collidepoint(pos):
                     drag = "zoom" if pos[1] >= MAP_H + 54 else "speed"
@@ -3076,6 +3083,7 @@ def main():
                 elif timeline_hit_rect().collidepoint(pos):
                     drag = "time"; playing = False
                     minute = time_from_x(pos[0])
+                    timeline_jumped = True
                 elif pos[0] < MAP_W and pos[1] < MAP_H:
                     drag = "pan"
                     pan_start = pos
@@ -3101,6 +3109,7 @@ def main():
                     set_zoom(zoom_from_x(event.pos[0]))
                 elif drag == "time":
                     minute = time_from_x(event.pos[0])
+                    timeline_jumped = True
                 elif drag == "pan":
                     if not pan_moved and pan_start is not None:
                         if math.hypot(event.pos[0] - pan_start[0], event.pos[1] - pan_start[1]) >= 5.0:
@@ -3115,9 +3124,9 @@ def main():
         mouse = pygame.mouse.get_pos()
         update_hover(mouse, drag if (drag != "pan" or pan_moved) else None)
         if keys[pygame.K_LEFT]:
-            minute = max(0, minute - speed / 60 * dt * 3); playing = False
+            minute = max(0, minute - speed / 60 * dt * 3); playing = False; timeline_jumped = True
         if keys[pygame.K_RIGHT]:
-            minute = min(TOTAL_RUNTIME, minute + speed / 60 * dt * 3); playing = False
+            minute = min(TOTAL_RUNTIME, minute + speed / 60 * dt * 3); playing = False; timeline_jumped = True
 
         if playing:
             minute += speed / 60.0 * dt
@@ -3125,6 +3134,8 @@ def main():
                 minute = TOTAL_RUNTIME; playing = False
 
         day = minute_to_day(minute)
+        if ATMOSPHERE is not None:
+            ATMOSPHERE.update(minute, day, playing, jumped=timeline_jumped)
         global _FRAME_COUNTER
         _FRAME_COUNTER += 1
         zooming = is_zooming()
@@ -3144,6 +3155,11 @@ def main():
             if HOVER_REGION is not None and HOVER_TRACK is None:
                 if SELECTED_REGION is None or (HOVER_REGION[0], HOVER_REGION[1]) != SELECTED_REGION:
                     REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
+        if ATMOSPHERE is not None and SHOW_ATMOSPHERE:
+            ATMOSPHERE.draw_under_routes(
+                screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, day, minute,
+                map_style=MAP_STYLE, fast_zoom=zooming,
+            )
         hover_station_names = None
         if HOVER_TRACK is not None:
             ht_obj = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
@@ -3163,6 +3179,11 @@ def main():
             MAP_LABELS.draw_moria_chambers(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, moria_sel, LANG)
         if MOON_RUNES is not None and SHOW_MAP_ART:
             MOON_RUNES.draw_on_map(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM)
+        if ATMOSPHERE is not None and SHOW_ATMOSPHERE:
+            ATMOSPHERE.draw_over_routes(
+                screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, day, minute,
+                mouse=mouse, lang=LANG, fonts=fonts, map_style=MAP_STYLE, fast_zoom=zooming,
+            )
         if MAP_ART is not None and SHOW_MAP_ART:
             MAP_ART.draw_hud_overlay(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE)
         draw_region_banner(screen, fonts, day=day, mouse=mouse)
