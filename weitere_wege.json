@@ -114,6 +114,52 @@
         {"date": "3019-03-14", "day": 174, "pos_1x": [4113.0, 1884.0]},
         {"date": "3019-03-15", "day": 175, "pos_1x": [4117.3, 1883.5]}
       ]
+    },
+    {
+      "id": "witch_king",
+      "name": {"de": "Hexenkönig", "en": "Witch-king"},
+      "icon": "iron_crown",
+      "color": [96, 44, 54],
+      "color_after_switch": null,
+      "switch_day": null,
+      "note": {
+        "de": "Rückkehr vom Bruinen nach Barad-dûr, Führung aus Minas Morgul bis zum Fall auf dem Pelennor",
+        "en": "Returns from the Bruinen to Barad-dûr, leads from Minas Morgul until falling on the Pelennor"
+      },
+      "keyframes": [
+        {"date": "3018-10-20", "day": 27,  "pos_1x": [3602.1, 1071.1]},
+        {"day": 52.0,                      "pos_1x": [3810.0, 1280.0]},
+        {"day": 74.0,                      "pos_1x": [4060.0, 1520.0]},
+        {"date": "3018-12-25", "day": 93,  "pos_1x": [4342.2, 1801.4]},
+        {"date": "3019-02-15", "day": 145, "pos_1x": [4205.0, 1854.0]},
+        {"date": "3019-03-10", "day": 170, "pos_1x": [4205.0, 1854.0]},
+        {"date": "3019-03-12", "day": 172, "pos_1x": [4131.0, 1877.0]},
+        {"date": "3019-03-14", "day": 174, "pos_1x": [4114.0, 1884.0]},
+        {"date": "3019-03-15", "day": 175, "pos_1x": [4117.3, 1883.5]}
+      ]
+    },
+    {
+      "id": "faramir",
+      "name": {"de": "Faramir", "en": "Faramir"},
+      "icon": "bow",
+      "color": [86, 132, 92],
+      "color_after_switch": null,
+      "switch_day": null,
+      "note": {
+        "de": "Waldläufer-Zug in Ithilien (Henneth Annûn), Verteidigung Osgiliaths und Genesung in Minas Tirith",
+        "en": "Ranger patrol in Ithilien (Henneth Annûn), defense of Osgiliath, and healing in Minas Tirith"
+      },
+      "keyframes": [
+        {"date": "3019-02-26", "day": 156, "pos_1x": [4127.5, 1878.9]},
+        {"date": "3019-03-01", "day": 161, "pos_1x": [4158.0, 1838.0]},
+        {"date": "3019-03-07", "day": 167, "pos_1x": [4158.0, 1782.0]},
+        {"date": "3019-03-08", "day": 168, "pos_1x": [4158.0, 1782.0]},
+        {"date": "3019-03-09", "day": 169, "pos_1x": [4106.1, 1882.9]},
+        {"date": "3019-03-10", "day": 170, "pos_1x": [4131.0, 1877.0]},
+        {"date": "3019-03-12", "day": 172, "pos_1x": [4131.0, 1877.0]},
+        {"date": "3019-03-13", "day": 173, "pos_1x": [4106.1, 1882.9]},
+        {"date": "3019-05-01", "day": 222, "pos_1x": [4106.1, 1882.9]}
+      ]
     }
   ]
 }

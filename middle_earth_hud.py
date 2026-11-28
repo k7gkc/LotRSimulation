@@ -2551,34 +2551,41 @@ def draw_panel(surf, fonts, minute, day, playing):
             note = note[:-2] + "…"
         surf.blit(fonts["panel_sm"].render(note, True, note_col), (px + pad + 22, y)); y += sub_dy
 
-    # Paket D.1: Weitere Wege (eigene Sektion, jeder Weg einzeln anklickbar/umschaltbar)
+    # Paket D.1: Weitere Wege (kompaktes 2-Spalten-Raster, jeder Weg/Charakter einzeln umschaltbar)
     OTHER_PATH_ROWS.clear()
     if OTHER_PATHS is not None and y + 36 < MAP_H - 26:
         y += 4
         pygame.draw.line(surf, (62, 56, 52), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 6
         hdr_col = HUD_DIM if SHOW_OTHER_PATHS else (104, 98, 92)
         surf.blit(fonts["panel_lbl"].render(tr(LANG, "other_paths_legend"), True, hdr_col), (px + pad, y)); y += 17
-        for entry in OTHER_PATHS.paths:
-            if y + 20 >= MAP_H - 24:
+        col_w = (PANEL_W - 2 * pad - 6) // 2
+        row_h = 21
+        for idx_p, entry in enumerate(OTHER_PATHS.paths):
+            col_i = idx_p % 2
+            row_i = idx_p // 2
+            ry = y + row_i * row_h
+            if ry + 18 >= MAP_H - 24:
                 break
+            rx = px + pad + col_i * (col_w + 6)
             pid = entry["id"]
             on = SHOW_OTHER_PATHS and OTHER_PATHS.is_enabled(pid)
             active_p = OTHER_PATHS.path_active(entry, day)
-            row = pygame.Rect(px + 10, y - 1, PANEL_W - 20, 21)
+            row = pygame.Rect(rx - 2, ry - 1, col_w + 2, row_h - 1)
             OTHER_PATH_ROWS.append((row, pid))
-            # Kompakte Checkbox (ohne Unicode-Zeichen -> macOS-sicher)
-            cb = pygame.Rect(px + pad, y + 3, 11, 11)
+            cb = pygame.Rect(rx, ry + 3, 10, 10)
             pygame.draw.rect(surf, (44, 40, 48), cb, border_radius=2)
             pygame.draw.rect(surf, GOLD if on else (92, 86, 80), cb, 1, border_radius=2)
             if on:
                 pygame.draw.rect(surf, GOLD, cb.inflate(-4, -4), border_radius=1)
             col = OTHER_PATHS.path_color(entry, day) if (on and active_p) else (88, 82, 76)
-            sp = OTHER_PATHS.get_seal_surface(col, entry["icon"], radius=6, faded=(not on or not active_p))
-            surf.blit(sp, (px + pad + 22 - sp.get_width() // 2, y + 8 - sp.get_height() // 2))
+            sp = OTHER_PATHS.get_seal_surface(col, entry["icon"], radius=5, faded=(not on or not active_p))
+            surf.blit(sp, (rx + 19 - sp.get_width() // 2, ry + 8 - sp.get_height() // 2))
             lbl = OTHER_PATHS.path_label(entry, day, LANG)
+            max_tw = col_w - 28
+            while len(lbl) > 6 and fonts["panel_sm"].size(lbl)[0] > max_tw:
+                lbl = lbl[:-2] + "…"
             tcol = (HUD_TEXT if active_p else HUD_DIM) if on else (96, 90, 84)
-            surf.blit(fonts["panel_sm"].render(lbl, True, tcol), (px + pad + 34, y + 1))
-            y += 22
+            surf.blit(fonts["panel_sm"].render(lbl, True, tcol), (rx + 28, ry + 1))
 
     status = tr(LANG, "playing") if playing else tr(LANG, "paused")
     surf.blit(fonts["panel_sm"].render(status, True, GOLD), (px + pad, MAP_H - 24))

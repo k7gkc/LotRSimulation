@@ -61,6 +61,28 @@ def _draw_mini_emblem(surf, cx, cy, r, icon, fg):
         ]
         pygame.draw.polygon(surf, fg, hull)
         pygame.draw.polygon(surf, fg, sail)
+    elif icon == "iron_crown":
+        # Zackenkrone des Hexenkönigs (spitze hohe Zinken)
+        pts = [
+            (cx - s * 0.72, cy + s * 0.56),
+            (cx - s * 0.68, cy - s * 0.42),
+            (cx - s * 0.34, cy + s * 0.08),
+            (cx, cy - s * 0.86),
+            (cx + s * 0.34, cy + s * 0.08),
+            (cx + s * 0.68, cy - s * 0.42),
+            (cx + s * 0.72, cy + s * 0.56),
+        ]
+        pygame.draw.polygon(surf, fg, pts)
+    elif icon == "bow":
+        # Waldläufer-Bogen & Pfeil für Faramir
+        rect = pygame.Rect(cx - s * 0.62, cy - s * 0.72, s * 1.10, s * 1.44)
+        pygame.draw.arc(surf, fg, rect, -math.pi * 0.45, math.pi * 0.45, max(2, int(round(s * 0.24))))
+        pygame.draw.line(surf, fg, (cx - s * 0.56, cy), (cx + s * 0.72, cy), max(1, int(round(s * 0.20))))
+        pygame.draw.polygon(surf, fg, [
+            (cx + s * 0.82, cy),
+            (cx + s * 0.46, cy - s * 0.24),
+            (cx + s * 0.46, cy + s * 0.24),
+        ])
     else:  # "mace" / Morgul-Stern
         for k in range(4):
             a = math.radians(k * 45)
