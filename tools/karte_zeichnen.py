@@ -16,10 +16,12 @@ Aufruf:
 """
 
 import argparse
+import hashlib
 import json
 import math
 import multiprocessing as mp
 import os
+import shutil
 import sys
 import time
 from collections import defaultdict
@@ -1137,6 +1139,60 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
     print(f"[Zeichner] Vorbereitung fertig in {time.perf_counter() - t0:.1f} s.", flush=True)
 
 
+def _tiles_signature(import_dir, mode, bake_labels=False):
+    """Vollständige Signatur für Kachelpyramiden: Import-Manifest + Stil-/Straßendateien + Modus (Review F7)."""
+    sig = {"mode": mode, "bake_labels": bool(bake_labels), "files": {}}
+    mf_path = os.path.join(import_dir, "manifest.json")
+    if os.path.isfile(mf_path):
+        st = os.stat(mf_path)
+        try:
+            with open(mf_path, encoding="utf-8") as f:
+                mf = json.load(f)
+            mf_hash = hashlib.sha256(
+                json.dumps(mf.get("sources", {}), sort_keys=True).encode("utf-8")
+            ).hexdigest()
+            sig["import_manifest"] = {
+                "created_at": mf.get("created_at"),
+                "sources_sha256": mf_hash,
+                "size": st.st_size,
+                "mtime_ns": st.st_mtime_ns,
+            }
+        except (OSError, ValueError):
+            sig["import_manifest"] = {"size": st.st_size, "mtime_ns": st.st_mtime_ns}
+    watched = [
+        ("stil.json", STIL_JSON),
+        ("roads.json", ROADS_JSON),
+        ("karte_symbole.py", os.path.join(TOOLS_DIR, "karte_symbole.py")),
+        ("karte_zeichnen.py", os.path.abspath(__file__)),
+    ]
+    if bake_labels:
+        watched.append(("labels.json", LABELS_JSON))
+    for name, path in watched:
+        if os.path.isfile(path):
+            st = os.stat(path)
+            sig["files"][name] = {"size": st.st_size, "mtime_ns": st.st_mtime_ns}
+    return sig
+
+
+def _tiles_up_to_date(tiles_dir, expected_sig):
+    """Prüft, ob bestehende Kachelpyramide vollständig ist und exakt zur aktuellen Signatur passt."""
+    meta_path = os.path.join(tiles_dir, "meta.json")
+    if not os.path.isfile(meta_path):
+        return False
+    try:
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+    except (OSError, ValueError):
+        return False
+    if meta.get("source_signature") != expected_sig:
+        return False
+    max_level = int(meta.get("max_level", 4))
+    for lvl in range(max_level + 1):
+        if not os.path.isfile(os.path.join(tiles_dir, str(lvl), "0_0.png")):
+            return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="Zeichnet unsere eigene Mittelerde-Karte als Kachelpyramide.")
     parser.add_argument("--stil", choices=("papier", "farbe"), default="papier",
@@ -1147,24 +1203,33 @@ def main():
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4),
                         help="Anzahl paralleler Worker-Prozesse (Standard: bis 8).")
     parser.add_argument("--tiles-dir", default=None, help="Zielordner für Kachelpyramide.")
+    parser.add_argument("--import-dir", default=IMPORT_DIR, help="Import-Ordner (Standard: .mapcache/import).")
+    parser.add_argument("--force", action="store_true", help="Kacheln neu zeichnen, auch wenn Signatur aktuell ist.")
     args = parser.parse_args()
 
+    import_dir = args.import_dir
     if args.tiles_dir is None:
         args.tiles_dir = TILES_DIR if args.stil == "papier" else os.path.join(os.path.dirname(TILES_DIR), "tiles_farbe")
 
-    if not os.path.isfile(os.path.join(IMPORT_DIR, "manifest.json")):
-        print(f"[Zeichner] Fehler: Import-Daten fehlen in {IMPORT_DIR}. Bitte zuerst tools/karte_import.py ausführen.",
+    if not os.path.isfile(os.path.join(import_dir, "manifest.json")):
+        print(f"[Zeichner] Fehler: Import-Daten fehlen in {import_dir}. Bitte zuerst tools/karte_import.py ausführen.",
               file=sys.stderr)
         sys.exit(1)
 
+    tiles_dir = os.path.abspath(args.tiles_dir)
+    expected_sig = _tiles_signature(import_dir, args.stil, bake_labels=False)
+    if not args.bbox and not args.force and _tiles_up_to_date(tiles_dir, expected_sig):
+        print(f"[Zeichner] Kachelpyramide ({args.stil}) in {tiles_dir} ist aktuell (--force zum Neuzeichnen).")
+        return
+
     t_start = time.perf_counter()
-    prepare_global_data(IMPORT_DIR, mode=args.stil)
+    prepare_global_data(import_dir, mode=args.stil)
     stil = _G["stil"]
     scale = stil["scale"]
 
     if args.bbox:
         x0, y0, x1, y1 = args.bbox
-        out_path = args.out or os.path.join(IMPORT_DIR, "prototyp.png")
+        out_path = args.out or os.path.join(import_dir, "prototyp.png")
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         print(f"[Zeichner] Rendere Ausschnitt ({x0},{y0})-({x1},{y1}) bei {scale}x -> {out_path} ...", flush=True)
         img = render_region_2x(x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale)
@@ -1172,7 +1237,7 @@ def main():
         print(f"[Zeichner] Ausschnitt fertig ({img.width}x{img.height} px) in {time.perf_counter() - t_start:.1f} s.")
         return
 
-    # Vollständige Karte als Kachelpyramide (Stufe 4 = 16384x11264 .. Stufe 0 = 1024x704)
+    # Vollständige Karte atomar in temporärem Staging-Ordner rendern (Review F7: kein Mischstand bei Abbruch!)
     H1, W1 = _G["water_mask"].shape
     full_w, full_h = W1 * scale, H1 * scale
     tile_sz = stil["tile_size"]
@@ -1180,65 +1245,91 @@ def main():
     margin = stil["chunk_margin"]
     max_level = 4  # 16384 -> 8192 -> 4096 -> 2048 -> 1024
 
-    tiles_dir = args.tiles_dir
-    lvl4_dir = os.path.join(tiles_dir, str(max_level))
+    parent_dir = os.path.dirname(tiles_dir)
+    os.makedirs(parent_dir, exist_ok=True)
+    tmp_dir = f"{tiles_dir}.tmp.{os.getpid()}"
+    if os.path.exists(tmp_dir):
+        shutil.rmtree(tmp_dir)
+    lvl4_dir = os.path.join(tmp_dir, str(max_level))
     os.makedirs(lvl4_dir, exist_ok=True)
 
-    n_cx = (full_w + chunk_sz - 1) // chunk_sz
-    n_cy = (full_h + chunk_sz - 1) // chunk_sz
-    tasks = [
-        (cx, cy, chunk_sz, margin, tile_sz, lvl4_dir, full_w, full_h)
-        for cy in range(n_cy)
-        for cx in range(n_cx)
-    ]
+    try:
+        n_cx = (full_w + chunk_sz - 1) // chunk_sz
+        n_cy = (full_h + chunk_sz - 1) // chunk_sz
+        tasks = [
+            (cx, cy, chunk_sz, margin, tile_sz, lvl4_dir, full_w, full_h)
+            for cy in range(n_cy)
+            for cx in range(n_cx)
+        ]
 
-    workers = max(1, args.workers)
-    print(f"[Zeichner] Rendere {len(tasks)} Chunks ({full_w}x{full_h} px) auf {workers} Workern ...", flush=True)
-    t_ren = time.perf_counter()
+        workers = max(1, args.workers)
+        print(f"[Zeichner] Rendere {len(tasks)} Chunks ({full_w}x{full_h} px) auf {workers} Workern ...", flush=True)
+        t_ren = time.perf_counter()
 
-    if workers > 1 and "fork" in mp.get_all_start_methods():
-        ctx = mp.get_context("fork")
-        done = 0
-        total_tiles = 0
-        with ctx.Pool(processes=workers) as pool:
-            for saved in pool.imap_unordered(_worker_chunk, tasks):
-                done += 1
-                total_tiles += saved
-                if done % 8 == 0 or done == len(tasks):
-                    print(f"  [Chunks] {done}/{len(tasks)} fertig ({total_tiles} Kacheln, {time.perf_counter() - t_ren:.1f} s)",
-                          flush=True)
-    else:
-        total_tiles = 0
-        for idx, task in enumerate(tasks, 1):
-            total_tiles += _worker_chunk(task)
-            if idx % 8 == 0 or idx == len(tasks):
-                print(f"  [Chunks] {idx}/{len(tasks)} fertig ({total_tiles} Kacheln)", flush=True)
+        if workers > 1 and "fork" in mp.get_all_start_methods():
+            ctx = mp.get_context("fork")
+            done = 0
+            total_tiles = 0
+            with ctx.Pool(processes=workers) as pool:
+                for saved in pool.imap_unordered(_worker_chunk, tasks):
+                    done += 1
+                    total_tiles += saved
+                    if done % 8 == 0 or done == len(tasks):
+                        print(f"  [Chunks] {done}/{len(tasks)} fertig ({total_tiles} Kacheln, {time.perf_counter() - t_ren:.1f} s)",
+                              flush=True)
+        else:
+            total_tiles = 0
+            for idx, task in enumerate(tasks, 1):
+                total_tiles += _worker_chunk(task)
+                if idx % 8 == 0 or idx == len(tasks):
+                    print(f"  [Chunks] {idx}/{len(tasks)} fertig ({total_tiles} Kacheln)", flush=True)
 
-    print("[Zeichner] Erzeuge Pyramidenstufen 3..0 ...", flush=True)
-    levels_meta = _build_pyramid_levels(
-        tiles_dir, max_level, full_w, full_h, tile_sz, tuple(stil["farben"]["meer_tief"])
-    )
+        print("[Zeichner] Erzeuge Pyramidenstufen 3..0 ...", flush=True)
+        levels_meta = _build_pyramid_levels(
+            tmp_dir, max_level, full_w, full_h, tile_sz, tuple(stil["farben"]["meer_tief"])
+        )
 
-    elapsed = round(time.perf_counter() - t_start, 2)
-    meta = {
-        "version": 1,
-        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "elapsed_s": elapsed,
-        "data_width": W1,
-        "data_height": H1,
-        "scale": scale,
-        "full_width": full_w,
-        "full_height": full_h,
-        "tile_size": tile_sz,
-        "max_level": max_level,
-        "levels": levels_meta,
-        "format": "png",
-        "font": stil["font"],
-    }
-    with open(os.path.join(tiles_dir, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2)
+        elapsed = round(time.perf_counter() - t_start, 2)
+        meta = {
+            "version": 2,
+            "mode": args.stil,
+            "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "elapsed_s": elapsed,
+            "data_width": W1,
+            "data_height": H1,
+            "scale": scale,
+            "full_width": full_w,
+            "full_height": full_h,
+            "tile_size": tile_sz,
+            "max_level": max_level,
+            "levels": levels_meta,
+            "format": "png",
+            "font": stil["font"],
+            "source_signature": expected_sig,
+        }
+        with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
 
-    print(f"[Zeichner] Kachelpyramide vollständig fertig in {elapsed:.1f} s -> {tiles_dir}", flush=True)
+        # Atomarer Verzeichnis-Tausch: bestehende Kacheln bleiben bis zum letzten Schritt intakt
+        old_dir = f"{tiles_dir}.old.{os.getpid()}"
+        if os.path.exists(old_dir):
+            shutil.rmtree(old_dir)
+        had_old = os.path.exists(tiles_dir)
+        if had_old:
+            os.rename(tiles_dir, old_dir)
+        try:
+            os.rename(tmp_dir, tiles_dir)
+        except Exception:
+            if had_old and os.path.exists(old_dir) and not os.path.exists(tiles_dir):
+                os.rename(old_dir, tiles_dir)
+            raise
+        if had_old and os.path.exists(old_dir):
+            shutil.rmtree(old_dir, ignore_errors=True)
+
+        print(f"[Zeichner] Kachelpyramide vollständig fertig in {elapsed:.1f} s -> {tiles_dir}", flush=True)
+    except BaseException:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raise
 
 
 if __name__ == "__main__":

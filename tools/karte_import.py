@@ -19,6 +19,7 @@ Benötigt Pillow und numpy (requirements-karte.txt).
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -37,7 +38,7 @@ from map_config import IMPORT_DIR, has_map_data, resolve_map_data_dir  # noqa: E
 
 GELAENDE_JSON = os.path.join(REPO_DIR, "karte_gelaende.json")
 
-# Quelldateien für die Stand-Prüfung (manifest.json)
+# Einzelne Quelldateien für die Stand-Prüfung (manifest.json, Review F7)
 _WATCHED_SOURCES = [
     "map_data/heightmap.png",
     "map_data/rivers.png",
@@ -47,9 +48,54 @@ _WATCHED_SOURCES = [
     "common/landed_titles/00_landed_titles.txt",
     "localization/german/lotr_titles_l_german.yml",
     "localization/english/lotr_titles_l_english.yml",
+    "localization/german/culture/lotr_cultures_l_german.yml",
+    "localization/german/0_german/culture/lotr_cultures_l_german.yml",
+    "localization/english/culture/lotr_cultures_l_english.yml",
     "gfx/map/map_object_data/lotr_wonders.txt",
     "gfx/map/map_object_data/building_locators.txt",
 ]
+
+
+def _dir_digest(directory, ext=".txt"):
+    """Kompakter SHA-256-Fingerabdruck über Name, Größe und mtime_ns aller Dateien eines Ordners."""
+    h = hashlib.sha256()
+    count = 0
+    if os.path.isdir(directory):
+        for fname in sorted(os.listdir(directory)):
+            if ext and not fname.lower().endswith(ext):
+                continue
+            fp = os.path.join(directory, fname)
+            if os.path.isfile(fp):
+                st = os.stat(fp)
+                h.update(f"{fname}|{st.st_size}|{st.st_mtime_ns}\n".encode("utf-8"))
+                count += 1
+    return {"count": count, "sha256": h.hexdigest()}
+
+
+def _terrain_masks_digest(data_dir):
+    """Fingerabdruck über alle in karte_gelaende.json referenzierten Geländemasken (Review F7)."""
+    h = hashlib.sha256()
+    count = 0
+    if os.path.isfile(GELAENDE_JSON):
+        try:
+            with open(GELAENDE_JSON, encoding="utf-8") as f:
+                cfg = json.load(f)
+            terrain_dir = os.path.join(data_dir, "gfx", "map", "terrain")
+            masks = sorted({
+                m for info in cfg.get("klassen", {}).values()
+                for m in info.get("masken", ())
+            })
+            for mname in masks:
+                mp = os.path.join(terrain_dir, mname)
+                if os.path.isfile(mp):
+                    st = os.stat(mp)
+                    h.update(f"{mname}|{st.st_size}|{st.st_mtime_ns}\n".encode("utf-8"))
+                    count += 1
+                else:
+                    h.update(f"{mname}|MISSING\n".encode("utf-8"))
+        except (OSError, ValueError):
+            h.update(b"GELAENDE_JSON_ERR")
+    return {"count": count, "sha256": h.hexdigest()}
 
 
 def _source_signature(data_dir):
@@ -58,10 +104,13 @@ def _source_signature(data_dir):
         p = os.path.join(data_dir, rel)
         if os.path.isfile(p):
             st = os.stat(p)
-            sig[rel] = {"mtime": int(st.st_mtime), "size": st.st_size}
+            sig[rel] = {"mtime_ns": st.st_mtime_ns, "size": st.st_size}
+    sig["history/titles/*.txt"] = _dir_digest(os.path.join(data_dir, "history", "titles"), ".txt")
+    sig["history/provinces/*.txt"] = _dir_digest(os.path.join(data_dir, "history", "provinces"), ".txt")
+    sig["gfx/map/terrain/*"] = _terrain_masks_digest(data_dir)
     if os.path.isfile(GELAENDE_JSON):
         st = os.stat(GELAENDE_JSON)
-        sig["_karte_gelaende.json"] = {"mtime": int(st.st_mtime), "size": st.st_size}
+        sig["_karte_gelaende.json"] = {"mtime_ns": st.st_mtime_ns, "size": st.st_size}
     return sig
 
 
@@ -1108,8 +1157,11 @@ def run_import(data_dir, out_dir=IMPORT_DIR, force=False):
         },
         "class_ids": class_ids,
     }
-    with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
+    mf_path = os.path.join(out_dir, "manifest.json")
+    mf_tmp = f"{mf_path}.tmp.{os.getpid()}"
+    with open(mf_tmp, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
+    os.replace(mf_tmp, mf_path)
 
     print(f"[Import] Fertig in {elapsed:.1f} s.")
     return 0
