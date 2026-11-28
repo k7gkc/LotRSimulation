@@ -560,7 +560,7 @@ def load_eigene_coordinates():
                         chain = [p_start] + [(float(p[0]), float(p[1])) for p in leg_pts] + [p_end]
                         cum = [0.0]
                         for a, b in zip(chain, chain[1:]):
-                            cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+                            cum.append(cum[-1] + math.hypot((b[0] - a[0]) * 8192.0, (b[1] - a[1]) * 5632.0))
                         tot = cum[-1] or 1.0
                         for idx_p, pt in enumerate(leg_pts):
                             frac = cum[idx_p + 1] / tot
@@ -1475,33 +1475,92 @@ def _glyph_colour(color):
     return INK if lum > 170 else (250, 244, 228)
 
 
-def _seal(surf, cx, cy, r, color, icon, ring=INK):
-    """A seal: ink ring, disc in the group's colour, emblem on top (target px)."""
-    pygame.draw.circle(surf, ring, (cx, cy), r + max(2, r * 0.18))
-    pygame.draw.circle(surf, color, (cx, cy), r)
-    ICONS.get(icon, _icon_star)(surf, cx, cy, r * 0.82, _glyph_colour(color), color)
+_FILIGREE_SEALS = {}
+_GROUP_ENCLOSURES = {}
+_FALLEN_SEALS = {}
+
+
+def _seal(surf, cx, cy, r, color, icon, ring=INK, ss=4, highlight=False, fade=False):
+    """Filigranes 4x-supersampeltes Siegel mit hauchfeinem Sepia-Rand & Pergament-Halo."""
+    alpha = 156 if fade else 242
+    # Zarter warmer Pergament-Halo (löst das Siegel weich vom Kartenuntergrund)
+    halo_r = r + (2.0 if highlight else 1.45) * ss
+    halo_col = (244, 214, 132, 130) if highlight else (248, 242, 224, 58 if fade else 96)
+    pygame.draw.circle(surf, halo_col, (cx, cy), halo_r)
+    # Feiner, präziser Sepia-Haarlinienrand (nicht mehr klobig/pixelig)
+    rim_w = (1.05 if highlight else 0.88) * ss
+    pygame.draw.circle(surf, (*ring[:3], int(alpha * 0.90)), (cx, cy), r + rim_w)
+    # Hauptscheibe in Gruppenfarbe
+    pygame.draw.circle(surf, (*color[:3], alpha), (cx, cy), r)
+    # Hauchfeine helle Innen-Gravur (filigraner Medaillon-Charakter)
+    inner_hi = (252, 246, 232, 72 if fade else 118)
+    pygame.draw.circle(surf, inner_hi, (cx, cy), max(1.0, r - 0.55 * ss), max(1, int(round(0.55 * ss))))
+    fg = _glyph_colour(color)
+    ICONS.get(icon, _icon_star)(surf, cx, cy, r * 0.78, (*fg[:3], alpha), (*color[:3], alpha))
+
+
+def _get_filigree_seal(color, icon, r_px=7.4, fade=False, highlight=False):
+    """Cached 4x-supersampeltes Siegel-Sprite (glatte Kanten, < 0.01 ms pro Blit)."""
+    r_q = round(float(r_px), 1)
+    c_eff = _fade(color, fade)
+    ring_eff = _fade(INK, fade)
+    key = (c_eff, ring_eff, icon, r_q, bool(fade), bool(highlight))
+    sp = _FILIGREE_SEALS.get(key)
+    if sp is not None:
+        return sp
+    ss = 4
+    pad = 3.2 if highlight else 2.6
+    size = int(math.ceil((r_q + pad) * 2))
+    big = pygame.Surface((size * ss, size * ss), pygame.SRCALPHA)
+    _seal(big, size * ss * 0.5, size * ss * 0.5, r_q * ss, c_eff, icon, ring_eff,
+          ss=ss, highlight=highlight, fade=fade)
+    sp = _FILIGREE_SEALS[key] = pygame.transform.smoothscale(big, (size, size))
+    return sp
+
+
+def _get_group_enclosure(kind, w_px, h_px):
+    """Cached 4x-supersampelte filigrane Umschließung (Kapsel oder Kreis) für vereinte Gruppen/Heere."""
+    wq = int(round(w_px))
+    hq = int(round(h_px))
+    key = (kind, wq, hq)
+    sp = _GROUP_ENCLOSURES.get(key)
+    if sp is not None:
+        return sp
+    ss = 4
+    pad = 4
+    W, H = (wq + pad * 2) * ss, (hq + pad * 2) * ss
+    big = pygame.Surface((W, H), pygame.SRCALPHA)
+    rx, ry = pad * ss, pad * ss
+    rw, rh = wq * ss, hq * ss
+    rad = rh // 2
+
+    # Sanfter warmer Schatten darunter
+    sh_rect = pygame.Rect(rx, ry + int(1.0 * ss), rw, rh)
+    pygame.draw.rect(big, (38, 28, 18, 52), sh_rect, border_radius=rad)
+    # Warme, leicht durchscheinende Pergament-Füllung (bindet die Siegel als Einheit zusammen)
+    main_rect = pygame.Rect(rx, ry, rw, rh)
+    pygame.draw.rect(big, (248, 242, 224, 152), main_rect, border_radius=rad)
+    # Feine goldene Innenlinie + präzise Sepia-Haarlinie außen
+    pygame.draw.rect(big, (176, 138, 66, 195), main_rect.inflate(-int(2.2 * ss), -int(2.2 * ss)),
+                     max(1, int(round(0.85 * ss))), border_radius=max(2, rad - int(1.1 * ss)))
+    pygame.draw.rect(big, (58, 44, 30, 212), main_rect,
+                     max(1, int(round(0.95 * ss))), border_radius=rad)
+
+    sp = _GROUP_ENCLOSURES[key] = pygame.transform.smoothscale(big, (wq + pad * 2, hq + pad * 2))
+    return sp
 
 
 def _draw_puck(surf, p, color, highlight, fade=False, icon="star"):
-    """Current position: the group's seal with its emblem (no halo, so the line
-    runs cleanly into the seal where the solid route turns into the dashed one)."""
-    r = (10.5 if highlight else 8.8) * SS
-    _seal(surf, p[0] * SS, p[1] * SS, r, _fade(color, fade), icon, _fade(INK, fade))
+    """Legacy helper kept for direct callers; draws filigree 4x seal onto surf."""
+    r = 8.6 if highlight else 7.4
+    sp = _get_filigree_seal(color, icon, r_px=r, fade=fade, highlight=highlight)
+    surf.blit(sp, (int(round(p[0])) - sp.get_width() // 2, int(round(p[1])) - sp.get_height() // 2))
 
 
-_LEGEND_SEALS = {}
-
-
-def legend_seal(surf, center, color, icon, r=9):
-    """Small anti-aliased seal for the legend (cached by appearance)."""
-    key = (color, icon, r)
-    small = _LEGEND_SEALS.get(key)
-    size = int((r + 4) * 2)
-    if small is None:
-        big = pygame.Surface((size * SS, size * SS), pygame.SRCALPHA)
-        _seal(big, size * SS / 2, size * SS / 2, r * SS, color, icon)
-        small = _LEGEND_SEALS[key] = pygame.transform.smoothscale(big, (size, size))
-    surf.blit(small, (center[0] - size // 2, center[1] - size // 2))
+def legend_seal(surf, center, color, icon, r=8):
+    """Filigranes 4x-anti-aliased Siegel für die Seitenleisten-Legende."""
+    sp = _get_filigree_seal(color, icon, r_px=float(r) * 0.90, fade=False, highlight=False)
+    surf.blit(sp, (int(round(center[0])) - sp.get_width() // 2, int(round(center[1])) - sp.get_height() // 2))
 
 
 def _draw_label(surf, p, text, placed):
@@ -1538,25 +1597,139 @@ def draw_waypoints(surf):
             pygame.draw.circle(surf, INK, world(p), 3)
 
 
-def _fan_out(pucks, near=14, radius=11):
-    """Groups at the same spot (e.g. all waiting in Minas Tirith) would hide each
-    other's seals: spread such clusters evenly around their centre."""
-    out, done = [], set()
-    for i, (p, t) in enumerate(pucks):
-        if i in done:
+def _cluster_seals(items, near=17.5):
+    """Fasst aktive Siegel, die gemeinsam reisen oder sich an einem Ort vereinen,
+    per Zusammenhangskomponenten zu Gruppen zusammen."""
+    n = len(items)
+    visited = [False] * n
+    clusters = []
+    for i in range(n):
+        if visited[i]:
             continue
-        group = [j for j, (q, _) in enumerate(pucks)
-                 if j not in done and math.dist(p, q) < near]
-        done.update(group)
-        if len(group) == 1:
-            out.append((p, t))
+        comp = []
+        stack = [i]
+        visited[i] = True
+        while stack:
+            cur = stack.pop()
+            comp.append(items[cur])
+            px, py = items[cur]["pos"]
+            for j in range(n):
+                if not visited[j]:
+                    qx, qy = items[j]["pos"]
+                    if math.hypot(px - qx, py - qy) <= near:
+                        visited[j] = True
+                        stack.append(j)
+        clusters.append(comp)
+    return clusters
+
+
+def _track_tip_screen(track, day):
+    """Berechnet nur die aktuelle Einzelposition einer Route auf dem Bildschirm (O(1), kein _screen_routes()-Rebuild)."""
+    kfs = track["keyframes"]
+    pts = _control_points(track)
+    if day <= kfs[0][0]:
+        return world(pts[0])
+    if day >= kfs[-1][0]:
+        return world(pts[-1])
+    for i in range(len(kfs) - 1):
+        d0, d1 = kfs[i][0], kfs[i + 1][0]
+        if d0 <= day < d1:
+            t = (day - d0) / max(1e-6, d1 - d0)
+            return world(cr_eval(pts, i, t))
+    return world(pts[-1])
+
+
+def draw_united_seals(surf, day, other_seals=None):
+    """Zeichnet alle aktiven Siegel (Gefährten + Weitere Wege) filigran mit 4x-Supersampling.
+    Vereinen sich 2+ aktive Gruppen/Heere am selben Punkt (z. B. Merry + Théoden & Éowyn,
+    Gandalf + Pippin, Heer des Westens), werden ihre Siegel gemeinsam in einer edlen
+    Pergament-und-Gold-Kapsel bzw. einem Gruppenring umschlossen.
+    """
+    hovered = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
+    fade = hovered is not None
+
+    active_seals = []
+    ended_seals = []
+
+    # 1. Aktive Gefährten-Siegel sammeln (nur 1 Punkt pro Route -> < 0,03 ms pro Frame!)
+    for track in TRACKS:
+        if day < track["keyframes"][0][0] or not track_active(track, day):
             continue
-        cx = sum(pucks[j][0][0] for j in group) / len(group)
-        cy = sum(pucks[j][0][1] for j in group) / len(group)
-        for k, j in enumerate(group):
-            a = -math.pi / 2 + 2 * math.pi * k / len(group)
-            out.append(((cx + radius * math.cos(a), cy + radius * math.sin(a)), pucks[j][1]))
-    return out
+        px, py = _track_tip_screen(track, day)
+        if px < -32 or px > MAP_W + 32 or py < -32 or py > MAP_H + 32:
+            continue
+        is_hov = (track is hovered)
+        r = 8.6 if is_hov else 7.4
+        sp = _get_filigree_seal(
+            track["color"],
+            track.get("icon", "star"),
+            r_px=r,
+            fade=(fade and not is_hov),
+            highlight=is_hov,
+        )
+        active_seals.append({
+            "pos": (px, py),
+            "surf": sp,
+            "r": r,
+            "id": track["name"],
+            "ended": False,
+            "secondary": False,
+            "highlight": is_hov,
+        })
+
+    # 2. Sichtbare Weitere-Wege-Siegel trennen: aktive schließen sich Gruppen an, beendete bleiben solo
+    for item in (other_seals or ()):
+        if item.get("ended"):
+            ended_seals.append(item)
+        else:
+            active_seals.append(item)
+
+    # Zuerst blasse Endpunkt-Marker einzelner abgeschlossener Nebenwege
+    for item in ended_seals:
+        px, py = item["pos"]
+        sp = item["surf"]
+        surf.blit(sp, (int(round(px)) - sp.get_width() // 2, int(round(py)) - sp.get_height() // 2))
+
+    # 3. Aktive Siegel clustern und vereinte Gruppen umschließen
+    for comp in _cluster_seals(active_seals, near=17.5):
+        if len(comp) == 1:
+            it = comp[0]
+            px, py = it["pos"]
+            sp = it["surf"]
+            surf.blit(sp, (int(round(px)) - sp.get_width() // 2, int(round(py)) - sp.get_height() // 2))
+            continue
+
+        # Sortierung: Gefährten zuerst, sekundäre danach, hervorgehobene Route zuletzt (obenauf)
+        comp.sort(key=lambda it: (1 if it["highlight"] else 0, 1 if it["secondary"] else 0, it["id"]))
+        cx = sum(it["pos"][0] for it in comp) / len(comp)
+        cy = sum(it["pos"][1] for it in comp) / len(comp)
+        max_r = max(it["r"] for it in comp)
+
+        if len(comp) == 2:
+            # Kompakte waagerechte Kapsel für ein vereintes Paar (z. B. Merry + Théoden & Éowyn)
+            dx = max(6.8, max_r * 0.94)
+            cap_w = int(round(dx * 2 + max_r * 2 + 8.5))
+            cap_h = int(round(max_r * 2 + 7.5))
+            enc = _get_group_enclosure("pill", cap_w, cap_h)
+            surf.blit(enc, (int(round(cx)) - enc.get_width() // 2, int(round(cy)) - enc.get_height() // 2))
+            positions = [(cx - dx, cy), (cx + dx, cy)]
+        else:
+            # Feiner kreisförmiger Sammelring für 3+ vereinte Gruppen/Heere
+            ring_r = max(8.2, 5.4 + len(comp) * 1.25)
+            diam = int(round((ring_r + max_r) * 2 + 8.0))
+            enc = _get_group_enclosure("ring", diam, diam)
+            surf.blit(enc, (int(round(cx)) - enc.get_width() // 2, int(round(cy)) - enc.get_height() // 2))
+            positions = [
+                (
+                    cx + ring_r * math.cos(-math.pi / 2 + 2 * math.pi * k / len(comp)),
+                    cy + ring_r * math.sin(-math.pi / 2 + 2 * math.pi * k / len(comp)),
+                )
+                for k in range(len(comp))
+            ]
+
+        for it, (sx, sy) in zip(comp, positions):
+            sp = it["surf"]
+            surf.blit(sp, (int(round(sx)) - sp.get_width() // 2, int(round(sy)) - sp.get_height() // 2))
 
 
 def draw_tracks(surf, day, fast_zoom=False):
@@ -1627,13 +1800,10 @@ def draw_tracks(surf, day, fast_zoom=False):
             _chevrons(big, done, _mix(col, (252, 246, 230), 0.72))
         return done[-1]
 
-    pucks = []
     for track in TRACKS:
         if track is hovered:
             continue
-        pos = _draw_route_pad(track, False, fade)
-        if pos is not None and track_active(track, day):
-            pucks.append((pos, track))
+        _draw_route_pad(track, False, fade)
     latest = {}
     for track in TRACKS:
         if track is hovered:
@@ -1645,20 +1815,16 @@ def draw_tracks(surf, day, fast_zoom=False):
     for loc, (d, color) in latest.items():
         wx, wy = world(LOCATIONS[loc])
         _draw_station(big, (wx + ox, wy + oy), color if d <= day else (250, 244, 228), INK, fade=fade)
-    for pos, track in _fan_out(pucks):
-        _draw_puck(big, pos, track["color"], False, fade, track.get("icon", "star"))
 
     first = {}
     if hovered is not None:
-        pos = _draw_route_pad(hovered, True)
+        _draw_route_pad(hovered, True)
         for d, loc in _stations(hovered):
             first.setdefault(loc, d)
         for loc, d in first.items():
             wx, wy = world(LOCATIONS[loc])
             _draw_station(big, (wx + ox, wy + oy),
                           hovered["color"] if day >= d else (250, 244, 228), INK, 4.8)
-        if pos is not None and track_active(hovered, day):
-            _draw_puck(big, pos, hovered["color"], True, icon=hovered.get("icon", "star"))
 
     # Nur relevanten Ausschnitt (Bounding-Box der Routen inkl. Padding) glatt herunterskalieren
     layer = pygame.Surface((pw, ph), pygame.SRCALPHA)
@@ -1950,21 +2116,35 @@ def draw_symbol(surf, cx, cy, color, kind, scale=1.0):
     SYMBOLS.get(kind, draw_horn)(surf, cx, cy, color, scale)
 
 
+def _get_fallen_medallion(color, symbol):
+    """Cached 4x-supersampeltes filigranes Gedenk-Medaillon (kein klobiger Pixelrand)."""
+    key = (tuple(color), symbol)
+    sp = _FALLEN_SEALS.get(key)
+    if sp is not None:
+        return sp
+    ss = 4
+    r = 9.2
+    size = int(math.ceil((r + 3.0) * 2))
+    big = pygame.Surface((size * ss, size * ss), pygame.SRCALPHA)
+    c = (size * ss * 0.5, size * ss * 0.5)
+    pygame.draw.circle(big, (248, 242, 224, 88), c, (r + 1.55) * ss)
+    pygame.draw.circle(big, (*INK[:3], 222), c, (r + 0.90) * ss)
+    pygame.draw.circle(big, (32, 28, 34, 240), c, r * ss)
+    pygame.draw.circle(big, (186, 190, 202, 210), c, (r - 0.85) * ss, max(1, int(round(0.65 * ss))))
+    draw_symbol(big, c[0], c[1], color, symbol, scale=0.68 * ss)
+    sp = _FALLEN_SEALS[key] = pygame.transform.smoothscale(big, (size, size))
+    return sp
+
+
 def draw_fallen(surf, day):
     """Memorial markers for characters who have fallen by the given day.
-    Drawn as a heraldic medallion (silver-on-sable, in Gondor's colours)."""
+    Drawn as a delicate 4x anti-aliased heraldic medallion (silver-on-sable)."""
     for f in FALLEN:
         if day >= f["day"]:
             x, y = world(LOCATIONS[f["location"]])
-            r = 12                                                     # drawn at SS x, scaled down
-            size = (r + 4) * 2
-            big = pygame.Surface((size * SS, size * SS), pygame.SRCALPHA)
-            c = (size * SS // 2, size * SS // 2)
-            pygame.draw.circle(big, INK, c, (r + 2) * SS)                      # ink ring
-            pygame.draw.circle(big, (26, 24, 30), c, r * SS)                   # dark field (sable)
-            pygame.draw.circle(big, (170, 175, 188), c, (r - 1) * SS, SS)      # silver rim
-            draw_symbol(big, c[0], c[1], f["color"], f.get("symbol", "horn"), scale=0.85 * SS)
-            surf.blit(pygame.transform.smoothscale(big, (size, size)), (x - size // 2, y - size // 2))
+            if -24 <= x <= MAP_W + 24 and -24 <= y <= MAP_H + 24:
+                sp = _get_fallen_medallion(f["color"], f.get("symbol", "horn"))
+                surf.blit(sp, (int(round(x)) - sp.get_width() // 2, int(round(y)) - sp.get_height() // 2))
 
 
 # --------------------------------------------------------------------------- Map overlay buttons (E1, E2 & E3)
@@ -3248,12 +3428,15 @@ def main():
             CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG,
                             skip_names=hover_station_names, day=day)
         draw_waypoints(screen)
+        other_seals = []
         if OTHER_PATHS is not None and SHOW_OTHER_PATHS:
-            OTHER_PATHS.draw(
+            other_seals = OTHER_PATHS.draw(
                 screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM,
                 fade_all=(HOVER_TRACK is not None), fast_zoom=zooming, minute=minute,
+                draw_seals=False,
             )
         draw_tracks(screen, day, fast_zoom=zooming)
+        draw_united_seals(screen, day, other_seals=other_seals)
         draw_fallen(screen, day)
         if BATTLES is not None and SHOW_BATTLES:
             BATTLES.draw_markers(

@@ -287,6 +287,7 @@ def build_biome_masks_half(import_dir, densities):
     # Kategorien-LUT: 0=sonst, 1=mordor_core, 2=mordor_nurn, 3=mirkwood, 4=mirkwood_spider,
     #                 5=lothlorien, 6=shire, 7=rohan, 8=gondor
     cat_lut = np.zeros(max_p, dtype=np.uint8)
+    emyn_lut = np.zeros(max_p, dtype=bool)
     spider_duchies = {
         "d_amon_lanc", "d_taur_nu_fuin", "d_taur_e_ndaedlos",
         "d_emyn_i_firith", "d_gwath_anglennol", "d_dundaedelu",
@@ -299,6 +300,8 @@ def build_biome_masks_half(import_dir, densities):
             continue
         e, k, d = p.get("e", ""), p.get("k", ""), p.get("d", "")
         sh = (p.get("short") or "").lower()
+        if "emynmuil" in sh or d == "d_emyn_muil" or sh in ("dol_varad", "b_amon_lhaw", "b_amon_lhaw_2", "b_amon_hen"):
+            emyn_lut[pid] = True
         if k == "k_nurn":
             cat_lut[pid] = 2
         elif e == "e_mordor" or k == "k_gorgoroth" or any(w in sh for w in mordor_impass_words):
@@ -348,6 +351,7 @@ def build_biome_masks_half(import_dir, densities):
         "shire": soft_mask(cat == 6, 6),
         "rohan": soft_mask(cat == 7, 6),
         "gondor": soft_mask(cat == 8, 6),
+        "emyn_muil": emyn_lut[pids_half].astype(np.uint8) * 255,
     }
 
 
@@ -377,6 +381,7 @@ def generate_all_symbols(
     spider_half = biome_masks["mirkwood_spider"] if biome_masks else None
     fangorn_half = biome_masks["fangorn_old"] if biome_masks else None
     lorien_half = biome_masks["lothlorien"] if biome_masks else None
+    emyn_half = biome_masks.get("emyn_muil") if biome_masks else None
 
     # 1. Gebirge: 3 Formen (spitz, verwittert-rund, Fels/Tafel), Ausrichtung an Höhenkämmen, Größe nach Höhe
     hm_half = heightmap[::2, ::2].astype(np.float32)
@@ -513,6 +518,32 @@ def generate_all_symbols(
         scale_fn=lambda x, y, v, r: float(0.66 + 0.36 * min(1.0, v / 255.0) * r.uniform(0.84, 1.16)),
         kind_fn=lambda x, y, v, r: ("hill", int(r.integers(0, 8))),
     )
+    # Emyn Muil: markantes Labyrinth aus dichten felsigen Hügeln & schroffen Kämmen direkt in der Karte
+    emyn_hills = []
+    emyn_crags = []
+    if emyn_half is not None:
+        emyn_land = (emyn_half > 128) & (water_mask[::2, ::2] == 0)
+        emyn_score = np.where(emyn_land, 210.0, 0.0).astype(np.float32)
+        emyn_hills = _place_poisson_from_mask(
+            emyn_score,
+            min_dist_1x=8.5,
+            threshold=100.0,
+            rng=rng,
+            max_count=420,
+            exclude_mask=water_pad,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.68, 1.06)),
+            kind_fn=lambda x, y, v, r: ("hill", int(r.integers(0, 8))),
+        )
+        emyn_crags = _place_poisson_from_mask(
+            emyn_score,
+            min_dist_1x=14.5,
+            threshold=100.0,
+            rng=rng,
+            max_count=140,
+            exclude_mask=water_pad,
+            scale_fn=lambda x, y, v, r: float(r.uniform(0.30, 0.45)),
+            kind_fn=lambda x, y, v, r: ("mtn_crag", int(r.integers(0, 8))),
+        )
 
     # 3. Wälder: 8–10 Varianten je Art, lockere auslaufende Waldränder (Paket B.1)
     mh, mw = densities["wald_laub"].shape
@@ -754,8 +785,10 @@ def generate_all_symbols(
         kind_fn=lambda x, y, v, r: ("grass", int(r.integers(0, 6))),
     )
 
-    # Felsbrocken an Gebirgsrändern -> Tier 2 (nur Stufe 4)
+    # Felsbrocken an Gebirgsrändern & in den Emyn Muil -> Tier 2 (nur Stufe 4)
     rock_score = np.where((mtn_score > 30.0) & (mtn_score < 115.0), 105.0, 0.0).astype(np.float32)
+    if emyn_half is not None:
+        rock_score = np.maximum(rock_score, np.where((emyn_half > 128) & (water_mask[::2, ::2] == 0), 112.0, 0.0).astype(np.float32))
     rocks = _place_poisson_from_mask(
         rock_score,
         min_dist_1x=22.0,
@@ -770,7 +803,7 @@ def generate_all_symbols(
     # Alle Symbole mit detail_tier kennzeichnen: 0 = alle Stufen, 1 = Stufe 3–4, 2 = nur Stufe 4
     all_syms = []
     for lst, tier in (
-        (dunes, 0), (marshes, 0), (hills, 0),
+        (dunes, 0), (marshes, 0), (hills, 0), (emyn_hills, 0), (emyn_crags, 0),
         (leaves, 0), (pines, 0), (jungles, 0),
         (med_mtns, 0), (big_mtns, 0), (special_mtns, 0), (spiderwebs, 0),
         (fields_major, 1), (villages_major, 1),

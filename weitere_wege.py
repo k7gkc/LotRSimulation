@@ -76,13 +76,34 @@ def _draw_mini_emblem(surf, cx, cy, r, icon, fg):
     elif icon == "bow":
         # Waldläufer-Bogen & Pfeil für Faramir
         rect = pygame.Rect(cx - s * 0.62, cy - s * 0.72, s * 1.10, s * 1.44)
-        pygame.draw.arc(surf, fg, rect, -math.pi * 0.45, math.pi * 0.45, max(2, int(round(s * 0.24))))
-        pygame.draw.line(surf, fg, (cx - s * 0.56, cy), (cx + s * 0.72, cy), max(1, int(round(s * 0.20))))
+        pygame.draw.arc(surf, fg, rect, -math.pi * 0.45, math.pi * 0.45, max(2, int(round(s * 0.22))))
+        pygame.draw.line(surf, fg, (cx - s * 0.56, cy), (cx + s * 0.72, cy), max(1, int(round(s * 0.18))))
         pygame.draw.polygon(surf, fg, [
             (cx + s * 0.82, cy),
             (cx + s * 0.46, cy - s * 0.24),
             (cx + s * 0.46, cy + s * 0.24),
         ])
+    elif icon == "horse_helm":
+        # Königlicher Reiterhelm / weißes Pferde-Wappen Rohans für Théoden & Éowyn
+        pts = [
+            (cx - s * 0.54, cy + s * 0.64),
+            (cx - s * 0.46, cy - s * 0.14),
+            (cx - s * 0.18, cy - s * 0.62),
+            (cx + s * 0.18, cy - s * 0.76),
+            (cx + s * 0.68, cy - s * 0.24),
+            (cx + s * 0.48, cy + s * 0.04),
+            (cx + s * 0.16, cy - s * 0.06),
+            (cx + s * 0.34, cy + s * 0.64),
+        ]
+        pygame.draw.polygon(surf, fg, pts)
+        # Feine Mähne/Helmbusch
+        mane = [
+            (cx - s * 0.58, cy + s * 0.18),
+            (cx - s * 0.74, cy - s * 0.34),
+            (cx - s * 0.36, cy - s * 0.72),
+            (cx - s * 0.26, cy - s * 0.36),
+        ]
+        pygame.draw.polygon(surf, fg, mane)
     else:  # "mace" / Morgul-Stern
         for k in range(4):
             a = math.radians(k * 45)
@@ -221,32 +242,42 @@ class OtherPathsLayer:
             return entry["name_after_switch"].get(lang) or entry["name_after_switch"].get("de", "")
         return entry["name"].get(lang) or entry["name"].get("de", "")
 
-    def get_seal_surface(self, color, icon, radius=7, faded=False):
-        key = (color, icon, radius, faded)
+    def get_seal_surface(self, color, icon, radius=6, faded=False):
+        """Filigranes 4x-supersampeltes Siegel mit hauchfeinem Sepia-Rand (keine Pixelkanten)."""
+        r_key = round(float(radius), 1)
+        key = (color, icon, r_key, faded)
         sp = self._seal_cache.get(key)
         if sp is not None:
             return sp
-        ss = 2
-        dim = (radius + 3) * 2
+        ss = 4
+        dim = int(math.ceil((r_key + 3.0) * 2))
         big = pygame.Surface((dim * ss, dim * ss), pygame.SRCALPHA)
         c = dim * ss * 0.5
-        r = radius * ss
-        alpha = 155 if faded else 225
-        ring_col = (56, 44, 34, alpha)
+        r = r_key * ss
+        alpha = 148 if faded else 232
+        halo_col = (248, 242, 226, 52 if faded else 88)
+        ring_col = (58, 44, 32, int(alpha * 0.88))
         fill_col = (*color[:3], alpha)
-        fg_col = (244, 238, 224, alpha)
-        pygame.draw.circle(big, ring_col, (c, c), r + 1.5 * ss)
+        inner_hi = (252, 246, 232, 65 if faded else 108)
+        fg_col = (248, 242, 228, alpha)
+        pygame.draw.circle(big, halo_col, (c, c), r + 1.45 * ss)
+        pygame.draw.circle(big, ring_col, (c, c), r + 0.78 * ss)
         pygame.draw.circle(big, fill_col, (c, c), r)
-        _draw_mini_emblem(big, c, c, r, icon, fg_col)
+        pygame.draw.circle(big, inner_hi, (c, c), max(1.0, r - 0.52 * ss), max(1, int(round(0.55 * ss))))
+        _draw_mini_emblem(big, c, c, r * 0.96, icon, fg_col)
         sp = pygame.transform.smoothscale(big, (dim, dim))
         self._seal_cache[key] = sp
         return sp
 
-    def draw(self, surf, day, view, base_w, base_h, map_w, map_h, zoom, fade_all=False, fast_zoom=False, minute=None):
-        """Zeichnet alle eingeschalteten weiteren Wege dünner & blasser als die Gefährten."""
+    def draw(self, surf, day, view, base_w, base_h, map_w, map_h, zoom, fade_all=False, fast_zoom=False, minute=None, draw_seals=True):
+        """Zeichnet alle eingeschalteten weiteren Wege dünner & blasser als die Gefährten.
+        Liefert eine Liste sichtbarer Siegel `[(pos, surf, pid, ended)]`, damit der HUD-Pass
+        zusammengeschlossene Gruppen & Heere gemeinsam umschließen kann.
+        """
+        seals_out = []
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
-            return
+            return seals_out
         sx_scale = map_w / vw
         sy_scale = map_h / vh
 
@@ -315,11 +346,23 @@ class OtherPathsLayer:
                         pygame.draw.line(surf, case_col, a, b, w_line + 2)
                         pygame.draw.line(surf, col, a, b, w_line)
 
-            # Kleines Siegel an der aktuellen Position (nur solange aktiv, oder blass am Endpunkt)
+            # Kleines filigranes Siegel an der aktuellen Position (oder gesammelt zurückgeben für Gruppen-Umschließung)
             if cur_pos is not None:
-                px, py = int(round(cur_pos[0])), int(round(cur_pos[1]))
+                px, py = cur_pos[0], cur_pos[1]
                 if -24 <= px <= map_w + 24 and -24 <= py <= map_h + 24:
                     seal_col = self.path_color(entry, day)
-                    r = 6 if ended else 7
+                    r = 4.9 if ended else 5.8
                     sp = self.get_seal_surface(seal_col, entry["icon"], radius=r, faded=(ended or fade_all))
-                    surf.blit(sp, (px - sp.get_width() // 2, py - sp.get_height() // 2))
+                    if draw_seals:
+                        surf.blit(sp, (int(round(px)) - sp.get_width() // 2, int(round(py)) - sp.get_height() // 2))
+                    else:
+                        seals_out.append({
+                            "pos": (px, py),
+                            "surf": sp,
+                            "r": r,
+                            "id": pid,
+                            "ended": ended,
+                            "secondary": True,
+                            "highlight": False,
+                        })
+        return seals_out

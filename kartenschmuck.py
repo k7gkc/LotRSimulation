@@ -421,23 +421,25 @@ class MapArt:
             by = y1 / DATA_H * base_h
             return (bx - vx) / vw * map_w, (by - vy) / vh * map_h
 
-        # 1. Dezente Papier-Alterung (zwei Faltkanten + wenige Flecken, fast nur im Papier-Look)
+        # 1. Dezente Papier-Alterung (Flecken im Papier-Look; weiche Faltkanten nur ganz schwach in der Übersicht,
+        #    damit im Detailzoom keine störende vertikale Linie durch Ortsnamen wie ROHAN läuft)
         aging = self.cfg.get("aging", {})
-        fx_s, fy_s = to_screen(aging.get("fold_x_norm", 0.48) * DATA_W, aging.get("fold_y_norm", 0.42) * DATA_H)
-        fold_sh = (58, 42, 26, 24 if map_style == "papier" else 14)
-        fold_hi = (252, 246, 228, 22 if map_style == "papier" else 10)
-        if 0 <= fx_s <= map_w:
-            fx_i = int(round(fx_s))
-            crease = pygame.Surface((3, map_h), pygame.SRCALPHA)
-            pygame.draw.line(crease, fold_sh, (0, 0), (0, map_h), 1)
-            pygame.draw.line(crease, fold_hi, (1, 0), (1, map_h), 1)
-            surf.blit(crease, (fx_i - 1, 0))
-        if 0 <= fy_s <= map_h:
-            fy_i = int(round(fy_s))
-            crease = pygame.Surface((map_w, 3), pygame.SRCALPHA)
-            pygame.draw.line(crease, fold_sh, (0, 0), (map_w, 0), 1)
-            pygame.draw.line(crease, fold_hi, (0, 1), (map_w, 1), 1)
-            surf.blit(crease, (0, fy_i - 1))
+        if map_style == "papier" and aging.get("draw_folds", False) and zoom < 1.15:
+            fade_f = max(0.0, min(1.0, (1.15 - zoom) / 0.45))
+            fx_s, fy_s = to_screen(aging.get("fold_x_norm", 0.50) * DATA_W, aging.get("fold_y_norm", 0.42) * DATA_H)
+            a_sh = int(round(10 * fade_f))
+            if a_sh >= 2 and 0 <= fx_s <= map_w:
+                fx_i = int(round(fx_s))
+                crease = pygame.Surface((7, map_h), pygame.SRCALPHA)
+                for dx_c, fac in ((-3, 0.25), (-2, 0.55), (-1, 0.90), (0, 1.0), (1, 0.55), (2, 0.25)):
+                    pygame.draw.line(crease, (62, 46, 28, max(1, int(a_sh * fac))), (3 + dx_c, 0), (3 + dx_c, map_h), 1)
+                surf.blit(crease, (fx_i - 3, 0))
+            if a_sh >= 2 and 0 <= fy_s <= map_h:
+                fy_i = int(round(fy_s))
+                crease = pygame.Surface((map_w, 7), pygame.SRCALPHA)
+                for dy_c, fac in ((-3, 0.25), (-2, 0.55), (-1, 0.90), (0, 1.0), (1, 0.55), (2, 0.25)):
+                    pygame.draw.line(crease, (62, 46, 28, max(1, int(a_sh * fac))), (0, 3 + dy_c), (map_w, 3 + dy_c), 1)
+                surf.blit(crease, (0, fy_i - 3))
 
         if map_style == "papier" and not fast_zoom:
             for st in aging.get("stains", []):

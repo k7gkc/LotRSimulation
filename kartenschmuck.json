@@ -100,7 +100,8 @@
     }
   ],
   "aging": {
-    "fold_x_norm": 0.48,
+    "draw_folds": false,
+    "fold_x_norm": 0.50,
     "fold_y_norm": 0.42,
     "vignette_alpha": 44,
     "stains": [

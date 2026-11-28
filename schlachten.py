@@ -208,7 +208,7 @@ class BattlesLayer:
             pts_n = m["points_norm"]
             if len(pts_n) < 2:
                 continue
-            prog = max(0.08, min(1.0, (day - d0) / max(0.2, d1 - d0)))
+            prog = max(0.02, min(1.0, (day - d0) / max(0.2, d1 - d0)))
             fade_out = 1.0 if day <= d1 else max(0.0, 1.0 - (day - d1) / 0.35)
             if fade_out <= 0.02:
                 continue
