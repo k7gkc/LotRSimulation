@@ -78,6 +78,11 @@ SHOT_META = {
     "12_ohne_seitenleiste_ende": ("Seitenleiste aus · Tag 222", "Vollbreite, Wiedervereinigtes Königreich"),
     "13_wikimedia_start":        ("Wikimedia · Start 1× (DE)", "Rückfall-Modus ohne CK3-Kacheln"),
     "14_wikimedia_3x_en":        ("Wikimedia · 3,0× (EN)", "Englische Oberfläche im Wikimedia-Modus"),
+    "15_mondschrift_vorher":     ("Mondschrift · Vorher (Tag 110)", "Westtor von Moria am 11. Jan. – noch kein Mondlicht-Zeichen"),
+    "16_mondschrift_moria_aktiv": ("Mondschrift · Aktiv (Tag 112)", "Westtor von Moria am 13. Jan. ab 2× Zoom inkl. HUD-Hinweis & Hover-Karte"),
+    "17_mondschrift_nachher":    ("Mondschrift · Nachher (Tag 115)", "Westtor von Moria am 16. Jan. – Zeichen wieder erloschen"),
+    "18_mondschrift_lorien_aktiv": ("Mondschrift · Lórien (Tag 145)", "Zweite Stelle: Silberschimmer im Garten von Lórien am 15. Feb."),
+    "19_ebenen_und_hilfe":       ("Ebenen-Menü & Tasten-Hilfe (H)", "Aufgeklapptes Ebenen-Menü und Tasten-Hilfe (Regel 6)"),
 }
 
 
@@ -186,6 +191,53 @@ def _eigene_shots(ctx):
     ctx["shot_name"][0] = "12_ohne_seitenleiste_ende"
     yield []
     yield key_tap(pygame, pygame.K_TAB)
+
+    # 15–17 Mondschrift Moria-Westtor: vorher (Tag 110), aktiv (Tag 112), nachher (Tag 115)
+    yield _jump_day(pygame, hud, 110)
+    hud.reset_view()
+    hud.set_zoom(2.8, focus=loc_screen(hud, "Moria"))
+    mouse[:] = [hud.WIN_W - 4, hud.WIN_H - 4]
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "15_mondschrift_vorher"
+    yield []
+
+    yield _jump_day(pygame, hud, 112)
+    yield from _settle(6, 0.03)
+    mp = loc_screen(hud, "Moria")
+    mouse[:] = [int(mp[0]), int(mp[1])]
+    yield [ev(pygame, pygame.MOUSEMOTION, pos=tuple(mouse), rel=(0, 0), buttons=(0, 0, 0))]
+    yield []
+    ctx["shot_name"][0] = "16_mondschrift_moria_aktiv"
+    yield []
+
+    yield _jump_day(pygame, hud, 115)
+    mouse[:] = [hud.WIN_W - 4, hud.WIN_H - 4]
+    yield from _settle(6, 0.03)
+    ctx["shot_name"][0] = "17_mondschrift_nachher"
+    yield []
+
+    # 18 Zweite Mondschrift-Stelle: Lórien am 15. Feb. 3019 (Tag 145)
+    yield _jump_day(pygame, hud, 145)
+    hud.reset_view()
+    hud.set_zoom(2.8, focus=loc_screen(hud, "Lothlorien"))
+    yield from _settle(10, 0.04)
+    lp = loc_screen(hud, "Lothlorien")
+    mouse[:] = [int(lp[0]), int(lp[1])]
+    yield [ev(pygame, pygame.MOUSEMOTION, pos=tuple(mouse), rel=(0, 0), buttons=(0, 0, 0))]
+    yield []
+    ctx["shot_name"][0] = "18_mondschrift_lorien_aktiv"
+    yield []
+
+    # 19 Ebenen-Menü & Tasten-Hilfe (H)
+    yield _jump_day(pygame, hud, 0)
+    hud.reset_view()
+    mouse[:] = [hud.WIN_W - 4, hud.WIN_H - 4]
+    yield mouse_click(pygame, hud.layers_btn_rect().center)
+    yield key_tap(pygame, pygame.K_h)
+    yield from _settle(6, 0.03)
+    ctx["shot_name"][0] = "19_ebenen_und_hilfe"
+    yield []
+    yield key_tap(pygame, pygame.K_h)
 
     yield [ev(pygame, pygame.QUIT)]
 

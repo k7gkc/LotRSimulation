@@ -48,6 +48,7 @@ WAR_BORDERS = None                # WarBorders-Instanz (Schritt 6b / E2)
 MAP_LABELS = None                 # Dynamische zweisprachige Kartenbeschriftungen (DE/EN)
 CITY_ICONS = None                 # Handgezeichnete Städte- & Festungs-Icons ab Regionen-Zoom
 MAP_ART = None                    # Kartenschmuck (Kompassrose, Maßstab, Rahmen, Kartusche, Schiffe, B.2)
+MOON_RUNES = None                 # Versteckte Mondschrift (Moria-Westtor & Lórien-Spiegel, B.3)
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
 SHOW_MAP_ART = True               # Kartenschmuck standardmäßig aktiv (Taste K)
 SHOW_ATMOSPHERE = True            # Atmosphäre (Taste A, Paket C)
@@ -2124,11 +2125,11 @@ def draw_help_overlay(surf, fonts):
     """Kompakte Tasten-Hilfe (Taste H, Regel 6) – zweisprachig DE/EN."""
     if not SHOW_HELP or MAP_W < 280 or MAP_H < 200:
         return
-    w = min(460, MAP_W - 36)
+    w = min(530, MAP_W - 36)
     h = min(310, MAP_H - 36)
     box = pygame.Rect((MAP_W - w) // 2, (MAP_H - h) // 2, w, h)
     panel = pygame.Surface((w, h), pygame.SRCALPHA)
-    pygame.draw.rect(panel, (24, 21, 28, 238), panel.get_rect(), border_radius=10)
+    pygame.draw.rect(panel, (24, 21, 28, 240), panel.get_rect(), border_radius=10)
     pygame.draw.rect(panel, (*GOLD, 220), panel.get_rect(), 2, border_radius=10)
     surf.blit(panel, box.topleft)
 
@@ -2142,7 +2143,7 @@ def draw_help_overlay(surf, fonts):
     y += 12
 
     col1_x = x
-    col2_x = box.left + w // 2 + 8
+    col2_x = box.left + max(255, int(w * 0.56))
     surf.blit(fonts["tiny"].render(tr(LANG, "help_sec_play"), True, GOLD), (col1_x, y))
     surf.blit(fonts["tiny"].render(tr(LANG, "help_sec_layers"), True, GOLD), (col2_x, y))
     y += 22
@@ -2158,10 +2159,14 @@ def draw_help_overlay(surf, fonts):
     for i, txt in enumerate(left_items):
         surf.blit(fonts["panel_sm"].render(txt, True, HUD_TEXT), (col1_x, y + i * 26))
 
+    on_s = "AN" if LANG == "de" else "ON"
+    off_s = "AUS" if LANG == "de" else "OFF"
     for i, (_, label, key_lbl, enabled) in enumerate(_layer_entries()):
-        st = "✓" if enabled else "·"
-        line = f"{key_lbl}  ·  {label} ({st})"
-        surf.blit(fonts["panel_sm"].render(line, True, HUD_TEXT if enabled else HUD_DIM), (col2_x, y + i * 26))
+        ly = y + i * 26
+        # Kleiner goldener Statuspunkt statt fehlender Unicode-Glyphe
+        pygame.draw.circle(surf, GOLD if enabled else (96, 88, 76), (col2_x + 5, ly + 8), 4)
+        line = f"{key_lbl} · {label} ({on_s if enabled else off_s})"
+        surf.blit(fonts["panel_sm"].render(line, True, HUD_TEXT if enabled else HUD_DIM), (col2_x + 16, ly))
 
 
 def draw_region_banner(surf, fonts, day=0.0, mouse=(0, 0)):
@@ -2211,7 +2216,8 @@ def _draw_compact_pill(surf, fonts, text, sub=None):
     s_main = fonts["panel_med"].render(text, True, INK)
     s_sub = fonts["tiny"].render(sub, True, (92, 70, 50)) if sub else None
     bw = max(s_main.get_width(), s_sub.get_width() if s_sub else 0) + 24
-    bw = min(bw, MAP_W - 28)
+    right_margin = 230 if (MAP_ART is not None and SHOW_MAP_ART and MAP_W > 520) else 28
+    bw = min(bw, max(160, MAP_W - right_margin))
     bh = (s_main.get_height() + (s_sub.get_height() + 2 if s_sub else 0)) + 14
     box = pygame.Rect(14, MAP_H - bh - 12, bw, bh)
     pill = pygame.Surface((bw, bh), pygame.SRCALPHA)
@@ -2848,7 +2854,7 @@ def _toggle_map_style():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES
     global SHOW_WAR_BORDERS, SHOW_MAP_ART, SHOW_ATMOSPHERE, SHOW_OTHER_PATHS, SHOW_BATTLES
     global LAYERS_MENU_OPEN, SHOW_HELP, SELECTED_REGION, MAP_STYLE
     args = parse_app_args()
@@ -2910,17 +2916,20 @@ def main():
         from map_labels import MapLabels
         from city_icons import CityIcons
         from kartenschmuck import MapArt
+        from mondschrift import MoonRunes
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
         MAP_LABELS = MapLabels.load()
         CITY_ICONS = CityIcons.load()
         MAP_ART = MapArt.load()
+        MOON_RUNES = MoonRunes.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
         MAP_LABELS = None
         CITY_ICONS = None
         MAP_ART = None
+        MOON_RUNES = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -3152,10 +3161,17 @@ def main():
         if MAP_LABELS is not None:
             moria_sel = REGION_OV is not None and REGION_OV.is_moria_region(SELECTED_REGION)
             MAP_LABELS.draw_moria_chambers(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, moria_sel, LANG)
+        if MOON_RUNES is not None and SHOW_MAP_ART:
+            MOON_RUNES.draw_on_map(screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM)
         if MAP_ART is not None and SHOW_MAP_ART:
             MAP_ART.draw_hud_overlay(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE)
         draw_region_banner(screen, fonts, day=day, mouse=mouse)
         draw_map_controls(screen, fonts, mouse, day=day)
+        if MOON_RUNES is not None and SHOW_MAP_ART:
+            MOON_RUNES.draw_hud_and_tooltip(
+                screen, fonts, day, ZOOM, mouse, MAP_W, MAP_H, LANG,
+                has_war_pill=(WAR_BORDERS is not None and SHOW_WAR_BORDERS),
+            )
         draw_help_overlay(screen, fonts)
         screen.set_clip(None)
         draw_panel(screen, fonts, minute, day, playing)
