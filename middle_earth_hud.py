@@ -449,6 +449,25 @@ def load_calibration():
     return False
 
 
+def _eval_tps_fallback(tps_cfg, pt):
+    """Wertet den gespeicherten Thin-Plate-Spline (Wikimedia -> eigene Karte) rein in Python aus (Review F6)."""
+    ctrl = tps_cfg["ctrl"]
+    w = tps_cfg["weights"]
+    n = len(ctrl)
+    px, py = float(pt[0]), float(pt[1])
+    ox = w[n][0] + w[n + 1][0] * px + w[n + 2][0] * py
+    oy = w[n][1] + w[n + 1][1] * px + w[n + 2][1] * py
+    for i in range(n):
+        dx = px - ctrl[i][0]
+        dy = py - ctrl[i][1]
+        r2 = dx * dx + dy * dy
+        if r2 > 1e-18:
+            u = 0.5 * r2 * math.log(r2)
+            ox += u * w[i][0]
+            oy += u * w[i][1]
+    return (ox, oy)
+
+
 def load_eigene_coordinates():
     """Lädt Orte und umgerechnete Wegpunkte für die eigene Karte aus locations_eigene_karte.json."""
     if not os.path.isfile(EIGENE_LOCS_PATH):
@@ -461,10 +480,17 @@ def load_eigene_coordinates():
         print(f"[Karte] Konnte {EIGENE_LOCS_PATH} nicht laden:", exc)
         return False
 
-    # 1. LOCATIONS überschreiben + gedeckte Tolkien-Routenfarben anwenden
-    for name, xy in payload.get("locations", {}).items():
-        if name in LOCATIONS:
+    tps_cfg = payload.get("tps_fallback")
+    has_tps = isinstance(tps_cfg, dict) and "ctrl" in tps_cfg and "weights" in tps_cfg
+
+    # 1. LOCATIONS überschreiben (unbekannte neue Orte per TPS-Rückfall umrechnen) + Tolkien-Routenfarben
+    locs_payload = payload.get("locations", {})
+    for name in list(LOCATIONS.keys()):
+        if name in locs_payload:
+            xy = locs_payload[name]
             LOCATIONS[name] = (float(xy[0]), float(xy[1]))
+        elif has_tps:
+            LOCATIONS[name] = _eval_tps_fallback(tps_cfg, LOCATIONS[name])
     for track in TRACKS:
         if track["name"] in _TOLKIEN_TRACK_COLORS:
             track["color"] = _TOLKIEN_TRACK_COLORS[track["name"]]
@@ -532,7 +558,10 @@ def load_eigene_coordinates():
                 i += 1
             else:
                 key = (round(loc_i[0], 4), round(loc_i[1], 4))
-                new_kfs.append((day_i, wp_map.get(key, loc_i)))
+                mapped = wp_map.get(key)
+                if mapped is None:
+                    mapped = _eval_tps_fallback(tps_cfg, loc_i) if has_tps else loc_i
+                new_kfs.append((day_i, mapped))
                 i += 1
         track["keyframes"] = new_kfs
 

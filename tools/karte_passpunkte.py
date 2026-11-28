@@ -273,10 +273,14 @@ def main():
     for k, ea, el in zip(names, err_aff, loo_errs):
         print(f"  {k:16s}: Affin {ea:6.1f} px | TPS-LOO {el:6.1f} px")
 
-    def xform_list(pts_norm):
-        arr = np.array(pts_norm, dtype=np.float64)
-        out_px = eval_tps(tps, arr)
-        return [_px_to_norm(p) for p in out_px]
+    # Normiertes TPS-Modell für automatischen Rückfall bei neuen/unbekannten Wegpunkten (Review F6)
+    dst_norm = np.column_stack([dst[:, 0] / W_DATA, dst[:, 1] / H_DATA])
+    tps_ctrl_norm, tps_w_norm = fit_tps(src, dst_norm, reg=1e-5)
+    tps_fallback = {
+        "reg": 1e-5,
+        "ctrl": [[round(float(p[0]), 6), round(float(p[1]), 6)] for p in tps_ctrl_norm],
+        "weights": [[round(float(w[0]), 8), round(float(w[1]), 8)] for w in tps_w_norm],
+    }
 
     # 3. Alle 28 LOCATIONS (exakte geografische Lage auf der neuen Karte)
     locs_norm = {k: _px_to_norm(v) for k, v in EXACT_LOCATIONS_PX.items()}
@@ -451,7 +455,7 @@ def main():
         "meta": {
             "width": int(W_DATA),
             "height": int(H_DATA),
-            "transform": "tps_mit_fluss_und_strassennachfuehrung",
+            "transform": "direkte_kartengeometrie_mit_tps_rueckfall",
             "passpunkte_anzahl": len(names),
             "affin_rms_px_1x": round(rms_aff, 2),
             "affin_max_px_1x": round(max_aff, 2),
@@ -459,6 +463,7 @@ def main():
             "tps_loo_max_px_1x": round(max_loo, 2),
         },
         "passpunkte": {k: _px_to_norm(v) for k, v in PASSPUNKTE_PX.items()},
+        "tps_fallback": tps_fallback,
         "locations": locs_norm,
         "waypoints": waypoints,
         "legs": legs_norm,

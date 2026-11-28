@@ -13,28 +13,29 @@ import pygame
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 GRENZEN_JSON = os.path.join(REPO_DIR, "grenzen_ringkrieg.json")
 
-_BASE_REALM_FACTION = {
-    "e_gondor": "gondor",
-    "k_rohan": "rohan",
-    "e_calenardhon": "rohan",
-    "e_mordor": "mordor",
-    "k_gorgoroth": "mordor",
-    "k_nurn": "mordor",
-    "k_isengard": "isengard",
-    "k_dunland": "isengard",
-    "k_amon_lanc": "mordor",
-    "e_arnor": "free",
-    "k_arthedain": "free",
-    "d_shire": "free",
-    "e_lindon": "free",
-    "k_imladris": "free",
-    "e_orrostar": "free",
-    "k_lothlorien": "free",
-    "e_laurelindorenan": "free",
-    "k_lasgalen": "free",
-    "k_dale": "free",
-    "k_khazad_dum": "free",
-}
+
+def _match_mod_rule(rule, ev):
+    """Prüft deklarative Regel aus grenzen_ringkrieg.json['mod_history_rules'] gegen ein Mod-Ereignis (Review F5)."""
+    tid = ev["title"]
+    day = ev["day"]
+    holder = ev.get("holder", "")
+    liege = ev.get("liege", "")
+    src = ev.get("source", "")
+    if "titles" in rule and tid not in rule["titles"]:
+        return False
+    if "source_suffix" in rule and not src.endswith(rule["source_suffix"]):
+        return False
+    if "holders" in rule and holder not in rule["holders"]:
+        return False
+    if "lieges" in rule and liege not in rule["lieges"]:
+        return False
+    if "day" in rule and day != rule["day"]:
+        return False
+    if "days" in rule and day not in rule["days"]:
+        return False
+    if "min_day" in rule and day < rule["min_day"]:
+        return False
+    return True
 
 
 class WarBorders:
@@ -107,7 +108,8 @@ class WarBorders:
 
         title_to_pids = {}
         base_pid_faction = {}
-        mordor_inner_impass = {731, 732, 733, 734, 735, 736, 741, 743, 744, 745, 746, 748}
+        base_realm_map = self.cfg.get("base_realm_factions", {})
+        mordor_inner_impass = set(self.cfg.get("mordor_inner_impass_pids", ()))
         for pid_str, p in self.provs.items():
             pid = int(pid_str)
             if pid >= max_pid or p.get("kind") in ("sea", "lake", "river"):
@@ -126,8 +128,8 @@ class WarBorders:
             fac = None
             for tier in ("d", "k", "e"):
                 tid = p.get(tier)
-                if tid in _BASE_REALM_FACTION:
-                    fac = _BASE_REALM_FACTION[tid]
+                if tid in base_realm_map:
+                    fac = base_realm_map[tid]
                     break
             if fac:
                 base_pid_faction[pid] = fac
@@ -136,32 +138,20 @@ class WarBorders:
             for pid in title_to_pids.get(ov["title"], ()):
                 base_pid_faction[pid] = ov["faction"]
 
+        # Alle Mod-Historien-Regeln kommen deklarativ aus grenzen_ringkrieg.json (Review F5)
+        mod_rules = self.cfg.get("mod_history_rules", [])
         combined = []
         for ev in self.title_history.get("events", []):
             tid = ev["title"]
             if tid not in title_to_pids:
                 continue
-            day = ev["day"]
-            holder = ev.get("holder", "")
-            liege = ev.get("liege", "")
             fac = None
-            if tid == "c_isengard" and holder == "k_wastelands_holder":
-                fac = "fallen"
-            elif tid == "c_osgiliath" and holder == "linesteward40":
-                fac = "gondor"
-            elif (ev.get("source", "").endswith("00_e_mordor.txt")
-                  and holder in ("k_wastelands_holder", "0") and day == 185):
-                fac = "fallen"
-            elif tid == "k_nurn" and holder == "lineofkidjun1" and day == 185:
-                fac = "free"
-            elif tid == "c_cirith_ungol" and liege == "k_ithilien" and day == 185:
-                fac = "gondor"
-            elif tid in ("k_amon_lanc", "d_taur_nu_fuin", "d_amon_lanc") and day in (188, 197):
-                fac = "free"
-            elif (holder == "lineisildur42" or liege == "h_reunited_kingdom") and day >= 222:
-                fac = "reunited"
+            for rule in mod_rules:
+                if _match_mod_rule(rule, ev):
+                    fac = rule["faction"]
+                    break
             if fac:
-                combined.append((day, 0, [tid], fac, None, None))
+                combined.append((ev["day"], 0, [tid], fac, None, None))
 
         for ev in self.cfg.get("events", []):
             combined.append((

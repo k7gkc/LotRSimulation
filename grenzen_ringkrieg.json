@@ -9,6 +9,82 @@
     "reunited":  {"de": "Wiedervereinigtes Königreich", "en": "Reunited Kingdom", "fill": [66, 110, 164, 52], "border": [42, 74, 124, 220]},
     "fallen":    {"de": "Verödet / Gefallen", "en": "Ruined / Fallen", "fill": [52, 46, 44, 30], "border": [72, 62, 56, 125]}
   },
+  "base_realm_factions": {
+    "e_gondor": "gondor",
+    "k_rohan": "rohan",
+    "e_calenardhon": "rohan",
+    "e_mordor": "mordor",
+    "k_gorgoroth": "mordor",
+    "k_nurn": "mordor",
+    "k_isengard": "isengard",
+    "k_dunland": "isengard",
+    "k_amon_lanc": "mordor",
+    "e_arnor": "free",
+    "k_arthedain": "free",
+    "d_shire": "free",
+    "e_lindon": "free",
+    "k_imladris": "free",
+    "e_orrostar": "free",
+    "k_lothlorien": "free",
+    "e_laurelindorenan": "free",
+    "k_lasgalen": "free",
+    "k_dale": "free",
+    "k_khazad_dum": "free"
+  },
+  "mordor_inner_impass_pids": [731, 732, 733, 734, 735, 736, 741, 743, 744, 745, 746, 748],
+  "mod_history_rules": [
+    {
+      "titles": ["c_isengard"],
+      "holders": ["k_wastelands_holder"],
+      "faction": "fallen",
+      "comment": "Mod 00_e_enedhwaith.txt: Fall Isengarts"
+    },
+    {
+      "titles": ["c_osgiliath"],
+      "holders": ["linesteward40"],
+      "faction": "gondor",
+      "comment": "Mod 00_e_gondor.txt: Rückeroberung Osgiliaths"
+    },
+    {
+      "source_suffix": "00_e_mordor.txt",
+      "holders": ["k_wastelands_holder", "0"],
+      "day": 185,
+      "faction": "fallen",
+      "comment": "Mod 00_e_mordor.txt (7052.3.25): Zerfall Mordors nach Ringvernichtung"
+    },
+    {
+      "titles": ["k_nurn"],
+      "holders": ["lineofkidjun1"],
+      "day": 185,
+      "faction": "free",
+      "comment": "Mod 00_e_mordor.txt (7052.3.25): Befreiung von Núrn"
+    },
+    {
+      "titles": ["c_cirith_ungol"],
+      "lieges": ["k_ithilien"],
+      "day": 185,
+      "faction": "gondor",
+      "comment": "Mod 00_e_mordor.txt (7052.3.25): Cirith Ungol fällt an Ithilien/Gondor"
+    },
+    {
+      "titles": ["k_amon_lanc", "d_taur_nu_fuin", "d_amon_lanc"],
+      "days": [188, 197],
+      "faction": "free",
+      "comment": "Mod 00_e_greenwood.txt (7052.3.28 & 7052.4.6): Befreiung von Dol Guldur / Düsterwald"
+    },
+    {
+      "holders": ["lineisildur42"],
+      "min_day": 222,
+      "faction": "reunited",
+      "comment": "Mod 00_e_gondor.txt / 00_e_arnor.txt (ab 7052.5.1): König Elessar"
+    },
+    {
+      "lieges": ["h_reunited_kingdom"],
+      "min_day": 222,
+      "faction": "reunited",
+      "comment": "Mod-Titel unter dem Wiedervereinigten Königreich ab Krönung"
+    }
+  ],
   "baseline_overrides": [
     {
       "title": "d_minas_ithil",
