@@ -377,7 +377,7 @@ class OtherPathsLayer:
                         is_hostile = (
                             pid in ("black_riders", "morgul_host", "witch_king")
                             or (pid == "corsair_fleet" and (sw is None or eff_d < sw))
-                            or (pid == "uruk_hai" and eff_d >= 158.25)
+                            or (pid == "uruk_hai" and eff_d >= 158.15)
                         )
                         seals_out.append({
                             "pos": (px, py),

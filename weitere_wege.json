@@ -96,8 +96,8 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Ausmarsch aus Isengart zum Überfall am Amon Hen, Gewaltmarsch mit Merry & Pippin bis zum Ostrand des Fangorn – dort von Éomers Rohirrim vernichtet, während die Hobbits in den Wald fliehen",
-        "en": "March from Isengard to Amon Hen, forced march with Merry & Pippin to the eastern eaves of Fangorn – wiped out there by Éomer's Rohirrim while the Hobbits escape into the forest"
+        "de": "Ausmarsch aus Isengart zum Überfall am Amon Hen, Gewaltmarsch mit Merry & Pippin bis zum Ostrand des Fangorn – dort im Moment von Merrys & Pippins Flucht in den Wald von Éomers Rohirrim vernichtet",
+        "en": "March from Isengard to Amon Hen, forced march with Merry & Pippin to the eastern eaves of Fangorn – wiped out there by Éomer's Rohirrim at the exact moment Merry & Pippin flee into the forest"
       },
       "keyframes": [
         {"date": "3019-02-19", "day": 149, "pos_1x": [3528.9, 1534.3]},
@@ -109,8 +109,8 @@
         {"date": "3019-02-27", "day": 157, "pos_1x": [3890.6, 1600.9]},
         {"day": 157.5,                     "pos_1x": [3825.7, 1579.9]},
         {"date": "3019-02-28", "day": 158, "pos_1x": [3760.2, 1561.2]},
-        {"day": 158.2,                     "pos_1x": [3738.0, 1554.0]},
-        {"date": "3019-02-29", "day": 159, "pos_1x": [3738.0, 1554.0]}
+        {"day": 158.2,                     "pos_1x": [3734.0, 1553.8]},
+        {"day": 158.5,                     "pos_1x": [3734.0, 1553.8]}
       ]
     },
     {
@@ -254,21 +254,20 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Vernichtet die Uruk-hai am Ostrand des Fangorn, reitet mit Aragorn nach Edoras, sammelt die Rohirrim, stürmt mit Gandalf nach Helms Klamm und reitet mit Théoden, Éowyn & Merry nach Minas Tirith und zum Schwarzen Tor",
-        "en": "Destroys the Uruk-hai at the eastern eaves of Fangorn, rides with Aragorn to Edoras, rallies the Rohirrim, charges with Gandalf to Helm's Deep, then rides with Théoden, Éowyn & Merry to Minas Tirith and the Black Gate"
+        "de": "Aus Edoras verbannt, vernichtet die Uruk-hai am Ostrand des Fangorn genau bei Merrys & Pippins Flucht, trifft östlich davon Aragorn (Pferde), zieht nach Norden durch Rohan, wird von Gandalf geholt und stürmt mit ihm nach Helms Klamm – danach mit Théoden, Éowyn & Merry nach Minas Tirith",
+        "en": "Banished from Edoras, destroys the Uruk-hai at Fangorn's eastern eaves as Merry & Pippin flee, meets Aragorn east on the plains, rides north in exile across Rohan until Gandalf rallies him to Helm's Deep, then rides with Théoden, Éowyn & Merry to Minas Tirith"
       },
       "keyframes": [
         {"date": "3019-02-27", "day": 157, "pos_1x": [3680.8, 1703.2]},
-        {"date": "3019-02-28", "day": 158, "pos_1x": [3768.0, 1612.0]},
-        {"date": "3019-02-29", "day": 159, "pos_1x": [3738.0, 1554.0]},
-        {"day": 159.5,                     "pos_1x": [3747.0, 1557.5]},
-        {"date": "3019-02-30", "day": 160, "pos_1x": [3707.5, 1547.3]},
-        {"date": "3019-03-01", "day": 161, "pos_1x": [3628.0, 1528.0]},
-        {"day": 161.5,                     "pos_1x": [3662.0, 1618.0]},
-        {"date": "3019-03-02", "day": 162, "pos_1x": [3680.8, 1703.2]},
-        {"day": 162.4,                     "pos_1x": [3745.0, 1656.0]},
-        {"day": 162.8,                     "pos_1x": [3682.0, 1632.0]},
-        {"day": 163.2,                     "pos_1x": [3612.0, 1674.0]},
+        {"day": 157.7,                     "pos_1x": [3722.0, 1624.0]},
+        {"day": 158.2,                     "pos_1x": [3734.0, 1553.8]},
+        {"day": 158.5,                     "pos_1x": [3734.0, 1553.8]},
+        {"date": "3019-02-29", "day": 159, "pos_1x": [3786.4, 1568.7]},
+        {"day": 159.8,                     "pos_1x": [3828.0, 1502.0]},
+        {"date": "3019-03-01", "day": 161, "pos_1x": [3778.0, 1468.0]},
+        {"date": "3019-03-02", "day": 162, "pos_1x": [3718.0, 1596.0]},
+        {"day": 162.8,                     "pos_1x": [3654.0, 1650.0]},
+        {"day": 163.2,                     "pos_1x": [3612.2, 1674.9]},
         {"day": 163.5,                     "pos_1x": [3596.0, 1665.8]},
         {"date": "3019-03-04", "day": 164, "pos_1x": [3569.0, 1650.7]},
         {"day": 164.5,                     "pos_1x": [3539.3, 1595.9]},
