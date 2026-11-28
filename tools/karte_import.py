@@ -35,6 +35,7 @@ if REPO_DIR not in sys.path:
     sys.path.insert(0, REPO_DIR)
 
 from map_config import IMPORT_DIR, has_map_data, resolve_map_data_dir  # noqa: E402
+from ta_calendar import mod_date_to_day as _mod_date_to_day  # noqa: E402
 
 GELAENDE_JSON = os.path.join(REPO_DIR, "karte_gelaende.json")
 
@@ -836,34 +837,7 @@ def import_map_objects(data_dir, map_h):
 
 
 # --------------------------------------------------------------------------- 5b. Besitzverhältnisse (history/titles)
-def _mod_date_to_day(y, m, d):
-    """
-    Rechnet ein CK3-Mod-Datum (Jahr - 4033 = T.A.) in Simulationstage ab Tag 0
-    (23. September 3018 = 7051.9.23) um.
-    """
-    import datetime
-    # Verwende reales Kalenderjahr (3018 -> 2018, 3019 -> 2019, beide keine Schaltjahre;
-    # 29. Feb kommt im Datenmodell vor -> sicher abfangen).
-    ta_y = y - 4033
-    m = max(1, min(12, m))
-    d = max(1, min(31, d))
-    # Monatstage im normalen Jahr (Tolkien/data.py hat 29. Feb 3019 als Tag 159 -> einfaches 365-Tage-Raster)
-    # Tag 0 = 23.09.3018, Tag 156 = 26.02.3019, Tag 159 = 29.02.3019, Tag 162 = 02.03.3019, Tag 222 = 01.05.3019
-    # Präzise über Gregorianisch (2020 als Schaltjahr für 3019? 2018-09-23 bis 2019-05-01 = 220 Tage;
-    # data.py zählt Tag 0 = Sep 23, Tag 156 = Feb 26, Tag 159 = Feb 29, Tag 162 = Mar 2, Tag 175 = Mar 15, Tag 185 = Mar 25, Tag 222 = May 1).
-    # Ab 1. März 3019: Mar 2 = 162 -> Mar 1 = 161, Apr 1 = 192, May 1 = 222!
-    if ta_y == 3019 and m >= 3:
-        cum = {3: 160, 4: 191, 5: 221, 6: 252, 7: 282, 8: 313, 9: 344, 10: 374, 11: 405, 12: 435}
-        return cum[m] + d
-    if ta_y == 3019 and m == 2:
-        return 130 + d  # Feb 26 -> 156, Feb 29 -> 159
-    if ta_y == 3019 and m == 1:
-        return 99 + d   # Jan 1 -> 100, Jan 15 -> 114, Jan 17 -> 116
-    if ta_y == 3018 and m >= 9:
-        cum = {9: -23, 10: 7, 11: 38, 12: 68}
-        return cum[m] + d  # Sep 23 -> 0, Oct 6 -> 13, Oct 20 -> 27, Dec 25 -> 93
-    # Außerhalb des Ringkriegs grob in Tagen relativ zu 3018.9.23
-    return (ta_y - 3018) * 365 + (m - 9) * 30 + (d - 23)
+# Datums-Umrechnung liegt zentral in ta_calendar.py (importiert als _mod_date_to_day)
 
 
 def import_title_history(data_dir):
