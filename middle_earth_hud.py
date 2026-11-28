@@ -889,8 +889,9 @@ class TileMap:
 
         screen_per_tile_x = (MAP_W / vw) / kx
         screen_per_tile_y = (MAP_H / vh) / ky
-        tile_dst_w = max(1, int(round(ts * screen_per_tile_x)))
-        tile_dst_h = max(1, int(round(ts * screen_per_tile_y)))
+        # Aufrunden verhindert 1-px-Lücken zwischen benachbarten Kacheln bei jedem Zoom (Review F8)
+        tile_dst_w = max(1, int(math.ceil(ts * screen_per_tile_x)))
+        tile_dst_h = max(1, int(math.ceil(ts * screen_per_tile_y)))
 
         missing = []
         cx_t = (px0 + px1) * 0.5 / ts
@@ -909,8 +910,10 @@ class TileMap:
                 raw = self.raw_cache.get(key)
                 if raw is not None:
                     self.raw_cache.move_to_end(key)
-                    # Einheitliche Zielgröße pro Zoomstufe für hohen Cache-Treffer beim Schieben!
-                    scaled = self._get_scaled(key, raw, tile_dst_w, tile_dst_h, fast_scale=fast_scale)
+                    # Einheitliche Zielgröße pro Zoomstufe, mindestens (dw, dh) -> garantiert null Kachellücken!
+                    tw = tile_dst_w if tile_dst_w >= dw else dw
+                    th = tile_dst_h if tile_dst_h >= dh else dh
+                    scaled = self._get_scaled(key, raw, tw, th, fast_scale=fast_scale)
                     surf.blit(scaled, (dst_x, dst_y))
                 else:
                     self._blit_fallback_for_tile(surf, level, tx, ty, dst_x, dst_y, dw, dh)

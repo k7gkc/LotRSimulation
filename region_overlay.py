@@ -498,13 +498,19 @@ class RegionOverlay:
 
         c = self._hl_cache.get(mode)
         if c is not None and c.get("zkey") == zkey:
+            vx0_c, vy0_c = c.get("vx0", 0.0), c.get("vy0", 0.0)
+            vw_c, vh_c = c.get("vw_cov", 0.0), c.get("vh_cov", 0.0)
+            inside_cov = (vx >= vx0_c - 1e-6 and vy >= vy0_c - 1e-6
+                          and vx + vw <= vx0_c + vw_c + 1e-6 and vy + vh <= vy0_c + vh_c + 1e-6)
             if c.get("surf") is None:
-                return
-            ox = int(round((c["vx0"] - vx) * dx))
-            oy = int(round((c["vy0"] - vy) * dy))
-            if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
-                surf.blit(c["surf"], (ox, oy))
-                return
+                if inside_cov:
+                    return
+            else:
+                ox = int(round((vx0_c - vx) * dx))
+                oy = int(round((vy0_c - vy) * dy))
+                if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
+                    surf.blit(c["surf"], (ox, oy))
+                    return
 
         if fast_zoom and c is not None and c.get("id_key") == (tier, idx):
             if c.get("surf") is not None:
@@ -534,7 +540,10 @@ class RegionOverlay:
             mask[~valid_y, :] = False
 
         if not np.any(mask):
-            self._hl_cache[mode] = {"zkey": zkey, "surf": None}
+            self._hl_cache[mode] = {
+                "zkey": zkey, "id_key": (tier, idx), "surf": None,
+                "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov,
+            }
             return
 
         # 1-px und 2-px scharfe Innenkontur direkt in Bildschirm-Pixeln
@@ -630,13 +639,19 @@ class RegionOverlay:
 
         c = self._sub_cache
         if c.get("zkey") == zkey:
+            vx0_c, vy0_c = c.get("vx0", 0.0), c.get("vy0", 0.0)
+            vw_c, vh_c = c.get("vw_cov", 0.0), c.get("vh_cov", 0.0)
+            inside_cov = (vx >= vx0_c - 1e-6 and vy >= vy0_c - 1e-6
+                          and vx + vw <= vx0_c + vw_c + 1e-6 and vy + vh <= vy0_c + vh_c + 1e-6)
             if c.get("surf") is None:
-                return
-            ox = int(round((c["vx0"] - vx) * dx))
-            oy = int(round((c["vy0"] - vy) * dy))
-            if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
-                surf.blit(c["surf"], (ox, oy))
-                return
+                if inside_cov:
+                    return
+            else:
+                ox = int(round((vx0_c - vx) * dx))
+                oy = int(round((vy0_c - vy) * dy))
+                if ox <= 0 and oy <= 0 and ox + c["surf"].get_width() >= map_w and oy + c["surf"].get_height() >= map_h:
+                    surf.blit(c["surf"], (ox, oy))
+                    return
 
         if fast_zoom:
             if c.get("surf") is not None:
@@ -665,7 +680,10 @@ class RegionOverlay:
             in_hall[~valid_y, :] = False
 
         if not np.any(in_hall):
-            self._sub_cache = {"zkey": zkey, "surf": None}
+            self._sub_cache = {
+                "zkey": zkey, "surf": None,
+                "vx0": vx0, "vy0": vy0, "vw_cov": vw_cov, "vh_cov": vh_cov,
+            }
             return
 
         # Dunkler Felsrahmen rund um die ausgehauenen Hallen
