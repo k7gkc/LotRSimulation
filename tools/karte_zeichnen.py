@@ -350,12 +350,14 @@ def build_biome_masks_half(import_dir, densities):
     }
 
 
-def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=None, mode="papier", buildings=None):
+def generate_all_symbols(
+    water_mask, heightmap, densities, stil, biome_masks=None, mode="papier", buildings=None, provinces=None,
+):
     """Erzeugt deterministisch alle Geländesymbole für ganz Mittelerde (in 1x-Koordinaten, Paket B.1).
     Jeder Eintrag ist (x, y, scale, kind, variant, detail_tier):
-      - detail_tier 0: Grundkarte (alle Kachelstufen 0..4)
-      - detail_tier 1: Siedlungen & Feldmuster (ab Stufe 3)
-      - detail_tier 2: Büsche, Grasbüschel, Felsbrocken (nur Stufe 4)
+      - detail_tier 0: Grundkarte (alle Kachelstufen 0..4 – große Städte laufen über CityIcons)
+      - detail_tier 1: Größere Dörfer/Orte & Haupt-Feldmuster (ab Stufe 3, Regionen-Zoom)
+      - detail_tier 2: Kleine Orte/Weiler, feine Felder, Büsche, Gras, Felsen (nur Stufe 4, Höchstzoom)
     """
     rng = np.random.default_rng(stil.get("seed", 3019))
     cfg = stil["symbole"]
@@ -597,20 +599,40 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         kind_fn=lambda x, y, v, r: ("dune", int(r.integers(0, 6))),
     )
 
-    # 5. Detail-Symbole für Stufe 3/4 (Paket B.1):
-    #    - Tier 1 (Stufe 3 & 4): Dörfer (Siedlungen aus map_object_data) + Feldmuster im Ackerland
-    #    - Tier 2 (nur Stufe 4): Büsche an Waldrändern/Hügeln, Grasbüschel, Felsbrocken
-    villages = []
+    # 5. Dreistufige Siedlungs- & Detail-Hierarchie (Paket B.1 + Nutzer-Feedback):
+    #    - Stufe 0–2 (Übersicht): nur große Städte/Festungen (über CityIcons zur Laufzeit)
+    #    - Tier 1 (ab Stufe 3, Regionen-Zoom): nur größere bewohnte Orte (Burgen/Städte, weit entzerrt) + Haupt-Ackerland
+    #    - Tier 2 (nur Stufe 4, Höchstzoom): kleine Dörfer/Weiler (restliche bewohnte Holdings), feine Felder, Büsche, Gras, Felsen
+    #    Unbewohnte Slots (`none`, `wastelands_holding`) werden NICHT mehr als Dörfer eingezeichnet.
+    villages_major = []
+    villages_minor = []
     if buildings:
-        # Große Städte aus city_icons aussparen, damit sie nicht mit Dörfern kollidieren
         try:
             from city_icons import CITIES as _CURATED_CITIES
             major_xy = [(float(c["x"]), float(c["y"])) for c in _CURATED_CITIES]
         except Exception:
             major_xy = []
-        v_grid = {}
-        v_cell = 26.0
+        provs = provinces or {}
+        major_holdings = {"city_holding", "castle_holding", "elven_holding", "dwarven_holding"}
+        minor_holdings = major_holdings | {"church_holding", "tribal_holding"}
+
+        def _too_close(grid, bx, by, cell):
+            gx_v, gy_v = int(bx // cell), int(by // cell)
+            c2 = cell * cell
+            for ny in range(gy_v - 1, gy_v + 2):
+                for nx in range(gx_v - 1, gx_v + 2):
+                    for ox_v, oy_v in grid.get((nx, ny), ()):
+                        if (bx - ox_v) ** 2 + (by - oy_v) ** 2 < c2:
+                            return True
+            return False
+
+        # Zuerst nach Priorität sortieren (Städte/Burgen vor Kirchen/Stämmen), unbewohnte Provinzen filtern
+        candidates = []
         for bid in sorted(buildings.keys(), key=lambda s: int(s) if str(s).isdigit() else 0):
+            pinfo = provs.get(str(bid))
+            holding = pinfo.get("holding") if isinstance(pinfo, dict) else None
+            if provs and holding not in minor_holdings:
+                continue
             bx, by = buildings[bid]
             ix, iy = int(round(bx)), int(round(by))
             if ix < 8 or ix >= w - 8 or iy < 8 or iy >= h - 8:
@@ -618,50 +640,63 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
             if no_tree[iy, ix]:
                 continue
             hx, hy = ix // 2, iy // 2
-            # Keine Dörfer in Mordor-Aschewüste, tiefstem Sumpf oder Wüstenkern
             if mordor_half is not None and mordor_half[hy, hx] > 95:
                 continue
             if densities["wueste"][hy, hx] > 180 or densities["sumpf"][hy, hx] > 150:
                 continue
-            if any((bx - mx) ** 2 + (by - my) ** 2 < 20.0 ** 2 for mx, my in major_xy):
+            if any((bx - mx) ** 2 + (by - my) ** 2 < 24.0 ** 2 for mx, my in major_xy):
                 continue
-            gx_v, gy_v = int(bx // v_cell), int(by // v_cell)
-            too_close = False
-            for ny in range(gy_v - 1, gy_v + 2):
-                for nx in range(gx_v - 1, gx_v + 2):
-                    for ox_v, oy_v in v_grid.get((nx, ny), ()):
-                        if (bx - ox_v) ** 2 + (by - oy_v) ** 2 < v_cell * v_cell:
-                            too_close = True
-                            break
-                    if too_close:
-                        break
-                if too_close:
-                    break
-            if too_close:
-                continue
-            v_grid.setdefault((gx_v, gy_v), []).append((bx, by))
-            sc_v = float(rng.uniform(0.74, 1.06))
-            villages.append((float(bx), float(by), sc_v, "village", int(rng.integers(0, 6))))
+            is_major = (holding in major_holdings) if provs else True
+            prio = 0 if holding == "city_holding" else (1 if is_major else 2)
+            candidates.append((prio, float(bx), float(by), is_major))
+        candidates.sort(key=lambda t: t[0])
 
-    # Feldmuster im Ackerland (und rund um Dörfer auf fruchtbaren Ebenen) -> Tier 1 (Stufe 3 & 4)
-    farm_score = densities["ackerland"].astype(np.float32).copy()
-    # Auch fruchtbare Regionen um Dörfer im Auenland/Rohan/Gondor sanft anreichern
-    for vx_v, vy_v, _, _, _ in villages:
+        # Schritt 2 (Stufe 3): weit entzerrte größere Dörfer (Mindestabstand 78 px)
+        grid_major = {}
+        cell_major = 78.0
+        # Schritt 3 (Stufe 4): kleinere Orte & Weiler dazwischen (Mindestabstand 34 px zu allen Dörfern)
+        grid_all = {}
+        cell_minor = 34.0
+        for _, bx, by, is_major in candidates:
+            if is_major and not _too_close(grid_major, bx, by, cell_major):
+                grid_major.setdefault((int(bx // cell_major), int(by // cell_major)), []).append((bx, by))
+                grid_all.setdefault((int(bx // cell_minor), int(by // cell_minor)), []).append((bx, by))
+                sc_v = float(rng.uniform(0.84, 1.08))
+                villages_major.append((bx, by, sc_v, "village", int(rng.integers(0, 6))))
+            elif not _too_close(grid_all, bx, by, cell_minor):
+                grid_all.setdefault((int(bx // cell_minor), int(by // cell_minor)), []).append((bx, by))
+                sc_v = float(rng.uniform(0.68, 0.90))
+                villages_minor.append((bx, by, sc_v, "village", int(rng.integers(0, 6))))
+
+    # Feldmuster: grobe Hauptfelder im echten Ackerland -> Tier 1 (Stufe 3), feine Zusatzfelder -> Tier 2 (Stufe 4)
+    farm_base = densities["ackerland"].astype(np.float32).copy()
+    fields_major = _place_poisson_from_mask(
+        farm_base,
+        min_dist_1x=58.0,
+        threshold=68.0,
+        rng=rng,
+        max_count=2200,
+        exclude_mask=no_tree,
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.82, 1.12)),
+        kind_fn=lambda x, y, v, r: ("field_patch", int(r.integers(0, 6))),
+    )
+    farm_detail = farm_base.copy()
+    for vx_v, vy_v, _, _, _ in villages_major + villages_minor:
         hx, hy = int(vx_v) // 2, int(vy_v) // 2
         if 4 <= hx < mw - 4 and 4 <= hy < mh - 4:
             if (raw_leaf[hy, hx] < 70 and raw_pine[hy, hx] < 70 and mtn_score[hy, hx] < 40
                     and densities["wueste"][hy, hx] < 60):
-                farm_score[hy - 2:hy + 3, hx - 2:hx + 3] = np.maximum(
-                    farm_score[hy - 2:hy + 3, hx - 2:hx + 3], 72.0
+                farm_detail[hy - 2:hy + 3, hx - 2:hx + 3] = np.maximum(
+                    farm_detail[hy - 2:hy + 3, hx - 2:hx + 3], 72.0
                 )
-    fields = _place_poisson_from_mask(
-        farm_score,
-        min_dist_1x=28.0,
-        threshold=55.0,
+    fields_minor = _place_poisson_from_mask(
+        farm_detail,
+        min_dist_1x=32.0,
+        threshold=58.0,
         rng=rng,
-        max_count=9000,
+        max_count=5500,
         exclude_mask=no_tree,
-        scale_fn=lambda x, y, v, r: float(r.uniform(0.76, 1.14)),
+        scale_fn=lambda x, y, v, r: float(r.uniform(0.72, 1.06)),
         kind_fn=lambda x, y, v, r: ("field_patch", int(r.integers(0, 6))),
     )
 
@@ -721,7 +756,8 @@ def generate_all_symbols(water_mask, heightmap, densities, stil, biome_masks=Non
         (dunes, 0), (marshes, 0), (hills, 0),
         (leaves, 0), (pines, 0), (jungles, 0),
         (med_mtns, 0), (big_mtns, 0), (special_mtns, 0), (spiderwebs, 0),
-        (fields, 1), (villages, 1),
+        (fields_major, 1), (villages_major, 1),
+        (fields_minor, 2), (villages_minor, 2),
         (grasses, 2), (bushes, 2), (rocks, 2),
     ):
         for s in lst:
@@ -1344,6 +1380,11 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
     if os.path.isfile(obj_path):
         with open(obj_path, encoding="utf-8") as f:
             buildings = json.load(f).get("buildings", {})
+    provinces = {}
+    rt_path = os.path.join(import_dir, "region_tree.json")
+    if os.path.isfile(rt_path):
+        with open(rt_path, encoding="utf-8") as f:
+            provinces = json.load(f).get("provinces", {})
 
     print("[Zeichner] Erstelle Tolkien-Biom-Masken (Mordor, Düsterwald, Fangorn, Lothlórien, ...) ...", flush=True)
     biome_masks = build_biome_masks_half(import_dir, densities)
@@ -1353,7 +1394,8 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
 
     print("[Zeichner] Platziere Geländesymbole & Detail-Ebenen (Nord->Süd) ...", flush=True)
     sym_buckets, sym_bsize = generate_all_symbols(
-        water_mask, heightmap, densities, stil, biome_masks=biome_masks, mode=mode, buildings=buildings
+        water_mask, heightmap, densities, stil, biome_masks=biome_masks, mode=mode,
+        buildings=buildings, provinces=provinces,
     )
 
     # Flüsse räumlich bucketen
