@@ -909,14 +909,23 @@ class TileMap:
         if missing:
             missing.sort(key=lambda item: item[0])
             with self._lock:
-                # Aktuelle sichtbare Kacheln priorisieren (ersetzt veraltete Queue)
+                # Aktuelle sichtbare Kacheln priorisieren; verdrängte Kacheln aus _pending
+                # entfernen, damit sie bei Rückkehr wieder angefordert werden (Review F1).
+                vis_keys = [key for _, key in missing]
+                vis_set = set(vis_keys)
                 new_q = []
-                for _, key in missing:
+                for key in vis_keys:
                     if key not in self._pending:
                         self._pending.add(key)
                         new_q.append(key)
+                    elif key in self._wanted:
+                        new_q.append(key)
                 if new_q:
-                    self._wanted = new_q + [k for k in self._wanted if k not in set(new_q)][:16]
+                    old_rest = [k for k in self._wanted if k not in vis_set]
+                    kept = old_rest[:16]
+                    for dropped in old_rest[16:]:
+                        self._pending.discard(dropped)
+                    self._wanted = new_q + kept
                     self._wake.set()
         return True
 
