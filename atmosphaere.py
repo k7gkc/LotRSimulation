@@ -106,6 +106,148 @@ def _make_shadow_cloud(cols, w=96, h=60, seed_offset=0.0):
     return pygame.transform.smoothscale(raw, (w * 2, h * 2))
 
 
+def _make_eye_sprite(w=64, h=42):
+    """Backt einmalig ein filigranes, 4x-übersampeltes Auge von Barad-dûr:
+    spitz zulaufende Mandelform, flammende gold-rote Iris und hauchfeine,
+    spitz auslaufende schwarze Katzenpupille (kein grober Balken).
+    """
+    ss = 4
+    W, H = w * ss, h * ss
+    big = pygame.Surface((W, H), pygame.SRCALPHA)
+    cx, cy = W * 0.5, H * 0.5
+    rx, ry = W * 0.34, H * 0.24
+
+    # 1. Zarte Flammenzünglein rund um die Mandelform
+    for deg in range(0, 360, 18):
+        ang = math.radians(deg)
+        bx = cx + math.cos(ang) * rx * 0.96
+        by = cy + math.sin(ang) * ry * 0.96
+        flen = (0.16 + 0.14 * ((deg * 7) % 5) / 4.0) * min(W, H)
+        tx = bx + math.cos(ang) * flen
+        ty = by + math.sin(ang) * flen * 0.85 - (0.04 * H if math.sin(ang) < 0 else 0.0)
+        px_v, py_v = -math.sin(ang) * (2.6 * ss), math.cos(ang) * (2.6 * ss)
+        pygame.draw.polygon(big, (226, 62, 18, 155), [(bx - px_v, by - py_v), (tx, ty), (bx + px_v, by + py_v)])
+
+    # 2. Spitz zulaufende Mandel-Silhouette (äußerer Glutkranz + goldene Iris + heißer Kern)
+    def _almond(arx, ary, n=36):
+        pts = []
+        for i in range(n):
+            t = (i / float(n)) * math.pi * 2.0
+            c_t = math.cos(t)
+            s_t = math.sin(t)
+            # Spitze Ecken links und rechts durch sin^1.25 / Mandel-Formung
+            y_m = math.copysign(abs(s_t) ** 1.18, s_t) * ary * (1.0 - 0.18 * (c_t * c_t))
+            x_m = c_t * arx
+            pts.append((cx + x_m, cy + y_m))
+        return pts
+
+    pygame.draw.polygon(big, (206, 42, 16, 235), _almond(rx * 1.10, ry * 1.18))
+    pygame.draw.polygon(big, (246, 114, 24, 248), _almond(rx * 0.92, ry * 0.94))
+    pygame.draw.polygon(big, (255, 204, 68, 252), _almond(rx * 0.64, ry * 0.68))
+
+    # 3. Hauchfeine, oben und unten spitz zulaufende dunkle Schlitzpupille mit zartem Goldsaum
+    slit_h = ry * 0.88
+    slit_w_glow = max(2.2 * ss, rx * 0.12)
+    slit_w_core = max(1.15 * ss, rx * 0.062)
+    slit_glow = [
+        (cx, cy - slit_h * 1.05),
+        (cx + slit_w_glow, cy - slit_h * 0.25),
+        (cx + slit_w_glow, cy + slit_h * 0.25),
+        (cx, cy + slit_h * 1.05),
+        (cx - slit_w_glow, cy + slit_h * 0.25),
+        (cx - slit_w_glow, cy - slit_h * 0.25),
+    ]
+    slit_core = [
+        (cx, cy - slit_h * 0.96),
+        (cx + slit_w_core, cy - slit_h * 0.22),
+        (cx + slit_w_core, cy + slit_h * 0.22),
+        (cx, cy + slit_h * 0.96),
+        (cx - slit_w_core, cy + slit_h * 0.22),
+        (cx - slit_w_core, cy - slit_h * 0.22),
+    ]
+    pygame.draw.polygon(big, (255, 232, 128, 225), slit_glow)
+    pygame.draw.polygon(big, (18, 6, 8, 255), slit_core)
+
+    return pygame.transform.smoothscale(big, (w, h))
+
+
+def _make_eruption_plume(w=64, h=72):
+    """Backt einmalig eine organische, 4x-übersampelte Vulkan-Feuerfontäne mit weichen Flammenzungen
+    und Lavarinnen, die exakt aus der Basis (Kratermitte bei y = 0.78*h) aufsteigt.
+    """
+    ss = 4
+    W, H = w * ss, h * ss
+    big = pygame.Surface((W, H), pygame.SRCALPHA)
+    cx, by = W * 0.5, H * 0.78
+
+    # Sanfte Rauch- und Glutschleier im Hintergrund
+    for dx, dy, rad, col in (
+        (-0.08 * W, -0.32 * H, 0.22 * W, (62, 46, 42, 115)),
+        (0.10 * W,  -0.44 * H, 0.25 * W, (52, 40, 38, 95)),
+        (0.0,       -0.20 * H, 0.24 * W, (216, 54, 18, 125)),
+    ):
+        pygame.draw.circle(big, col, (int(cx + dx), int(by + dy)), int(rad))
+
+    # Organische, gebogene Feuerzungen direkt aus dem Krater (kein starres Dreieck!)
+    tongues = [
+        (-0.14, 0.02, -0.22, -0.40, -0.05, -0.14, (224, 58, 18, 225)),
+        (0.14,  0.02,  0.20, -0.44,  0.05, -0.14, (224, 58, 18, 225)),
+        (-0.11, 0.02, -0.03, -0.62,  0.11,  0.02, (238, 86, 22, 240)),
+        (-0.07, 0.01,  0.02, -0.50,  0.07,  0.01, (255, 168, 42, 245)),
+        (-0.04, 0.00,  0.00, -0.34,  0.04,  0.00, (255, 232, 122, 252)),
+    ]
+    for x0f, y0f, txf, tyf, x1f, y1f, col in tongues:
+        pts = [
+            (cx + x0f * W, by + y0f * H),
+            (cx + (x0f * 0.7 + txf * 0.3) * W, by + tyf * 0.45 * H),
+            (cx + txf * W, by + tyf * H),
+            (cx + (x1f * 0.7 + txf * 0.3) * W, by + tyf * 0.45 * H),
+            (cx + x1f * W, by + y1f * H),
+            (cx, by + 0.04 * H),
+        ]
+        pygame.draw.polygon(big, col, pts)
+
+    # Zarte glühende Lavarinnen, die aus dem Kraterrand leicht hangabwärts fließen
+    for side in (-1.0, 1.0):
+        pts_l = [
+            (cx + side * 0.07 * W, by + 0.01 * H),
+            (cx + side * 0.14 * W, by + 0.09 * H),
+            (cx + side * 0.19 * W, by + 0.17 * H),
+        ]
+        pygame.draw.lines(big, (236, 78, 24, 210), False, pts_l, max(2, int(1.6 * ss)))
+        pygame.draw.lines(big, (255, 194, 64, 215), False, pts_l[:2], max(1, int(0.9 * ss)))
+
+    # Glühender Kratermund an der Basis
+    pygame.draw.ellipse(big, (238, 72, 22, 248), pygame.Rect(cx - 0.18 * W, by - 0.05 * H, 0.36 * W, 0.11 * H))
+    pygame.draw.ellipse(big, (255, 216, 92, 252), pygame.Rect(cx - 0.10 * W, by - 0.03 * H, 0.20 * W, 0.06 * H))
+    return pygame.transform.smoothscale(big, (w, h))
+
+
+def _make_beacon_flame(w=28, h=36):
+    """Backt einmalig eine feine, 4x-übersampelte Leuchtfeuer-Flamme (ohne gezackte 1x-Polygone)."""
+    ss = 4
+    W, H = w * ss, h * ss
+    big = pygame.Surface((W, H), pygame.SRCALPHA)
+    cx, by = W * 0.5, H * 0.78
+    outer = [
+        (cx - 0.28 * W, by),
+        (cx - 0.24 * W, by - 0.28 * H),
+        (cx - 0.04 * W, by - 0.64 * H),
+        (cx + 0.16 * W, by - 0.32 * H),
+        (cx + 0.28 * W, by),
+        (cx, by + 0.10 * H),
+    ]
+    inner = [
+        (cx - 0.15 * W, by - 0.02 * H),
+        (cx - 0.02 * W, by - 0.44 * H),
+        (cx + 0.15 * W, by - 0.02 * H),
+        (cx, by + 0.06 * H),
+    ]
+    pygame.draw.polygon(big, (244, 128, 30, 245), outer)
+    pygame.draw.polygon(big, (255, 232, 146, 252), inner)
+    return pygame.transform.smoothscale(big, (w, h))
+
+
 def _make_snow_swirl(rgb, size=64):
     """Erzeugt einmalig eine weiche weiße Schneewirbel-Surface mit Spiral-Schleiern."""
     raw = pygame.Surface((size, size), pygame.SRCALPHA)
@@ -168,6 +310,7 @@ class AtmosphereLayer:
         c_inner = tuple(bcols.get("glow_inner", (255, 198, 72)))
         self._glow_outer = _make_radial_glow(64, c_outer, power=1.8, peak_alpha=220)
         self._glow_inner = _make_radial_glow(32, c_inner, power=1.6, peak_alpha=240)
+        self._beacon_flame_base = _make_beacon_flame(28, 36)
         self._glow_scaled_cache = {}
 
         # C.2 Schatten aus Mordor (einmalig vorgebackene Niedrigauflösungs-Wolken)
@@ -228,12 +371,14 @@ class AtmosphereLayer:
             ecols = self._eye_cfg.get("colors", {})
             self._eye_glow_outer = _make_radial_glow(72, ecols.get("glow_outer", (186, 28, 22)), power=1.7, peak_alpha=235)
             self._eye_glow_core = _make_radial_glow(36, ecols.get("glow_core", (255, 118, 36)), power=1.5, peak_alpha=245)
+            self._eye_sprite_base = _make_eye_sprite(64, 42)
             self._ring_glow = _make_radial_glow(56, ecols.get("ring", (228, 46, 36)), power=1.8, peak_alpha=185)
         else:
             self._barad_nx = 0.0
             self._barad_ny = 0.0
             self._eye_glow_outer = None
             self._eye_glow_core = None
+            self._eye_sprite_base = None
             self._ring_glow = None
         # Laufzeit-Zustand C.4: entweder Echtzeit-Puls beim Abspielen oder enge Zeitleisten-Spanne beim Sprung
         self._eye_rt_moment = None
@@ -257,14 +402,15 @@ class AtmosphereLayer:
             self._erupt_glow_outer = _make_radial_glow(72, ec.get("magma_outer", (224, 58, 20)), power=1.55, peak_alpha=240)
             self._erupt_glow_core = _make_radial_glow(40, ec.get("magma_core", (255, 204, 72)), power=1.5, peak_alpha=250)
             self._erupt_ash = _make_radial_glow(64, ec.get("ash_plume", (58, 46, 42)), power=1.4, peak_alpha=190)
-            # 24 deterministische Glut-Funken für die Eruption
+            self._erupt_plume_base = _make_eruption_plume(64, 72)
+            # 22 organisch gestreute Glut-Funken für die Eruption
             self._erupt_sparks = [
                 (
-                    math.radians(-145 + (i * 110.0 / 23.0)),
-                    0.55 + 0.55 * ((i * 0.6180339) % 1.0),
-                    (i * 0.273) % 1.0,
+                    math.radians(-132 + ((i * 73) % 85)),
+                    0.48 + 0.62 * ((i * 0.6180339) % 1.0),
+                    (i * 0.371) % 1.0,
                 )
-                for i in range(24)
+                for i in range(22)
             ]
         else:
             self._erupt_nx = 0.0
@@ -298,6 +444,18 @@ class AtmosphereLayer:
         except (OSError, ValueError):
             return None
         return cls(cfg)
+
+    def _scaled_rect_sprite(self, key, base_surf, target_w, target_h):
+        tw = max(8, min(260, int(round(target_w / 2.0)) * 2))
+        th = max(8, min(260, int(round(target_h / 2.0)) * 2))
+        ck = (key, tw, th)
+        cached = self._glow_scaled_cache.get(ck)
+        if cached is None:
+            if len(self._glow_scaled_cache) > 128:
+                self._glow_scaled_cache.clear()
+            cached = pygame.transform.smoothscale(base_surf, (tw, th))
+            self._glow_scaled_cache[ck] = cached
+        return cached
 
     def _scaled_sprite(self, key, base_surf, target_size):
         sz = max(6, min(280, int(round(target_size / 2.0)) * 2))
@@ -562,52 +720,40 @@ class AtmosphereLayer:
             return
 
         ix, iy = int(round(sx)), int(round(sy))
-        sc = max(0.75, min(2.0, 0.72 + zoom * 0.36))
+        sc = max(0.70, min(1.85, 0.65 + zoom * 0.32))
         ec = self._erupt_cfg.get("colors", {})
         c_spark = tuple(ec.get("spark", (255, 162, 48)))
         c_core = tuple(ec.get("magma_core", (255, 204, 72)))
-        c_outer = tuple(ec.get("magma_outer", (224, 58, 20)))
 
-        # 1. Aufsteigende dunkle Aschewolke über dem Krater
-        ash_sz = int(round((54.0 + 10.0 * math.sin(now * 3.8)) * sc))
+        # 1. Aufsteigende Aschewolke direkt über dem Krater
+        ash_sz = int(round((54.0 + 8.0 * math.sin(now * 3.4)) * sc))
         spr_a = self._scaled_sprite("erupt_ash", self._erupt_ash, ash_sz)
-        spr_a.set_alpha(min(255, int(round(175 * strength))))
-        surf.blit(spr_a, (ix - spr_a.get_width() // 2 + int(4 * sc), iy - spr_a.get_height() // 2 - int(18 * sc)))
+        spr_a.set_alpha(min(255, int(round(165 * strength))))
+        surf.blit(spr_a, (ix - spr_a.get_width() // 2 + int(4 * sc), iy - spr_a.get_height() // 2 - int(16 * sc)))
 
-        # 2. Glühende Lavawolke & heißer Magmakern
-        pulse = 0.88 + 0.12 * math.sin(now * 9.5)
-        out_sz = int(round((62.0 + 10.0 * math.sin(now * 7.2)) * sc))
+        # 2. Weicher roter Magmaschein direkt am Kratermund
+        pulse = 0.88 + 0.12 * math.sin(now * 8.5)
+        out_sz = int(round((52.0 + 8.0 * math.sin(now * 6.4)) * sc))
         spr_o = self._scaled_sprite("erupt_out", self._erupt_glow_outer, out_sz)
-        spr_o.set_alpha(min(255, int(round(235 * strength * pulse))))
-        surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2 - int(6 * sc)))
+        spr_o.set_alpha(min(255, int(round(225 * strength * pulse))))
+        surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2 - int(4 * sc)))
 
-        core_sz = int(round((28.0 + 5.0 * math.sin(now * 11.4)) * sc))
-        spr_c = self._scaled_sprite("erupt_core", self._erupt_glow_core, core_sz)
-        spr_c.set_alpha(min(255, int(round(250 * strength))))
-        surf.blit(spr_c, (ix - spr_c.get_width() // 2, iy - spr_c.get_height() // 2 - int(8 * sc)))
+        # 3. Vorgebackene, 4x-übersampelte organische Feuerfontäne (Basis sitzt exakt IM Krater bei y = iy!)
+        pw = int(round((34.0 + 3.0 * math.sin(now * 9.0)) * sc))
+        ph = int(round((38.0 + 5.0 * math.sin(now * 10.5)) * sc))
+        spr_p = self._scaled_rect_sprite("erupt_plume", self._erupt_plume_base, pw, ph)
+        spr_p.set_alpha(min(255, int(round(248 * strength))))
+        # Basis im Sprite liegt bei 0.78 * ph -> exakt auf Kratermitte (ix, iy) ausrichten!
+        surf.blit(spr_p, (ix - spr_p.get_width() // 2, iy - int(round(spr_p.get_height() * 0.78))))
 
-        # 3. Aufschießende Lava-Fontäne & fliegende Glut-Funken
-        jet_h = (16.0 + 5.0 * math.sin(now * 12.0)) * sc
-        jet_w = 4.6 * sc
-        pygame.draw.polygon(surf, c_outer, [
-            (ix - jet_w, iy - 4 * sc),
-            (ix - jet_w * 0.45, iy - jet_h * 0.7),
-            (ix + math.sin(now * 8.0) * 2.0 * sc, iy - jet_h),
-            (ix + jet_w * 0.45, iy - jet_h * 0.7),
-            (ix + jet_w, iy - 4 * sc),
-        ])
-        pygame.draw.polygon(surf, c_core, [
-            (ix - jet_w * 0.5, iy - 4 * sc),
-            (ix, iy - jet_h * 0.72),
-            (ix + jet_w * 0.5, iy - 4 * sc),
-        ])
-        for ang, spd, ph in self._erupt_sparks:
-            t = (now * spd * 1.15 + ph) % 1.0
-            dist = (6.0 + 30.0 * t) * sc
+        # 4. Feine organische Glut-Funken direkt aus dem Krater aufsteigend
+        for ang, spd, ph_s in self._erupt_sparks:
+            t = (now * spd * 0.95 + ph_s) % 1.0
+            dist = (3.0 + 24.0 * t) * sc
             px = ix + math.cos(ang) * dist
-            py = iy - 7.0 * sc + math.sin(ang) * dist + (t * t * 14.0 * sc)
-            col = c_core if t < 0.35 else c_spark
-            r_sp = max(1, int(round((2.2 - t * 1.3) * min(1.5, sc))))
+            py = iy - 1.0 * sc + math.sin(ang) * dist + (t * t * 11.0 * sc)
+            col = c_core if t < 0.32 else c_spark
+            r_sp = 1 if (t > 0.45 or sc < 1.2) else 2
             pygame.draw.circle(surf, col, (int(round(px)), int(round(py))), r_sp)
 
     def shadow_state(self, day):
@@ -920,13 +1066,13 @@ class AtmosphereLayer:
         # Ab Zoom >= 1,45 wird das Barad-dûr-Turm-Icon gezeichnet -> das Auge sitzt exakt
         # oben zwischen den beiden Turmhörnern (ca. 0,77 * Icon-Höhe über dem Turmfuß), nicht darunter!
         if zoom >= 1.45:
-            base_px = 28 if zoom < 2.5 else 34
-            tower_px = max(20, min(46, int(round(base_px * 1.24 / 2.0) * 2)))
-            crown_off = tower_px * 0.77 * min(1.0, (zoom - 1.45) / 0.15 + 0.5)
+            base_px = 24 if zoom < 2.5 else 30
+            tower_px = max(18, min(42, int(round(base_px * 1.24 / 2.0) * 2)))
+            crown_off = tower_px * 0.78 * min(1.0, (zoom - 1.45) / 0.15 + 0.5)
         else:
             crown_off = 0.0
         bd_y = bd_y_base - crown_off
-        scale_z = max(0.8, min(1.9, 0.78 + zoom * 0.32))
+        scale_z = max(0.75, min(1.65, 0.72 + zoom * 0.26))
 
         kind = st[0]
         if kind == "extinction":
@@ -954,25 +1100,19 @@ class AtmosphereLayer:
         pulse = 0.82 + 0.18 * math.sin(now * 5.6)
         strength = max(0.0, min(1.2, env * pulse))
 
-        # 1. Pulsierender roter Schein über Barad-dûr (mit schmaler dunkler Pupille im Glutkern)
+        # 1. Pulsierender roter Schein + filigranes 4x-übersampeltes Flammenauge über Barad-dûr
         if -120 <= bd_x <= map_w + 120 and -120 <= bd_y <= map_h + 120:
             ix, iy = int(round(bd_x)), int(round(bd_y))
-            outer_sz = int(round((68.0 + 14.0 * math.sin(now * 5.6)) * scale_z))
+            outer_sz = int(round((56.0 + 10.0 * math.sin(now * 5.6)) * scale_z))
             spr_o = self._scaled_sprite("eye_out", self._eye_glow_outer, outer_sz)
-            spr_o.set_alpha(min(255, int(round(245 * strength))))
+            spr_o.set_alpha(min(255, int(round(230 * strength))))
             surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2))
 
-            core_sz = int(round((32.0 + 6.0 * math.sin(now * 5.6 + 0.6)) * scale_z))
-            spr_c = self._scaled_sprite("eye_core", self._eye_glow_core, core_sz)
-            spr_c.set_alpha(min(255, int(round(255 * strength))))
-            surf.blit(spr_c, (ix - spr_c.get_width() // 2, iy - spr_c.get_height() // 2))
-
-            # Stilisierte schlitzförmige Pupille im Zentrum des Feuerscheins
-            erx = max(5, int(round(6.4 * scale_z)))
-            ery = max(3, int(round(4.0 * scale_z)))
-            pygame.draw.ellipse(surf, c_core, (ix - erx, iy - ery, erx * 2, ery * 2), max(1, int(round(1.4 * scale_z))))
-            slit_h = max(3, int(round(4.0 * scale_z)))
-            pygame.draw.line(surf, c_pupil, (ix, iy - slit_h), (ix, iy + slit_h), max(2, int(round(1.9 * scale_z))))
+            eye_w = int(round((22.0 + 2.5 * math.sin(now * 5.6)) * scale_z))
+            eye_h = int(round(eye_w * (42.0 / 64.0)))
+            spr_e = self._scaled_rect_sprite("eye_filigree", self._eye_sprite_base, eye_w, eye_h)
+            spr_e.set_alpha(min(255, int(round(250 * min(1.0, env * 1.1)))))
+            surf.blit(spr_e, (ix - spr_e.get_width() // 2, iy - spr_e.get_height() // 2))
 
         # 2. Kurzer pulsierender roter Ring um die Person mit dem Ring
         rb_x = (moment["nx"] * base_w - vx) * sx_scale
@@ -1090,29 +1230,13 @@ class AtmosphereLayer:
             spr_i.set_alpha(min(255, int(round(225 * min(1.25, intensity)))))
             surf.blit(spr_i, (ix - spr_i.get_width() // 2, iy - spr_i.get_height() // 2 - int(1 * scale_z)))
 
-            # 3. Gezeichnete Flammengestalt (dunkler Sockel + orange-goldene Zunge + heißer Kern)
-            r_base = max(2.2, 2.5 * scale_z * (1.0 + flare * 0.35))
-            h_flame = max(5.0, (6.2 + 1.1 * math.sin(now * 9.3 + phase)) * scale_z * (1.0 + flare * 0.45))
-            sway = math.sin(now * 7.4 + phase * 1.3) * (1.1 * scale_z)
-            pygame.draw.circle(surf, c_cairn, (ix, iy + max(1, int(round(r_base * 0.45)))), max(2, int(round(r_base * 0.85))))
-
-            flame_pts = [
-                (ix - r_base, iy + r_base * 0.25),
-                (ix - r_base * 0.65, iy - h_flame * 0.38),
-                (ix + sway, iy - h_flame),
-                (ix + r_base * 0.65, iy - h_flame * 0.38),
-                (ix + r_base, iy + r_base * 0.25),
-                (ix, iy + r_base * 0.65),
-            ]
-            pygame.draw.polygon(surf, c_mid, flame_pts)
-
-            core_pts = [
-                (ix - r_base * 0.52, iy + r_base * 0.1),
-                (ix + sway * 0.6, iy - h_flame * 0.62),
-                (ix + r_base * 0.52, iy + r_base * 0.1),
-                (ix, iy + r_base * 0.35),
-            ]
-            pygame.draw.polygon(surf, c_core, core_pts)
+            # 3. Filigrane, 4x-übersampelte Flammengestalt auf dezenter Feuerstelle
+            fw = max(8, int(round(10.5 * scale_z * (1.0 + flare * 0.35))))
+            fh = max(10, int(round((13.5 + 1.4 * math.sin(now * 9.3 + phase)) * scale_z * (1.0 + flare * 0.42))))
+            pygame.draw.circle(surf, c_cairn, (ix, iy + 1), max(1, int(round(1.8 * scale_z))))
+            spr_f = self._scaled_rect_sprite("b_flame", self._beacon_flame_base, fw, fh)
+            spr_f.set_alpha(min(255, int(round(248 * min(1.15, intensity)))))
+            surf.blit(spr_f, (ix - spr_f.get_width() // 2, iy - int(round(spr_f.get_height() * 0.78))))
 
     def _draw_beacon_tooltip(self, surf, mouse, map_w, map_h, lang, fonts):
         if not self._beacon_screen_hits:

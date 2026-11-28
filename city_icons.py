@@ -90,19 +90,19 @@ CITIES = [
 ]
 
 
-def _render_icon_sprite(kind, target_px=32):
-    """Zeichnet ein feines handgezeichnetes Stadt-/Festungs-/Wahrzeichen-Icon (3x Supersampling)."""
-    ss = 3
+def _render_icon_sprite(kind, target_px=30):
+    """Zeichnet ein filigranes handgezeichnetes Stadt-/Festungs-Miniaturicon (4x Supersampling, feine Sepia-Feder)."""
+    ss = 4
     w = target_px * ss
     h = target_px * ss
     s = pygame.Surface((w, h), pygame.SRCALPHA)
     cx, by = w // 2, int(h * 0.85)
     u = target_px * ss / 28.0
-    lw = max(2, int(round(1.25 * u)))
+    lw = max(1, int(round(0.82 * u)))
 
-    # Zarter Pergament-/Schatten-Sockel (außer bei großen freistehenden Bergen & Geisterpass)
+    # Sehr zarter, luftiger Grundschatten statt schwerer Scheibe
     if kind not in ("lonely_mountain", "caradhras_peak", "mount_doom_active", "mount_doom_dormant", "ghost_pass"):
-        pygame.draw.ellipse(s, (242, 232, 206, 178), pygame.Rect(cx - 11.2 * u, by - 4.2 * u, 22.4 * u, 7.6 * u))
+        pygame.draw.ellipse(s, (240, 230, 206, 118), pygame.Rect(cx - 10.2 * u, by - 3.2 * u, 20.4 * u, 5.8 * u))
 
     if kind == "lonely_mountain":
         # Erebor / Einsamer Berg: mächtiger, alleinstehender Zwillings-/Dreikamm-Gipfel mit Schneehaube & Zwergentor
@@ -241,27 +241,28 @@ def _render_icon_sprite(kind, target_px=32):
         pygame.draw.rect(s, INK, pygame.Rect(cx - 1.3 * u, by - 3.2 * u, 2.6 * u, 3.2 * u))
 
     elif kind == "dark_tower":
-        # Barad-dûr: gezackte schwarze Eisenfestung mit Doppelhörnern (verschwindet nach Tag 185)
-        base = [(cx - 8.6 * u, by), (cx - 5.5 * u, by - 11.5 * u), (cx + 5.5 * u, by - 11.5 * u), (cx + 8.6 * u, by)]
+        # Barad-dûr: schlanke, filigrane schwarze Eisenfestung mit feinen Strebepfeilern & Zacken-Hörnern
+        base = [(cx - 7.8 * u, by), (cx - 4.8 * u, by - 11.2 * u), (cx + 4.8 * u, by - 11.2 * u), (cx + 7.8 * u, by)]
         pygame.draw.polygon(s, DARK_IRON, base)
+        pygame.draw.polygon(s, (38, 32, 36), [(cx, by - 11.2 * u), (cx + 4.8 * u, by - 11.2 * u), (cx + 7.8 * u, by), (cx, by)])
         pygame.draw.polygon(s, INK_DARK, base, lw)
-        # Seitliche Strebepfeiler
-        for sx in (-6.5, 6.5):
+        # Feine gotische Strebepfeiler & Turm-Nadeln
+        for sx in (-5.8, 5.8):
             pygame.draw.polygon(s, INK_DARK, [
-                (cx + sx * u, by), (cx + sx * 0.85 * u, by - 14 * u), (cx + sx * 0.45 * u, by - 9 * u),
+                (cx + sx * u, by), (cx + sx * 0.84 * u, by - 14.5 * u), (cx + sx * 0.44 * u, by - 9.2 * u),
             ])
-        shaft = [(cx - 3.4 * u, by - 10.5 * u), (cx - 2.3 * u, by - 20.5 * u),
-                 (cx + 2.3 * u, by - 20.5 * u), (cx + 3.4 * u, by - 10.5 * u)]
+        shaft = [(cx - 3.0 * u, by - 10.5 * u), (cx - 1.9 * u, by - 20.8 * u),
+                 (cx + 1.9 * u, by - 20.8 * u), (cx + 3.0 * u, by - 10.5 * u)]
         pygame.draw.polygon(s, DARK_IRON, shaft)
+        pygame.draw.polygon(s, (38, 32, 36), [(cx, by - 20.8 * u), (cx + 1.9 * u, by - 20.8 * u), (cx + 3.0 * u, by - 10.5 * u), (cx, by - 10.5 * u)])
         pygame.draw.polygon(s, INK_DARK, shaft, lw)
-        # Zwei markante Zacken-Hörner oben
-        lh = [(cx - 2.6 * u, by - 19.5 * u), (cx - 4.2 * u, by - 26.2 * u), (cx - 1.0 * u, by - 21.0 * u)]
-        rh = [(cx + 2.6 * u, by - 19.5 * u), (cx + 4.2 * u, by - 26.2 * u), (cx + 1.0 * u, by - 21.0 * u)]
+        # Schlanke, spitz zulaufende Doppelhörner oben
+        lh = [(cx - 2.1 * u, by - 20.0 * u), (cx - 3.8 * u, by - 26.8 * u), (cx - 0.9 * u, by - 21.2 * u)]
+        rh = [(cx + 2.1 * u, by - 20.0 * u), (cx + 3.8 * u, by - 26.8 * u), (cx + 0.9 * u, by - 21.2 * u)]
         for horn in (lh, rh):
             pygame.draw.polygon(s, INK_DARK, horn)
-        # Dezentes Glut-Schimmern zwischen den Hörnern
-        pygame.draw.circle(s, EMBER, (int(cx), int(by - 23.0 * u)), max(2, int(1.6 * u)))
-        pygame.draw.circle(s, LAVA_HI, (int(cx), int(by - 23.0 * u)), max(1, int(0.8 * u)))
+        # Nur ein winziger subtiler Glutpunkt im Ruhezustand (beim Ring-Moment leuchtet das filigrane Auge darüber)
+        pygame.draw.circle(s, (186, 56, 22, 165), (int(cx), int(by - 23.2 * u)), max(1, int(0.9 * u)))
 
     elif kind == "orthanc":
         # Isengart: weiter schwarzer Ringwall + vierzackiger Obsidian-Turm Orthanc
@@ -582,8 +583,8 @@ class CityIcons:
             kind = city["kind"]
             if kind == "label_only":
                 continue
-            for base_px in (28, 34):
-                px = max(20, min(46, int(round(base_px * city["size"] / 2.0) * 2)))
+            for base_px in (24, 30):
+                px = max(18, min(42, int(round(base_px * city["size"] / 2.0) * 2)))
                 if (kind, px) not in seen:
                     seen.add((kind, px))
                     self._sprites[(kind, px)] = _render_icon_sprite(kind, px)
@@ -648,8 +649,8 @@ class CityIcons:
             fade = min(1.0, (zoom - t_min) / 0.30)
             kind = city["kind"]
             if kind != "label_only":
-                base_px = 28 if zoom < 2.5 else 34
-                px = max(20, min(46, int(round(base_px * city["size"] / 2.0) * 2)))
+                base_px = 24 if zoom < 2.5 else 30
+                px = max(18, min(42, int(round(base_px * city["size"] / 2.0) * 2)))
                 sp = self._get_sprite(kind, px)
                 ix = sx - px // 2
                 iy = sy - int(px * 0.80)
