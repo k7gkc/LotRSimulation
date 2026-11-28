@@ -41,7 +41,7 @@ def _match_mod_rule(rule, ev):
 class WarBorders:
     """Zeitabhängige politische Grenzen & Gebietskontrollen (Ringkrieg T.A. 3018–3019)."""
 
-    PAD_PX = 180   # Puffer-Rand für < 0,3 ms Blits beim Schieben
+    PAD_PX = 260   # Gestaffelter Puffer-Rand (entkoppelt von Routen/Regionen -> nie > 50 ms beim Schieben)
 
     def __init__(self, np_mod, prov_full, region_tree, title_history, cfg):
         self.np = np_mod

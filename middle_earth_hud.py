@@ -1257,7 +1257,31 @@ def _draw_ahead(layer, track, highlight, fade=False, offset=(0, 0), bounds=None)
         _thick_line(layer, ahead_col, piece, dw_core)
 
 
-_AHEAD_PAD = 180                   # Puffer-Rand für blitzschnelles Schieben ohne Neuzeichnen
+_AHEAD_PAD = 210                   # Gestaffelte Puffer-Ränder (entkoppelt von WarBorders/Regionen -> kein >50-ms-Spike)
+_TRAVEL_PAD = 145
+_PAD_REBUILT_FRAME = -1            # Verhindert, dass mehrere Puffer-Ebenen im selben Frame neu bauen
+_FRAME_COUNTER = 0
+
+
+def _routes_pad_bbox(pw, ph, ox, oy, pad=28):
+    """Begrenzt SS-Clearing & smoothscale auf die echte Bounding-Box der Routen (spart ~60% Pixel)."""
+    min_x, min_y = 1e9, 1e9
+    max_x, max_y = -1e9, -1e9
+    for pts in _screen_routes().values():
+        for x, y in pts:
+            if x < min_x: min_x = x
+            if x > max_x: max_x = x
+            if y < min_y: min_y = y
+            if y > max_y: max_y = y
+    if max_x < min_x:
+        return pygame.Rect(0, 0, 0, 0)
+    r = pygame.Rect(
+        int(math.floor(min_x + ox - pad)),
+        int(math.floor(min_y + oy - pad)),
+        int(math.ceil(max_x - min_x + 2 * pad)),
+        int(math.ceil(max_y - min_y + 2 * pad)),
+    )
+    return r.clip(pygame.Rect(0, 0, pw, ph))
 
 
 def _blit_scaled_pad(surf, cached, view):
@@ -1298,6 +1322,7 @@ def _blit_scaled_pad(surf, cached, view):
 def _blit_ahead_layer(surf, hovered, fast_zoom=False):
     """Zeichnet alle gestrichelten Voraus-Routen; verschiebt beim Panning per 1:1-Blit
     und skaliert während laufenden Zooms den vorhandenen Cache (< 0,5 ms)."""
+    global _PAD_REBUILT_FRAME
     hname = hovered["name"] if hovered else None
     zkey = (round(ZOOM, 4), round(_PX_PER_BASE_1X, 4), MAP_W, MAP_H, hname)
     cached = _SCREEN_CACHE.get("ahead_pad")
@@ -1308,25 +1333,39 @@ def _blit_ahead_layer(surf, hovered, fast_zoom=False):
         if abs(dx) <= _AHEAD_PAD and abs(dy) <= _AHEAD_PAD:
             surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
             return
+        if _PAD_REBUILT_FRAME == _FRAME_COUNTER and abs(dx) <= _AHEAD_PAD + 32 and abs(dy) <= _AHEAD_PAD + 32:
+            surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
+            return
 
     if fast_zoom and cached is not None and cached.get("hname") == hname:
         if _blit_scaled_pad(surf, cached, current_view()):
             return
 
+    _PAD_REBUILT_FRAME = _FRAME_COUNTER
+
     pw, ph = MAP_W + 2 * _AHEAD_PAD, MAP_H + 2 * _AHEAD_PAD
     big = _SCREEN_CACHE.get("big_ahead_pad")
+    prev_r = _SCREEN_CACHE.get("big_ahead_dirty")
     if big is None or big.get_size() != (pw * SS, ph * SS):
         big = _SCREEN_CACHE["big_ahead_pad"] = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
+    elif prev_r is not None and prev_r.w > 0 and prev_r.h > 0:
+        big.fill((0, 0, 0, 0), pygame.Rect(prev_r.x * SS, prev_r.y * SS, prev_r.w * SS, prev_r.h * SS))
     else:
         big.fill((0, 0, 0, 0))
-    bounds = (-24, -24, pw + 24, ph + 24)
+    dirty = _routes_pad_bbox(pw, ph, _AHEAD_PAD, _AHEAD_PAD)
+    _SCREEN_CACHE["big_ahead_dirty"] = dirty
+    bounds = (dirty.left - 24, dirty.top - 24, dirty.right + 24, dirty.bottom + 24)
     off = (_AHEAD_PAD, _AHEAD_PAD)
-    for track in TRACKS:
-        if track is not hovered:
-            _draw_ahead(big, track, False, fade=hovered is not None, offset=off, bounds=bounds)
-    if hovered is not None:
-        _draw_ahead(big, hovered, True, offset=off, bounds=bounds)
-    layer = pygame.transform.smoothscale(big, (pw, ph))
+    if dirty.w > 0 and dirty.h > 0:
+        for track in TRACKS:
+            if track is not hovered:
+                _draw_ahead(big, track, False, fade=hovered is not None, offset=off, bounds=bounds)
+        if hovered is not None:
+            _draw_ahead(big, hovered, True, offset=off, bounds=bounds)
+    layer = pygame.Surface((pw, ph), pygame.SRCALPHA)
+    if dirty.w > 0 and dirty.h > 0:
+        src = pygame.Rect(dirty.x * SS, dirty.y * SS, dirty.w * SS, dirty.h * SS)
+        layer.blit(pygame.transform.smoothscale(big.subsurface(src), dirty.size), dirty.topleft)
     vx, vy, vw, vh = current_view()
     vx0 = vx - _AHEAD_PAD / sc
     vy0 = vy - _AHEAD_PAD / sc
@@ -1510,6 +1549,7 @@ def _fan_out(pucks, near=14, radius=11):
 def draw_tracks(surf, day, fast_zoom=False):
     """All routes, their stations and current positions; the hovered route on top
     (the others fade into the parchment). Cached with a pan margin so panning & zooming stay < 2 ms."""
+    global _PAD_REBUILT_FRAME
     hovered = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
     fade = hovered is not None
     _blit_ahead_layer(surf, hovered, fast_zoom=fast_zoom)
@@ -1521,8 +1561,10 @@ def draw_tracks(surf, day, fast_zoom=False):
     if cached is not None and cached["tkey"] == tkey:
         dx = int(round((cached["cam_x"] - CAM_X) * sc))
         dy = int(round((cached["cam_y"] - CAM_Y) * sc))
-        if abs(dx) <= _AHEAD_PAD and abs(dy) <= _AHEAD_PAD:
-            surf.blit(cached["surf"], (dx - _AHEAD_PAD, dy - _AHEAD_PAD))
+        if (abs(dx) <= _TRAVEL_PAD and abs(dy) <= _TRAVEL_PAD) or (
+            _PAD_REBUILT_FRAME == _FRAME_COUNTER and abs(dx) <= _TRAVEL_PAD + 32 and abs(dy) <= _TRAVEL_PAD + 32
+        ):
+            surf.blit(cached["surf"], (dx - _TRAVEL_PAD, dy - _TRAVEL_PAD))
             if hovered is not None:
                 placed = []
                 for loc in cached["first"]:
@@ -1537,14 +1579,21 @@ def draw_tracks(surf, day, fast_zoom=False):
                     _draw_label(surf, world(LOCATIONS[loc]), tr_location(LANG, loc), placed)
             return
 
-    pw, ph = MAP_W + 2 * _AHEAD_PAD, MAP_H + 2 * _AHEAD_PAD
+    _PAD_REBUILT_FRAME = _FRAME_COUNTER
+
+    pw, ph = MAP_W + 2 * _TRAVEL_PAD, MAP_H + 2 * _TRAVEL_PAD
     big = _SCREEN_CACHE.get("big_travel_pad")
+    prev_r = _SCREEN_CACHE.get("big_travel_dirty")
     if big is None or big.get_size() != (pw * SS, ph * SS):
         big = _SCREEN_CACHE["big_travel_pad"] = pygame.Surface((pw * SS, ph * SS), pygame.SRCALPHA)
+    elif prev_r is not None and prev_r.w > 0 and prev_r.h > 0:
+        big.fill((0, 0, 0, 0), pygame.Rect(prev_r.x * SS, prev_r.y * SS, prev_r.w * SS, prev_r.h * SS))
     else:
         big.fill((0, 0, 0, 0))
 
-    ox, oy = _AHEAD_PAD, _AHEAD_PAD
+    ox, oy = _TRAVEL_PAD, _TRAVEL_PAD
+    dirty = _routes_pad_bbox(pw, ph, ox, oy, pad=36)
+    _SCREEN_CACHE["big_travel_dirty"] = dirty
 
     def _shift(pts):
         return [(x + ox, y + oy) for x, y in pts]
@@ -1598,8 +1647,11 @@ def draw_tracks(surf, day, fast_zoom=False):
         if pos is not None and track_active(hovered, day):
             _draw_puck(big, pos, hovered["color"], True, icon=hovered.get("icon", "star"))
 
-    # Nur relevanten Ausschnitt (inkl. Padding) glatt herunterskalieren
-    layer = pygame.transform.smoothscale(big, (pw, ph))
+    # Nur relevanten Ausschnitt (Bounding-Box der Routen inkl. Padding) glatt herunterskalieren
+    layer = pygame.Surface((pw, ph), pygame.SRCALPHA)
+    if dirty.w > 0 and dirty.h > 0:
+        src = pygame.Rect(dirty.x * SS, dirty.y * SS, dirty.w * SS, dirty.h * SS)
+        layer.blit(pygame.transform.smoothscale(big.subsurface(src), dirty.size), dirty.topleft)
     vx, vy, vw, vh = current_view()
     _SCREEN_CACHE["travel_pad"] = {
         "tkey": tkey, "hname": hname, "cam_x": CAM_X, "cam_y": CAM_Y,
@@ -2915,6 +2967,8 @@ def main():
                 minute = TOTAL_RUNTIME; playing = False
 
         day = minute_to_day(minute)
+        global _FRAME_COUNTER
+        _FRAME_COUNTER += 1
         zooming = is_zooming()
         draw_map_background(screen, bg, sharp, tile_map, fast_zoom=zooming)
         screen.set_clip(pygame.Rect(0, 0, MAP_W, MAP_H))

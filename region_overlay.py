@@ -40,7 +40,7 @@ _CULTURE_PALETTE = [
 class RegionOverlay:
     """Volles 8192x5632-Mmap-Provinzraster für scharfes Screen-Space-Rendering & Detailinfos."""
 
-    PAD_PX = 180
+    PAD_PX = 190   # Gestaffelter Puffer-Rand (entkoppelt von WarBorders & Routen)
 
     def __init__(self, np_mod, prov_full, region_tree, custom_names, region_infos):
         self.np = np_mod
