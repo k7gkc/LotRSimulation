@@ -20,19 +20,23 @@ _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_JSON = os.path.join(_BASE_DIR, "atmosphaere.json")
 
 
-def _make_radial_glow(size, rgb, power=2.0, peak_alpha=210):
-    """Erzeugt einmalig eine weiche radiale Licht-Surface (ohne numpy/PIL)."""
+def _make_radial_glow(size, rgb, power=2.0, peak_alpha=225):
+    """Erzeugt einmalig eine samtweiche radiale Licht-Surface (Pixel-genauer Abfall, ohne Ringe)."""
     surf = pygame.Surface((size, size), pygame.SRCALPHA)
     half = size / 2.0
     r0, g0, b0 = int(rgb[0]), int(rgb[1]), int(rgb[2])
-    steps = max(12, size // 2)
-    for i in range(steps, 0, -1):
-        frac = i / steps
-        rad = max(1, int(round(frac * half)))
-        # Weicher Abfall von innen nach außen (additive Ringe durch direkte Deckung vermeiden)
-        alpha = int(round(peak_alpha * ((1.0 - frac) ** power) * 0.24))
-        if alpha > 0:
-            pygame.draw.circle(surf, (r0, g0, b0, min(255, alpha)), (int(half), int(half)), rad)
+    px = pygame.PixelArray(surf)
+    for y in range(size):
+        dy = (y + 0.5 - half) / half
+        for x in range(size):
+            dx = (x + 0.5 - half) / half
+            dist = math.hypot(dx, dy)
+            if dist >= 1.0:
+                continue
+            a = int(round(peak_alpha * ((1.0 - dist) ** power)))
+            if a > 0:
+                px[x, y] = surf.map_rgb((r0, g0, b0, min(255, a)))
+    del px
     return surf
 
 
@@ -79,9 +83,9 @@ def _make_shadow_cloud(cols, w=96, h=60, seed_offset=0.0):
             if env <= 0.01:
                 continue
 
-            # Ost-West-Dichtegradient: Mordor (rechts) tiefer dunkel, Westfront transparenter
-            east_weight = 0.58 + 0.42 * _smoothstep(nx)
-            density = env * east_weight * (0.76 + 0.32 * noise)
+            # Ost-West-Dichtegradient: Mordor (rechts) tiefer dunkel, Westfront bis Gondor/Rohan klar sichtbar
+            east_weight = 0.74 + 0.26 * _smoothstep(nx)
+            density = env * east_weight * (0.80 + 0.28 * noise)
             density = max(0.0, min(1.0, density))
 
             # Farbverlauf: edge -> mid -> core
@@ -201,6 +205,44 @@ class AtmosphereLayer:
             self._snow_swirl = None
             self._snow_flakes = []
 
+        # C.4 Das Auge von Barad-dûr
+        self._eye_cfg = cfg.get("eye_of_sauron") or {}
+        self._eye_moments = []
+        if self._eye_cfg:
+            bd = self._eye_cfg.get("barad_dur_1x", [4342.2, 1801.4])
+            self._barad_nx = float(bd[0]) / self.map_w
+            self._barad_ny = float(bd[1]) / self.map_h
+            for m in self._eye_cfg.get("moments", []):
+                px, py = m["pos_1x"]
+                d0 = float(m.get("start_day", m.get("day", 0.0)))
+                d1 = float(m.get("end_day", m.get("day", d0)))
+                self._eye_moments.append({
+                    "id": m.get("id", ""),
+                    "name": m.get("name", {"de": "", "en": ""}),
+                    "start_day": d0,
+                    "end_day": d1,
+                    "nx": float(px) / self.map_w,
+                    "ny": float(py) / self.map_h,
+                    "triggers_extinction": bool(m.get("triggers_extinction", False)),
+                })
+            ecols = self._eye_cfg.get("colors", {})
+            self._eye_glow_outer = _make_radial_glow(72, ecols.get("glow_outer", (186, 28, 22)), power=1.7, peak_alpha=235)
+            self._eye_glow_core = _make_radial_glow(36, ecols.get("glow_core", (255, 118, 36)), power=1.5, peak_alpha=245)
+            self._ring_glow = _make_radial_glow(56, ecols.get("ring", (228, 46, 36)), power=1.8, peak_alpha=185)
+        else:
+            self._barad_nx = 0.0
+            self._barad_ny = 0.0
+            self._eye_glow_outer = None
+            self._eye_glow_core = None
+            self._ring_glow = None
+        # Laufzeit-Zustand C.4: entweder Echtzeit-Puls beim Abspielen oder enge Zeitleisten-Spanne beim Sprung
+        self._eye_rt_moment = None
+        self._eye_rt_start = None
+        self._eye_rt_dur = 3.0
+        self._eye_ext_start = None
+        self._eye_ext_done = False
+        self._eye_active_state = None  # ("pulse", moment, strength) | ("extinction", progress) | None
+
     @classmethod
     def load(cls, json_path=None):
         path = json_path or DEFAULT_JSON
@@ -242,6 +284,7 @@ class AtmosphereLayer:
             )
 
         self._update_beacons(minute, day, is_jump, t_now)
+        self._update_eye(day, playing, is_jump, t_now)
 
         self._last_minute = float(minute)
         self._last_day = float(day)
@@ -304,6 +347,98 @@ class AtmosphereLayer:
     def beacon_lit_count(self):
         """Anzahl aktuell brennender Leuchtfeuer (für Tests und Inspektion)."""
         return sum(1 for v in self._beacon_states if v > 0.05)
+
+    def _update_eye(self, day, playing, is_jump, now):
+        ecfg = self._eye_cfg
+        if not ecfg or not self._eye_moments:
+            self._eye_active_state = None
+            return
+
+        fall_day = float(ecfg.get("fall_day", 185.0))
+        pulse_dur = max(0.5, float(ecfg.get("pulse_duration_s", 3.0)))
+        doom_pulse_dur = max(0.5, float(ecfg.get("mount_doom_pulse_s", 1.8)))
+        ext_dur = max(0.5, float(ecfg.get("extinction_duration_s", 2.6)))
+        win_pre = float(ecfg.get("timeline_window_before", 0.16))
+        win_post = float(ecfg.get("timeline_window_after", 0.28))
+        ext_off0 = float(ecfg.get("extinction_window_start_offset", 0.16))
+        ext_off1 = float(ecfg.get("extinction_window_end_offset", 0.48))
+
+        # Rücksprung vor die Ringvernichtung setzt die einmalige Erlösch-Markierung zurück
+        if day < fall_day - win_pre:
+            self._eye_ext_done = False
+            self._eye_ext_start = None
+
+        if is_jump or not playing:
+            # Beim Springen oder im Pausen-Standbild exakter Zeitleistenzustand (keine nachgeholte Animation)
+            if is_jump:
+                self._eye_rt_moment = None
+                self._eye_rt_start = None
+                self._eye_ext_start = None
+            if day > fall_day + ext_off1:
+                self._eye_ext_done = True
+                self._eye_active_state = None
+                return
+            if fall_day + ext_off0 <= day <= fall_day + ext_off1:
+                u = (day - (fall_day + ext_off0)) / max(0.05, ext_off1 - ext_off0)
+                self._eye_active_state = ("extinction", max(0.0, min(1.0, u)))
+                return
+            for m in self._eye_moments:
+                hi = (fall_day + ext_off0) if m["triggers_extinction"] else (m["end_day"] + win_post)
+                if m["start_day"] - win_pre <= day <= hi:
+                    self._eye_active_state = ("pulse", m, 1.0)
+                    return
+            self._eye_active_state = None
+            return
+
+        # Kontinuierliches Abspielen: Momente beim Überschreiten kurz (~3 s Echtzeit) auslösen
+        prev_day = self._last_day if self._last_day is not None else day
+        if not self._eye_ext_done:
+            for m in self._eye_moments:
+                trig = m["start_day"]
+                if prev_day < trig <= day:
+                    self._eye_rt_moment = m
+                    self._eye_rt_start = now
+                    self._eye_rt_dur = doom_pulse_dur if m["triggers_extinction"] else pulse_dur
+                    break
+
+        # Aktiver Echtzeit-Puls (beim Abspielen)
+        if self._eye_rt_moment is not None and self._eye_rt_start is not None:
+            age = max(0.0, now - self._eye_rt_start)
+            if age <= self._eye_rt_dur:
+                # Weiches Ein- und Ausblenden innerhalb der 3 Sekunden
+                u = age / self._eye_rt_dur
+                env = min(1.0, u / 0.14) * min(1.0, (1.0 - u) / 0.22)
+                self._eye_active_state = ("pulse", self._eye_rt_moment, max(0.15, env))
+                return
+            # Schicksalsberg-Puls beendet -> einmaliges Erlöschen von Barad-dûr anschließen
+            was_doom = self._eye_rt_moment["triggers_extinction"]
+            self._eye_rt_moment = None
+            self._eye_rt_start = None
+            if was_doom and not self._eye_ext_done:
+                self._eye_ext_start = now
+
+        # Einmaliges Erlöschen nach der Vernichtung des Rings
+        if self._eye_ext_start is not None and not self._eye_ext_done:
+            age_e = max(0.0, now - self._eye_ext_start)
+            if age_e <= ext_dur:
+                self._eye_active_state = ("extinction", age_e / ext_dur)
+                return
+            self._eye_ext_start = None
+            self._eye_ext_done = True
+            self._eye_active_state = None
+            return
+
+        # Falls Ring bereits vernichtet wurde: danach kein Auge mehr
+        if self._eye_ext_done or day > fall_day + ext_off1:
+            self._eye_ext_done = True
+            self._eye_active_state = None
+            return
+
+        self._eye_active_state = None
+
+    def eye_state(self):
+        """Liefert den aktuellen Zustand von C.4 (für Tests und Inspektion)."""
+        return self._eye_active_state
 
     def shadow_state(self, day):
         """
@@ -543,14 +678,104 @@ class AtmosphereLayer:
                 r_dot = max(1, int(round(sz_f * min(1.6, 0.75 + zoom * 0.22))))
                 pygame.draw.circle(surf, c_flake, (int(round(fx)), int(round(fy))), r_dot)
 
+    def _draw_eye(self, surf, view, base_w, base_h, map_w, map_h, zoom, now, fast_zoom=False):
+        st = self._eye_active_state
+        if st is None or self._eye_glow_outer is None:
+            return
+        vx, vy, vw, vh = view
+        if vw <= 0 or vh <= 0:
+            return
+        sx_scale = map_w / vw
+        sy_scale = map_h / vh
+        ecols = self._eye_cfg.get("colors", {})
+        c_core = tuple(ecols.get("glow_core", (255, 118, 36)))
+        c_pupil = tuple(ecols.get("pupil", (24, 8, 8)))
+        c_ring = tuple(ecols.get("ring", (228, 46, 36)))
+        c_ash = tuple(ecols.get("ash", (74, 62, 58)))
+
+        bd_x = (self._barad_nx * base_w - vx) * sx_scale
+        bd_y = (self._barad_ny * base_h - vy) * sy_scale
+        scale_z = max(0.8, min(1.9, 0.78 + zoom * 0.32))
+
+        kind = st[0]
+        if kind == "extinction":
+            u = max(0.0, min(1.0, float(st[1])))
+            if -80 <= bd_x <= map_w + 80 and -80 <= bd_y <= map_h + 80:
+                ix, iy = int(round(bd_x)), int(round(bd_y))
+                # Zusammenfallendes rotes Glühen + sich auflösender dunkler Aschering
+                collapse = max(0.0, 1.0 - u)
+                if collapse > 0.05:
+                    sz = max(8, int(round(48.0 * scale_z * (0.25 + 0.85 * collapse))))
+                    spr = self._scaled_sprite("eye_out", self._eye_glow_outer, sz)
+                    spr.set_alpha(int(round(220 * (collapse ** 1.3))))
+                    surf.blit(spr, (ix - spr.get_width() // 2, iy - spr.get_height() // 2))
+                ash_r = max(4, int(round((10.0 + 36.0 * u) * scale_z)))
+                ash_alpha = int(round(170 * (1.0 - u)))
+                if ash_alpha > 8:
+                    ring_surf = pygame.Surface((ash_r * 2 + 8, ash_r * 2 + 8), pygame.SRCALPHA)
+                    rc = ash_r + 4
+                    pygame.draw.circle(ring_surf, (*c_ash, ash_alpha), (rc, rc), ash_r, max(2, int(round(3 * (1.0 - u * 0.6)))))
+                    surf.blit(ring_surf, (ix - rc, iy - rc))
+            return
+
+        # kind == "pulse"
+        _, moment, env = st
+        pulse = 0.82 + 0.18 * math.sin(now * 5.6)
+        strength = max(0.0, min(1.2, env * pulse))
+
+        # 1. Pulsierender roter Schein über Barad-dûr (mit schmaler dunkler Pupille im Glutkern)
+        if -120 <= bd_x <= map_w + 120 and -120 <= bd_y <= map_h + 120:
+            ix, iy = int(round(bd_x)), int(round(bd_y))
+            outer_sz = int(round((68.0 + 14.0 * math.sin(now * 5.6)) * scale_z))
+            spr_o = self._scaled_sprite("eye_out", self._eye_glow_outer, outer_sz)
+            spr_o.set_alpha(min(255, int(round(245 * strength))))
+            surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2))
+
+            core_sz = int(round((32.0 + 6.0 * math.sin(now * 5.6 + 0.6)) * scale_z))
+            spr_c = self._scaled_sprite("eye_core", self._eye_glow_core, core_sz)
+            spr_c.set_alpha(min(255, int(round(255 * strength))))
+            surf.blit(spr_c, (ix - spr_c.get_width() // 2, iy - spr_c.get_height() // 2))
+
+            # Stilisierte schlitzförmige Pupille im Zentrum des Feuerscheins
+            erx = max(5, int(round(6.4 * scale_z)))
+            ery = max(3, int(round(4.0 * scale_z)))
+            pygame.draw.ellipse(surf, c_core, (ix - erx, iy - ery, erx * 2, ery * 2), max(1, int(round(1.4 * scale_z))))
+            slit_h = max(3, int(round(4.0 * scale_z)))
+            pygame.draw.line(surf, c_pupil, (ix, iy - slit_h), (ix, iy + slit_h), max(2, int(round(1.9 * scale_z))))
+
+        # 2. Kurzer pulsierender roter Ring um die Person mit dem Ring
+        rb_x = (moment["nx"] * base_w - vx) * sx_scale
+        rb_y = (moment["ny"] * base_h - vy) * sy_scale
+        if -70 <= rb_x <= map_w + 70 and -70 <= rb_y <= map_h + 70:
+            rx, ry = int(round(rb_x)), int(round(rb_y))
+            halo_sz = int(round((34.0 + 6.0 * math.sin(now * 5.6)) * scale_z))
+            spr_r = self._scaled_sprite("eye_ring_glow", self._ring_glow, halo_sz)
+            spr_r.set_alpha(min(255, int(round(170 * strength))))
+            surf.blit(spr_r, (rx - spr_r.get_width() // 2, ry - spr_r.get_height() // 2))
+
+            # Zwei feine pulsierende rote Ringe um das Siegel des Ringträgers
+            r1 = max(12, int(round((14.5 + 2.4 * math.sin(now * 5.6)) * scale_z)))
+            wave = (now * 0.95) % 1.0
+            r2 = max(r1 + 2, int(round((14.0 + 14.0 * wave) * scale_z)))
+            dim = r2 * 2 + 8
+            rsurf = pygame.Surface((dim, dim), pygame.SRCALPHA)
+            rc = dim // 2
+            a1 = min(255, int(round(230 * strength)))
+            a2 = min(255, int(round(150 * (1.0 - wave) * env)))
+            pygame.draw.circle(rsurf, (*c_ring, a1), (rc, rc), r1, max(2, int(round(2.0 * min(1.4, scale_z)))))
+            if a2 > 10:
+                pygame.draw.circle(rsurf, (*c_ring, a2), (rc, rc), r2, 1)
+            surf.blit(rsurf, (rx - rc, ry - rc))
+
     def draw_over_routes(
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         mouse=None, lang="de", fonts=None, map_style="papier", fast_zoom=False,
     ):
-        """Zeichnet Leuchtfeuer (C.1), Caradhras-Schneesturm (C.3) und weitere Effekte über der Karte."""
+        """Zeichnet Leuchtfeuer (C.1), Caradhras-Schneesturm (C.3) und Das Auge (C.4) über der Karte."""
         now = time.perf_counter()
         self._draw_caradhras_storm(surf, view, base_w, base_h, map_w, map_h, zoom, day, now, fast_zoom=fast_zoom)
         self._draw_beacons(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
+        self._draw_eye(surf, view, base_w, base_h, map_w, map_h, zoom, now, fast_zoom=fast_zoom)
         if mouse is not None and fonts is not None and not fast_zoom:
             self._draw_beacon_tooltip(surf, mouse, map_w, map_h, lang, fonts)
 

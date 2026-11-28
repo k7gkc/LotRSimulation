@@ -62,6 +62,11 @@ def _jump_day(pygame, hud, day):
     return mouse_click(pygame, pos)
 
 
+def _jump_minute(pygame, hud, minute):
+    pos = x_for_minute(hud, minute)
+    return mouse_click(pygame, pos)
+
+
 # Beschreibungstexte für die HTML-Übersicht (erweiterbar für Pakete B–D)
 SHOT_META = {
     "01_start_1x_de":            ("Start 1× (Papier, DE)", "Ausgangslage Tag 0, Grenzen an"),
@@ -83,6 +88,21 @@ SHOT_META = {
     "17_mondschrift_nachher":    ("Mondschrift · Nachher (Tag 115)", "Westtor von Moria am 16. Jan. – Zeichen wieder erloschen"),
     "18_mondschrift_lorien_aktiv": ("Mondschrift · Lórien (Tag 145)", "Zweite Stelle: Silberschimmer im Garten von Lórien am 15. Feb."),
     "19_ebenen_und_hilfe":       ("Ebenen-Menü & Tasten-Hilfe (H)", "Aufgeklapptes Ebenen-Menü und Tasten-Hilfe (Regel 6)"),
+    "20_leuchtfeuer_vorher":     ("C.1 Leuchtfeuer · Vorher (Min 505)", "Vor der Zündung – alle 7 Gipfel in Anórien noch dunkel"),
+    "21_leuchtfeuer_aktiv":      ("C.1 Leuchtfeuer · Aktiv (Min 540)", "Alle 7 Leuchtfeuer brennen Ost -> West entlang des Weißen Gebirges"),
+    "22_leuchtfeuer_nachher":    ("C.1 Leuchtfeuer · Nachher (Tag 176)", "Nach der Schlacht auf dem Pelennor – alle Feuer erloschen"),
+    "23_schatten_vorher":        ("C.2 Schatten · Vorher (Tag 169)", "9. März – Gondor und Ithilien noch klar"),
+    "24_schatten_aktiv":         ("C.2 Schatten · Aktiv (Tag 173,5)", "Braungraue Wolke über Mordor, Ithilien & Gondor bis Rohan, unter Routen/Namen"),
+    "25_schatten_ohne_atmo":     ("C.2 Kontrolle · Atmosphäre AUS (Tag 173,5)", "Taste A aus – Karte ohne Atmosphäre unverändert klar"),
+    "26_schatten_nachher":       ("C.2 Schatten · Nachher (Tag 176)", "Nach dem 15. März – Schatten nach Osten gewichen"),
+    "27_caradhras_vorher":       ("C.3 Caradhras · Vorher (Tag 109)", "10. Jan. bei 2,2× – Pass noch schneefrei"),
+    "28_caradhras_aktiv_nah":    ("C.3 Caradhras · Aktiv 2,2× (Tag 110,5)", "11. Jan. ab Zoom 1,5 – deutliche Schneeschleier und wehende Flocken"),
+    "29_caradhras_aktiv_fern":   ("C.3 Caradhras · Aktiv 1,0× (Tag 110,5)", "11. Jan. unter Zoom 1,5 – dezenter kleiner weißer Wirbel am Pass"),
+    "30_caradhras_nachher":      ("C.3 Caradhras · Nachher (Tag 112,5)", "13. Jan. – Schneesturm abgeklungen"),
+    "31_auge_vorher":            ("C.4 Das Auge · Vorher (Tag 12)", "5. Okt. – kein Ring getragen, Barad-dûr ruhig"),
+    "32_auge_wetterspitze":      ("C.4 Das Auge · Wetterspitze (Tag 13)", "6. Okt. – roter Schein von Barad-dûr und roter Ring an der Wetterspitze"),
+    "33_auge_schicksalsberg":    ("C.4 Das Auge · Schicksalsberg (Tag 185)", "25. März – Blick auf den Schicksalsberg kurz vor der Vernichtung"),
+    "34_auge_erloschen":         ("C.4 Das Auge · Erloschen (Tag 186)", "Nach der Vernichtung des Rings – Barad-dûr erloschen, kein Auge mehr"),
 }
 
 
@@ -238,6 +258,104 @@ def _eigene_shots(ctx):
     ctx["shot_name"][0] = "19_ebenen_und_hilfe"
     yield []
     yield key_tap(pygame, pygame.K_h)
+    yield mouse_click(pygame, hud.layers_btn_rect().center)
+
+    # --- Paket C: Atmosphäre (Vorher / Aktiv / Nachher je Effekt) ---
+    # C.1 Leuchtfeuer von Gondor (Fokus Mitte der Kette zwischen Minas Tirith und Edoras)
+    hud.reset_view()
+    hud.CAM_X = (3955.0 / 8192.0) * hud.BASE_W
+    hud.CAM_Y = (1825.0 / 5632.0) * hud.BASE_H
+    hud.set_zoom(2.1)
+    yield _jump_minute(pygame, hud, 505.0)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "20_leuchtfeuer_vorher"
+    yield []
+
+    yield _jump_minute(pygame, hud, 540.0)
+    yield from _settle(4, 0.02)
+    ctx["shot_name"][0] = "21_leuchtfeuer_aktiv"
+    yield []
+
+    yield _jump_day(pygame, hud, 176.0)
+    yield from _settle(4, 0.02)
+    ctx["shot_name"][0] = "22_leuchtfeuer_nachher"
+    yield []
+
+    # C.2 Schatten aus Mordor (Gondor/Ithilien/Mordor/Rohan-Rand bei 1,25×)
+    hud.reset_view()
+    hud.CAM_X = (4080.0 / 8192.0) * hud.BASE_W
+    hud.CAM_Y = (1840.0 / 5632.0) * hud.BASE_H
+    hud.set_zoom(1.25)
+    yield _jump_day(pygame, hud, 169.0)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "23_schatten_vorher"
+    yield []
+
+    yield _jump_day(pygame, hud, 173.5)
+    yield from _settle(5, 0.02)
+    ctx["shot_name"][0] = "24_schatten_aktiv"
+    yield []
+
+    yield key_tap(pygame, pygame.K_a)
+    yield from _settle(3, 0.02)
+    ctx["shot_name"][0] = "25_schatten_ohne_atmo"
+    yield []
+    yield key_tap(pygame, pygame.K_a)
+
+    yield _jump_day(pygame, hud, 176.0)
+    yield from _settle(4, 0.02)
+    ctx["shot_name"][0] = "26_schatten_nachher"
+    yield []
+
+    # C.3 Schneesturm am Caradhras (Vorher, Aktiv 2,2×, Aktiv 1,0×, Nachher)
+    hud.reset_view()
+    hud.set_zoom(2.2, focus=loc_screen(hud, "Caradhras"))
+    yield _jump_day(pygame, hud, 109.0)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "27_caradhras_vorher"
+    yield []
+
+    yield _jump_day(pygame, hud, 110.5)
+    yield from _settle(4, 0.02)
+    ctx["shot_name"][0] = "28_caradhras_aktiv_nah"
+    yield []
+
+    hud.reset_view()
+    yield from _settle(6, 0.03)
+    ctx["shot_name"][0] = "29_caradhras_aktiv_fern"
+    yield []
+
+    hud.set_zoom(2.2, focus=loc_screen(hud, "Caradhras"))
+    yield _jump_day(pygame, hud, 112.5)
+    yield from _settle(6, 0.03)
+    ctx["shot_name"][0] = "30_caradhras_nachher"
+    yield []
+
+    # C.4 Das Auge von Barad-dûr (Vorher Tag 12, Wetterspitze Tag 13, Schicksalsberg Tag 185, Erloschen Tag 186)
+    hud.reset_view()
+    yield _jump_day(pygame, hud, 12.0)
+    yield from _settle(6, 0.03)
+    ctx["shot_name"][0] = "31_auge_vorher"
+    yield []
+
+    yield _jump_day(pygame, hud, 13.0)
+    yield from _settle(4, 0.02)
+    ctx["shot_name"][0] = "32_auge_wetterspitze"
+    yield []
+
+    hud.reset_view()
+    hud.CAM_X = (4310.0 / 8192.0) * hud.BASE_W
+    hud.CAM_Y = (1815.0 / 5632.0) * hud.BASE_H
+    hud.set_zoom(2.1)
+    yield _jump_minute(pygame, hud, 690.5)
+    yield from _settle(8, 0.03)
+    ctx["shot_name"][0] = "33_auge_schicksalsberg"
+    yield []
+
+    yield _jump_day(pygame, hud, 188.0)
+    yield from _settle(4, 0.02)
+    ctx["shot_name"][0] = "34_auge_erloschen"
+    yield []
 
     yield [ev(pygame, pygame.QUIT)]
 

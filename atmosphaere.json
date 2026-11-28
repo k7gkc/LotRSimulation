@@ -80,10 +80,10 @@
     "end_day": 175,
     "recede_span_days": 0.95,
     "bbox_1x_start": [4140.0, 1660.0, 4640.0, 2060.0],
-    "bbox_1x_peak": [3620.0, 1580.0, 4660.0, 2170.0],
+    "bbox_1x_peak": [3540.0, 1580.0, 4660.0, 2170.0],
     "drift_px_per_sec": 7.5,
-    "max_alpha_papier": 140,
-    "max_alpha_farbe": 152,
+    "max_alpha_papier": 158,
+    "max_alpha_farbe": 168,
     "colors": {
       "core": [48, 40, 35],
       "mid": [78, 67, 58],
@@ -110,5 +110,68 @@
       "flake": [255, 255, 255],
       "streak": [216, 232, 248]
     }
+  },
+  "eye_of_sauron": {
+    "name": {
+      "de": "Das Auge von Barad-dûr",
+      "en": "The Eye of Barad-dûr"
+    },
+    "barad_dur_1x": [4342.2, 1801.4],
+    "fall_date": "3019-03-25",
+    "fall_day": 185,
+    "pulse_duration_s": 3.0,
+    "mount_doom_pulse_s": 1.8,
+    "extinction_duration_s": 2.6,
+    "timeline_window_before": 0.16,
+    "timeline_window_after": 0.28,
+    "extinction_window_start_offset": 0.85,
+    "extinction_window_end_offset": 1.35,
+    "colors": {
+      "glow_outer": [186, 28, 22],
+      "glow_core": [255, 118, 36],
+      "pupil": [24, 8, 8],
+      "ring": [228, 46, 36],
+      "ash": [74, 62, 58]
+    },
+    "moments": [
+      {
+        "id": "bree",
+        "name": {"de": "Bree · Zum Tänzelnden Pony", "en": "Bree · The Prancing Pony"},
+        "date": "3018-09-29",
+        "day": 6,
+        "pos_1x": [3205.2, 1052.8]
+      },
+      {
+        "id": "weathertop",
+        "name": {"de": "Wetterspitze", "en": "Weathertop"},
+        "date": "3018-10-06",
+        "day": 13,
+        "pos_1x": [3330.0, 1050.0]
+      },
+      {
+        "id": "amon_hen",
+        "name": {"de": "Amon Hen", "en": "Amon Hen"},
+        "date": "3019-02-26",
+        "day": 156,
+        "pos_1x": [4018.0, 1649.0]
+      },
+      {
+        "id": "cirith_ungol",
+        "name": {"de": "Cirith Ungol · Sam trägt den Ring", "en": "Cirith Ungol · Sam bears the Ring"},
+        "start_date": "3019-03-13",
+        "start_day": 173,
+        "end_date": "3019-03-14",
+        "end_day": 174,
+        "pos_1x": [4234.0, 1849.0]
+      },
+      {
+        "id": "mount_doom",
+        "name": {"de": "Schicksalsberg", "en": "Mount Doom"},
+        "date": "3019-03-25",
+        "day": 185,
+        "pos_1x": [4309.0, 1822.0],
+        "triggers_extinction": true
+      }
+    ]
   }
 }
