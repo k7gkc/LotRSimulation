@@ -328,12 +328,11 @@ def _walk_dates_json(node, path, max_day, total_runtime, errors):
                     errors.append(f"{path}: {exc}")
 
         # Zeitfenster-Grenzen prüfen
+        min_allowed = -1.0 if node.get("allow_pre_start") else 0.0
         for k in ("day", "start_day", "end_day"):
             if k in node and isinstance(node[k], (int, float)):
-                # Hinweis: Tag -1 (22. Sep. 3018, z. B. Sarn-Furt vor Aufbruch) darf als Vorlauf nur erlaubt sein,
-                # falls explizit erlaubt; Standard-Grenze ist 0..max_day
-                if not (0 <= float(node[k]) <= max_day):
-                    errors.append(f"{path}.{k}={node[k]} liegt außerhalb der Zeitleiste 0..{int(max_day)}")
+                if not (min_allowed <= float(node[k]) <= max_day):
+                    errors.append(f"{path}.{k}={node[k]} liegt außerhalb der Zeitleiste {int(min_allowed)}..{int(max_day)}")
         if "start_day" in node and "end_day" in node:
             if float(node["start_day"]) > float(node["end_day"]):
                 errors.append(f"{path}: start_day ({node['start_day']}) > end_day ({node['end_day']})")

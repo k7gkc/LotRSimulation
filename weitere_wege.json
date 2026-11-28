@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "map_size": [8192, 5632],
+  "paths": [
+    {
+      "id": "black_riders",
+      "name": {"de": "Schwarze Reiter", "en": "Black Riders"},
+      "icon": "crown",
+      "color": [88, 74, 82],
+      "color_after_switch": null,
+      "switch_day": null,
+      "note": {
+        "de": "Suche nach dem Ring von der Sarn-Furt bis zur Furt des Bruinen",
+        "en": "Hunt for the Ring from Sarn Ford to the Ford of Bruinen"
+      },
+      "keyframes": [
+        {"date": "3018-09-22", "day": -1, "allow_pre_start": true, "pos_1x": [3123.1, 1157.8]},
+        {"date": "3018-09-23", "day": 0,  "pos_1x": [3048.0, 1086.0]},
+        {"day": 2.5,                      "pos_1x": [3002.0, 1044.0]},
+        {"date": "3018-09-29", "day": 6,  "pos_1x": [3073.7, 1067.3]},
+        {"date": "3018-09-30", "day": 7,  "pos_1x": [3205.2, 1052.8]},
+        {"date": "3018-10-03", "day": 10, "pos_1x": [3322.0, 1052.0]},
+        {"date": "3018-10-06", "day": 13, "pos_1x": [3330.0, 1050.0]},
+        {"day": 18.0,                     "pos_1x": [3455.0, 1056.0]},
+        {"day": 23.0,                     "pos_1x": [3548.0, 1064.0]},
+        {"date": "3018-10-20", "day": 27, "pos_1x": [3602.1, 1071.1]}
+      ]
+    },
+    {
+      "id": "gollum",
+      "name": {"de": "Gollum", "en": "Gollum"},
+      "icon": "eye_small",
+      "color": [126, 122, 94],
+      "color_after_switch": null,
+      "switch_day": null,
+      "note": {
+        "de": "Folgt den Gefährten ab Moria bis zu den Emyn Muil",
+        "en": "Trails the Fellowship from Moria to the Emyn Muil"
+      },
+      "keyframes": [
+        {"date": "3019-01-15", "day": 114, "pos_1x": [3697.5, 1301.5]},
+        {"date": "3019-01-20", "day": 119, "pos_1x": [3778.0, 1324.0]},
+        {"date": "3019-02-16", "day": 146, "pos_1x": [3848.0, 1368.0]},
+        {"day": 150.0,                     "pos_1x": [3912.0, 1432.0]},
+        {"day": 154.0,                     "pos_1x": [4004.0, 1520.0]},
+        {"day": 156.5,                     "pos_1x": [4048.0, 1574.0]},
+        {"date": "3019-02-29", "day": 159, "pos_1x": [4080.2, 1598.7]}
+      ]
+    },
+    {
+      "id": "uruk_hai",
+      "name": {"de": "Uruk-hai", "en": "Uruk-hai"},
+      "icon": "hand",
+      "color": [114, 92, 126],
+      "color_after_switch": null,
+      "switch_day": null,
+      "note": {
+        "de": "Gewaltmarsch mit Merry und Pippin bis zum Fangorn-Waldrand",
+        "en": "Forced march with Merry and Pippin to the eaves of Fangorn"
+      },
+      "keyframes": [
+        {"date": "3019-02-26", "day": 156, "pos_1x": [4018.0, 1649.0]},
+        {"date": "3019-02-27", "day": 157, "pos_1x": [3910.0, 1606.0]},
+        {"date": "3019-02-28", "day": 158, "pos_1x": [3778.0, 1560.0]},
+        {"day": 158.5,                     "pos_1x": [3706.0, 1538.0]},
+        {"date": "3019-02-29", "day": 159, "pos_1x": [3646.0, 1526.0]}
+      ]
+    },
+    {
+      "id": "corsair_fleet",
+      "name": {"de": "Flotte der Korsaren", "en": "Corsair Fleet"},
+      "name_after_switch": {"de": "Flotte (unter Aragorn)", "en": "Fleet (under Aragorn)"},
+      "icon": "ship",
+      "color": [132, 92, 74],
+      "color_after_switch": [84, 124, 166],
+      "switch_date": "3019-03-13",
+      "switch_day": 173,
+      "note": {
+        "de": "Fahrt ab Umbar nach Pelargir, ab 13. März unter Aragorn zum Harlond",
+        "en": "Sails from Umbar to Pelargir, then under Aragorn to Harlond"
+      },
+      "keyframes": [
+        {"date": "3019-03-01", "day": 161, "pos_1x": [3792.6, 2655.7]},
+        {"day": 162.2,                     "pos_1x": [3740.0, 2655.0]},
+        {"day": 163.5,                     "pos_1x": [3624.0, 2600.0]},
+        {"day": 165.0,                     "pos_1x": [3682.0, 2500.0]},
+        {"day": 167.0,                     "pos_1x": [3770.0, 2380.0]},
+        {"day": 169.0,                     "pos_1x": [3820.0, 2260.0]},
+        {"day": 170.5,                     "pos_1x": [3875.0, 2170.0]},
+        {"day": 171.8,                     "pos_1x": [3955.0, 2120.0]},
+        {"date": "3019-03-13", "day": 173, "pos_1x": [4027.4, 2057.3]},
+        {"day": 173.6,                     "pos_1x": [4089.4, 2035.6]},
+        {"day": 174.1,                     "pos_1x": [4118.5, 1985.4]},
+        {"day": 174.6,                     "pos_1x": [4103.4, 1941.5]},
+        {"date": "3019-03-15", "day": 175, "pos_1x": [4098.1, 1894.6]}
+      ]
+    },
+    {
+      "id": "morgul_host",
+      "name": {"de": "Heer aus Minas Morgul", "en": "Host of Minas Morgul"},
+      "icon": "mace",
+      "color": [138, 66, 60],
+      "color_after_switch": null,
+      "switch_day": null,
+      "note": {
+        "de": "Ausmarsch über Osgiliath und Rammas zur Schlacht auf dem Pelennor",
+        "en": "March via Osgiliath and the Rammas to the Battle of the Pelennor"
+      },
+      "keyframes": [
+        {"date": "3019-03-10", "day": 170, "pos_1x": [4205.0, 1854.0]},
+        {"day": 171.0,                     "pos_1x": [4168.0, 1866.0]},
+        {"date": "3019-03-12", "day": 172, "pos_1x": [4131.0, 1877.0]},
+        {"date": "3019-03-13", "day": 173, "pos_1x": [4119.5, 1882.0]},
+        {"date": "3019-03-14", "day": 174, "pos_1x": [4113.0, 1884.0]},
+        {"date": "3019-03-15", "day": 175, "pos_1x": [4117.3, 1883.5]}
+      ]
+    }
+  ]
+}

@@ -50,6 +50,8 @@ CITY_ICONS = None                 # Handgezeichnete Städte- & Festungs-Icons ab
 MAP_ART = None                    # Kartenschmuck (Kompassrose, Maßstab, Rahmen, Kartusche, Schiffe, B.2)
 MOON_RUNES = None                 # Versteckte Mondschrift (Moria-Westtor & Lórien-Spiegel, B.3)
 ATMOSPHERE = None                 # Atmosphäre auf der Zeitleiste (Leuchtfeuer, Schatten, Sturm, Auge, Paket C)
+OTHER_PATHS = None                # Weitere Wege (Schwarze Reiter, Gollum, Uruk-hai, Korsaren, Morgul, D.1)
+OTHER_PATH_ROWS = []              # [(pygame.Rect, path_id)] für Einzel-Umschalter in der Legende
 SHOW_WAR_BORDERS = True           # Dynamische Ringkrieg-Grenzen standardmäßig aktiv (Taste B)
 SHOW_MAP_ART = True               # Kartenschmuck standardmäßig aktiv (Taste K)
 SHOW_ATMOSPHERE = True            # Atmosphäre (Taste A, Paket C)
@@ -2486,22 +2488,27 @@ def draw_panel(surf, fonts, minute, day, playing):
     y += 10
 
     # Legend: every group's colour + name + aktuelles Gebiet (Schritt 6)
-    pygame.draw.line(surf, (70, 64, 60), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 10
-    surf.blit(fonts["panel_lbl"].render(tr(LANG, "legend"), True, HUD_DIM), (px + pad, y)); y += 21
+    has_other = OTHER_PATHS is not None
+    row_step = 32 if has_other else 43
+    name_dy = 16 if has_other else 22
+    sub_dy = row_step - name_dy
+    seal_r = 7 if has_other else 9
+    pygame.draw.line(surf, (70, 64, 60), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 8
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "legend"), True, HUD_DIM), (px + pad, y)); y += 18
     LEGEND_ROWS.clear()
     for track in TRACKS:
         active = track_active(track, day)
-        row = pygame.Rect(px + 8, y - 3, PANEL_W - 16, 44)
+        row = pygame.Rect(px + 8, y - 2, PANEL_W - 16, row_step)
         LEGEND_ROWS.append((row, track["name"]))
         if track["name"] == HOVER_TRACK:                  # hovered: highlight the row
             pygame.draw.rect(surf, PANEL_BG2, row, border_radius=6)
             pygame.draw.rect(surf, track["color"], row, 1, border_radius=6)
         col = track["color"] if active else (74, 70, 66)
-        legend_seal(surf, (px + pad + 7, y + 9), col, track.get("icon", "star"))
+        legend_seal(surf, (px + pad + 7, y + 8), col, track.get("icon", "star"), r=seal_r)
         name_col = HUD_TEXT if active else (104, 98, 92)
         lbl_txt = tr_track_name(LANG, track_label(track, day))
-        surf.blit(fonts["panel_med"].render(lbl_txt, True, name_col),
-                  (px + pad + 22, y)); y += 22
+        f_name = fonts["panel_sm"] if has_other else fonts["panel_med"]
+        surf.blit(f_name.render(lbl_txt, True, name_col), (px + pad + 22, y)); y += name_dy
         if active:
             reg = REGION_OV.group_region_label(track_position(track, day), LANG) if REGION_OV else ""
             if reg:
@@ -2518,28 +2525,59 @@ def draw_panel(surf, fonts, minute, day, playing):
         max_sub_w = PANEL_W - 2 * pad - 22
         while len(sub) > 10 and fonts["panel_sm"].size(sub)[0] > max_sub_w:
             sub = sub[:-2] + "…"
-        surf.blit(fonts["panel_sm"].render(sub, True, sub_col), (px + pad + 22, y)); y += 21
+        surf.blit(fonts["panel_sm"].render(sub, True, sub_col), (px + pad + 22, y)); y += sub_dy
 
     # Fallen characters (e.g. Boromir): one compact line each
     for f in FALLEN:
         fallen = day >= f["day"]
-        cx, cy = px + pad + 7, y + 9
+        cx, cy = px + pad + 7, y + 8
         fname, fnote, fwith = tr_fallen(LANG, f)
         if fallen:
-            pygame.draw.circle(surf, (40, 38, 46), (cx, cy), 11)
-            pygame.draw.circle(surf, (170, 175, 188), (cx, cy), 11, 1)
-            draw_symbol(surf, cx, cy, f["color"], f.get("symbol", "horn"), scale=0.95)
+            rr_f = 9 if has_other else 11
+            pygame.draw.circle(surf, (40, 38, 46), (cx, cy), rr_f)
+            pygame.draw.circle(surf, (170, 175, 188), (cx, cy), rr_f, 1)
+            draw_symbol(surf, cx, cy, f["color"], f.get("symbol", "horn"), scale=0.80 if has_other else 0.95)
             note = fnote
             name_col, note_col = HUD_TEXT, HUD_DIM
         else:
-            pygame.draw.circle(surf, (74, 70, 66), (cx, cy), 5)
+            pygame.draw.circle(surf, (74, 70, 66), (cx, cy), 4 if has_other else 5)
             note = fwith
             name_col, note_col = (104, 98, 92), (90, 86, 82)
-        surf.blit(fonts["panel_med"].render(fname, True, name_col), (px + pad + 22, y)); y += 22
+        f_name = fonts["panel_sm"] if has_other else fonts["panel_med"]
+        surf.blit(f_name.render(fname, True, name_col), (px + pad + 22, y)); y += name_dy
         max_sub_w = PANEL_W - 2 * pad - 22
         while len(note) > 10 and fonts["panel_sm"].size(note)[0] > max_sub_w:
             note = note[:-2] + "…"
-        surf.blit(fonts["panel_sm"].render(note, True, note_col), (px + pad + 22, y)); y += 21
+        surf.blit(fonts["panel_sm"].render(note, True, note_col), (px + pad + 22, y)); y += sub_dy
+
+    # Paket D.1: Weitere Wege (eigene Sektion, jeder Weg einzeln anklickbar/umschaltbar)
+    OTHER_PATH_ROWS.clear()
+    if OTHER_PATHS is not None and y + 36 < MAP_H - 26:
+        y += 4
+        pygame.draw.line(surf, (62, 56, 52), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 6
+        hdr_col = HUD_DIM if SHOW_OTHER_PATHS else (104, 98, 92)
+        surf.blit(fonts["panel_lbl"].render(tr(LANG, "other_paths_legend"), True, hdr_col), (px + pad, y)); y += 17
+        for entry in OTHER_PATHS.paths:
+            if y + 20 >= MAP_H - 24:
+                break
+            pid = entry["id"]
+            on = SHOW_OTHER_PATHS and OTHER_PATHS.is_enabled(pid)
+            active_p = OTHER_PATHS.path_active(entry, day)
+            row = pygame.Rect(px + 10, y - 1, PANEL_W - 20, 21)
+            OTHER_PATH_ROWS.append((row, pid))
+            # Kompakte Checkbox (ohne Unicode-Zeichen -> macOS-sicher)
+            cb = pygame.Rect(px + pad, y + 3, 11, 11)
+            pygame.draw.rect(surf, (44, 40, 48), cb, border_radius=2)
+            pygame.draw.rect(surf, GOLD if on else (92, 86, 80), cb, 1, border_radius=2)
+            if on:
+                pygame.draw.rect(surf, GOLD, cb.inflate(-4, -4), border_radius=1)
+            col = OTHER_PATHS.path_color(entry, day) if (on and active_p) else (88, 82, 76)
+            sp = OTHER_PATHS.get_seal_surface(col, entry["icon"], radius=6, faded=(not on or not active_p))
+            surf.blit(sp, (px + pad + 22 - sp.get_width() // 2, y + 8 - sp.get_height() // 2))
+            lbl = OTHER_PATHS.path_label(entry, day, LANG)
+            tcol = (HUD_TEXT if active_p else HUD_DIM) if on else (96, 90, 84)
+            surf.blit(fonts["panel_sm"].render(lbl, True, tcol), (px + pad + 34, y + 1))
+            y += 22
 
     status = tr(LANG, "playing") if playing else tr(LANG, "paused")
     surf.blit(fonts["panel_sm"].render(status, True, GOLD), (px + pad, MAP_H - 24))
@@ -2855,7 +2893,7 @@ def _toggle_map_style():
 # --------------------------------------------------------------------------- Main loop
 def main():
     global MAP_MODE, MAP_SRC_W, MAP_SRC_H, BASE_H, CAM_X, CAM_Y, _WINDOWED_SIZE
-    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES, ATMOSPHERE
+    global LANG, REGION_OV, WAR_BORDERS, MAP_LABELS, CITY_ICONS, MAP_ART, MOON_RUNES, ATMOSPHERE, OTHER_PATHS
     global SHOW_WAR_BORDERS, SHOW_MAP_ART, SHOW_ATMOSPHERE, SHOW_OTHER_PATHS, SHOW_BATTLES
     global LAYERS_MENU_OPEN, SHOW_HELP, SELECTED_REGION, MAP_STYLE
     args = parse_app_args()
@@ -2919,6 +2957,7 @@ def main():
         from kartenschmuck import MapArt
         from mondschrift import MoonRunes
         from atmosphaere import AtmosphereLayer
+        from weitere_wege import OtherPathsLayer
         REGION_OV = RegionOverlay.load(map_cfg["import_dir"])
         WAR_BORDERS = WarBorders.load(map_cfg["import_dir"], region_ov=REGION_OV)
         MAP_LABELS = MapLabels.load()
@@ -2926,6 +2965,7 @@ def main():
         MAP_ART = MapArt.load()
         MOON_RUNES = MoonRunes.load()
         ATMOSPHERE = AtmosphereLayer.load()
+        OTHER_PATHS = OtherPathsLayer.load()
     else:
         REGION_OV = None
         WAR_BORDERS = None
@@ -2934,6 +2974,7 @@ def main():
         MAP_ART = None
         MOON_RUNES = None
         ATMOSPHERE = None
+        OTHER_PATHS = None
 
     if raw is not None:
         bg = scale_background(raw)
@@ -3069,6 +3110,15 @@ def main():
                     SELECTED_REGION = None
                 elif _DETAIL_CARD_RECT is not None and _DETAIL_CARD_RECT.collidepoint(pos):
                     pass  # Klick im Detailfenster nicht an die Karte durchreichen
+                elif OTHER_PATHS is not None and SIDEBAR_OPEN and any(r.collidepoint(pos) for r, _ in OTHER_PATH_ROWS):
+                    for rr, pid in OTHER_PATH_ROWS:
+                        if rr.collidepoint(pos):
+                            if not SHOW_OTHER_PATHS:
+                                SHOW_OTHER_PATHS = True
+                                OTHER_PATHS.enabled[pid] = True
+                            else:
+                                OTHER_PATHS.toggle_path(pid)
+                            break
                 elif play_button_rect().collidepoint(pos):
                     if minute >= TOTAL_RUNTIME:
                         minute = 0.0
@@ -3172,6 +3222,11 @@ def main():
             CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG,
                             skip_names=hover_station_names, day=day)
         draw_waypoints(screen)
+        if OTHER_PATHS is not None and SHOW_OTHER_PATHS:
+            OTHER_PATHS.draw(
+                screen, day, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM,
+                fade_all=(HOVER_TRACK is not None), fast_zoom=zooming,
+            )
         draw_tracks(screen, day, fast_zoom=zooming)
         draw_fallen(screen, day)
         if MAP_LABELS is not None:
