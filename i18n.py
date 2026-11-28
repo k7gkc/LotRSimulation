@@ -236,6 +236,60 @@ def tr_location(lang, loc_en):
     return loc_en
 
 
+# Ortsangaben mit idiomatischer Präposition (Review F13: kein "bei Schwarzes Tor" / "bei Schicksalsberg")
+AT_LOCATION_DE = {
+    "Grey Havens": "an den Grauen Anfurten",
+    "Hobbiton": "in Hobbingen",
+    "Bree": "in Bree",
+    "Weathertop": "auf der Wetterspitze",
+    "Rivendell": "in Bruchtal",
+    "Caradhras": "am Caradhras",
+    "Moria": "in Moria",
+    "Khazad-dum": "in Khazad-dûm",
+    "Lothlorien": "in Lothlórien",
+    "Argonath": "an den Argonath",
+    "Amon Hen": "am Amon Hen",
+    "Emyn Muil": "im Emyn Muil",
+    "Dead Marshes": "in den Totensümpfen",
+    "Black Gate": "am Schwarzen Tor",
+    "Ithilien": "in Ithilien",
+    "Minas Morgul": "vor Minas Morgul",
+    "Cirith Ungol": "in Cirith Ungol",
+    "Mount Doom": "am Schicksalsberg",
+    "Barad-dur": "bei Barad-dûr",
+    "Fangorn": "im Fangorn",
+    "Isengard": "in Isengart",
+    "Edoras": "in Edoras",
+    "Helm's Deep": "in Helms Klamm",
+    "Dunharrow": "in Dunharg",
+    "Erech": "bei Erech",
+    "Pelargir": "in Pelargir",
+    "Minas Tirith": "in Minas Tirith",
+    "Cormallen": "bei Cormallen",
+}
+
+AT_LOCATION_EN = {
+    "Grey Havens": "at the Grey Havens",
+    "Dead Marshes": "in the Dead Marshes",
+    "Black Gate": "at the Black Gate",
+    "Emyn Muil": "in the Emyn Muil",
+    "Ithilien": "in Ithilien",
+    "Fangorn": "in Fangorn",
+    "Lothlorien": "in Lothlórien",
+    "Moria": "in Moria",
+}
+
+
+def tr_at_location(lang, loc_en):
+    if lang == "de":
+        if loc_en in AT_LOCATION_DE:
+            return AT_LOCATION_DE[loc_en]
+        return tr(lang, "at_prefix") + tr_location(lang, loc_en)
+    if loc_en in AT_LOCATION_EN:
+        return AT_LOCATION_EN[loc_en]
+    return tr(lang, "at_prefix") + loc_en
+
+
 def tr_fallen(lang, f):
     if lang == "de" and f["name"] in FALLEN_DE:
         d = FALLEN_DE[f["name"]]

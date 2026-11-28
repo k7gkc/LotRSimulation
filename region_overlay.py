@@ -256,7 +256,14 @@ class RegionOverlay:
         c_key = p.get("c")
         realm = self.title_name(r_key, lang)
         sub = self.title_name(d_key or c_key, lang)
-        if sub and realm and sub.lower() != realm.lower():
+        if sub and realm:
+            sub_low = sub.lower()
+            realm_low = realm.lower()
+            if sub_low == realm_low or realm_low in sub_low:
+                return sub
+            # Doppelklammern wie "Udûn (Schwarzes Tor) (Mordor)" vermeiden (Review F13)
+            if "(" in sub or "(" in realm:
+                return f"{sub} · {realm}"
             return f"{sub} ({realm})"
         return sub or realm
 
@@ -286,7 +293,7 @@ class RegionOverlay:
                 p = self.provs.get(mems[0], {})
                 rkey = self._realm_key_for_prov(p)
                 rname = self.title_name(rkey, lang)
-                if rname and rname.lower() != name.lower():
+                if rname and rname.lower() != name.lower() and rname.lower() not in name.lower():
                     parent = rname
         return (tier, idx, name, parent)
 

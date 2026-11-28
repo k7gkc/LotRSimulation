@@ -261,6 +261,10 @@ def _render_icon_sprite(kind, target_px=26):
     return pygame.transform.smoothscale(s, (target_px, target_px))
 
 
+def _norm_label_key(s):
+    return (s or "").strip().lower().replace("ó", "o").replace("û", "u").replace("ú", "u").replace("á", "a").replace("é", "e").replace("í", "i")
+
+
 class CityIcons:
     """Zeichnet handgezeichnete Städte- & Festungs-Icons ab Regionen-/Detail-Zoom."""
 
@@ -300,13 +304,17 @@ class CityIcons:
         self._caption_cache[text] = surf
         return surf
 
-    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de"):
-        """Zeichnet alle sichtbaren Stadt-/Festungs-Icons inkl. sauberer DE/EN-Beschriftung."""
+    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de", skip_names=None):
+        """Zeichnet alle sichtbaren Stadt-/Festungs-Icons inkl. sauberer DE/EN-Beschriftung.
+        Namen in `skip_names` (z. B. aktiv gezeigte Routen-Stationen beim Hover) blenden nur
+        die eigene Textbeschriftung aus, damit kein Ortsname doppelt erscheint (Review F9).
+        """
         if zoom < self.TIER1_ZOOM:
             return
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
             return
+        skip_norm = {_norm_label_key(n) for n in skip_names} if skip_names else None
 
         placed_caps = []
         for city in CITIES:
@@ -336,8 +344,10 @@ class CityIcons:
             else:
                 surf.blit(sp, (ix, iy))
 
-            # Feiner Stadtname direkt unter dem Icon (kollisionsfrei!)
+            # Feiner Stadtname direkt unter dem Icon (kollisionsfrei, nicht doppelt zu Routen-Hover!)
             name = city["en"] if lang == "en" else city["de"]
+            if skip_norm and _norm_label_key(name) in skip_norm:
+                continue
             cap = self._get_caption(name)
             crect = cap.get_rect(midtop=(sx, sy + 5))
             if crect.collidelist(placed_caps) < 0 and not (crect.left < 275 and crect.top < 72):

@@ -39,6 +39,10 @@ MORIA_CHAMBER_LABELS = [
 ]
 
 
+def _norm_label_key(s):
+    return (s or "").strip().lower().replace("ó", "o").replace("û", "u").replace("ú", "u").replace("á", "a").replace("é", "e").replace("í", "i")
+
+
 class MapLabels:
     """Dynamischer, gecachter Renderer für zweisprachige Kartenbeschriftungen."""
 
@@ -182,11 +186,12 @@ class MapLabels:
             self._sprite_cache.popitem(last=False)
         return surf
 
-    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de", map_style="papier", fast_zoom=False):
+    def draw(self, surf, view, base_w, base_h, map_w, map_h, zoom, lang="de", map_style="papier", fast_zoom=False, skip_names=None):
         """Zeichnet alle sichtbaren geografischen Beschriftungen in der aktuellen Sprache."""
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
             return
+        skip_norm = {_norm_label_key(n) for n in skip_names} if skip_names else None
         # Bildschirm-Pixel pro 1x-Datenpixel (8192 x 5632)
         px_per_1x = (map_w / vw) * (base_w / DATA_W)
         dark_names = {
@@ -223,6 +228,8 @@ class MapLabels:
             text = lb.get("en") if lang == "en" else lb.get("text")
             if not text:
                 text = lb.get("text", "")
+            if skip_norm and _norm_label_key(text) in skip_norm:
+                continue
             on_dark = (map_style == "farbe") and (lb.get("text", "") in dark_names or text in dark_names)
 
             if fast_zoom:

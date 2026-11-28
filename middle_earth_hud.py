@@ -36,7 +36,7 @@ import pygame
 import data as _data_mod
 from data import LOCATIONS, TRACKS, EVENTS, MAX_DAY, FILMS, TOTAL_RUNTIME, FALLEN
 from map_config import parse_app_args, resolve_map_selection
-from i18n import tr, tr_film, tr_track_name, tr_location, tr_fallen, tr_event
+from i18n import tr, tr_film, tr_track_name, tr_location, tr_at_location, tr_fallen, tr_event
 
 LANG = "de"                       # E3: Deutsch Standard, umschaltbar auf Englisch ('en')
 HOVER_REGION = None               # (tier, idx, name, parent) unter dem Mauszeiger
@@ -2303,7 +2303,7 @@ def draw_panel(surf, fonts, minute, day, playing):
             if reg:
                 sub = tr(LANG, "through_prefix") + reg
             else:
-                sub = tr(LANG, "at_prefix") + tr_location(LANG, nearest_location(track, day))
+                sub = tr_at_location(LANG, nearest_location(track, day))
         elif day < track["keyframes"][0][0]:
             bef = tr(LANG, "with_pippin") if track.get("before") == "with Pippin" else tr(LANG, "yet_to_set_out")
             sub = f"- {bef} -"
@@ -2900,10 +2900,17 @@ def main():
             if HOVER_REGION is not None and HOVER_TRACK is None:
                 if SELECTED_REGION is None or (HOVER_REGION[0], HOVER_REGION[1]) != SELECTED_REGION:
                     REGION_OV.draw_hover_highlight(screen, HOVER_REGION, view, BASE_W, BASE_H, MAP_W, MAP_H, fast_zoom=zooming)
+        hover_station_names = None
+        if HOVER_TRACK is not None:
+            ht_obj = next((t for t in TRACKS if t["name"] == HOVER_TRACK), None)
+            if ht_obj is not None:
+                hover_station_names = {tr_location(LANG, loc) for _, loc in _stations(ht_obj)}
         if MAP_LABELS is not None:
-            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG, map_style=MAP_STYLE, fast_zoom=zooming)
+            MAP_LABELS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG,
+                            map_style=MAP_STYLE, fast_zoom=zooming, skip_names=hover_station_names)
         if CITY_ICONS is not None:
-            CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG)
+            CITY_ICONS.draw(screen, view, BASE_W, BASE_H, MAP_W, MAP_H, ZOOM, LANG,
+                            skip_names=hover_station_names)
         draw_waypoints(screen)
         draw_tracks(screen, day, fast_zoom=zooming)
         draw_fallen(screen, day)
