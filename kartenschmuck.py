@@ -62,128 +62,85 @@ def _palette(map_style):
     }
 
 
-def _render_compass(px, cardinals, map_style):
-    """Handgezeichnete 16-strahlige Kompassrose (2x Supersampling)."""
+def _render_compass_labels(px, cardinals, map_style):
+    """Zweisprachige Himmelsrichtungen (N/O/S/W <-> N/E/S/W) passgenau um die direkt
+    in die Kartenkacheln gravierte Tolkien-Windrose (2x Supersampling).
+    """
     ss = 2
     W = max(48, int(px)) * ss
     s = pygame.Surface((W, W), pygame.SRCALPHA)
     cx = cy = W * 0.5
-    R = W * 0.38
-    pal = _palette(map_style)
-    ink = pal["ink_dark"] if map_style == "papier" else (228, 220, 198)
-    outline = pal["ink_dark"]
-    light = pal["fill_light"]
-    dark = pal["fill_dark"]
-    gold = pal["accent"]
-    lw = max(1, int(round(W / 180.0)))
-
-    # Zarter heller Schein im Farb-Stil / Sepia-Ring im Papier-Stil
-    ring_col = (*ink[:3], 165)
-    ring_faint = (*ink[:3], 95)
-    pygame.draw.circle(s, ring_col, (int(cx), int(cy)), int(R * 0.90), lw)
-    pygame.draw.circle(s, ring_faint, (int(cx), int(cy)), int(R * 0.84), lw)
-    pygame.draw.circle(s, ring_faint, (int(cx), int(cy)), int(R * 0.34), lw)
-
-    # Feine Grad-Striche am Außenring
-    for deg in range(0, 360, 15):
-        a = math.radians(deg)
-        r0 = R * (0.84 if deg % 45 == 0 else 0.86)
-        r1 = R * 0.90
-        pygame.draw.line(
-            s, ring_col,
-            (cx + math.cos(a) * r0, cy + math.sin(a) * r0),
-            (cx + math.cos(a) * r1, cy + math.sin(a) * r1),
-            lw,
-        )
-
-    # 8 Nebenstrahlen (22.5°-Versatz)
-    for k in range(8):
-        a = math.radians(k * 45.0 + 22.5)
-        al = a - 0.14
-        ar = a + 0.14
-        tip = (cx + math.cos(a) * R * 0.62, cy + math.sin(a) * R * 0.62)
-        pl = (cx + math.cos(al) * R * 0.18, cy + math.sin(al) * R * 0.18)
-        pr = (cx + math.cos(ar) * R * 0.18, cy + math.sin(ar) * R * 0.18)
-        pygame.draw.polygon(s, (*light[:3], 185), [(cx, cy), pl, tip])
-        pygame.draw.polygon(s, (*dark[:3], 185), [(cx, cy), pr, tip])
-        pygame.draw.polygon(s, (*outline[:3], 190), [pl, tip, pr], lw)
-
-    # 4 Zwischenhimmelsrichtungen (NO, SO, SW, NW)
-    for k in range(4):
-        a = math.radians(k * 90.0 + 45.0)
-        al = a - 0.22
-        ar = a + 0.22
-        tip = (cx + math.cos(a) * R * 0.82, cy + math.sin(a) * R * 0.82)
-        pl = (cx + math.cos(al) * R * 0.22, cy + math.sin(al) * R * 0.22)
-        pr = (cx + math.cos(ar) * R * 0.22, cy + math.sin(ar) * R * 0.22)
-        pygame.draw.polygon(s, (*light[:3], 225), [(cx, cy), pl, tip])
-        pygame.draw.polygon(s, (*dark[:3], 225), [(cx, cy), pr, tip])
-        pygame.draw.polygon(s, (*outline[:3], 220), [pl, tip, pr], lw)
-
-    # 4 Haupthimmelsrichtungen (N, O/E, S, W) – Nordspitze mit Goldakzent
-    for k in range(4):
-        a = math.radians(k * 90.0 - 90.0)
-        al = a - 0.25
-        ar = a + 0.25
-        r_tip = R * (1.06 if k == 0 else 0.98)
-        tip = (cx + math.cos(a) * r_tip, cy + math.sin(a) * r_tip)
-        pl = (cx + math.cos(al) * R * 0.22, cy + math.sin(al) * R * 0.22)
-        pr = (cx + math.cos(ar) * R * 0.22, cy + math.sin(ar) * R * 0.22)
-        c_l = gold if k == 0 else light
-        c_r = dark
-        pygame.draw.polygon(s, (*c_l[:3], 245), [(cx, cy), pl, tip])
-        pygame.draw.polygon(s, (*c_r[:3], 245), [(cx, cy), pr, tip])
-        pygame.draw.polygon(s, (*outline[:3], 240), [pl, tip, pr], lw)
-
-    # Zentrum
-    pygame.draw.circle(s, (*gold[:3], 250), (int(cx), int(cy)), max(3, int(R * 0.11)))
-    pygame.draw.circle(s, (*outline[:3], 240), (int(cx), int(cy)), max(3, int(R * 0.11)), lw)
-
-    # Buchstaben N / O(E) / S / W in Uncial Antiqua
-    f_sz = max(12, int(round(R * 0.28)))
+    R = W * 0.44
+    f_sz = max(12, int(round(R * 0.25)))
     font = _load_uncial(f_sz)
-    halo_c = (232, 224, 204) if map_style == "papier" else (32, 54, 74)
-    fg_c = (44, 30, 20) if map_style == "papier" else (240, 232, 206)
-    dirs = [(0, -1.21), (1.16, 0), (0, 1.18), (-1.16, 0)]
+    halo_c = (232, 224, 204, 195) if map_style == "papier" else (26, 46, 66, 205)
+    fg_c = (48, 34, 22) if map_style == "papier" else (238, 230, 204)
+    dirs = [(0, -1.04), (1.01, 0), (0, 1.02), (-1.01, 0)]
     for txt, (dx, dy) in zip(cardinals, dirs):
         tx = int(round(cx + dx * R))
         ty = int(round(cy + dy * R))
-        hl = font.render(txt, True, halo_c)
+        hl = font.render(txt, True, halo_c[:3])
+        hl.set_alpha(halo_c[3])
         fg = font.render(txt, True, fg_c)
         for ox, oy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
             s.blit(hl, hl.get_rect(center=(tx + ox, ty + oy)))
         s.blit(fg, fg.get_rect(center=(tx, ty)))
-
     return pygame.transform.smoothscale(s, (max(24, int(px)), max(24, int(px))))
 
 
 def _render_cartouche(pw, ph, title, subtitle, map_style):
-    """Zweisprachige Pergament-Titelkartusche in Uncial Antiqua (2x Supersampling)."""
+    """Antike Tolkien-Pergament-Titelkartusche im Folio-Stil mit abgesetzten Ecken & Goldfiligran (2x Supersampling)."""
     ss = 2
     pw, ph = max(80, int(pw)), max(34, int(ph))
     W, H = pw * ss, ph * ss
     s = pygame.Surface((W, H), pygame.SRCALPHA)
 
-    parch = (238, 229, 204, 228) if map_style == "papier" else (234, 224, 196, 222)
-    border = (78, 56, 36, 235)
-    gold = (164, 124, 52, 220)
+    parch = (236, 226, 200, 212) if map_style == "papier" else (230, 220, 192, 210)
+    parch_sh = (212, 198, 168, 195)
+    border = (62, 44, 28, 228)
+    gold = (162, 122, 50, 215)
     ink = (42, 28, 18)
-    ink_sub = (86, 62, 40)
+    ink_sub = (84, 60, 38)
 
-    pad = max(8, int(H * 0.12))
+    pad = max(10, int(H * 0.13))
+    notch = max(8, int(H * 0.10))
+    lw = max(2, int(round(H / 96.0)))
+
+    def _notched_poly(rect, n):
+        x0, y0, x1, y1 = rect.left, rect.top, rect.right, rect.bottom
+        return [
+            (x0 + n, y0), (x1 - n, y0), (x1 - n, y0 + n), (x1, y0 + n),
+            (x1, y1 - n), (x1 - n, y1 - n), (x1 - n, y1), (x0 + n, y1),
+            (x0 + n, y1 - n), (x0, y1 - n), (x0, y0 + n), (x0 + n, y0 + n),
+        ]
+
     outer = pygame.Rect(pad, pad, W - 2 * pad, H - 2 * pad)
-    inner = outer.inflate(-max(8, int(H * 0.08)), -max(8, int(H * 0.08)))
-    lw = max(2, int(round(H / 90.0)))
+    inner = outer.inflate(-max(10, int(H * 0.085)), -max(10, int(H * 0.085)))
+    poly_out = _notched_poly(outer, notch)
+    poly_sh = [(x + lw * 2, y + lw * 2) for x, y in poly_out]
+    poly_in = _notched_poly(inner, max(4, int(notch * 0.72)))
 
-    # Pergamenttafel mit sanftem Schatten
-    pygame.draw.rect(s, (30, 22, 16, 55), outer.move(lw * 2, lw * 2), border_radius=pad)
-    pygame.draw.rect(s, parch, outer, border_radius=pad)
-    pygame.draw.rect(s, border, outer, lw * 2, border_radius=pad)
-    pygame.draw.rect(s, gold, inner, lw, border_radius=max(4, pad // 2))
+    # Sanfter Schatten & getönte Pergament-Tafel
+    pygame.draw.polygon(s, (30, 22, 16, 46), poly_sh)
+    pygame.draw.polygon(s, parch, poly_out)
+    # Zarte Scroll-Falten links & rechts als antiker Band-Akzent
+    for side in (-1, 1):
+        rx = outer.left - int(pad * 0.35) if side < 0 else outer.right - int(pad * 0.15)
+        rw_r = int(pad * 0.50)
+        rib = pygame.Rect(rx, outer.top + notch + 4, rw_r, outer.h - 2 * notch - 8)
+        pygame.draw.rect(s, parch_sh, rib, border_radius=max(2, lw))
+        pygame.draw.rect(s, border, rib, lw, border_radius=max(2, lw))
+    pygame.draw.polygon(s, border, poly_out, max(2, int(lw * 1.4)))
+    pygame.draw.polygon(s, gold, poly_in, lw)
 
-    # Kleine ornamentale Eckrauten
-    r_d = max(4, int(H * 0.045))
-    for ex, ey in (inner.topleft, inner.topright, inner.bottomleft, inner.bottomright):
+    # Zarte Eck-Rosetten an den 4 inneren Einschnitten
+    r_d = max(3, int(H * 0.036))
+    for ex, ey in (
+        (outer.left + notch, outer.top + notch),
+        (outer.right - notch, outer.top + notch),
+        (outer.left + notch, outer.bottom - notch),
+        (outer.right - notch, outer.bottom - notch),
+    ):
         pts = [(ex, ey - r_d), (ex + r_d, ey), (ex, ey + r_d), (ex - r_d, ey)]
         pygame.draw.polygon(s, gold, pts)
         pygame.draw.polygon(s, border, pts, max(1, lw // 2))
@@ -192,144 +149,25 @@ def _render_cartouche(pw, ph, title, subtitle, map_style):
     f_title = _load_uncial(max(14, int(H * 0.28)))
     f_sub = _load_uncial(max(10, int(H * 0.125)))
     t_img = f_title.render(title, True, ink)
-    if t_img.get_width() > inner.w - 16:
-        sc = (inner.w - 16) / max(1, t_img.get_width())
+    if t_img.get_width() > inner.w - 22:
+        sc = (inner.w - 22) / max(1, t_img.get_width())
         t_img = pygame.transform.smoothscale(t_img, (max(8, int(t_img.get_width() * sc)), max(8, int(t_img.get_height() * sc))))
     s_img = f_sub.render(subtitle, True, ink_sub)
-    if s_img.get_width() > inner.w - 16:
-        sc = (inner.w - 16) / max(1, s_img.get_width())
+    if s_img.get_width() > inner.w - 22:
+        sc = (inner.w - 22) / max(1, s_img.get_width())
         s_img = pygame.transform.smoothscale(s_img, (max(8, int(s_img.get_width() * sc)), max(8, int(s_img.get_height() * sc))))
 
-    s.blit(t_img, t_img.get_rect(center=(W // 2, int(H * 0.42))))
-    # Feine Zierlinie zwischen Titel und Untertitel
-    ly = int(H * 0.62)
+    s.blit(t_img, t_img.get_rect(center=(W // 2, int(H * 0.41))))
+    # Filigrane Zierlinie mit Elben-Raute zwischen Titel und Untertitel
+    ly = int(H * 0.61)
     pygame.draw.line(s, gold, (W * 0.24, ly), (W * 0.76, ly), lw)
-    pygame.draw.circle(s, border, (W // 2, ly), max(2, lw + 1))
+    dr = max(3, int(lw * 2.2))
+    d_pts = [(W // 2, ly - dr), (W // 2 + dr, ly), (W // 2, ly + dr), (W // 2 - dr, ly)]
+    pygame.draw.polygon(s, gold, d_pts)
+    pygame.draw.polygon(s, border, d_pts, max(1, lw // 2))
     s.blit(s_img, s_img.get_rect(center=(W // 2, int(H * 0.75))))
 
     return pygame.transform.smoothscale(s, (pw, ph))
-
-
-def _render_sea_art(kind, px, flip_x, map_style):
-    """Eigene Federzeichnungen für Schiffe & Seeungeheuer im offenen Meer (2x Supersampling)."""
-    ss = 2
-    px = max(22, int(px))
-    W = px * ss
-    H = int(px * 0.72) * ss
-    s = pygame.Surface((W, H), pygame.SRCALPHA)
-    pal = _palette(map_style)
-    ink = (*pal["sea_ink"][:3], 225) if map_style == "papier" else (24, 38, 52, 235)
-    sail = (*pal["sail"][:3], 230)
-    hull = (*pal["hull"][:3], 235)
-    foam = (*pal["foam"][:3], 170)
-    lw = max(2, int(round(W / 95.0)))
-
-    # Feine Wasserwellen unter jedem Motiv
-    wy = H * 0.78
-    for row, (x0f, x1f, amp) in enumerate(((0.12, 0.88, 0.025), (0.22, 0.78, 0.018))):
-        pts = []
-        for i in range(17):
-            t = i / 16.0
-            x = W * (x0f + (x1f - x0f) * t)
-            y = wy + row * lw * 3.2 + math.sin(t * math.pi * 4.0) * H * amp
-            pts.append((x, y))
-        pygame.draw.lines(s, foam, False, pts, max(1, lw))
-
-    if kind == "elven_ship":
-        # Schwanenschiff der Elben mit gebogenem Schwanenhals & geschwungenem weiß-goldenem Segel
-        hull_pts = [
-            (W * 0.22, H * 0.68), (W * 0.36, H * 0.76), (W * 0.68, H * 0.76),
-            (W * 0.80, H * 0.62), (W * 0.74, H * 0.68), (W * 0.34, H * 0.68),
-        ]
-        pygame.draw.polygon(s, sail, hull_pts)
-        pygame.draw.polygon(s, ink, hull_pts, lw)
-        # Schwanenhals am Bug (links)
-        neck = [(W * 0.24, H * 0.68), (W * 0.16, H * 0.50), (W * 0.20, H * 0.36), (W * 0.14, H * 0.38)]
-        pygame.draw.lines(s, ink, False, neck, lw + 1)
-        # Mast & geblähtes Segel
-        pygame.draw.line(s, ink, (W * 0.50, H * 0.68), (W * 0.50, H * 0.16), lw + 1)
-        sail_pts = [
-            (W * 0.50, H * 0.22), (W * 0.30, H * 0.36), (W * 0.28, H * 0.60),
-            (W * 0.52, H * 0.58), (W * 0.64, H * 0.44),
-        ]
-        pygame.draw.polygon(s, sail, sail_pts)
-        pygame.draw.polygon(s, ink, sail_pts, lw)
-        pygame.draw.circle(s, (*pal["accent"][:3], 220), (int(W * 0.45), int(H * 0.43)), max(2, int(W * 0.04)))
-
-    elif kind == "gondor_ship":
-        # Weißes Segelschiff Gondors mit 2 Masten & weißem Baum-Akzent
-        hull_pts = [
-            (W * 0.18, H * 0.64), (W * 0.30, H * 0.76), (W * 0.72, H * 0.76),
-            (W * 0.84, H * 0.58), (W * 0.74, H * 0.64), (W * 0.26, H * 0.64),
-        ]
-        pygame.draw.polygon(s, hull, hull_pts)
-        pygame.draw.polygon(s, ink, hull_pts, lw)
-        for mx, mh, sw in ((0.46, 0.16, 0.20), (0.64, 0.26, 0.14)):
-            pygame.draw.line(s, ink, (W * mx, H * 0.64), (W * mx, H * mh), lw + 1)
-            sp = [
-                (W * (mx - sw * 0.55), H * (mh + 0.08)),
-                (W * (mx + sw * 0.55), H * (mh + 0.08)),
-                (W * (mx + sw * 0.72), H * 0.56),
-                (W * (mx - sw * 0.45), H * 0.56),
-            ]
-            pygame.draw.polygon(s, sail, sp)
-            pygame.draw.polygon(s, ink, sp, lw)
-        # Kleiner Wimpel
-        pygame.draw.polygon(s, (62, 100, 152, 230), [(W * 0.46, H * 0.16), (W * 0.34, H * 0.20), (W * 0.46, H * 0.23)])
-
-    elif kind == "corsair_ship":
-        # Schwarzes Korsarenschiff aus Umbar mit tiefdunklem Lateinsegel & Ruderreihen
-        hull_pts = [
-            (W * 0.14, H * 0.66), (W * 0.28, H * 0.77), (W * 0.74, H * 0.77),
-            (W * 0.86, H * 0.60), (W * 0.76, H * 0.66), (W * 0.22, H * 0.66),
-        ]
-        pygame.draw.polygon(s, (46, 36, 36, 240), hull_pts)
-        pygame.draw.polygon(s, ink, hull_pts, lw)
-        # Ruder
-        for i in range(5):
-            rx = W * (0.32 + i * 0.09)
-            pygame.draw.line(s, ink, (rx, H * 0.73), (rx - W * 0.05, H * 0.83), max(1, lw))
-        # Schwarzes Dreiecks-Lateinsegel mit rotem Streifen
-        pygame.draw.line(s, ink, (W * 0.52, H * 0.66), (W * 0.52, H * 0.18), lw + 1)
-        sp = [(W * 0.52, H * 0.18), (W * 0.22, H * 0.58), (W * 0.68, H * 0.56)]
-        pygame.draw.polygon(s, (54, 40, 42, 235), sp)
-        pygame.draw.line(s, (158, 46, 38, 220), (W * 0.34, H * 0.44), (W * 0.61, H * 0.43), lw + 1)
-        pygame.draw.polygon(s, ink, sp, lw)
-
-    elif kind == "sea_serpent":
-        # Klassische kartografische Seeschlange mit 3 aus dem Wasser ragenden Bögen & Drachenkopf
-        body_col = (108, 124, 114, 215) if map_style == "papier" else (58, 92, 102, 225)
-        for bx, by, bw, bh in ((0.44, 0.76, 0.16, 0.28), (0.64, 0.76, 0.14, 0.22)):
-            r = pygame.Rect(W * (bx - bw * 0.5), H * (by - bh), W * bw, H * bh * 1.35)
-            pygame.draw.arc(s, body_col, r, 0.1, math.pi - 0.1, max(4, int(W * 0.055)))
-            pygame.draw.arc(s, ink, r, 0.1, math.pi - 0.1, lw)
-        # Hals & Kopf links
-        neck = [(W * 0.28, H * 0.76), (W * 0.24, H * 0.50), (W * 0.28, H * 0.32), (W * 0.16, H * 0.36)]
-        pygame.draw.lines(s, body_col, False, neck, max(4, int(W * 0.055)))
-        pygame.draw.lines(s, ink, False, neck, lw)
-        # Schwanzflosse rechts
-        tail = [(W * 0.76, H * 0.74), (W * 0.86, H * 0.56), (W * 0.92, H * 0.64), (W * 0.82, H * 0.76)]
-        pygame.draw.polygon(s, body_col, tail)
-        pygame.draw.polygon(s, ink, tail, lw)
-
-    else:
-        # Leviathan / Großer Wal mit Wasserfontäne (südliche See)
-        whale_col = (98, 114, 116, 215) if map_style == "papier" else (52, 82, 98, 225)
-        body = [
-            (W * 0.18, H * 0.72), (W * 0.26, H * 0.48), (W * 0.50, H * 0.44),
-            (W * 0.72, H * 0.58), (W * 0.84, H * 0.46), (W * 0.88, H * 0.58),
-            (W * 0.76, H * 0.74), (W * 0.22, H * 0.76),
-        ]
-        pygame.draw.polygon(s, whale_col, body)
-        pygame.draw.polygon(s, ink, body, lw)
-        # Auge & kleine Wasserfontäne
-        pygame.draw.circle(s, sail, (int(W * 0.30), int(H * 0.60)), max(2, lw))
-        pygame.draw.lines(s, foam, False, [(W * 0.34, H * 0.45), (W * 0.30, H * 0.26), (W * 0.22, H * 0.22)], lw)
-        pygame.draw.lines(s, foam, False, [(W * 0.35, H * 0.45), (W * 0.38, H * 0.26), (W * 0.45, H * 0.22)], lw)
-
-    if flip_x:
-        s = pygame.transform.flip(s, True, False)
-    return pygame.transform.smoothscale(s, (px, max(16, int(px * 0.72))))
 
 
 class MapArt:
@@ -450,32 +288,20 @@ class MapArt:
                 sp = self._get_stain(r_px, int(st.get("alpha", 14)))
                 surf.blit(sp, (int(sx - sp.get_width() // 2), int(sy - sp.get_height() // 2)))
 
-        # 2. 5 Schiffe & Seeungeheuer im offenen Meer
-        for item in self.cfg.get("sea_art", []):
-            if not (item.get("min_zoom", 0.0) <= zoom <= item.get("max_zoom", 10.0)):
-                continue
-            sx, sy = to_screen(item["x"], item["y"])
-            raw_px = item["size_1x"] * px_per_1x
-            if raw_px < 18 or sx < -raw_px or sx > map_w + raw_px or sy < -raw_px or sy > map_h + raw_px:
-                continue
-            px_q = max(24, min(220, int(round(raw_px / 8.0) * 8)))
-            key = ("sea", item["kind"], px_q, bool(item.get("flip_x")), map_style)
-            sp = self._get_cached(
-                key,
-                lambda k=item["kind"], p=px_q, fl=bool(item.get("flip_x")): _render_sea_art(k, p, fl, map_style),
-            )
-            surf.blit(sp, (int(round(sx - sp.get_width() * 0.5)), int(round(sy - sp.get_height() * 0.5))))
+        # 2. Hinweis: Die 5 Tolkien-Meeresmotive (Schiffe & Seeungeheuer) sowie die
+        #    gravierte 16-strahlige Windrose selbst sind direkt in die Kartenkacheln
+        #    eingebettet (tools/meer_kunst.py) – kein aufgelegtes Overlay mehr!
 
-        # 3. Kompassrose im Belegaer
+        # 3. Zweisprachige Himmelsrichtungen (N/O/S/W <-> N/E/S/W) passgenau um die gebackene Windrose
         comp = self.cfg.get("compass")
         if comp and comp.get("min_zoom", 0.0) <= zoom <= comp.get("max_zoom", 10.0):
             sx, sy = to_screen(comp["x"], comp["y"])
-            raw_d = comp["radius_1x"] * 2.0 * px_per_1x
-            if raw_d >= 36 and -raw_d <= sx <= map_w + raw_d and -raw_d <= sy <= map_h + raw_d:
-                d_q = max(48, min(280, int(round(raw_d / 10.0) * 10)))
+            raw_d = comp["radius_1x"] * 2.25 * px_per_1x
+            if raw_d >= 40 and -raw_d <= sx <= map_w + raw_d and -raw_d <= sy <= map_h + raw_d:
+                d_q = max(48, min(320, int(round(raw_d / 10.0) * 10)))
                 cards = tuple(comp["cardinals_en"] if lang == "en" else comp["cardinals_de"])
-                key = ("compass", d_q, cards, map_style)
-                sp = self._get_cached(key, lambda: _render_compass(d_q, cards, map_style))
+                key = ("compass_lbl", d_q, cards, map_style)
+                sp = self._get_cached(key, lambda: _render_compass_labels(d_q, cards, map_style))
                 surf.blit(sp, (int(round(sx - sp.get_width() * 0.5)), int(round(sy - sp.get_height() * 0.5))))
 
         # 4. Zweisprachige Titel-Kartusche im westlichen Belegaer

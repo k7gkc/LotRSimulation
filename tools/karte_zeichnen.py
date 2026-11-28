@@ -1129,7 +1129,37 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
     # Regionsauswahl dynamisch & gestochen scharf in region_overlay.py eingeblendet!
 
     # Ab hier Zeichenoperationen in PIL (Vektor-Flüsse, Straßen, Symbole, Schrift)
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+
+    # 7. Vorgebackene Tolkien-Meereskunst (Schiffe, Seeungeheuer, gravierte Windrose + Loxodromen)
+    #    streng auf das offene Meer (water_alpha > 0.85) maskiert -> nie auf Land oder Inseln!
+    ocean_art = _G.get("ocean_art")
+    if ocean_art and water_alpha.max() > 0.5:
+        ocean_mask_arr = None
+        for ox_2x, oy_2x, sp, _kind in ocean_art:
+            px = int(round(ox_2x - sp.width * 0.5 - x0_2x))
+            py = int(round(oy_2x - sp.height * 0.5 - y0_2x))
+            if px + sp.width <= 0 or py + sp.height <= 0 or px >= w_2x or py >= h_2x:
+                continue
+            # Sichtbares Teilrechteck zuschneiden und auf echtes Meer maskieren
+            sx_a = max(0, -px)
+            sy_a = max(0, -py)
+            sx_b = min(sp.width, w_2x - px)
+            sy_b = min(sp.height, h_2x - py)
+            dx_a = max(0, px)
+            dy_a = max(0, py)
+            sub_sp = sp.crop((sx_a, sy_a, sx_b, sy_b))
+            if ocean_mask_arr is None:
+                ocean_mask_arr = np.clip((water_alpha - 0.65) / 0.30, 0.0, 1.0)
+            w_sub = ocean_mask_arr[dy_a:dy_a + sub_sp.height, dx_a:dx_a + sub_sp.width]
+            if w_sub.max() <= 0.01:
+                continue
+            sp_np = np.array(sub_sp, dtype=np.uint8)
+            sp_np[:, :, 3] = np.clip(sp_np[:, :, 3].astype(np.float32) * w_sub, 0, 255).astype(np.uint8)
+            masked_sp = Image.fromarray(sp_np)
+            img.paste(masked_sp, (dx_a, dy_a), masked_sp)
+
+    return img
 
 
 def _collect_chunk_vectors(x0_2x, y0_2x, w_2x, h_2x):
@@ -1489,10 +1519,12 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
             for bx in range(min(xs) // riv_bsize, max(xs) // riv_bsize + 1):
                 river_buckets[(bx, by)].append(ridx)
 
-    # Symbol-Sprites (und optional Label-Sprites für statische Exporte) vorab rendern
+    # Symbol-Sprites & Tolkien-Meereskunst (Schiffe, Seeungeheuer, Windrose) vorab rendern
     sym_bank = build_symbol_bank(mode=mode)
-    font_path = os.path.join(REPO_DIR, stil["font"])
     scale = stil["scale"]
+    from meer_kunst import build_ocean_art_sprites
+    ocean_art = build_ocean_art_sprites(mode=mode, scale=scale)
+    font_path = os.path.join(REPO_DIR, stil["font"])
     label_sprites = []
     if bake_labels:
         for lb in labels_cfg:
@@ -1515,6 +1547,7 @@ def prepare_global_data(import_dir=IMPORT_DIR, bake_labels=False, mode="papier")
         "sym_buckets": sym_buckets,
         "sym_bsize": sym_bsize,
         "sym_bank": sym_bank,
+        "ocean_art": ocean_art,
         "label_sprites": label_sprites,
     })
     print(f"[Zeichner] Vorbereitung fertig in {time.perf_counter() - t0:.1f} s.", flush=True)
@@ -1543,7 +1576,9 @@ def _tiles_signature(import_dir, mode, bake_labels=False):
     watched = [
         ("stil.json", STIL_JSON),
         ("roads.json", ROADS_JSON),
+        ("kartenschmuck.json", os.path.join(REPO_DIR, "kartenschmuck.json")),
         ("karte_symbole.py", os.path.join(TOOLS_DIR, "karte_symbole.py")),
+        ("meer_kunst.py", os.path.join(TOOLS_DIR, "meer_kunst.py")),
         ("karte_zeichnen.py", os.path.abspath(__file__)),
     ]
     if bake_labels:
