@@ -246,9 +246,13 @@ class AtmosphereLayer:
         # Schicksalsberg-Ausbruch (beim Einwurf des Rings Tag 185) & Aufklaren über Mordor danach
         self._erupt_cfg = cfg.get("mount_doom_eruption") or {}
         if self._erupt_cfg:
-            ep = self._erupt_cfg.get("pos_1x", [4309.0, 1822.0])
+            ep = self._erupt_cfg.get("pos_1x", [4309.0, 1785.0])
+            ep_f = self._erupt_cfg.get("pos_1x_farbe", ep)
             self._erupt_nx = float(ep[0]) / self.map_w
             self._erupt_ny = float(ep[1]) / self.map_h
+            self._erupt_nx_f = float(ep_f[0]) / self.map_w
+            self._erupt_ny_f = float(ep_f[1]) / self.map_h
+            self._crater_r_norm = float(self._erupt_cfg.get("crater_radius_1x", 9.5)) / self.map_w
             ec = self._erupt_cfg.get("colors", {})
             self._erupt_glow_outer = _make_radial_glow(72, ec.get("magma_outer", (224, 58, 20)), power=1.55, peak_alpha=240)
             self._erupt_glow_core = _make_radial_glow(40, ec.get("magma_core", (255, 204, 72)), power=1.5, peak_alpha=250)
@@ -694,11 +698,61 @@ class AtmosphereLayer:
         scaled.set_alpha(max(0, min(255, alpha_i)))
         surf.blit(scaled, (dx0, dy0))
 
+    def _draw_mount_doom_crater_glow(self, surf, view, base_w, base_h, map_w, map_h, day, map_style, now):
+        """Malt die glühend-rote Kraterglut & feine Rauchfahne direkt auf den eingezeichneten Schicksalsberg
+        (nur bis zur Ringvernichtung Tag 185,85; danach bleibt der ruhige graue Berg in der Karte sichtbar!).
+        """
+        if not self._erupt_cfg or self._erupt_glow_outer is None:
+            return
+        d_end = float(self._erupt_cfg.get("day", 185.0)) + float(self._erupt_cfg.get("window_end_offset", 0.85))
+        if day > d_end:
+            return
+        vx, vy, vw, vh = view
+        if vw <= 0 or vh <= 0:
+            return
+        nx = self._erupt_nx_f if map_style == "farbe" else self._erupt_nx
+        ny = self._erupt_ny_f if map_style == "farbe" else self._erupt_ny
+        sx = (nx * base_w - vx) / vw * map_w
+        sy = (ny * base_h - vy) / vh * map_h
+        r_px = max(3.0, (self._crater_r_norm * base_w) / vw * map_w)
+        if sx < -r_px * 4 or sx > map_w + r_px * 4 or sy < -r_px * 4 or sy > map_h + r_px * 4:
+            return
+
+        ix, iy = int(round(sx)), int(round(sy))
+        flick = 0.86 + 0.14 * math.sin(now * 3.1)
+        # 1. Weicher roter Vulkanschein direkt auf der Bergspitze (stärker im Farbstil)
+        glow_sz = max(12, int(round(r_px * (4.4 if map_style == "farbe" else 3.4))))
+        spr_o = self._scaled_sprite("md_amb_out", self._erupt_glow_outer, glow_sz)
+        spr_o.set_alpha(min(255, int(round((225 if map_style == "farbe" else 185) * flick))))
+        surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2))
+
+        # 2. Heißer Magmakrater & zarte Lavarinne direkt im Gipfelkrater
+        core_sz = max(6, int(round(r_px * 1.9)))
+        spr_c = self._scaled_sprite("md_amb_core", self._erupt_glow_core, core_sz)
+        spr_c.set_alpha(min(255, int(round(235 * flick))))
+        surf.blit(spr_c, (ix - spr_c.get_width() // 2, iy - spr_c.get_height() // 2))
+
+        cr_w = max(4, int(round(r_px * 1.35)))
+        cr_h = max(2, int(round(r_px * 0.55)))
+        pygame.draw.ellipse(surf, (234, 66, 22), (ix - cr_w // 2, iy - cr_h // 2, cr_w, cr_h))
+        pygame.draw.ellipse(surf, (255, 198, 66), (ix - cr_w // 4, iy - max(1, cr_h // 3), max(2, cr_w // 2), max(1, cr_h // 2)))
+
+        # 3. Feine treibende Vulkan-Rauchfahne ostwärts
+        ash_sz = max(10, int(round(r_px * 2.8)))
+        spr_a = self._scaled_sprite("md_amb_ash", self._erupt_ash, ash_sz)
+        spr_a.set_alpha(120 if map_style == "farbe" else 95)
+        drift = math.sin(now * 0.9) * (r_px * 0.3)
+        surf.blit(spr_a, (int(round(ix + r_px * 0.8 + drift - spr_a.get_width() / 2)),
+                          int(round(iy - r_px * 1.05 - spr_a.get_height() / 2))))
+
     def draw_under_routes(
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         map_style="papier", fast_zoom=False,
     ):
-        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (C.2 Schatten & Mordor-Aufklaren)."""
+        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (Kraterglut, Schatten, Aufklaren)."""
+        now = time.perf_counter()
+        # Aktive rote Kraterglut direkt auf dem in die Karte gezeichneten Schicksalsberg (bis Tag 185,85)
+        self._draw_mount_doom_crater_glow(surf, view, base_w, base_h, map_w, map_h, day, map_style, now)
         # Nach dem Fall Saurons (Tag >= 185,85): Mordor klart sichtbar auf
         self._draw_mordor_clearing(surf, view, base_w, base_h, map_w, map_h, day, map_style, fast_zoom)
 
@@ -711,7 +765,6 @@ class AtmosphereLayer:
         box = [b_start[i] + (b_peak[i] - b_start[i]) * reach for i in range(4)]
 
         max_a = float(scfg.get("max_alpha_farbe" if map_style == "farbe" else "max_alpha_papier", 174))
-        now = time.perf_counter()
         drift_spd = float(scfg.get("drift_px_per_sec", 8.5))
         # Sanftes, langsames Treiben nach Westen von Barad-dûr aus
         drift_x = math.sin(now * 0.22) * drift_spd * 1.4

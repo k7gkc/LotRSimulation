@@ -278,37 +278,153 @@ def make_mountain(variant=0, shape="sharp", snow=False, volcano=False, size=(104
     draw_fn(px, py, lx, rx, base_y, is_main=True)
 
     if volcano:
-        cw = W * 0.11 if fiery_volcano else W * 0.085
-        if fiery_volcano:
-            d.ellipse([px - cw * 1.9, py - cw * 1.1, px + cw * 1.9, py + cw * 1.3], fill=(220, 48, 22, 105))
-            tip_poly = [
-                (px - cw * 1.15, py + H * 0.18),
-                (px - cw * 0.55, py + H * 0.06),
-                (px, py - cw * 0.25),
-                (px + cw * 0.65, py + H * 0.07),
-                (px + cw * 1.15, py + H * 0.19),
-                (px + cw * 0.35, py + H * 0.14),
-                (px - cw * 0.15, py + H * 0.22),
-            ]
-            d.polygon(tip_poly, fill=(216, 46, 22, 238))
-            d.line([(px - cw * 0.25, py + cw * 0.2), (px - cw * 0.85, py + H * 0.32), (px - cw * 1.25, py + H * 0.48)],
-                   fill=(238, 86, 28, 235), width=max(2, int(1.6 * ss)), joint="curve")
-            d.line([(px + cw * 0.20, py + cw * 0.2), (px + cw * 0.90, py + H * 0.35), (px + cw * 1.10, py + H * 0.46)],
-                   fill=(228, 64, 24, 225), width=max(2, int(1.4 * ss)), joint="curve")
-            d.ellipse([px - cw, py - cw * 0.32, px + cw, py + cw * 0.44],
-                      fill=(242, 68, 24, 255), outline=(44, 18, 14, 255), width=ss)
-            d.ellipse([px - cw * 0.55, py - cw * 0.16, px + cw * 0.55, py + cw * 0.26],
-                      fill=(255, 186, 54, 255))
-            d.arc([px - cw * 0.2, py - H * 0.28, px + cw * 3.6, py + cw * 0.22],
-                  185, 325, fill=(44, 34, 34, 185), width=int(2.4 * ss))
-            d.arc([px + cw * 0.3, py - H * 0.22, px + cw * 3.2, py + cw * 0.18],
-                  190, 315, fill=(92, 46, 36, 130), width=int(1.6 * ss))
-        else:
-            d.ellipse([px - cw, py - cw * 0.30, px + cw, py + cw * 0.42], fill=(138, 46, 30, 245), outline=ink_col, width=ss)
-            d.ellipse([px - cw * 0.45, py - cw * 0.12, px + cw * 0.45, py + cw * 0.20], fill=(212, 92, 42, 235))
-            d.arc([px - cw * 0.3, py - H * 0.24, px + cw * 3.4, py + cw * 0.25],
-                  190, 320, fill=(84, 68, 58, 185), width=int(1.8 * ss))
+        # Ruhiger, erloschener Vulkankegel direkt in der Karte (KEINE fest eingebrannte rote Lava!).
+        # Die rote Kraterglut & der Ausbruch werden zur Laufzeit bis Tag 185 in atmosphaere.py
+        # passgenau auf den Krater gelegt und erlöschen nach Vernichtung des Rings vollständig.
+        cw = W * 0.088
+        crater_rim = (
+            (int(shade_col[0] * 0.72), int(shade_col[1] * 0.70), int(shade_col[2] * 0.68), 248)
+        )
+        crater_inner = (
+            (int(dark_col[0] * 0.68), int(dark_col[1] * 0.66), int(dark_col[2] * 0.65), 252)
+        )
+        d.ellipse([px - cw, py - cw * 0.28, px + cw, py + cw * 0.40], fill=crater_rim, outline=ink_col, width=max(2, ss))
+        d.ellipse([px - cw * 0.56, py - cw * 0.14, px + cw * 0.56, py + cw * 0.22], fill=crater_inner)
 
+    return _downscale(img, w, h)
+
+
+def make_erebor_mountain(size=(164, 114), palette=None):
+    """Erebor (Einsamer Berg): direkt in die Karte gezeichneter alleinstehender Massiv-Gipfel
+    im selben Tusche-/Aquarell-Stil mit zwei mächtigen Schultern, Schneekrone und Zwergentor.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    pal = palette or {}
+    ink_col = pal.get("ink", INK)
+    ink_soft = pal.get("ink_soft", INK_SOFT)
+    ink_faint = pal.get("ink_faint", INK_FAINT)
+    light_col = pal.get("light", (222, 206, 174, 255))
+    shade_col = pal.get("shade", (134, 116, 94, 248))
+    dark_col = pal.get("dark", (88, 72, 58, 255))
+    snow_col = pal.get("snow", (246, 243, 234, 255))
+    snow_sh = pal.get("snow_sh", (212, 210, 206, 255))
+
+    by = H * 0.90
+    cx = W * 0.50
+    py = H * 0.08
+
+    # West- und Ost-Ausläufer (solitäre Silhouette des Einsamen Bergs)
+    w_arm = [(W * 0.04, by), (W * 0.19, H * 0.54), (W * 0.27, H * 0.42), (W * 0.36, H * 0.52), (W * 0.42, by)]
+    e_arm = [(W * 0.58, by), (W * 0.64, H * 0.50), (W * 0.74, H * 0.40), (W * 0.82, H * 0.54), (W * 0.96, by)]
+    d.polygon(w_arm, fill=light_col)
+    d.polygon([(W * 0.27, H * 0.42), (W * 0.36, H * 0.52), (W * 0.42, by), (W * 0.28, by)], fill=shade_col)
+    d.polygon(e_arm, fill=shade_col)
+    d.polygon([(W * 0.74, H * 0.40), (W * 0.82, H * 0.54), (W * 0.96, by), (W * 0.76, by)], fill=dark_col)
+    d.line(w_arm[:4], fill=ink_col, width=max(2, int(1.5 * ss)), joint="curve")
+    d.line(e_arm[1:], fill=ink_col, width=max(2, int(1.5 * ss)), joint="curve")
+
+    # Hauptmassiv
+    w_slope = [(W * 0.14, by), (W * 0.28, H * 0.54), (W * 0.39, H * 0.28), (cx, py)]
+    e_slope = [(cx, py), (W * 0.62, H * 0.28), (W * 0.73, H * 0.54), (W * 0.86, by)]
+    ridge = [(cx, py), (W * 0.51, H * 0.35), (W * 0.49, H * 0.64), (W * 0.52, by * 0.98)]
+
+    d.polygon(w_slope + ridge[1:] + [(W * 0.28, by)], fill=light_col)
+    d.polygon(e_slope + [(W * 0.68, by)] + list(reversed(ridge[1:])), fill=shade_col)
+    d.polygon([(cx, py), e_slope[1], (W * 0.76, by * 0.95), ridge[3], ridge[2], ridge[1]], fill=dark_col)
+
+    # Schneekrone auf Hauptgipfel & Schultern
+    d.polygon([
+        (W * 0.37, H * 0.34), (cx, py), (W * 0.63, H * 0.33),
+        (W * 0.57, H * 0.38), (W * 0.51, H * 0.33), (W * 0.44, H * 0.39),
+    ], fill=snow_col)
+    d.polygon([(cx, py), (W * 0.63, H * 0.33), (W * 0.57, H * 0.38), (W * 0.51, H * 0.34)], fill=snow_sh)
+    d.polygon([(W * 0.22, H * 0.49), (W * 0.27, H * 0.42), (W * 0.32, H * 0.48)], fill=snow_col)
+    d.polygon([(W * 0.69, H * 0.47), (W * 0.74, H * 0.40), (W * 0.79, H * 0.48)], fill=snow_sh)
+
+    # Feine kartografische Schraffur an der Ostflanke
+    for k in range(6):
+        f = 0.20 + k * 0.13
+        sx = cx + (W * 0.52 - cx) * f
+        sy = py + (by - py) * f
+        d.line([(sx, sy), (sx + W * (0.09 + 0.04 * (k % 2)), sy + H * 0.09)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+    for k in range(4):
+        f = 0.28 + k * 0.16
+        sx = cx - W * 0.08 * f
+        sy = py + (by - py) * f
+        d.line([(sx, sy), (sx - W * 0.06, sy + H * 0.08)], fill=ink_faint, width=max(1, int(0.85 * ss)))
+
+    d.line(w_slope + e_slope[1:], fill=ink_col, width=max(2, int(1.85 * ss)), joint="curve")
+    d.line(ridge, fill=ink_col, width=max(2, int(1.35 * ss)), joint="curve")
+
+    # Dezent in den Fuß des Bergs gehauenes Zwergentor
+    gw, gh = W * 0.055, H * 0.11
+    gx0, gy0 = cx - gw * 0.5, by - gh
+    d.rounded_rectangle([gx0, gy0, gx0 + gw, by], radius=int(gw * 0.45), fill=(36, 28, 22, 235), outline=(168, 134, 72, 240), width=max(1, int(1.1 * ss)))
+
+    return _downscale(img, w, h)
+
+
+def make_caradhras_mountain(size=(152, 108), palette=None):
+    """Caradhras (Rothorn): schroffer, hoch aufragender Schneeberg im Nebelgebirge,
+    organisch in den Kartenstil gezeichnet.
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    pal = palette or {}
+    ink_col = pal.get("ink", INK)
+    ink_soft = pal.get("ink_soft", INK_SOFT)
+    light_col = pal.get("light", (206, 186, 166, 255))
+    shade_col = pal.get("shade", (120, 104, 96, 250))
+    dark_col = pal.get("dark", (76, 64, 62, 255))
+    snow_col = pal.get("snow", (248, 250, 255, 255))
+    snow_sh = pal.get("snow_sh", (204, 214, 226, 255))
+
+    by = H * 0.90
+    cx = W * 0.48
+    py = H * 0.06
+
+    # Zwei schroffe Nebenzacken + mächtiges Rothorn in der Mitte
+    outline = [
+        (W * 0.06, by), (W * 0.20, H * 0.48), (W * 0.27, H * 0.34), (W * 0.34, H * 0.42),
+        (cx, py),
+        (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.80, H * 0.48), (W * 0.94, by),
+    ]
+    ridge = [(cx, py), (W * 0.51, H * 0.36), (W * 0.47, H * 0.64), (W * 0.52, by * 0.98)]
+
+    d.polygon(outline, fill=light_col)
+    d.polygon([(cx, py), (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.80, H * 0.48), (W * 0.94, by),
+               ridge[3], ridge[2], ridge[1]], fill=shade_col)
+    d.polygon([(W * 0.72, H * 0.30), (W * 0.80, H * 0.48), (W * 0.94, by), (W * 0.70, by)], fill=dark_col)
+
+    # Dichter alpiner Schneemantel über alle drei Zacken
+    snow_poly = [
+        (W * 0.19, H * 0.50), (W * 0.27, H * 0.34), (W * 0.34, H * 0.42), (cx, py),
+        (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.79, H * 0.47),
+        (W * 0.68, H * 0.44), (W * 0.57, H * 0.50), (W * 0.50, H * 0.41),
+        (W * 0.39, H * 0.52), (W * 0.29, H * 0.46),
+    ]
+    d.polygon(snow_poly, fill=snow_col)
+    d.polygon([(cx, py), (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.79, H * 0.47),
+               (W * 0.68, H * 0.44), (W * 0.57, H * 0.50), (W * 0.51, H * 0.36)], fill=snow_sh)
+
+    # Schroffe Felsschraffur am Fuß
+    for k in range(5):
+        f = 0.34 + k * 0.12
+        sx = cx + (W * 0.52 - cx) * f
+        sy = py + (by - py) * f
+        d.line([(sx, sy), (sx + W * 0.10, sy + H * 0.08)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+
+    d.line(outline, fill=ink_col, width=max(2, int(1.8 * ss)), joint="curve")
+    d.line(ridge, fill=ink_col, width=max(2, int(1.35 * ss)), joint="curve")
     return _downscale(img, w, h)
 
 
@@ -716,9 +832,11 @@ def build_symbol_bank(mode="papier"):
             "mtn_round":   [make_mountain(i, shape="round", size=(106, 62)) for i in range(8)],
             "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68)) for i in range(8)],
             "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78)) for i in range(8)],
-            "mtn_mordor":  [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(118, 76), palette=mordor_paper) for i in range(8)],
-            "mtn_volcano": [make_mountain(99, shape="sharp", volcano=True, size=(128, 86))],
-            "hill":        [make_hill(i, size=(68, 26)) for i in range(8)],
+            "mtn_mordor":    [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(118, 76), palette=mordor_paper) for i in range(8)],
+            "mtn_volcano":   [make_mountain(99, shape="sharp", volcano=True, size=(136, 92), palette=mordor_paper)],
+            "mtn_erebor":    [make_erebor_mountain(size=(164, 114))],
+            "mtn_caradhras": [make_caradhras_mountain(size=(152, 108))],
+            "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
             # Abwechslungsreiche Wälder (8–10 Varianten)
             "tree_leaf":     [make_tree_leaf(i, size=(28, 32)) for i in range(10)],
             "tree_pine":     [make_tree_pine(i, size=(24, 36)) for i in range(10)],
@@ -761,9 +879,11 @@ def build_symbol_bank(mode="papier"):
         "mtn_round":   [make_mountain(i, shape="round", size=(106, 62), palette=round_mtn) for i in range(8)],
         "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68), palette=grey_mtn) for i in range(8)],
         "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78), palette=grey_mtn) for i in range(8)],
-        "mtn_mordor":  [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(122, 78), palette=mordor_mtn) for i in range(8)],
-        "mtn_volcano": [make_mountain(99, shape="sharp", volcano=True, size=(142, 96), palette=volcano_pal)],
-        "hill":        [make_hill(i, size=(68, 26)) for i in range(8)],
+        "mtn_mordor":    [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(122, 78), palette=mordor_mtn) for i in range(8)],
+        "mtn_volcano":   [make_mountain(99, shape="sharp", volcano=True, size=(146, 98), palette=mordor_mtn)],
+        "mtn_erebor":    [make_erebor_mountain(size=(164, 114), palette=grey_mtn)],
+        "mtn_caradhras": [make_caradhras_mountain(size=(152, 108), palette=grey_mtn)],
+        "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
         "tree_leaf":     [make_tree_leaf(i, size=(28, 32), light_col=(118, 158, 86, 248), dark_col=(56, 94, 48, 248), ink_col=(28, 44, 24, 255)) for i in range(10)],
         "tree_pine":     [make_tree_pine(i, size=(24, 36), light_col=(74, 114, 72, 248), dark_col=(36, 66, 42, 252), ink_col=(20, 36, 24, 255)) for i in range(10)],
         "tree_ancient":  [make_tree_leaf(i, size=(32, 36), light_col=(68, 116, 62, 252), dark_col=(28, 62, 34, 255), ink_col=(18, 34, 20, 255), ancient=True) for i in range(8)],

@@ -51,7 +51,8 @@ _SYMBOL_LAYER_RANK = {
     "field_patch": 0, "dune": 0, "marsh": 0, "grass": 0,
     "hill": 1, "rock": 1, "bush": 1,
     "tree_leaf": 2, "tree_pine": 2, "tree_ancient": 2, "tree_mallorn": 2, "tree_mirkwood": 2, "tree_jungle": 2,
-    "mtn_sharp": 2, "mtn_round": 2, "mtn_crag": 2, "mtn_snow": 2, "mtn_mordor": 2, "mtn_volcano": 2,
+    "mtn_sharp": 2, "mtn_round": 2, "mtn_crag": 2, "mtn_snow": 2, "mtn_mordor": 2,
+    "mtn_volcano": 2, "mtn_erebor": 2, "mtn_caradhras": 2,
     "village": 3, "spiderweb": 3,
 }
 
@@ -476,8 +477,24 @@ def generate_all_symbols(
         kind_fn=_mtn_med_kind,
     )
 
-    # Schicksalsberg (Orodruin, b_orodruin = 4309, 1822) explizit als markanten Vulkan setzen
-    special_mtns = [(4309.0, 1822.0, 1.32 if mode == "farbe" else 1.12, "mtn_volcano", 0)]
+    # Herausragende Berg-Wahrzeichen direkt in die Karte einzeichnen (Erebor, Caradhras, Schicksalsberg)
+    # Gewöhnliche Berge im direkten Umkreis aussparen, damit jedes Wahrzeichen organisch wirkt.
+    hero_mtns = [
+        (4334.9, 880.7,  1.34, "mtn_erebor",    0, 30.0),
+        (3659.0, 1258.0, 1.26, "mtn_caradhras", 0, 24.0),
+        (4309.0, 1822.0, 1.32 if mode == "farbe" else 1.20, "mtn_volcano", 0, 24.0),
+    ]
+    def _clear_around_hero(lst):
+        out = []
+        for s in lst:
+            sx, sy = s[0], s[1]
+            if any((sx - hx) ** 2 + (sy - hy) ** 2 < hr * hr for hx, hy, _, _, _, hr in hero_mtns):
+                continue
+            out.append(s)
+        return out
+    big_mtns = _clear_around_hero(big_mtns)
+    med_mtns = _clear_around_hero(med_mtns)
+    special_mtns = [(hx, hy, hsc, hk, hv) for hx, hy, hsc, hk, hv, _ in hero_mtns]
 
     # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen
     mtn_core_1x = np.repeat(np.repeat(mtn_score > 105.0, 2, axis=0), 2, axis=1)

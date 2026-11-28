@@ -45,12 +45,14 @@ CORSAIR_SAIL = (42, 36, 38)
 
 RING_FALL_DAY = 185.85
 
-# Kuratierte Städte, Festungen & herausragende Wahrzeichen (x, y in 1x-Datenkoordinaten 8192 x 5632)
+# Kuratierte Städte, Festungen & Wahrzeichen (x, y in 1x-Datenkoordinaten 8192 x 5632)
+# Hinweis: Erebor, Caradhras und Schicksalsberg sind direkt in die Kartenkacheln gezeichnet
+# (kein aufgeklebtes Berg-Overlay) und erhalten hier nur eine saubere DE/EN-Beschriftung ab 1,55x.
 CITIES = [
-    # --- Herausragende Berg-Wahrzeichen (tier 0: eigener Stil, schon in der Übersicht sichtbar) ---
-    {"de": "Erebor",         "en": "Lonely Mountain", "x": 4334.9, "y": 880.7,  "kind": "lonely_mountain", "tier": 0, "size": 1.38},
-    {"de": "Caradhras",      "en": "Caradhras",       "x": 3659.0, "y": 1258.0, "kind": "caradhras_peak",  "tier": 0, "size": 1.32},
-    {"de": "Schicksalsberg", "en": "Mount Doom",      "x": 4309.0, "y": 1822.0, "kind": "mount_doom",      "tier": 0, "size": 1.32},
+    # --- Direkt in die Karte gezeichnete Berg-Wahrzeichen (nur Beschriftung, kein Overlay-Icon) ---
+    {"de": "Erebor",         "en": "Lonely Mountain", "x": 4334.9, "y": 890.0,  "kind": "label_only", "tier": 1, "size": 1.0},
+    {"de": "Caradhras",      "en": "Caradhras",       "x": 3659.0, "y": 1266.0, "kind": "label_only", "tier": 1, "size": 1.0},
+    {"de": "Schicksalsberg", "en": "Mount Doom",      "x": 4309.0, "y": 1830.0, "kind": "label_only", "tier": 1, "size": 1.0},
 
     # --- Große Hauptstädte & Festungen (tier 1: ab ~1.45x) ---
     {"de": "Minas Tirith",   "en": "Minas Tirith",   "x": 4106.1, "y": 1882.9, "kind": "white_city",   "tier": 1, "size": 1.24},
@@ -633,34 +635,25 @@ class CityIcons:
                 continue
 
             fade = min(1.0, (zoom - t_min) / 0.30)
-            if tier == 0:
-                base_px = 24 if zoom < 1.45 else (32 if zoom < 2.6 else 38)
-            else:
-                base_px = 28 if zoom < 2.5 else 34
-            px = max(20, min(50, int(round(base_px * city["size"] / 2.0) * 2)))
-
             kind = city["kind"]
-            if kind == "mount_doom":
-                kind = "mount_doom_dormant" if post_fall else "mount_doom_active"
-            sp = self._get_sprite(kind, px)
+            if kind != "label_only":
+                base_px = 28 if zoom < 2.5 else 34
+                px = max(20, min(46, int(round(base_px * city["size"] / 2.0) * 2)))
+                sp = self._get_sprite(kind, px)
+                ix = sx - px // 2
+                iy = sy - int(px * 0.80)
+                if fade < 0.99:
+                    sp2 = sp.copy()
+                    sp2.set_alpha(int(242 * fade))
+                    surf.blit(sp2, (ix, iy))
+                else:
+                    surf.blit(sp, (ix, iy))
 
-            ix = sx - px // 2
-            iy = sy - int(px * 0.80)
-            if fade < 0.99:
-                sp2 = sp.copy()
-                sp2.set_alpha(int(242 * fade))
-                surf.blit(sp2, (ix, iy))
-            else:
-                surf.blit(sp, (ix, iy))
-
-            # Beschriftungen für Berg-Wahrzeichen erst ab 1.45x (Übersicht bleibt ruhig)
-            if tier == 0 and zoom < self.TIER1_ZOOM:
-                continue
             name = city["en"] if lang == "en" else city["de"]
             if skip_norm and _norm_label_key(name) in skip_norm:
                 continue
             cap = self._get_caption(name)
-            crect = cap.get_rect(midtop=(sx, sy + 5))
+            crect = cap.get_rect(midtop=(sx, sy + (2 if kind == "label_only" else 5)))
             if crect.collidelist(placed_caps) < 0 and not (crect.left < 275 and crect.top < 72):
                 placed_caps.append(crect)
                 if fade < 0.99:
