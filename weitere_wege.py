@@ -104,6 +104,24 @@ def _draw_mini_emblem(surf, cx, cy, r, icon, fg):
             (cx - s * 0.26, cy - s * 0.36),
         ]
         pygame.draw.polygon(surf, fg, mane)
+    elif icon == "spear":
+        # Rohirrim-Lanze mit Wimpel für Éomer
+        pygame.draw.line(
+            surf, fg,
+            (cx - s * 0.62, cy + s * 0.66),
+            (cx + s * 0.56, cy - s * 0.58),
+            max(1, int(round(s * 0.22))),
+        )
+        pygame.draw.polygon(surf, fg, [
+            (cx + s * 0.72, cy - s * 0.74),
+            (cx + s * 0.28, cy - s * 0.54),
+            (cx + s * 0.50, cy - s * 0.30),
+        ])
+        pygame.draw.polygon(surf, fg, [
+            (cx + s * 0.28, cy - s * 0.28),
+            (cx - s * 0.36, cy - s * 0.42),
+            (cx + s * 0.02, cy - s * 0.02),
+        ])
     else:  # "mace" / Morgul-Stern
         for k in range(4):
             a = math.radians(k * 45)
@@ -359,6 +377,7 @@ class OtherPathsLayer:
                         is_hostile = (
                             pid in ("black_riders", "morgul_host", "witch_king")
                             or (pid == "corsair_fleet" and (sw is None or eff_d < sw))
+                            or (pid == "uruk_hai" and eff_d >= 158.25)
                         )
                         seals_out.append({
                             "pos": (px, py),

@@ -2659,34 +2659,45 @@ def draw_panel(surf, fonts, minute, day, playing):
     film_en = ev[3]
     _, _, tif, rt = split_minute(minute)
     pad = 20
-    y = 16
+    compact = (OTHER_PATHS is not None and MAP_H < 820)
+    y = 12 if compact else 16
 
-    surf.blit(fonts["panel_lbl"].render(tr(LANG, "date"), True, HUD_DIM), (px + pad, y)); y += 19
-    surf.blit(fonts["panel_big"].render(date, True, GOLD), (px + pad, y)); y += 38
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "date"), True, HUD_DIM), (px + pad, y)); y += 16 if compact else 19
+    surf.blit(fonts["panel_big"].render(date, True, GOLD), (px + pad, y)); y += 33 if compact else 38
 
     fc = FILM_COLORS.get(film_en, HUD_TEXT)
-    surf.blit(fonts["panel_lbl"].render(tr(LANG, "film_ext"), True, HUD_DIM), (px + pad, y)); y += 19
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "film_ext"), True, HUD_DIM), (px + pad, y)); y += 16 if compact else 19
     for line in wrap_text(film_disp, fonts["panel_med"], PANEL_W - 2 * pad):
-        surf.blit(fonts["panel_med"].render(line, True, fc), (px + pad, y)); y += 23
+        surf.blit(fonts["panel_med"].render(line, True, fc), (px + pad, y)); y += 20 if compact else 23
     surf.blit(fonts["panel_sm"].render(f"{fmt_tc(tif)} / {fmt_tc(rt)}", True, HUD_DIM),
-              (px + pad, y)); y += 22
+              (px + pad, y)); y += 18 if compact else 22
 
-    surf.blit(fonts["panel_lbl"].render(tr(LANG, "event"), True, HUD_DIM), (px + pad, y)); y += 20
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "event"), True, HUD_DIM), (px + pad, y)); y += 17 if compact else 20
     for line in wrap_text(title, fonts["panel_med"], PANEL_W - 2 * pad):
-        surf.blit(fonts["panel_med"].render(line, True, HUD_TEXT), (px + pad, y)); y += 23
-    y += 2
+        surf.blit(fonts["panel_med"].render(line, True, HUD_TEXT), (px + pad, y)); y += 20 if compact else 23
+    y += 1 if compact else 2
     for line in wrap_text(text, fonts["panel_sm"], PANEL_W - 2 * pad):
-        surf.blit(fonts["panel_sm"].render(line, True, HUD_DIM), (px + pad, y)); y += 19
-    y += 10
+        surf.blit(fonts["panel_sm"].render(line, True, HUD_DIM), (px + pad, y)); y += 16 if compact else 19
+    y += 6 if compact else 10
 
     # Legend: every group's colour + name + aktuelles Gebiet (Schritt 6)
     has_other = OTHER_PATHS is not None
-    row_step = 32 if has_other else 43
-    name_dy = 16 if has_other else 22
+    if has_other:
+        n_leg = len(TRACKS) + len(FALLEN)
+        other_rows_cnt = (len(OTHER_PATHS.paths) + 1) // 2
+        other_row_h = 16 if compact else 18
+        other_need = 22 + other_rows_cnt * other_row_h + 24
+        avail_leg = max(180, (MAP_H - other_need) - (y + 22))
+        row_step = max(25, min(32, avail_leg // max(1, n_leg)))
+        name_dy = 13 if row_step <= 26 else (14 if row_step <= 28 else 16)
+    else:
+        other_row_h = 18
+        row_step = 43
+        name_dy = 22
     sub_dy = row_step - name_dy
-    seal_r = 7 if has_other else 9
-    pygame.draw.line(surf, (70, 64, 60), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 8
-    surf.blit(fonts["panel_lbl"].render(tr(LANG, "legend"), True, HUD_DIM), (px + pad, y)); y += 18
+    seal_r = 6 if (has_other and row_step < 28) else (7 if has_other else 9)
+    pygame.draw.line(surf, (70, 64, 60), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 6 if compact else 8
+    surf.blit(fonts["panel_lbl"].render(tr(LANG, "legend"), True, HUD_DIM), (px + pad, y)); y += 16 if compact else 18
     LEGEND_ROWS.clear()
     for track in TRACKS:
         active = track_active(track, day)
@@ -2748,14 +2759,14 @@ def draw_panel(surf, fonts, minute, day, playing):
         y += 4
         pygame.draw.line(surf, (62, 56, 52), (px + pad, y), (px + PANEL_W - pad, y), 1); y += 6
         hdr_col = HUD_DIM if SHOW_OTHER_PATHS else (104, 98, 92)
-        surf.blit(fonts["panel_lbl"].render(tr(LANG, "other_paths_legend"), True, hdr_col), (px + pad, y)); y += 17
+        surf.blit(fonts["panel_lbl"].render(tr(LANG, "other_paths_legend"), True, hdr_col), (px + pad, y)); y += 14 if compact else 15
         col_w = (PANEL_W - 2 * pad - 6) // 2
-        row_h = 21
+        row_h = other_row_h
         for idx_p, entry in enumerate(OTHER_PATHS.paths):
             col_i = idx_p % 2
             row_i = idx_p // 2
             ry = y + row_i * row_h
-            if ry + 18 >= MAP_H - 24:
+            if ry + 14 >= MAP_H - 22:
                 break
             rx = px + pad + col_i * (col_w + 6)
             pid = entry["id"]
