@@ -205,7 +205,7 @@ LOCATIONS_DE = {
     "Cormallen": "Cormallen",
 }
 
-# Deutsche Übersetzung aller 23 Ereignisse aus data.py (Index entspricht EVENTS[i])
+# Deutsche Übersetzung aller 24 Ereignisse aus data.py (Index entspricht EVENTS[i])
 EVENTS_DE = [
     ("23. Sep. 3018", "Aufbruch aus Beutelsend",
      "Frodo verlässt das Auenland mit dem Einen Ring in Richtung Bree."),
@@ -213,8 +213,10 @@ EVENTS_DE = [
      "In Bree treffen die Hobbits auf Streicher (Aragorn)."),
     ("6. Okt. 3018", "Die Wetterspitze",
      "Frodo wird vom Hexenkönig mit einer Morgul-Klinge verwundet."),
-    ("20. Okt. 3018", "Ankunft in Bruchtal",
-     "Elrond heilt Frodo. Die freien Völker beraten über das Schicksal des Rings."),
+    ("20. Okt. 3018", "Die Furt des Bruinen",
+     "Vor den Grenzen Bruchtals holen die neun Schwarzen Reiter Frodo ein, doch eine plötzliche Flutwelle des Bruinen reißt sie und ihre Pferde fort."),
+    ("24. Okt. 3018", "Ankunft in Bruchtal",
+     "Frodo erwacht geheilt in Elronds Haus. Die freien Völker beraten über das Schicksal des Rings."),
     ("25. Dez. 3018", "Die Gefährten brechen auf",
      "Neun Gefährten verlassen Bruchtal und ziehen nach Süden."),
     ("11. Jan. 3019", "Am Caradhras",

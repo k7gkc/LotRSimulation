@@ -10,8 +10,8 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Ausmarsch aus Minas Morgul über Osgiliath, Rohan, Isengart und Tharbad bis ins Auenland, nach Bree, zur Wetterspitze und zur Furt des Bruinen",
-        "en": "Ride out of Minas Morgul via Osgiliath, Rohan, Isengard and Tharbad into the Shire, Bree, Weathertop and the Ford of Bruinen"
+        "de": "Ausmarsch aus Minas Morgul über Osgiliath, Rohan, Isengart und Tharbad bis ins Auenland, nach Bree, zur Wetterspitze und zur Furt des Bruinen, wo die Sturzflut sie und ihre Pferde flussabwärts fortreißt",
+        "en": "Ride out of Minas Morgul via Osgiliath, Rohan, Isengard and Tharbad into the Shire, Bree, Weathertop and the Ford of Bruinen, where the sudden flood sweeps them and their mounts downstream"
       },
       "keyframes": [
         {"date": "3018-06-20", "day": -94, "film_minute": 18.0, "allow_pre_start": true, "pos_1x": [4205.0, 1854.0]},
@@ -22,19 +22,23 @@
         {"day": -16.0,                     "film_minute": 29.0, "allow_pre_start": true, "pos_1x": [3680.8, 1703.2]},
         {"day": -9.0,                      "film_minute": 30.0, "allow_pre_start": true, "pos_1x": [3569.0, 1650.7]},
         {"date": "3018-09-18", "day": -5,  "film_minute": 31.5, "allow_pre_start": true, "pos_1x": [3528.9, 1534.3]},
+        {"day": -4.6,                      "film_minute": 32.1, "allow_pre_start": true, "pos_1x": [3512.0, 1578.0]},
+        {"day": -4.3,                      "film_minute": 32.6, "allow_pre_start": true, "pos_1x": [3458.0, 1545.0]},
         {"day": -4.0,                      "film_minute": 33.2, "allow_pre_start": true, "pos_1x": [3414.0, 1470.0]},
         {"date": "3018-09-20", "day": -3,  "film_minute": 35.0, "allow_pre_start": true, "pos_1x": [3293.1, 1310.9]},
         {"day": -2.0,                      "film_minute": 36.8, "allow_pre_start": true, "pos_1x": [3216.0, 1210.0]},
         {"date": "3018-09-22", "day": -1,  "film_minute": 38.5, "allow_pre_start": true, "pos_1x": [3123.1, 1157.8]},
         {"date": "3018-09-23", "day": 0,   "film_minute": 40.0,                          "pos_1x": [3048.0, 1086.0]},
         {"day": 2.5,                                                                     "pos_1x": [3002.0, 1044.0]},
-        {"date": "3018-09-29", "day": 6,                                                 "pos_1x": [3073.7, 1067.3]},
-        {"date": "3018-09-30", "day": 7,                                                 "pos_1x": [3205.2, 1052.8]},
+        {"day": 4.5,                                                                     "pos_1x": [3073.7, 1067.3]},
+        {"date": "3018-09-29", "day": 6.3,                                               "pos_1x": [3205.2, 1052.8]},
         {"date": "3018-10-03", "day": 10,                                                "pos_1x": [3322.0, 1052.0]},
         {"date": "3018-10-06", "day": 13,                                                "pos_1x": [3330.0, 1050.0]},
         {"day": 18.0,                                                                    "pos_1x": [3455.0, 1056.0]},
         {"day": 23.0,                                                                    "pos_1x": [3548.0, 1064.0]},
-        {"date": "3018-10-20", "day": 27,                                                "pos_1x": [3602.1, 1071.1]}
+        {"date": "3018-10-20", "day": 27,                                                "pos_1x": [3602.1, 1071.1]},
+        {"day": 27.3,                                                                    "pos_1x": [3585.0, 1104.0]},
+        {"day": 27.6,                                                                    "pos_1x": [3565.0, 1129.0]}
       ]
     },
     {
@@ -50,8 +54,11 @@
       },
       "keyframes": [
         {"date": "3019-01-15", "day": 114.5, "pos_1x": [3697.5, 1301.5]},
-        {"date": "3019-01-17", "day": 116.0, "pos_1x": [3748.0, 1280.0]},
-        {"day": 118.0,                       "pos_1x": [3812.0, 1262.0]},
+        {"day": 115.3,                       "pos_1x": [3738.0, 1312.0]},
+        {"day": 116.0,                       "pos_1x": [3756.0, 1299.0]},
+        {"day": 116.8,                       "pos_1x": [3772.0, 1286.0]},
+        {"day": 118.0,                       "pos_1x": [3804.0, 1286.0]},
+        {"day": 119.0,                       "pos_1x": [3842.0, 1284.0]},
         {"date": "3019-01-21", "day": 120.0, "pos_1x": [3908.0, 1280.0]},
         {"day": 122.0,                       "pos_1x": [3888.0, 1345.0]},
         {"date": "3019-01-25", "day": 124.0, "pos_1x": [3934.0, 1408.0]},
@@ -68,7 +75,8 @@
         {"date": "3019-03-03", "day": 163, "pos_1x": [4187.0, 1600.0]},
         {"day": 164.0,                     "pos_1x": [4216.1, 1656.6]},
         {"date": "3019-03-05", "day": 165, "pos_1x": [4215.6, 1710.1]},
-        {"day": 166.0,                     "pos_1x": [4159.6, 1739.5]},
+        {"day": 165.7,                     "pos_1x": [4178.0, 1716.0]},
+        {"day": 166.3,                     "pos_1x": [4156.0, 1746.0]},
         {"date": "3019-03-07", "day": 167, "pos_1x": [4158.0, 1770.0]},
         {"day": 167.5,                     "pos_1x": [4140.0, 1762.0]},
         {"day": 168.0,                     "pos_1x": [4144.0, 1765.0]},
@@ -101,7 +109,8 @@
       },
       "keyframes": [
         {"date": "3019-02-19", "day": 149, "pos_1x": [3528.9, 1534.3]},
-        {"day": 151.0,                     "pos_1x": [3655.0, 1548.0]},
+        {"day": 149.6,                     "pos_1x": [3542.0, 1576.0]},
+        {"day": 151.0,                     "pos_1x": [3655.0, 1564.0]},
         {"day": 153.0,                     "pos_1x": [3795.0, 1578.0]},
         {"day": 154.5,                     "pos_1x": [3920.0, 1614.0]},
         {"date": "3019-02-26", "day": 156, "pos_1x": [4018.0, 1649.0]},
@@ -170,18 +179,35 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Rückkehr nach der Bruinen-Flut über Eregion und Rohan nach Barad-dûr, dann ab Minas Morgul bis zum Fall auf dem Pelennor",
-        "en": "Returns after the Bruinen flood via Eregion and Rohan to Barad-dûr, then leads from Minas Morgul until falling on the Pelennor"
+        "de": "Nach der Bruinen-Flut ohne Pferde durch die Ebenen Eregions, Dunlands, die Pforte von Rohan und Udûn zurück nach Barad-dûr, dann ab Minas Morgul bis zum Fall auf dem Pelennor",
+        "en": "After the Bruinen flood returns horseless through the lowlands of Eregion, Dunland, the Gap of Rohan and Udûn to Barad-dûr, then leads from Minas Morgul until falling on the Pelennor"
       },
       "keyframes": [
-        {"date": "3018-10-20", "day": 27,  "pos_1x": [3602.1, 1071.1]},
-        {"day": 40.0,                      "pos_1x": [3556.0, 1215.0]},
-        {"day": 54.0,                      "pos_1x": [3538.0, 1590.0]},
+        {"day": 27.6,                      "pos_1x": [3565.0, 1129.0]},
+        {"day": 33.0,                      "pos_1x": [3520.0, 1165.0]},
+        {"day": 40.0,                      "pos_1x": [3465.0, 1235.0]},
+        {"day": 46.0,                      "pos_1x": [3445.0, 1340.0]},
+        {"day": 52.0,                      "pos_1x": [3450.0, 1465.0]},
+        {"day": 56.0,                      "pos_1x": [3468.0, 1570.0]},
+        {"day": 60.0,                      "pos_1x": [3538.0, 1615.0]},
         {"day": 68.0,                      "pos_1x": [3775.0, 1708.0]},
-        {"day": 80.0,                      "pos_1x": [4060.0, 1785.0]},
-        {"day": 86.0,                      "pos_1x": [4215.6, 1710.1]},
+        {"day": 76.0,                      "pos_1x": [4060.0, 1785.0]},
+        {"day": 80.0,                      "pos_1x": [4130.0, 1805.0]},
+        {"day": 83.0,                      "pos_1x": [4160.0, 1745.0]},
+        {"day": 85.0,                      "pos_1x": [4180.0, 1712.0]},
+        {"day": 87.0,                      "pos_1x": [4215.6, 1710.1]},
+        {"day": 89.0,                      "pos_1x": [4225.0, 1738.0]},
+        {"day": 90.5,                      "pos_1x": [4255.0, 1756.0]},
+        {"day": 92.0,                      "pos_1x": [4295.0, 1780.0]},
         {"date": "3018-12-25", "day": 93,  "pos_1x": [4342.2, 1801.4]},
+        {"day": 94.0,                      "pos_1x": [4342.2, 1801.4]},
+        {"day": 137.0,                     "pos_1x": [4342.2, 1801.4]},
+        {"day": 138.0,                     "pos_1x": [4342.2, 1801.4]},
+        {"day": 140.5,                     "pos_1x": [4310.0, 1848.0]},
+        {"day": 143.0,                     "pos_1x": [4260.0, 1852.0]},
+        {"day": 144.2,                     "pos_1x": [4230.0, 1852.0]},
         {"date": "3019-02-15", "day": 145, "pos_1x": [4205.0, 1854.0]},
+        {"day": 169.5,                     "pos_1x": [4205.0, 1854.0]},
         {"date": "3019-03-10", "day": 170, "pos_1x": [4205.0, 1854.0]},
         {"day": 171.0,                     "pos_1x": [4168.0, 1866.0]},
         {"date": "3019-03-12", "day": 172, "pos_1x": [4131.0, 1877.0]},
@@ -205,24 +231,29 @@
         {"date": "3019-02-26", "day": 156, "pos_1x": [4127.5, 1878.9]},
         {"date": "3019-03-01", "day": 161, "pos_1x": [4158.0, 1838.0]},
         {"date": "3019-03-07", "day": 167, "pos_1x": [4158.0, 1770.0]},
+        {"day": 167.5,                     "pos_1x": [4158.0, 1770.0]},
         {"date": "3019-03-08", "day": 168, "pos_1x": [4158.0, 1770.0]},
         {"date": "3019-03-09", "day": 169, "pos_1x": [4106.1, 1882.9]},
         {"date": "3019-03-10", "day": 170, "pos_1x": [4131.0, 1877.0]},
         {"date": "3019-03-12", "day": 172, "pos_1x": [4131.0, 1877.0]},
         {"date": "3019-03-13", "day": 173, "pos_1x": [4106.1, 1882.9]},
+        {"day": 174.0,                     "pos_1x": [4106.1, 1882.9]},
+        {"day": 221.0,                     "pos_1x": [4106.1, 1882.9]},
         {"date": "3019-05-01", "day": 222, "pos_1x": [4106.1, 1882.9]}
       ]
     },
     {
       "id": "theoden_eowyn",
       "name": {"de": "Théoden & Éowyn", "en": "Théoden & Éowyn"},
+      "name_after_switch": {"de": "Éowyn", "en": "Éowyn"},
       "icon": "horse_helm",
       "color": [94, 146, 84],
       "color_after_switch": null,
-      "switch_day": null,
+      "switch_date": "3019-03-15",
+      "switch_day": 175,
       "note": {
-        "de": "Zug von Edoras nach Helms Klamm und Isengart, Heerschau in Dunharg und gemeinsamer Ritt der Rohirrim mit Merry nach Minas Tirith",
-        "en": "Ride from Edoras to Helm's Deep and Isengard, muster at Dunharrow, and the Rohirrim ride with Merry to Minas Tirith"
+        "de": "Zug von Edoras nach Helms Klamm und Isengart, Heerschau in Dunharg und Ritt der Rohirrim mit Merry nach Minas Tirith; nach Théodens Tod auf dem Pelennor bleibt Éowyn zur Genesung in Minas Tirith",
+        "en": "Ride from Edoras to Helm's Deep and Isengard, muster at Dunharrow, and the Rohirrim ride with Merry to Minas Tirith; after Théoden falls on the Pelennor, Éowyn heals in Minas Tirith"
       },
       "keyframes": [
         {"date": "3019-03-02", "day": 162, "pos_1x": [3680.8, 1703.2]},
@@ -243,6 +274,8 @@
         {"day": 174.0,                     "pos_1x": [4071.5, 1794.7]},
         {"day": 174.6,                     "pos_1x": [4106.5, 1842.8]},
         {"date": "3019-03-15", "day": 175, "pos_1x": [4106.1, 1882.9]},
+        {"day": 176.0,                     "pos_1x": [4106.1, 1882.9]},
+        {"day": 221.0,                     "pos_1x": [4106.1, 1882.9]},
         {"date": "3019-05-01", "day": 222, "pos_1x": [4106.1, 1882.9]}
       ]
     },
@@ -254,8 +287,8 @@
       "color_after_switch": null,
       "switch_day": null,
       "note": {
-        "de": "Aus Edoras verbannt, vernichtet die Uruk-hai am Ostrand des Fangorn genau bei Merrys & Pippins Flucht, trifft östlich davon Aragorn (Pferde), zieht nach Norden durch Rohan, wird von Gandalf geholt und stürmt mit ihm nach Helms Klamm – danach mit Théoden, Éowyn & Merry nach Minas Tirith",
-        "en": "Banished from Edoras, destroys the Uruk-hai at Fangorn's eastern eaves as Merry & Pippin flee, meets Aragorn east on the plains, rides north in exile across Rohan until Gandalf rallies him to Helm's Deep, then rides with Théoden, Éowyn & Merry to Minas Tirith"
+        "de": "Aus Edoras verbannt, vernichtet die Uruk-hai am Ostrand des Fangorn genau bei Merrys & Pippins Flucht, trifft östlich davon Aragorn (Pferde), zieht nach Norden durch Rohan, wird von Gandalf geholt und stürmt mit ihm nach Helms Klamm – danach mit Théoden, Éowyn & Merry nach Minas Tirith und mit dem Heer des Westens zum Schwarzen Tor",
+        "en": "Banished from Edoras, destroys the Uruk-hai at Fangorn's eastern eaves as Merry & Pippin flee, meets Aragorn east on the plains, rides north in exile across Rohan until Gandalf rallies him to Helm's Deep, then rides with Théoden, Éowyn & Merry to Minas Tirith and marches with the Host of the West to the Black Gate"
       },
       "keyframes": [
         {"date": "3019-02-27", "day": 157, "pos_1x": [3680.8, 1703.2]},
@@ -284,9 +317,20 @@
         {"day": 174.0,                     "pos_1x": [4071.5, 1794.7]},
         {"day": 174.6,                     "pos_1x": [4106.5, 1842.8]},
         {"date": "3019-03-15", "day": 175, "pos_1x": [4106.1, 1882.9]},
+        {"day": 176.5,                     "pos_1x": [4106.1, 1882.9]},
         {"date": "3019-03-18", "day": 178, "pos_1x": [4106.1, 1882.9]},
-        {"day": 181.0,                     "pos_1x": [4166.0, 1824.0]},
+        {"day": 179.0,                     "pos_1x": [4135.8, 1876.1]},
+        {"day": 180.0,                     "pos_1x": [4173.7, 1852.3]},
+        {"day": 181.5,                     "pos_1x": [4165.1, 1807.5]},
+        {"day": 183.0,                     "pos_1x": [4155.1, 1747.4]},
+        {"day": 184.0,                     "pos_1x": [4172.2, 1722.5]},
+        {"day": 184.6,                     "pos_1x": [4198.0, 1714.0]},
         {"date": "3019-03-25", "day": 185, "pos_1x": [4215.6, 1710.1]},
+        {"day": 185.3,                     "pos_1x": [4179.5, 1718.7]},
+        {"day": 185.7,                     "pos_1x": [4155.4, 1745.4]},
+        {"date": "3019-03-26", "day": 186, "pos_1x": [4130.6, 1780.4]},
+        {"day": 220.0,                     "pos_1x": [4130.6, 1780.4]},
+        {"day": 221.0,                     "pos_1x": [4134.0, 1842.9]},
         {"date": "3019-05-01", "day": 222, "pos_1x": [4106.1, 1882.9]}
       ]
     }
