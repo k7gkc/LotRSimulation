@@ -1,0 +1,5 @@
+# Optionale Abhängigkeiten – nur für Import & Zeichnen der eigenen Karte
+# (tools/karte_import.py, tools/karte_zeichnen.py).
+# Das Spiel selbst läuft mit der Wikimedia-Karte auch ohne diese Pakete.
+Pillow>=10.0
+numpy>=1.24

@@ -1,0 +1,10 @@
+# Lokaler Karten-Cache (aus CK3-Kartendaten erzeugt, privat – nie committen)
+.mapcache/
+
+# Python-Artefakte
+*.pyc
+*.pyo
+.venv/
+
+# Benutzer-Kalibrierung (optional lokal)
+locations.json

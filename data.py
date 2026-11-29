@@ -126,8 +126,8 @@ TRACKS = [
             (6,   "Bree"),
             *_along(6, 13, ROAD_BREE_WEATHERTOP),
             (13,  "Weathertop"),
-            *_along(13, 27, ROAD_WEATHERTOP_FORD),
-            (27,  "Rivendell"),
+            *_along(13, 29, ROAD_WEATHERTOP_FORD),
+            (29,  "Rivendell"),
             (93,  "Rivendell"),          # 25 Dec: the Company sets out
             *_along(93, 107, RIVENDELL_HOLLIN),   # 8 Jan: Hollin
             (110, "Caradhras"),          # 11-12 Jan: defeated by the snow
@@ -188,14 +188,13 @@ TRACKS = [
             (164, "Helm's Deep"),
             *_along(164, 165, HELMS_DEEP_ISENGARD),
             (165, "Isengard"),           # 5 Mar: reunion with Merry & Pippin
-            (165.3, (0.452, 0.556)),     # Dol Baran (the palantir)
-            *_along(165.3, 166, HELMS_DEEP_ISENGARD[::-1]),
-            (166, "Helm's Deep"),        # 6 Mar: the Grey Company joins Aragorn
-            *_along(166, 166.6, ROAD_EDORAS_HELMS_DEEP[::-1]),
-            (166.6, "Edoras"),
-            (167, "Dunharrow"),          # 7 Mar
-            (168, "Erech"),              # 8 Mar: Paths of the Dead
-            *_along(168, 173, ROAD_ERECH_PELARGIR),
+            *_along(165, 166.5, ISENGARD_EDORAS),   # whole company rides back to Edoras together
+            (166.5, "Edoras"),           # victory feast; Gandalf & Pippin ride to Minas Tirith
+            (169.2, "Edoras"),           # 9 Mar: Beacons of Gondor are lit -> muster at Dunharrow
+            (169.6, "Dunharrow"),        # arrives at Dunharrow with Theoden, Eowyn, Eomer & Merry
+            (169.9, "Dunharrow"),        # Elrond brings Anduril; splits right before the mountain
+            (170.5, "Erech"),            # 10 Mar: Paths of the Dead through Dwimorberg
+            *_along(170.5, 173, ROAD_ERECH_PELARGIR),
             (173, "Pelargir"),           # 13 Mar: the Corsair fleet taken
             *_along(173, 175, ANDUIN_PELARGIR_MINAS_TIRITH),
             (175, "Minas Tirith"),       # 15 Mar: the Pelennor Fields
@@ -243,12 +242,12 @@ TRACKS = [
         "color": (205, 140, 70),
         "members": "Merry (esquire of Rohan, rides with Theoden)",
         "keyframes": [
-            (165, "Isengard"),           # 5 Mar: splits from Pippin
-            *_along(165, 166, HELMS_DEEP_ISENGARD[::-1]),
-            (166, "Helm's Deep"),
-            *_along(166, 168, ROAD_EDORAS_HELMS_DEEP[::-1]),
-            (168, "Edoras"),
-            (169, "Dunharrow"),          # 9 Mar: Theoden comes to Dunharrow
+            (165, "Isengard"),           # 5 Mar: reunion; whole company rides back to Edoras
+            *_along(165, 166.5, ISENGARD_EDORAS),
+            (166.5, "Edoras"),           # Pippin leaves with Gandalf; Merry stays with Rohan
+            (169.2, "Edoras"),           # 9 Mar: Beacons of Gondor are lit
+            (169.6, "Dunharrow"),        # muster at Dunharrow with Theoden, Eowyn, Eomer & Aragorn
+            (169.9, "Dunharrow"),        # Aragorn enters the mountain; Rohirrim ride out
             (170, "Edoras"),             # 10 Mar: the muster rides east
             *_along(170, 175, ROAD_EDORAS_MINAS_TIRITH),
             (175, "Minas Tirith"),       # 15 Mar: the Pelennor, the Witch-king falls
@@ -265,8 +264,10 @@ TRACKS = [
             (161, "Fangorn"),            # 1 Mar: meets Aragorn, Legolas & Gimli
             (161.5, (0.505, 0.575)),
             (162, "Edoras"),
-            (163, (0.466, 0.585)),       # 3 Mar: rides off to find Erkenbrand
-            (164, "Helm's Deep"),        # 4 Mar: arrives at dawn with Erkenbrand
+            (162.5, (0.502, 0.590)),     # rides north across the plains of Rohan
+            (163, (0.496, 0.555)),       # 3 Mar: meets Eomer north of the road to Helm's Deep
+            (163.5, (0.474, 0.576)),     # riding together with Eomer toward Helm's Deep
+            (164, "Helm's Deep"),        # 4 Mar: arrives at dawn with Eomer
             *_along(164, 165, HELMS_DEEP_ISENGARD),
             (165, "Isengard"),           # 5 Mar: Saruman's staff is broken
             *_along(165, 166.5, ISENGARD_EDORAS),  # riding with Pippin on Shadowfax
@@ -344,9 +345,12 @@ EVENTS = [
     (13,   85, "Oct 6, 3018", "The Fellowship of the Ring",
      "Weathertop",
      "Frodo is wounded by the Witch-king with a Morgul blade."),
-    (27,  104, "Oct 20, 3018", "The Fellowship of the Ring",
+    (27,   97, "Oct 20, 3018", "The Fellowship of the Ring",
+     "Ford of Bruinen",
+     "At the border of Rivendell the Nine Black Riders close in on Frodo, but a sudden flood of the Bruinen sweeps them and their mounts away."),
+    (31,  104, "Oct 24, 3018", "The Fellowship of the Ring",
      "Arrival in Rivendell",
-     "Elrond heals Frodo. The free peoples debate the fate of the Ring."),
+     "Frodo awakens healed in Elrond's house. The free peoples gather to debate the fate of the Ring."),
     (93,  130, "Dec 25, 3018", "The Fellowship of the Ring",
      "The Fellowship sets out",
      "Nine companions leave Rivendell heading south."),
@@ -372,10 +376,10 @@ EVENTS = [
     (159, 255, "Feb 29, 3019", "The Two Towers",
      "Fangorn & Gandalf's return",
      "Merry & Pippin meet Treebeard. Gandalf returns as the White."),
-    (162, 285, "Mar 2, 3019", "The Two Towers",
+    (162, 305, "Mar 2, 3019", "The Two Towers",
      "Edoras",
      "Gandalf frees King Theoden from Saruman's grip."),
-    (163, 300, "Mar 3, 3019", "The Two Towers",
+    (163, 320, "Mar 3, 3019", "The Two Towers",
      "Frodo & Sam in the Dead Marshes",
      "Gollum leads them through the marshes toward the Black Gate."),
     (164, 425, "Mar 4, 3019", "The Two Towers",

@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "map_size": [8192, 5632],
+  "beacons": {
+    "film_minute": 503.0,
+    "chain_duration_s": 5.5,
+    "flare_duration_s": 0.9,
+    "end_date": "3019-03-15",
+    "end_day": 175,
+    "subtitle": {
+      "de": "Leuchtfeuer von Gondor",
+      "en": "Warning Beacon of Gondor"
+    },
+    "tooltip_lit": {
+      "de": "Signalfeuer auf dem Kamm des Weißen Gebirges – ruft Rohan zur Hilfe.",
+      "en": "Signal pyre along the White Mountains ridge – calling Rohan to aid Gondor."
+    },
+    "colors": {
+      "glow_outer": [232, 118, 28],
+      "glow_inner": [255, 198, 72],
+      "flame_mid": [248, 138, 36],
+      "flame_core": [255, 244, 188],
+      "cairn": [74, 58, 44]
+    },
+    "peaks": [
+      {
+        "id": "amon_din",
+        "name": {"de": "Amon Dîn", "en": "Amon Dîn"},
+        "pos_1x": [4087.0, 1859.0],
+        "source_ref": "b_amon_dim"
+      },
+      {
+        "id": "eilenach",
+        "name": {"de": "Eilenach", "en": "Eilenach"},
+        "pos_1x": [4046.0, 1837.0],
+        "source_ref": "d_druadan_forest_peak"
+      },
+      {
+        "id": "nardol",
+        "name": {"de": "Nardol", "en": "Nardol"},
+        "pos_1x": [4012.0, 1824.0],
+        "source_ref": "b_nardol"
+      },
+      {
+        "id": "erelas",
+        "name": {"de": "Erelas", "en": "Erelas"},
+        "pos_1x": [3968.0, 1815.0],
+        "source_ref": "b_erelas"
+      },
+      {
+        "id": "min_rimmon",
+        "name": {"de": "Min-Rimmon", "en": "Min-Rimmon"},
+        "pos_1x": [3905.0, 1824.0],
+        "source_ref": "b_min_rimmon"
+      },
+      {
+        "id": "calenhad",
+        "name": {"de": "Calenhad", "en": "Calenhad"},
+        "pos_1x": [3873.0, 1794.0],
+        "source_ref": "b_calenhad"
+      },
+      {
+        "id": "halifirien",
+        "name": {"de": "Halifirien", "en": "Halifirien"},
+        "pos_1x": [3823.0, 1797.0],
+        "source_ref": "b_amon_anwar_firienholt"
+      }
+    ]
+  },
+  "mordor_shadow": {
+    "name": {
+      "de": "Der Schatten aus Mordor",
+      "en": "The Shadow from Mordor"
+    },
+    "start_date": "3019-03-10",
+    "start_day": 170,
+    "peak_date": "3019-03-14",
+    "peak_day": 174,
+    "end_date": "3019-03-15",
+    "end_day": 175,
+    "recede_span_days": 0.95,
+    "origin_1x": [4342.2, 1801.4],
+    "bbox_1x_start": [4210.0, 1710.0, 4490.0, 1940.0],
+    "bbox_1x_peak": [3480.0, 1520.0, 4690.0, 2210.0],
+    "drift_px_per_sec": 8.5,
+    "max_alpha_papier": 174,
+    "max_alpha_farbe": 186,
+    "colors": {
+      "core": [36, 28, 25],
+      "mid": [66, 56, 48],
+      "edge": [102, 90, 78]
+    }
+  },
+  "caradhras_storm": {
+    "name": {
+      "de": "Schneesturm am Caradhras",
+      "en": "Snowstorm on Caradhras"
+    },
+    "start_date": "3019-01-11",
+    "start_day": 110,
+    "end_date": "3019-01-12",
+    "end_day": 111,
+    "end_exclusive_margin": 1.0,
+    "pos_1x": [3659.0, 1258.0],
+    "radius_1x": 64.0,
+    "detail_zoom": 1.5,
+    "flake_count": 56,
+    "colors": {
+      "veil": [244, 248, 255],
+      "swirl": [236, 244, 255],
+      "flake": [255, 255, 255],
+      "streak": [216, 232, 248]
+    }
+  },
+  "eye_of_sauron": {
+    "name": {
+      "de": "Das Auge von Barad-dûr",
+      "en": "The Eye of Barad-dûr"
+    },
+    "barad_dur_1x": [4342.2, 1801.4],
+    "fall_date": "3019-03-25",
+    "fall_day": 185,
+    "pulse_duration_s": 3.0,
+    "mount_doom_pulse_s": 1.8,
+    "extinction_duration_s": 2.6,
+    "timeline_window_before": 0.16,
+    "timeline_window_after": 0.28,
+    "extinction_window_start_offset": 0.85,
+    "extinction_window_end_offset": 1.35,
+    "colors": {
+      "glow_outer": [186, 28, 22],
+      "glow_core": [255, 118, 36],
+      "pupil": [24, 8, 8],
+      "ring": [228, 46, 36],
+      "ash": [74, 62, 58]
+    },
+    "moments": [
+      {
+        "id": "bree",
+        "name": {"de": "Bree · Zum Tänzelnden Pony", "en": "Bree · The Prancing Pony"},
+        "date": "3018-09-29",
+        "day": 6,
+        "pos_1x": [3205.2, 1052.8]
+      },
+      {
+        "id": "weathertop",
+        "name": {"de": "Wetterspitze", "en": "Weathertop"},
+        "date": "3018-10-06",
+        "day": 13,
+        "pos_1x": [3330.0, 1050.0]
+      },
+      {
+        "id": "amon_hen",
+        "name": {"de": "Amon Hen", "en": "Amon Hen"},
+        "date": "3019-02-26",
+        "day": 156,
+        "pos_1x": [4018.0, 1649.0]
+      },
+      {
+        "id": "cirith_ungol",
+        "name": {"de": "Cirith Ungol · Sam trägt den Ring", "en": "Cirith Ungol · Sam bears the Ring"},
+        "start_date": "3019-03-13",
+        "start_day": 173,
+        "end_date": "3019-03-14",
+        "end_day": 174,
+        "pos_1x": [4234.0, 1849.0]
+      },
+      {
+        "id": "mount_doom",
+        "name": {"de": "Schicksalsberg", "en": "Mount Doom"},
+        "date": "3019-03-25",
+        "day": 185,
+        "pos_1x": [4309.0, 1822.0],
+        "triggers_extinction": true
+      }
+    ]
+  },
+  "mount_doom_eruption": {
+    "name": {
+      "de": "Ausbruch des Schicksalsbergs",
+      "en": "Eruption of Mount Doom"
+    },
+    "date": "3019-03-25",
+    "day": 185,
+    "pos_1x": [4308.4, 1785.5],
+    "pos_1x_farbe": [4308.3, 1779.0],
+    "crater_radius_1x": 7.5,
+    "duration_s": 3.4,
+    "window_start_offset": -0.08,
+    "window_end_offset": 0.85,
+    "colors": {
+      "magma_outer": [224, 58, 20],
+      "magma_core": [255, 204, 72],
+      "ash_plume": [58, 46, 42],
+      "spark": [255, 162, 48]
+    }
+  },
+  "mordor_clearing": {
+    "name": {
+      "de": "Aufklaren über Mordor",
+      "en": "Clearing Skies over Mordor"
+    },
+    "start_date": "3019-03-25",
+    "start_day": 185,
+    "fade_start_offset": 0.85,
+    "fade_span_days": 0.9,
+    "bbox_1x": [4130.0, 1650.0, 4880.0, 2150.0],
+    "max_alpha_papier": 78,
+    "max_alpha_farbe": 86,
+    "color_papier": [232, 222, 198],
+    "color_farbe": [196, 188, 164]
+  }
+}
