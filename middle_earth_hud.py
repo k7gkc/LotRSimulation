@@ -552,7 +552,9 @@ def load_eigene_coordinates():
                 if j < n_kf:
                     day_j, loc_j = kfs[j]
                     leg_key = f"{loc_i}->{loc_j}"
-                    leg_pts = legs.get(leg_key)
+                    # Gandalf reitet ab Edoras nach Norden zu Éomer (eigene Inline-Wegpunkte statt direkter Straße)
+                    use_leg = not (track["name"] == "Gandalf the White" and leg_key == "Edoras->Helm's Deep")
+                    leg_pts = legs.get(leg_key) if use_leg else None
                     if leg_pts and loc_i != loc_j and day_j > day_i:
                         # Zeitpunkte nach Bogenlänge längs der präzisen Straßen-/Flussetappe verteilen
                         p_start = LOCATIONS[loc_i]

@@ -340,7 +340,7 @@ def build_biome_masks_half(import_dir, densities):
             cat_lut[pid] = 3
         elif d == "d_lorien" or k == "k_lothlorien":
             cat_lut[pid] = 5
-        elif d == "d_shire":
+        elif d == "d_shire" or c == "c_buckland":
             cat_lut[pid] = 6
         elif k == "k_rohan" or e == "e_calenardhon":
             cat_lut[pid] = 7
@@ -358,12 +358,15 @@ def build_biome_masks_half(import_dir, densities):
             dtype=np.uint8,
         )
 
-    # Fangorn (3545..3745, 1440..1580 in 1x -> /2 in half) & Alter Wald (3050..3145, 1025..1105 in 1x)
+    # Fangorn (3545..3745, 1440..1580 in 1x -> /2 in half) & Alter Wald (3050..3145, 1025..1105 in 1x) getrennt
     forest_any = np.maximum(densities["wald_laub"], densities["wald_nadel"]) > 28
-    fangorn_old = np.zeros((h2, w2), dtype=bool)
-    fangorn_old[1435 // 2:1585 // 2, 3540 // 2:3755 // 2] = True
-    fangorn_old[1020 // 2:1110 // 2, 3045 // 2:3155 // 2] = True
-    fangorn_old &= forest_any
+    fangorn_only = np.zeros((h2, w2), dtype=bool)
+    fangorn_only[1435 // 2:1585 // 2, 3540 // 2:3755 // 2] = True
+    fangorn_only &= forest_any
+    old_forest_only = np.zeros((h2, w2), dtype=bool)
+    old_forest_only[1020 // 2:1110 // 2, 3045 // 2:3155 // 2] = True
+    old_forest_only &= forest_any
+    fangorn_old = fangorn_only | old_forest_only
 
     mirk_any = ((cat == 3) | (cat == 4)) & forest_any
     mirk_spider = (cat == 4) & forest_any
@@ -374,6 +377,8 @@ def build_biome_masks_half(import_dir, densities):
         "mordor_nurn": soft_mask(cat == 2, 6),
         "mirkwood": soft_mask(mirk_any, 5),
         "mirkwood_spider": soft_mask(mirk_spider, 4),
+        "fangorn": soft_mask(fangorn_only, 5),
+        "old_forest": soft_mask(old_forest_only, 4),
         "fangorn_old": soft_mask(fangorn_old, 5),
         "lothlorien": soft_mask((cat == 5) & forest_any, 5),
         "shire": soft_mask(cat == 6, 6),
@@ -416,7 +421,8 @@ def generate_all_symbols(
     mordor_nurn_half = biome_masks.get("mordor_nurn") if biome_masks else None
     mirk_half = biome_masks["mirkwood"] if biome_masks else None
     spider_half = biome_masks["mirkwood_spider"] if biome_masks else None
-    fangorn_half = biome_masks["fangorn_old"] if biome_masks else None
+    fangorn_half = biome_masks["fangorn"] if biome_masks else None
+    old_forest_half = biome_masks["old_forest"] if biome_masks else None
     lorien_half = biome_masks["lothlorien"] if biome_masks else None
     emyn_half = biome_masks.get("emyn_muil") if biome_masks else None
     dead_marsh_half = biome_masks.get("dead_marshes") if biome_masks else None
@@ -650,6 +656,8 @@ def generate_all_symbols(
         hx, hy = int(x) // 2, int(y) // 2
         if fangorn_half is not None and fangorn_half[hy, hx] > 80:
             return ("tree_ancient", int(r.integers(0, 12)))
+        if old_forest_half is not None and old_forest_half[hy, hx] > 80:
+            return ("tree_ancient", int(r.integers(0, 12)))
         if mirk_half is not None and mirk_half[hy, hx] > 90:
             return ("tree_mirkwood", int(r.integers(0, 8)))
         return ("tree_pine", int(r.integers(0, 10)))
@@ -660,6 +668,8 @@ def generate_all_symbols(
             return ("tree_mallorn", int(r.integers(0, 8)))
         if fangorn_half is not None and fangorn_half[hy, hx] > 80:
             return ("tree_ancient", int(r.integers(0, 12)))
+        if old_forest_half is not None and old_forest_half[hy, hx] > 80:
+            return ("tree_ancient", int(r.integers(0, 12)))
         if mirk_half is not None and mirk_half[hy, hx] > 90:
             return ("tree_mirkwood", int(r.integers(0, 8)))
         return ("tree_leaf", int(r.integers(0, 10)))
@@ -669,6 +679,8 @@ def generate_all_symbols(
         base = float(0.58 + 0.44 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18))
         if fangorn_half is not None and fangorn_half[hy, hx] > 80:
             return float(base * r.uniform(1.08, 1.38))
+        if old_forest_half is not None and old_forest_half[hy, hx] > 80:
+            return float(base * r.uniform(0.56, 0.72))
         return base
 
     def _leaf_scale(x, y, v, r):
@@ -676,6 +688,8 @@ def generate_all_symbols(
         base = float(0.56 + 0.46 * min(1.0, v / 220.0) * r.uniform(0.82, 1.18))
         if fangorn_half is not None and fangorn_half[hy, hx] > 80:
             return float(base * r.uniform(1.10, 1.44))
+        if old_forest_half is not None and old_forest_half[hy, hx] > 80:
+            return float(base * r.uniform(0.56, 0.72))
         return base
 
     pines = _place_poisson_from_mask(
@@ -1375,7 +1389,7 @@ def _render_base_2x(x0_2x, y0_2x, w_2x, h_2x):
     if biome_masks is not None:
         if _G.get("mode") == "farbe":
             region_washes = [
-                ("shire",       (132.0, 178.0, 88.0),  0.46),
+                ("shire",       (82.0,  164.0, 62.0),  0.66),
                 ("rohan",       (184.0, 184.0, 108.0), 0.34),
                 ("gondor",      (148.0, 172.0, 108.0), 0.32),
                 ("fangorn_old", (34.0,  74.0,  38.0),  0.70),

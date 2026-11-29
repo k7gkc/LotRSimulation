@@ -265,8 +265,10 @@ TRACKS = [
             (161, "Fangorn"),            # 1 Mar: meets Aragorn, Legolas & Gimli
             (161.5, (0.505, 0.575)),
             (162, "Edoras"),
-            (163, (0.466, 0.585)),       # 3 Mar: rides off to find Erkenbrand
-            (164, "Helm's Deep"),        # 4 Mar: arrives at dawn with Erkenbrand
+            (162.5, (0.502, 0.590)),     # rides north across the plains of Rohan
+            (163, (0.496, 0.555)),       # 3 Mar: meets Eomer north of the road to Helm's Deep
+            (163.5, (0.474, 0.576)),     # riding together with Eomer toward Helm's Deep
+            (164, "Helm's Deep"),        # 4 Mar: arrives at dawn with Eomer
             *_along(164, 165, HELMS_DEEP_ISENGARD),
             (165, "Isengard"),           # 5 Mar: Saruman's staff is broken
             *_along(165, 166.5, ISENGARD_EDORAS),  # riding with Pippin on Shadowfax
