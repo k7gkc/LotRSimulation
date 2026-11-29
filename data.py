@@ -188,14 +188,13 @@ TRACKS = [
             (164, "Helm's Deep"),
             *_along(164, 165, HELMS_DEEP_ISENGARD),
             (165, "Isengard"),           # 5 Mar: reunion with Merry & Pippin
-            (165.3, (0.452, 0.556)),     # Dol Baran (the palantir)
-            *_along(165.3, 166, HELMS_DEEP_ISENGARD[::-1]),
-            (166, "Helm's Deep"),        # 6 Mar: the Grey Company joins Aragorn
-            *_along(166, 166.6, ROAD_EDORAS_HELMS_DEEP[::-1]),
-            (166.6, "Edoras"),
-            (167, "Dunharrow"),          # 7 Mar
-            (168, "Erech"),              # 8 Mar: Paths of the Dead
-            *_along(168, 173, ROAD_ERECH_PELARGIR),
+            *_along(165, 166.5, ISENGARD_EDORAS),   # whole company rides back to Edoras together
+            (166.5, "Edoras"),           # victory feast; Gandalf & Pippin ride to Minas Tirith
+            (169.2, "Edoras"),           # 9 Mar: Beacons of Gondor are lit -> muster at Dunharrow
+            (169.6, "Dunharrow"),        # arrives at Dunharrow with Theoden, Eowyn, Eomer & Merry
+            (169.9, "Dunharrow"),        # Elrond brings Anduril; splits right before the mountain
+            (170.5, "Erech"),            # 10 Mar: Paths of the Dead through Dwimorberg
+            *_along(170.5, 173, ROAD_ERECH_PELARGIR),
             (173, "Pelargir"),           # 13 Mar: the Corsair fleet taken
             *_along(173, 175, ANDUIN_PELARGIR_MINAS_TIRITH),
             (175, "Minas Tirith"),       # 15 Mar: the Pelennor Fields
@@ -243,12 +242,12 @@ TRACKS = [
         "color": (205, 140, 70),
         "members": "Merry (esquire of Rohan, rides with Theoden)",
         "keyframes": [
-            (165, "Isengard"),           # 5 Mar: splits from Pippin
-            *_along(165, 166, HELMS_DEEP_ISENGARD[::-1]),
-            (166, "Helm's Deep"),
-            *_along(166, 168, ROAD_EDORAS_HELMS_DEEP[::-1]),
-            (168, "Edoras"),
-            (169, "Dunharrow"),          # 9 Mar: Theoden comes to Dunharrow
+            (165, "Isengard"),           # 5 Mar: reunion; whole company rides back to Edoras
+            *_along(165, 166.5, ISENGARD_EDORAS),
+            (166.5, "Edoras"),           # Pippin leaves with Gandalf; Merry stays with Rohan
+            (169.2, "Edoras"),           # 9 Mar: Beacons of Gondor are lit
+            (169.6, "Dunharrow"),        # muster at Dunharrow with Theoden, Eowyn, Eomer & Aragorn
+            (169.9, "Dunharrow"),        # Aragorn enters the mountain; Rohirrim ride out
             (170, "Edoras"),             # 10 Mar: the muster rides east
             *_along(170, 175, ROAD_EDORAS_MINAS_TIRITH),
             (175, "Minas Tirith"),       # 15 Mar: the Pelennor, the Witch-king falls
