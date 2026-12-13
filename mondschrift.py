@@ -270,10 +270,20 @@ class MoonRunes:
             lines.append(cur)
 
         card_h = 20 + t_img.get_height() + 8 + len(lines) * 18 + 10
-        cx = int(round(sx + 38))
-        cy = int(round(sy - card_h // 2))
-        if cx + card_w > map_w - 12:
-            cx = max(12, int(round(sx - card_w - 38)))
+        side = entry.get("tooltip_side", "right")
+        if side == "left":
+            cx = int(round(sx - card_w - 38))
+            if cx < 12:
+                cx = min(max(12, int(round(sx + 38))), max(12, map_w - card_w - 12))
+            # Karte oberhalb ansetzen, damit die Ortsbeschriftung neben dem Tor frei bleibt
+            cy = int(round(sy - card_h - 26))
+            if cy < 12:
+                cy = int(round(sy + 26))
+        else:
+            cx = int(round(sx + 38))
+            if cx + card_w > map_w - 12:
+                cx = max(12, int(round(sx - card_w - 38)))
+            cy = int(round(sy - card_h // 2))
         cy = max(12, min(map_h - card_h - 12, cy))
 
         card = pygame.Surface((card_w, card_h), pygame.SRCALPHA)

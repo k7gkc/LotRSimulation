@@ -52,6 +52,32 @@ def _qbez(p0, p1, p2, n=16):
 
 
 def _palette(mode):
+    if mode == "nacht":
+        return {
+            "ink":        (224, 214, 190, 230),
+            "ink_soft":   (186, 178, 158, 170),
+            "ink_faint":  (146, 144, 134, 112),
+            "sail_hi":    (236, 228, 206, 232),
+            "sail_sh":    (174, 166, 148, 220),
+            "wood_hi":    (152, 128, 98, 232),
+            "wood_sh":    (88, 70, 52, 238),
+            "dark_hull":  (42, 38, 44, 240),
+            "dark_sail":  (68, 56, 58, 232),
+            "dark_sh":    (30, 26, 30, 240),
+            "crimson":    (182, 74, 58, 228),
+            "gold":       (226, 190, 102, 238),
+            "gold_soft":  (192, 158, 84, 178),
+            "gondor_blu": (96, 134, 172, 224),
+            "beast_hi":   (148, 168, 172, 212),
+            "beast_mid":  (96, 118, 126, 222),
+            "beast_sh":   (52, 68, 78, 230),
+            "beast_bell": (206, 210, 196, 208),
+            "foam":       (224, 222, 208, 180),
+            "wave":       (164, 160, 142, 145),
+            "compass_l":  (232, 222, 196, 216),
+            "compass_d":  (44, 56, 68, 222),
+            "rhumb":      (212, 204, 182, 52),
+        }
     if mode == "farbe":
         return {
             "ink":        (22, 34, 46, 228),
@@ -550,100 +576,111 @@ def _draw_sea_serpent(d, W, H, pal, ss):
 
 
 def _draw_leviathan(d, W, H, pal, ss):
-    """Antiker Kupferstich-Leviathan (Fastitocalon / Südsee-Ungeheuer nach Carta Marina):
-    durchscheinende Tusche-Lasur, feine gekreuzte Gravur-Schraffur, ornamentale Stirn- &
-    Flossenbögen, geschwungener barocker Schwanz mit fächeriger Fluke und feine Gischt-Gravur.
+    """Antiker Kupferstich-Wal / Leviathan mit anatomisch durchgehendem Körper-Schwanz-Übergang:
+    einheitliche Außenkontur von Schnauze über Rücken, sich verjüngenden Schwanzstiel (Pedunkel)
+    bis zur zweigeteilten Wal-Fluke (keine Kreuzungsnaht am Schwanzansatz).
     """
     lw = max(2, int(round(0.95 * ss)))
     lw_thin = max(1, int(round(0.50 * ss)))
     lw_hair = max(1, int(round(0.38 * ss)))
     yw = H * 0.72
 
-    wash_l = (*pal["beast_hi"][:3], 132)
-    wash_m = (*pal["beast_mid"][:3], 155)
-    wash_d = (*pal["beast_sh"][:3], 168)
-    wash_b = (*pal["beast_bell"][:3], 140)
+    wash_l = (*pal["beast_hi"][:3], 136)
+    wash_m = (*pal["beast_mid"][:3], 158)
+    wash_d = (*pal["beast_sh"][:3], 172)
+    wash_b = (*pal["beast_bell"][:3], 144)
     ink = pal["ink"]
     ink_s = pal["ink_soft"]
     ink_f = pal["ink_faint"]
 
-    # 1. Gewölbter, schwerer Leviathan-Leib mit feinem Rücken-Kamm (wie ein Inselrücken)
-    back = _bez((W * 0.12, yw + H * 0.01), (W * 0.20, H * 0.37), (W * 0.56, H * 0.34), (W * 0.72, H * 0.65), 28)
-    belly = _bez((W * 0.72, H * 0.65), (W * 0.54, H * 0.76), (W * 0.26, H * 0.76), (W * 0.12, yw + H * 0.01), 24)
-    body = back + belly[1:]
-    d.polygon(body, fill=wash_l)
+    # 1. Durchgehende Silhouette: Stirn & gewölbter Rücken -> Schwanzstiel (Pedunkel) -> Fluke -> Bauch
+    back_main = _bez((W * 0.105, H * 0.640), (W * 0.140, H * 0.380), (W * 0.440, H * 0.320), (W * 0.630, H * 0.460), 24)
+    ped_top = _bez((W * 0.630, H * 0.460), (W * 0.715, H * 0.525), (W * 0.790, H * 0.480), (W * 0.832, H * 0.375), 16)
+    fluke_l1 = _qbez((W * 0.832, H * 0.375), (W * 0.778, H * 0.312), (W * 0.752, H * 0.215), 14)
+    fluke_l2 = _qbez((W * 0.752, H * 0.215), (W * 0.816, H * 0.278), (W * 0.865, H * 0.326), 12)
+    fluke_r1 = _qbez((W * 0.865, H * 0.326), (W * 0.916, H * 0.308), (W * 0.968, H * 0.285), 12)
+    fluke_r2 = _qbez((W * 0.968, H * 0.285), (W * 0.938, H * 0.378), (W * 0.868, H * 0.415), 14)
+    ped_bot = _bez((W * 0.868, H * 0.415), (W * 0.836, H * 0.515), (W * 0.768, H * 0.610), (W * 0.675, H * 0.680), 18)
+    belly_bot = _bez((W * 0.675, H * 0.680), (W * 0.490, H * 0.745), (W * 0.240, H * 0.745), (W * 0.105, H * 0.640), 24)
 
-    # Fließender, fein gezähnter Rückenkamm (flach & graviert, keine Comic-Zacken!)
+    top_spine = back_main + ped_top[1:]
+    # bot_fwd läuft exakt wie mid_spine/top_spine von vorn (Schnauze) nach hinten (Schwanzwurzel)
+    bot_fwd = belly_bot[::-1] + ped_bot[::-1][1:]
+    whale_poly = (
+        top_spine
+        + fluke_l1[1:] + fluke_l2[1:] + fluke_r1[1:] + fluke_r2[1:]
+        + ped_bot[1:] + belly_bot[1:-1]
+    )
+    d.polygon(whale_poly, fill=wash_l)
+
+    # Fließender, flach gravierter Rückenkamm nur über dem Hauptleib
+    crest_pts = back_main[6:-3]
     crest_out = []
-    for i, (px, py) in enumerate(back[5:-4]):
-        u = i / float(max(1, len(back) - 10))
-        h_c = H * 0.030 * math.sin(math.pi * u) * (0.65 + 0.35 * abs(math.sin(u * math.pi * 8.0)))
+    for i, (px, py) in enumerate(crest_pts):
+        u = i / float(max(1, len(crest_pts) - 1))
+        h_c = H * 0.026 * math.sin(math.pi * u) * (0.65 + 0.35 * abs(math.sin(u * math.pi * 6.0)))
         crest_out.append((px, py - h_c))
     if len(crest_out) >= 3:
-        d.polygon(back[5:-4] + list(reversed(crest_out)), fill=wash_d)
+        d.polygon(crest_pts + list(reversed(crest_out)), fill=wash_d)
         d.line(crest_out, fill=ink_s, width=lw_thin, joint="curve")
 
-    # Tiefere Rückenschattierung & enge parallele Kupferstich-Schraffur (wie 16.-Jh.-Stiche)
-    mid = _bez((W * 0.14, H * 0.64), (W * 0.32, H * 0.51), (W * 0.56, H * 0.51), (W * 0.70, H * 0.66), 28)
-    d.polygon(back + list(reversed(mid)), fill=wash_m)
-    d.polygon(mid + belly[1:], fill=wash_b)
-    # Dichte gravierte Höhen- & Rippen-Schraffur auf Rücken und Flanke
-    _hatch_poly_lines(d, back[3:-3], mid[3:-3], 22, ink_s, lw_hair)
-    _hatch_poly_lines(d, mid[4:-4], list(reversed(belly))[4:-4], 16, ink_f, lw_hair)
-    # Feine horizontale Kontur-Gravurlinien längs des Rückens (Kreuzschraffur-Effekt)
-    for frac in (0.30, 0.62):
+    # 2. Nahtlose Schattierungszone vom Rücken über den Schwanzstiel bis zur Flukenwurzel
+    mid_main = _bez((W * 0.112, H * 0.638), (W * 0.310, H * 0.495), (W * 0.530, H * 0.500), (W * 0.655, H * 0.565), 24)
+    mid_tail = _bez((W * 0.655, H * 0.565), (W * 0.745, H * 0.605), (W * 0.815, H * 0.515), (W * 0.848, H * 0.395), 16)
+    mid_spine = mid_main + mid_tail[1:]
+    d.polygon(top_spine + list(reversed(mid_spine)), fill=wash_m)
+
+    # Bauch-Schattierung entlang Rumpf & Schwanzunterseite
+    d.polygon(mid_spine + list(reversed(bot_fwd)), fill=wash_b)
+
+    # Fluken-Tönung & feine Fluken-Strahlen aus der Schwanzwurzel (weich übergehend)
+    fluke_fill = [(W * 0.832, H * 0.375)] + fluke_l1[1:] + fluke_l2[1:] + fluke_r1[1:] + fluke_r2[1:]
+    d.polygon(fluke_fill, fill=wash_d)
+    for fx, fy in ((0.782, 0.255), (0.815, 0.295), (0.916, 0.302), (0.935, 0.325)):
+        d.line([(W * 0.848, H * 0.395), (W * fx, H * fy)], fill=ink_s, width=lw_hair)
+
+    # Feine parallele Kupferstich-Schraffur längs Rücken, Flanke und Schwanzstiel (gleichsinnig indiziert!)
+    _hatch_poly_lines(d, top_spine[4:-3], mid_spine[4:-3], 24, ink_s, lw_hair)
+    _hatch_poly_lines(d, mid_spine[4:-4], bot_fwd[4:-4], 18, ink_f, lw_hair)
+    for frac in (0.34, 0.66):
+        n_rib = min(len(top_spine), len(mid_spine)) - 4
         rib = [
-            (back[i][0] * (1 - frac) + mid[i][0] * frac, back[i][1] * (1 - frac) + mid[i][1] * frac)
-            for i in range(4, len(back) - 4)
+            (top_spine[i][0] * (1 - frac) + mid_spine[i][0] * frac,
+             top_spine[i][1] * (1 - frac) + mid_spine[i][1] * frac)
+            for i in range(4, n_rib)
         ]
-        d.line(rib, fill=ink_f, width=lw_hair, joint="curve")
-    d.line(body + [body[0]], fill=ink, width=lw, joint="curve")
+        if len(rib) >= 2:
+            d.line(rib, fill=ink_f, width=lw_hair, joint="curve")
 
-    # 2. Anmutig geschwungener barocker Schwanz & fächerige Fluke rechts
-    tail_t = _bez((W * 0.65, H * 0.59), (W * 0.76, H * 0.59), (W * 0.82, H * 0.48), (W * 0.81, H * 0.37), 16)
-    tail_b = _bez((W * 0.81, H * 0.37), (W * 0.85, H * 0.52), (W * 0.80, H * 0.70), (W * 0.65, H * 0.71), 16)
-    d.polygon(tail_t + tail_b, fill=wash_m)
-    _hatch_poly_lines(d, tail_t[2:-2], list(reversed(tail_b))[2:-2], 10, ink_f, lw_hair)
-    d.line(tail_t, fill=ink, width=lw, joint="curve")
-    d.line(tail_b, fill=ink, width=lw, joint="curve")
-    # Organisch geschwungene Wal-Fluke mit feinen Strahlen
-    fl_a = _qbez((W * 0.81, H * 0.39), (W * 0.74, H * 0.35), (W * 0.70, H * 0.27), 12)
-    fl_b = _qbez((W * 0.70, H * 0.27), (W * 0.78, H * 0.32), (W * 0.82, H * 0.36), 10)
-    fl_c = _qbez((W * 0.82, H * 0.36), (W * 0.87, H * 0.31), (W * 0.93, H * 0.26), 12)
-    fl_d = _qbez((W * 0.93, H * 0.26), (W * 0.91, H * 0.38), (W * 0.81, H * 0.41), 12)
-    fluke = fl_a + fl_b[1:] + fl_c[1:] + fl_d[1:]
-    d.polygon(fluke, fill=wash_d)
-    for fx, fy in ((0.73, 0.30), (0.76, 0.33), (0.89, 0.30), (0.87, 0.35)):
-        d.line([(W * 0.81, H * 0.39), (W * fx, H * fy)], fill=ink_s, width=lw_hair)
-    d.line(fluke + [fluke[0]], fill=ink, width=lw_thin, joint="curve")
+    # Eine einzige durchlaufende Außenkontur um den gesamten Wal
+    d.line(whale_poly + [whale_poly[0]], fill=ink, width=lw, joint="curve")
 
-    # 3. Geschwungene, organische Seitenflosse (kein gerades Rechteck!) + feine Flossenstrahlen
-    fin_t = _qbez((W * 0.34, H * 0.63), (W * 0.42, H * 0.70), (W * 0.51, H * 0.79), 12)
-    fin_b = _qbez((W * 0.51, H * 0.79), (W * 0.42, H * 0.76), (W * 0.37, H * 0.67), 12)
+    # 3. Geschwungene Brustflosse auf der Flanke
+    fin_t = _qbez((W * 0.335, H * 0.615), (W * 0.415, H * 0.685), (W * 0.505, H * 0.775), 12)
+    fin_b = _qbez((W * 0.505, H * 0.775), (W * 0.415, H * 0.745), (W * 0.365, H * 0.655), 12)
     fin = fin_t + fin_b[1:]
     d.polygon(fin, fill=wash_d)
-    for fx, fy in ((0.44, 0.74), (0.48, 0.77)):
-        d.line([(W * 0.36, H * 0.65), (W * fx, H * fy)], fill=ink_s, width=lw_hair)
+    for fx, fy in ((0.435, 0.725), (0.475, 0.755)):
+        d.line([(W * 0.355, H * 0.635), (W * fx, H * fy)], fill=ink_s, width=lw_hair)
     d.line(fin + [fin[0]], fill=ink, width=lw_thin, joint="curve")
 
-    # 4. Antiker Seeungeheuer-Kopf: geschwungene Braue, Bartflosse, Maul & kleines Auge
-    brow = _qbez((W * 0.17, H * 0.58), (W * 0.24, H * 0.51), (W * 0.31, H * 0.54), 12)
+    # 4. Walkopf: geschwungene Braue, Bartfurchen, Maul & kleines Auge
+    brow = _qbez((W * 0.165, H * 0.560), (W * 0.235, H * 0.495), (W * 0.305, H * 0.525), 12)
     d.line(brow, fill=ink, width=lw_thin, joint="curve")
-    jaw = _bez((W * 0.13, H * 0.68), (W * 0.21, H * 0.68), (W * 0.27, H * 0.65), (W * 0.33, H * 0.60), 14)
+    jaw = _bez((W * 0.120, H * 0.655), (W * 0.200, H * 0.660), (W * 0.265, H * 0.635), (W * 0.320, H * 0.585), 14)
     d.line(jaw, fill=ink, width=lw, joint="curve")
-    # Zarte gekrümmte Schnauzen-Volute (typisch für antike Seekarten)
-    vol = _qbez((W * 0.14, H * 0.65), (W * 0.10, H * 0.62), (W * 0.125, H * 0.585), 10)
+    vol = _qbez((W * 0.130, H * 0.630), (W * 0.095, H * 0.600), (W * 0.120, H * 0.565), 10)
     d.line(vol, fill=ink_s, width=lw_thin, joint="curve")
-    d.ellipse([W * 0.228, H * 0.558, W * 0.254, H * 0.580], fill=pal["gold"], outline=ink, width=lw_hair)
-    d.ellipse([W * 0.237, H * 0.563, W * 0.246, H * 0.575], fill=ink)
+    d.ellipse([W * 0.222, H * 0.542, W * 0.248, H * 0.564], fill=pal["gold"], outline=ink, width=lw_hair)
+    d.ellipse([W * 0.231, H * 0.547, W * 0.240, H * 0.559], fill=ink)
 
-    # 5. Zarte gravierte Atem-Gischt (feine unterbrochene Bögen wie in antiken Stichen)
-    for side, span in ((-1, 0.09), (1, 0.11)):
+    # 5. Gravierte Wasserfontäne (Blas) vorn über dem Scheitel
+    for side, span in ((-1, 0.085), (1, 0.105)):
         spray = _bez(
-            (W * 0.29, H * 0.45),
-            (W * (0.29 + side * 0.01), H * 0.32),
-            (W * (0.29 + side * span * 0.6), H * 0.23),
-            (W * (0.29 + side * span), H * 0.28),
+            (W * 0.285, H * 0.425),
+            (W * (0.285 + side * 0.01), H * 0.300),
+            (W * (0.285 + side * span * 0.6), H * 0.215),
+            (W * (0.285 + side * span), H * 0.265),
             18,
         )
         for i in range(0, len(spray) - 1, 2):
@@ -651,7 +688,7 @@ def _draw_leviathan(d, W, H, pal, ss):
             d.line([(spray[i][0], spray[i][1] - 0.7 * ss), (spray[i + 1][0], spray[i + 1][1] - 0.7 * ss)],
                    fill=pal["foam"], width=lw_hair)
 
-    # 6. Tiefe gravierte Dünung über die Wasserlinie
+    # 6. Gravierte Dünung über die Wasserlinie
     _draw_engraved_waves(d, W, H, yw + H * 0.005, 0.05, 0.95, pal, ss, rows=5, amp=0.015)
 
 

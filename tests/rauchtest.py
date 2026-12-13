@@ -127,21 +127,28 @@ def _smoke_scenario(ctx):
     yield []
 
     # 7. Alle Knöpfe oben rechts per echtem Mausklick testen
-    btn_fns = [hud.lang_btn_rect, hud.fullscreen_btn_rect, hud.sidebar_btn_rect]
+    btn_fns = [hud.lang_btn_rect, hud.help_btn_rect, hud.fullscreen_btn_rect, hud.sidebar_btn_rect]
     if hud.WAR_BORDERS is not None:
         btn_fns.append(hud.borders_btn_rect)
-    if "farbe" in hud._TILE_MAPS:
+    if len(hud._TILE_MAPS) > 1:
         btn_fns.append(hud.style_btn_rect)
     for rect_fn in btn_fns:
         pos = rect_fn().center
         mouse[:] = [pos[0], pos[1]]
         yield mouse_click(pygame, pos)
         yield []
-        # Zweiter Klick stellt Ausgangszustand wieder her
-        pos2 = rect_fn().center
-        mouse[:] = [pos2[0], pos2[1]]
-        yield mouse_click(pygame, pos2)
-        yield []
+        if rect_fn is hud.style_btn_rect:
+            while hud.MAP_STYLE != "papier":
+                pos2 = rect_fn().center
+                mouse[:] = [pos2[0], pos2[1]]
+                yield mouse_click(pygame, pos2)
+                yield []
+        else:
+            # Zweiter Klick stellt Ausgangszustand wieder her
+            pos2 = rect_fn().center
+            mouse[:] = [pos2[0], pos2[1]]
+            yield mouse_click(pygame, pos2)
+            yield []
 
     # 8. Region anklicken (Detailkarte öffnen und wieder schließen)
     mt = loc_screen(hud, "Minas Tirith")

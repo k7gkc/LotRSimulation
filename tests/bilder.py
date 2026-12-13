@@ -108,6 +108,15 @@ SHOT_META = {
     "37_schlacht_pelennor_en":   ("D.2 Pelennor-Schlachtkarte (EN)", "Schlacht-Detailkarte auf Englisch & Korsarenflotte unter Aragorn"),
     "38_heereszug_morannon":     ("D.3 Heer des Westens (Tag 182)", "Gondor-Heereszug zum Schwarzen Tor & Nebenschauplätze Lórien/Thal"),
     "39_wahrzeichen_geisterpass": ("Wahrzeichen · Rohan & Geisterpass", "Edoras, Helms Klamm, Isengart & Pfade der Toten (Geisterpass)"),
+    "40_f0_minhiriath_4x":          ("F.0 · Minhiriath 4×", "Dünn besiedeltes Altland zwischen Baranduin und Gwathló"),
+    "41_f0_eriador_bree_bruchtal_4x": ("F.0 · Eriador Bree–Bruchtal 4×", "Weite Leere zwischen Breeland, Wetterspitze und Bruchtal"),
+    "42_f0_eregion_3x":             ("F.0 · Eregion 3×", "Verlassenes Elbenland und Ost-in-Edhil vor Moria"),
+    "43_f0_uebersicht_1x_papier":   ("F.0 · Übersicht 1× (Papier)", "1× Gesamtansicht zur Schrift-Lesbarkeit (Düsterwald, Rhovanion, Mordor)"),
+    "44_f0_uebersicht_1x_farbe":    ("F.0 · Übersicht 1× (Farbe)", "1× Farbstil zur Schrift-Lesbarkeit auf satten Flächen"),
+    "45_f0_uebersicht_1x_nacht":    ("F.0 · Übersicht 1× (Nacht)", "1× Kupferstich/Nacht zur Schrift-Lesbarkeit"),
+    "46_f0_minas_tirith_22x_tag173": ("F.0 · Minas Tirith 2,2× (Tag 173)", "Schrift-Kollisionsprobe bei Schlacht, Siegeln und Städten"),
+    "47_f0_edoras_4x":              ("F.0 · Edoras / Westfold 4×", "Detailansicht Rohan: Weiden, Streusiedlungen & Wahrzeichen"),
+    "48_f0_pelennor_4x":            ("F.0 · Pelennor & Rammas 4×", "Pelennor-Felder, Rammas Echor, Minas Tirith & Osgiliath"),
 }
 
 
@@ -135,11 +144,13 @@ def _eigene_shots(ctx):
     yield key_tap(pygame, pygame.K_b)
 
     # 03 Farbstil 1x
-    yield key_tap(pygame, pygame.K_c)
+    while hud.MAP_STYLE != "farbe" and "farbe" in hud._TILE_MAPS:
+        yield key_tap(pygame, pygame.K_c)
     yield from _settle(8, 0.04)
     ctx["shot_name"][0] = "03_farbe_1x"
     yield []
-    yield key_tap(pygame, pygame.K_c)
+    while hud.MAP_STYLE != "papier":
+        yield key_tap(pygame, pygame.K_c)
 
     # 04 Tag 162 Rohan 1.9x
     yield _jump_day(pygame, hud, 162)
@@ -177,13 +188,15 @@ def _eigene_shots(ctx):
     mouse[:] = [hud.WIN_W - 4, hud.WIN_H - 4]
 
     # 11 Farbstil Mordor 2.2x
-    yield key_tap(pygame, pygame.K_c)
+    while hud.MAP_STYLE != "farbe" and "farbe" in hud._TILE_MAPS:
+        yield key_tap(pygame, pygame.K_c)
     hud.reset_view()
     hud.set_zoom(2.2, focus=loc_screen(hud, "Mount Doom"))
     yield from _settle(10, 0.04)
     ctx["shot_name"][0] = "11_farbe_mordor_22x"
     yield []
-    yield key_tap(pygame, pygame.K_c)
+    while hud.MAP_STYLE != "papier":
+        yield key_tap(pygame, pygame.K_c)
 
     # 06 Moria 3.2x (Tag 113)
     yield _jump_day(pygame, hud, 113)
@@ -422,6 +435,81 @@ def _eigene_shots(ctx):
     yield _jump_day(pygame, hud, 168.0)
     yield from _settle(8, 0.03)
     ctx["shot_name"][0] = "39_wahrzeichen_geisterpass"
+    yield []
+
+    # --- Paket F.0: 9 feste Prüf-Ausschnitte (40..48) ---
+    def _go_xy(x_1x, y_1x, z_val):
+        hud.reset_view()
+        hud.CAM_X = (float(x_1x) / 8192.0) * hud.BASE_W
+        hud.CAM_Y = (float(y_1x) / 5632.0) * hud.BASE_H
+        hud.set_zoom(z_val)
+
+    mouse[:] = [hud.WIN_W - 4, hud.WIN_H - 4]
+    while hud.MAP_STYLE != "papier":
+        yield key_tap(pygame, pygame.K_c)
+    yield _jump_day(pygame, hud, 0.0)
+
+    # 40 Minhiriath 4x
+    _go_xy(3165.0, 1265.0, 4.0)
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "40_f0_minhiriath_4x"
+    yield []
+
+    # 41 Eriador zwischen Bree und Bruchtal 4x
+    _go_xy(3360.0, 1055.0, 4.0)
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "41_f0_eriador_bree_bruchtal_4x"
+    yield []
+
+    # 42 Eregion 3x
+    _go_xy(3485.0, 1265.0, 3.0)
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "42_f0_eregion_3x"
+    yield []
+
+    # 43 Übersicht 1x Papier
+    hud.reset_view()
+    yield from _settle(8, 0.04)
+    ctx["shot_name"][0] = "43_f0_uebersicht_1x_papier"
+    yield []
+
+    # 44 Übersicht 1x Farbe
+    if "farbe" in hud._TILE_MAPS:
+        while hud.MAP_STYLE != "farbe":
+            yield key_tap(pygame, pygame.K_c)
+        yield from _settle(8, 0.04)
+    ctx["shot_name"][0] = "44_f0_uebersicht_1x_farbe"
+    yield []
+
+    # 45 Übersicht 1x Nacht
+    if "nacht" in hud._TILE_MAPS:
+        while hud.MAP_STYLE != "nacht":
+            yield key_tap(pygame, pygame.K_c)
+        yield from _settle(8, 0.04)
+    ctx["shot_name"][0] = "45_f0_uebersicht_1x_nacht"
+    yield []
+
+    while hud.MAP_STYLE != "papier":
+        yield key_tap(pygame, pygame.K_c)
+
+    # 46 Minas Tirith 2,2x an Tag 173
+    yield _jump_day(pygame, hud, 173.0)
+    _go_xy(4106.0, 1882.0, 2.2)
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "46_f0_minas_tirith_22x_tag173"
+    yield []
+
+    # 47 Edoras / Westfold 4x
+    yield _jump_day(pygame, hud, 0.0)
+    _go_xy(3660.0, 1685.0, 4.0)
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "47_f0_edoras_4x"
+    yield []
+
+    # 48 Pelennor 4x
+    _go_xy(4106.0, 1882.0, 4.0)
+    yield from _settle(10, 0.04)
+    ctx["shot_name"][0] = "48_f0_pelennor_4x"
     yield []
 
     yield [ev(pygame, pygame.QUIT)]

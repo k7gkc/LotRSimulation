@@ -71,3 +71,49 @@ def parse_ta_date_to_day(date_str):
             return ta_date_to_day(int(m_de.group(3)), mon, int(m_de.group(1)))
 
     raise ValueError(f"Unbekanntes Datumsformat: {date_str!r}")
+
+
+_MONTH_NAMES_DE = {
+    1: "Jan.", 2: "Feb.", 3: "März", 4: "Apr.", 5: "Mai", 6: "Juni",
+    7: "Juli", 8: "Aug.", 9: "Sep.", 10: "Okt.", 11: "Nov.", 12: "Dez.",
+}
+_MONTH_NAMES_EN = {
+    1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
+    7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
+}
+
+
+def day_to_ta_date_str(day_val, lang="de"):
+    """Wandelt einen Simulationstag (0 = 23.09.3018 .. 222 = 01.05.3019) in ein T.A.-Datum um."""
+    d_int = int(round(float(day_val)))
+    if d_int >= 100:
+        year = 3019
+        if d_int <= 130:
+            mon, dom = 1, d_int - 99
+        elif d_int <= 160:
+            mon, dom = 2, d_int - 130
+        elif d_int <= 191:
+            mon, dom = 3, d_int - 160
+        elif d_int <= 221:
+            mon, dom = 4, d_int - 191
+        else:
+            mon, dom = 5, d_int - 221
+    else:
+        year = 3018
+        if d_int >= 69:
+            mon, dom = 12, d_int - 68
+        elif d_int >= 39:
+            mon, dom = 11, d_int - 38
+        elif d_int >= 8:
+            mon, dom = 10, d_int - 7
+        elif d_int >= -22:
+            mon, dom = 9, d_int + 23
+        elif d_int >= -52:
+            mon, dom = 8, d_int + 53
+        elif d_int >= -83:
+            mon, dom = 7, d_int + 84
+        else:
+            mon, dom = 6, max(1, d_int + 114)
+    if lang == "de":
+        return f"{dom}. {_MONTH_NAMES_DE[mon]} {year}"
+    return f"{_MONTH_NAMES_EN[mon]} {dom}, {year}"

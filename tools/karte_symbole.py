@@ -294,10 +294,221 @@ def make_mountain(variant=0, shape="sharp", snow=False, volcano=False, size=(104
     return _downscale(img, w, h)
 
 
-def make_erebor_mountain(size=(164, 114), palette=None):
-    """Erebor (Einsamer Berg): direkt in die Karte gezeichneter alleinstehender Massiv-Gipfel
-    im selben Tusche-/Aquarell-Stil mit zwei mächtigen Schultern, Schneekrone und Zwergentor.
+def _build_craggy_slope(p0, p1, n_seg, rng, x_jit=0.0, y_jit=0.0, curve_pow=1.0, flip_curve=False):
+    """Erzeugt eine leicht unregelmäßige, zerklüftete Felskante zwischen p0 und p1."""
+    pts = [p0]
+    for i in range(1, n_seg):
+        t = i / n_seg
+        ty = (1.0 - (1.0 - t) ** curve_pow) if flip_curve else (t ** curve_pow)
+        x = p0[0] + (p1[0] - p0[0]) * t + rng.uniform(-x_jit, x_jit)
+        y = p0[1] + (p1[1] - p0[1]) * ty + rng.uniform(-y_jit, y_jit)
+        pts.append((x, y))
+    pts.append(p1)
+    return pts
+
+
+def _polyline_at(pts, frac):
+    """Interpoliert einen Punkt entlang eines Polygonzugs für Schraffur-Ansätze."""
+    if len(pts) == 1:
+        return pts[0]
+    segs = []
+    total = 0.0
+    for i in range(len(pts) - 1):
+        dx = pts[i + 1][0] - pts[i][0]
+        dy = pts[i + 1][1] - pts[i][1]
+        ln = math.hypot(dx, dy)
+        segs.append((pts[i], pts[i + 1], ln))
+        total += ln
+    if total <= 1e-6:
+        return pts[0]
+    target = max(0.0, min(total, frac * total))
+    acc = 0.0
+    for a, b, ln in segs:
+        if acc + ln >= target and ln > 1e-6:
+            u = (target - acc) / ln
+            return (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+        acc += ln
+    return pts[-1]
+
+
+def _x_at_y(pts, y):
+    """Findet die x-Koordinate auf einer monotonen Hangkontur bei Höhe y."""
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        if (y0 <= y <= y1) or (y1 <= y <= y0):
+            if abs(y1 - y0) < 1e-6:
+                return (x0 + x1) * 0.5
+            u = (y - y0) / (y1 - y0)
+            return x0 + (x1 - x0) * u
+    return pts[-1][0] if abs(y - pts[-1][1]) < abs(y - pts[0][1]) else pts[0][0]
+
+
+def _slope_snow_poly(w_pts, e_pts, ridge, top_pt, y_bot_w, y_bot_e, w_in=0.35, e_in=0.25):
+    """Erzeugt ein organisches Schneegrat-Polygon strikt innerhalb der Gipfelkontur."""
+    xw = _x_at_y(w_pts, y_bot_w)
+    xe = _x_at_y(e_pts, y_bot_e)
+    rm = _polyline_at(ridge, 0.18)
+    w_mid = (xw + (rm[0] - xw) * w_in, (y_bot_w + rm[1]) * 0.5 + (y_bot_w - top_pt[1]) * 0.18)
+    e_mid = (xe - (xe - rm[0]) * e_in, (y_bot_e + rm[1]) * 0.5 + (y_bot_e - top_pt[1]) * 0.16)
+    upper_w = [p for p in w_pts if p[1] < y_bot_w]
+    upper_e = [p for p in e_pts if p[1] < y_bot_e]
+    return [(xw, y_bot_w)] + upper_w + [top_pt] + upper_e + [(xe, y_bot_e), e_mid, rm, w_mid]
+
+
+def _draw_hero_peak(
+    d, W, H, ss, rng,
+    w_pts, e_pts, ridge,
+    cols,
+    lw_outer, lw_ridge,
+    n_east_hatch=5, n_west_hatch=3,
+    snow_polys=None,
+    crown_pts=None,
+):
+    """Zeichnet einen Bergteil (Gipfel, Schulter oder Felsausläufer) exakt in der
+    Tusche-/Schraffur-Handschrift von make_mountain.
     """
+    light_col, shade_col, dark_col, ink_col, ink_soft, ink_faint = cols
+    bx0, by_l = w_pts[0]
+    bx1, by_r = e_pts[-1]
+    rx_b, by_m = ridge[-1]
+
+    wb_mid = ((bx0 + rx_b) * 0.5, (by_l + by_m) * 0.5 + rng.uniform(-H * 0.012, H * 0.012))
+    eb_mid = ((bx1 + rx_b) * 0.5, (by_r + by_m) * 0.5 + rng.uniform(-H * 0.012, H * 0.012))
+
+    if crown_pts:
+        try:
+            r_idx = crown_pts.index(ridge[0])
+        except ValueError:
+            r_idx = len(crown_pts) // 2
+        crown_w = crown_pts[1:r_idx + 1]
+        crown_e = crown_pts[r_idx:-1]
+        light_poly = w_pts + crown_w + ridge[1:] + [wb_mid]
+        shade_poly = [ridge[0]] + crown_e + e_pts + [eb_mid] + list(reversed(ridge[1:]))
+        dark_anchor_idx = min(2, len(ridge) - 1)
+        dark_poly = (
+            [ridge[0]] + crown_e
+            + [e_pts[min(1, len(e_pts) - 1)],
+               (ridge[dark_anchor_idx][0] * 0.44 + bx1 * 0.56, by_r * 0.94)]
+            + list(reversed(ridge[1:]))
+        )
+        outline_pts = w_pts + crown_pts[1:-1] + e_pts
+    else:
+        light_poly = w_pts + ridge[1:] + [wb_mid]
+        shade_poly = e_pts + [eb_mid] + list(reversed(ridge[1:]))
+        dark_anchor_idx = min(2, len(ridge) - 1)
+        dark_poly = [
+            e_pts[0],
+            (e_pts[0][0] * 0.48 + e_pts[1][0] * 0.52, e_pts[0][1] * 0.48 + e_pts[1][1] * 0.52),
+            (ridge[dark_anchor_idx][0] * 0.44 + bx1 * 0.56, by_r * 0.94),
+            *reversed(ridge[1:]),
+        ]
+        outline_pts = w_pts + e_pts[1:]
+
+    d.polygon(light_poly, fill=light_col)
+    d.polygon(shade_poly, fill=shade_col)
+    d.polygon(dark_poly, fill=dark_col)
+
+    if snow_polys:
+        for sp_poly, sp_col in snow_polys:
+            d.polygon(sp_poly, fill=sp_col)
+
+    # Kartografische Feder-Schraffur an der schattigen Ostflanke (strikt innerhalb e_pts)
+    for k in range(n_east_hatch):
+        f = 0.16 + (k / max(1, n_east_hatch)) * 0.70
+        sx, sy = _polyline_at(ridge, f)
+        ey = min(by_r - ss * 1.5, sy + (by_r - sy) * rng.uniform(0.24, 0.46))
+        max_ex = _x_at_y(e_pts, ey) - ss * 1.2
+        span_x = max(0.0, max_ex - sx)
+        ex = sx + span_x * rng.uniform(0.55, 0.90)
+        if ex > sx + ss:
+            d.line([(sx, sy), (ex, ey)], fill=ink_soft, width=max(1, int(0.95 * ss)))
+
+    # Zarte Gegenschraffur an der Westflanke (strikt innerhalb w_pts)
+    for k in range(n_west_hatch):
+        f = 0.22 + (k / max(1, n_west_hatch)) * 0.56
+        sx, sy = _polyline_at(ridge, f)
+        ey = min(by_l - ss * 1.5, sy + (by_l - sy) * rng.uniform(0.18, 0.30))
+        min_ex = _x_at_y(w_pts, ey) + ss * 1.2
+        span_x = max(0.0, sx - min_ex)
+        ex = sx - span_x * rng.uniform(0.36, 0.68)
+        if ex < sx - ss:
+            d.line([(sx, sy), (ex, ey)], fill=ink_faint, width=max(1, int(0.85 * ss)))
+
+    d.line(outline_pts, fill=ink_col, width=max(2, int(lw_outer * ss)), joint="curve")
+    d.line(ridge, fill=ink_col, width=max(1, int(lw_ridge * ss)), joint="curve")
+
+
+def _draw_radial_arm(
+    d, ss, rng,
+    spine, flank_lit, flank_shade,
+    cols,
+    lw_outer=1.22, lw_ridge=1.08,
+    n_shade_hatch=5, n_lit_hatch=2,
+    stroke_lit=True, stroke_shade=True,
+    snow_poly=None,
+    dark_frac=0.58,
+):
+    """Zeichnet einen radial abfallenden Berggrat (Arm/Rücken) im Tusche-/Schraffur-Stil."""
+    light_col, shade_col, dark_col, ink_col, ink_soft, ink_faint = cols[:6]
+
+    lit_poly = list(spine) + list(reversed(flank_lit))
+    shade_poly = list(spine) + list(reversed(flank_shade))
+
+    n_dark = max(2, int(round(len(spine) * dark_frac)))
+    dark_mid = []
+    for k in range(n_dark - 1, 0, -1):
+        u = k / max(1, len(spine) - 1)
+        sx, sy = spine[k]
+        fx, fy = _polyline_at(flank_shade, u * 0.92)
+        dark_mid.append((sx + (fx - sx) * 0.42, sy + (fy - sy) * 0.42))
+    dark_poly = list(spine[:n_dark]) + dark_mid
+
+    d.polygon(lit_poly, fill=light_col)
+    d.polygon(shade_poly, fill=shade_col)
+    if len(dark_poly) >= 3:
+        d.polygon(dark_poly, fill=dark_col)
+
+    if snow_poly is not None:
+        sp_poly, sp_col = snow_poly
+        d.polygon(sp_poly, fill=sp_col)
+
+    # Feine Feder-Schraffur auf der Schattenseite (strikt zwischen spine und flank_shade)
+    for k in range(n_shade_hatch):
+        f = 0.12 + (k / max(1, n_shade_hatch)) * 0.76
+        sx, sy = _polyline_at(spine, f)
+        fx, fy = _polyline_at(flank_shade, min(0.96, f + rng.uniform(0.02, 0.10)))
+        t_len = rng.uniform(0.42, 0.78)
+        ex = sx + (fx - sx) * t_len
+        ey = sy + (fy - sy) * t_len
+        if math.hypot(ex - sx, ey - sy) > ss * 1.4:
+            d.line([(sx, sy), (ex, ey)], fill=ink_soft, width=max(1, int(0.80 * ss)))
+
+    # Zarte Gegenschraffur auf der Lichtseite
+    for k in range(n_lit_hatch):
+        f = 0.18 + (k / max(1, n_lit_hatch)) * 0.60
+        sx, sy = _polyline_at(spine, f)
+        fx, fy = _polyline_at(flank_lit, min(0.94, f + rng.uniform(0.0, 0.08)))
+        t_len = rng.uniform(0.28, 0.50)
+        ex = sx + (fx - sx) * t_len
+        ey = sy + (fy - sy) * t_len
+        if math.hypot(ex - sx, ey - sy) > ss * 1.3:
+            d.line([(sx, sy), (ex, ey)], fill=ink_faint, width=max(1, int(0.74 * ss)))
+
+    if stroke_lit and len(flank_lit) >= 2:
+        d.line(flank_lit, fill=ink_col, width=max(1, int(lw_outer * ss)), joint="curve")
+    if stroke_shade and len(flank_shade) >= 2:
+        d.line(flank_shade, fill=ink_col, width=max(1, int(lw_outer * ss)), joint="curve")
+    d.line(spine, fill=ink_col, width=max(1, int(lw_ridge * ss)), joint="curve")
+
+
+def make_erebor_mountain(size=(188, 126), palette=None):
+    """Erebor (Einsamer Berg) nach Tolkiens Illustration auf Thrórs Karte:
+    hoch aufragender Zentralgipfel mit 6 radial abfallenden Graten (NW/NO-Rücken,
+    langer West-Grat mit Rabenberg-Schulter, Ost-Grat sowie zwei markante
+    Südwest-/Südost-Arme, die vorne das geschützte Südtal samt Haupttor einrahmen).
+    """
+    rng = random.Random(3107)
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
@@ -308,71 +519,241 @@ def make_erebor_mountain(size=(164, 114), palette=None):
     ink_col = pal.get("ink", INK)
     ink_soft = pal.get("ink_soft", INK_SOFT)
     ink_faint = pal.get("ink_faint", INK_FAINT)
-    light_col = pal.get("light", (222, 206, 174, 255))
-    shade_col = pal.get("shade", (134, 116, 94, 248))
-    dark_col = pal.get("dark", (88, 72, 58, 255))
-    snow_col = pal.get("snow", (246, 243, 234, 255))
-    snow_sh = pal.get("snow_sh", (212, 210, 206, 255))
+    light_col = pal.get("light", (214, 200, 173, 255))
+    shade_col = pal.get("shade", (108, 86, 64, 240))
+    dark_col = pal.get("dark", (76, 58, 42, 248))
+    snow_col = pal.get("snow", SNOW_CAP)
+    cols = (light_col, shade_col, dark_col, ink_col, ink_soft, ink_faint)
 
-    by = H * 0.90
-    cx = W * 0.50
-    py = H * 0.08
+    # 0. Durchgehender Gebirgsrumpf im Hintergrund, damit alle 6 Grate organisch verwachsen sind
+    core_l = _build_craggy_slope((W * 0.050, H * 0.68), (W * 0.220, H * 0.30), 4, rng, W * 0.008, H * 0.012)
+    core_ul = _build_craggy_slope((W * 0.220, H * 0.30), (W * 0.474, H * 0.13), 4, rng, W * 0.008, H * 0.012)
+    core_ur = _build_craggy_slope((W * 0.526, H * 0.13), (W * 0.780, H * 0.29), 4, rng, W * 0.008, H * 0.012, 1.0, True)
+    core_r = _build_craggy_slope((W * 0.780, H * 0.29), (W * 0.950, H * 0.67), 4, rng, W * 0.008, H * 0.012, 1.0, True)
+    d.polygon(
+        core_l + core_ul[1:] + [(W * 0.498, H * 0.08)] + core_ur + core_r[1:]
+        + [(W * 0.840, H * 0.79), (W * 0.680, H * 0.86), (W * 0.500, H * 0.84), (W * 0.320, H * 0.86), (W * 0.160, H * 0.79)],
+        fill=light_col,
+    )
+    d.polygon(
+        [(W * 0.498, H * 0.08)] + core_ur + core_r[1:]
+        + [(W * 0.840, H * 0.79), (W * 0.680, H * 0.86), (W * 0.500, H * 0.84)],
+        fill=shade_col,
+    )
 
-    # West- und Ost-Ausläufer (solitäre Silhouette des Einsamen Bergs)
-    w_arm = [(W * 0.04, by), (W * 0.19, H * 0.54), (W * 0.27, H * 0.42), (W * 0.36, H * 0.52), (W * 0.42, by)]
-    e_arm = [(W * 0.58, by), (W * 0.64, H * 0.50), (W * 0.74, H * 0.40), (W * 0.82, H * 0.54), (W * 0.96, by)]
-    d.polygon(w_arm, fill=light_col)
-    d.polygon([(W * 0.27, H * 0.42), (W * 0.36, H * 0.52), (W * 0.42, by), (W * 0.28, by)], fill=shade_col)
-    d.polygon(e_arm, fill=shade_col)
-    d.polygon([(W * 0.74, H * 0.40), (W * 0.82, H * 0.54), (W * 0.96, by), (W * 0.76, by)], fill=dark_col)
-    d.line(w_arm[:4], fill=ink_col, width=max(2, int(1.5 * ss)), joint="curve")
-    d.line(e_arm[1:], fill=ink_col, width=max(2, int(1.5 * ss)), joint="curve")
+    # 1. Perspektivische NW- & NO-Rücken nach hinten/oben (klar getrennt vom W- & O-Grat)
+    nw_tip = (W * 0.215, H * 0.275)
+    nw_spine = (
+        [(W * 0.458, H * 0.195)]
+        + _build_craggy_slope((W * 0.458, H * 0.195), (W * 0.335, H * 0.225), 3, rng, W * 0.006, H * 0.009)[1:]
+        + _build_craggy_slope((W * 0.335, H * 0.225), nw_tip, 3, rng, W * 0.007, H * 0.010)[1:]
+    )
+    nw_lit = _build_craggy_slope((W * 0.455, H * 0.162), nw_tip, 5, rng, W * 0.007, H * 0.010, 1.05)
+    nw_shade = _build_craggy_slope((W * 0.405, H * 0.325), nw_tip, 4, rng, W * 0.006, H * 0.010)
+    nw_snow = (
+        [nw_lit[1], nw_lit[2], (W * 0.335, H * 0.225), (W * 0.395, H * 0.222), (W * 0.448, H * 0.210), nw_spine[0]],
+        snow_col,
+    )
+    _draw_radial_arm(
+        d, ss, rng, nw_spine, nw_lit, nw_shade, cols,
+        lw_outer=1.22, lw_ridge=1.08, n_shade_hatch=5, n_lit_hatch=2,
+        stroke_lit=True, stroke_shade=False, snow_poly=nw_snow, dark_frac=0.45,
+    )
 
-    # Hauptmassiv
-    w_slope = [(W * 0.14, by), (W * 0.28, H * 0.54), (W * 0.39, H * 0.28), (cx, py)]
-    e_slope = [(cx, py), (W * 0.62, H * 0.28), (W * 0.73, H * 0.54), (W * 0.86, by)]
-    ridge = [(cx, py), (W * 0.51, H * 0.35), (W * 0.49, H * 0.64), (W * 0.52, by * 0.98)]
+    ne_tip = (W * 0.785, H * 0.268)
+    ne_spine = (
+        [(W * 0.542, H * 0.190)]
+        + _build_craggy_slope((W * 0.542, H * 0.190), (W * 0.665, H * 0.218), 3, rng, W * 0.006, H * 0.009)[1:]
+        + _build_craggy_slope((W * 0.665, H * 0.218), ne_tip, 3, rng, W * 0.007, H * 0.010)[1:]
+    )
+    ne_lit = _build_craggy_slope((W * 0.545, H * 0.158), ne_tip, 5, rng, W * 0.007, H * 0.010, 1.05)
+    ne_shade = _build_craggy_slope((W * 0.595, H * 0.320), ne_tip, 4, rng, W * 0.006, H * 0.010)
+    ne_snow = (
+        [ne_spine[0], ne_lit[1], ne_lit[2], (W * 0.665, H * 0.218), (W * 0.605, H * 0.215), (W * 0.552, H * 0.205)],
+        snow_col,
+    )
+    _draw_radial_arm(
+        d, ss, rng, ne_spine, ne_lit, ne_shade, cols,
+        lw_outer=1.22, lw_ridge=1.08, n_shade_hatch=6, n_lit_hatch=2,
+        stroke_lit=True, stroke_shade=False, snow_poly=ne_snow, dark_frac=0.52,
+    )
 
-    d.polygon(w_slope + ridge[1:] + [(W * 0.28, by)], fill=light_col)
-    d.polygon(e_slope + [(W * 0.68, by)] + list(reversed(ridge[1:])), fill=shade_col)
-    d.polygon([(cx, py), e_slope[1], (W * 0.76, by * 0.95), ridge[3], ridge[2], ridge[1]], fill=dark_col)
+    # 2. Langer West-Grat (Rabenberg-Schulter / Geheimer Pfad) & Ost-Grat
+    w_sh = (W * 0.220, H * 0.445)
+    w_tip = (W * 0.032, H * 0.715)
+    w_spine = (
+        [(W * 0.422, H * 0.312)]
+        + _build_craggy_slope((W * 0.422, H * 0.312), w_sh, 3, rng, W * 0.009, H * 0.012)[1:]
+        + _build_craggy_slope(w_sh, w_tip, 5, rng, W * 0.009, H * 0.014, 1.08)[1:]
+    )
+    w_lit = (
+        _build_craggy_slope((W * 0.415, H * 0.265), (W * 0.215, H * 0.405), 3, rng, W * 0.008, H * 0.011)
+        + _build_craggy_slope((W * 0.215, H * 0.405), w_tip, 5, rng, W * 0.009, H * 0.013, 1.08)[1:]
+    )
+    w_shade = _build_craggy_slope((W * 0.315, H * 0.705), w_tip, 5, rng, W * 0.010, H * 0.012)
+    w_snow = (
+        [(W * 0.380, H * 0.292), (W * 0.415, H * 0.265), (W * 0.422, H * 0.312), (W * 0.360, H * 0.335), (W * 0.342, H * 0.315)],
+        snow_col,
+    )
+    _draw_radial_arm(
+        d, ss, rng, w_spine, w_lit, w_shade, cols,
+        lw_outer=1.28, lw_ridge=1.14, n_shade_hatch=7, n_lit_hatch=3,
+        stroke_lit=True, stroke_shade=False, snow_poly=w_snow, dark_frac=0.46,
+    )
+    # Feine Kerbe der Rabenberg-Schulter (Geheimer Pfad)
+    d.line(
+        [(w_sh[0] - W * 0.016, w_sh[1] + H * 0.018), (w_sh[0] + W * 0.012, w_sh[1] + H * 0.044)],
+        fill=ink_soft, width=max(1, int(0.85 * ss)),
+    )
+    d.line(
+        [(W * 0.055, H * 0.728), (W * 0.135, H * 0.758), (W * 0.215, H * 0.742)],
+        fill=ink_faint, width=max(1, int(0.82 * ss)), joint="curve",
+    )
 
-    # Schneekrone auf Hauptgipfel & Schultern
-    d.polygon([
-        (W * 0.37, H * 0.34), (cx, py), (W * 0.63, H * 0.33),
-        (W * 0.57, H * 0.38), (W * 0.51, H * 0.33), (W * 0.44, H * 0.39),
-    ], fill=snow_col)
-    d.polygon([(cx, py), (W * 0.63, H * 0.33), (W * 0.57, H * 0.38), (W * 0.51, H * 0.34)], fill=snow_sh)
-    d.polygon([(W * 0.22, H * 0.49), (W * 0.27, H * 0.42), (W * 0.32, H * 0.48)], fill=snow_col)
-    d.polygon([(W * 0.69, H * 0.47), (W * 0.74, H * 0.40), (W * 0.79, H * 0.48)], fill=snow_sh)
+    e_sh = (W * 0.780, H * 0.435)
+    e_tip = (W * 0.968, H * 0.705)
+    e_spine = (
+        [(W * 0.578, H * 0.308)]
+        + _build_craggy_slope((W * 0.578, H * 0.308), e_sh, 3, rng, W * 0.009, H * 0.012)[1:]
+        + _build_craggy_slope(e_sh, e_tip, 5, rng, W * 0.009, H * 0.014, 1.08)[1:]
+    )
+    e_lit = (
+        _build_craggy_slope((W * 0.585, H * 0.262), (W * 0.785, H * 0.395), 3, rng, W * 0.008, H * 0.011)
+        + _build_craggy_slope((W * 0.785, H * 0.395), e_tip, 5, rng, W * 0.009, H * 0.013, 1.08)[1:]
+    )
+    e_shade = _build_craggy_slope((W * 0.685, H * 0.698), e_tip, 5, rng, W * 0.010, H * 0.012)
+    e_snow = (
+        [(W * 0.585, H * 0.262), (W * 0.620, H * 0.288), (W * 0.658, H * 0.312), (W * 0.640, H * 0.332), (W * 0.578, H * 0.308)],
+        snow_col,
+    )
+    _draw_radial_arm(
+        d, ss, rng, e_spine, e_lit, e_shade, cols,
+        lw_outer=1.28, lw_ridge=1.14, n_shade_hatch=8, n_lit_hatch=3,
+        stroke_lit=True, stroke_shade=False, snow_poly=e_snow, dark_frac=0.56,
+    )
+    d.line(
+        [(W * 0.945, H * 0.718), (W * 0.865, H * 0.748), (W * 0.785, H * 0.732)],
+        fill=ink_faint, width=max(1, int(0.82 * ss)), joint="curve",
+    )
 
-    # Feine kartografische Schraffur an der Ostflanke
+    # 3. Hoch aufragender, schneebedeckter Zentralgipfel + Rückwand des Südtals
+    c_wl = (W * 0.474, H * 0.125)
+    c_pk = (W * 0.498, H * 0.072)
+    c_er = (W * 0.526, H * 0.130)
+    main_w = _build_craggy_slope((W * 0.345, H * 0.560), c_wl, 6, rng, W * 0.011, H * 0.016, 1.15)
+    main_e = _build_craggy_slope(c_er, (W * 0.655, H * 0.560), 6, rng, W * 0.011, H * 0.016, 1.15, True)
+    main_ridge = [
+        c_pk,
+        (W * 0.488, H * 0.245),
+        (W * 0.512, H * 0.405),
+        (W * 0.496, H * 0.565),
+        (W * 0.500, H * 0.700),
+    ]
+    xw_sn = _x_at_y(main_w, H * 0.245)
+    xe_sn = _x_at_y(main_e, H * 0.240)
+    main_snow = [
+        ([(xw_sn, H * 0.245), c_wl, c_pk, (W * 0.492, H * 0.225), (W * 0.456, H * 0.258)], snow_col),
+        ([c_pk, c_er, (xe_sn, H * 0.240), (W * 0.534, H * 0.252), (W * 0.496, H * 0.195)], snow_col),
+    ]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        main_w, main_e, main_ridge,
+        cols, lw_outer=1.58, lw_ridge=1.26, n_east_hatch=8, n_west_hatch=5,
+        snow_polys=main_snow,
+        crown_pts=[c_wl, c_pk, c_er],
+    )
+
+    # 4. Geschütztes Südtal (konkave Rückwand & Talgrund ohne spitzen Mini-Berg)
+    d.polygon(
+        [(W * 0.415, H * 0.565), (W * 0.500, H * 0.640), (W * 0.500, H * 0.855), (W * 0.410, H * 0.855)],
+        fill=shade_col,
+    )
+    d.polygon(
+        [(W * 0.500, H * 0.640), (W * 0.585, H * 0.565), (W * 0.590, H * 0.855), (W * 0.500, H * 0.855)],
+        fill=light_col,
+    )
+    # Eingetiefte Felsnische direkt über dem Haupttor
+    d.polygon(
+        [(W * 0.445, H * 0.650), (W * 0.500, H * 0.670), (W * 0.500, H * 0.805), (W * 0.435, H * 0.835)],
+        fill=dark_col,
+    )
     for k in range(6):
-        f = 0.20 + k * 0.13
-        sx = cx + (W * 0.52 - cx) * f
-        sy = py + (by - py) * f
-        d.line([(sx, sy), (sx + W * (0.09 + 0.04 * (k % 2)), sy + H * 0.09)], fill=ink_soft, width=max(1, int(1.0 * ss)))
-    for k in range(4):
-        f = 0.28 + k * 0.16
-        sx = cx - W * 0.08 * f
-        sy = py + (by - py) * f
-        d.line([(sx, sy), (sx - W * 0.06, sy + H * 0.08)], fill=ink_faint, width=max(1, int(0.85 * ss)))
+        hx = W * (0.448 + k * 0.020)
+        hy0 = H * (0.645 + (k % 2) * 0.012)
+        d.line([(hx, hy0), (hx + W * 0.004, hy0 + H * 0.085)], fill=ink_soft, width=max(1, int(0.78 * ss)))
 
-    d.line(w_slope + e_slope[1:], fill=ink_col, width=max(2, int(1.85 * ss)), joint="curve")
-    d.line(ridge, fill=ink_col, width=max(2, int(1.35 * ss)), joint="curve")
+    # 5. Zwei markante Südwest-/Südost-Arme mit organischer Krümmung, die das Südtal einrahmen
+    sw_tip = (W * 0.285, H * 0.895)
+    sw_spine = (
+        [(W * 0.442, H * 0.390)]
+        + _build_craggy_slope((W * 0.442, H * 0.390), (W * 0.320, H * 0.680), 4, rng, W * 0.010, H * 0.014)[1:]
+        + _build_craggy_slope((W * 0.320, H * 0.680), sw_tip, 3, rng, W * 0.008, H * 0.012)[1:]
+    )
+    sw_lit = _build_craggy_slope((W * 0.370, H * 0.450), (W * 0.160, H * 0.820), 5, rng, W * 0.011, H * 0.015, 1.12)
+    sw_lit.extend([(W * 0.215, H * 0.865), sw_tip])
+    sw_shade = _build_craggy_slope((W * 0.448, H * 0.460), (W * 0.435, H * 0.840), 5, rng, W * 0.008, H * 0.012)
+    sw_shade.extend([(W * 0.365, H * 0.882), sw_tip])
+    _draw_radial_arm(
+        d, ss, rng, sw_spine, sw_lit, sw_shade, cols,
+        lw_outer=1.32, lw_ridge=1.18, n_shade_hatch=7, n_lit_hatch=5,
+        stroke_lit=True, stroke_shade=True, dark_frac=0.62,
+    )
+    # Feine Feder-Schraffur am Südwesthang des SW-Arms
+    for k in range(5):
+        f = 0.22 + k * 0.14
+        sx, sy = _polyline_at(sw_spine, f)
+        fx, fy = _polyline_at(sw_lit, min(0.82, f + 0.05))
+        d.line(
+            [(sx, sy), (sx + (fx - sx) * 0.50, sy + (fy - sy) * 0.50)],
+            fill=ink_soft, width=max(1, int(0.78 * ss)),
+        )
 
-    # Dezent in den Fuß des Bergs gehauenes Zwergentor
-    gw, gh = W * 0.055, H * 0.11
-    gx0, gy0 = cx - gw * 0.5, by - gh
-    d.rounded_rectangle([gx0, gy0, gx0 + gw, by], radius=int(gw * 0.45), fill=(36, 28, 22, 235), outline=(168, 134, 72, 240), width=max(1, int(1.1 * ss)))
+    se_tip = (W * 0.715, H * 0.895)
+    se_spine = (
+        [(W * 0.558, H * 0.385)]
+        + _build_craggy_slope((W * 0.558, H * 0.385), (W * 0.680, H * 0.675), 4, rng, W * 0.010, H * 0.014)[1:]
+        + _build_craggy_slope((W * 0.680, H * 0.675), se_tip, 3, rng, W * 0.008, H * 0.012)[1:]
+    )
+    se_lit = _build_craggy_slope((W * 0.552, H * 0.460), (W * 0.565, H * 0.840), 5, rng, W * 0.008, H * 0.012)
+    se_lit.extend([(W * 0.635, H * 0.882), se_tip])
+    se_shade = _build_craggy_slope((W * 0.630, H * 0.445), (W * 0.840, H * 0.820), 5, rng, W * 0.011, H * 0.015, 1.12)
+    se_shade.extend([(W * 0.785, H * 0.865), se_tip])
+    _draw_radial_arm(
+        d, ss, rng, se_spine, se_lit, se_shade, cols,
+        lw_outer=1.32, lw_ridge=1.18, n_shade_hatch=8, n_lit_hatch=3,
+        stroke_lit=True, stroke_shade=True, dark_frac=0.65,
+    )
+
+    # 6. Fein in die Felswand des Südtals graviertes Haupttor des Erebor (klein & architektonisch)
+    gx = W * 0.500
+    gy1 = H * 0.805
+    gw, gh = W * 0.026, H * 0.048
+    gate_fill = (max(12, dark_col[0] - 30), max(10, dark_col[1] - 24), max(8, dark_col[2] - 20), 240)
+    frame_box = [gx - gw * 0.68, gy1 - gh * 1.15, gx + gw * 0.68, gy1 + gh * 0.18]
+    d.pieslice(frame_box, 180, 360, fill=light_col, outline=ink_soft, width=max(1, int(0.82 * ss)))
+    d.rectangle(
+        [gx - gw * 0.68, gy1 - gh * 0.52, gx + gw * 0.68, gy1],
+        fill=light_col, outline=ink_soft, width=max(1, int(0.82 * ss)),
+    )
+    d.pieslice([gx - gw * 0.44, gy1 - gh * 0.96, gx + gw * 0.44, gy1 - gh * 0.08], 180, 360, fill=gate_fill)
+    d.rectangle([gx - gw * 0.44, gy1 - gh * 0.52, gx + gw * 0.44, gy1], fill=gate_fill)
+    d.arc([gx - gw * 0.44, gy1 - gh * 0.96, gx + gw * 0.44, gy1 - gh * 0.08], 180, 360, fill=ink_col, width=max(1, int(0.92 * ss)))
+    d.line([(gx - gw * 0.44, gy1), (gx - gw * 0.44, gy1 - gh * 0.52)], fill=ink_col, width=max(1, int(0.92 * ss)))
+    d.line([(gx + gw * 0.44, gy1), (gx + gw * 0.44, gy1 - gh * 0.52)], fill=ink_col, width=max(1, int(0.92 * ss)))
+    d.line([(gx - gw * 0.85, gy1), (gx + gw * 0.85, gy1)], fill=ink_soft, width=max(1, int(0.82 * ss)))
+    d.line(
+        [(gx, gy1 + H * 0.008), (gx + W * 0.006, H * 0.850), (gx - W * 0.004, H * 0.892)],
+        fill=ink_faint, width=max(1, int(0.78 * ss)), joint="curve",
+    )
 
     return _downscale(img, w, h)
 
 
-def make_caradhras_mountain(size=(152, 108), palette=None):
-    """Caradhras (Rothorn): schroffer, hoch aufragender Schneeberg im Nebelgebirge,
-    organisch in den Kartenstil gezeichnet.
+def make_caradhras_mountain(size=(144, 98), palette=None):
+    """Caradhras (Rothorn): schroffer, hoch aufragender Schneeberg im Nebelgebirge
+    mit feinen Felskanten, Feder-Schraffur und organischen Schneegraten.
     """
+    rng = random.Random(3311)
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
@@ -382,131 +763,389 @@ def make_caradhras_mountain(size=(152, 108), palette=None):
     pal = palette or {}
     ink_col = pal.get("ink", INK)
     ink_soft = pal.get("ink_soft", INK_SOFT)
-    light_col = pal.get("light", (206, 186, 166, 255))
-    shade_col = pal.get("shade", (120, 104, 96, 250))
-    dark_col = pal.get("dark", (76, 64, 62, 255))
-    snow_col = pal.get("snow", (248, 250, 255, 255))
-    snow_sh = pal.get("snow_sh", (204, 214, 226, 255))
+    ink_faint = pal.get("ink_faint", INK_FAINT)
+    light_col = pal.get("light", LIGHT_MTN)
+    shade_col = pal.get("shade", SHADE_MTN)
+    dark_col = pal.get("dark", SHADE_MTN_DARK)
+    snow_col = pal.get("snow", SNOW_CAP)
+    cols = (light_col, shade_col, dark_col, ink_col, ink_soft, ink_faint)
 
-    by = H * 0.90
-    cx = W * 0.48
-    py = H * 0.06
+    by = H * 0.88
 
-    # Zwei schroffe Nebenzacken + mächtiges Rothorn in der Mitte
-    outline = [
-        (W * 0.06, by), (W * 0.20, H * 0.48), (W * 0.27, H * 0.34), (W * 0.34, H * 0.42),
-        (cx, py),
-        (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.80, H * 0.48), (W * 0.94, by),
-    ]
-    ridge = [(cx, py), (W * 0.51, H * 0.36), (W * 0.47, H * 0.64), (W * 0.52, by * 0.98)]
+    # Vorgelagerte Felsausläufer
+    ls_top = (W * 0.12, H * 0.63)
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        _build_craggy_slope((W * 0.03, H * 0.89), ls_top, 3, rng, W * 0.011, H * 0.018, 1.12),
+        _build_craggy_slope(ls_top, (W * 0.25, H * 0.88), 3, rng, W * 0.010, H * 0.018, 1.12, True),
+        [ls_top, (W * 0.13, H * 0.74), (W * 0.12, H * 0.88)],
+        cols, lw_outer=1.18, lw_ridge=1.02, n_east_hatch=2, n_west_hatch=1,
+    )
+    rs_top = (W * 0.88, H * 0.60)
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        _build_craggy_slope((W * 0.74, H * 0.88), rs_top, 3, rng, W * 0.010, H * 0.018, 1.12),
+        _build_craggy_slope(rs_top, (W * 0.97, H * 0.89), 3, rng, W * 0.011, H * 0.018, 1.12, True),
+        [rs_top, (W * 0.87, H * 0.73), (W * 0.89, H * 0.885)],
+        cols, lw_outer=1.18, lw_ridge=1.02, n_east_hatch=2, n_west_hatch=1,
+    )
 
-    d.polygon(outline, fill=light_col)
-    d.polygon([(cx, py), (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.80, H * 0.48), (W * 0.94, by),
-               ridge[3], ridge[2], ridge[1]], fill=shade_col)
-    d.polygon([(W * 0.72, H * 0.30), (W * 0.80, H * 0.48), (W * 0.94, by), (W * 0.70, by)], fill=dark_col)
+    # Schroffe Nebenzacken links & rechts mit organischen Schneegraten
+    wc_top = (W * 0.26, H * 0.35)
+    wc_w = _build_craggy_slope((W * 0.11, by), wc_top, 4, rng, W * 0.014, H * 0.022, 1.15)
+    wc_e = _build_craggy_slope(wc_top, (W * 0.43, by), 4, rng, W * 0.012, H * 0.020, 1.14, True)
+    wc_ridge = [wc_top, (W * 0.275, H * 0.52), (W * 0.255, H * 0.70), (W * 0.28, by * 0.99)]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        wc_w, wc_e, wc_ridge,
+        cols, lw_outer=1.35, lw_ridge=1.15, n_east_hatch=4, n_west_hatch=2,
+        snow_polys=[(_slope_snow_poly(wc_w, wc_e, wc_ridge, wc_top, H * 0.46, H * 0.45, 0.42, 0.35), snow_col)],
+    )
 
-    # Dichter alpiner Schneemantel über alle drei Zacken
-    snow_poly = [
-        (W * 0.19, H * 0.50), (W * 0.27, H * 0.34), (W * 0.34, H * 0.42), (cx, py),
-        (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.79, H * 0.47),
-        (W * 0.68, H * 0.44), (W * 0.57, H * 0.50), (W * 0.50, H * 0.41),
-        (W * 0.39, H * 0.52), (W * 0.29, H * 0.46),
-    ]
-    d.polygon(snow_poly, fill=snow_col)
-    d.polygon([(cx, py), (W * 0.62, H * 0.38), (W * 0.72, H * 0.30), (W * 0.79, H * 0.47),
-               (W * 0.68, H * 0.44), (W * 0.57, H * 0.50), (W * 0.51, H * 0.36)], fill=snow_sh)
+    ec_top = (W * 0.73, H * 0.30)
+    ec_w = _build_craggy_slope((W * 0.56, by), ec_top, 4, rng, W * 0.012, H * 0.020, 1.15)
+    ec_e = _build_craggy_slope(ec_top, (W * 0.89, by), 4, rng, W * 0.014, H * 0.024, 1.15, True)
+    ec_ridge = [ec_top, (W * 0.745, H * 0.48), (W * 0.72, H * 0.69), (W * 0.745, by * 0.99)]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        ec_w, ec_e, ec_ridge,
+        cols, lw_outer=1.35, lw_ridge=1.15, n_east_hatch=4, n_west_hatch=2,
+        snow_polys=[(_slope_snow_poly(ec_w, ec_e, ec_ridge, ec_top, H * 0.41, H * 0.42, 0.40, 0.30), snow_col)],
+    )
 
-    # Schroffe Felsschraffur am Fuß
-    for k in range(5):
-        f = 0.34 + k * 0.12
-        sx = cx + (W * 0.52 - cx) * f
-        sy = py + (by - py) * f
-        d.line([(sx, sy), (sx + W * 0.10, sy + H * 0.08)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+    # Hoch aufragendes Rothorn (Hauptgipfel) mit feinen Felskanten & Schneegraten
+    pk = (W * 0.48, H * 0.075)
+    mw = _build_craggy_slope((W * 0.23, by), pk, 6, rng, W * 0.015, H * 0.025, 1.18)
+    me = _build_craggy_slope(pk, (W * 0.75, by), 6, rng, W * 0.015, H * 0.025, 1.18, True)
+    m_ridge = [pk, (W * 0.502, H * 0.29), (W * 0.480, H * 0.52), (W * 0.508, H * 0.72), (W * 0.495, by * 0.99)]
+    m_snow = [(_slope_snow_poly(mw, me, m_ridge, pk, H * 0.29, H * 0.27, 0.36, 0.32), snow_col)]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        mw, me, m_ridge,
+        cols, lw_outer=1.65, lw_ridge=1.28, n_east_hatch=6, n_west_hatch=4,
+        snow_polys=m_snow,
+    )
 
-    d.line(outline, fill=ink_col, width=max(2, int(1.8 * ss)), joint="curve")
-    d.line(ridge, fill=ink_col, width=max(2, int(1.35 * ss)), joint="curve")
     return _downscale(img, w, h)
 
 
-def make_gundabad_mountain(size=(162, 114), mode="papier"):
-    """Berg Gundabad: düsterer, schroffer dunkelgrauer Dreizack-Berg am Treffpunkt von
-    Nebel- und Graugebirge – uralte Erweckungshalle der Zwerge, im Ringkrieg Ork-Festung.
+def make_gundabad_mountain(size=(170, 116), mode="papier"):
+    """Berg Gundabad: düstere Basalt-Orkfeste im Norden mit zerklüfteter Drei-Zacken-Krone
+    ('Cloven Peak': Great, Cloven & Twisted Spire), tiefen Scharten, reicher Schraffur,
+    schmalen Froststreifen und tief eingeschnittenem, eisenbewehrtem Tor.
     """
+    rng = random.Random(3209)
     ss = 4
     w, h = size
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    if mode == "farbe":
-        ink_col = (20, 22, 26, 255)
-        ink_soft = (34, 38, 44, 232)
-        light_col = (106, 110, 118, 255)
-        shade_col = (62, 66, 74, 252)
-        dark_col = (34, 38, 44, 255)
-        snow_col = (218, 226, 234, 240)
+    if mode == "nacht":
+        light_col = (128, 134, 142, 255)
+        shade_col = (54, 58, 66, 252)
+        dark_col = (26, 28, 34, 255)
+        ink_col = (218, 214, 196, 245)
+        ink_soft = (176, 174, 160, 205)
+        ink_faint = (132, 134, 128, 150)
+        snow_col = (224, 230, 236, 220)
+    elif mode == "farbe":
+        light_col = (112, 114, 120, 255)
+        shade_col = (66, 70, 78, 250)
+        dark_col = (38, 42, 48, 255)
+        ink_col = (24, 26, 30, 255)
+        ink_soft = (42, 46, 52, 228)
+        ink_faint = (62, 66, 74, 170)
+        snow_col = (214, 222, 232, 225)
     else:
-        ink_col = (34, 32, 32, 255)
-        ink_soft = (54, 50, 48, 225)
-        light_col = (132, 128, 124, 255)
-        shade_col = (84, 80, 78, 250)
-        dark_col = (52, 48, 48, 255)
-        snow_col = (224, 222, 214, 230)
+        light_col = (136, 130, 124, 255)
+        shade_col = (82, 76, 72, 248)
+        dark_col = (48, 44, 42, 255)
+        ink_col = (32, 26, 22, 255)
+        ink_soft = (52, 46, 42, 220)
+        ink_faint = (72, 64, 58, 165)
+        snow_col = (224, 220, 212, 220)
 
-    by = H * 0.90
-    cx = W * 0.50
-    py = H * 0.06
+    cols = (light_col, shade_col, dark_col, ink_col, ink_soft, ink_faint)
+    by = H * 0.885
 
-    # Mächtiger dunkelgrauer Dreizack-Gipfel mit gespaltener Mittelkrone ("Cloven Spire")
-    outline = [
-        (W * 0.05, by), (W * 0.16, H * 0.52), (W * 0.24, H * 0.26), (W * 0.34, H * 0.44),
-        (W * 0.45, H * 0.12), (W * 0.49, H * 0.19), (W * 0.54, py),
-        (W * 0.65, H * 0.42), (W * 0.76, H * 0.24), (W * 0.84, H * 0.52), (W * 0.95, by),
+    # 1. Vorgelagerte niedrige Basalt-Felsausläufer links & rechts
+    ls_top = (W * 0.095, H * 0.65)
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        _build_craggy_slope((W * 0.025, H * 0.86), ls_top, 3, rng, W * 0.010, H * 0.015, 1.12),
+        _build_craggy_slope(ls_top, (W * 0.225, H * 0.875), 3, rng, W * 0.009, H * 0.014, 1.12, True),
+        [ls_top, (W * 0.105, H * 0.76), (W * 0.095, H * 0.87)],
+        cols, lw_outer=1.18, lw_ridge=1.02, n_east_hatch=3, n_west_hatch=2,
+    )
+    rs_top = (W * 0.905, H * 0.64)
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        _build_craggy_slope((W * 0.775, H * 0.875), rs_top, 3, rng, W * 0.009, H * 0.014, 1.12),
+        _build_craggy_slope(rs_top, (W * 0.975, H * 0.86), 3, rng, W * 0.010, H * 0.015, 1.12, True),
+        [rs_top, (W * 0.895, H * 0.75), (W * 0.905, H * 0.87)],
+        cols, lw_outer=1.18, lw_ridge=1.02, n_east_hatch=3, n_west_hatch=2,
+    )
+
+    # 2. Geduckte, schroffe Basalt-Flankenschultern (unterhalb der Drei-Zacken-Krone)
+    lw_pk = (W * 0.185, H * 0.49)
+    lw_w = _build_craggy_slope((W * 0.075, H * 0.875), lw_pk, 5, rng, W * 0.012, H * 0.016, 1.15)
+    lw_e = _build_craggy_slope(lw_pk, (W * 0.340, H * 0.880), 4, rng, W * 0.010, H * 0.015, 1.14, True)
+    lw_ridge = [lw_pk, (W * 0.198, H * 0.62), (W * 0.182, H * 0.76), (W * 0.200, H * 0.88)]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        lw_w, lw_e, lw_ridge,
+        cols, lw_outer=1.30, lw_ridge=1.14, n_east_hatch=5, n_west_hatch=4,
+        snow_polys=[(_slope_snow_poly(lw_w, lw_e, lw_ridge, lw_pk, H * 0.545, H * 0.540, 0.20, 0.12), snow_col)],
+    )
+
+    rw_pk = (W * 0.815, H * 0.47)
+    rw_w = _build_craggy_slope((W * 0.660, H * 0.880), rw_pk, 4, rng, W * 0.010, H * 0.015, 1.15)
+    rw_e = _build_craggy_slope(rw_pk, (W * 0.925, H * 0.875), 5, rng, W * 0.012, H * 0.016, 1.15, True)
+    rw_ridge = [rw_pk, (W * 0.802, H * 0.60), (W * 0.822, H * 0.75), (W * 0.802, H * 0.88)]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        rw_w, rw_e, rw_ridge,
+        cols, lw_outer=1.30, lw_ridge=1.14, n_east_hatch=5, n_west_hatch=4,
+        snow_polys=[(_slope_snow_poly(rw_w, rw_e, rw_ridge, rw_pk, H * 0.525, H * 0.520, 0.20, 0.12), snow_col)],
+    )
+
+    # 3. Hoch aufragende Drei-Zacken-Krone ("Cloven Peak": Twisted, Great & Cloven Spire)
+    sp_twist = (W * 0.342, H * 0.185)
+    cleft_l = (W * 0.415, H * 0.335)
+    sp_great = (W * 0.502, H * 0.068)
+    cleft_r = (W * 0.588, H * 0.305)
+    sp_cloven = (W * 0.658, H * 0.155)
+
+    cw_slope = _build_craggy_slope((W * 0.195, H * 0.895), sp_twist, 6, rng, W * 0.014, H * 0.020, 1.18)
+    ce_slope = _build_craggy_slope(sp_cloven, (W * 0.805, H * 0.895), 6, rng, W * 0.014, H * 0.020, 1.18, True)
+    great_ridge = [
+        sp_great,
+        (W * 0.492, H * 0.27),
+        (W * 0.512, H * 0.46),
+        (W * 0.492, H * 0.67),
+        (W * 0.506, H * 0.905),
     ]
-    ridge = [(W * 0.54, py), (W * 0.52, H * 0.38), (W * 0.55, H * 0.66), (W * 0.51, by * 0.98)]
+    x_tw = _x_at_y(cw_slope, H * 0.300)
+    x_cl = _x_at_y(ce_slope, H * 0.270)
+    gundabad_snow = [
+        ([(x_tw, H * 0.300), sp_twist, (W * 0.362, H * 0.275), (W * 0.332, H * 0.310)], snow_col),
+        ([(W * 0.476, H * 0.205), sp_great, (W * 0.520, H * 0.195), (W * 0.504, H * 0.230), (W * 0.484, H * 0.245)], snow_col),
+        ([(W * 0.636, H * 0.240), sp_cloven, (x_cl, H * 0.270), (W * 0.664, H * 0.275), (W * 0.644, H * 0.270)], snow_col),
+    ]
+    # Für tiefe Basalt-Kontraste über dark_col nutzen wir ink_col als Tuscheschraffur
+    hatch_cols = (light_col, shade_col, dark_col, ink_col, ink_col, ink_soft)
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        cw_slope, ce_slope, great_ridge,
+        hatch_cols, lw_outer=1.62, lw_ridge=1.26, n_east_hatch=8, n_west_hatch=6,
+        snow_polys=gundabad_snow,
+        crown_pts=[sp_twist, cleft_l, sp_great, cleft_r, sp_cloven],
+    )
 
-    d.polygon(outline, fill=light_col)
-    # Schattenseite rechts + tiefe Felsschluchten
-    d.polygon([
-        (W * 0.54, py), (W * 0.65, H * 0.42), (W * 0.76, H * 0.24), (W * 0.84, H * 0.52),
-        (W * 0.95, by), ridge[3], ridge[2], ridge[1],
-    ], fill=shade_col)
-    d.polygon([
-        (W * 0.76, H * 0.24), (W * 0.84, H * 0.52), (W * 0.95, by), (W * 0.72, by),
-    ], fill=dark_col)
-    # Schattenfacette am linken Zacken
-    d.polygon([(W * 0.24, H * 0.26), (W * 0.34, H * 0.44), (W * 0.32, by), (W * 0.24, by)], fill=shade_col)
-
-    # Karge, kalte Frost-/Schneestreifen nur auf den obersten Kämmen
-    for sp_poly in (
-        [(W * 0.42, H * 0.24), (W * 0.45, H * 0.12), (W * 0.49, H * 0.19), (W * 0.54, py), (W * 0.58, H * 0.22), (W * 0.51, H * 0.28), (W * 0.46, H * 0.22)],
-        [(W * 0.21, H * 0.37), (W * 0.24, H * 0.26), (W * 0.28, H * 0.35), (W * 0.24, H * 0.36)],
-        [(W * 0.73, H * 0.35), (W * 0.76, H * 0.24), (W * 0.79, H * 0.35), (W * 0.75, H * 0.34)],
-    ):
-        d.polygon(sp_poly, fill=snow_col)
-
-    # Steile dunkle Felsschraffur
+    # Steile Basalt-Grate & feine Schraffur unter Twisted Spire und Cloven Spire
+    tw_rib = _build_craggy_slope(sp_twist, (W * 0.398, H * 0.72), 5, rng, W * 0.008, H * 0.012)
+    d.polygon(tw_rib + [cleft_l], fill=shade_col)
+    d.polygon([sp_twist, tw_rib[1], tw_rib[2], cleft_l], fill=dark_col)
     for k in range(6):
-        f = 0.24 + k * 0.11
-        sx = W * 0.53
-        sy = py + (by - py) * f
-        d.line([(sx, sy), (sx + W * (0.10 + 0.03 * (k % 2)), sy + H * 0.08)], fill=ink_soft, width=max(1, int(1.0 * ss)))
+        p0 = _polyline_at(tw_rib, 0.12 + k * 0.14)
+        d.line([p0, (p0[0] + W * 0.024, p0[1] + H * 0.052)], fill=ink_col, width=max(1, int(0.80 * ss)))
+    d.line(tw_rib, fill=ink_col, width=max(1, int(1.16 * ss)), joint="curve")
 
-    d.line(outline, fill=ink_col, width=max(2, int(1.85 * ss)), joint="curve")
-    d.line(ridge, fill=ink_col, width=max(2, int(1.35 * ss)), joint="curve")
+    cl_rib = _build_craggy_slope(sp_cloven, (W * 0.618, H * 0.71), 5, rng, W * 0.008, H * 0.012)
+    d.polygon([cleft_r] + cl_rib, fill=light_col)
+    d.polygon(cl_rib + [(W * 0.695, H * 0.67), sp_cloven], fill=dark_col)
+    for k in range(6):
+        p0 = _polyline_at(cl_rib, 0.12 + k * 0.14)
+        d.line([p0, (p0[0] + W * 0.030, p0[1] + H * 0.058)], fill=ink_col, width=max(1, int(0.80 * ss)))
+    d.line(cl_rib, fill=ink_col, width=max(1, int(1.16 * ss)), joint="curve")
 
-    # Düsteres, eisenbeschlagenes Bergtor am Fuß des Gundabad
-    gw, gh = W * 0.075, H * 0.13
-    gx0, gy0 = cx - gw * 0.5, by - gh
+    # Dichte Kerben-Schraffur in beiden tiefen Scharten
+    for cleft_pt in (cleft_l, cleft_r):
+        cx_c, cy_c = cleft_pt
+        for k in range(-2, 3):
+            d.line(
+                [(cx_c + k * W * 0.008, cy_c + abs(k) * H * 0.008),
+                 (cx_c + k * W * 0.010 + W * 0.005, cy_c + H * 0.072)],
+                fill=ink_col, width=max(1, int(0.78 * ss)),
+            )
+
+    # Feine Fuß-Konturstriche für weichen Übergang ins Gebirgsvorland
+    for bx0, by0, bx1, by1 in (
+        (0.05, 0.875, 0.16, 0.895), (0.24, 0.898, 0.41, 0.912),
+        (0.59, 0.912, 0.76, 0.898), (0.84, 0.895, 0.95, 0.875),
+    ):
+        d.line([(W * bx0, H * by0), (W * bx1, H * by1)], fill=ink_faint, width=max(1, int(0.80 * ss)), joint="curve")
+
+    # 4. Tief in den Fuß geschnittenes, eisenbewehrtes Ork-Tor mit seitlichen Fels-Pfeilern
+    gx = great_ridge[-1][0] - W * 0.004
+    gy1 = H * 0.895
+    gw, gh = W * 0.036, H * 0.068
+    gate_fill = (max(10, dark_col[0] - 26), max(10, dark_col[1] - 24), max(12, dark_col[2] - 24), 245)
+
     d.polygon([
-        (gx0 - W * 0.015, by), (gx0, gy0 + gh * 0.25), (cx, gy0),
-        (gx0 + gw, gy0 + gh * 0.25), (gx0 + gw + W * 0.015, by),
-    ], fill=(22, 20, 24, 248), outline=(92, 96, 106, 240), width=max(1, int(1.15 * ss)))
+        (gx - gw * 0.92, gy1), (gx - gw * 0.70, gy1 - gh * 1.18),
+        (gx, gy1 - gh * 1.38), (gx + gw * 0.70, gy1 - gh * 1.18),
+        (gx + gw * 0.92, gy1),
+    ], fill=dark_col, outline=ink_col)
+    gate_poly = [
+        (gx - gw * 0.48, gy1),
+        (gx - gw * 0.44, gy1 - gh * 0.66),
+        (gx, gy1 - gh * 1.04),
+        (gx + gw * 0.44, gy1 - gh * 0.66),
+        (gx + gw * 0.48, gy1),
+    ]
+    d.polygon(gate_poly, fill=gate_fill)
+    for x_bar in (-0.18, 0.18):
+        d.line([(gx + gw * x_bar, gy1), (gx + gw * x_bar, gy1 - gh * 0.74)], fill=ink_soft, width=max(1, int(0.80 * ss)))
+    d.line([(gx - gw * 0.42, gy1 - gh * 0.44), (gx + gw * 0.42, gy1 - gh * 0.44)], fill=ink_soft, width=max(1, int(0.85 * ss)))
+    d.line(gate_poly, fill=ink_col, width=max(1, int(1.05 * ss)), joint="curve")
+    d.line([(gx - gw * 1.05, gy1), (gx + gw * 1.05, gy1)], fill=ink_soft, width=max(1, int(0.85 * ss)))
 
     return _downscale(img, w, h)
 
 
-def make_hill(variant=0, size=(72, 28)):
+def make_mount_doom(size=(164, 114), mode="papier", palette=None):
+    """Schicksalsberg (Orodruin): organischer, zerklüfteter Schichtvulkan mit leicht konkaven,
+    steil zur abgesprengten Kaldera (Mitte bei 0.50*W, 0.17*H) aufsteigenden Flanken,
+    strahlenförmigen Basalt-Ausläufern (West-Grat, Südwest-Ausläufer, Ost-Schulter/Sammath Naur),
+    erkalteten Lavarinnen und kräftiger Feder-Schraffur (keine fest eingebrannte rote Lava).
+    """
+    rng = random.Random(3319)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    pal = palette or {}
+    if mode == "nacht":
+        light_col = pal.get("light", (96, 82, 80, 255))
+        shade_col = pal.get("shade", (46, 38, 42, 252))
+        dark_col = pal.get("dark", (24, 18, 22, 255))
+        ink_col = pal.get("ink", (214, 206, 190, 245))
+        ink_soft = pal.get("ink_soft", (168, 160, 148, 205))
+        ink_faint = pal.get("ink_faint", (128, 122, 116, 150))
+    elif mode == "farbe":
+        light_col = pal.get("light", (92, 80, 78, 255))
+        shade_col = pal.get("shade", (50, 42, 44, 252))
+        dark_col = pal.get("dark", (28, 22, 24, 255))
+        ink_col = pal.get("ink", (20, 16, 18, 255))
+        ink_soft = pal.get("ink_soft", (36, 28, 30, 232))
+        ink_faint = pal.get("ink_faint", (62, 50, 50, 175))
+    else:
+        light_col = pal.get("light", (142, 128, 118, 255))
+        shade_col = pal.get("shade", (82, 68, 60, 250))
+        dark_col = pal.get("dark", (52, 42, 38, 255))
+        ink_col = pal.get("ink", (34, 26, 20, 255))
+        ink_soft = pal.get("ink_soft", (58, 46, 38, 220))
+        ink_faint = pal.get("ink_faint", (84, 68, 56, 165))
+
+    cols = (light_col, shade_col, dark_col, ink_col, ink_soft, ink_faint)
+    cx = W * 0.50
+    cy = H * 0.17
+    cw = W * 0.082
+
+    # 1. Weit auslaufende vorgelagerte Basalt-Schulter (West- & Ost-Grat am Fuß des Massivs)
+    arm_w_spine = [(W * 0.34, H * 0.52), (W * 0.25, H * 0.65), (W * 0.14, H * 0.78), (W * 0.04, H * 0.87)]
+    arm_w_n = [(W * 0.36, H * 0.48), (W * 0.24, H * 0.61), (W * 0.11, H * 0.75), (W * 0.04, H * 0.87)]
+    arm_w_s = [(W * 0.37, H * 0.59), (W * 0.27, H * 0.72), (W * 0.17, H * 0.84), (W * 0.04, H * 0.87)]
+    _draw_radial_arm(d, ss, rng, arm_w_spine, arm_w_n, arm_w_s, cols, lw_outer=1.22, lw_ridge=1.05, n_shade_hatch=4, n_lit_hatch=2)
+
+    arm_e_spine = [(W * 0.64, H * 0.49), (W * 0.76, H * 0.61), (W * 0.87, H * 0.74), (W * 0.96, H * 0.86)]
+    arm_e_n = [(W * 0.62, H * 0.45), (W * 0.77, H * 0.57), (W * 0.89, H * 0.70), (W * 0.96, H * 0.86)]
+    arm_e_s = [(W * 0.63, H * 0.58), (W * 0.74, H * 0.70), (W * 0.85, H * 0.82), (W * 0.96, H * 0.86)]
+    _draw_radial_arm(d, ss, rng, arm_e_spine, arm_e_n, arm_e_s, cols, lw_outer=1.22, lw_ridge=1.05, n_shade_hatch=5, n_lit_hatch=2)
+
+    # 2. Hauptkegel des Orodruin mit konkav geschwungenen, zerklüfteten Vulkanflanken bis zur Kaldera
+    rim_l = (cx - cw * 1.02, cy + H * 0.008)
+    rim_m = (cx - cw * 0.18, cy - H * 0.012)
+    rim_r = (cx + cw * 1.02, cy + H * 0.005)
+    rim_dip = (cx + cw * 0.40, cy + H * 0.014)
+
+    w_slope = _build_craggy_slope((W * 0.11, H * 0.885), rim_l, 8, rng, W * 0.009, H * 0.014, curve_pow=1.55, flip_curve=False)
+    e_slope = _build_craggy_slope(rim_r, (W * 0.89, H * 0.885), 8, rng, W * 0.009, H * 0.014, curve_pow=1.55, flip_curve=True)
+    main_ridge = [
+        rim_dip,
+        (cx + W * 0.018, H * 0.34),
+        (cx - W * 0.008, H * 0.54),
+        (cx + W * 0.012, H * 0.73),
+        (cx - W * 0.004, H * 0.905),
+    ]
+    crown = [rim_l, rim_m, rim_dip, rim_r]
+    _draw_hero_peak(
+        d, W, H, ss, rng,
+        w_slope, e_slope, main_ridge,
+        cols, lw_outer=1.55, lw_ridge=1.18, n_east_hatch=8, n_west_hatch=4,
+        crown_pts=crown,
+    )
+
+    # 3. Vorgewölbte Felsrippen & Sammath-Naur-Schulter am unteren Hang
+    sw_rib_sp = [(W * 0.41, H * 0.42), (W * 0.34, H * 0.62), (W * 0.25, H * 0.79), (W * 0.19, H * 0.90)]
+    sw_rib_l = [(W * 0.39, H * 0.43), (W * 0.30, H * 0.62), (W * 0.20, H * 0.79), (W * 0.19, H * 0.90)]
+    sw_rib_r = [(W * 0.44, H * 0.45), (W * 0.38, H * 0.66), (W * 0.31, H * 0.83), (W * 0.19, H * 0.90)]
+    _draw_radial_arm(d, ss, rng, sw_rib_sp, sw_rib_l, sw_rib_r, cols, lw_outer=1.08, lw_ridge=1.02, n_shade_hatch=4, n_lit_hatch=2, stroke_lit=False)
+
+    se_rib_sp = [(W * 0.59, H * 0.40), (W * 0.67, H * 0.59), (W * 0.75, H * 0.77), (W * 0.81, H * 0.89)]
+    se_rib_l = [(W * 0.56, H * 0.43), (W * 0.62, H * 0.63), (W * 0.69, H * 0.82), (W * 0.81, H * 0.89)]
+    se_rib_r = [(W * 0.62, H * 0.40), (W * 0.71, H * 0.59), (W * 0.79, H * 0.77), (W * 0.81, H * 0.89)]
+    _draw_radial_arm(d, ss, rng, se_rib_sp, se_rib_l, se_rib_r, cols, lw_outer=1.08, lw_ridge=1.02, n_shade_hatch=5, n_lit_hatch=1, stroke_shade=False)
+
+    # Erkaltete erstarrte Lavarinne / Basalt-Kluft entlang der Hänge
+    gully_col = (
+        max(8, dark_col[0] - 12),
+        max(8, dark_col[1] - 12),
+        max(8, dark_col[2] - 12),
+        215,
+    )
+    for pts_g in (
+        [(cx - cw * 0.35, cy + H * 0.04), (cx - W * 0.045, H * 0.35), (cx - W * 0.075, H * 0.57)],
+        [(cx + cw * 0.15, cy + H * 0.045), (cx + W * 0.032, H * 0.38), (cx + W * 0.068, H * 0.64)],
+    ):
+        d.line(pts_g, fill=gully_col, width=max(1, int(1.05 * ss)), joint="curve")
+
+    # 4. Zerklüftete, abgesprengte Kaldera exakt zentriert bei (W * 0.50, H * 0.17)
+    # Hellerer, natürlich modellierter Basalt-Kraterrand ohne dunkle Kappe am Gipfel
+    crater_box = [cx - cw, cy - cw * 0.25, cx + cw, cy + cw * 0.35]
+    crater_inner = [cx - cw * 0.64, cy - cw * 0.12, cx + cw * 0.64, cy + cw * 0.22]
+    rim_col = (
+        min(255, int(light_col[0])),
+        min(255, int(light_col[1])),
+        min(255, int(light_col[2])),
+        252,
+    )
+    bowl_col = (
+        min(255, int(shade_col[0])),
+        min(255, int(shade_col[1])),
+        min(255, int(shade_col[2])),
+        248,
+    )
+    d.ellipse(crater_box, fill=rim_col, outline=ink_soft, width=max(1, int(1.05 * ss)))
+    d.ellipse(crater_inner, fill=bowl_col)
+    # Zarte vordere Kraterlippe (Westseite heller, Ostschatten dezent)
+    front_lip = [
+        (cx - cw * 0.92, cy + cw * 0.08),
+        (cx - cw * 0.52, cy + cw * 0.26),
+        (cx - cw * 0.10, cy + cw * 0.22),
+        (cx + cw * 0.32, cy + cw * 0.30),
+        (cx + cw * 0.72, cy + cw * 0.22),
+        (cx + cw * 0.93, cy + cw * 0.08),
+    ]
+    d.line(front_lip, fill=ink_col, width=max(1, int(0.95 * ss)), joint="curve")
+
+    # Feine Fuß-Konturstriche für weichen Übergang ins Gorgoroth-Aschefeld
+    for bx0, by0, bx1, by1 in (
+        (0.08, 0.885, 0.22, 0.902),
+        (0.32, 0.905, 0.48, 0.914),
+        (0.54, 0.914, 0.72, 0.902),
+        (0.79, 0.898, 0.92, 0.882),
+    ):
+        d.line([(W * bx0, H * by0), (W * bx1, H * by1)], fill=ink_faint, width=max(1, int(0.85 * ss)), joint="curve")
+
+    return _downscale(img, w, h)
+
+
+def make_hill(variant=0, size=(72, 28), mode="papier"):
     """Sehr dezente, flache Hügel-Bögen im Stil von flatmap.dds."""
     rng = random.Random(2100 + variant * 41)
     ss = 4
@@ -514,6 +1153,13 @@ def make_hill(variant=0, size=(72, 28)):
     W, H = w * ss, h * ss
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+
+    if mode == "nacht":
+        main_col = (196, 186, 162, 195)
+        shade_col = (138, 128, 110, 128)
+    else:
+        main_col = (76, 58, 42, 192)
+        shade_col = (102, 82, 60, 120)
 
     curves = [(0.08, 0.88, 0.80, 0.28 + rng.uniform(-0.06, 0.10))]
     if variant % 2 == 0:
@@ -535,10 +1181,10 @@ def make_hill(variant=0, size=(72, 28)):
                 ax, ay = pts[idx]
                 d.line(
                     [(ax, ay + ss * 1.5), (ax + ss * 3.5, min(H * ybf, ay + ss * 6.5))],
-                    fill=(102, 82, 60, 120),
+                    fill=shade_col,
                     width=max(1, int(0.95 * ss)),
                 )
-        d.line(pts, fill=(82, 62, 44, 185), width=max(1, int(1.35 * ss)), joint="curve")
+        d.line(pts, fill=main_col, width=max(1, int(1.35 * ss)), joint="curve")
 
     return _downscale(img, w, h)
 
@@ -788,6 +1434,59 @@ def make_tree_pine(variant=0, size=(24, 38), light_col=TREE_PINE_LIGHT, dark_col
             hw_r = W * wf * (0.13 + 0.23 * (t + 1) / tiers) * rng.uniform(0.88, 1.12)
             d.polygon([(cx, y0), (cx - hw_l, y1), (cx, y1 + ss * 1.2)], fill=lc)
             d.polygon([(cx, y0), (cx + hw_r, y1), (cx, y1 + ss * 1.2)], fill=dc)
+            d.line([(cx - hw_l, y1), (cx, y0), (cx + hw_r, y1)], fill=ink_col, width=max(2, int(1.15 * ss)))
+
+    return _downscale(img, w, h)
+
+
+def make_tree_pine_snow(
+    variant=0,
+    size=(24, 38),
+    light_col=(118, 128, 108, 245),
+    dark_col=(62, 68, 56, 250),
+    snow_col=(240, 243, 245, 250),
+    ink_col=INK,
+):
+    """Schneebedeckte Nord-Tanne für Forodwaith und Nordwest-Angmar (10 Varianten)."""
+    rng = random.Random(4600 + variant * 89)
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    lc = _jitter_col(light_col, rng, 8)
+    dc = _jitter_col(dark_col, rng, 7)
+    sc = _jitter_col(snow_col, rng, 4)
+
+    if variant % 3 == 1:
+        stems = [
+            (W * 0.34, H * 0.22, H * 0.84, 0.72),
+            (W * 0.64, H * 0.08, H * 0.82, 0.88),
+        ]
+    else:
+        stems = [(W * (0.50 + rng.uniform(-0.06, 0.06)), H * (0.08 + rng.uniform(0.0, 0.10)), H * 0.81, 1.0)]
+
+    for cx, top_y, bot_y, wf in stems:
+        trunk_y = min(H * 0.94, bot_y + H * 0.13)
+        d.line([(cx, bot_y - ss * 2), (cx, trunk_y)], fill=ink_col, width=max(2, int(1.4 * ss)))
+        tiers = 3 + ((variant + int(cx)) % 3)
+        for t in range(tiers):
+            f0 = t / tiers
+            f1 = (t + 1.18) / tiers
+            y0 = top_y + (bot_y - top_y) * f0 * 0.82
+            y1 = top_y + (bot_y - top_y) * min(1.0, f1)
+            hw_l = W * wf * (0.13 + 0.23 * (t + 1) / tiers) * rng.uniform(0.88, 1.12)
+            hw_r = W * wf * (0.13 + 0.23 * (t + 1) / tiers) * rng.uniform(0.88, 1.12)
+            d.polygon([(cx, y0), (cx - hw_l, y1), (cx, y1 + ss * 1.2)], fill=lc)
+            d.polygon([(cx, y0), (cx + hw_r, y1), (cx, y1 + ss * 1.2)], fill=dc)
+            # Weiche Schneehaube auf den oberen Ästen jeder Nadelbaum-Stufe
+            snow_f = 0.48 if t == 0 else (0.38 if t % 2 == 1 else 0.34)
+            sy_l = y0 + (y1 - y0) * snow_f * rng.uniform(0.85, 1.15)
+            sy_r = y0 + (y1 - y0) * snow_f * 0.78 * rng.uniform(0.85, 1.15)
+            sx_l = cx - hw_l * snow_f * rng.uniform(0.92, 1.04)
+            sx_r = cx + hw_r * snow_f * 0.86 * rng.uniform(0.90, 1.04)
+            d.polygon([(cx, y0), (sx_l, sy_l), (cx, y0 + (y1 - y0) * 0.36), (sx_r, sy_r)], fill=sc)
             d.line([(cx - hw_l, y1), (cx, y0), (cx + hw_r, y1)], fill=ink_col, width=max(2, int(1.15 * ss)))
 
     return _downscale(img, w, h)
@@ -1143,8 +1842,8 @@ def make_spiderweb(variant=0, size=(42, 42)):
     return _downscale(img, w, h)
 
 
-def make_marsh(variant=0, size=(38, 22)):
-    """Sumpf-Signatur: feine Schilfbüschel über kurzem horizontalen Wasserstrich."""
+def make_marsh(variant=0, size=(38, 22), mode="papier"):
+    """Sumpf-Signatur: gestaffelte Wasserstriche mit feinen Binsen- & Schilfhalmen."""
     rng = random.Random(6100 + variant * 29)
     ss = 4
     w, h = size
@@ -1152,23 +1851,33 @@ def make_marsh(variant=0, size=(38, 22)):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    y0 = H * 0.72
-    d.line([(W * 0.14, y0), (W * 0.86, y0)], fill=INK_SOFT, width=int(1.1 * ss))
-    d.line([(W * 0.26, y0 + ss * 3), (W * 0.74, y0 + ss * 3)], fill=INK_FAINT, width=int(0.9 * ss))
+    if mode == "nacht":
+        c_reed = (178, 186, 168, 200)
+        c_water = (128, 140, 132, 165)
+        c_faint = (108, 124, 120, 120)
+    else:
+        c_reed = INK
+        c_water = INK_SOFT
+        c_faint = INK_FAINT
 
-    blades = [(-0.22, -0.45), (-0.09, -0.58), (0.02, -0.62), (0.14, -0.52), (0.24, -0.40)]
+    y0 = H * 0.68
+    d.line([(W * 0.12, y0), (W * 0.88, y0)], fill=c_water, width=int(1.05 * ss))
+    d.line([(W * 0.24, y0 + ss * 2.8), (W * 0.78, y0 + ss * 2.8)], fill=c_faint, width=int(0.85 * ss))
+    d.line([(W * 0.36, y0 + ss * 5.2), (W * 0.66, y0 + ss * 5.2)], fill=c_faint, width=int(0.75 * ss))
+
+    blades = [(-0.26, -0.40), (-0.15, -0.52), (-0.05, -0.60), (0.04, -0.56), (0.14, -0.48), (0.24, -0.36)]
     for bx, bh in blades:
-        if rng.random() < 0.18:
+        if rng.random() < 0.14:
             continue
-        sx = W * (0.5 + bx * 0.85)
-        ex = sx + W * bx * 0.45
-        ey = y0 + H * bh * rng.uniform(0.8, 1.1)
-        d.line([(sx, y0), (ex, ey)], fill=INK, width=int(1.1 * ss))
+        sx = W * (0.5 + bx * 0.82)
+        ex = sx + W * bx * 0.48
+        ey = y0 + H * bh * rng.uniform(0.78, 1.08)
+        d.line([(sx, y0), (ex, ey)], fill=c_reed, width=max(1, int(0.95 * ss)))
 
     return _downscale(img, w, h)
 
 
-def make_dune(variant=0, size=(64, 22)):
+def make_dune(variant=0, size=(64, 22), mode="papier"):
     """Zarte Wüstendünen-Welle mit leichter Punktierung."""
     rng = random.Random(7100 + variant * 31)
     ss = 4
@@ -1177,17 +1886,18 @@ def make_dune(variant=0, size=(64, 22)):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
+    col = (176, 152, 118, 175) if mode == "nacht" else INK_FAINT
     pts = []
     for i in range(17):
         t = i / 16
         x = W * (0.08 + 0.84 * t)
         y = H * (0.68 - 0.34 * math.sin(math.pi * t) ** 1.2 + 0.08 * math.sin(2 * math.pi * t + variant))
         pts.append((x, y))
-    d.line(pts, fill=INK_FAINT, width=int(1.2 * ss))
+    d.line(pts, fill=col, width=int(1.2 * ss))
     for _ in range(8):
         dx = rng.uniform(W * 0.22, W * 0.78)
         dy = rng.uniform(H * 0.56, H * 0.84)
-        d.ellipse([dx - ss, dy - ss, dx + ss, dy + ss], fill=INK_FAINT)
+        d.ellipse([dx - ss, dy - ss, dx + ss, dy + ss], fill=col)
 
     return _downscale(img, w, h)
 
@@ -1314,6 +2024,278 @@ def make_grass(variant=0, size=(18, 12), mode="papier"):
     return _downscale(img, w, h)
 
 
+def make_landmark_beorns_house(size=(60, 48), mode="papier"):
+    """Beorns Haus (Halle des Hautwechslers östlich der Felsenklippe):
+    langgestrecktes nordisches Holz-Langhaus mit steilem Giebeldach, Veranda,
+    niedriger Eichenhecke und angedeutetem Bienen-/Blumengarten am Rand."""
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if mode == "farbe":
+        ink = (38, 26, 18, 248)
+        ink_soft = (64, 46, 30, 210)
+        wall = (196, 168, 128, 250)
+        wall_sh = (154, 124, 88, 250)
+        roof = (118, 82, 48, 252)
+        roof_sh = (82, 56, 34, 252)
+        hedge = (72, 114, 58, 232)
+        hedge_sh = (46, 82, 38, 238)
+        glow = (232, 186, 98, 215)
+        meadow = (152, 174, 116, 130)
+    else:
+        ink = (46, 32, 22, 245)
+        ink_soft = (76, 56, 40, 205)
+        wall = (224, 208, 178, 248)
+        wall_sh = (176, 154, 122, 248)
+        roof = (138, 106, 72, 250)
+        roof_sh = (98, 72, 48, 250)
+        hedge = (116, 122, 84, 225)
+        hedge_sh = (84, 88, 58, 232)
+        glow = (212, 176, 108, 205)
+        meadow = (182, 174, 138, 120)
+
+    lw = max(2, int(1.15 * ss))
+    lw_f = max(1, int(0.85 * ss))
+
+    # Zarter Wiesenfleck und niedrige Eichenhecke im Hintergrund
+    d.ellipse([W * 0.08, H * 0.44, W * 0.92, H * 0.88], fill=meadow)
+    for hx, hy, rx, ry in (
+        (0.16, 0.56, 0.09, 0.08), (0.26, 0.48, 0.08, 0.07),
+        (0.76, 0.48, 0.08, 0.07), (0.84, 0.58, 0.09, 0.08),
+    ):
+        d.ellipse([(hx - rx) * W, (hy - ry) * H, (hx + rx) * W, (hy + ry) * H], fill=hedge, outline=ink_soft, width=lw_f)
+        d.pieslice([(hx - rx) * W, (hy - ry) * H, (hx + rx) * W, (hy + ry) * H], -15, 135, fill=hedge_sh)
+
+    # Holzwände des Langhauses (Hauptschiff + östliche Giebelfront)
+    d.polygon([(W * 0.20, H * 0.48), (W * 0.58, H * 0.48), (W * 0.58, H * 0.74), (W * 0.20, H * 0.74)],
+              fill=wall, outline=ink, width=lw)
+    d.polygon([(W * 0.58, H * 0.48), (W * 0.80, H * 0.52), (W * 0.80, H * 0.74), (W * 0.58, H * 0.74)],
+              fill=wall_sh, outline=ink, width=lw)
+    # Eingangsveranda & Balken
+    d.rectangle([W * 0.25, H * 0.54, W * 0.38, H * 0.74], fill=wall_sh, outline=ink, width=lw_f)
+    d.rectangle([W * 0.64, H * 0.58, W * 0.73, H * 0.74], fill=ink_soft)
+    d.ellipse([W * 0.29, H * 0.60, W * 0.34, H * 0.66], fill=glow)
+
+    # Steiles Giebeldach mit First und Rauchabzug
+    d.polygon([(W * 0.16, H * 0.50), (W * 0.32, H * 0.24), (W * 0.66, H * 0.24), (W * 0.58, H * 0.50)],
+              fill=roof, outline=ink, width=lw)
+    d.polygon([(W * 0.66, H * 0.24), (W * 0.84, H * 0.54), (W * 0.58, H * 0.50)],
+              fill=roof_sh, outline=ink, width=lw)
+    # Gekreuzte Pferde-/Balkenköpfe am Giebel
+    d.line([(W * 0.64, H * 0.26), (W * 0.69, H * 0.17)], fill=ink, width=lw)
+    d.line([(W * 0.68, H * 0.26), (W * 0.63, H * 0.17)], fill=ink, width=lw)
+    # Kleine Bienenkörbe / Garten-Akzente vorne rechts
+    for bx, by in ((0.83, 0.72), (0.88, 0.75)):
+        d.ellipse([bx * W - 2.2 * ss, by * H - 2.6 * ss, bx * W + 2.2 * ss, by * H + 2.2 * ss],
+                  fill=glow, outline=ink, width=lw_f)
+    d.line([(W * 0.15, H * 0.76), (W * 0.88, H * 0.76)], fill=ink_soft, width=lw_f)
+    return _downscale(img, w, h)
+
+
+def make_landmark_stone_trolls(size=(56, 44), mode="papier"):
+    """Die drei zu Stein gewordenen Trolle (Bert, Tom & Bill) auf einer Lichtung
+    in den Trollhöhen: drei geduckte Felssilhouetten um eine alte Feuerstelle."""
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if mode == "farbe":
+        ink = (34, 30, 26, 248)
+        ink_soft = (58, 52, 46, 210)
+        stone_lt = (164, 162, 152, 250)
+        stone_sh = (106, 108, 102, 252)
+        moss = (82, 118, 66, 220)
+        ash = (78, 68, 62, 225)
+    else:
+        ink = (42, 34, 26, 245)
+        ink_soft = (74, 62, 48, 205)
+        stone_lt = (196, 188, 170, 248)
+        stone_sh = (132, 122, 106, 248)
+        moss = (108, 114, 78, 215)
+        ash = (96, 82, 68, 220)
+
+    lw = max(2, int(1.10 * ss))
+    lw_f = max(1, int(0.82 * ss))
+
+    # Kleine Feuerstelle / Aschekreis in der Mitte
+    d.ellipse([W * 0.37, H * 0.68, W * 0.61, H * 0.82], fill=ash, outline=ink_soft, width=lw_f)
+    d.line([(W * 0.43, H * 0.75), (W * 0.55, H * 0.72)], fill=ink, width=lw_f)
+    d.line([(W * 0.44, H * 0.71), (W * 0.54, H * 0.77)], fill=ink, width=lw_f)
+
+    # Drei verschieden große, geduckte Steintroll-Figuren
+    trolls = [
+        # (cx_frac, base_y_frac, w_frac, h_frac, lean)
+        (0.24, 0.74, 0.16, 0.40,  0.04),
+        (0.50, 0.64, 0.18, 0.46, -0.02),
+        (0.76, 0.75, 0.17, 0.38, -0.05),
+    ]
+    for cx_f, by_f, wf, hf, lean in trolls:
+        cx, by = W * cx_f, H * by_f
+        tw, th = W * wf, H * hf
+        hx, hy = cx + W * lean, by - th * 0.88
+        body = [
+            (cx - tw * 0.52, by),
+            (cx - tw * 0.58, by - th * 0.48),
+            (cx - tw * 0.36, by - th * 0.76),
+            (hx - tw * 0.22, hy),
+            (hx + tw * 0.22, hy + th * 0.04),
+            (cx + tw * 0.44, by - th * 0.66),
+            (cx + tw * 0.56, by - th * 0.34),
+            (cx + tw * 0.48, by),
+        ]
+        shade = [
+            (hx, hy), (hx + tw * 0.22, hy + th * 0.04),
+            (cx + tw * 0.44, by - th * 0.66), (cx + tw * 0.56, by - th * 0.34),
+            (cx + tw * 0.48, by), (cx + tw * 0.02, by),
+        ]
+        d.polygon(body, fill=stone_lt)
+        d.polygon(shade, fill=stone_sh)
+        d.ellipse([hx - tw * 0.16, hy + th * 0.12, hx + tw * 0.24, hy + th * 0.30], fill=moss)
+        d.polygon(body, outline=ink, width=lw)
+        d.line([(cx + tw * 0.04, hy + th * 0.10), (cx - tw * 0.04, by - th * 0.12)], fill=ink_soft, width=lw_f)
+
+    return _downscale(img, w, h)
+
+
+def make_landmark_goblin_town(size=(62, 50), mode="papier"):
+    """Höhlen des Goblinkönigs (Orkstadt unter dem Hohen Pass im Nebelgebirge):
+    zerklüfteter Felsenschlund in tiefem Dunkelgrau (kein Pechschwarz) mit Holzsteg & Fackelglut."""
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if mode == "nacht":
+        ink = (214, 204, 182, 238)
+        ink_soft = (168, 158, 140, 205)
+        rock_lt = (162, 154, 136, 248)
+        rock_sh = (58, 54, 52, 250)
+        rock_dk = (34, 32, 34, 252)
+        cave = (38, 38, 42, 246)
+        cave_deep = (30, 30, 34, 248)
+        wood = (138, 108, 76, 230)
+        ember = (232, 136, 54, 225)
+    elif mode == "farbe":
+        ink = (42, 38, 36, 248)
+        ink_soft = (64, 60, 58, 210)
+        rock_lt = (164, 158, 148, 252)
+        rock_sh = (108, 104, 102, 250)
+        rock_dk = (74, 72, 74, 252)
+        cave = (56, 54, 58, 244)
+        cave_deep = (46, 44, 48, 246)
+        wood = (118, 88, 58, 235)
+        ember = (224, 126, 48, 218)
+    else:
+        ink = (50, 38, 28, 246)
+        ink_soft = (76, 60, 46, 205)
+        rock_lt = (186, 172, 150, 250)
+        rock_sh = (122, 108, 92, 250)
+        rock_dk = (86, 74, 62, 252)
+        cave = (74, 66, 58, 242)
+        cave_deep = (62, 54, 48, 244)
+        wood = (128, 96, 66, 235)
+        ember = (218, 128, 56, 210)
+
+    lw = max(2, int(1.15 * ss))
+    lw_f = max(1, int(0.85 * ss))
+
+    # Zerklüfteter Nebelgebirgs-Fels um den Höhleneingang
+    outer = [
+        (W * 0.08, H * 0.84), (W * 0.18, H * 0.44), (W * 0.34, H * 0.24),
+        (W * 0.50, H * 0.12), (W * 0.68, H * 0.26), (W * 0.84, H * 0.48),
+        (W * 0.92, H * 0.84),
+    ]
+    east_sh = [
+        (W * 0.50, H * 0.12), (W * 0.68, H * 0.26), (W * 0.84, H * 0.48),
+        (W * 0.92, H * 0.84), (W * 0.52, H * 0.84), (W * 0.54, H * 0.42),
+    ]
+    d.polygon(outer, fill=rock_lt)
+    d.polygon(east_sh, fill=rock_sh)
+    d.polygon([(W * 0.54, H * 0.42), (W * 0.84, H * 0.48), (W * 0.92, H * 0.84), (W * 0.62, H * 0.84)], fill=rock_dk)
+    d.line(outer, fill=ink, width=lw, joint="curve")
+    d.line([(W * 0.50, H * 0.12), (W * 0.54, H * 0.38)], fill=ink, width=lw)
+
+    # Gezackter dunkelgrauer Höhlenschlund (Goblin-Gate) + innere Tiefe
+    mouth = [
+        (W * 0.34, H * 0.84), (W * 0.36, H * 0.58), (W * 0.45, H * 0.49),
+        (W * 0.51, H * 0.53), (W * 0.59, H * 0.48), (W * 0.64, H * 0.60),
+        (W * 0.66, H * 0.84),
+    ]
+    d.polygon(mouth, fill=cave, outline=ink, width=lw)
+    inner_mouth = [
+        (W * 0.40, H * 0.84), (W * 0.42, H * 0.63), (W * 0.50, H * 0.56),
+        (W * 0.58, H * 0.62), (W * 0.60, H * 0.84),
+    ]
+    d.polygon(inner_mouth, fill=cave_deep)
+    # Grobes Ork-Holzgerüst & dezenter glimmender Fackelschein
+    d.line([(W * 0.28, H * 0.82), (W * 0.43, H * 0.70), (W * 0.65, H * 0.73), (W * 0.76, H * 0.84)], fill=wood, width=max(2, int(1.2 * ss)))
+    d.line([(W * 0.43, H * 0.70), (W * 0.41, H * 0.84)], fill=ink_soft, width=lw_f)
+    d.line([(W * 0.62, H * 0.72), (W * 0.64, H * 0.84)], fill=ink_soft, width=lw_f)
+    d.ellipse([W * 0.475, H * 0.64, W * 0.535, H * 0.70], fill=ember)
+    return _downscale(img, w, h)
+
+
+def make_landmark_carrock(size=(54, 48), mode="papier"):
+    """Die Felsenklippe (The Carrock): steiler einsamer Felszacken mitten im Anduin
+    mit gehauenen Steinstufen und zarten Wasserwellen am Fuß."""
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if mode == "farbe":
+        ink = (36, 30, 26, 248)
+        ink_soft = (64, 56, 48, 210)
+        rock_lt = (182, 174, 158, 252)
+        rock_sh = (114, 108, 100, 252)
+        rock_dk = (74, 70, 68, 255)
+        wave = (96, 146, 174, 195)
+    else:
+        ink = (46, 34, 24, 245)
+        ink_soft = (78, 60, 44, 205)
+        rock_lt = (210, 196, 170, 250)
+        rock_sh = (138, 120, 96, 250)
+        rock_dk = (92, 76, 58, 252)
+        wave = (116, 148, 156, 185)
+
+    lw = max(2, int(1.18 * ss))
+    lw_f = max(1, int(0.82 * ss))
+
+    # Zarte Wasserwellen um den Fuß der Flussinsel
+    for y_w, x0_w, x1_w in ((0.81, 0.14, 0.86), (0.87, 0.24, 0.76)):
+        d.line([(W * x0_w, H * y_w), (W * 0.50, H * (y_w + 0.025)), (W * x1_w, H * y_w)], fill=wave, width=lw_f, joint="curve")
+
+    # Steiler, schroffer Felsklotz mit flachem Gipfelplateau
+    rock = [
+        (W * 0.22, H * 0.80), (W * 0.30, H * 0.44), (W * 0.41, H * 0.18),
+        (W * 0.57, H * 0.16), (W * 0.69, H * 0.42), (W * 0.78, H * 0.80),
+    ]
+    sh_poly = [
+        (W * 0.52, H * 0.165), (W * 0.57, H * 0.16), (W * 0.69, H * 0.42),
+        (W * 0.78, H * 0.80), (W * 0.50, H * 0.80), (W * 0.53, H * 0.45),
+    ]
+    dk_poly = [
+        (W * 0.57, H * 0.16), (W * 0.69, H * 0.42), (W * 0.78, H * 0.80), (W * 0.64, H * 0.80),
+    ]
+    d.polygon(rock, fill=rock_lt)
+    d.polygon(sh_poly, fill=rock_sh)
+    d.polygon(dk_poly, fill=rock_dk)
+    d.polygon(rock, outline=ink, width=lw)
+    d.line([(W * 0.52, H * 0.165), (W * 0.53, H * 0.45), (W * 0.50, H * 0.80)], fill=ink, width=lw_f)
+    # Eingehauene Stufen & Felsrisse an der Westflanke
+    for sy in (0.34, 0.44, 0.54, 0.64):
+        sx = W * (0.40 - (sy - 0.34) * 0.14)
+        d.line([(sx, H * sy), (sx + W * 0.07, H * (sy + 0.025))], fill=ink_soft, width=lw_f)
+    return _downscale(img, w, h)
+
+
 def make_rock(variant=0, size=(22, 14), mode="papier"):
     """Kleine Felsbrocken & Geröllgruppe für Gebirgsränder (nur Stufe 4)."""
     rng = random.Random(8900 + variant * 53)
@@ -1339,8 +2321,102 @@ def make_rock(variant=0, size=(22, 14), mode="papier"):
     return _downscale(img, w, h)
 
 
+def _to_nacht_engraving(img):
+    """Wandelt ein Papier-Sprite in warmen Kupferstich für dunklen Nachtgrund um."""
+    import numpy as np
+    arr = np.array(img, dtype=np.float32)
+    a = arr[:, :, 3]
+    vis = a > 2.0
+    if not np.any(vis):
+        return img
+    rgb = arr[:, :, :3]
+    mx = rgb.max(axis=2)
+    mn = rgb.min(axis=2)
+    lum = (0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]) / 255.0
+    sat = np.where(mx > 1e-3, (mx - mn) / np.maximum(1.0, mx), 0.0)
+
+    out = rgb.copy()
+    dark_ink = vis & (lum < 0.34) & (sat < 0.42)
+    if np.any(dark_ink):
+        t = np.clip((0.34 - lum[dark_ink]) / 0.34, 0.0, 1.0)
+        out[dark_ink, 0] = 152.0 + 66.0 * t
+        out[dark_ink, 1] = 144.0 + 62.0 * t
+        out[dark_ink, 2] = 128.0 + 54.0 * t
+
+    bright_paper = vis & (lum > 0.62) & (sat < 0.24)
+    if np.any(bright_paper):
+        out[bright_paper, 0] = 96.0 + (rgb[bright_paper, 0] - 160.0) * 0.28
+        out[bright_paper, 1] = 90.0 + (rgb[bright_paper, 1] - 160.0) * 0.28
+        out[bright_paper, 2] = 78.0 + (rgb[bright_paper, 2] - 160.0) * 0.26
+
+    mid = vis & (~dark_ink) & (~bright_paper)
+    if np.any(mid):
+        scale_c = np.where(sat[mid] >= 0.24, 0.66, 0.56)[:, None]
+        out[mid] = rgb[mid] * scale_c + 16.0
+
+    arr[:, :, :3] = np.clip(out, 0.0, 255.0)
+    return Image.fromarray(arr.astype(np.uint8))
+
+
 def build_symbol_bank(mode="papier"):
-    """Erzeugt alle Symbol-Varianten einmalig im Speicher (für 'papier' oder 'farbe')."""
+    """Erzeugt alle Symbol-Varianten einmalig im Speicher (für 'papier', 'farbe' oder 'nacht')."""
+    if mode == "nacht":
+        nacht_mtn = {
+            "ink": (224, 214, 190, 245), "ink_soft": (184, 174, 152, 205), "ink_faint": (140, 132, 116, 150),
+            "light": (176, 166, 144, 255), "shade": (58, 54, 52, 252), "dark": (26, 24, 26, 255),
+            "snow": (228, 232, 236, 255),
+        }
+        nacht_round = {
+            "ink": (212, 202, 178, 240), "ink_soft": (172, 162, 142, 198), "ink_faint": (132, 124, 110, 145),
+            "light": (154, 146, 126, 255), "shade": (52, 48, 44, 250), "dark": (26, 24, 22, 252),
+            "snow": (222, 226, 230, 255),
+        }
+        nacht_mordor = {
+            "ink": (206, 168, 146, 240), "ink_soft": (166, 128, 112, 210), "ink_faint": (122, 92, 84, 165),
+            "light": (118, 88, 80, 255), "shade": (44, 30, 32, 254), "dark": (20, 14, 16, 255),
+        }
+        nacht_volcano = {
+            "ink": (218, 176, 146, 245), "ink_soft": (178, 134, 112, 215), "ink_faint": (136, 94, 78, 175),
+            "light": (118, 84, 74, 255), "shade": (42, 28, 30, 255), "dark": (20, 14, 14, 255),
+            "fiery": True,
+        }
+        return {
+            "mtn_sharp":   [make_mountain(i, shape="sharp", size=(108, 72), palette=nacht_mtn) for i in range(8)],
+            "mtn_round":   [make_mountain(i, shape="round", size=(106, 62), palette=nacht_round) for i in range(8)],
+            "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68), palette=nacht_mtn) for i in range(8)],
+            "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78), palette=nacht_mtn) for i in range(8)],
+            "mtn_mordor":    [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(122, 78), palette=nacht_mordor) for i in range(8)],
+            "mtn_volcano":   [make_mount_doom(size=(164, 114), mode="nacht", palette=nacht_volcano)],
+            "mtn_erebor":    [make_erebor_mountain(size=(188, 126), palette=nacht_mtn)],
+            "mtn_caradhras": [make_caradhras_mountain(size=(144, 98), palette=nacht_mtn)],
+            "mtn_gundabad":  [make_gundabad_mountain(size=(170, 116), mode="nacht")],
+            "hill":          [make_hill(i, size=(68, 26), mode="nacht") for i in range(8)],
+            "tree_leaf":     [make_tree_leaf(i, size=(28, 32), light_col=(74, 96, 68, 238), dark_col=(36, 52, 38, 246), ink_col=(204, 198, 174, 232)) for i in range(10)],
+            "tree_pine":     [make_tree_pine(i, size=(24, 36), light_col=(54, 78, 64, 240), dark_col=(26, 40, 34, 248), ink_col=(196, 194, 172, 228)) for i in range(10)],
+            "tree_pine_snow": [make_tree_pine_snow(i, size=(24, 36), light_col=(56, 74, 68, 242), dark_col=(28, 38, 36, 250), snow_col=(214, 222, 228, 248), ink_col=(198, 198, 180, 230)) for i in range(10)],
+            "tree_ancient":  [make_tree_ancient(i, size=(48, 56), light_col=(58, 86, 60, 244), dark_col=(24, 42, 30, 250), ink_col=(208, 200, 176, 235)) for i in range(12)],
+            "tree_mallorn":  [make_tree_leaf(i, size=(30, 34), light_col=(188, 156, 76, 246), dark_col=(114, 88, 38, 248), ink_col=(236, 214, 148, 240)) for i in range(8)],
+            "tree_mirkwood": [make_tree_pine(i, size=(25, 40), light_col=(42, 54, 48, 246), dark_col=(18, 24, 22, 252), ink_col=(172, 174, 162, 218)) for i in range(8)],
+            "spiderweb":     [_to_nacht_engraving(make_spiderweb(i, size=(44, 44))) for i in range(4)],
+            "tree_jungle":   [make_tree_jungle(i, size=(30, 30), light_col=(62, 92, 58, 240), dark_col=(28, 48, 32, 248), ink_col=(194, 188, 162, 228)) for i in range(8)],
+            "marsh":         [make_marsh(i, size=(38, 22), mode="nacht") for i in range(6)],
+            "marsh_fallen":  [_to_nacht_engraving(make_marsh_fallen(i, size=(44, 32), mode="papier")) for i in range(8)],
+            "dune":          [make_dune(i, size=(62, 22), mode="nacht") for i in range(6)],
+            "mordor_pit":    [_to_nacht_engraving(make_mordor_pit(i, size=(46, 30), mode="papier")) for i in range(6)],
+            "mordor_crack":  [_to_nacht_engraving(make_mordor_crack(i, size=(54, 28), mode="papier")) for i in range(6)],
+            "orc_camp":      [_to_nacht_engraving(make_orc_camp(i, size=(48, 34), mode="papier")) for i in range(6)],
+            "dead_tree":     [_to_nacht_engraving(make_dead_tree(i, size=(28, 36), mode="papier")) for i in range(6)],
+            "village":     [_to_nacht_engraving(make_village(i, mode="papier")) for i in range(6)],
+            "field_patch": [_to_nacht_engraving(make_field_patch(i, mode="papier")) for i in range(6)],
+            "bush":        [_to_nacht_engraving(make_bush(i, mode="papier")) for i in range(6)],
+            "grass":       [_to_nacht_engraving(make_grass(i, mode="papier")) for i in range(6)],
+            "rock":        [_to_nacht_engraving(make_rock(i, mode="papier")) for i in range(6)],
+            "landmark_beorns_house": [_to_nacht_engraving(make_landmark_beorns_house(mode="papier"))],
+            "landmark_stone_trolls": [_to_nacht_engraving(make_landmark_stone_trolls(mode="papier"))],
+            "landmark_goblin_town":  [make_landmark_goblin_town(mode="nacht")],
+            "landmark_carrock":      [_to_nacht_engraving(make_landmark_carrock(mode="papier"))],
+        }
+
     if mode != "farbe":
         mordor_paper = {
             "light": (144, 130, 120, 255), "shade": (82, 68, 60, 250), "dark": (56, 44, 38, 255),
@@ -1352,14 +2428,15 @@ def build_symbol_bank(mode="papier"):
             "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68)) for i in range(8)],
             "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78)) for i in range(8)],
             "mtn_mordor":    [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(118, 76), palette=mordor_paper) for i in range(8)],
-            "mtn_volcano":   [make_mountain(99, shape="sharp", volcano=True, size=(136, 92), palette=mordor_paper)],
-            "mtn_erebor":    [make_erebor_mountain(size=(164, 114))],
-            "mtn_caradhras": [make_caradhras_mountain(size=(152, 108))],
-            "mtn_gundabad":  [make_gundabad_mountain(size=(162, 114), mode="papier")],
+            "mtn_volcano":   [make_mount_doom(size=(164, 114), mode="papier", palette=mordor_paper)],
+            "mtn_erebor":    [make_erebor_mountain(size=(188, 126))],
+            "mtn_caradhras": [make_caradhras_mountain(size=(144, 98))],
+            "mtn_gundabad":  [make_gundabad_mountain(size=(170, 116), mode="papier")],
             "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
             # Abwechslungsreiche Wälder (8–10 Varianten)
             "tree_leaf":     [make_tree_leaf(i, size=(28, 32)) for i in range(10)],
             "tree_pine":     [make_tree_pine(i, size=(24, 36)) for i in range(10)],
+            "tree_pine_snow": [make_tree_pine_snow(i, size=(24, 36), light_col=(118, 118, 98, 245), dark_col=(66, 60, 48, 250), snow_col=(240, 238, 230, 250), ink_col=INK) for i in range(10)],
             "tree_ancient":  [make_tree_ancient(i, size=(48, 56)) for i in range(12)],
             "tree_mallorn":  [make_tree_leaf(i, size=(28, 34)) for i in range(8)],
             "tree_mirkwood": [make_tree_pine(i, size=(25, 38)) for i in range(8)],
@@ -1378,18 +2455,22 @@ def build_symbol_bank(mode="papier"):
             "bush":        [make_bush(i, mode="papier") for i in range(6)],
             "grass":       [make_grass(i, mode="papier") for i in range(6)],
             "rock":        [make_rock(i, mode="papier") for i in range(6)],
+            "landmark_beorns_house": [make_landmark_beorns_house(mode="papier")],
+            "landmark_stone_trolls": [make_landmark_stone_trolls(mode="papier")],
+            "landmark_goblin_town":  [make_landmark_goblin_town(mode="papier")],
+            "landmark_carrock":      [make_landmark_carrock(mode="papier")],
         }
 
     # --- Tolkien-Farb-Atlas-Stil ---
     grey_mtn = {
-        "ink": (34, 38, 44, 255), "ink_soft": (50, 56, 64, 220), "ink_faint": (76, 82, 92, 160),
-        "light": (166, 170, 176, 255), "shade": (98, 104, 114, 248), "dark": (62, 68, 78, 255),
-        "snow": (244, 248, 252, 255),
+        "ink": (42, 38, 36, 255), "ink_soft": (58, 54, 50, 220), "ink_faint": (82, 76, 72, 160),
+        "light": (182, 176, 162, 255), "shade": (114, 112, 108, 248), "dark": (72, 70, 72, 255),
+        "snow": (246, 248, 252, 255),
     }
     round_mtn = {
-        "ink": (40, 44, 48, 255), "ink_soft": (58, 62, 68, 215), "ink_faint": (82, 86, 92, 155),
-        "light": (158, 164, 162, 255), "shade": (98, 104, 106, 246), "dark": (66, 72, 76, 252),
-        "snow": (242, 246, 250, 255),
+        "ink": (44, 42, 38, 255), "ink_soft": (62, 58, 54, 215), "ink_faint": (86, 82, 78, 155),
+        "light": (174, 170, 154, 255), "shade": (112, 110, 102, 246), "dark": (74, 72, 68, 252),
+        "snow": (244, 246, 250, 255),
     }
     mordor_mtn = {
         "ink": (22, 18, 20, 255), "ink_soft": (38, 30, 32, 230), "ink_faint": (64, 52, 52, 175),
@@ -1406,13 +2487,14 @@ def build_symbol_bank(mode="papier"):
         "mtn_crag":    [make_mountain(i, shape="crag",  size=(106, 68), palette=grey_mtn) for i in range(8)],
         "mtn_snow":    [make_mountain(i, shape="sharp" if i % 3 != 2 else "crag", snow=True, size=(120, 78), palette=grey_mtn) for i in range(8)],
         "mtn_mordor":    [make_mountain(i, shape="sharp" if i % 2 == 0 else "crag", size=(122, 78), palette=mordor_mtn) for i in range(8)],
-        "mtn_volcano":   [make_mountain(99, shape="sharp", volcano=True, size=(146, 98), palette=mordor_mtn)],
-        "mtn_erebor":    [make_erebor_mountain(size=(164, 114), palette=grey_mtn)],
-        "mtn_caradhras": [make_caradhras_mountain(size=(152, 108), palette=grey_mtn)],
-        "mtn_gundabad":  [make_gundabad_mountain(size=(162, 114), mode="farbe")],
+        "mtn_volcano":   [make_mount_doom(size=(164, 114), mode="farbe", palette=mordor_mtn)],
+        "mtn_erebor":    [make_erebor_mountain(size=(188, 126), palette=grey_mtn)],
+        "mtn_caradhras": [make_caradhras_mountain(size=(144, 98), palette=grey_mtn)],
+        "mtn_gundabad":  [make_gundabad_mountain(size=(170, 116), mode="farbe")],
         "hill":          [make_hill(i, size=(68, 26)) for i in range(8)],
         "tree_leaf":     [make_tree_leaf(i, size=(28, 32), light_col=(118, 158, 86, 248), dark_col=(56, 94, 48, 248), ink_col=(28, 44, 24, 255)) for i in range(10)],
         "tree_pine":     [make_tree_pine(i, size=(24, 36), light_col=(74, 114, 72, 248), dark_col=(36, 66, 42, 252), ink_col=(20, 36, 24, 255)) for i in range(10)],
+        "tree_pine_snow": [make_tree_pine_snow(i, size=(24, 36), light_col=(72, 108, 76, 248), dark_col=(34, 62, 46, 252), snow_col=(244, 248, 252, 252), ink_col=(24, 38, 32, 255)) for i in range(10)],
         "tree_ancient":  [make_tree_ancient(i, size=(48, 56), light_col=(74, 126, 64, 252), dark_col=(28, 66, 36, 255), ink_col=(18, 34, 20, 255)) for i in range(12)],
         "tree_mallorn":  [make_tree_leaf(i, size=(30, 34), light_col=(226, 186, 72, 252), dark_col=(168, 122, 38, 252), ink_col=(76, 54, 22, 255)) for i in range(8)],
         "tree_mirkwood": [make_tree_pine(i, size=(25, 40), light_col=(44, 62, 48, 252), dark_col=(18, 28, 24, 255), ink_col=(10, 14, 14, 255)) for i in range(8)],
@@ -1430,4 +2512,8 @@ def build_symbol_bank(mode="papier"):
         "bush":          [make_bush(i, mode="farbe") for i in range(6)],
         "grass":         [make_grass(i, mode="farbe") for i in range(6)],
         "rock":          [make_rock(i, mode="farbe") for i in range(6)],
+        "landmark_beorns_house": [make_landmark_beorns_house(mode="farbe")],
+        "landmark_stone_trolls": [make_landmark_stone_trolls(mode="farbe")],
+        "landmark_goblin_town":  [make_landmark_goblin_town(mode="farbe")],
+        "landmark_carrock":      [make_landmark_carrock(mode="farbe")],
     }

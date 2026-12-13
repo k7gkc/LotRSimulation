@@ -26,7 +26,6 @@ nach dem Vorbild der CK3-Mod 'Realms in Exile' (flatmap.dds) und klassischer Tol
    - rohan_horses:    Galoppierende Pferdeherde in der Ostmark Rohans
    - harad_caravan:   Wüsten-Kamelkarawane im Dünenmeer (Vorbild CK3 flatmap.dds!)
    - mumakil_train:   Schreitende Olifanten (Mûmakil) mit Kriegstürmen in Harad & Mûmakan
-   - rhun_nomads:     Ostling-Wagenlager & Jurten in den Steppen von Rhûn
 """
 
 import math
@@ -1096,9 +1095,10 @@ def make_rhun_nomads(size_2x=230, mode="papier"):
     return _down(img, w, h)
 
 
-def make_weathertop_landmark(size=(106, 86), mode="papier"):
-    """Wetterspitze (Amon Sûl): steiler, schroffer Felsberg gekrönt von der markanten
-    zerbrochenen Rundturm-Ruine & alten Ringmauer des Nordkönigreichs Arnor.
+def make_weathertop_landmark(size=(72, 56), mode="papier"):
+    """Wetterspitze (Amon Sûl): organischer, zerklüfteter Höhenrücken der Wetterberge mit
+    asymmetrischen Felshängen, Federschraffur, moosbewachsenen Grasflanken und der alten
+    geborstenen Rundturm-Krone & Ringmauer von Arnor.
     """
     ss = 4
     w, h = size
@@ -1106,77 +1106,106 @@ def make_weathertop_landmark(size=(106, 86), mode="papier"):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    ink = (42, 34, 28, 244) if mode == "papier" else (28, 30, 34, 248)
-    ink_s = (72, 60, 48, 200) if mode == "papier" else (50, 54, 60, 205)
-    rock_l = (182, 166, 144, 248) if mode == "papier" else (142, 146, 140, 250)
-    rock_d = (122, 108, 92, 248) if mode == "papier" else (86, 92, 90, 252)
-    turf = (146, 152, 112, 232) if mode == "papier" else (112, 134, 82, 235)
-    stone_l = (224, 216, 198, 248)
-    stone_d = (152, 144, 130, 248)
-    lw = max(2, int(1.15 * ss))
-    lw_t = max(1, int(0.75 * ss))
+    if mode == "nacht":
+        ink = (224, 214, 188, 245)
+        ink_s = (176, 166, 144, 200)
+        rock_l = (158, 148, 132, 248)
+        rock_d = (56, 52, 50, 250)
+        turf = (66, 82, 58, 236)
+        stone_l = (196, 188, 166, 246)
+        stone_d = (98, 92, 82, 248)
+    elif mode == "farbe":
+        ink = (28, 30, 34, 248)
+        ink_s = (50, 54, 60, 205)
+        rock_l = (152, 154, 146, 250)
+        rock_d = (86, 90, 88, 252)
+        turf = (112, 134, 82, 235)
+        stone_l = (224, 216, 198, 248)
+        stone_d = (146, 140, 126, 248)
+    else:
+        ink = (42, 34, 28, 244)
+        ink_s = (72, 60, 48, 200)
+        rock_l = (182, 166, 144, 248)
+        rock_d = (118, 104, 88, 248)
+        turf = (144, 150, 108, 232)
+        stone_l = (222, 214, 194, 248)
+        stone_d = (148, 138, 124, 248)
+    lw = max(2, int(1.05 * ss))
+    lw_t = max(1, int(0.70 * ss))
     by = H * 0.90
 
-    # Steiler, charakteristisch gekappter Fels- & Grashügel von Amon Sûl
+    # Vorgelagerte zerklüftete Schulter rechts/links (betten den Berg natürlich ins Gelände ein)
+    spur_l = [(W * 0.02, by), (W * 0.11, H * 0.72), (W * 0.21, H * 0.60), (W * 0.29, H * 0.70), (W * 0.34, by)]
+    spur_r = [(W * 0.66, by), (W * 0.72, H * 0.66), (W * 0.82, H * 0.62), (W * 0.91, H * 0.76), (W * 0.97, by)]
+    d.polygon(spur_l, fill=turf)
+    d.polygon(spur_r, fill=rock_d)
+    d.line(spur_l[:-1], fill=ink_s, width=lw_t)
+    d.line(spur_r[:-1], fill=ink_s, width=lw_t)
+
+    # Zerklüfteter asymmetrischer Felshang von Amon Sûl
     hill_pts = [
-        (W * 0.06, by), (W * 0.16, H * 0.68), (W * 0.25, H * 0.50),
-        (W * 0.34, H * 0.38), (W * 0.66, H * 0.38),
-        (W * 0.76, H * 0.52), (W * 0.85, H * 0.70), (W * 0.94, by),
+        (W * 0.10, by), (W * 0.16, H * 0.74), (W * 0.22, H * 0.58),
+        (W * 0.28, H * 0.45), (W * 0.34, H * 0.37), (W * 0.49, H * 0.36),
+        (W * 0.65, H * 0.37), (W * 0.72, H * 0.48), (W * 0.80, H * 0.63),
+        (W * 0.86, H * 0.78), (W * 0.91, by),
     ]
     d.polygon(hill_pts, fill=rock_l)
-    # Schattenseite rechts & steile Klippenkante
+    # Schattenflanke mit schräger Gratlinie
     d.polygon([
-        (W * 0.52, H * 0.38), (W * 0.66, H * 0.38), (W * 0.76, H * 0.52),
-        (W * 0.85, H * 0.70), (W * 0.94, by), (W * 0.54, by),
+        (W * 0.48, H * 0.36), (W * 0.65, H * 0.37), (W * 0.72, H * 0.48),
+        (W * 0.80, H * 0.63), (W * 0.86, H * 0.78), (W * 0.91, by),
+        (W * 0.56, by), (W * 0.53, H * 0.68), (W * 0.51, H * 0.48),
     ], fill=rock_d)
-    # Grasbewachsene Fußböschung links/rechts
-    d.polygon([(W * 0.06, by), (W * 0.16, H * 0.68), (W * 0.28, H * 0.76), (W * 0.34, by)], fill=turf)
-    d.polygon([(W * 0.72, H * 0.74), (W * 0.85, H * 0.70), (W * 0.94, by), (W * 0.66, by)], fill=turf)
-    # Steile Felsschraffur am Hang
-    for k in range(5):
-        fx = W * (0.26 + k * 0.11)
-        d.line([(fx, H * 0.44), (fx + W * (0.04 if fx > W * 0.5 else -0.04), H * 0.78)], fill=ink_s, width=lw_t)
-    d.line(hill_pts, fill=ink, width=lw)
+    # Grasbewachsene Fußböschungen
+    d.polygon([(W * 0.10, by), (W * 0.17, H * 0.72), (W * 0.29, H * 0.79), (W * 0.36, by)], fill=turf)
+    d.polygon([(W * 0.73, H * 0.74), (W * 0.84, H * 0.73), (W * 0.91, by), (W * 0.67, by)], fill=turf)
+    # Gebogene Felsschraffuren im Federzeichnungs-Stil
+    for fx0, fx1, y0f, y1f in (
+        (0.24, 0.20, 0.52, 0.77), (0.31, 0.27, 0.43, 0.74), (0.38, 0.36, 0.43, 0.66),
+        (0.55, 0.61, 0.42, 0.78), (0.63, 0.71, 0.42, 0.76), (0.70, 0.79, 0.50, 0.74),
+    ):
+        xm = (fx0 + fx1) * 0.5 + (0.015 if fx1 > fx0 else -0.015)
+        ym = (y0f + y1f) * 0.5
+        d.line([(W * fx0, H * y0f), (W * xm, H * ym), (W * fx1, H * y1f)], fill=ink_s, width=lw_t, joint="curve")
+    d.line(hill_pts, fill=ink, width=lw, joint="curve")
 
     # Äußere zerbrochene Ringmauer am Gipfelplateau
     d.polygon([
-        (W * 0.31, H * 0.42), (W * 0.33, H * 0.32), (W * 0.38, H * 0.35), (W * 0.41, H * 0.31),
-        (W * 0.43, H * 0.41),
+        (W * 0.32, H * 0.41), (W * 0.34, H * 0.32), (W * 0.38, H * 0.35), (W * 0.41, H * 0.31),
+        (W * 0.43, H * 0.40),
     ], fill=stone_l, outline=ink)
     d.polygon([
-        (W * 0.57, H * 0.41), (W * 0.60, H * 0.31), (W * 0.65, H * 0.35), (W * 0.69, H * 0.33),
-        (W * 0.70, H * 0.42),
+        (W * 0.57, H * 0.40), (W * 0.60, H * 0.31), (W * 0.64, H * 0.35), (W * 0.68, H * 0.33),
+        (W * 0.69, H * 0.41),
     ], fill=stone_d, outline=ink)
 
-    # Markante geborstene Rundturm-Krone des alten Wachturms Amon Sûl (mit Zacken & Bogenfenster)
+    # Markante geborstene Rundturm-Krone des alten Wachturms Amon Sûl
     tower = [
-        (W * 0.39, H * 0.40), (W * 0.40, H * 0.14), (W * 0.45, H * 0.21),
-        (W * 0.49, H * 0.11), (W * 0.54, H * 0.18), (W * 0.58, H * 0.15),
-        (W * 0.61, H * 0.25), (W * 0.61, H * 0.40),
+        (W * 0.40, H * 0.39), (W * 0.41, H * 0.16), (W * 0.45, H * 0.22),
+        (W * 0.49, H * 0.13), (W * 0.53, H * 0.20), (W * 0.57, H * 0.16),
+        (W * 0.60, H * 0.26), (W * 0.60, H * 0.39),
     ]
     d.polygon(tower, fill=stone_l)
     d.polygon([
-        (W * 0.51, H * 0.15), (W * 0.54, H * 0.18), (W * 0.58, H * 0.15),
-        (W * 0.61, H * 0.25), (W * 0.61, H * 0.40), (W * 0.51, H * 0.40),
+        (W * 0.51, H * 0.17), (W * 0.53, H * 0.20), (W * 0.57, H * 0.16),
+        (W * 0.60, H * 0.26), (W * 0.60, H * 0.39), (W * 0.51, H * 0.39),
     ], fill=stone_d)
     d.polygon(tower, outline=ink, width=lw)
-    # Dunkler gewölbter Bogeneingang + altes Turmfenster
-    d.pieslice([W * 0.46, H * 0.29, W * 0.54, H * 0.44], 180, 360, fill=(32, 28, 26, 240), outline=ink, width=lw_t)
-    d.rectangle([W * 0.485, H * 0.20, W * 0.515, H * 0.26], fill=(32, 28, 26, 230))
-    # Kleine zerbrochene Steine am Plateau
-    for rx, ry in ((0.35, 0.44), (0.64, 0.45), (0.44, 0.43)):
-        d.ellipse([W * rx - 2.2 * ss, H * ry - 1.3 * ss, W * rx + 2.2 * ss, H * ry + 1.3 * ss], fill=stone_d, outline=ink, width=max(1, lw_t))
+    d.pieslice([W * 0.46, H * 0.29, W * 0.54, H * 0.42], 180, 360, fill=(26, 22, 20, 240), outline=ink, width=lw_t)
+    d.rectangle([W * 0.485, H * 0.20, W * 0.515, H * 0.25], fill=(26, 22, 20, 230))
+    for rx, ry in ((0.35, 0.43), (0.64, 0.44), (0.44, 0.42)):
+        d.ellipse([W * rx - 2.0 * ss, H * ry - 1.2 * ss, W * rx + 2.0 * ss, H * ry + 1.2 * ss], fill=stone_d, outline=ink, width=max(1, lw_t))
 
     return _down(img, w, h)
 
 
-def make_ancient_landmark(kind="annuminas", size=(86, 68), mode="papier"):
-    """Große, direkt in die Karte eingebettete Vorzeit-Wahrzeichen:
-    - elostirion:   Drei schlanke Weiße Türme auf den Turmbergen (Emyn Beraid)
-    - annuminas:    Ruinen der weißen Königsstadt Elendils am Evendim-See
-    - fornost:      Zerstörte Zitadelle & Totenmannsdeich von Arthedain
-    - ost_in_edhil: Zerbrochene silberweiße Elbenkuppel & Ringschmiede-Arkaden (Eregion)
-    - tharbad:      Gebrochene monumentale Königsbrücke & Festungsruine über die Grauflut
+def make_ancient_landmark(kind="annuminas", size=(68, 54), mode="papier"):
+    """Feine, direkt in die Karte eingebettete Vorzeit-Wahrzeichen im Federzeichnungs-Stil:
+    - elostirion:   Drei schlanke Elben-/Númenor-Türme auf den Turmbergen (Emyn Beraid)
+    - annuminas:    Verwitterte Königsstadt-Ruinen Elendils am Evendim-See
+    - fornost:      Verwitterte Hügelfeste & Totenmannsdeich von Arthedain
+    - ost_in_edhil: Zerbrochene silbrige Elbensäulen & Bogen (Eregion)
+    - tharbad:      Gebrochene Königsbrücke & Festungsruine über die Grauflut
     - carn_dum:     Zackige schwarze Eisenkrone der alten Hexenfestung Angmars
     """
     ss = 4
@@ -1185,72 +1214,97 @@ def make_ancient_landmark(kind="annuminas", size=(86, 68), mode="papier"):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img, "RGBA")
 
-    ink = (44, 36, 28, 238) if mode == "papier" else (30, 32, 36, 244)
-    stone_l = (234, 228, 212, 245)
-    stone_d = (168, 160, 146, 245)
-    marble = (248, 246, 238, 248)
-    marble_sh = (206, 212, 220, 245)
-    roof_b = (118, 150, 182, 244) if mode == "farbe" else (148, 154, 160, 238)
+    is_color = (mode == "farbe")
+    ink = (48, 36, 26, 232) if not is_color else (34, 32, 34, 238)
+    ink_s = (78, 62, 46, 175) if not is_color else (58, 54, 48, 185)
+    stone_l = (214, 202, 178, 240) if not is_color else (202, 196, 178, 242)
+    stone_d = (164, 150, 128, 242) if not is_color else (148, 142, 128, 244)
+    marble = (224, 214, 192, 242) if not is_color else (210, 204, 188, 242)
+    marble_sh = (176, 166, 146, 242) if not is_color else (158, 154, 140, 242)
+    roof_b = (106, 134, 162, 236) if is_color else (138, 144, 146, 232)
     iron_l = (96, 98, 108, 248)
     iron_d = (44, 46, 54, 252)
-    moss = (116, 142, 88, 210) if mode == "farbe" else (138, 148, 108, 200)
-    lw = max(2, int(1.0 * ss))
+    hill_l = (158, 162, 118, 175) if is_color else (178, 172, 144, 165)
+    hill_d = (122, 130, 88, 185) if is_color else (148, 140, 114, 175)
+    moss = (124, 144, 92, 185) if is_color else (146, 150, 114, 175)
+    lw = max(2, int(0.95 * ss))
+    lw_t = max(1, int(0.72 * ss))
     by = H * 0.86
 
+    def _ground_mound(rx_f=0.40, ry_f=0.11):
+        cx, cy = W * 0.50, by + H * 0.02
+        rx, ry = W * rx_f, H * ry_f
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=hill_l)
+        d.chord([cx - rx, cy - ry, cx + rx, cy + ry], 280, 80, fill=hill_d)
+        # Zarte Schrägschraffur statt schwerer schwarzer Umrisslinie
+        for k in (-3, -1, 1, 3):
+            sx = cx + k * rx * 0.22
+            d.line([(sx, cy - ry * 0.45), (sx + rx * 0.10, cy + ry * 0.35)], fill=ink_s, width=lw_t)
+
     if kind == "elostirion":
-        # Grüne Turmberge + 3 schlanke weiße Elben-/Númenor-Türme (höchster: Elostirion in der Mitte)
-        d.pieslice([W * 0.08, H * 0.58, W * 0.92, H * 1.16], 180, 360, fill=moss, outline=ink, width=lw)
-        for tx, ty, tw_t in ((0.28, 0.34, 0.11), (0.50, 0.10, 0.14), (0.72, 0.30, 0.11)):
+        # Sanft getönte Turmberge + 3 schlanke verwitterte Türme
+        _ground_mound(0.41, 0.13)
+        for tx, ty, tw_t in ((0.29, 0.36, 0.105), (0.50, 0.12, 0.135), (0.71, 0.32, 0.105)):
             cx = W * tx
-            d.rectangle([cx - W * tw_t * 0.5, H * ty + H * 0.11, cx + W * tw_t * 0.5, by - H * 0.08], fill=marble, outline=ink, width=lw)
-            d.rectangle([cx, H * ty + H * 0.11, cx + W * tw_t * 0.5, by - H * 0.08], fill=marble_sh)
-            d.polygon([(cx - W * tw_t * 0.66, H * ty + H * 0.11), (cx, H * ty), (cx + W * tw_t * 0.66, H * ty + H * 0.11)], fill=roof_b, outline=ink)
-        # Sternenglanz auf Elostirions Spitze
-        d.ellipse([W * 0.485, H * 0.075, W * 0.515, H * 0.115], fill=(255, 246, 198, 245))
+            d.rectangle([cx - W * tw_t * 0.5, H * ty + H * 0.11, cx + W * tw_t * 0.5, by - H * 0.04], fill=marble, outline=ink, width=lw)
+            d.rectangle([cx, H * ty + H * 0.11, cx + W * tw_t * 0.5, by - H * 0.04], fill=marble_sh)
+            d.polygon([(cx - W * tw_t * 0.64, H * ty + H * 0.11), (cx, H * ty), (cx + W * tw_t * 0.64, H * ty + H * 0.11)], fill=roof_b, outline=ink, width=lw_t)
+        d.ellipse([W * 0.486, H * 0.095, W * 0.514, H * 0.13], fill=(244, 228, 168, 220))
 
     elif kind == "annuminas":
-        # Weiße Königsstadt-Ruine am Evendim-See: geborstene Kuppel, Säulen & Ufermauer
-        d.rectangle([W * 0.14, by - H * 0.16, W * 0.86, by], fill=stone_l, outline=ink, width=lw)
-        # Geborstene Kuppelhalle
-        d.pieslice([W * 0.34, H * 0.24, W * 0.68, H * 0.72], 195, 340, fill=marble, outline=ink, width=lw)
-        # Zwei verwitterte weiße Wachtürme
-        for tx, th_t in ((0.22, 0.30), (0.76, 0.36)):
-            pts = [(W * (tx - 0.06), by - H * 0.14), (W * (tx - 0.05), H * th_t),
-                   (W * (tx + 0.01), H * (th_t + 0.06)), (W * (tx + 0.06), H * (th_t - 0.03)),
-                   (W * (tx + 0.07), by - H * 0.14)]
-            d.polygon(pts, fill=marble, outline=ink)
-        d.pieslice([W * 0.44, by - H * 0.14, W * 0.56, by + H * 0.04], 180, 360, fill=(42, 38, 36, 225))
+        # Verwitterte Königsstadt-Ruine am Evendim-See: Kai-Mauer, gebrochene Kuppel & schmale Ruinentürme
+        _ground_mound(0.40, 0.09)
+        # Gestufte alte Ufer-/Terrassenmauer mit Schatten rechts
+        d.rectangle([W * 0.18, by - H * 0.15, W * 0.82, by], fill=stone_l)
+        d.rectangle([W * 0.60, by - H * 0.15, W * 0.82, by], fill=stone_d)
+        d.rectangle([W * 0.18, by - H * 0.15, W * 0.82, by], outline=ink, width=lw)
+        # Feine Quader-Fugen
+        d.line([(W * 0.24, by - H * 0.075), (W * 0.76, by - H * 0.075)], fill=ink_s, width=lw_t)
+        # Geborstene Kuppelhalle (gedämpfter Kalkstein)
+        d.pieslice([W * 0.35, H * 0.30, W * 0.65, H * 0.72], 200, 336, fill=marble)
+        d.pieslice([W * 0.35, H * 0.30, W * 0.65, H * 0.72], 270, 336, fill=marble_sh)
+        d.arc([W * 0.35, H * 0.30, W * 0.65, H * 0.72], 200, 336, fill=ink, width=lw)
+        # Zwei schmale verwitterte Wachtürme
+        for tx, th_t in ((0.25, 0.34), (0.74, 0.39)):
+            pts = [(W * (tx - 0.055), by - H * 0.14), (W * (tx - 0.045), H * th_t),
+                   (W * (tx + 0.005), H * (th_t + 0.055)), (W * (tx + 0.055), H * (th_t - 0.025)),
+                   (W * (tx + 0.06), by - H * 0.14)]
+            d.polygon(pts, fill=stone_l)
+            d.polygon([(W * tx, H * (th_t + 0.03)), (W * (tx + 0.055), H * (th_t - 0.025)),
+                       (W * (tx + 0.06), by - H * 0.14), (W * tx, by - H * 0.14)], fill=stone_d)
+            d.polygon(pts, outline=ink, width=lw_t)
+        d.pieslice([W * 0.45, by - H * 0.13, W * 0.55, by + H * 0.04], 180, 360, fill=(44, 38, 32, 220))
 
     elif kind == "fornost":
-        # Fornost Erain (Totenmannsdeich): gestufte alte Dúnedain-Ringmauer & gebrochene Zitadelle
-        d.pieslice([W * 0.08, H * 0.60, W * 0.92, H * 1.14], 180, 360, fill=moss, outline=ink, width=lw)
+        # Fornost Erain (Totenmannsdeich): verwitterte Hügelfeste auf weichem Graswall
+        _ground_mound(0.42, 0.12)
         wall = [
-            (W * 0.16, by - H * 0.04), (W * 0.18, H * 0.52), (W * 0.30, H * 0.56),
-            (W * 0.36, H * 0.44), (W * 0.64, H * 0.44), (W * 0.70, H * 0.58),
-            (W * 0.82, H * 0.50), (W * 0.84, by - H * 0.04),
+            (W * 0.18, by - H * 0.03), (W * 0.21, H * 0.54), (W * 0.31, H * 0.57),
+            (W * 0.37, H * 0.46), (W * 0.63, H * 0.46), (W * 0.69, H * 0.58),
+            (W * 0.79, H * 0.52), (W * 0.82, by - H * 0.03),
         ]
-        d.polygon(wall, fill=stone_l, outline=ink)
+        d.polygon(wall, fill=stone_l)
+        d.polygon([(W * 0.56, H * 0.46), (W * 0.63, H * 0.46), (W * 0.69, H * 0.58),
+                   (W * 0.79, H * 0.52), (W * 0.82, by - H * 0.03), (W * 0.56, by - H * 0.03)], fill=stone_d)
+        d.polygon(wall, outline=ink, width=lw)
         keep = [
-            (W * 0.40, H * 0.52), (W * 0.41, H * 0.18), (W * 0.47, H * 0.26),
-            (W * 0.53, H * 0.14), (W * 0.59, H * 0.28), (W * 0.60, H * 0.52),
+            (W * 0.41, H * 0.54), (W * 0.42, H * 0.22), (W * 0.47, H * 0.29),
+            (W * 0.53, H * 0.19), (W * 0.58, H * 0.31), (W * 0.59, H * 0.54),
         ]
-        d.polygon(keep, fill=stone_l)
-        d.polygon([(W * 0.51, H * 0.19), (W * 0.53, H * 0.14), (W * 0.59, H * 0.28), (W * 0.60, H * 0.52), (W * 0.51, H * 0.52)], fill=stone_d)
+        d.polygon(keep, fill=marble)
+        d.polygon([(W * 0.51, H * 0.23), (W * 0.53, H * 0.19), (W * 0.58, H * 0.31), (W * 0.59, H * 0.54), (W * 0.51, H * 0.54)], fill=stone_d)
         d.polygon(keep, outline=ink, width=lw)
-        d.pieslice([W * 0.46, by - H * 0.22, W * 0.54, by - H * 0.02], 180, 360, fill=(38, 34, 30, 230))
+        d.pieslice([W * 0.46, by - H * 0.20, W * 0.54, by - H * 0.02], 180, 360, fill=(44, 36, 28, 225))
 
     elif kind == "ost_in_edhil":
-        # Eregion / Ost-in-Edhil: zerbrochene silberweiße Elbensäulen, spitzer Bogen & geborstene Kuppel
-        d.ellipse([W * 0.14, by - H * 0.08, W * 0.86, by + H * 0.06], fill=moss)
-        # Vier schlanke Elbensäulen unterschiedlicher Bruchhöhe
-        for sx, sy in ((0.22, 0.34), (0.36, 0.20), (0.64, 0.24), (0.78, 0.42)):
-            d.rectangle([W * sx - W * 0.032, H * sy, W * sx + W * 0.032, by], fill=marble, outline=ink, width=lw)
-            d.rectangle([W * sx, H * sy, W * sx + W * 0.032, by], fill=marble_sh)
-        # Gebrochener hoher Spitzbogen zwischen mittleren Säulen
-        d.arc([W * 0.34, H * 0.14, W * 0.66, H * 0.54], 185, 325, fill=ink, width=max(2, int(1.6 * ss)))
-        d.arc([W * 0.35, H * 0.15, W * 0.65, H * 0.53], 185, 320, fill=marble, width=max(1, int(0.8 * ss)))
-        # Zierlicher Stechpalmen-Busch am Fuß
-        d.ellipse([W * 0.44, by - H * 0.16, W * 0.58, by], fill=(64, 108, 66, 235), outline=ink, width=max(1, lw - 1))
+        # Eregion / Ost-in-Edhil: verwitterte helle Elbensäulen & gebrochener Bogen
+        _ground_mound(0.38, 0.09)
+        for sx, sy in ((0.24, 0.36), (0.37, 0.23), (0.63, 0.26), (0.76, 0.43)):
+            d.rectangle([W * sx - W * 0.030, H * sy, W * sx + W * 0.030, by], fill=marble, outline=ink, width=lw_t)
+            d.rectangle([W * sx, H * sy, W * sx + W * 0.030, by], fill=marble_sh)
+        d.arc([W * 0.35, H * 0.17, W * 0.65, H * 0.54], 185, 322, fill=ink, width=max(2, int(1.4 * ss)))
+        d.arc([W * 0.36, H * 0.18, W * 0.64, H * 0.53], 185, 318, fill=marble, width=max(1, int(0.75 * ss)))
+        d.ellipse([W * 0.44, by - H * 0.14, W * 0.57, by], fill=(82, 114, 72, 220), outline=ink_s, width=lw_t)
 
     elif kind == "tharbad":
         # Tharbad: monumentale eingestürzte Königsbrücke & zwei verwitterte Brückentürme über die Grauflut
@@ -1274,20 +1328,874 @@ def make_ancient_landmark(kind="annuminas", size=(86, 68), mode="papier"):
         d.polygon([(W * 0.46, by), (W * 0.47, by - H * 0.14), (W * 0.54, by - H * 0.10), (W * 0.55, by)], fill=stone_d, outline=ink)
 
     elif kind == "carn_dum":
-        # Carn Dûm: düstere gezackte schwarze Eisen-Zitadelle des Hexenkönigs auf schroffem Grat
-        base = [(W * 0.10, by), (W * 0.24, H * 0.56), (W * 0.76, H * 0.56), (W * 0.90, by)]
-        d.polygon(base, fill=iron_d, outline=ink)
-        crown = [
-            (W * 0.20, H * 0.62), (W * 0.23, H * 0.26), (W * 0.31, H * 0.46),
-            (W * 0.38, H * 0.18), (W * 0.45, H * 0.38), (W * 0.50, H * 0.08),
-            (W * 0.56, H * 0.36), (W * 0.64, H * 0.16), (W * 0.70, H * 0.44),
-            (W * 0.77, H * 0.24), (W * 0.80, H * 0.62),
+        # Cárn Dûm ("Roter Fels/Tal"): schroffe Basalt-/Schiefer-Felsgruppe mit dezentem
+        # Eisenoxid-/Rostschimmer, frostigen Gratkanten und organisch darauf sitzender,
+        # schlanker, halb verfallener Festung der Eisenkrone.
+        lw_rock = max(1, int(1.05 * ss))
+        lw_fort = max(1, int(0.90 * ss))
+        lw_fine = max(1, int(0.80 * ss))
+
+        if mode == "farbe":
+            rock_l = (104, 80, 76, 248)
+            rock_d = (74, 58, 56, 252)
+            slate_l = (92, 92, 98, 246)
+            slate_d = (54, 56, 62, 252)
+            frost = (206, 214, 224, 195)
+            cd_iron_l = (98, 100, 108, 246)
+            cd_iron_d = (48, 50, 56, 250)
+            ink_c = (28, 26, 30, 246)
+            ink_s = (52, 46, 48, 205)
+        else:
+            rock_l = (146, 128, 112, 246)
+            rock_d = (94, 80, 70, 250)
+            slate_l = (128, 120, 112, 244)
+            slate_d = (78, 70, 64, 248)
+            frost = (224, 218, 206, 185)
+            cd_iron_l = (114, 104, 96, 244)
+            cd_iron_d = (62, 54, 50, 248)
+            ink_c = (42, 34, 28, 242)
+            ink_s = (68, 56, 48, 198)
+
+        # 1. Breite, schroffe Basalt-/Schiefer-Felsgruppe mit zerlaufenden Ausläufern
+        def _rock_spur(pts_l, pts_r, ridge, col_l, col_d, frost_poly=None):
+            # pts_l: unten-links -> oben; ridge: oben -> unten-mitte; pts_r: oben -> unten-rechts
+            d.polygon(pts_l + ridge[1:], fill=col_l)
+            d.polygon(ridge + list(reversed(pts_r[1:])), fill=col_d)
+            if frost_poly:
+                d.polygon(frost_poly, fill=frost)
+            # Feine Hang-Schraffur auf der Schattenseite
+            for k in range(3):
+                u = (k + 1) / 4.2
+                idx = min(len(ridge) - 2, int(u * (len(ridge) - 1)))
+                rx, ry = ridge[idx]
+                fx, fy = pts_r[min(len(pts_r) - 1, idx + 1)]
+                d.line(
+                    [(rx, ry), (rx + (fx - rx) * 0.65, ry + (fy - ry) * 0.65)],
+                    fill=ink_s, width=lw_fine,
+                )
+            d.line(pts_l, fill=ink_c, width=lw_rock, joint="curve")
+            d.line(pts_r, fill=ink_c, width=lw_rock, joint="curve")
+            d.line(ridge, fill=ink_c, width=lw_fort, joint="curve")
+
+        # Linker & rechter Fels-Ausläufer (weicher, unregelmäßiger Fuß)
+        _rock_spur(
+            [(W * 0.06, H * 0.85), (W * 0.14, H * 0.72), (W * 0.22, H * 0.56)],
+            [(W * 0.22, H * 0.56), (W * 0.30, H * 0.68), (W * 0.36, H * 0.86)],
+            [(W * 0.22, H * 0.56), (W * 0.21, H * 0.71), (W * 0.23, H * 0.88)],
+            slate_l, slate_d,
+            frost_poly=[(W * 0.18, H * 0.63), (W * 0.22, H * 0.56), (W * 0.24, H * 0.62), (W * 0.21, H * 0.65)],
+        )
+        _rock_spur(
+            [(W * 0.64, H * 0.86), (W * 0.70, H * 0.67), (W * 0.77, H * 0.54)],
+            [(W * 0.77, H * 0.54), (W * 0.86, H * 0.70), (W * 0.94, H * 0.84)],
+            [(W * 0.77, H * 0.54), (W * 0.78, H * 0.70), (W * 0.76, H * 0.87)],
+            rock_l, rock_d,
+            frost_poly=[(W * 0.74, H * 0.61), (W * 0.77, H * 0.54), (W * 0.79, H * 0.60), (W * 0.76, H * 0.63)],
+        )
+        # Zentraler Carn-Felsrücken ("Roter Fels" + Schiefergrat)
+        _rock_spur(
+            [(W * 0.19, H * 0.88), (W * 0.28, H * 0.69), (W * 0.38, H * 0.53), (W * 0.49, H * 0.45)],
+            [(W * 0.49, H * 0.45), (W * 0.61, H * 0.54), (W * 0.72, H * 0.70), (W * 0.81, H * 0.87)],
+            [(W * 0.49, H * 0.45), (W * 0.51, H * 0.62), (W * 0.48, H * 0.78), (W * 0.51, H * 0.90)],
+            rock_l, rock_d,
+            frost_poly=[(W * 0.43, H * 0.50), (W * 0.49, H * 0.45), (W * 0.54, H * 0.50), (W * 0.49, H * 0.53)],
+        )
+        # Kleine zerlaufende Schiefer-Vorhügel am Fuß gegen harte Bodenkanten
+        for sx, sy, sw, sh, col_s in (
+            (0.15, 0.87, 0.14, 0.07, slate_l),
+            (0.36, 0.89, 0.18, 0.06, rock_l),
+            (0.64, 0.89, 0.18, 0.06, rock_d),
+            (0.85, 0.86, 0.14, 0.07, slate_d),
+        ):
+            pts_f = [(W * (sx - sw * 0.5), H * sy), (W * sx, H * (sy - sh)), (W * (sx + sw * 0.5), H * sy)]
+            d.polygon(pts_f, fill=col_s)
+            d.line(pts_f, fill=ink_s, width=lw_fine, joint="curve")
+        # Lockere Fuß-Schraffur & Geröllstriche (keine gerade Bodenkante!)
+        for gx0, gy0, gx1, gy1 in (
+            (0.08, 0.86, 0.17, 0.89), (0.28, 0.89, 0.40, 0.91),
+            (0.58, 0.90, 0.70, 0.88), (0.81, 0.87, 0.91, 0.85),
+        ):
+            d.line([(W * gx0, H * gy0), (W * gx1, H * gy1)], fill=ink_s, width=lw_fine, joint="curve")
+
+        # 2. Zwei verwitterte Seitenbastionen am Hang
+        for bx_f, top_f, bot_f, bw_f, brk_f in (
+            (0.275, 0.41, 0.65, 0.085, 0.45),
+            (0.725, 0.43, 0.66, 0.080, 0.48),
+        ):
+            bx, bw_h = W * bx_f, W * bw_f * 0.5
+            pts_b = [
+                (bx - bw_h, H * bot_f), (bx - bw_h * 0.88, H * top_f),
+                (bx - bw_h * 0.25, H * (top_f + 0.03)), (bx + bw_h * 0.30, H * brk_f),
+                (bx + bw_h * 0.90, H * (top_f + 0.02)), (bx + bw_h, H * bot_f),
+            ]
+            d.polygon(pts_b, fill=cd_iron_l)
+            d.polygon([
+                (bx, H * (top_f + 0.03)), (bx + bw_h * 0.30, H * brk_f),
+                (bx + bw_h * 0.90, H * (top_f + 0.02)), (bx + bw_h, H * bot_f), (bx, H * bot_f),
+            ], fill=cd_iron_d)
+            d.line(pts_b, fill=ink_c, width=lw_fort)
+
+        # 3. Abgestufte zerstörte Wehrmauern mit Zinnen zwischen Bastionen & Hauptturm
+        for wall_pts in (
+            [(0.315, 0.63), (0.315, 0.54), (0.345, 0.54), (0.345, 0.57), (0.375, 0.57),
+             (0.375, 0.51), (0.405, 0.51), (0.405, 0.55), (0.435, 0.55), (0.435, 0.63)],
+            [(0.565, 0.63), (0.565, 0.53), (0.595, 0.53), (0.595, 0.56), (0.625, 0.56),
+             (0.625, 0.52), (0.655, 0.52), (0.655, 0.57), (0.685, 0.57), (0.685, 0.63)],
+        ):
+            w_px = [(W * x, H * y) for x, y in wall_pts]
+            d.polygon(w_px, fill=cd_iron_l if wall_pts[0][0] < 0.5 else cd_iron_d)
+            d.line(w_px[:-1], fill=ink_c, width=lw_fort)
+
+        # 4. Gestufter schlanker Hauptturm mit feiner gebrochener Eisenkronen-Silhouette
+        # Unteres Turmgeschoss
+        lower_keep = [
+            (W * 0.425, H * 0.59), (W * 0.432, H * 0.38),
+            (W * 0.568, H * 0.38), (W * 0.575, H * 0.59),
         ]
-        d.polygon(crown, fill=iron_l)
-        d.polygon([(W * 0.50, H * 0.08), (W * 0.56, H * 0.36), (W * 0.64, H * 0.16),
-                   (W * 0.70, H * 0.44), (W * 0.77, H * 0.24), (W * 0.80, H * 0.62), (W * 0.50, H * 0.62)], fill=iron_d)
-        d.polygon(crown, outline=ink, width=lw)
-        d.polygon([(W * 0.45, by), (W * 0.47, H * 0.64), (W * 0.53, H * 0.64), (W * 0.55, by)], fill=(18, 16, 22, 245))
+        d.polygon(lower_keep, fill=cd_iron_l)
+        d.polygon([(W * 0.500, H * 0.38), (W * 0.568, H * 0.38), (W * 0.575, H * 0.59), (W * 0.500, H * 0.59)], fill=cd_iron_d)
+        d.line(lower_keep, fill=ink_c, width=lw_fort)
+        # Oberes schlankes Turmgeschoss
+        upper_keep = [
+            (W * 0.448, H * 0.38), (W * 0.455, H * 0.22),
+            (W * 0.545, H * 0.22), (W * 0.552, H * 0.38),
+        ]
+        d.polygon(upper_keep, fill=cd_iron_l)
+        d.polygon([(W * 0.500, H * 0.22), (W * 0.545, H * 0.22), (W * 0.552, H * 0.38), (W * 0.500, H * 0.38)], fill=cd_iron_d)
+        d.line(upper_keep, fill=ink_c, width=lw_fort)
+        # Gebrochene Eisenkrone (schlanke ungleiche Zinnen-Spitzen)
+        crown_pts = [
+            (W * 0.448, H * 0.22), (W * 0.452, H * 0.145), (W * 0.470, H * 0.205),
+            (W * 0.486, H * 0.115), (W * 0.502, H * 0.195), (W * 0.518, H * 0.105),
+            (W * 0.533, H * 0.190), (W * 0.547, H * 0.155), (W * 0.550, H * 0.22),
+        ]
+        d.polygon(crown_pts, fill=cd_iron_d)
+        d.line(crown_pts, fill=ink_c, width=lw_fine)
+        # Feine Schartenfenster im Hauptturm
+        for wx, wy0, wy1 in ((0.482, 0.27, 0.33), (0.516, 0.28, 0.34), (0.498, 0.43, 0.50)):
+            d.line([(W * wx, H * wy0), (W * wx, H * wy1)], fill=ink_c, width=lw_fine)
+
+        # 5. Kleiner dunkler Torbogen am Fuß der Ringmauer
+        gx, gy = W * 0.500, H * 0.695
+        gw, gh = W * 0.054, H * 0.095
+        gate_pts = [
+            (gx - gw * 0.5, gy), (gx - gw * 0.46, gy - gh * 0.62),
+            (gx, gy - gh), (gx + gw * 0.46, gy - gh * 0.62), (gx + gw * 0.5, gy),
+        ]
+        d.polygon(gate_pts, fill=(20, 18, 22, 245))
+        d.line(gate_pts, fill=ink_c, width=lw_fine, joint="curve")
+
+    return _down(img, w, h)
+
+
+def make_city_landmark(kind, size=(76, 60), mode="papier"):
+    """Handgezeichnete Tolkien-Städte-, Festungs- & Pass-Wahrzeichen im Federzeichnungs-/Kupferstich-Stil
+    direkt für die Kartenkacheln (4x Supersampling, weiche Ränder ohne aufgeklebten Sticker-Effekt).
+    """
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    is_color = (mode == "farbe")
+    ink = (42, 32, 24, 240) if not is_color else (30, 26, 26, 244)
+    ink_s = (74, 58, 44, 195) if not is_color else (56, 48, 46, 205)
+    stone_l = (232, 224, 204, 246)
+    stone_m = (204, 194, 174, 244)
+    stone_d = (146, 136, 120, 246)
+    parch_w = (246, 241, 226, 248)
+    parch_s = (196, 188, 168, 246)
+    rock_l = (162, 148, 130, 245) if not is_color else (126, 118, 114, 246)
+    rock_d = (108, 96, 84, 248) if not is_color else (82, 76, 76, 248)
+    iron_l = (92, 86, 90, 246)
+    iron_d = (46, 42, 46, 250)
+    gold_l = (212, 174, 88, 244)
+    gold_d = (164, 128, 58, 246)
+    hill_l = (144, 156, 108, 226) if not is_color else (104, 138, 82, 232)
+    hill_d = (106, 118, 78, 232) if not is_color else (74, 104, 58, 236)
+    rohan_g = (84, 118, 72, 240)
+    gondor_b = (68, 100, 138, 242)
+    water_c = (106, 144, 166, 228) if not is_color else (74, 126, 162, 236)
+    morgul_l = (166, 188, 156, 238)
+    morgul_d = (116, 140, 108, 242)
+    ochre_l = (204, 174, 126, 245)
+    ochre_d = (156, 128, 86, 246)
+    dark_open = (22, 18, 18, 242)
+
+    lw = max(1, int(round(0.95 * ss)))
+    lw_t = max(1, int(round(0.75 * ss)))
+    by = H * 0.86
+
+    def _soft_hill(cy_frac=0.88, rx_frac=0.40, ry_frac=0.14, col=hill_l, shade=hill_d):
+        cx = W * 0.50
+        cy = H * cy_frac
+        rx, ry = W * rx_frac, H * ry_frac
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col)
+        d.chord([cx - rx, cy - ry, cx + rx, cy + ry], 270, 90, fill=shade)
+        d.arc([cx - rx, cy - ry, cx + rx, cy + ry], 190, 350, fill=ink_s, width=lw_t)
+
+    def _rect_facade(x0, y0, x1, y1, cl=stone_l, cd=stone_d, shade_frac=0.36):
+        xm = x1 - (x1 - x0) * shade_frac
+        d.rectangle([x0, y0, x1, y1], fill=cl)
+        d.rectangle([xm, y0, x1, y1], fill=cd)
+        d.rectangle([x0, y0, x1, y1], outline=ink, width=lw)
+
+    def _spire(cx, base_y, hw, sh, cl=gold_l, cd=gold_d):
+        d.polygon([(cx - hw, base_y), (cx, base_y - sh), (cx, base_y)], fill=cl)
+        d.polygon([(cx, base_y), (cx, base_y - sh), (cx + hw, base_y)], fill=cd)
+        d.polygon([(cx - hw, base_y), (cx, base_y - sh), (cx + hw, base_y)], outline=ink, width=lw_t)
+
+    def _arch(cx, bot_y, aw, ah, fill=dark_open, outline=ink):
+        hw = aw * 0.5
+        pts = [
+            (cx - hw, bot_y),
+            (cx - hw, bot_y - ah * 0.55),
+            (cx - hw * 0.55, bot_y - ah * 0.84),
+            (cx, bot_y - ah),
+            (cx + hw * 0.55, bot_y - ah * 0.84),
+            (cx + hw, bot_y - ah * 0.55),
+            (cx + hw, bot_y),
+        ]
+        d.polygon(pts, fill=fill, outline=outline, width=lw_t)
+
+    def _crenels(x0, x1, top_y, cnt, th):
+        step = (x1 - x0) / float(max(1, cnt * 2 - 1))
+        for i in range(cnt):
+            cx0 = x0 + i * 2.0 * step
+            _rect_facade(cx0, top_y - th, cx0 + step * 1.05, top_y, stone_l, stone_d, 0.4)
+
+    def _banner(x, base_y, ph, fw, fh, col):
+        d.line([(x, base_y), (x, base_y - ph)], fill=ink, width=lw_t)
+        d.polygon([(x, base_y - ph), (x + fw, base_y - ph + fh * 0.5), (x, base_y - ph + fh)], fill=col, outline=ink, width=lw_t)
+
+    if kind == "helms_deep":
+        # Helms Klamm: steile Weißgebirgs-Flanken links & rechts, Klamm-Mauer, Hornburg-Turm & Klamm-Bach
+        _soft_hill(0.89, 0.42, 0.08, (158, 152, 134, 150), (126, 120, 106, 155))
+        cliff_l = [(W * 0.06, by), (W * 0.14, H * 0.44), (W * 0.24, H * 0.28), (W * 0.36, H * 0.46), (W * 0.41, by)]
+        cliff_r = [(W * 0.62, by), (W * 0.68, H * 0.48), (W * 0.80, H * 0.32), (W * 0.92, H * 0.56), (W * 0.94, by)]
+        d.polygon(cliff_l, fill=rock_l)
+        d.polygon([(W * 0.24, H * 0.28), (W * 0.36, H * 0.46), (W * 0.41, by), (W * 0.25, by)], fill=rock_d)
+        d.polygon(cliff_l, outline=ink, width=lw)
+        d.polygon(cliff_r, fill=rock_d)
+        d.polygon([(W * 0.68, H * 0.48), (W * 0.80, H * 0.32), (W * 0.78, by), (W * 0.62, by)], fill=rock_l)
+        d.polygon(cliff_r, outline=ink, width=lw)
+        # Klamm-Schraffur auf der Schattenseite
+        for k in range(4):
+            y_h = H * (0.44 + k * 0.09)
+            d.line([(W * 0.26, y_h), (W * 0.34, y_h + H * 0.05)], fill=ink_s, width=lw_t)
+            d.line([(W * 0.80, y_h), (W * 0.88, y_h + H * 0.06)], fill=ink_s, width=lw_t)
+        # Klamm-Mauer zwischen Felsflanken (mit Abfluss-Durchlass)
+        _rect_facade(W * 0.34, H * 0.64, W * 0.72, by, stone_l, stone_d, 0.34)
+        _crenels(W * 0.46, W * 0.71, H * 0.64, 4, H * 0.045)
+        _arch(W * 0.58, by, W * 0.07, H * 0.11, fill=dark_open)
+        # Hornburg auf linkem Felsvorsprung
+        _rect_facade(W * 0.32, H * 0.34, W * 0.47, by, stone_m, stone_d, 0.38)
+        _crenels(W * 0.32, W * 0.47, H * 0.34, 3, H * 0.055)
+        _arch(W * 0.395, H * 0.56, W * 0.045, H * 0.09)
+        _banner(W * 0.395, H * 0.29, H * 0.12, W * 0.10, H * 0.065, rohan_g)
+
+    elif kind == "minas_tirith":
+        # Minas Tirith: graue Mindolluin-Ostflanke, schwarzer Außenwall, 5 gestufte Kalkstein-Ringe,
+        # schlanker Felsbug (Kiel) & Turm Ecthelions (gedämpfte Kalkstein-Töne statt grellem Reinweiß)
+        d.ellipse([W * 0.08, H * 0.77, W * 0.92, H * 0.94],
+                  fill=(146, 140, 118, 130) if not is_color else (108, 120, 86, 145))
+        lim_l = (235, 227, 206, 246)
+        lim_m = (208, 198, 178, 244)
+        lim_d = (158, 148, 132, 246)
+        # Zerklüfteter Felsrücken des Mindolluin unmittelbar an der Westseite
+        rock_bg = [
+            (W * 0.05, by),
+            (W * 0.12, H * 0.56),
+            (W * 0.21, H * 0.34),
+            (W * 0.32, H * 0.16),
+            (W * 0.45, H * 0.40),
+            (W * 0.52, by),
+        ]
+        d.polygon(rock_bg, fill=rock_l)
+        d.polygon([(W * 0.32, H * 0.16), (W * 0.45, H * 0.40), (W * 0.52, by), (W * 0.31, by)], fill=rock_d)
+        d.line([(W * 0.32, H * 0.16), (W * 0.30, H * 0.44), (W * 0.31, by)], fill=ink_s, width=lw_t)
+        for k in range(4):
+            fy = H * (0.28 + k * 0.12)
+            d.line([(W * 0.31, fy), (W * 0.39, fy + H * 0.08)], fill=ink_s, width=lw_t)
+        d.polygon(rock_bg, outline=ink, width=lw)
+
+        # 6 gestufte Ringe: unterster dunkler Ring aus Orthanc-Stein (Schwarzer Wall), darüber 5 Kalkstein-Ringe
+        _rect_facade(W * 0.18, H * 0.79, W * 0.87, by, (86, 80, 82, 246), (52, 48, 50, 248), 0.32)
+        for idx_t, (x0_t, y0_t, x1_t, y1_t) in enumerate((
+            (0.22, 0.70, 0.83, 0.79),
+            (0.26, 0.62, 0.78, 0.70),
+            (0.30, 0.55, 0.73, 0.62),
+            (0.35, 0.48, 0.68, 0.55),
+            (0.40, 0.41, 0.62, 0.48),
+        )):
+            cl_t = lim_l if idx_t % 2 == 0 else lim_m
+            _rect_facade(W * x0_t, H * y0_t, W * x1_t, H * y1_t, cl_t, lim_d, 0.34)
+        # Feine Zinnen am obersten Ring
+        _crenels(W * 0.40, W * 0.62, H * 0.41, 4, H * 0.025)
+
+        # Schlanker Felsbug (Kiel), der aus dem Massiv nach Osten vorspringt
+        prow_top = [(W * 0.49, H * 0.42), (W * 0.73, H * 0.55), (W * 0.50, H * 0.58)]
+        prow_bot = [(W * 0.50, H * 0.58), (W * 0.73, H * 0.55), (W * 0.50, H * 0.78)]
+        d.polygon(prow_top, fill=lim_l)
+        d.polygon(prow_bot, fill=lim_d)
+        d.line([(W * 0.50, H * 0.58), (W * 0.73, H * 0.55)], fill=ink_s, width=lw_t)
+        d.polygon([(W * 0.49, H * 0.42), (W * 0.73, H * 0.55), (W * 0.50, H * 0.78)], outline=ink, width=lw)
+
+        # Schlanker Weißer Turm Ecthelions + feine Spitze & Gondor-Wimpel
+        _rect_facade(W * 0.465, H * 0.19, W * 0.545, H * 0.41, lim_l, lim_d, 0.36)
+        _spire(W * 0.505, H * 0.19, W * 0.048, H * 0.10, (226, 222, 210, 248), lim_d)
+        _banner(W * 0.505, H * 0.09, H * 0.055, W * 0.065, H * 0.04, gondor_b)
+        _arch(W * 0.54, by, W * 0.065, H * 0.085)
+
+    elif kind == "isengard":
+        # Isengart: sauber modellierter Ringwall von Nan Curunír + steiler Obsidian-Turm Orthanc
+        # Weiche Boden-Einbettung unter dem Wall (ohne harte Außenlinie)
+        d.ellipse([W * 0.10, H * 0.74, W * 0.90, H * 0.96], fill=(138, 128, 108, 145) if not is_color else (98, 104, 82, 155))
+        # Hinterer Teil des kreisrunden Steinwalls
+        d.arc([W * 0.16, H * 0.66, W * 0.84, H * 0.88], 180, 360, fill=rock_d, width=max(3, int(3.0 * ss)))
+        d.arc([W * 0.16, H * 0.66, W * 0.84, H * 0.88], 180, 360, fill=ink, width=lw_t)
+        # Dunkler Innenhof (Orthanc-Ring)
+        d.ellipse([W * 0.20, H * 0.69, W * 0.80, H * 0.88], fill=(92, 86, 78, 195) if not is_color else (74, 72, 68, 205))
+        # Orthanc-Turmschaft (scharfe Obsidian-Facetten)
+        shaft = [(W * 0.42, H * 0.80), (W * 0.45, H * 0.24), (W * 0.55, H * 0.24), (W * 0.58, H * 0.80)]
+        d.polygon(shaft, fill=iron_l)
+        d.polygon([(W * 0.50, H * 0.24), (W * 0.55, H * 0.24), (W * 0.58, H * 0.80), (W * 0.50, H * 0.80)], fill=iron_d)
+        d.polygon(shaft, outline=ink, width=lw)
+        d.line([(W * 0.47, H * 0.26), (W * 0.455, H * 0.78)], fill=(134, 128, 132, 175), width=lw_t)
+        # Vierzackige Obsidian-Spitze
+        for dx, tip_y in ((-0.048, 0.10), (-0.017, 0.13), (0.017, 0.13), (0.048, 0.10)):
+            d.line([(W * (0.50 + dx), H * 0.25), (W * (0.50 + dx * 1.24), H * tip_y)], fill=iron_d, width=max(2, int(2.1 * ss)))
+        # Vorderer Ringwall + Südtor
+        d.arc([W * 0.16, H * 0.67, W * 0.84, H * 0.90], 10, 170, fill=rock_l, width=max(3, int(3.0 * ss)))
+        d.arc([W * 0.16, H * 0.67, W * 0.84, H * 0.90], 10, 170, fill=ink, width=lw_t)
+        _arch(W * 0.50, H * 0.90, W * 0.08, H * 0.09)
+
+    elif kind == "edoras":
+        # Edoras (Meduseld): grüner gestufter Hügel mit Wall & Golddach-Halle
+        _soft_hill(0.84, 0.42, 0.14, hill_l, hill_d)
+        d.line([(W * 0.18, H * 0.80), (W * 0.82, H * 0.80)], fill=ink_s, width=lw)
+        _rect_facade(W * 0.30, H * 0.56, W * 0.70, H * 0.76, stone_l, stone_d, 0.35)
+        _arch(W * 0.50, H * 0.76, W * 0.075, H * 0.115)
+        _spire(W * 0.50, H * 0.57, W * 0.25, H * 0.22, gold_l, gold_d)
+        # Gekreuzte Firsthörner + Rohan-Banner
+        d.line([(W * 0.45, H * 0.31), (W * 0.55, H * 0.39)], fill=gold_l, width=lw)
+        d.line([(W * 0.55, H * 0.31), (W * 0.45, H * 0.39)], fill=gold_d, width=lw)
+        _banner(W * 0.50, H * 0.35, H * 0.15, W * 0.11, H * 0.07, rohan_g)
+
+    elif kind == "minas_morgul":
+        # Minas Morgul: bleich-fahle Mondstein-/Knochengrau-Feste mit zartem geistergrünem Schimmer
+        # auf dunkler Ephel-Dúath-Talsohle mit nadelförmigem Hexenturm & kalten jadegrünen Schlitzen
+        d.ellipse([W * 0.08, H * 0.72, W * 0.92, H * 0.96], fill=(50, 62, 52, 172))
+        d.ellipse([W * 0.14, H * 0.10, W * 0.86, H * 0.78], fill=(138, 206, 144, 24))
+        d.ellipse([W * 0.24, H * 0.14, W * 0.76, H * 0.64], fill=(154, 222, 160, 34))
+        d.ellipse([W * 0.34, H * 0.16, W * 0.66, H * 0.50], fill=(172, 236, 176, 46))
+        morg_l = (180, 198, 174, 246)
+        morg_m = (118, 136, 118, 246)
+        morg_d = (66, 80, 68, 248)
+        jade_slit = (168, 242, 172, 236)
+        # Äußerer finsterer Vorwall mit spitzen Zinnen & Morgul-Tor
+        _rect_facade(W * 0.18, H * 0.68, W * 0.82, by, morg_m, morg_d, 0.36)
+        for sx_c in (0.20, 0.32, 0.42, 0.58, 0.68, 0.80):
+            _spire(W * sx_c, H * 0.68, W * 0.025, H * 0.065, morg_m, morg_d)
+        # Zwei schlanke spitze Flankentürmchen
+        for sx in (0.25, 0.75):
+            _rect_facade(W * (sx - 0.045), H * 0.48, W * (sx + 0.045), H * 0.68, morg_l, morg_d, 0.40)
+            _spire(W * sx, H * 0.48, W * 0.055, H * 0.16, morg_m, morg_d)
+            d.rectangle([W * (sx - 0.008), H * 0.54, W * (sx + 0.008), H * 0.60], fill=jade_slit)
+        # Hoher, schlanker gerippter Hexenturm in der Mitte
+        _rect_facade(W * 0.425, H * 0.31, W * 0.575, H * 0.68, morg_l, morg_d, 0.38)
+        d.line([(W * 0.465, H * 0.33), (W * 0.465, H * 0.66)], fill=ink_s, width=lw_t)
+        # Strebeflügel & nadelscharfe Turmkrone
+        for s_f in (-1.0, 1.0):
+            rib = [(W * (0.50 + s_f * 0.075), H * 0.68), (W * (0.50 + s_f * 0.115), H * 0.68), (W * (0.50 + s_f * 0.075), H * 0.52)]
+            d.polygon(rib, fill=morg_m if s_f < 0 else morg_d, outline=ink, width=lw_t)
+        _spire(W * 0.50, H * 0.31, W * 0.088, H * 0.21, morg_l, morg_d)
+        d.rectangle([W * 0.49, H * 0.38, W * 0.51, H * 0.47], fill=jade_slit)
+        _arch(W * 0.50, by, W * 0.085, H * 0.14, fill=(18, 22, 18, 246))
+
+    elif kind == "rivendell":
+        # Bruchtal (Imladris): Felsenschlucht mit weißen Elbenbögen, Türmchen & Wasserfall
+        _soft_hill(0.89, 0.42, 0.08, hill_l, hill_d)
+        # Kleiner schäumender Wasserfall rechts
+        d.rectangle([W * 0.64, H * 0.38, W * 0.72, by], fill=water_c)
+        d.line([(W * 0.68, H * 0.40), (W * 0.68, by - H * 0.03)], fill=parch_w, width=lw_t)
+        for cx_f, ht_f, c_lt, c_sh in ((0.30, 0.45, gold_l, gold_d), (0.47, 0.26, gold_l, gold_d), (0.61, 0.44, hill_l, hill_d)):
+            _rect_facade(W * (cx_f - 0.055), H * ht_f, W * (cx_f + 0.055), H * 0.74, parch_w, parch_s, 0.38)
+            _spire(W * cx_f, H * ht_f, W * 0.075, H * 0.15, c_lt, c_sh)
+        _rect_facade(W * 0.21, H * 0.70, W * 0.74, by, parch_w, parch_s, 0.32)
+        for ax in (0.32, 0.47, 0.62):
+            _arch(W * ax, by, W * 0.09, H * 0.11, fill=water_c)
+
+    elif kind == "lothlorien":
+        # Caras Galadhon (Lothlórien): sanft eingebetteter Hügel mit Gruppe aus silberrindigen Mallorn-Bäumen
+        # und zarten gold-grünen Kronen im Stil der Waldbäume (kein greller Lollipop-Kreis)
+        d.ellipse([W * 0.10, H * 0.72, W * 0.90, H * 0.95],
+                  fill=(172, 160, 108, 160) if not is_color else (144, 152, 74, 175))
+        d.ellipse([W * 0.18, H * 0.70, W * 0.82, H * 0.90],
+                  fill=(190, 176, 118, 175) if not is_color else (168, 168, 82, 185))
+        # Zarte niedrige weiße Stadtmauer am Fuß von Caras Galadhon
+        d.arc([W * 0.22, H * 0.73, W * 0.78, H * 0.90], 10, 170, fill=stone_l, width=max(2, int(2.2 * ss)))
+        d.arc([W * 0.22, H * 0.73, W * 0.78, H * 0.90], 10, 170, fill=ink_s, width=lw_t)
+        _arch(W * 0.50, H * 0.90, W * 0.065, H * 0.075, fill=(64, 54, 42, 220), outline=ink_s)
+
+        # Mallorn-Goldtöne passend zu `tree_mallorn`
+        can_lt = (212, 180, 96, 232) if is_color else (196, 174, 116, 228)
+        can_md = (182, 148, 66, 234) if is_color else (164, 142, 86, 230)
+        can_dk = (146, 114, 48, 236) if is_color else (132, 112, 66, 232)
+        bark = (222, 216, 200, 238) if is_color else (228, 222, 206, 238)
+        bark_sh = (168, 162, 148, 238)
+
+        # Drei schlanke silberne Mallorn-Stämme (Flanken zuerst, hoher Königsbaum in der Mitte)
+        for tx_f, top_f, base_f, tw_f in ((0.33, 0.48, 0.80, 0.032), (0.67, 0.50, 0.80, 0.032), (0.50, 0.34, 0.82, 0.044)):
+            cx_t = W * tx_f
+            d.polygon([
+                (cx_t - W * tw_f * 0.7, H * base_f),
+                (cx_t - W * tw_f * 0.35, H * top_f),
+                (cx_t + W * tw_f * 0.35, H * top_f),
+                (cx_t + W * tw_f * 0.7, H * base_f),
+            ], fill=bark, outline=ink_s, width=lw_t)
+            d.polygon([
+                (cx_t, H * top_f),
+                (cx_t + W * tw_f * 0.35, H * top_f),
+                (cx_t + W * tw_f * 0.7, H * base_f),
+                (cx_t, H * base_f),
+            ], fill=bark_sh)
+
+        # Weich gestaffelte, gefiederte Laubwolken ohne harte schwarze Außenringe
+        puffs = [
+            (0.32, 0.49, 0.11, can_dk), (0.68, 0.51, 0.11, can_dk),
+            (0.28, 0.44, 0.09, can_md), (0.72, 0.46, 0.09, can_md),
+            (0.35, 0.41, 0.10, can_lt), (0.65, 0.43, 0.10, can_md),
+            (0.50, 0.37, 0.15, can_dk), (0.43, 0.32, 0.13, can_md),
+            (0.57, 0.33, 0.13, can_dk), (0.49, 0.25, 0.13, can_lt),
+            (0.41, 0.27, 0.10, can_lt), (0.58, 0.28, 0.09, can_md),
+        ]
+        for bx_p, by_p, rad_p, col_p in puffs:
+            rx_p, ry_p = W * rad_p, H * rad_p * 0.74
+            d.ellipse([W * bx_p - rx_p, H * by_p - ry_p, W * bx_p + rx_p, H * by_p + ry_p], fill=col_p)
+        # Feine gekrümmte Feder-Linien für die Kronenkontur (zart, nicht comic-dick)
+        for ax, ay, rx_p, ry_p, a0, a1 in (
+            (0.49, 0.25, 0.13, 0.095, 195, 345),
+            (0.35, 0.41, 0.10, 0.075, 175, 295),
+            (0.66, 0.45, 0.11, 0.08, 250, 365),
+        ):
+            d.arc([W * (ax - rx_p), H * (ay - ry_p), W * (ax + rx_p), H * (ay + ry_p)], a0, a1, fill=ink_s, width=lw_t)
+        # Winziger silberner Elben-Talan + zwei zarte warme Lichtpunkte im Geäst
+        d.rectangle([W * 0.42, H * 0.38, W * 0.58, H * 0.41], fill=bark, outline=ink_s, width=max(1, lw_t // 2))
+        for lx_g, ly_g in ((0.44, 0.36), (0.55, 0.36)):
+            d.ellipse([W * lx_g - lw_t, H * ly_g - lw_t, W * lx_g + lw_t, H * ly_g + lw_t], fill=(252, 236, 168, 225))
+
+    elif kind == "elvenking_halls":
+        # Thranduils Hallen ("The Elvenking's Gate" nach Tolkiens Aquarell):
+        # Dicht bewaldeter Norddüsterwald-Hang (Eichen & Buchen), in die Kalksteinklippe gearbeitetes
+        # kunstvolles Elben-Steinportal mit Doppel-Spitzbogen & warmem Laternenlicht (KEIN schwarzes Höhlenloch!)
+        # sowie geschwungene helle Steinbogenbrücke über den Waldfluss davor.
+        leaf_dk = (44, 62, 46, 240) if is_color else (96, 108, 72, 232)
+        leaf_md = (68, 92, 56, 238) if is_color else (126, 138, 96, 230)
+        leaf_lt = (96, 118, 72, 236) if is_color else (154, 162, 114, 228)
+        beech_w = (148, 126, 72, 224) if is_color else (168, 148, 102, 220)
+
+        # Waldfluss am Fuß (vor der Brücke)
+        d.ellipse([W * 0.08, H * 0.78, W * 0.92, H * 0.96], fill=(56, 98, 130, 175) if is_color else (106, 140, 158, 160))
+        d.ellipse([W * 0.14, H * 0.62, W * 0.86, H * 0.86], fill=(82, 100, 64, 160) if is_color else (138, 142, 106, 155))
+
+        # Bewaldete Felsböschung links & rechts der Elben-Torfassade
+        cliff = [(W * 0.12, H * 0.80), (W * 0.22, H * 0.44), (W * 0.50, H * 0.30), (W * 0.78, H * 0.44), (W * 0.88, H * 0.80)]
+        d.polygon(cliff, fill=stone_m)
+        d.polygon([(W * 0.50, H * 0.30), (W * 0.78, H * 0.44), (W * 0.88, H * 0.80), (W * 0.50, H * 0.80)], fill=stone_d)
+        d.polygon(cliff, outline=ink_s, width=lw_t)
+
+        # Dichte, weich gestaffelte Düsterwald-Laubkronen auf Hügel & Flanken
+        canopy = [
+            (0.16, 0.64, 0.11, leaf_dk), (0.84, 0.64, 0.11, leaf_dk),
+            (0.22, 0.49, 0.12, leaf_md), (0.78, 0.49, 0.12, leaf_dk),
+            (0.32, 0.34, 0.13, leaf_lt), (0.68, 0.34, 0.13, leaf_md),
+            (0.45, 0.23, 0.14, leaf_lt), (0.57, 0.24, 0.13, leaf_md),
+            (0.51, 0.18, 0.12, beech_w), (0.27, 0.41, 0.09, beech_w), (0.73, 0.42, 0.09, leaf_lt),
+        ]
+        for bx_c, by_c, rad_c, col_c in canopy:
+            rx_c, ry_c = W * rad_c, H * rad_c * 0.78
+            d.ellipse([W * bx_c - rx_c, H * by_c - ry_c, W * bx_c + rx_c, H * by_c + ry_c], fill=col_c)
+        # Feine gekrümmte Laubkonturen oben
+        for ax, ay, rx_c, ry_c, a0, a1 in (
+            (0.51, 0.18, 0.12, 0.095, 195, 345),
+            (0.32, 0.34, 0.13, 0.100, 180, 300),
+            (0.68, 0.34, 0.13, 0.100, 240, 360),
+        ):
+            d.arc([W * (ax - rx_c), H * (ay - ry_c), W * (ax + rx_c), H * (ay + ry_c)], a0, a1, fill=ink_s, width=lw_t)
+
+        # Kunstvolle Elben-Steinfassade & Zinnenbalustrade über dem Portal
+        _rect_facade(W * 0.32, H * 0.45, W * 0.68, H * 0.79, parch_w, parch_s, 0.34)
+        _crenels(W * 0.32, W * 0.68, H * 0.45, 5, H * 0.032)
+        # Zierliche Seitenpfeiler links & rechts des Portals
+        _rect_facade(W * 0.35, H * 0.47, W * 0.41, H * 0.79, stone_l, stone_d, 0.38)
+        _rect_facade(W * 0.59, H * 0.47, W * 0.65, H * 0.79, stone_l, stone_d, 0.38)
+        # Geschlossenes / halboffenes Elben-Eichentor mit warmem goldenem Hallen-Schimmer
+        _arch(W * 0.50, H * 0.79, W * 0.14, H * 0.24, fill=(78, 56, 38, 244), outline=ink)
+        d.line([(W * 0.50, H * 0.56), (W * 0.50, H * 0.79)], fill=ink, width=lw_t)
+        d.ellipse([W * 0.465, H * 0.64, W * 0.535, H * 0.74], fill=(242, 206, 118, 215))
+
+        # Geschwungene helle Steinbogenbrücke davor über den Waldfluss
+        d.rectangle([W * 0.22, H * 0.78, W * 0.78, H * 0.88], fill=stone_l, outline=ink, width=lw_t)
+        for bx_a in (0.35, 0.50, 0.65):
+            d.pieslice([W * (bx_a - 0.065), H * 0.81, W * (bx_a + 0.065), H * 0.94], 180, 360, fill=water_c, outline=ink_s, width=lw_t)
+        d.line([(W * 0.22, H * 0.78), (W * 0.78, H * 0.78)], fill=parch_w, width=max(1, lw_t))
+
+    elif kind == "grey_havens":
+        # Graue Anfurten (Mithlond): schlanker weißer Hafen-Leuchtturm, Mole & Elbenschiff
+        _soft_hill(0.89, 0.38, 0.06, stone_m, stone_d)
+        d.rectangle([W * 0.16, H * 0.72, W * 0.64, by], fill=parch_w, outline=ink, width=lw)
+        _rect_facade(W * 0.26, H * 0.26, W * 0.41, H * 0.72, parch_w, parch_s, 0.36)
+        _spire(W * 0.335, H * 0.26, W * 0.095, H * 0.14, gondor_b, (48, 72, 102, 244))
+        # Elbenschiff mit geschwungenem Segel vor der Mole
+        hull = [(W * 0.58, H * 0.80), (W * 0.86, H * 0.80), (W * 0.80, H * 0.86), (W * 0.63, H * 0.86)]
+        d.polygon(hull, fill=parch_w, outline=ink, width=lw_t)
+        d.line([(W * 0.72, H * 0.80), (W * 0.72, H * 0.48)], fill=ink, width=lw_t)
+        d.polygon([(W * 0.72, H * 0.50), (W * 0.86, H * 0.68), (W * 0.72, H * 0.76)], fill=parch_w, outline=ink, width=lw_t)
+
+    elif kind == "dol_amroth":
+        # Dol Amroth: weiße Schwanenburg auf begrünter Kalkstein-Landzunge mit Meer-Türmen,
+        # gestufter Zitadelle, schlankem Seeturm (Tirith Aear) & silber-blauem Schwanenbanner
+        lim_l = (238, 232, 214, 248)
+        lim_m = (212, 204, 184, 246)
+        lim_d = (162, 152, 136, 248)
+        blue_l = (88, 124, 166, 244) if is_color else (96, 126, 158, 242)
+        blue_d = (48, 74, 108, 248) if is_color else (56, 80, 110, 246)
+
+        # Weicher begrünter Küstenhügel + unregelmäßiger weißlich-grauer Kalkfels-Vorsprung
+        _soft_hill(0.87, 0.42, 0.13, hill_l, hill_d)
+        bluff = [
+            (W * 0.15, H * 0.84), (W * 0.19, H * 0.72), (W * 0.30, H * 0.67),
+            (W * 0.70, H * 0.68), (W * 0.81, H * 0.73), (W * 0.85, H * 0.84),
+        ]
+        d.polygon(bluff, fill=rock_l)
+        d.polygon([(W * 0.54, H * 0.68), (W * 0.70, H * 0.68), (W * 0.81, H * 0.73), (W * 0.85, H * 0.84), (W * 0.56, H * 0.84)], fill=rock_d)
+        d.line(bluff, fill=ink_s, width=lw, joint="curve")
+        for hx_f in (0.28, 0.40, 0.62, 0.73):
+            d.line([(W * hx_f, H * 0.71), (W * (hx_f + 0.03), H * 0.82)], fill=ink_s, width=lw_t)
+
+        # Erhöhte weiße Zitadellen-Halle dahinter
+        _rect_facade(W * 0.30, H * 0.45, W * 0.70, H * 0.63, lim_m, lim_d, 0.36)
+        _crenels(W * 0.31, W * 0.69, H * 0.45, 4, H * 0.028)
+        for wx in (0.37, 0.63):
+            _arch(W * wx, H * 0.57, W * 0.036, H * 0.075, fill=(64, 62, 66, 220))
+
+        # Äußere Seemauer mit Zinnen & rundbogigem Seetor
+        _rect_facade(W * 0.23, H * 0.58, W * 0.77, H * 0.73, lim_l, lim_d, 0.34)
+        _crenels(W * 0.27, W * 0.73, H * 0.58, 5, H * 0.030)
+        _arch(W * 0.50, H * 0.73, W * 0.070, H * 0.095, fill=dark_open)
+
+        # Zwei schlanke Flankentürme mit blauen Spitzdächern
+        for tx_f, ty0 in ((0.245, 0.43), (0.755, 0.45)):
+            _rect_facade(W * (tx_f - 0.048), H * ty0, W * (tx_f + 0.048), H * 0.73, lim_l, lim_d, 0.38)
+            _spire(W * tx_f, H * ty0, W * 0.060, H * 0.115, blue_l, blue_d)
+
+        # Hoher weißer Seeturm (Tirith Aear) mit Spitzdach & Schwanenbanner
+        _rect_facade(W * 0.438, H * 0.22, W * 0.562, H * 0.50, lim_l, lim_d, 0.36)
+        _arch(W * 0.488, H * 0.36, W * 0.034, H * 0.075, fill=(64, 62, 66, 225))
+        _spire(W * 0.50, H * 0.22, W * 0.076, H * 0.125, blue_l, blue_d)
+        _banner(W * 0.50, H * 0.095, H * 0.070, W * 0.095, H * 0.050, blue_l)
+
+    elif kind == "dol_guldur":
+        # Dol Guldur: dunkle Zauberer-Ruinenfeste auf bewachsenem Amon-Lanc-Hügel
+        _soft_hill(0.86, 0.42, 0.13, (88, 96, 68, 224), (58, 66, 46, 232))
+        _rect_facade(W * 0.28, H * 0.55, W * 0.72, H * 0.78, iron_l, iron_d, 0.38)
+        _rect_facade(W * 0.36, H * 0.36, W * 0.54, H * 0.62, iron_l, iron_d, 0.40)
+        _rect_facade(W * 0.58, H * 0.42, W * 0.70, H * 0.64, iron_l, iron_d, 0.42)
+        # Zerbrochene zackige Turmkronen
+        d.polygon([(W * 0.36, H * 0.36), (W * 0.39, H * 0.24), (W * 0.45, H * 0.32), (W * 0.50, H * 0.22), (W * 0.54, H * 0.36)], fill=iron_d, outline=ink, width=lw_t)
+        _arch(W * 0.48, H * 0.78, W * 0.08, H * 0.12)
+
+    elif kind == "osgiliath":
+        # Osgiliath: zwei getrennte Uferruinen beiderseits des Anduin (Mitte für den Fluss frei!)
+        # Westufer: zerbrochene Sternenkuppel & Arkaden; Ostufer: verfallener Wachturm; Mitte: geborstene Steinbrücke
+        bank_sh = (128, 122, 102, 130) if not is_color else (98, 114, 78, 145)
+        d.ellipse([W * 0.04, H * 0.74, W * 0.41, H * 0.93], fill=bank_sh)
+        d.ellipse([W * 0.59, H * 0.74, W * 0.96, H * 0.93], fill=bank_sh)
+        ruin_l = (222, 212, 192, 244)
+        ruin_m = (188, 176, 156, 244)
+        ruin_d = (138, 128, 112, 246)
+
+        # Westufer-Ruine & zerbrochene Sternenkuppel (links vom Fluss)
+        _rect_facade(W * 0.10, H * 0.60, W * 0.38, by, ruin_l, ruin_d, 0.34)
+        _arch(W * 0.19, by, W * 0.07, H * 0.12, fill=(58, 50, 42, 225))
+        _arch(W * 0.30, by, W * 0.06, H * 0.10, fill=(58, 50, 42, 225))
+        # Geborstener Kuppelbogen
+        d.chord([W * 0.13, H * 0.33, W * 0.36, H * 0.65], 175, 315, fill=ruin_m, outline=ink, width=lw)
+        d.line([(W * 0.28, H * 0.35), (W * 0.32, H * 0.49), (W * 0.29, H * 0.60)], fill=ink, width=lw_t)
+
+        # Geborstene große Steinbrücke mit Fluss-Pfeilern & sauberer Bruch-Lücke über dem Wasser
+        _rect_facade(W * 0.37, H * 0.68, W * 0.43, by + H * 0.03, ruin_m, ruin_d, 0.4)
+        _rect_facade(W * 0.57, H * 0.68, W * 0.63, by + H * 0.03, ruin_m, ruin_d, 0.4)
+        d.polygon([(W * 0.38, H * 0.70), (W * 0.47, H * 0.68), (W * 0.45, H * 0.75), (W * 0.38, H * 0.76)], fill=ruin_l, outline=ink, width=lw_t)
+        d.polygon([(W * 0.53, H * 0.68), (W * 0.62, H * 0.70), (W * 0.62, H * 0.76), (W * 0.55, H * 0.75)], fill=ruin_m, outline=ink, width=lw_t)
+
+        # Ostufer-Ruine & bröckelnder Wachturm (rechts vom Fluss)
+        _rect_facade(W * 0.62, H * 0.62, W * 0.90, by, ruin_l, ruin_d, 0.36)
+        _arch(W * 0.72, by, W * 0.065, H * 0.11, fill=(58, 50, 42, 225))
+        _rect_facade(W * 0.72, H * 0.36, W * 0.84, H * 0.62, ruin_l, ruin_d, 0.38)
+        # Ausgebrochene Zinnen oben am Ostturm
+        d.polygon([(W * 0.72, H * 0.36), (W * 0.75, H * 0.31), (W * 0.79, H * 0.36), (W * 0.84, H * 0.32), (W * 0.84, H * 0.36)],
+                  fill=ruin_m, outline=ink, width=lw_t)
+
+    elif kind == "black_gate":
+        # Morannon (Schwarzes Tor): organisch gezackte Mordor-Felsflanken in exakter Bergpalette,
+        # wuchtiger geböschter Eisenwall, gezackte Zinnen & Türme der Zähne (Carchost/Narchost)
+        d.ellipse([W * 0.08, H * 0.76, W * 0.92, H * 0.94], fill=(54, 46, 44, 155))
+        m_rock_l = (86, 76, 76, 248) if is_color else (142, 128, 118, 248)
+        m_rock_d = (40, 34, 36, 250) if is_color else (80, 68, 60, 250)
+        # Schroffe Mordor-Bergflanken links & rechts des Cirith Gorgor
+        cliff_l = [(W * 0.03, by), (W * 0.09, H * 0.58), (W * 0.17, H * 0.30), (W * 0.25, H * 0.48), (W * 0.33, by)]
+        cliff_r = [(W * 0.67, by), (W * 0.75, H * 0.48), (W * 0.83, H * 0.31), (W * 0.91, H * 0.56), (W * 0.97, by)]
+        d.polygon(cliff_l, fill=m_rock_l)
+        d.polygon([(W * 0.17, H * 0.30), (W * 0.25, H * 0.48), (W * 0.33, by), (W * 0.18, by)], fill=m_rock_d)
+        d.line([(W * 0.17, H * 0.30), (W * 0.18, by)], fill=ink_s, width=lw_t)
+        d.polygon(cliff_l, outline=ink, width=lw)
+        d.polygon(cliff_r, fill=m_rock_l)
+        d.polygon([(W * 0.83, H * 0.31), (W * 0.91, H * 0.56), (W * 0.97, by), (W * 0.82, by)], fill=m_rock_d)
+        d.line([(W * 0.83, H * 0.31), (W * 0.82, by)], fill=ink_s, width=lw_t)
+        d.polygon(cliff_r, outline=ink, width=lw)
+
+        # Wuchtiger, leicht geböschter Schwarzer Wall dazwischen
+        wall_poly = [(W * 0.26, by), (W * 0.29, H * 0.50), (W * 0.71, H * 0.50), (W * 0.74, by)]
+        d.polygon(wall_poly, fill=iron_l)
+        d.polygon([(W * 0.56, H * 0.50), (W * 0.71, H * 0.50), (W * 0.74, by), (W * 0.58, by)], fill=iron_d)
+        d.polygon(wall_poly, outline=ink, width=lw)
+        # Scharfe Eisenzinnen auf dem Morannon-Wall
+        for zx in (0.37, 0.435, 0.50, 0.565, 0.63):
+            _spire(W * zx, H * 0.50, W * 0.022, H * 0.065, iron_l, iron_d)
+
+        # Türme der Zähne (Carchost & Narchost) mit Strebepfeilern & Glut-Schlitzen
+        for tx in (0.285, 0.715):
+            shaft_t = [(W * (tx - 0.055), by), (W * (tx - 0.040), H * 0.27), (W * (tx + 0.040), H * 0.27), (W * (tx + 0.055), by)]
+            d.polygon(shaft_t, fill=iron_l)
+            d.polygon([(W * tx, H * 0.27), (W * (tx + 0.040), H * 0.27), (W * (tx + 0.055), by), (W * tx, by)], fill=iron_d)
+            d.polygon(shaft_t, outline=ink, width=lw)
+            _spire(W * tx, H * 0.27, W * 0.048, H * 0.14, iron_l, iron_d)
+            d.rectangle([W * (tx - 0.008), H * 0.34, W * (tx + 0.008), H * 0.39], fill=(212, 74, 32, 220))
+
+        # Schweres Eisernes Doppeltor mit Beschlägen
+        _arch(W * 0.50, by, W * 0.15, H * 0.25, fill=(18, 14, 16, 248))
+        d.line([(W * 0.50, by - H * 0.24), (W * 0.50, by)], fill=(78, 68, 70, 220), width=lw_t)
+        d.line([(W * 0.44, by - H * 0.12), (W * 0.56, by - H * 0.12)], fill=(78, 68, 70, 210), width=lw_t)
+
+    elif kind == "umbar":
+        # Umbar: Korsaren-Hafenfestung in Ocker mit geschwungener Mole & Kuppel
+        _soft_hill(0.89, 0.40, 0.07, ochre_l, ochre_d)
+        _rect_facade(W * 0.24, H * 0.56, W * 0.76, by, ochre_l, ochre_d, 0.38)
+        _crenels(W * 0.24, W * 0.76, H * 0.56, 5, H * 0.045)
+        _rect_facade(W * 0.40, H * 0.32, W * 0.60, H * 0.56, ochre_l, ochre_d, 0.38)
+        d.chord([W * 0.38, H * 0.16, W * 0.62, H * 0.42], 180, 360, fill=gold_l, outline=ink, width=lw)
+        _arch(W * 0.50, by, W * 0.09, H * 0.13)
+
+    elif kind == "hobbiton":
+        # Hobbingen (Beutelsend): sanfter grüner Hügel mit runder Eichentür & Kamin
+        _soft_hill(0.83, 0.40, 0.16, hill_l, hill_d)
+        # Schornstein auf dem Bühl
+        _rect_facade(W * 0.57, H * 0.52, W * 0.63, H * 0.68, stone_m, stone_d, 0.35)
+        # Runde grüne Hobbittür + zwei kleine runde Fenster
+        d.ellipse([W * 0.42, H * 0.67, W * 0.58, H * 0.87], fill=rohan_g, outline=ink, width=lw)
+        d.ellipse([W * 0.49, H * 0.76, W * 0.515, H * 0.79], fill=gold_l)
+        d.ellipse([W * 0.29, H * 0.72, W * 0.36, H * 0.80], fill=parch_w, outline=ink, width=lw_t)
+        d.ellipse([W * 0.64, H * 0.72, W * 0.71, H * 0.80], fill=parch_w, outline=ink, width=lw_t)
+
+    elif kind == "bree":
+        # Bree: drei kleine Giebelhäuser & Tor-Palisade am Fuß des Bree-Hügels
+        _soft_hill(0.84, 0.42, 0.12, hill_l, hill_d)
+        for bx, bw, bh in ((0.27, 0.16, 0.24), (0.48, 0.20, 0.30), (0.71, 0.15, 0.22)):
+            _rect_facade(W * (bx - bw * 0.5), H * (0.82 - bh * 0.55), W * (bx + bw * 0.5), H * 0.82, stone_l, stone_d, 0.35)
+            _spire(W * bx, H * (0.82 - bh * 0.55), W * (bw * 0.62), H * (bh * 0.55), (154, 108, 76, 242), (112, 76, 52, 244))
+        _arch(W * 0.48, H * 0.82, W * 0.06, H * 0.10)
+
+    elif kind == "pelargir":
+        # Pelargir: Gondor-Flusshafen mit Steinkai, Turm & weißer Mole
+        _soft_hill(0.89, 0.40, 0.06, stone_m, stone_d)
+        _rect_facade(W * 0.20, H * 0.62, W * 0.78, by, stone_l, stone_d, 0.34)
+        _rect_facade(W * 0.30, H * 0.36, W * 0.46, H * 0.62, parch_w, parch_s, 0.36)
+        _spire(W * 0.38, H * 0.36, W * 0.10, H * 0.14, gondor_b, (48, 72, 102, 244))
+        _rect_facade(W * 0.54, H * 0.48, W * 0.72, H * 0.62, stone_l, stone_d, 0.34)
+        _spire(W * 0.63, H * 0.48, W * 0.105, H * 0.10, (152, 108, 76, 242), (114, 78, 54, 244))
+        _arch(W * 0.38, by, W * 0.07, H * 0.11)
+
+    elif kind == "ghost_pass":
+        # Pfade der Toten (Dwimorberg / Dimholt): nativ in die Weißen Berge eingebetteter
+        # Felshang mit kompakter dunkler Tür im Tal, zwei Monolithen & zartem Nebelschleier
+        mtn_lit = (182, 176, 162, 255) if is_color else (214, 200, 173, 255)
+        mtn_shd = (114, 112, 108, 248) if is_color else (108, 86, 64, 240)
+        mtn_drk = (72, 70, 72, 250) if is_color else (76, 58, 42, 246)
+        mtn_ink = (42, 38, 36, 252) if is_color else (50, 36, 25, 252)
+        mtn_inks = (58, 54, 50, 210) if is_color else (72, 54, 38, 205)
+        pine_l = (74, 114, 72, 244) if is_color else (126, 116, 88, 242)
+        pine_d = (36, 66, 42, 248) if is_color else (70, 58, 42, 246)
+
+        # Hauptgipfel des Dwimorbergs (Dwimorberg-Spitze + Grat im Stil von mtn_sharp/crag)
+        ridge = [(W * 0.52, H * 0.14), (W * 0.49, H * 0.34), (W * 0.46, H * 0.56), (W * 0.44, by)]
+        west_slope = [(W * 0.08, H * 0.84), (W * 0.22, H * 0.58), (W * 0.37, H * 0.36), ridge[0]]
+        east_slope = [ridge[0], (W * 0.65, H * 0.34), (W * 0.79, H * 0.56), (W * 0.92, H * 0.84)]
+        d.polygon(west_slope + ridge[1:] + [(W * 0.24, H * 0.86)], fill=mtn_lit)
+        d.polygon(east_slope + [(W * 0.74, H * 0.86), ridge[3], ridge[2], ridge[1]], fill=mtn_shd)
+        # Sekundärer östlicher Felsabsatz über dem Hohlweg (Dimholt-Schlucht)
+        d.polygon([(W * 0.56, H * 0.45), (W * 0.70, H * 0.40), (W * 0.88, H * 0.84), (W * 0.58, H * 0.86)], fill=mtn_drk)
+        # Feine Feder-Schraffur auf der Schattenseite (ohne harte Bodenlinie)
+        for k in range(5):
+            fy = H * (0.28 + k * 0.10)
+            d.line([(W * 0.51, fy), (W * (0.60 + k * 0.03), fy + H * 0.07)], fill=mtn_inks, width=lw_t)
+        d.line(west_slope, fill=mtn_ink, width=lw, joint="curve")
+        d.line(east_slope, fill=mtn_ink, width=lw, joint="curve")
+        d.line(ridge[:3], fill=mtn_inks, width=lw_t, joint="curve")
+
+        # Winzige Dimholt-Bergtannen links und rechts der Schlucht
+        for tx, ty, ts in ((0.27, 0.83, 0.95), (0.35, 0.85, 0.85), (0.71, 0.84, 0.90)):
+            tw, th = W * 0.042 * ts, H * 0.13 * ts
+            d.polygon([(W * tx, H * ty - th), (W * tx - tw, H * ty), (W * tx + tw * 0.2, H * ty)], fill=pine_l)
+            d.polygon([(W * tx, H * ty - th), (W * tx + tw * 0.2, H * ty), (W * tx + tw, H * ty)], fill=pine_d, outline=mtn_ink, width=max(1, lw_t // 2))
+
+        # Kompakte, tief in die Felswand eingelassene Dunkle Tür + Steinportal
+        ghost_open = (56, 54, 58, 240) if is_color else (74, 66, 58, 238)
+        _arch(W * 0.52, H * 0.85, W * 0.115, H * 0.185, fill=ghost_open, outline=mtn_ink)
+        d.arc([W * 0.455, H * 0.65, W * 0.585, H * 0.84], 185, 355, fill=mtn_shd, width=lw_t)
+
+        # Zwei kleine verwitterte Monolithen am Ausgang des Dimholt
+        for mx, mw_f, mh_f, lean_f in ((0.41, 0.022, 0.095, -0.012), (0.63, 0.022, 0.088, 0.014)):
+            stone_p = [
+                (W * (mx - mw_f * 0.5), H * 0.86),
+                (W * (mx + lean_f - mw_f * 0.35), H * (0.86 - mh_f)),
+                (W * (mx + lean_f + mw_f * 0.35), H * (0.86 - mh_f * 0.92)),
+                (W * (mx + mw_f * 0.5), H * 0.86),
+            ]
+            d.polygon(stone_p, fill=mtn_lit if lean_f < 0 else mtn_shd, outline=mtn_ink, width=max(1, lw_t // 2))
+
+        # Hauchzarter kühler Nebelschleier (gedämpft, kein grelles Mintgrün)
+        mist_col = (196, 208, 210, 68)
+        d.ellipse([W * 0.43, H * 0.77, W * 0.61, H * 0.89], fill=mist_col)
+        d.line([(W * 0.49, H * 0.82), (W * 0.45, H * 0.75)], fill=(212, 222, 222, 74), width=lw_t, joint="curve")
+
+    elif kind == "argonath":
+        # Die Säulen der Könige: zwei hoch aufragende Königsstatuen beiderseits des Anduin
+        for sx in (0.31, 0.69):
+            _rect_facade(W * (sx - 0.10), H * 0.48, W * (sx + 0.10), by, stone_m, stone_d, 0.38)
+            _rect_facade(W * (sx - 0.08), H * 0.22, W * (sx + 0.08), H * 0.48, stone_l, stone_d, 0.36)
+            _spire(W * sx, H * 0.22, W * 0.08, H * 0.11, gold_l, gold_d)
+        d.line([(W * 0.40, H * 0.78), (W * 0.60, H * 0.78)], fill=water_c, width=lw)
+
+    elif kind == "cirith_ungol":
+        # Cirith Ungol: düstere Pass-Zitadelle mit spitzem dreieckigem Turm auf Felssattel
+        d.polygon([(W * 0.12, by), (W * 0.30, H * 0.48), (W * 0.72, H * 0.50), (W * 0.88, by)], fill=rock_d, outline=ink, width=lw)
+        _rect_facade(W * 0.34, H * 0.42, W * 0.66, H * 0.66, iron_l, iron_d, 0.38)
+        _rect_facade(W * 0.42, H * 0.18, W * 0.58, H * 0.44, iron_l, iron_d, 0.40)
+        _spire(W * 0.50, H * 0.18, W * 0.09, H * 0.12, iron_d, iron_d)
+        _arch(W * 0.50, H * 0.66, W * 0.08, H * 0.11)
+
+    elif kind == "dwarven_gate":
+        # Moria-Westtor / -Osttor: natürlich geschichteter Felsrücken mit tief-dunkelgrauem
+        # Torbogen (kein grelles Pechschwarz), abgesetzt mit feiner Zwergen-Steinrahmung
+        if mode == "nacht":
+            g_lit = (164, 156, 138, 246)
+            g_shd = (58, 54, 52, 250)
+            g_drk = (34, 32, 34, 252)
+            g_ink = (214, 204, 182, 238)
+            g_inks = (168, 158, 140, 205)
+            cave_c = (38, 38, 42, 246)
+            cave_in = (30, 30, 34, 248)
+            trim_c = (154, 146, 128, 230)
+        elif is_color:
+            g_lit = (160, 154, 144, 248)
+            g_shd = (104, 100, 98, 248)
+            g_drk = (74, 72, 74, 250)
+            g_ink = (42, 38, 36, 244)
+            g_inks = (64, 60, 58, 205)
+            cave_c = (58, 56, 60, 242)
+            cave_in = (48, 46, 50, 244)
+            trim_c = (138, 134, 128, 235)
+        else:
+            g_lit = (186, 172, 150, 248)
+            g_shd = (122, 108, 92, 248)
+            g_drk = (86, 74, 62, 250)
+            g_ink = (50, 38, 28, 242)
+            g_inks = (76, 60, 46, 200)
+            cave_c = (76, 68, 60, 240)
+            cave_in = (64, 56, 48, 244)
+            trim_c = (160, 148, 130, 235)
+
+        outer_cliff = [
+            (W * 0.12, by),
+            (W * 0.22, H * 0.48),
+            (W * 0.35, H * 0.31),
+            (W * 0.51, H * 0.19),
+            (W * 0.67, H * 0.33),
+            (W * 0.80, H * 0.50),
+            (W * 0.88, by),
+        ]
+        d.polygon(outer_cliff, fill=g_lit)
+        d.polygon(
+            [(W * 0.51, H * 0.19), (W * 0.67, H * 0.33), (W * 0.80, H * 0.50), (W * 0.88, by), (W * 0.51, by)],
+            fill=g_shd,
+        )
+        d.polygon(
+            [(W * 0.58, H * 0.42), (W * 0.80, H * 0.50), (W * 0.88, by), (W * 0.61, by)],
+            fill=g_drk,
+        )
+        # Stepped ridge + Flanken-Schraffur für Fels-Textur
+        d.line([(W * 0.51, H * 0.19), (W * 0.49, H * 0.36), (W * 0.52, H * 0.52)], fill=g_inks, width=lw_t, joint="curve")
+        for k in range(3):
+            fy = H * (0.36 + k * 0.12)
+            d.line([(W * 0.56, fy), (W * (0.68 + k * 0.04), fy + H * 0.06)], fill=g_inks, width=lw_t)
+        d.line(outer_cliff, fill=g_ink, width=lw, joint="curve")
+
+        # Schlankerer Torbogen in tiefem Dunkelgrau mit dezenter Steinrahmung
+        _arch(W * 0.50, by, W * 0.20, H * 0.30, fill=cave_c, outline=g_ink)
+        _arch(W * 0.50, by, W * 0.125, H * 0.21, fill=cave_in, outline=cave_c)
+        d.arc([W * 0.38, H * 0.54, W * 0.62, H * 0.84], 185, 355, fill=trim_c, width=lw_t)
+
+    elif kind == "dale":
+        # Thal: nördliche Menschenstadt am Erebor-Fuß mit Giebeldächern & Glockenturm
+        _soft_hill(0.89, 0.40, 0.07, stone_m, stone_d)
+        _rect_facade(W * 0.20, H * 0.60, W * 0.80, by, stone_l, stone_d, 0.34)
+        _rect_facade(W * 0.42, H * 0.32, W * 0.58, H * 0.60, stone_l, stone_d, 0.38)
+        _spire(W * 0.50, H * 0.32, W * 0.10, H * 0.14, gondor_b, (48, 72, 102, 244))
+        _spire(W * 0.30, H * 0.60, W * 0.12, H * 0.13, gold_l, gold_d)
+        _spire(W * 0.70, H * 0.60, W * 0.12, H * 0.13, gold_l, gold_d)
+
+    elif kind == "laketown":
+        # Seestadt (Esgaroth): hölzerne Pfahlbau-Stadt im Langen See
+        d.ellipse([W * 0.14, H * 0.74, W * 0.86, H * 0.93], fill=water_c)
+        for px in (0.28, 0.42, 0.56, 0.70):
+            d.line([(W * px, H * 0.70), (W * px, H * 0.82)], fill=ink, width=lw_t)
+        d.rectangle([W * 0.22, H * 0.64, W * 0.78, H * 0.73], fill=ochre_l, outline=ink, width=lw)
+        _rect_facade(W * 0.36, H * 0.44, W * 0.64, H * 0.64, ochre_l, ochre_d, 0.35)
+        _spire(W * 0.50, H * 0.44, W * 0.16, H * 0.16, (152, 108, 76, 242), (114, 78, 54, 244))
+
+    elif kind == "atlas_town":
+        # Kompakte Kleinstadt (Aldburg, Calembel, Linhir, Ethring, Tarnost)
+        _soft_hill(0.88, 0.38, 0.08, hill_l, hill_d)
+        _rect_facade(W * 0.24, H * 0.58, W * 0.76, by, stone_l, stone_d, 0.34)
+        _rect_facade(W * 0.42, H * 0.38, W * 0.58, H * 0.58, stone_l, stone_d, 0.38)
+        _spire(W * 0.50, H * 0.38, W * 0.10, H * 0.12, (154, 108, 76, 242), (112, 76, 52, 244))
+        _arch(W * 0.50, by, W * 0.08, H * 0.12)
+
+    elif kind == "atlas_fort":
+        # Kompakte Festung (Cair Andros, Durthang, Carach Angren)
+        _soft_hill(0.89, 0.38, 0.07, rock_l, rock_d)
+        _rect_facade(W * 0.26, H * 0.54, W * 0.74, by, stone_m, stone_d, 0.38)
+        _crenels(W * 0.26, W * 0.74, H * 0.54, 4, H * 0.05)
+        _rect_facade(W * 0.39, H * 0.30, W * 0.61, H * 0.54, stone_m, stone_d, 0.38)
+        _crenels(W * 0.39, W * 0.61, H * 0.30, 3, H * 0.05)
+        _arch(W * 0.50, by, W * 0.08, H * 0.12)
+
+    elif kind == "atlas_ruin":
+        # Alte Steinruine / Wachturm (Dunharg, Erech, Amon Hen, Framsburg, Carrock)
+        _soft_hill(0.88, 0.38, 0.08, hill_l, hill_d)
+        _rect_facade(W * 0.26, H * 0.56, W * 0.46, by, stone_l, stone_d, 0.38)
+        _rect_facade(W * 0.54, H * 0.40, W * 0.74, by, stone_l, stone_d, 0.38)
+        d.polygon([(W * 0.54, H * 0.40), (W * 0.60, H * 0.28), (W * 0.68, H * 0.35), (W * 0.74, H * 0.40)], fill=stone_d, outline=ink, width=lw_t)
+
+    else:
+        # atlas_harbor (Forlond, Harlond Lindon)
+        _soft_hill(0.89, 0.38, 0.06, stone_m, stone_d)
+        d.rectangle([W * 0.22, H * 0.70, W * 0.78, by], fill=parch_w, outline=ink, width=lw)
+        _rect_facade(W * 0.36, H * 0.34, W * 0.54, H * 0.70, parch_w, parch_s, 0.36)
+        _spire(W * 0.45, H * 0.34, W * 0.10, H * 0.14, gondor_b, (48, 72, 102, 244))
 
     return _down(img, w, h)
 
@@ -1337,47 +2245,226 @@ def make_relic_ancient(variant=0, size=(38, 34), mode="papier"):
     return _down(img, w, h)
 
 
+def _recolor_for_nacht(img):
+    """Wandelt regionale Sprites/Vignetten in warmen Kupferstich für dunklen Nachtgrund um."""
+    import numpy as np
+    arr = np.array(img, dtype=np.float32)
+    a = arr[:, :, 3]
+    vis = a > 2.0
+    if not np.any(vis):
+        return img
+    rgb = arr[:, :, :3]
+    mx = rgb.max(axis=2)
+    mn = rgb.min(axis=2)
+    lum = (0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]) / 255.0
+    sat = np.where(mx > 1e-3, (mx - mn) / np.maximum(1.0, mx), 0.0)
+
+    out = rgb.copy()
+    dark_ink = vis & (lum < 0.34) & (sat < 0.42)
+    if np.any(dark_ink):
+        t = np.clip((0.34 - lum[dark_ink]) / 0.34, 0.0, 1.0)
+        out[dark_ink, 0] = 154.0 + 66.0 * t
+        out[dark_ink, 1] = 146.0 + 62.0 * t
+        out[dark_ink, 2] = 128.0 + 54.0 * t
+
+    bright_paper = vis & (lum > 0.62) & (sat < 0.24)
+    if np.any(bright_paper):
+        out[bright_paper, 0] = 98.0 + (rgb[bright_paper, 0] - 160.0) * 0.28
+        out[bright_paper, 1] = 92.0 + (rgb[bright_paper, 1] - 160.0) * 0.28
+        out[bright_paper, 2] = 80.0 + (rgb[bright_paper, 2] - 160.0) * 0.26
+
+    mid = vis & (~dark_ink) & (~bright_paper)
+    if np.any(mid):
+        scale_c = np.where(sat[mid] >= 0.24, 0.68, 0.58)[:, None]
+        out[mid] = rgb[mid] * scale_c + 16.0
+
+    arr[:, :, :3] = np.clip(out, 0.0, 255.0)
+    return Image.fromarray(arr.astype(np.uint8))
+
+
+def make_barad_dur_landmark(size=(108, 132), mode="papier"):
+    """Weltkoordinaten-Wahrzeichen Barad-dûr (Dunkler Turm) im exakten Kupferstich-/Atlas-Stil
+    und derselben Mordor-Farbpalette wie die Aschengebirgs-Felsen:
+      - Standlinie bei 0.84*H, Krone zwischen den Doppelhörnern exakt bei (0.50*W, 0.14*H).
+      - Organische Mordor-Basalt-Felsausläufer am Fuß (kein aufgesetztes Oval).
+    """
+    if mode == "nacht":
+        return _recolor_for_nacht(make_barad_dur_landmark(size=size, mode="papier"))
+
+    ss = 4
+    w, h = size
+    W, H = w * ss, h * ss
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    is_color = (mode == "farbe")
+    rock_l = (86, 76, 76, 252) if is_color else (142, 128, 118, 250)
+    rock_s = (50, 42, 44, 252) if is_color else (82, 68, 60, 250)
+    rock_d = (28, 22, 24, 254) if is_color else (52, 42, 38, 252)
+    iron_l = (78, 70, 72, 252) if is_color else (106, 94, 88, 250)
+    iron_m = (52, 46, 48, 252) if is_color else (74, 64, 60, 250)
+    iron_d = (28, 22, 26, 254) if is_color else (44, 36, 34, 252)
+    ink = (20, 16, 18, 248) if is_color else (34, 26, 20, 244)
+    ink_s = (46, 36, 36, 205) if is_color else (64, 52, 44, 195)
+    ember = (210, 68, 26, 220)
+    lw = max(2, int(round(1.05 * ss)))
+    lw_t = max(1, int(round(0.72 * ss)))
+    by = H * 0.84
+
+    # 1. Organische Basalt-Felsausläufer links & rechts, die weich ins Gorgoroth-Gelände auslaufen
+    for side in (-1.0, 1.0):
+        pts_sp = [
+            (W * (0.50 + side * 0.14), H * 0.62),
+            (W * (0.50 + side * 0.30), H * 0.72),
+            (W * (0.50 + side * 0.46), H * 0.83),
+            (W * (0.50 + side * 0.18), H * 0.87),
+        ]
+        d.polygon(pts_sp, fill=rock_l if side < 0 else rock_s, outline=ink_s, width=lw_t)
+        d.line([(W * (0.50 + side * 0.18), H * 0.66), (W * (0.50 + side * 0.38), H * 0.81)], fill=ink, width=lw_t)
+    # Vorderer zerklüfteter Felsrücken am Fuß
+    base_rock = [
+        (W * 0.10, H * 0.85), (W * 0.24, H * 0.68), (W * 0.50, H * 0.60),
+        (W * 0.76, H * 0.69), (W * 0.90, H * 0.84), (W * 0.70, H * 0.89),
+        (W * 0.30, H * 0.89),
+    ]
+    d.polygon(base_rock, fill=rock_l)
+    d.polygon([(W * 0.50, H * 0.60), (W * 0.76, H * 0.69), (W * 0.90, H * 0.84), (W * 0.70, H * 0.89), (W * 0.50, H * 0.89)], fill=rock_d)
+    # Feine Felsschraffur auf dem Sockel
+    for k in range(5):
+        fy = H * (0.66 + k * 0.04)
+        d.line([(W * 0.54, fy), (W * (0.64 + k * 0.04), fy + H * 0.04)], fill=ink, width=lw_t)
+    d.polygon(base_rock[:5], outline=ink, width=lw)
+
+    # 2. Breite untere Eisenbastion mit schrägen gotischen Strebepfeilern & Flankentürmchen
+    bastion = [(W * 0.25, by), (W * 0.30, H * 0.52), (W * 0.70, H * 0.52), (W * 0.75, by)]
+    d.polygon(bastion, fill=iron_l)
+    d.polygon([(W * 0.50, H * 0.52), (W * 0.70, H * 0.52), (W * 0.75, by), (W * 0.50, by)], fill=iron_d)
+    d.polygon(bastion, outline=ink, width=lw)
+
+    for s_dir in (-1.0, 1.0):
+        bx = 0.50 + s_dir * 0.22
+        butt = [(W * (0.50 + s_dir * 0.27), by), (W * (0.50 + s_dir * 0.21), H * 0.43), (W * (0.50 + s_dir * 0.14), H * 0.54)]
+        d.polygon(butt, fill=iron_m if s_dir < 0 else iron_d, outline=ink, width=lw_t)
+        tur = [(W * (bx - 0.032), H * 0.52), (W * bx, H * 0.39), (W * (bx + 0.032), H * 0.52)]
+        d.polygon(tur, fill=iron_m if s_dir < 0 else iron_d, outline=ink, width=lw_t)
+        d.rectangle([W * (0.50 + s_dir * 0.145 - 0.009), H * 0.62, W * (0.50 + s_dir * 0.145 + 0.009), H * 0.67], fill=ember)
+
+    # Scharfe Eisenzinnen auf der Hauptbastion
+    for zx in (0.37, 0.435, 0.50, 0.565, 0.63):
+        d.polygon([(W * (zx - 0.018), H * 0.52), (W * zx, H * 0.475), (W * (zx + 0.018), H * 0.52)],
+                  fill=iron_m if zx <= 0.50 else iron_d, outline=ink, width=lw_t)
+
+    # 3. Mittelgeschoss & schlanker, hoch aufragender gerippter Hauptturm
+    mid_b = [(W * 0.38, H * 0.52), (W * 0.41, H * 0.38), (W * 0.59, H * 0.38), (W * 0.62, H * 0.52)]
+    d.polygon(mid_b, fill=iron_l)
+    d.polygon([(W * 0.50, H * 0.38), (W * 0.59, H * 0.38), (W * 0.62, H * 0.52), (W * 0.50, H * 0.52)], fill=iron_d)
+    d.polygon(mid_b, outline=ink, width=lw)
+
+    spire = [(W * 0.415, H * 0.39), (W * 0.445, H * 0.20), (W * 0.555, H * 0.20), (W * 0.585, H * 0.39)]
+    d.polygon(spire, fill=iron_l)
+    d.polygon([(W * 0.50, H * 0.20), (W * 0.555, H * 0.20), (W * 0.585, H * 0.39), (W * 0.50, H * 0.39)], fill=iron_d)
+    d.polygon(spire, outline=ink, width=lw)
+    # Vertikale Eisenrippen & Glut-Schlitzfenster
+    d.line([(W * 0.465, H * 0.21), (W * 0.450, H * 0.50)], fill=(116, 106, 108, 195), width=lw_t)
+    d.rectangle([W * 0.491, H * 0.28, W * 0.509, H * 0.33], fill=ember)
+    # Tiefes Eisentor am Fuß
+    d.polygon([(W * 0.455, by), (W * 0.460, H * 0.74), (W * 0.50, H * 0.70), (W * 0.540, H * 0.74), (W * 0.545, by)],
+              fill=(14, 10, 12, 248), outline=ink_s, width=lw_t)
+
+    # 4. Geschwungene Doppelhörner an der Krone (Zentrum exakt bei (W * 0.50, H * 0.14))
+    for s_dir in (-1.0, 1.0):
+        horn = [
+            (W * (0.50 + s_dir * 0.052), H * 0.21),
+            (W * (0.50 + s_dir * 0.105), H * 0.145),
+            (W * (0.50 + s_dir * 0.082), H * 0.075),
+            (W * (0.50 + s_dir * 0.062), H * 0.145),
+            (W * (0.50 + s_dir * 0.022), H * 0.195),
+        ]
+        d.polygon(horn, fill=iron_m if s_dir < 0 else iron_d, outline=ink, width=lw)
+    # Zarter Glutkern zwischen den Hörnern
+    d.ellipse([W * 0.445, H * 0.105, W * 0.555, H * 0.175], fill=(196, 56, 22, 105))
+    d.ellipse([W * 0.475, H * 0.122, W * 0.525, H * 0.158], fill=(244, 128, 36, 165))
+
+    return _down(img, w, h)
+
+
 def build_regional_symbol_bank(mode="papier"):
     """Liefert alle regionalen Kleinsymbole, Vorzeit-Wahrzeichen & kulturspezifischen Dorfstile für sym_bank."""
-    return {
-        "village_shire":       [make_village_shire(i, mode=mode) for i in range(6)],
-        "village_rohan":       [make_village_rohan(i, mode=mode) for i in range(6)],
-        "village_gondor":      [make_village_gondor(i, mode=mode) for i in range(6)],
-        "village_harad":       [make_village_harad(i, mode=mode) for i in range(6)],
-        "village_rhun":        [make_village_rhun(i, mode=mode) for i in range(6)],
-        "ruin_arnor":          [make_ruin_arnor(i, mode=mode) for i in range(6)],
-        "ruin_elven":          [make_ruin_elven(i, mode=mode) for i in range(6)],
-        "relic_ancient":       [make_relic_ancient(i, mode=mode) for i in range(6)],
-        "elven_spire":         [make_elven_spire(i, mode=mode) for i in range(6)],
-        "barrow_eriador":      [make_barrow_eriador(i, mode=mode) for i in range(6)],
-        "angmar_spire":        [make_angmar_spire(i, mode=mode) for i in range(6)],
-        "barrow_rohan":        [make_barrow_rohan(i, mode=mode) for i in range(6)],
-        "vineyard":            [make_vineyard(i, mode=mode) for i in range(6)],
-        "oasis":               [make_oasis(i, mode=mode) for i in range(6)],
-        "desert_mesa":         [make_desert_mesa(i, mode=mode) for i in range(6)],
-        "ice_floe":            [make_ice_floe(i, mode=mode) for i in range(6)],
-        "landmark_weathertop": [make_weathertop_landmark(mode=mode)],
-        "landmark_elostirion": [make_ancient_landmark("elostirion", mode=mode)],
-        "landmark_annuminas":  [make_ancient_landmark("annuminas", mode=mode)],
-        "landmark_fornost":    [make_ancient_landmark("fornost", mode=mode)],
-        "landmark_ost_edhil":  [make_ancient_landmark("ost_in_edhil", mode=mode)],
-        "landmark_tharbad":    [make_ancient_landmark("tharbad", mode=mode)],
-        "landmark_carn_dum":   [make_ancient_landmark("carn_dum", mode=mode)],
+    src_mode = "papier" if mode == "nacht" else mode
+    bank = {
+        "village_shire":       [make_village_shire(i, mode=src_mode) for i in range(6)],
+        "village_rohan":       [make_village_rohan(i, mode=src_mode) for i in range(6)],
+        "village_gondor":      [make_village_gondor(i, mode=src_mode) for i in range(6)],
+        "village_harad":       [make_village_harad(i, mode=src_mode) for i in range(6)],
+        "village_rhun":        [make_village_rhun(i, mode=src_mode) for i in range(6)],
+        "ruin_arnor":          [make_ruin_arnor(i, mode=src_mode) for i in range(6)],
+        "ruin_elven":          [make_ruin_elven(i, mode=src_mode) for i in range(6)],
+        "relic_ancient":       [make_relic_ancient(i, mode=src_mode) for i in range(6)],
+        "elven_spire":         [make_elven_spire(i, mode=src_mode) for i in range(6)],
+        "barrow_eriador":      [make_barrow_eriador(i, mode=src_mode) for i in range(6)],
+        "angmar_spire":        [make_angmar_spire(i, mode=src_mode) for i in range(6)],
+        "barrow_rohan":        [make_barrow_rohan(i, mode=src_mode) for i in range(6)],
+        "vineyard":            [make_vineyard(i, mode=src_mode) for i in range(6)],
+        "oasis":               [make_oasis(i, mode=src_mode) for i in range(6)],
+        "desert_mesa":         [make_desert_mesa(i, mode=src_mode) for i in range(6)],
+        "ice_floe":            [make_ice_floe(i, mode=src_mode) for i in range(6)],
+        "landmark_weathertop": [make_weathertop_landmark(size=(72, 56), mode=mode)],
+        "landmark_elostirion": [make_ancient_landmark("elostirion", size=(68, 54), mode=src_mode)],
+        "landmark_annuminas":  [make_ancient_landmark("annuminas", size=(68, 54), mode=src_mode)],
+        "landmark_fornost":    [make_ancient_landmark("fornost", size=(68, 54), mode=src_mode)],
+        "landmark_ost_edhil":  [make_ancient_landmark("ost_in_edhil", size=(68, 54), mode=src_mode)],
+        "landmark_tharbad":    [make_ancient_landmark("tharbad", size=(72, 56), mode=src_mode)],
+        "landmark_carn_dum":   [make_ancient_landmark("carn_dum", size=(72, 58), mode=src_mode)],
+        "landmark_helms_deep":      [make_city_landmark("helms_deep", size=(76, 60), mode=src_mode)],
+        "landmark_minas_tirith":    [make_city_landmark("minas_tirith", size=(66, 56), mode=src_mode)],
+        "landmark_isengard":        [make_city_landmark("isengard", size=(74, 62), mode=src_mode)],
+        "landmark_edoras":          [make_city_landmark("edoras", size=(74, 58), mode=src_mode)],
+        "landmark_minas_morgul":    [make_city_landmark("minas_morgul", size=(68, 56), mode=src_mode)],
+        "landmark_rivendell":       [make_city_landmark("rivendell", size=(74, 58), mode=src_mode)],
+        "landmark_lothlorien":      [make_city_landmark("lothlorien", size=(74, 58), mode=src_mode)],
+        "landmark_elvenking_halls": [make_city_landmark("elvenking_halls", size=(78, 58), mode=src_mode)],
+        "landmark_grey_havens":     [make_city_landmark("grey_havens", size=(76, 58), mode=src_mode)],
+        "landmark_dol_amroth":      [make_city_landmark("dol_amroth", size=(76, 62), mode=src_mode)],
+        "landmark_dol_guldur":      [make_city_landmark("dol_guldur", size=(72, 56), mode=src_mode)],
+        "landmark_osgiliath":       [make_city_landmark("osgiliath", size=(64, 48), mode=src_mode)],
+        "landmark_black_gate":      [make_city_landmark("black_gate", size=(78, 56), mode=src_mode)],
+        "landmark_umbar":           [make_city_landmark("umbar", size=(72, 56), mode=src_mode)],
+        "landmark_hobbiton":        [make_city_landmark("hobbiton", size=(68, 54), mode=src_mode)],
+        "landmark_bree":            [make_city_landmark("bree", size=(68, 54), mode=src_mode)],
+        "landmark_pelargir":        [make_city_landmark("pelargir", size=(68, 54), mode=src_mode)],
+        "landmark_ghost_pass":      [make_city_landmark("ghost_pass", size=(54, 44), mode=src_mode)],
+        "landmark_argonath":        [make_city_landmark("argonath", size=(62, 52), mode=src_mode)],
+        "landmark_cirith_ungol":    [make_city_landmark("cirith_ungol", size=(60, 50), mode=src_mode)],
+        "landmark_dwarven_gate":    [make_city_landmark("dwarven_gate", size=(64, 50), mode=mode)],
+        "landmark_dale":            [make_city_landmark("dale", size=(60, 48), mode=src_mode)],
+        "landmark_laketown":        [make_city_landmark("laketown", size=(60, 48), mode=src_mode)],
+        "landmark_atlas_town":      [make_city_landmark("atlas_town", size=(52, 42), mode=src_mode)],
+        "landmark_atlas_fort":      [make_city_landmark("atlas_fort", size=(52, 42), mode=src_mode)],
+        "landmark_atlas_ruin":      [make_city_landmark("atlas_ruin", size=(52, 42), mode=src_mode)],
+        "landmark_atlas_harbor":    [make_city_landmark("atlas_harbor", size=(52, 42), mode=src_mode)],
     }
+    if mode == "nacht":
+        for k, lst in bank.items():
+            if k in ("landmark_weathertop", "landmark_dwarven_gate"):
+                continue
+            bank[k] = [_recolor_for_nacht(im) for im in lst]
+    return bank
 
 
 def build_regional_vignettes(mode="papier", scale=2):
     """Große, direkt in die Karte eingebettete Tolkien-Folio-Vignetten (nur auf Land).
     Liefert Liste von `(x_2x, y_2x, pil_rgba, name)` — frei von Symbol-/Fluss-Überlagerung!
     """
-    return [
+    src_mode = "papier" if mode == "nacht" else mode
+    items = [
         # 3 Drachen im Drachengebiet nordöstlich des Erebor & um die Grauen Berge
-        (4590.0 * scale, 650.0 * scale,  make_withered_dragon(142 * scale, mode=mode),                   "withered_dragon"),
-        (4190.0 * scale, 610.0 * scale,  make_soaring_dragon(118 * scale, mode=mode, cold=True),         "grey_mtns_cold_drake"),
-        (4815.0 * scale, 695.0 * scale,  make_soaring_dragon(112 * scale, mode=mode, cold=False, flip_x=True), "east_wyrm"),
+        (4590.0 * scale, 650.0 * scale,  make_withered_dragon(142 * scale, mode=src_mode),                   "withered_dragon"),
+        (4190.0 * scale, 610.0 * scale,  make_soaring_dragon(118 * scale, mode=src_mode, cold=True),         "grey_mtns_cold_drake"),
+        (4815.0 * scale, 695.0 * scale,  make_soaring_dragon(112 * scale, mode=src_mode, cold=False, flip_x=True), "east_wyrm"),
         # 2 Mûmakil-Herden in offenen Ebenen von Nah-Harad & Mûmakan
-        (4460.0 * scale, 2760.0 * scale, make_mumakil_train(134 * scale, mode=mode),                     "harad_mumakil"),
-        (5280.0 * scale, 4180.0 * scale, make_mumakil_train(138 * scale, mode=mode),                     "mumakan_mumakil"),
-        # Ostling-Wagenlager in Rhûn
-        (5135.0 * scale, 1480.0 * scale, make_rhun_nomads(118 * scale, mode=mode),                       "rhun_nomads"),
+        (4460.0 * scale, 2760.0 * scale, make_mumakil_train(134 * scale, mode=src_mode),                     "harad_mumakil"),
+        (5280.0 * scale, 4180.0 * scale, make_mumakil_train(138 * scale, mode=src_mode),                     "mumakan_mumakil"),
     ]
+    if mode == "nacht":
+        return [(x, y, _recolor_for_nacht(im), nm) for x, y, im, nm in items]
+    return items

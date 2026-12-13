@@ -15,11 +15,11 @@
     "tinte_wasser": [38, 72, 80],
     "meer_tief": [132, 150, 144],
     "meer_kueste": [112, 133, 129],
-    "see": [108, 148, 162],
-    "fluss_gross": [102, 146, 164],
-    "fluss_linie": [40, 74, 94],
-    "fluss_kern": [118, 168, 188],
-    "welle": [62, 54, 44],
+    "see": [116, 142, 148],
+    "fluss_gross": [116, 140, 144],
+    "fluss_linie": [52, 66, 70],
+    "fluss_kern": [138, 160, 162],
+    "welle": [68, 58, 46],
     "strasse": [86, 66, 48],
     "gelaende_washes": {
       "wueste": [222, 202, 164, 0.36],
@@ -50,5 +50,89 @@
     "wald_dschungel_min_abstand_1x": 8.8,
     "sumpf_min_abstand_1x": 14.5,
     "wueste_min_abstand_1x": 30.0
+  },
+  "schrift_stufen": {
+    "_beschreibung": "Vier typografische Hierarchie-Stufen für Paket F.4 (Reiche, Landschaften, Städte/Hauptorte, Mikro-Details).",
+    "major_journey_cities": [
+      "Hobbingen", "Hobbiton", "Bree", "Bruchtal", "Rivendell",
+      "Moria-Westtor", "West Gate", "Moria-Osttor", "East Gate",
+      "Caras Galadhon", "Edoras", "Helms Klamm", "Helm's Deep",
+      "Isengart", "Isengard", "Minas Tirith", "Osgiliath",
+      "Minas Morgul", "Barad-dûr", "Schicksalsberg", "Mount Doom"
+    ],
+    "tiers": {
+      "stufe_1_reich": {
+        "types": ["reich", "meer"],
+        "font": "serif_bold",
+        "uppercase_types": ["reich"],
+        "max_px": {"reich": 34, "meer": 32}
+      },
+      "stufe_2_landschaft": {
+        "types": ["region", "wald", "gebirge", "subregion"],
+        "font": "serif",
+        "italic_types": ["wald", "gebirge"],
+        "max_px": {"region": 20, "wald": 20, "gebirge": 20, "subregion": 15}
+      },
+      "stufe_3_stadt": {
+        "major_px": 13,
+        "minor_px": 12,
+        "village_px": 11
+      },
+      "stufe_4_detail": {
+        "types": ["fluss", "tal", "notiz"],
+        "font": "serif_italic",
+        "max_px": {"fluss": 13, "tal": 12, "notiz": 11}
+      }
+    },
+    "styles": {
+      "papier": {
+        "fg": [46, 32, 22],
+        "halo": [216, 202, 174],
+        "on_dark_fg": [246, 238, 214],
+        "on_dark_halo": [42, 34, 24],
+        "on_dark_sub_fg": [242, 234, 210],
+        "on_dark_tal_fg": [234, 226, 202],
+        "on_dark_notiz_fg": [224, 216, 194],
+        "meer_fg": [16, 40, 52],
+        "meer_halo": [206, 222, 218],
+        "fluss_fg": [34, 58, 70],
+        "sub_fg": [62, 44, 30],
+        "tal_fg": [68, 52, 38],
+        "notiz_fg": [78, 60, 44],
+        "stadt_fg": [36, 24, 14],
+        "stadt_halo": [220, 206, 178]
+      },
+      "farbe": {
+        "fg": [32, 22, 16],
+        "halo": [198, 196, 160],
+        "on_dark_fg": [244, 234, 206],
+        "on_dark_halo": [22, 16, 16],
+        "on_dark_sub_fg": [238, 228, 200],
+        "on_dark_tal_fg": [230, 220, 194],
+        "on_dark_notiz_fg": [220, 210, 184],
+        "meer_fg": [252, 254, 255],
+        "meer_halo": [16, 36, 58],
+        "fluss_fg": [236, 248, 255],
+        "sub_fg": [44, 32, 22],
+        "tal_fg": [46, 36, 28],
+        "notiz_fg": [58, 46, 36],
+        "stadt_fg": [36, 24, 14],
+        "stadt_halo": [204, 200, 166]
+      },
+      "nacht": {
+        "fg": [236, 226, 200],
+        "halo": [18, 16, 14],
+        "on_dark_fg": [240, 230, 204],
+        "on_dark_halo": [14, 14, 18],
+        "meer_fg": [186, 212, 228],
+        "meer_halo": [14, 20, 28],
+        "fluss_fg": [194, 218, 232],
+        "sub_fg": [224, 214, 188],
+        "tal_fg": [212, 202, 178],
+        "notiz_fg": [196, 186, 164],
+        "stadt_fg": [236, 226, 202],
+        "stadt_halo": [18, 16, 14]
+      }
+    }
   }
 }

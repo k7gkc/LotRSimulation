@@ -9,6 +9,7 @@
     {
       "id": "moria_west_gate",
       "kind": "moria_gate",
+      "tooltip_side": "left",
       "x": 3626.0,
       "y": 1309.5,
       "size_px": 94,

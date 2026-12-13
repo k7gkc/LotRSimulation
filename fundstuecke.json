@@ -1,0 +1,264 @@
+{
+  "_beschreibung": "Kuratierte Fundstücke entlang der Hauptreise durch Mittelerde (Paket F.3): mindestens 4 je Hauptregion in 1x-Koordinaten (8192 x 5632), eigene Texte ohne Buchzitate, zweisprachig DE/EN.",
+  "regions": {
+    "auenland":     {"de": "Auenland",     "en": "The Shire"},
+    "bree":         {"de": "Breeland",     "en": "Bree-land"},
+    "wetterspitze": {"de": "Wetterspitze", "en": "Weathertop"},
+    "bruchtal":     {"de": "Bruchtal",     "en": "Rivendell"},
+    "nebelgebirge": {"de": "Nebelgebirge & Anduin", "en": "Misty Mountains & Anduin"},
+    "moria":        {"de": "Moria",        "en": "Moria"},
+    "lorien":       {"de": "Lothlórien",   "en": "Lothlórien"},
+    "anduin":       {"de": "Anduin",       "en": "Anduin"},
+    "rohan":        {"de": "Rohan",        "en": "Rohan"},
+    "gondor":       {"de": "Gondor",       "en": "Gondor"},
+    "ithilien":     {"de": "Ithilien",     "en": "Ithilien"},
+    "mordor":       {"de": "Mordor",       "en": "Mordor"}
+  },
+  "items": [
+    {
+      "id": "three_farthing_stone", "region": "auenland", "x": 3015.0, "y": 1054.0, "min_zoom": 2.65, "icon": "stone",
+      "name": {"de": "Dreiviertelstein", "en": "Three-Farthing Stone"},
+      "text": {"de": "Alter Grenzstein an der Großen Oststraße, an dem Nord-, Ost-, West- und Südviertel des Auenlands aneinandergrenzen.", "en": "Ancient boundary stone beside the Great East Road where the Farthings of the Shire meet."}
+    },
+    {
+      "id": "green_dragon_bywater", "region": "auenland", "x": 3004.0, "y": 1043.0, "min_zoom": 2.85, "icon": "inn",
+      "name": {"de": "Der Grüne Drache", "en": "The Green Dragon"},
+      "text": {"de": "Geselliges Gasthaus am Wasserlauf von Wasserau, geschätzt für kühles Bier und Nachrichten aus dem ganzen Auenland.", "en": "Lively wayside inn in Bywater, prized for cold ale and gossip from every corner of the Shire."}
+    },
+    {
+      "id": "bucklebury_ferry", "region": "auenland", "x": 3067.0, "y": 1068.0, "min_zoom": 2.70, "icon": "ferry",
+      "name": {"de": "Bockenburg-Fähre", "en": "Bucklebury Ferry"},
+      "text": {"de": "Flache Holzfähre über den trägen Baranduin zwischen dem Ostviertel und dem Herrenhaus von Bockland.", "en": "Flat timber ferry crossing the broad Brandywine between the Eastfarthing and Buckland."}
+    },
+    {
+      "id": "old_man_willow", "region": "auenland", "x": 3098.0, "y": 1076.0, "min_zoom": 2.75, "icon": "tree",
+      "name": {"de": "Weidenwinde im Alten Wald", "en": "Withywindle in the Old Forest"},
+      "text": {"de": "Trübes Waldflüsschen im Schatten uralter Weiden, deren knorrige Wurzeln den Pfad entlang des Ufers verengen.", "en": "Dark woodland stream shaded by ancient willows whose gnarled roots crowd the mossy bank."}
+    },
+
+    {
+      "id": "prancing_pony", "region": "bree", "x": 3205.2, "y": 1063.0, "min_zoom": 2.65, "icon": "inn",
+      "name": {"de": "Zum Tänzelnden Pony", "en": "The Prancing Pony"},
+      "text": {"de": "Dreigeschossige Herberge am Schnittpunkt zweier uralter Heerstraßen, in der Menschen, Zwerge und Hobbits einkehren.", "en": "Three-storied inn at the crossroads of ancient ways where Men, Dwarves, and Hobbits share the hearth."}
+    },
+    {
+      "id": "chetwood_trail", "region": "bree", "x": 3242.0, "y": 1030.0, "min_zoom": 2.85, "icon": "tree",
+      "name": {"de": "Chetwald bei Archet", "en": "Chetwood near Archet"},
+      "text": {"de": "Dichter Laub- und Mischwald nordöstlich von Bree, durch den Waldläufer Reisende abseits der Hauptstraße führen.", "en": "Tangled woodland northeast of Bree offering hidden tracks away from the watch on the East Road."}
+    },
+    {
+      "id": "midgewater_pools", "region": "bree", "x": 3264.0, "y": 1018.0, "min_zoom": 2.75, "icon": "pool",
+      "name": {"de": "Mückenwassermoore", "en": "Midgewater Marshes"},
+      "text": {"de": "Nebelverhangene Riedsenke östlich des Chetwalds, durchzogen von unsicheren Trittpfaden über torfigem Grund.", "en": "Mist-hung reed fens east of Chetwood crossed only by shifting paths over peaty ground."}
+    },
+    {
+      "id": "greenway_crossroads", "region": "bree", "x": 3186.0, "y": 1054.0, "min_zoom": 2.75, "icon": "stone",
+      "name": {"de": "Kreuzung am Grünweg", "en": "Crossroads of the Greenway"},
+      "text": {"de": "Grasüberwucherte Nord-Süd-Straße aus der Königszeit Arnors, auf der verstreute Reisende aus dem Süden heraufziehen.", "en": "Grass-grown northern road from the days of Arnor where scattered wayfarers still trudge northward."}
+    },
+
+    {
+      "id": "amon_sul_ring", "region": "wetterspitze", "x": 3350.0, "y": 1054.0, "min_zoom": 2.65, "icon": "ruin",
+      "name": {"de": "Ringmauer von Amon Sûl", "en": "Ring-wall of Amon Sûl"},
+      "text": {"de": "Zerfallener Steinkranz auf dem Gipfel der Wetterspitze, einst Hauptwarte des Palantír von Arnor.", "en": "Shattered stone ring atop Weathertop, once the great watch-tower housing a seeing-stone of Arnor."}
+    },
+    {
+      "id": "last_bridge_mitheithel", "region": "wetterspitze", "x": 3494.2, "y": 1072.0, "min_zoom": 2.70, "icon": "bridge",
+      "name": {"de": "Die Letzte Brücke", "en": "The Last Bridge"},
+      "text": {"de": "Alte dreibögige Steinbrücke über den Weißquell, jenseits der die einsamen Trollhöhen bis Bruchtal ansteigen.", "en": "Ancient three-arched stone span over the Hoarwell marking the entry to the lonely Trollshaws."}
+    },
+    {
+      "id": "stone_trolls_clearing", "region": "wetterspitze", "x": 3562.0, "y": 1046.0, "min_zoom": 2.80, "icon": "statue",
+      "name": {"de": "Versteinerte Trolle", "en": "Stone Trolls' Clearing"},
+      "text": {"de": "Abgelegene Waldlichtung in den Trollhöhen, auf der drei gewaltige Steingestalten vom Morgenlicht gebannt wurden.", "en": "Hidden glade in the Trollshaws where three hulking figures stand frozen into mossy stone."}
+    },
+    {
+      "id": "weather_hills_cairn", "region": "wetterspitze", "x": 3294.0, "y": 996.0, "min_zoom": 2.80, "icon": "ruin",
+      "name": {"de": "Höhenwarte der Wetterberge", "en": "Weather Hills Watch-Cairn"},
+      "text": {"de": "Windumtoster Ausblickpunkt längs des Hügelkamms, über den der Blick frei über die weiten Ebenen Arnors schweift.", "en": "Wind-scoured ridge lookout commanding sweeping views across the empty plains of Arnor."}
+    },
+
+    {
+      "id": "bruinen_ford_fund", "region": "bruchtal", "x": 3602.1, "y": 1082.0, "min_zoom": 2.65, "icon": "ford",
+      "name": {"de": "Furt des Bruinen", "en": "Ford of Bruinen"},
+      "text": {"de": "Steinige Flussquerung unterhalb des engen Tals, bewacht von der verborgenen Macht Elronds gegen eindringende Feinde.", "en": "Stony river crossing below the hidden valley, guarded by the waters under Elrond's command."}
+    },
+    {
+      "id": "last_homely_house", "region": "bruchtal", "x": 3662.0, "y": 1064.0, "min_zoom": 2.75, "icon": "tower",
+      "name": {"de": "Letztes Heimeliges Haus", "en": "The Last Homely House"},
+      "text": {"de": "Terrassierter Zufluchtsort tief in der Schlucht von Imladris, gefüllt mit alten Liedern, Chroniken und Heilung.", "en": "Terraced refuge deep in the cleft of Imladris, rich in ancient lore, music, and counsel."}
+    },
+    {
+      "id": "elronds_council_terrace", "region": "bruchtal", "x": 3648.0, "y": 1078.0, "min_zoom": 2.95, "icon": "ruin",
+      "name": {"de": "Säulenhof des Rats", "en": "Council Porch of Imladris"},
+      "text": {"de": "Helle Steinveranda über den Wasserfällen von Bruchtal, auf der die Vertreter der Freien Völker im Herbst zusammentraten.", "en": "Stone colonnade overlooking the waterfalls of Rivendell where envoys of the Free Peoples met in council."}
+    },
+    {
+      "id": "redhorn_approach", "region": "bruchtal", "x": 3648.0, "y": 1244.0, "min_zoom": 2.75, "icon": "pass", "tooltip_side": "left",
+      "name": {"de": "Anstieg zum Rothornpass", "en": "Redhorn Gate Approach"},
+      "text": {"de": "Steiler Gebirgspfad am Fuß des Caradhras, auf dem Stürme den Übergang über das Nebelgebirge erzwingen können.", "en": "Steep mountain trail beneath Caradhras where fierce winter storms often bar the high pass."}
+    },
+    {
+      "id": "goblin_town_caves", "region": "nebelgebirge", "x": 3824.0, "y": 1026.0, "min_zoom": 2.75, "icon": "cave",
+      "name": {"de": "Höhlen des Goblinkönigs", "en": "Goblin-town Caves"},
+      "text": {"de": "Finsteres Stollenwerk tief unter dem Hohen Pass im Nebelgebirge, in dem einst Thorins Gemeinschaft vor den Orks floh.", "en": "Dark labyrinth of caverns beneath the High Pass where Thorin's company escaped the Great Goblin."}
+    },
+    {
+      "id": "the_carrock", "region": "nebelgebirge", "x": 3952.0, "y": 1004.0, "min_zoom": 2.80, "icon": "stone",
+      "name": {"de": "Die Felsenklippe (Carrock)", "en": "The Carrock"},
+      "text": {"de": "Steiler, mitten aus der Strömung des oberen Anduin aufragender Felszacken mit Stufen, auf den die Adler Bilbos Gruppe trugen.", "en": "Steep crag rising amid the upper Anduin with stone-cut steps where the Eagles set down Bilbo's company."}
+    },
+    {
+      "id": "beorns_house", "region": "nebelgebirge", "x": 4004.0, "y": 1028.0, "min_zoom": 2.75, "icon": "inn",
+      "name": {"de": "Beorns Haus", "en": "Beorn's Hall"},
+      "text": {"de": "Großes Holz-Langhaus mit Eichenhecke und Bienenstöcken östlich des Anduin, Zuflucht bei Beorn dem Hautwechsler.", "en": "Great timber hall ringed by oak hedges and bee-pastures east of the Anduin, home of Beorn the skin-changer."}
+    },
+
+    {
+      "id": "doors_of_durin_fund", "region": "moria", "x": 3618.0, "y": 1316.0, "min_zoom": 2.75, "icon": "gate", "tooltip_side": "left",
+      "name": {"de": "Westtor von Moria", "en": "Doors of Durin"},
+      "text": {"de": "Unsichtbares Tor unter zwei uralten Stechpalmen an der schwarzen Seewand, beschrieben mit silbernem Ithildin.", "en": "Concealed archway framed by twin holly trees beside the dark pool, etched with silver mithril lines."}
+    },
+    {
+      "id": "bridge_khazad_dum", "region": "moria", "x": 3678.0, "y": 1300.0, "min_zoom": 2.95, "icon": "bridge",
+      "name": {"de": "Brücke von Khazad-dûm", "en": "Bridge of Khazad-dûm"},
+      "text": {"de": "Schmaler Steinbogen ohne Geländer über einen bodenlosen Abgrund, letzte Verteidigungslinie vor dem Osttor.", "en": "Narrow parapetless span over a bottomless chasm guarding the inner approach to the East-gate."}
+    },
+    {
+      "id": "mirrormere", "region": "moria", "x": 3714.0, "y": 1306.0, "min_zoom": 2.70, "icon": "pool",
+      "name": {"de": "Spiegelsee (Kheled-zâram)", "en": "Mirrormere (Kheled-zâram)"},
+      "text": {"de": "Stiller, tiefer Bergsee im Schattenbachtal, in dessen klarem Wasser selbst bei Tage die Sterne sichtbar schimmern.", "en": "Still mountain tarn in the Dimrill Dale whose dark mirror reflects the stars even at noon."}
+    },
+    {
+      "id": "durins_stone", "region": "moria", "x": 3710.0, "y": 1291.0, "min_zoom": 2.85, "icon": "stone",
+      "name": {"de": "Durins Stein", "en": "Durin's Stone"},
+      "text": {"de": "Verwitterter Pfeiler am Nordufer des Spiegelsees zur Erinnerung an den Ahnherrn der Langbärte.", "en": "Weathered obelisk beside Mirrormere marking where Durin the Deathless first beheld the valley."}
+    },
+
+    {
+      "id": "cerin_amroth", "region": "lorien", "x": 3802.0, "y": 1336.0, "min_zoom": 2.75, "icon": "tree",
+      "name": {"de": "Cerin Amroth", "en": "Cerin Amroth"},
+      "text": {"de": "Grüner Grashügel inmitten silberner Elanor-Blüten und goldener Mallornbäume im Herzen von Lórien.", "en": "Green mound crowned with elanor blossoms and tall golden mallorns in the heart of Lórien."}
+    },
+    {
+      "id": "caras_galadhon_flets", "region": "lorien", "x": 3822.0, "y": 1352.0, "min_zoom": 2.70, "icon": "tower",
+      "name": {"de": "Flets von Caras Galadhon", "en": "Flets of Caras Galadhon"},
+      "text": {"de": "Hoch in weißen Mallornwipfeln erbaute Wohnhallen hinter tiefem Erdwall, Sitz von Celeborn und Galadriel.", "en": "Treetop platforms nestled high among silver-barked mallorns behind green walls and deep moats."}
+    },
+    {
+      "id": "mirror_of_galadriel", "region": "lorien", "x": 3832.0, "y": 1339.0, "min_zoom": 2.95, "icon": "pool",
+      "name": {"de": "Garten des Spiegels", "en": "Garden of the Mirror"},
+      "text": {"de": "Stiller Brunnenhang südlich der Feste, an dem silbernes Quellwasser in ein flaches Becken gegossen wird.", "en": "Secluded terraced spring south of the city where chill silver water fills a shallow basin."}
+    },
+    {
+      "id": "swan_haven_silverlode", "region": "lorien", "x": 3862.0, "y": 1356.0, "min_zoom": 2.75, "icon": "ferry",
+      "name": {"de": "Schwanenhafen am Silberlauf", "en": "Swan-haven on the Silverlode"},
+      "text": {"de": "Uferzunge bei der Mündung von Celebrant und Anduin, von der die grauen Elbenboote stromabwärts ablegen.", "en": "Wooded river-tongue near the meeting of Silverlode and Anduin where elven boats launch southward."}
+    },
+
+    {
+      "id": "argonath_pillars", "region": "anduin", "x": 4046.0, "y": 1595.0, "min_zoom": 2.65, "icon": "statue",
+      "name": {"de": "Pfeiler der Könige (Argonath)", "en": "Pillars of the Kings (Argonath)"},
+      "text": {"de": "Zwei gewaltige Königsstandbilder aus dunklem Fels zu beiden Seiten des tiefen Tors von Nen Hithoel.", "en": "Twin colossal stone kings hewn from the canyon cliffs flanking the northern gate of Nen Hithoel."}
+    },
+    {
+      "id": "sarn_gebir_rapids", "region": "anduin", "x": 4012.0, "y": 1538.0, "min_zoom": 2.75, "icon": "ford",
+      "name": {"de": "Stromschnellen von Sarn Gebir", "en": "Rapids of Sarn Gebir"},
+      "text": {"de": "Gefährliche Felszähne und wirbelnde Strudel quer durch den Großen Strom nördlich der Emyn Muil.", "en": "Jagged river-fangs and boiling currents blocking boat passage down the Anduin north of Emyn Muil."}
+    },
+    {
+      "id": "tol_brandir", "region": "anduin", "x": 4035.0, "y": 1648.0, "min_zoom": 2.75, "icon": "pass",
+      "name": {"de": "Tol Brandir", "en": "Tol Brandir"},
+      "text": {"de": "Unbestiegener spitzer Felszacken mitten in den tosenden Rauros-Fällen zwischen Amon Hen und Amon Lhaw.", "en": "Unscaled sheer crag rising between the twin watchful hills above the thunder of the Falls of Rauros."}
+    },
+    {
+      "id": "seat_of_seeing", "region": "anduin", "x": 4012.0, "y": 1654.0, "min_zoom": 2.85, "icon": "ruin",
+      "name": {"de": "Sitz des Sehens (Amon Hen)", "en": "Seat of Seeing (Amon Hen)"},
+      "text": {"de": "Alte steinerne Aussichtsplattform hoch über dem Westufer des Rauros, errichtet zur Wacht über die Grenzen Gondors.", "en": "Ancient high stone chair crowning the Hill of Sight above the western cataract of Rauros."}
+    },
+
+    {
+      "id": "fords_of_isen_fund", "region": "rohan", "x": 3538.2, "y": 1608.0, "min_zoom": 2.65, "icon": "ford",
+      "name": {"de": "Furten des Isen", "en": "Fords of Isen"},
+      "text": {"de": "Flache Kieselinsel inmitten des Isen, seit jeher das entscheidende Tor zwischen der Westfold und Isengart.", "en": "Shingle eyot and stone crossings over the Isen guarding the western approaches of Rohan."}
+    },
+    {
+      "id": "meduseld_hall", "region": "rohan", "x": 3680.8, "y": 1692.0, "min_zoom": 2.70, "icon": "tower",
+      "name": {"de": "Meduseld (Goldene Halle)", "en": "Meduseld (Golden Hall)"},
+      "text": {"de": "Weit sichtbare Stroh- und Golddachhalle der Könige von Rohan auf der grünen Terrassenkuppe über Edoras.", "en": "Thatched hall of gold standing high upon the green terrace above the timber palisade of Edoras."}
+    },
+    {
+      "id": "edoras_barrows_fund", "region": "rohan", "x": 3692.0, "y": 1708.0, "min_zoom": 2.75, "icon": "ruin",
+      "name": {"de": "Königsgräber mit Simbelmynë", "en": "King-Mounds of Simbelmynë"},
+      "text": {"de": "Zwei Reihen grasbewachsener Fürstenhügel vor den Toren von Edoras, übersät von weißen Gedächtnisblumen.", "en": "Twin lines of turf barrows outside Edoras carpeted with small white Evermind blossoms."}
+    },
+    {
+      "id": "glittering_caves", "region": "rohan", "x": 3560.0, "y": 1662.0, "min_zoom": 2.80, "icon": "cave",
+      "name": {"de": "Glitzernde Grotten von Aglarond", "en": "Glittering Caves of Aglarond"},
+      "text": {"de": "Weit verzweigte Tropfsteinhallen tief hinter der Hornburg, schimmernd von kristallklarem Bergstein und Seen.", "en": "Vast vaulted caverns behind the Hornburg gleaming with crystal columns and still subterranean pools."}
+    },
+
+    {
+      "id": "beacon_amon_din", "region": "gondor", "x": 4070.0, "y": 1852.0, "min_zoom": 2.70, "icon": "beacon",
+      "name": {"de": "Leuchtfeuer Amon Dîn", "en": "Beacon of Amon Dîn"},
+      "text": {"de": "Erster Signalberg westlich von Minas Tirith auf einem steilen Ausläufer des Drúadan-Kamms entlang der Reichsstraße.", "en": "First warning peak northwest of Minas Tirith watching the old road out of Anórien."}
+    },
+    {
+      "id": "rammas_echor_causeway", "region": "gondor", "x": 4120.0, "y": 1874.0, "min_zoom": 2.70, "icon": "gate",
+      "name": {"de": "Dammforts des Rammas Echor", "en": "Causeway Forts of Rammas Echor"},
+      "text": {"de": "Befestigtes Osttor der weiten Außenmauer des Pelennor gegenüber dem zertrümmerten Westufer von Osgiliath.", "en": "Fortified eastern gatehouse of the Pelennor outwall guarding the high road from Osgiliath."}
+    },
+    {
+      "id": "osgiliath_bridge_fund", "region": "gondor", "x": 4135.5, "y": 1864.0, "min_zoom": 2.75, "icon": "bridge",
+      "name": {"de": "Zerstörte Brücke von Osgiliath", "en": "Broken Bridge of Osgiliath"},
+      "text": {"de": "Gebrochene steinerne Gewölbepfeiler mitten im Hauptarm des Anduin zwischen den Trümmern der alten Hauptstadt.", "en": "Shattered stone bridge-piers jutting from the swift Anduin amidst the ruins of the ancient capital."}
+    },
+    {
+      "id": "stone_of_erech", "region": "gondor", "x": 3664.3, "y": 1782.0, "min_zoom": 2.70, "icon": "stone",
+      "name": {"de": "Stein von Erech", "en": "Stone of Erech"},
+      "text": {"de": "Schwarze, halb in den grünen Hügel versunkene Kugel aus der Seezeit Isildurs am Fuß des Gebirgspasses.", "en": "Black spherical stone set atop the green hill where Isildur once received the oath of the mountain men."}
+    },
+
+    {
+      "id": "henneth_annun_fund", "region": "ithilien", "x": 4148.2, "y": 1762.0, "min_zoom": 2.65, "icon": "cave",
+      "name": {"de": "Henneth Annûn", "en": "Henneth Annûn"},
+      "text": {"de": "Geheimer Felsstollen hinter einem schleiernden Wasserfall, verborgene Zuflucht der Waldläufer von Ithilien.", "en": "Hidden rock chamber behind a falling curtain of sunlit water, secret refuge of the Rangers of Ithilien."}
+    },
+    {
+      "id": "crossroads_ithilien", "region": "ithilien", "x": 4178.0, "y": 1838.0, "min_zoom": 2.70, "icon": "statue",
+      "name": {"de": "Kreuzweg von Ithilien", "en": "Cross-roads of Ithilien"},
+      "text": {"de": "Kreuzung alter Steinstraßen unter gewaltigen Bäumen, an der das gefallene Haupt einer Königsstatue im Moos ruht.", "en": "Ring of tall trees at the junction of southern ways where a crowned stone head lies among the creepers."}
+    },
+    {
+      "id": "cormallen_field", "region": "ithilien", "x": 4130.6, "y": 1791.0, "min_zoom": 2.70, "icon": "tree",
+      "name": {"de": "Feld von Cormallen", "en": "Field of Cormallen"},
+      "text": {"de": "Grüne Waldwiese nahe Cair Andros, auf der das siegreiche Heer nach dem Fall Saurons sein Dankeslager aufschlug.", "en": "Green woodland clearing near Cair Andros where the victorious host celebrated peace after Sauron's fall."}
+    },
+    {
+      "id": "emyn_arnen_hills", "region": "ithilien", "x": 4156.0, "y": 1916.0, "min_zoom": 2.75, "icon": "tower",
+      "name": {"de": "Höhen von Emyn Arnen", "en": "Hills of Emyn Arnen"},
+      "text": {"de": "Begrünter Höhenzug über der Anduin-Schleife gegenüber von Minas Tirith, Stammsitz eines edlen gondorischen Hauses.", "en": "Wooded ridge overlooking the great bend of Anduin opposite Minas Tirith, seat of the Stewards' kin."}
+    },
+
+    {
+      "id": "shelobs_lair", "region": "mordor", "x": 4224.0, "y": 1844.0, "min_zoom": 2.75, "icon": "cave",
+      "name": {"de": "Kankras Lauer (Torech Ungol)", "en": "Shelob's Lair (Torech Ungol)"},
+      "text": {"de": "Stockfinsteres Höhlenlabyrinth unter dem Kamm des Schattengebirges, erfüllt von uralten Netzen und Verwesung.", "en": "Pitch-dark maze of tunnels beneath the Ephel Dúath ridge choked with thick ancient webs."}
+    },
+    {
+      "id": "tower_cirith_ungol", "region": "mordor", "x": 4242.0, "y": 1854.0, "min_zoom": 2.75, "icon": "tower",
+      "name": {"de": "Turm von Cirith Ungol", "en": "Tower of Cirith Ungol"},
+      "text": {"de": "Dreigestufte Basaltwarte von Gondor erbaut, von zwei schweigenden Steinwächtern am steilen Westtor bewacht.", "en": "Three-tiered watch-tower overlooking the pass into Gorgoroth, guarded by twin silent stone watchers."}
+    },
+    {
+      "id": "sammath_naur", "region": "mordor", "x": 4282.0, "y": 1824.0, "min_zoom": 2.75, "icon": "beacon",
+      "name": {"de": "Schicksalsklüfte (Sammath Naur)", "en": "Cracks of Doom (Sammath Naur)"},
+      "text": {"de": "In den Kegel des Orodruin gehauene Schmiedekammer hoch über der Aschebene, in der der Eine Ring geschmiedet wurde.", "en": "Deep rock chamber carved high into Mount Doom's flank above Gorgoroth where the One Ring was forged."}
+    },
+    {
+      "id": "towers_of_the_teeth", "region": "mordor", "x": 4236.0, "y": 1698.0, "min_zoom": 2.75, "icon": "gate",
+      "name": {"de": "Türme der Zähne (Carchost & Narchost)", "en": "Towers of the Teeth"},
+      "text": {"de": "Zwei zackige schwarze Bastionen links und rechts des Morannon, die das enge Tal von Udûn abriegeln.", "en": "Twin dark fortresses flanking the Iron Gate of Morannon across the narrow mouth of Udûn."}
+    }
+  ]
+}

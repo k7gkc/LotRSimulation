@@ -1,0 +1,119 @@
+{
+  "_beschreibung": "Kuratierte Besiedlungsstufen für das späte Dritte Zeitalter (Paket F.1): leere Wildnis und Altlande bleiben sichtbar spärlich, echte Kernlande und die fernen Reiche behalten passende Dorf- und Flurdichte.",
+  "stufen": {
+    "dicht": {
+      "rang": 3,
+      "name": {"de": "Dicht besiedelt", "en": "Densely settled"},
+      "beschreibung": {"de": "Lebendige Kernlande mit Höfen, Weilern und Städten", "en": "Heartlands with farms, hamlets and towns"}
+    },
+    "duenn": {
+      "rang": 2,
+      "name": {"de": "Dünn besiedelt", "en": "Sparsely settled"},
+      "beschreibung": {"de": "Weite Weideländer, Markgrafschaften und fernere Reiche", "en": "Wide pastures, borderlands and distant realms"}
+    },
+    "fast_leer": {
+      "rang": 1,
+      "name": {"de": "Weitgehend menschenleer", "en": "Largely uninhabited"},
+      "beschreibung": {"de": "Verwaiste Ebenen des alten Arnor und Eregion ohne Dörfer", "en": "Empty plains of fallen Arnor and Eregion without villages"}
+    },
+    "verlassen": {
+      "rang": 0,
+      "name": {"de": "Verlassen und verödet", "en": "Abandoned wasteland"},
+      "beschreibung": {"de": "Verwüstete Gebiete, alte Hügelgräber und dunkle Gebirge", "en": "Desolate wastes, ancient barrows and dark mountains"}
+    }
+  },
+  "default_stufe": "duenn",
+  "zuordnung": {
+    "counties": {
+      "c_buckland": "dicht"
+    },
+    "duchies": {
+      "d_shire": "dicht",
+      "d_nan_turath": "dicht",
+      "d_westfold": "dicht",
+      "d_thefolde": "dicht",
+      "d_minas_tirith": "dicht",
+      "d_lossarnach": "dicht",
+      "d_dor_en_ernil": "dicht",
+      "d_lond_ernil": "dicht",
+      "d_dalelands": "dicht",
+      "d_umbar": "dicht",
+      "d_eastfold": "duenn",
+      "d_westemnet": "duenn",
+      "d_eastemnet": "duenn",
+      "d_thewold": "duenn",
+      "d_doranorien": "duenn",
+      "d_lorien": "duenn",
+      "d_aradhrynd": "duenn",
+      "d_minhiriath": "fast_leer",
+      "d_dagorlad": "fast_leer",
+      "d_taur_nu_fuin": "fast_leer",
+      "d_druadan_forest": "fast_leer",
+      "d_rammas_forn": "verlassen",
+      "d_emyn_sul": "verlassen",
+      "d_tyrn_gorthad": "verlassen",
+      "d_sarn_athrad": "verlassen"
+    },
+    "kingdoms": {
+      "k_lebennin": "dicht",
+      "k_dorwinion": "dicht",
+      "k_lamedon": "duenn",
+      "k_anfalas": "duenn",
+      "k_pinnath_gelin": "duenn",
+      "k_belfalas": "duenn",
+      "k_dunland": "duenn",
+      "k_anduin_vale": "duenn",
+      "k_mithlond": "duenn",
+      "k_forlindon": "duenn",
+      "k_harlindon": "duenn",
+      "k_iron_hills": "duenn",
+      "k_erebor": "duenn",
+      "k_nurn": "duenn",
+      "k_arthedain": "fast_leer",
+      "k_cardolan": "fast_leer",
+      "k_rhudaur": "fast_leer",
+      "k_enedhwaith": "fast_leer",
+      "k_druwaith": "fast_leer",
+      "k_andrast": "fast_leer",
+      "k_eregion": "fast_leer",
+      "k_harondor": "fast_leer",
+      "k_brownlands": "fast_leer",
+      "k_forochel": "fast_leer",
+      "k_amon_lanc": "fast_leer",
+      "k_ithilien": "verlassen",
+      "k_gorgoroth": "verlassen",
+      "k_angmar": "verlassen",
+      "k_grey_mountains": "verlassen",
+      "k_khazad_dum": "verlassen",
+      "k_gundabad": "verlassen"
+    },
+    "empires": {
+      "e_haradwaith": "duenn",
+      "e_rhun": "duenn",
+      "e_khand": "duenn",
+      "e_umbar": "duenn",
+      "e_bellakar": "duenn",
+      "e_khy": "duenn",
+      "e_thani_hazad": "duenn",
+      "e_bozisha_miraz": "duenn",
+      "e_mumakan": "duenn",
+      "e_sirayn": "duenn",
+      "e_harshandatt": "duenn",
+      "e_dune_sea": "duenn"
+    }
+  },
+  "hobbit_keys": ["d_shire", "c_buckland", "d_nan_turath"],
+  "named_ruin_sites": [
+    {"id": "annuminas",     "name": {"de": "Annúminas", "en": "Annúminas"},             "x": 3044.0, "y": 916.0,  "radius": 32.0, "kind": "ruin_arnor",     "max_count": 6, "min_dist": 16.0, "tier": 1},
+    {"id": "fornost",       "name": {"de": "Fornost", "en": "Fornost"},                 "x": 3236.0, "y": 945.0,  "radius": 34.0, "kind": "ruin_arnor",     "max_count": 6, "min_dist": 16.0, "tier": 1},
+    {"id": "amon_sul",      "name": {"de": "Amon Sûl", "en": "Amon Sûl"},               "x": 3330.0, "y": 1050.0, "radius": 28.0, "kind": "ruin_arnor",     "max_count": 5, "min_dist": 16.0, "tier": 1},
+    {"id": "tharbad",       "name": {"de": "Tharbad", "en": "Tharbad"},                 "x": 3293.0, "y": 1320.0, "radius": 32.0, "kind": "ruin_arnor",     "max_count": 6, "min_dist": 16.0, "tier": 1},
+    {"id": "ost_in_edhil",  "name": {"de": "Ost-in-Edhil", "en": "Ost-in-Edhil"},       "x": 3462.0, "y": 1311.0, "radius": 34.0, "kind": "ruin_elven",     "max_count": 7, "min_dist": 16.0, "tier": 1},
+    {"id": "osgiliath",     "name": {"de": "Osgiliath", "en": "Osgiliath"},             "x": 4134.0, "y": 1872.0, "radius": 28.0, "kind": "ruin_arnor",     "max_count": 5, "min_dist": 15.0, "tier": 1},
+    {"id": "cair_andros",   "name": {"de": "Cair Andros", "en": "Cair Andros"},         "x": 4129.0, "y": 1810.0, "radius": 22.0, "kind": "ruin_arnor",     "max_count": 3, "min_dist": 14.0, "tier": 1},
+    {"id": "dol_guldur",    "name": {"de": "Dol Guldur", "en": "Dol Guldur"},           "x": 4032.0, "y": 1320.0, "radius": 28.0, "kind": "ruin_elven",     "max_count": 4, "min_dist": 16.0, "tier": 1},
+    {"id": "tyrn_gorthad",  "name": {"de": "Hügelgräberhöhen", "en": "Barrow-downs"},  "x": 3150.0, "y": 1072.0, "radius": 38.0, "kind": "barrow_eriador", "max_count": 6, "min_dist": 24.0, "tier": 0},
+    {"id": "edoras_barrows","name": {"de": "Grabhügel von Edoras", "en": "Edoras Barrows"}, "x": 3685.0, "y": 1705.0, "radius": 26.0, "kind": "barrow_rohan", "max_count": 6, "min_dist": 15.0, "tier": 1},
+    {"id": "carn_dum",      "name": {"de": "Carn Dûm", "en": "Carn Dûm"},               "x": 3440.0, "y": 668.0,  "radius": 36.0, "kind": "angmar_spire",   "max_count": 6, "min_dist": 18.0, "tier": 0}
+  ]
+}

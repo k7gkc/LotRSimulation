@@ -226,7 +226,7 @@ def _check_translations(errors):
         _check_bilingual_pair(ch, f"map_labels.MORIA_CHAMBER_LABELS[{idx}]", errors)
 
     # 8. Künftige JSON-Dateien aus Paket B–D automatisch mitprüfen, sobald vorhanden
-    for rel in ("kartenschmuck.json", "mondschrift.json", "atmosphaere.json", "weitere_wege.json", "schlachten.json"):
+    for rel in ("kartenschmuck.json", "mondschrift.json", "atmosphaere.json", "weitere_wege.json", "schlachten.json", "mikro_details.json"):
         p = os.path.join(REPO_DIR, rel)
         if os.path.isfile(p):
             with open(p, encoding="utf-8") as f:
@@ -349,12 +349,125 @@ def _walk_dates_json(node, path, max_day, total_runtime, errors):
             _walk_dates_json(item, f"{path}[{i}]", max_day, total_runtime, errors)
 
 
+def _check_besiedlung(errors):
+    p = os.path.join(REPO_DIR, "besiedlung.json")
+    if not os.path.isfile(p):
+        errors.append("besiedlung.json fehlt")
+        return
+    with open(p, encoding="utf-8") as f:
+        cfg = json.load(f)
+    stufen = cfg.get("stufen", {})
+    for req in ("dicht", "duenn", "fast_leer", "verlassen"):
+        if req not in stufen:
+            errors.append(f"besiedlung.json fehlt Stufe {req!r}")
+        else:
+            _check_bilingual_pair(stufen[req].get("name"), f"besiedlung.stufen.{req}.name", errors)
+            _check_bilingual_pair(stufen[req].get("beschreibung"), f"besiedlung.stufen.{req}.beschreibung", errors)
+
+    rt_path = os.path.join(REPO_DIR, ".mapcache", "import", "region_tree.json")
+    if os.path.isfile(rt_path):
+        with open(rt_path, encoding="utf-8") as f:
+            provs = json.load(f).get("provinces", {})
+        all_keys = (
+            {pv.get("c", "") for pv in provs.values()}
+            | {pv.get("d", "") for pv in provs.values()}
+            | {pv.get("k", "") for pv in provs.values()}
+            | {pv.get("e", "") for pv in provs.values()}
+        )
+        for bucket in ("counties", "duchies", "kingdoms", "empires"):
+            for k, st in cfg.get("zuordnung", {}).get(bucket, {}).items():
+                if k not in all_keys:
+                    errors.append(f"besiedlung.zuordnung.{bucket}: unbekannter CK3-Key {k!r}")
+                if st not in stufen:
+                    errors.append(f"besiedlung.zuordnung.{bucket}[{k!r}]: unbekannte Stufe {st!r}")
+
+    for site in cfg.get("named_ruin_sites", []):
+        _check_bilingual_pair(site.get("name"), f"besiedlung.named_ruin_sites[{site.get('id')!r}].name", errors)
+        x, y = float(site.get("x", -1)), float(site.get("y", -1))
+        if not (0.0 <= x <= 8192.0 and 0.0 <= y <= 5632.0):
+            errors.append(f"besiedlung.named_ruin_sites[{site.get('id')!r}] außerhalb 8192x5632")
+
+
+def _check_kulturland(errors):
+    p = os.path.join(REPO_DIR, "kulturland.json")
+    if not os.path.isfile(p):
+        errors.append("kulturland.json fehlt")
+        return
+    with open(p, encoding="utf-8") as f:
+        cfg = json.load(f)
+    zones = {z.get("id"): z for z in cfg.get("zones", [])}
+    for req in ("auenland", "bree_land", "rohan_fold", "pelennor", "lossarnach_lebennin"):
+        if req not in zones:
+            errors.append(f"kulturland.json fehlt Pflichtzone {req!r}")
+    for zid, z in zones.items():
+        _check_bilingual_pair(z.get("name"), f"kulturland.zones[{zid!r}].name", errors)
+        _check_bilingual_pair(z.get("beschreibung"), f"kulturland.zones[{zid!r}].beschreibung", errors)
+        for poly in z.get("polygons", []):
+            if len(poly) < 3:
+                errors.append(f"kulturland.zones[{zid!r}] Polygon < 3 Punkte")
+            for pt in poly:
+                if not (isinstance(pt, (list, tuple)) and len(pt) == 2 and 0.0 <= float(pt[0]) <= 8192.0 and 0.0 <= float(pt[1]) <= 5632.0):
+                    errors.append(f"kulturland.zones[{zid!r}] Punkt außerhalb 8192x5632: {pt!r}")
+
+
+def _check_fundstuecke(errors):
+    p = os.path.join(REPO_DIR, "fundstuecke.json")
+    if not os.path.isfile(p):
+        errors.append("fundstuecke.json fehlt")
+        return
+    with open(p, encoding="utf-8") as f:
+        cfg = json.load(f)
+    regions = cfg.get("regions", {})
+    req_regions = (
+        "auenland", "bree", "wetterspitze", "bruchtal", "moria",
+        "lorien", "anduin", "rohan", "gondor", "ithilien", "mordor",
+    )
+    for rk in req_regions:
+        if rk not in regions:
+            errors.append(f"fundstuecke.json fehlt Region {rk!r}")
+        else:
+            _check_bilingual_pair(regions[rk], f"fundstuecke.regions[{rk!r}]", errors)
+
+    items = cfg.get("items", [])
+    if len(items) < 40:
+        errors.append(f"fundstuecke.json hat nur {len(items)} Einträge (< 40)")
+    seen_ids = set()
+    counts = {rk: 0 for rk in req_regions}
+    for it in items:
+        iid = it.get("id", "")
+        if not iid or iid in seen_ids:
+            errors.append(f"fundstuecke.json doppelte/leere id: {iid!r}")
+        seen_ids.add(iid)
+        rk = it.get("region", "")
+        if rk in counts:
+            counts[rk] += 1
+        elif rk not in regions:
+            errors.append(f"fundstuecke.json[{iid!r}] unbekannte region {rk!r}")
+        _check_bilingual_pair(it.get("name"), f"fundstuecke.items[{iid!r}].name", errors)
+        _check_bilingual_pair(it.get("text"), f"fundstuecke.items[{iid!r}].text", errors)
+        for lang_k in ("de", "en"):
+            txt = (it.get("text") or {}).get(lang_k, "")
+            if any(q in txt for q in ("„", "“", "»", "«")):
+                errors.append(f"fundstuecke.items[{iid!r}].text.{lang_k} enthält Anführungszeichen/Zitatzeichen")
+        x, y = float(it.get("x", -1)), float(it.get("y", -1))
+        if not (0.0 <= x <= 8192.0 and 0.0 <= y <= 5632.0):
+            errors.append(f"fundstuecke.items[{iid!r}] außerhalb 8192x5632")
+        if float(it.get("min_zoom", 0.0)) < 2.2:
+            errors.append(f"fundstuecke.items[{iid!r}] min_zoom < 2.2")
+    for rk, c in counts.items():
+        if c < 3:
+            errors.append(f"fundstuecke.json Region {rk!r} hat nur {c} Einträge (< 3)")
+
+
 def main():
     t0 = time.perf_counter()
     errors = []
     _check_locations_and_waypoints(errors)
     _check_translations(errors)
     _check_dates_and_timelines(errors)
+    _check_besiedlung(errors)
+    _check_kulturland(errors)
+    _check_fundstuecke(errors)
 
     if errors:
         print(f"[A.5 Datenprüfung FEHLER] {len(errors)} Problem(e) gefunden:")

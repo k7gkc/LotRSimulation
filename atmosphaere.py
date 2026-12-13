@@ -16,6 +16,8 @@ import os
 import time
 import pygame
 
+from city_icons import dark_tower_crown_world_1x
+
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_JSON = os.path.join(_BASE_DIR, "atmosphaere.json")
 
@@ -248,6 +250,60 @@ def _make_beacon_flame(w=28, h=36):
     return pygame.transform.smoothscale(big, (w, h))
 
 
+def _make_crater_caldera(w=64, h=34):
+    """Backt einmalig eine weiche, warm glühende Kaldera-Magmaglut ohne harte dunkle Abdeckung."""
+    ss = 4
+    W, H = w * ss, h * ss
+    big = pygame.Surface((W, H), pygame.SRCALPHA)
+    cx, cy = W * 0.50, H * 0.50
+
+    for rx_f, ry_f, col in (
+        (0.46, 0.39, (182, 42, 18, 95)),
+        (0.37, 0.31, (226, 68, 22, 165)),
+        (0.26, 0.22, (246, 132, 32, 215)),
+        (0.15, 0.13, (255, 206, 82, 238)),
+    ):
+        rw = int(W * rx_f * 2.0)
+        rh = int(H * ry_f * 2.0)
+        pygame.draw.ellipse(big, col, pygame.Rect(int(cx - rw * 0.5), int(cy - rh * 0.5), rw, rh))
+
+    return pygame.transform.smoothscale(big, (w, h))
+
+
+def _make_smoke_wisp(size=48):
+    """Erzeugt einmalig eine weiche, asymmetrische Asche-Rauchschwade mit zartem Glut-Widerschein unten."""
+    raw = pygame.Surface((size, size), pygame.SRCALPHA)
+    px = pygame.PixelArray(raw)
+    half = size / 2.0
+    lobes = (
+        (-0.18, 0.16, 0.62, 0.85),
+        (0.14, 0.02, 0.68, 1.00),
+        (-0.04, -0.18, 0.58, 0.80),
+        (0.26, -0.26, 0.48, 0.62),
+    )
+    for y in range(size):
+        dy = (y + 0.5 - half) / half
+        for x in range(size):
+            dx = (x + 0.5 - half) / half
+            dens = 0.0
+            for lx, ly, lr, lw in lobes:
+                r = math.hypot(dx - lx, dy - ly) / lr
+                if r < 1.0:
+                    dens = max(dens, lw * (_smoothstep(1.0 - r) ** 1.25))
+            if dens <= 0.02:
+                continue
+            # Unten leicht warm rötlich vom Kraterlicht angestrahlt, oben kühles Aschgrau
+            warm = _smoothstep(max(0.0, (dy + 0.35) / 1.15)) * 0.65
+            r_c = int(round(58 + 56 * warm))
+            g_c = int(round(50 + 18 * warm))
+            b_c = int(round(50 - 6 * warm))
+            a = int(round(185.0 * dens))
+            if a > 0:
+                px[x, y] = raw.map_rgb((r_c, g_c, b_c, min(255, a)))
+    del px
+    return pygame.transform.smoothscale(raw, (size * 2, size * 2))
+
+
 def _make_snow_swirl(rgb, size=64):
     """Erzeugt einmalig eine weiche weiße Schneewirbel-Surface mit Spiral-Schleiern."""
     raw = pygame.Surface((size, size), pygame.SRCALPHA)
@@ -403,6 +459,15 @@ class AtmosphereLayer:
             self._erupt_glow_core = _make_radial_glow(40, ec.get("magma_core", (255, 204, 72)), power=1.5, peak_alpha=250)
             self._erupt_ash = _make_radial_glow(64, ec.get("ash_plume", (58, 46, 42)), power=1.4, peak_alpha=190)
             self._erupt_plume_base = _make_eruption_plume(64, 72)
+            self._crater_caldera = _make_crater_caldera(64, 34)
+            self._smoke_wisp = _make_smoke_wisp(44)
+            self._crater_sparks = [
+                (-0.25, 0.42, 0.05),
+                (0.10,  0.54, 0.27),
+                (-0.08, 0.48, 0.51),
+                (0.28,  0.39, 0.72),
+                (0.02,  0.60, 0.88),
+            ]
             # 22 organisch gestreute Glut-Funken für die Eruption
             self._erupt_sparks = [
                 (
@@ -415,9 +480,14 @@ class AtmosphereLayer:
         else:
             self._erupt_nx = 0.0
             self._erupt_ny = 0.0
+            self._erupt_nx_f = 0.0
+            self._erupt_ny_f = 0.0
             self._erupt_glow_outer = None
             self._erupt_glow_core = None
             self._erupt_ash = None
+            self._crater_caldera = None
+            self._smoke_wisp = None
+            self._crater_sparks = []
             self._erupt_sparks = []
         self._erupt_rt_start = None
         self._erupt_done = False
@@ -432,6 +502,31 @@ class AtmosphereLayer:
         else:
             self._clear_surf_papier = None
             self._clear_surf_farbe = None
+
+        # Sarumans dunkler Sturmregen: zieht von Isengart über Helms Klamm & das gesamte Klammtal
+        self._hd_storm_cfg = cfg.get("helms_deep_storm") or {}
+        if self._hd_storm_cfg:
+            hc = self._hd_storm_cfg.get("colors", {})
+            self._hd_cloud_main = _make_shadow_cloud(hc, w=96, h=64, seed_offset=2.4)
+            self._hd_cloud_wisp = _make_shadow_cloud(hc, w=76, h=52, seed_offset=5.1)
+            self._hd_flash_glow = _make_radial_glow(64, hc.get("flash", (196, 214, 240)), power=1.9, peak_alpha=145)
+            n_rain = max(24, int(self._hd_storm_cfg.get("rain_count", 64)))
+            self._hd_rain_drops = []
+            for i in range(n_rain):
+                # Deterministische organische Verteilung innerhalb einer Ellipse (u, v in -1..1)
+                ang = (i * 2.3999632) % (math.tau)
+                rad = math.sqrt((i + 0.5) / float(n_rain)) * 0.92
+                u = math.cos(ang) * rad
+                v = math.sin(ang) * rad
+                spd = 1.45 + 0.85 * ((i * 0.6180339) % 1.0)
+                ln_k = 0.72 + 0.58 * ((i * 0.37123) % 1.0)
+                ph = (i * 0.4139) % 1.0
+                self._hd_rain_drops.append((u, v, spd, ln_k, ph))
+        else:
+            self._hd_cloud_main = None
+            self._hd_cloud_wisp = None
+            self._hd_flash_glow = None
+            self._hd_rain_drops = []
 
     @classmethod
     def load(cls, json_path=None):
@@ -712,8 +807,8 @@ class AtmosphereLayer:
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
             return
-        nx = self._erupt_nx_f if map_style == "farbe" else self._erupt_nx
-        ny = self._erupt_ny_f if map_style == "farbe" else self._erupt_ny
+        nx = self._erupt_nx_f if map_style in ("farbe", "nacht") else self._erupt_nx
+        ny = self._erupt_ny_f if map_style in ("farbe", "nacht") else self._erupt_ny
         sx = (nx * base_w - vx) / vw * map_w
         sy = (ny * base_h - vy) / vh * map_h
         if sx < -100 or sx > map_w + 100 or sy < -100 or sy > map_h + 100:
@@ -846,11 +941,11 @@ class AtmosphereLayer:
         scaled.set_alpha(max(0, min(255, alpha_i)))
         surf.blit(scaled, (dx0, dy0))
 
-    def _draw_mount_doom_crater_glow(self, surf, view, base_w, base_h, map_w, map_h, day, map_style, now):
-        """Malt die glühend-rote Kraterglut & feine Rauchfahne direkt auf den eingezeichneten Schicksalsberg
-        (nur bis zur Ringvernichtung Tag 185,85; danach bleibt der ruhige graue Berg in der Karte sichtbar!).
+    def _draw_mount_doom_crater_glow(self, surf, view, base_w, base_h, map_w, map_h, zoom, day, map_style, now, fast_zoom=False):
+        """Malt organisch atmende Kaldera-Glut, aufsteigende Rauchschwaden & Fünkchen exakt in den
+        Krater des eingezeichneten Schicksalsbergs (bis Tag 185,85; danach ruhiger erloschener Berg).
         """
-        if not self._erupt_cfg or self._erupt_glow_outer is None:
+        if not self._erupt_cfg or self._erupt_glow_outer is None or self._crater_caldera is None:
             return
         d_end = float(self._erupt_cfg.get("day", 185.0)) + float(self._erupt_cfg.get("window_end_offset", 0.85))
         if day > d_end:
@@ -858,49 +953,201 @@ class AtmosphereLayer:
         vx, vy, vw, vh = view
         if vw <= 0 or vh <= 0:
             return
-        nx = self._erupt_nx_f if map_style == "farbe" else self._erupt_nx
-        ny = self._erupt_ny_f if map_style == "farbe" else self._erupt_ny
+        nx = self._erupt_nx_f if map_style in ("farbe", "nacht") else self._erupt_nx
+        ny = self._erupt_ny_f if map_style in ("farbe", "nacht") else self._erupt_ny
         sx = (nx * base_w - vx) / vw * map_w
         sy = (ny * base_h - vy) / vh * map_h
         r_px = max(3.0, (self._crater_r_norm * base_w) / vw * map_w)
-        if sx < -r_px * 4 or sx > map_w + r_px * 4 or sy < -r_px * 4 or sy > map_h + r_px * 4:
+        if sx < -r_px * 6 or sx > map_w + r_px * 6 or sy < -r_px * 6 or sy > map_h + r_px * 6:
             return
 
         ix, iy = int(round(sx)), int(round(sy))
-        flick = 0.86 + 0.14 * math.sin(now * 3.1)
-        # 1. Weicher roter Vulkanschein direkt auf der Bergspitze (stärker im Farbstil)
-        glow_sz = max(12, int(round(r_px * (4.4 if map_style == "farbe" else 3.4))))
+        flick = 0.85 + 0.10 * math.sin(now * 2.1) + 0.05 * math.sin(now * 4.7)
+
+        # 1. Weich atmender äußerer Vulkanschein
+        glow_sz = max(12, int(round(r_px * (4.2 if map_style in ("farbe", "nacht") else 3.2))))
         spr_o = self._scaled_sprite("md_amb_out", self._erupt_glow_outer, glow_sz)
-        spr_o.set_alpha(min(255, int(round((225 if map_style == "farbe" else 185) * flick))))
+        spr_o.set_alpha(min(255, int(round((195 if map_style in ("farbe", "nacht") else 155) * flick))))
         surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2))
 
-        # 2. Heißer Magmakrater & zarte Lavarinne direkt im Gipfelkrater
-        core_sz = max(6, int(round(r_px * 1.9)))
-        spr_c = self._scaled_sprite("md_amb_core", self._erupt_glow_core, core_sz)
-        spr_c.set_alpha(min(255, int(round(235 * flick))))
+        # 2. Organische Kaldera-Glut mit zerklüfteter Unterlippe direkt im Kraterbecken (keine harte Ellipse)
+        cal_w = max(8, int(round(r_px * 2.35)))
+        cal_h = max(4, int(round(r_px * 1.25)))
+        spr_c = self._scaled_rect_sprite("md_caldera", self._crater_caldera, cal_w, cal_h)
+        spr_c.set_alpha(min(255, int(round((238 if map_style in ("farbe", "nacht") else 212) * flick))))
         surf.blit(spr_c, (ix - spr_c.get_width() // 2, iy - spr_c.get_height() // 2))
 
-        cr_w = max(4, int(round(r_px * 1.35)))
-        cr_h = max(2, int(round(r_px * 0.55)))
-        pygame.draw.ellipse(surf, (234, 66, 22), (ix - cr_w // 2, iy - cr_h // 2, cr_w, cr_h))
-        pygame.draw.ellipse(surf, (255, 198, 66), (ix - cr_w // 4, iy - max(1, cr_h // 3), max(2, cr_w // 2), max(1, cr_h // 2)))
+        # 3. Kontinuierlich aufsteigende & ostwärts verwehende Asche-Rauchschwaden
+        if self._smoke_wisp is not None:
+            n_wisps = 1 if fast_zoom else 4
+            base_a = 155 if map_style == "farbe" else (120 if map_style == "nacht" else 112)
+            for wi in range(n_wisps):
+                t = (now * 0.24 + wi / float(max(1, n_wisps))) % 1.0
+                env_a = math.sin(math.pi * t) ** 0.85
+                wx = sx + r_px * (0.25 + 2.65 * t) + math.sin(now * 1.1 + wi * 1.9) * r_px * 0.28 * t
+                wy = sy - r_px * (0.35 + 3.25 * (t ** 0.88))
+                w_sz = max(8, int(round(r_px * (1.45 + 2.35 * t))))
+                spr_w = self._scaled_sprite("md_wisp", self._smoke_wisp, w_sz)
+                spr_w.set_alpha(min(255, int(round(base_a * env_a))))
+                surf.blit(spr_w, (int(round(wx)) - spr_w.get_width() // 2, int(round(wy)) - spr_w.get_height() // 2))
 
-        # 3. Feine treibende Vulkan-Rauchfahne ostwärts
-        ash_sz = max(10, int(round(r_px * 2.8)))
-        spr_a = self._scaled_sprite("md_amb_ash", self._erupt_ash, ash_sz)
-        spr_a.set_alpha(120 if map_style == "farbe" else 95)
-        drift = math.sin(now * 0.9) * (r_px * 0.3)
-        surf.blit(spr_a, (int(round(ix + r_px * 0.8 + drift - spr_a.get_width() / 2)),
-                          int(round(iy - r_px * 1.05 - spr_a.get_height() / 2))))
+        # 4. Im Detail-Zoom: winzige träge Glut-Fünkchen in der Rauchfahne
+        if zoom >= 1.45 and not fast_zoom:
+            for ux_s, spd_s, ph_s in self._crater_sparks:
+                t_sp = (now * spd_s + ph_s) % 1.0
+                fade_s = math.sin(math.pi * t_sp)
+                if fade_s < 0.22:
+                    continue
+                fx = sx + r_px * (ux_s + 1.05 * t_sp) + math.sin(now * 2.4 + ph_s * 6.0) * r_px * 0.18
+                fy = sy - r_px * (0.25 + 2.15 * t_sp)
+                col_s = (255, 198, 72) if t_sp < 0.40 else (218, 86, 30)
+                pygame.draw.circle(surf, col_s, (int(round(fx)), int(round(fy))), 1 if zoom < 2.6 else 2)
+
+    def helms_deep_storm_state(self, day):
+        """Liefert (progress 0..1 von Isengart->Helms Klamm, alpha 0..1) für Sarumans Sturmregen."""
+        cfg = self._hd_storm_cfg
+        if not cfg or self._hd_cloud_main is None:
+            return (0.0, 0.0)
+        d0 = float(cfg.get("start_day", 162.3))
+        d_arr = float(cfg.get("arrive_day", 163.1))
+        d_end = float(cfg.get("end_day", 163.95))
+        fade_span = max(0.12, float(cfg.get("fade_span_days", 0.40)))
+        if day < d0 or day > d_end + fade_span:
+            return (0.0, 0.0)
+        if day <= d_arr:
+            u = _smoothstep((day - d0) / max(0.1, d_arr - d0))
+            alpha = 0.25 + 0.75 * _smoothstep((day - d0) / max(0.1, (d_arr - d0) * 0.55))
+            return (u, min(1.0, alpha))
+        if day <= d_end:
+            return (1.0, 1.0)
+        u_out = (day - d_end) / fade_span
+        return (1.0, max(0.0, 1.0 - _smoothstep(u_out)))
+
+    def _draw_helms_deep_storm_clouds(self, surf, view, base_w, base_h, map_w, map_h, day, map_style, now, fast_zoom=False):
+        reach, alpha_f = self.helms_deep_storm_state(day)
+        if alpha_f <= 0.01 or self._hd_cloud_main is None:
+            return
+        cfg = self._hd_storm_cfg
+        b_start = cfg.get("bbox_1x_start", [3485.0, 1495.0, 3578.0, 1578.0])
+        b_peak = cfg.get("bbox_1x_peak", [3455.0, 1565.0, 3695.0, 1735.0])
+        box = [b_start[i] + (b_peak[i] - b_start[i]) * reach for i in range(4)]
+
+        if map_style == "nacht":
+            max_a = float(cfg.get("max_alpha_nacht", 124))
+        elif map_style == "farbe":
+            max_a = float(cfg.get("max_alpha_farbe", 166))
+        else:
+            max_a = float(cfg.get("max_alpha_papier", 152))
+
+        drift_spd = float(cfg.get("drift_px_per_sec", 7.0))
+        dx = math.sin(now * 0.34) * drift_spd * 1.15
+        dy = math.cos(now * 0.27) * drift_spd * 0.85
+        box_main = [box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]
+        self._blit_cloud_world_rect(
+            surf, "hd_main", self._hd_cloud_main, box_main, view, base_w, base_h, map_w, map_h,
+            int(round(max_a * alpha_f)), fast_zoom=fast_zoom,
+        )
+        if not fast_zoom and self._hd_cloud_wisp is not None:
+            dx2 = math.cos(now * 0.45 + 0.9) * drift_spd * 1.65
+            dy2 = math.sin(now * 0.38 + 0.4) * drift_spd * 1.10
+            box_wisp = [
+                box[0] + 14.0 + dx2,
+                box[1] + 10.0 + dy2,
+                box[2] - 12.0 + dx2,
+                box[3] - 10.0 + dy2,
+            ]
+            self._blit_cloud_world_rect(
+                surf, "hd_wisp", self._hd_cloud_wisp, box_wisp, view, base_w, base_h, map_w, map_h,
+                int(round(max_a * 0.56 * alpha_f)), fast_zoom=False,
+            )
+
+    def _draw_helms_deep_rain(self, surf, view, base_w, base_h, map_w, map_h, zoom, day, map_style, now, fast_zoom=False):
+        reach, alpha_f = self.helms_deep_storm_state(day)
+        if alpha_f <= 0.05 or not self._hd_rain_drops:
+            return
+        vx, vy, vw, vh = view
+        if vw <= 0 or vh <= 0:
+            return
+        cfg = self._hd_storm_cfg
+        b_start = cfg.get("bbox_1x_start", [3485.0, 1495.0, 3578.0, 1578.0])
+        b_peak = cfg.get("bbox_1x_peak", [3455.0, 1565.0, 3695.0, 1735.0])
+        box = [b_start[i] + (b_peak[i] - b_start[i]) * reach for i in range(4)]
+
+        cx_w = (box[0] + box[2]) * 0.5 / self.map_w * base_w
+        cy_w = (box[1] + box[3]) * 0.5 / self.map_h * base_h
+        rx_w = (box[2] - box[0]) * 0.44 / self.map_w * base_w
+        ry_w = (box[3] - box[1]) * 0.44 / self.map_h * base_h
+
+        sx_c = (cx_w - vx) / vw * map_w
+        sy_c = (cy_w - vy) / vh * map_h
+        rx_px = rx_w / vw * map_w
+        ry_px = ry_w / vh * map_h
+        if sx_c + rx_px < -20 or sx_c - rx_px > map_w + 20 or sy_c + ry_px < -20 or sy_c - ry_px > map_h + 20:
+            return
+
+        # Seltenes, sehr dezentes Wetterleuchten tief in der Wolke auf Höhepunkt der Belagerung
+        if not fast_zoom and reach > 0.72 and self._hd_flash_glow is not None:
+            cyc = (now * 0.23) % 1.0
+            if 0.0 <= cyc < 0.032:
+                pulse = math.sin(cyc / 0.032 * math.pi)
+                fl_sz = max(24, int(round(min(rx_px, ry_px) * 1.15)))
+                spr_fl = self._scaled_sprite("hd_flash", self._hd_flash_glow, fl_sz)
+                spr_fl.set_alpha(int(round(88 * pulse * alpha_f)))
+                fx_off = int(round(math.sin(int(now * 0.23) * 3.7) * rx_px * 0.25))
+                fy_off = int(round(math.cos(int(now * 0.23) * 2.9) * ry_px * 0.20))
+                surf.blit(spr_fl, (int(round(sx_c)) + fx_off - spr_fl.get_width() // 2, int(round(sy_c)) + fy_off - spr_fl.get_height() // 2))
+
+        # Schräge Regenstriche im Windwinkel (von Nordwest / Isengart nach Südost)
+        hc = cfg.get("colors", {})
+        c_rain = tuple(hc.get("rain_light", (188, 204, 224))) if map_style == "nacht" else tuple(hc.get("rain_dark", (54, 66, 86)))
+        c_hi = tuple(hc.get("rain_light", (188, 204, 224)))
+        base_len = max(5.0, min(18.0, 5.5 + zoom * 3.8))
+        wind_x = 0.34
+        wind_y = 0.94
+        rain_a = int(round((152 if map_style == "nacht" else 138) * alpha_f))
+        if rain_a <= 8:
+            return
+
+        pad_r = int(math.ceil(base_len)) + 4
+        ov_x0 = max(0, int(math.floor(sx_c - rx_px)) - pad_r)
+        ov_y0 = max(0, int(math.floor(sy_c - ry_px)) - pad_r)
+        ov_x1 = min(map_w, int(math.ceil(sx_c + rx_px)) + pad_r)
+        ov_y1 = min(map_h, int(math.ceil(sy_c + ry_px)) + pad_r)
+        ov_w = ov_x1 - ov_x0
+        ov_h = ov_y1 - ov_y0
+        if ov_w <= 4 or ov_h <= 4:
+            return
+        ov = pygame.Surface((ov_w, ov_h), pygame.SRCALPHA)
+        step_skip = 2 if (fast_zoom or zoom < 1.15) else 1
+        for idx, (u, v, spd, ln_k, ph) in enumerate(self._hd_rain_drops):
+            if step_skip > 1 and (idx % step_skip):
+                continue
+            # Kontinuierliches Fallen durch die Wolken-Ellipse
+            fall = (now * spd + ph) % 1.0
+            pu = u + (fall - 0.5) * 0.24
+            pv = v + (fall - 0.5) * 0.68
+            r2 = pu * pu + pv * pv
+            if r2 > 0.98:
+                continue
+            edge_k = max(0.0, 1.0 - r2)
+            px = (sx_c + pu * rx_px) - ov_x0
+            py = (sy_c + pv * ry_px) - ov_y0
+            ln = base_len * ln_k * (0.65 + 0.35 * edge_k)
+            a_drop = int(round(rain_a * (0.45 + 0.55 * edge_k)))
+            col = (*c_hi, a_drop) if (idx % 4 == 0 and map_style != "nacht") else (*c_rain, a_drop)
+            pygame.draw.line(ov, col, (px, py), (px + wind_x * ln, py + wind_y * ln), 1)
+        surf.blit(ov, (ov_x0, ov_y0))
 
     def draw_under_routes(
         self, surf, view, base_w, base_h, map_w, map_h, zoom, day, minute,
         map_style="papier", fast_zoom=False,
     ):
-        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (Kraterglut, Schatten, Aufklaren)."""
+        """Ebene über Karte/Grenzen, aber UNTER Routen, Siegeln und Namen (Kraterglut, Schatten, Sturmregen, Aufklaren)."""
         now = time.perf_counter()
+        # Sarumans dunkle Regenwolke (zieht von Isengart über Helms Klamm & das gesamte Klammtal)
+        self._draw_helms_deep_storm_clouds(surf, view, base_w, base_h, map_w, map_h, day, map_style, now, fast_zoom=fast_zoom)
         # Aktive rote Kraterglut direkt auf dem in die Karte gezeichneten Schicksalsberg (bis Tag 185,85)
-        self._draw_mount_doom_crater_glow(surf, view, base_w, base_h, map_w, map_h, day, map_style, now)
+        self._draw_mount_doom_crater_glow(surf, view, base_w, base_h, map_w, map_h, zoom, day, map_style, now, fast_zoom=fast_zoom)
         # Nach dem Fall Saurons (Tag >= 185,85): Mordor klart sichtbar auf
         self._draw_mordor_clearing(surf, view, base_w, base_h, map_w, map_h, day, map_style, fast_zoom)
 
@@ -912,7 +1159,7 @@ class AtmosphereLayer:
         b_peak = scfg.get("bbox_1x_peak", [3480.0, 1520.0, 4690.0, 2210.0])
         box = [b_start[i] + (b_peak[i] - b_start[i]) * reach for i in range(4)]
 
-        max_a = float(scfg.get("max_alpha_farbe" if map_style == "farbe" else "max_alpha_papier", 174))
+        max_a = float(scfg.get("max_alpha_farbe" if map_style in ("farbe", "nacht") else "max_alpha_papier", 174))
         drift_spd = float(scfg.get("drift_px_per_sec", 8.5))
         # Sanftes, langsames Treiben nach Westen von Barad-dûr aus
         drift_x = math.sin(now * 0.22) * drift_spd * 1.4
@@ -1061,17 +1308,9 @@ class AtmosphereLayer:
         c_ring = tuple(ecols.get("ring", (228, 46, 36)))
         c_ash = tuple(ecols.get("ash", (74, 62, 58)))
 
-        bd_x = (self._barad_nx * base_w - vx) * sx_scale
-        bd_y_base = (self._barad_ny * base_h - vy) * sy_scale
-        # Ab Zoom >= 1,45 wird das Barad-dûr-Turm-Icon gezeichnet -> das Auge sitzt exakt
-        # oben zwischen den beiden Turmhörnern (ca. 0,77 * Icon-Höhe über dem Turmfuß), nicht darunter!
-        if zoom >= 1.45:
-            base_px = 24 if zoom < 2.5 else 30
-            tower_px = max(18, min(42, int(round(base_px * 1.24 / 2.0) * 2)))
-            crown_off = tower_px * 0.78 * min(1.0, (zoom - 1.45) / 0.15 + 0.5)
-        else:
-            crown_off = 0.0
-        bd_y = bd_y_base - crown_off
+        cx1, cy1 = dark_tower_crown_world_1x()
+        bd_x = (cx1 / self.map_w * base_w - vx) * sx_scale
+        bd_y = (cy1 / self.map_h * base_h - vy) * sy_scale
         scale_z = max(0.75, min(1.65, 0.72 + zoom * 0.26))
 
         kind = st[0]
@@ -1082,11 +1321,11 @@ class AtmosphereLayer:
                 # Zusammenfallendes rotes Glühen + sich auflösender dunkler Aschering
                 collapse = max(0.0, 1.0 - u)
                 if collapse > 0.05:
-                    sz = max(8, int(round(48.0 * scale_z * (0.25 + 0.85 * collapse))))
+                    sz = max(6, int(round(34.0 * scale_z * (0.25 + 0.85 * collapse))))
                     spr = self._scaled_sprite("eye_out", self._eye_glow_outer, sz)
                     spr.set_alpha(int(round(220 * (collapse ** 1.3))))
                     surf.blit(spr, (ix - spr.get_width() // 2, iy - spr.get_height() // 2))
-                ash_r = max(4, int(round((10.0 + 36.0 * u) * scale_z)))
+                ash_r = max(4, int(round((7.0 + 26.0 * u) * scale_z)))
                 ash_alpha = int(round(170 * (1.0 - u)))
                 if ash_alpha > 8:
                     ring_surf = pygame.Surface((ash_r * 2 + 8, ash_r * 2 + 8), pygame.SRCALPHA)
@@ -1103,12 +1342,12 @@ class AtmosphereLayer:
         # 1. Pulsierender roter Schein + filigranes 4x-übersampeltes Flammenauge über Barad-dûr
         if -120 <= bd_x <= map_w + 120 and -120 <= bd_y <= map_h + 120:
             ix, iy = int(round(bd_x)), int(round(bd_y))
-            outer_sz = int(round((56.0 + 10.0 * math.sin(now * 5.6)) * scale_z))
+            outer_sz = int(round((38.0 + 7.0 * math.sin(now * 5.6)) * scale_z))
             spr_o = self._scaled_sprite("eye_out", self._eye_glow_outer, outer_sz)
             spr_o.set_alpha(min(255, int(round(230 * strength))))
             surf.blit(spr_o, (ix - spr_o.get_width() // 2, iy - spr_o.get_height() // 2))
 
-            eye_w = int(round((22.0 + 2.5 * math.sin(now * 5.6)) * scale_z))
+            eye_w = int(round((15.5 + 1.8 * math.sin(now * 5.6)) * scale_z))
             eye_h = int(round(eye_w * (42.0 / 64.0)))
             spr_e = self._scaled_rect_sprite("eye_filigree", self._eye_sprite_base, eye_w, eye_h)
             spr_e.set_alpha(min(255, int(round(250 * min(1.0, env * 1.1)))))
@@ -1145,6 +1384,7 @@ class AtmosphereLayer:
         """Zeichnet Leuchtfeuer (C.1), Caradhras-Schneesturm (C.3), Auge (C.4) & Schicksalsberg-Ausbruch."""
         now = time.perf_counter()
         self._draw_caradhras_storm(surf, view, base_w, base_h, map_w, map_h, zoom, day, now, fast_zoom=fast_zoom)
+        self._draw_helms_deep_rain(surf, view, base_w, base_h, map_w, map_h, zoom, day, map_style, now, fast_zoom=fast_zoom)
         self._draw_beacons(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
         self._draw_eruption(surf, view, base_w, base_h, map_w, map_h, zoom, now, map_style=map_style)
         self._draw_eye(surf, view, base_w, base_h, map_w, map_h, zoom, now, fast_zoom=fast_zoom)
@@ -1165,7 +1405,7 @@ class AtmosphereLayer:
         c_mid = tuple(bcols.get("flame_mid", (248, 138, 36)))
         c_core = tuple(bcols.get("flame_core", (255, 244, 188)))
         c_cairn = tuple(bcols.get("cairn", (74, 58, 44)))
-        dark_boost = 1.12 if map_style == "farbe" else 1.0
+        dark_boost = 1.12 if map_style in ("farbe", "nacht") else 1.0
 
         # Wenn die 5,5-s-Zündkette aktiv läuft: wandernden goldenen Signal-Funken zwischen Gipfel i und i+1 zeigen
         if self._beacon_chain_start is not None and len(self._beacon_peaks) >= 2:

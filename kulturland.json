@@ -1,0 +1,101 @@
+{
+  "_beschreibung": "Kuratiertes Kulturland für den Nahzoom (Paket F.2): nicht-wiederholende Acker-, Weide-, Garten- und Obstbauzonen in 1x-Datenkoordinaten (8192 x 5632), zweisprachig DE/EN.",
+  "map_size": [8192, 5632],
+  "zones": [
+    {
+      "id": "auenland",
+      "name": {"de": "Auenland & Bockland", "en": "The Shire & Buckland"},
+      "beschreibung": {"de": "Kleine unregelmäßige Heckengewann-Felder, Gärten und Gehöfte zwischen Weißen Höhen und Baranduin", "en": "Small irregular hedgerow fields, gardens and steadings between the White Downs and Brandywine"},
+      "pattern_type": "hedgerow_fields",
+      "min_zoom": 2.65,
+      "fine_zoom": 3.55,
+      "cell_1x": 11.5,
+      "orientation_deg": -8.0,
+      "tint_rgb": [186, 178, 126],
+      "tint_strength": 0.14,
+      "polygons": [
+        [[2894, 1012], [2978, 996], [3064, 1004], [3074, 1094], [3016, 1126], [2926, 1110], [2890, 1062]],
+        [[3068, 1044], [3098, 1048], [3100, 1096], [3070, 1094]]
+      ]
+    },
+    {
+      "id": "bree_land",
+      "name": {"de": "Breeland", "en": "Bree-land"},
+      "beschreibung": {"de": "Kompakte Dorfäcker und Koppeln eng rund um Bree, Stadel, Schlucht und Archet", "en": "Compact village crofts and plots clustered tightly around Bree, Staddle, Combe and Archet"},
+      "pattern_type": "village_plots",
+      "min_zoom": 2.75,
+      "fine_zoom": 3.65,
+      "cell_1x": 9.5,
+      "orientation_deg": 12.0,
+      "tint_rgb": [182, 172, 124],
+      "tint_strength": 0.13,
+      "polygons": [
+        [[3194, 1036], [3218, 1034], [3222, 1058], [3196, 1058]],
+        [[3218, 1042], [3240, 1040], [3242, 1062], [3218, 1062]],
+        [[3234, 1024], [3258, 1024], [3258, 1044], [3234, 1044]]
+      ]
+    },
+    {
+      "id": "rohan_fold",
+      "name": {"de": "Westfold & Ostfold (Rohan)", "en": "Westfold & Eastfold (Rohan)"},
+      "beschreibung": {"de": "Weite offene Grasweiden und locker eingezäunte Pferdekoppeln nördlich der Weißen Berge", "en": "Expansive open grasslands and sparsely fenced horse pastures along the northern White Mountains"},
+      "pattern_type": "open_pastures",
+      "min_zoom": 2.75,
+      "fine_zoom": 3.65,
+      "cell_1x": 22.0,
+      "orientation_deg": -14.0,
+      "tint_rgb": [188, 184, 132],
+      "tint_strength": 0.10,
+      "polygons": [
+        [[3572, 1612], [3672, 1608], [3682, 1684], [3586, 1678]],
+        [[3692, 1672], [3826, 1682], [3834, 1732], [3702, 1718]]
+      ]
+    },
+    {
+      "id": "pelennor",
+      "name": {"de": "Pelennor-Felder", "en": "Pelennor Fields"},
+      "beschreibung": {"de": "Geordnete Streifenfluren, Höfe und Gärten innerhalb des Mauerrings von Rammas Echor", "en": "Orderly farm strips, steadings and orchards bounded inside the Rammas Echor wall"},
+      "pattern_type": "walled_farmland",
+      "min_zoom": 2.55,
+      "fine_zoom": 3.45,
+      "cell_1x": 8.8,
+      "orientation_deg": 24.0,
+      "tint_rgb": [184, 174, 118],
+      "tint_strength": 0.15,
+      "polygons": [
+        [[4096, 1860], [4111, 1862], [4121, 1871], [4120, 1886], [4110, 1896], [4095, 1894]]
+      ]
+    },
+    {
+      "id": "lossarnach_lebennin",
+      "name": {"de": "Lossarnach & Lebennin", "en": "Lossarnach & Lebennin"},
+      "beschreibung": {"de": "Fruchtbare Flusstäler mit Obsthainen, Terrassengärten und Weingütern südlich von Minas Tirith", "en": "Fertile river valleys with orchards, terraced gardens and vineyards south of Minas Tirith"},
+      "pattern_type": "orchards_vineyards",
+      "min_zoom": 2.70,
+      "fine_zoom": 3.55,
+      "cell_1x": 12.5,
+      "orientation_deg": -22.0,
+      "tint_rgb": [172, 178, 120],
+      "tint_strength": 0.12,
+      "polygons": [
+        [[4034, 1906], [4106, 1904], [4104, 1962], [4038, 1958]],
+        [[3912, 1974], [4034, 1968], [4038, 2036], [3916, 2034]]
+      ]
+    },
+    {
+      "id": "dorwinion",
+      "name": {"de": "Dorwinion", "en": "Dorwinion"},
+      "beschreibung": {"de": "Sonnige Weinberge westlich des Meeres von Rhûn", "en": "Sunlit vineyards on the western shores of the Sea of Rhûn"},
+      "pattern_type": "orchards_vineyards",
+      "min_zoom": 2.85,
+      "fine_zoom": 3.70,
+      "cell_1x": 14.0,
+      "orientation_deg": 18.0,
+      "tint_rgb": [178, 170, 126],
+      "tint_strength": 0.11,
+      "polygons": [
+        [[4740, 1280], [4845, 1280], [4850, 1375], [4740, 1375]]
+      ]
+    }
+  ]
+}
