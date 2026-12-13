@@ -1,0 +1,44 @@
+{
+  "_beschreibung": "Daten für Paket B.3 (Mondschrift): versteckte, silbern schimmernde Zeichen, die nur in ihrem historischen Zeitfenster und erst ab Zoom >= 2.0 sichtbar werden. Keine Zitate und keine lesbare Tolkien-Schrift – ausschließlich eigene Zeichnungen und eigene Formulierungen.",
+  "min_zoom": 2.0,
+  "hud_hint_de": "Etwas schimmert im Mondlicht …",
+  "hud_hint_en": "Something glimmers in the moonlight …",
+  "hud_zoom_hint_de": "Etwas schimmert im Mondlicht … (näher heranzoomen)",
+  "hud_zoom_hint_en": "Something glimmers in the moonlight … (zoom closer)",
+  "entries": [
+    {
+      "id": "moria_west_gate",
+      "kind": "moria_gate",
+      "x": 3626.0,
+      "y": 1309.5,
+      "size_px": 94,
+      "date": "3019-01-13",
+      "day": 112,
+      "start_date": "3019-01-12",
+      "start_day": 111,
+      "end_date": "3019-01-14",
+      "end_day": 113,
+      "title_de": "Verborgen im Fels des Westtors",
+      "title_en": "Hidden in the West-gate Cliff",
+      "text_de": "Nur im silbernen Mondlicht treten die Linien eines alten Zwergentors aus der Felswand – zwei schlanke Bäume, ein strahlender Stern und ein stummer Bogen, der erst vor dem rechten Wort weicht.",
+      "text_en": "Only under pale moonlight do the silver lines of an ancient dwarven arch emerge from the stone — two slender trees, a shining star, and a silent doorway awaiting a forgotten word."
+    },
+    {
+      "id": "lorien_silver_mirror",
+      "kind": "silver_mirror",
+      "x": 3822.0,
+      "y": 1340.6,
+      "size_px": 86,
+      "date": "3019-02-15",
+      "day": 145,
+      "start_date": "3019-02-14",
+      "start_day": 144,
+      "end_date": "3019-02-16",
+      "end_day": 146,
+      "title_de": "Silberschimmer im Garten von Lórien",
+      "title_en": "Silver Glimmer in the Garden of Lórien",
+      "text_de": "In den stillen Nächten vor dem Abschied leuchtet klares Wasser in einer silbernen Schale – flüchtige Bilder ferner Ufer und kommender Prüfungen spiegeln sich unter den Sternen.",
+      "text_en": "In the quiet nights before departure, still water gleams within a silver basin — fleeting glimpses of distant shores and coming trials ripple beneath the starlight."
+    }
+  ]
+}

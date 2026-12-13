@@ -1,0 +1,239 @@
+{
+  "_beschreibung": "Zuordnung der CK3-Geländemasken (*_mask.png) zu unseren Geländeklassen für Import und Karten-Zeichner.",
+  "klassen_reihenfolge": [
+    "ebene",
+    "ackerland",
+    "steppe",
+    "wueste",
+    "sumpf",
+    "wald_laub",
+    "wald_nadel",
+    "wald_dschungel",
+    "huegel",
+    "gebirge",
+    "schnee",
+    "vulkan"
+  ],
+  "klassen": {
+    "gebirge": {
+      "id": 9,
+      "gewicht": 1.15,
+      "masken": [
+        "mountains_mask.png",
+        "mountains_01_mask.png",
+        "mountains_02_mask.png",
+        "mountains_desert_mask.png",
+        "mountains_white_mask.png",
+        "mountain_01_vertical_mask.png",
+        "mountain_02_mask.png",
+        "mountain_02_b_mask.png",
+        "mountain_02_c_mask.png",
+        "mountain_02_c_snow_mask.png",
+        "mountain_02_d_mask.png",
+        "mountain_02_d_desert_mask.png",
+        "mountain_02_d_snow_mask.png",
+        "mountain_02_d_valleys_mask.png",
+        "mountain_02_desert_mask.png",
+        "mountain_02_desert_c_mask.png",
+        "mountain_02_snow_mask.png",
+        "mountain_white_vertical_mask.png",
+        "gen_central_mountain_mask.png",
+        "gen_central_mountain_transition_mask.png",
+        "gen_desert_mountain_mask.png",
+        "gen_desert_mountain_transition_mask.png",
+        "gen_drylands_mountain_mask.png",
+        "gen_drylands_mountain_transition_mask.png",
+        "gen_mediterranean_mountain_mask.png",
+        "gen_mediterranean_mountain_transition_mask.png",
+        "gen_northern_mountain_mask.png",
+        "gen_northern_mountain_transition_mask.png",
+        "gen_steppe_mountain_mask.png",
+        "gen_steppe_mountain_transition_mask.png",
+        "gen_tropical_mountain_mask.png",
+        "gen_tropical_mountain_transition_mask.png",
+        "rock_european_mask.png",
+        "rock_white_mask.png",
+        "rock_desert_mask.png",
+        "rock_sandstone_mask.png",
+        "rock_redstone_mask.png"
+      ]
+    },
+    "huegel": {
+      "id": 8,
+      "gewicht": 0.9,
+      "masken": [
+        "hills_01_mask.png",
+        "hills_01_rocks_mask.png",
+        "hills_01_rocks_medi_mask.png",
+        "hills_01_rocks_small_mask.png",
+        "northern_hills_01_mask.png",
+        "medi_hills_01_mask.png",
+        "gen_central_hills_mask.png",
+        "gen_desert_hills_mask.png",
+        "gen_drylands_hills_mask.png",
+        "gen_mediterranean_hills_mask.png",
+        "gen_northern_hills_mask.png",
+        "gen_steppe_hills_mask.png",
+        "gen_tropical_hills_mask.png",
+        "boulders_european_mask.png",
+        "boulders_grassy_01_mask.png",
+        "boulders_grassy_02_mask.png",
+        "boulders_sandstone_mask.png",
+        "boulders_white_mask.png"
+      ]
+    },
+    "wald_laub": {
+      "id": 5,
+      "gewicht": 1.2,
+      "masken": [
+        "forest_leaf_01_mask.png",
+        "forest_birch_01_mask.png",
+        "forestfloor_mask.png",
+        "forestfloor_02_mask.png"
+      ]
+    },
+    "wald_nadel": {
+      "id": 6,
+      "gewicht": 1.25,
+      "masken": [
+        "forest_pine_01_mask.png",
+        "forest_pine_snow_mask.png"
+      ]
+    },
+    "wald_dschungel": {
+      "id": 7,
+      "gewicht": 1.2,
+      "masken": [
+        "forest_jungle_01_mask.png"
+      ]
+    },
+    "sumpf": {
+      "id": 4,
+      "gewicht": 1.3,
+      "masken": [
+        "wetlands_02_mask.png",
+        "wetlands_02_mud_mask.png",
+        "mud_wet_01_mask.png",
+        "flood_mask.png"
+      ]
+    },
+    "wueste": {
+      "id": 3,
+      "gewicht": 1.0,
+      "masken": [
+        "desert_01_mask.png",
+        "desert_02_mask.png",
+        "desert_cracked_mask.png",
+        "desert_cracked_white_mask.png",
+        "desert_flat_01_mask.png",
+        "desert_rocky_mask.png",
+        "desert_wavy_01_mask.png",
+        "desert_wavy_01_larger_mask.png",
+        "drought_mask.png",
+        "drought_cracks_mask.png",
+        "saltflats_mask.png"
+      ]
+    },
+    "steppe": {
+      "id": 2,
+      "gewicht": 0.85,
+      "masken": [
+        "steppe_01_mask.png",
+        "steppe_bushes_mask.png",
+        "steppe_rocks_mask.png",
+        "drylands_01_mask.png",
+        "drylands_01_cracked_mask.png",
+        "drylands_01_grassy_mask.png",
+        "drylands_grass_clean_mask.png",
+        "medi_dry_mud_mask.png",
+        "plains_01_dry_mask.png",
+        "plains_01_dry_mud_mask.png",
+        "plains_01_desat_mask.png",
+        "gravel_01_mask.png",
+        "gravel_02_mask.png"
+      ]
+    },
+    "ackerland": {
+      "id": 1,
+      "gewicht": 1.05,
+      "masken": [
+        "farmland_01_mask.png",
+        "medi_farmlands_mask.png",
+        "india_farmlands_mask.png",
+        "farm_paddy_01_mask.png",
+        "floodplains_01_mask.png",
+        "oasis_mask.png"
+      ]
+    },
+    "schnee": {
+      "id": 10,
+      "gewicht": 1.1,
+      "masken": [
+        "snow_mask.png",
+        "winter_effect_mask.png"
+      ]
+    },
+    "vulkan": {
+      "id": 11,
+      "gewicht": 1.4,
+      "masken": [
+        "lava_mask.png",
+        "hardened_lava_mask.png",
+        "hardened_lava_b_mask.png"
+      ]
+    },
+    "ebene": {
+      "id": 0,
+      "gewicht": 0.5,
+      "masken": [
+        "plains_01_mask.png",
+        "plains_01_noisy_mask.png",
+        "plains_01_rough_mask.png",
+        "northern_plains_01_mask.png",
+        "medi_grass_01_mask.png",
+        "medi_grass_02_mask.png",
+        "medi_lumpy_grass_mask.png",
+        "medi_noisy_grass_mask.png",
+        "summer_grass_mask.png",
+        "moss_01_mask.png",
+        "moss_02_mask.png",
+        "beach_02_mask.png",
+        "beach_02_mediterranean_mask.png",
+        "beach_02_pebbles_mask.png",
+        "coastline_cliff_brown_mask.png",
+        "coastline_cliff_desert_mask.png",
+        "coastline_cliff_grey_mask.png",
+        "coral_mask.png",
+        "gen_central_base_mask.png",
+        "gen_central_lowlands_mask.png",
+        "gen_central_lowlands_02_mask.png",
+        "gen_central_lowlands_03_mask.png",
+        "gen_desert_base_mask.png",
+        "gen_desert_lowlands_mask.png",
+        "gen_desert_lowlands_02_mask.png",
+        "gen_desert_lowlands_03_mask.png",
+        "gen_desert_lowlands_04_mask.png",
+        "gen_drylands_base_mask.png",
+        "gen_drylands_lowlands_mask.png",
+        "gen_drylands_lowlands_02_mask.png",
+        "gen_drylands_lowlands_03_mask.png",
+        "gen_mediterranean_base_mask.png",
+        "gen_mediterranean_lowlands_mask.png",
+        "gen_mediterranean_lowlands_02_mask.png",
+        "gen_mediterranean_lowlands_03_mask.png",
+        "gen_northern_base_mask.png",
+        "gen_northern_lowlands_mask.png",
+        "gen_northern_lowlands_02_mask.png",
+        "gen_northern_lowlands_03_mask.png",
+        "gen_steppe_base_mask.png",
+        "gen_steppe_lowlands_mask.png",
+        "gen_steppe_lowlands_02_mask.png",
+        "gen_steppe_lowlands_03_mask.png",
+        "gen_tropical_base_mask.png",
+        "gen_tropical_lowlands_mask.png",
+        "gen_tropical_lowlands_02_mask.png",
+        "gen_tropical_lowlands_03_mask.png"
+      ]
+    }
+  }
+}

@@ -1,0 +1,752 @@
+{
+  "_beschreibung": "Kuratierte, ortsgenaue Zusatzinfos (DE & EN) zu Reichen, Herzogtümern und Grafschaften Mittelerdes sowie Übersetzungen für Geländearten und Kulturen.",
+  "terrain_names": {
+    "ebene":          {"de": "Ebenen", "en": "Plains"},
+    "ackerland":      {"de": "Ackerland", "en": "Farmland"},
+    "steppe":         {"de": "Steppe", "en": "Steppe"},
+    "wueste":         {"de": "Wüste", "en": "Desert"},
+    "sumpf":          {"de": "Sumpf", "en": "Marshes"},
+    "wald_laub":      {"de": "Laubwald", "en": "Woodland"},
+    "wald_nadel":     {"de": "Nadelwald", "en": "Pine Forest"},
+    "wald_dschungel": {"de": "Dschungel", "en": "Jungle"},
+    "huegel":         {"de": "Hügel", "en": "Hills"},
+    "gebirge":        {"de": "Gebirge", "en": "Mountains"},
+    "schnee":         {"de": "Schnee & Eis", "en": "Snow & Ice"},
+    "vulkan":         {"de": "Vulkanland", "en": "Volcanic Ash"}
+  },
+  "culture_overrides": {
+    "wastelands": {"de": "Unbewohnte Wildnis", "en": "Uninhabited Wilderness"},
+    "rohirrim": {"de": "Rohirrim", "en": "Rohirrim"},
+    "gondorian": {"de": "Gondorer", "en": "Gondorians"},
+    "belfalathrim": {"de": "Gondorer (Belfalas)", "en": "Gondorians (Belfalas)"},
+    "hobbit": {"de": "Hobbits", "en": "Hobbits"},
+    "shire": {"de": "Auenland-Hobbits", "en": "Shire Hobbits"},
+    "breelander": {"de": "Breeländer", "en": "Breelanders"},
+    "breemen": {"de": "Breeländer", "en": "Bree-men"},
+    "dunedain": {"de": "Dúnedain", "en": "Dúnedain"},
+    "dunedain_ranger": {"de": "Waldläufer des Nordens (Dúnedain)", "en": "Rangers of the North (Dúnedain)"},
+    "arnorian": {"de": "Arnorier", "en": "Arnorians"},
+    "dunlending": {"de": "Dunländer", "en": "Dunlendings"},
+    "dunmen": {"de": "Dunmenschen", "en": "Dunmen"},
+    "hillmen": {"de": "Hügelmenschen", "en": "Hillmen"},
+    "bucklander": {"de": "Bockländer (Hobbits)", "en": "Bucklanders (Hobbits)"},
+    "woodmen": {"de": "Waldmenschen", "en": "Woodmen"},
+    "beorning": {"de": "Beorninger", "en": "Beornings"},
+    "dalemen": {"de": "Menschen von Thal", "en": "Men of Dale"},
+    "barding": {"de": "Bardinger (Thal)", "en": "Bardings (Dale)"},
+    "lossoth": {"de": "Lossoth (Schneemenschen)", "en": "Lossoth (Snowmen)"},
+    "eredrim": {"de": "Eredrim", "en": "Eredrim"},
+    "isengard_dunlending": {"de": "Isengarter & Uruk-hai", "en": "Isengarders & Uruk-hai"},
+    "galadhrim": {"de": "Galadhrim (Elben)", "en": "Galadhrim (Elves)"},
+    "noldor": {"de": "Noldor (Elben)", "en": "Noldor (Elves)"},
+    "sindar": {"de": "Sindar (Elben)", "en": "Sindar (Elves)"},
+    "silvan": {"de": "Waldelben", "en": "Silvan Elves"},
+    "longbeards": {"de": "Langbärte (Zwerge)", "en": "Longbeards (Dwarves)"},
+    "broadbeams": {"de": "Breitstrahlen (Zwerge)", "en": "Broadbeams (Dwarves)"},
+    "firebeards": {"de": "Feuerbärte (Zwerge)", "en": "Firebeards (Dwarves)"},
+    "iron_hills": {"de": "Eisenhügel-Zwerge", "en": "Iron Hills Dwarves"},
+    "blacklocks": {"de": "Schwarzlocken (Zwerge)", "en": "Blacklocks (Dwarves)"},
+    "blacklocks_nargubraz": {"de": "Schwarzlocken-Zwerge", "en": "Blacklock Dwarves"},
+    "stiffbeards": {"de": "Steifbärte (Zwerge)", "en": "Stiffbeards (Dwarves)"},
+    "lasgalendrim": {"de": "Waldelben (Düsterwald)", "en": "Woodland Elves (Mirkwood)"},
+    "ghrazim": {"de": "Gundabad-Orks", "en": "Gundabad Orcs"},
+    "maskbearer_goblin": {"de": "Gundabad-Orks", "en": "Gundabad Goblins"},
+    "mordor_uruk": {"de": "Mordor-Uruks & Orks", "en": "Mordor Uruks & Orcs"},
+    "isengard_uruk": {"de": "Uruk-hai (Isengart)", "en": "Uruk-hai (Isengard)"},
+    "morannon_orc": {"de": "Mordor-Orks", "en": "Mordor Orcs"},
+    "gorgoroth_orc": {"de": "Gorgoroth-Orks", "en": "Gorgoroth Orcs"},
+    "moria_orc": {"de": "Nebelgebirgs-Orks", "en": "Misty Mountain Orcs"},
+    "ungol_orc": {"de": "Mordor-Orks", "en": "Mordor Orcs"},
+    "ungurhai": {"de": "Morgul-Orks", "en": "Morgul Orcs"},
+    "morlughai": {"de": "Gorgoroth-Orks", "en": "Gorgoroth Orcs"},
+    "ghashhai": {"de": "Udûn-Orks", "en": "Udûn Orcs"},
+    "fangstealer_goblin": {"de": "Nebelgebirgs-Orks", "en": "Misty Mountain Goblins"},
+    "hallroamer_goblin": {"de": "Moria-Orks", "en": "Moria Goblins"},
+    "nurnoth": {"de": "Núrnoth", "en": "Núrnoth"},
+    "haradrim": {"de": "Haradrim", "en": "Haradrim"},
+    "umbarean": {"de": "Korsaren von Umbar", "en": "Corsairs of Umbar"},
+    "easterling": {"de": "Ostlinge", "en": "Easterlings"}
+  },
+  "descriptions": {
+    "e_arnor": {
+      "de": "Einstiges Nordkönigreich der Dúnedain in Eriador, zerfallen in Arthedain, Cardolan und Rhudaur – im Ringkrieg weitgehend verödet und im Verborgenen von Waldläufern geschützt.",
+      "en": "Ancient northern kingdom of the Dúnedain in Eriador, once split into Arthedain, Cardolan, and Rhudaur – largely ruined and quietly guarded by the Rangers."
+    },
+    "k_arthedain": {
+      "de": "Ehemaliges westliches Teilkönigreich Arnors zwischen den Blauen Bergen und den Wetterbergen mit den alten Königsstädten Annúminas und Fornost.",
+      "en": "Former western successor realm of Arnor between the Blue Mountains and Weather Hills, once centred on Annúminas and Fornost."
+    },
+    "k_cardolan": {
+      "de": "Einstiges südliches Teilkönigreich Arnors zwischen Brandywine und Grauflut – durch die Große Pest und die Kriege gegen Angmar entvölkert.",
+      "en": "Former southern realm of Arnor between the Brandywine and Greyflood – depopulated by the Great Plague and the wars with Angmar."
+    },
+    "k_rhudaur": {
+      "de": "Einstiges östliches Teilkönigreich Arnors bis zum Nebelgebirge, das früh unter den Einfluss Angmars geriet und zu dünn besiedeltem Hügelland verfiel.",
+      "en": "Former eastern realm of Arnor reaching to the Misty Mountains, which fell early under Angmar's sway and became sparsely inhabited wilds."
+    },
+
+    "d_shire": {
+      "de": "Fruchtbares, friedliches Hügelland der Hobbits westlich des Brandywine, gegliedert in vier Viertel mit gepflegten Äckern, Auen und Dörfern.",
+      "en": "Fertile, peaceful rolling hills of the Hobbits west of the Brandywine, divided into Four Farthings of tidy farms, meadows, and villages."
+    },
+    "c_hobbiton": {
+      "de": "Herz des Westviertels rund um Hobbingen, Wasserau und den Bühel – Heimat von Beutelsend und dem Gasthaus Zum Grünen Drachen.",
+      "en": "Heart of the Westfarthing around Hobbiton, Bywater, and the Hill – home to Bag End and the Green Dragon inn."
+    },
+    "c_westfarthing": {
+      "de": "Westliches Auenland um Michelbinge auf den Weißen Höhen, Sitz des Bürgermeisters des Auenlands und des Mathom-Hauses.",
+      "en": "Western Shire around Michel Delving on the White Downs, seat of the Mayor of the Shire and the Mathom-house."
+    },
+    "c_eastfarthing": {
+      "de": "Fruchtbares Ostviertel zwischen Waldheim, Stock, der Bruch und der Brandywine-Brücke – geprägt von Bauernhöfen und Pilzwäldern.",
+      "en": "Fertile Eastfarthing stretching from Woodhall and Stock to the Marish and Brandywine Bridge – known for farms and woodland mushrooms."
+    },
+    "c_northfarthing": {
+      "de": "Kühleres Nordviertel um Grünfeld und Haferbrunn – Schauplatz der Schlacht von Grünfeld (2747 D.Z.), in der Bandobras Tuk die Orks zurückschlug.",
+      "en": "Cooler Northfarthing around Greenfields and Oatbarton – site of the Battle of Greenfields (T.A. 2747), where Bandobras Took drove off Orc raiders."
+    },
+    "c_southfarthing": {
+      "de": "Sonniges Südviertel rund um Langgrund und das Überbach-Moor – in ganz Mittelerde berühmt für sein erlesenes Pfeifenkraut.",
+      "en": "Warm southern vales around Longbottom and Overbourn Marshes – renowned across Middle-earth for its fine pipe-weed."
+    },
+    "c_tookland": {
+      "de": "Hügeliges Stammland der Familie Tuk rund um Tukbergen und die Großen Smials, den traditionellen Sitz des Thains des Auenlands.",
+      "en": "Hilly ancestral homeland of the Took clan around Tuckborough and the Great Smials, traditional seat of the Thain of the Shire."
+    },
+
+    "d_nan_turath": {
+      "de": "Nordhöhen und Breeland im Kern des alten Arthedain – von den verlassenen Ruinen von Fornost Erain im Norden bis zu den Dörfern rund um den Breeberg.",
+      "en": "North Downs and Bree-land at the heart of former Arthedain – spanning from the ruined fortress of Fornost Erain southward to the villages around Bree-hill."
+    },
+    "c_bree": {
+      "de": "Die Stadt Bree mit den Nachbardörfern Stadel und Archet am Fuß des Breebergs – Kreuzung von Oststraße und Grünweg, wo Menschen und Hobbits zusammenleben und das Gasthaus Zum Tänzelnden Pony steht.",
+      "en": "The town of Bree with its neighbouring villages of Staddle and Archet beneath Bree-hill – crossroads of the Great East Road and Greenway, home to Men, Hobbits, and the Prancing Pony."
+    },
+    "c_fornost": {
+      "de": "Fornost Erain (Totenmannsdeich) am Südrand der Nordhöhen – einst letzte Hauptstadt Arthedains, 1974 D.Z. von Angmar zerstört und heute von den Waldläufern des Nordens bewacht.",
+      "en": "Fornost Erain (Deadmen's Dike) on the southern edge of the North Downs – last royal capital of Arthedain, ruined by Angmar in T.A. 1974 and quietly watched by the Rangers."
+    },
+    "c_athilin": {
+      "de": "Stille Ebenen zwischen dem Nordviertel des Auenlands, dem Evendim-See und dem Breeland – dünn besiedeltes Grenzland des einstigen Arthedain.",
+      "en": "Quiet border plains between the Shire's Northfarthing, Lake Evendim, and Bree-land – once farmland of Arthedain, now largely empty."
+    },
+    "c_cardhbain": {
+      "de": "Sanfte Höhenzüge entlang des alten Grünwegs zwischen Bree im Süden und den Ruinen von Fornost Erain im Norden.",
+      "en": "Rolling northern downs straddling the overgrown Greenway between Bree to the south and the ruins of Fornost Erain to the north."
+    },
+    "c_fenddim": {
+      "de": "Windige nördliche Ausläufer der Nordhöhen zwischen Fornost und den Wetterbergen, einst Vorfeld gegen Angmar und im Ringkrieg verlassene Wildnis.",
+      "en": "Windswept northern uplands of the North Downs between Fornost and the Weather Hills, once frontier marches against Angmar and now empty wilds."
+    },
+    "c_endroth": {
+      "de": "Verlassene Graslande im Osten des alten Arthedain zwischen dem Umland von Bree und den westlichen Ausläufern der Wetterberge.",
+      "en": "Abandoned grasslands of eastern Arthedain lying between the outskirts of Bree-land and the western approaches to the Weather Hills."
+    },
+    "c_rhunlest": {
+      "de": "Dünn bewaldete Grenzlande östlich des Chetwalds, durch die die Große Oststraße Richtung Mückenwassermoor und Wetterspitze verläuft.",
+      "en": "Sparsely wooded eastern marches beyond Chetwood, crossed by the Great East Road toward the Midgewater Marshes and Weathertop."
+    },
+
+    "d_tyrn_gorthad": {
+      "de": "Altes Grenzland zwischen Brandywine, Altem Wald und Grünweg – umfasst das bewohnte Bockland ebenso wie die nebelverhangenen Hügelgräberhöhen.",
+      "en": "Ancient borderland between the Brandywine, Old Forest, and Greenway – encompassing both inhabited Buckland and the haunted Barrow-downs."
+    },
+    "c_buckland": {
+      "de": "Schmaler Hobbit-Landstrich zwischen dem Brandywine und dem Hohen Hag am Rand des Alten Walds – Siedlungsgebiet der Brandybocks um Bockenburg.",
+      "en": "Narrow Hobbit strip between the Brandywine and the High Hay beside the Old Forest – settled by the Brandybucks around Bucklebury."
+    },
+    "c_tyrn_gorthad": {
+      "de": "Nebelverhangene Hügelgräberhöhen mit den uralten Grabmälern der Könige von Cardolan, seit den Kriegen mit Angmar von Grabunholden heimgesucht.",
+      "en": "Mist-shrouded Barrow-downs holding the ancient burial mounds of Cardolan's kings, haunted by Barrow-wights since the wars with Angmar."
+    },
+    "c_andrath": {
+      "de": "Enger Pass des Grünwegs zwischen den Hügelgräberhöhen und den Südhöhen – einst befestigtes Südtor gegen Eindringlinge aus dem Süden.",
+      "en": "Narrow defile of the Greenway between the Barrow-downs and South Downs – once fortified by Cardolan to guard the southern approach."
+    },
+    "c_glandagol": {
+      "de": "Einsame Hügel und verfallene Wachtposten südöstlich von Bree entlang der alten Grenze zwischen Arthedain und Cardolan.",
+      "en": "Lonely hills and weathered watch-ruins south-east of Bree along the former border between Arthedain and Cardolan."
+    },
+    "c_iarond": {
+      "de": "Verlassenes Hügelland und sumpfige Senken im nördlichen Cardolan südlich der Hügelgräberhöhen entlang des Grünwegs.",
+      "en": "Desolate hills and marshy hollows of northern Cardolan south of the Barrow-downs along the ancient Greenway."
+    },
+    "c_pinnath_charn": {
+      "de": "Karge Höhenrücken der östlichen Südhöhen – seit der Großen Pest und dem Fall Cardolans weitgehend menschenleer.",
+      "en": "Barren ridges of the eastern South Downs – largely uninhabited since the Great Plague and the fall of Cardolan."
+    },
+
+    "d_emyn_sul": {
+      "de": "Langgezogene, windige Hügelkette zwischen dem Mückenwassermoor und dem alten Grenzland von Rhudaur, überragt von der Wetterspitze.",
+      "en": "Long windswept ridge between the Midgewater Marshes and former Rhudaur, crowned at its southern end by Weathertop."
+    },
+    "c_amon_sul": {
+      "de": "Die Wetterspitze (Amon Sûl) – zerstörter Hauptwachturm Arnors, der einst einen Palantír barg; Schauplatz des Angriffs der Nazgûl auf die Hobbits.",
+      "en": "Weathertop (Amon Sûl) – ruined great watchtower of Arnor that once held a palantír, where the Nazgûl attacked the Ring-bearer."
+    },
+    "c_sulnen": {
+      "de": "Niederungen und das unwegsame Mückenwassermoor östlich des Chetwalds, durch das Streicher die Hobbits abseits der Oststraße führte.",
+      "en": "Lowlands and boggy Midgewater Marshes east of Chetwood, through which Strider guided the Hobbits off the Great East Road."
+    },
+    "c_arhud": {
+      "de": "Schroffe nördliche Ausläufer der Wetterberge zwischen den Nordhöhen und den einsamen Tälern des alten Rhudaur.",
+      "en": "Rugged northern spurs of the Weather Hills overlooking the North Downs and the lonely vales of former Rhudaur."
+    },
+
+    "d_tarmea": {
+      "de": "Hügelland rund um den Nenuial (Evendim-See) – Wiege des Nordkönigreichs Arnor und seiner ersten Hauptstadt Annúminas.",
+      "en": "Hills surrounding Lake Evendim (Nenuial) – cradle of the northern kingdom of Arnor and its first capital, Annúminas."
+    },
+    "c_annuminas": {
+      "de": "Ruinenstadt Annúminas am Südufer des Evendim-Sees – erste Königsstadt Elendils in Arnor, im Ringkrieg verfallen und von Waldläufern gehütet.",
+      "en": "Ruined city of Annúminas on the southern shore of Lake Evendim – Elendil's first royal seat in Arnor, now watched over by the Rangers."
+    },
+    "d_sarn_athrad": {
+      "de": "Südliche Übergänge über den Brandywine an der Sarn-Furt – hier durchbrachen die Schwarzen Reiter im September 3018 die Wache der Waldläufer.",
+      "en": "Southern crossings of the Brandywine at Sarn Ford – where the Black Riders broke through the Rangers' watch in September 3018."
+    },
+    "d_minhiriath": {
+      "de": "Weite, einst dicht bewaldete Ebenen zwischen Brandywine und Grauflut – nach Holzeinschlag, Pest und Überschwemmungen fast menschenleer.",
+      "en": "Broad plains between the Brandywine and Greyflood – once heavily forested, now largely empty after deforestation, plague, and floods."
+    },
+    "c_tharbad": {
+      "de": "Verfallene Festungs- und Brückenstadt an der Grauflut (Gwathló), einst wichtiger Knotenpunkt der Königsstraße zwischen Arnor und Gondor.",
+      "en": "Ruined fortress and bridge-town on the Greyflood (Gwathló), once the vital crossing of the Royal Road between Arnor and Gondor."
+    },
+    "d_swanfell": {
+      "de": "Sumpfiges Binnendelta am Zusammenfluss von Glanduin und Weißquell, wo Schwanenschwärme zwischen seichten Inseln nisten.",
+      "en": "Marshy inland delta where the Glanduin meets the Hoarwell, famed for its shallow channels and flocks of swans."
+    },
+    "c_swanfleet": {
+      "de": "Das Schwanenfleet (Nîn-in-Eilph) – weitläufiges Schilf- und Sumpfgebiet südlich von Eregion am Oberlauf der Grauflut.",
+      "en": "Swanfleet (Nîn-in-Eilph) – wide reedlands and marshes south of Eregion feeding the upper Greyflood."
+    },
+
+    "d_dor_en_egladil": {
+      "de": "Der Winkel zwischen Weißquell und Lautwasser sowie die angrenzenden Trollhöhen – verborgenes Rückzugsgebiet der Waldläufer des Nordens.",
+      "en": "The Angle between Hoarwell and Loudwater along with the neighbouring Trollshaws – hidden refuge of the Rangers of the North."
+    },
+    "c_trowlair": {
+      "de": "Die Trollhöhen – dicht bewaldete Hügel westlich des Lautwassers, bekannt für die versteinerten Trolle aus Bilbos Reise.",
+      "en": "The Trollshaws – densely wooded hills west of the Loudwater, famed for the three stone trolls from Bilbo's journey."
+    },
+    "c_trowgastal": {
+      "de": "Uferlande an der Furt des Bruinen (Lautwasser), wo die von Elrond entfesselte Flut die verfolgenden Ringgeister hinwegspülte.",
+      "en": "Riverbanks at the Ford of Bruinen (Loudwater), where the flood summoned by Elrond swept away the pursuing Nazgûl."
+    },
+    "c_ettenmoors": {
+      "de": "Karge, windgepeitschte Hochmoore am Westfuß des nördlichen Nebelgebirges – seit jeher Heimat von Trollen und Orks.",
+      "en": "Bleak, windswept uplands beneath the northern Misty Mountains – long haunted by trolls and marauding Orcs."
+    },
+
+    "k_imladris": {
+      "de": "Verborgenes Elbenreich im Westfuß des Nebelgebirges rund um Elronds letztes heimeliges Haus und die schützenden Täler des Bruinen.",
+      "en": "Hidden elven realm at the western foot of the Misty Mountains around Elrond's Last Homely House and the guarding vales of Bruinen."
+    },
+    "d_imladris": {
+      "de": "Abgeschiedene Bergtäler am oberen Bruinen rund um das verborgene Tal von Bruchtal.",
+      "en": "Secluded mountain valleys along the upper Bruinen surrounding the hidden vale of Rivendell."
+    },
+    "c_imladris": {
+      "de": "Das verborgene Elbental Bruchtal (Imladris) – Elronds letztes heimeliges Haus, Zuflucht der Weisen und Ort des Rats über den Einen Ring.",
+      "en": "The hidden elven valley of Rivendell (Imladris) – Elrond's Last Homely House, sanctuary of lore and seat of the Council."
+    },
+
+    "d_eregion": {
+      "de": "Eregion (Hulsten) – einsames Hochland voller Stechpalmen und Elbenruinen westlich von Moria, im Zweiten Zeitalter Land der elbischen Ringschmiede.",
+      "en": "Eregion (Hollin) – lonely highlands of holly trees and elven ruins west of Moria, home of the elven jewel-smiths in the Second Age."
+    },
+    "c_ost_in_edhil": {
+      "de": "Ruinen von Ost-in-Edhil, der einst prächtigen Stadt Celebrimbors, in der die Ringe der Macht geschmiedet wurden.",
+      "en": "Ruins of Ost-in-Edhil, once the great city of Celebrimbor where the Rings of Power were forged."
+    },
+    "c_sirannon": {
+      "de": "Tal des Torbachs (Sirannon), der einst klar vom Westtor Morias herabfloss, bis der See vor den Stechpalmen-Toren aufgestaut wurde.",
+      "en": "Vale of the Gate-stream (Sirannon), flowing down from the West-gate of Moria before its waters were dammed into a dark pool."
+    },
+    "c_nin_in_eilph": {
+      "de": "Südwestliche Übergangslande Eregions hin zu den sumpfigen Wasserläufen des Schwanenfleets.",
+      "en": "Southwestern borderlands of Eregion sloping down toward the marshy channels of Swanfleet."
+    },
+
+    "e_lindon": {
+      "de": "Letztes westliches Elbenreich jenseits der Blauen Berge, regiert von Círdan dem Schiffbauer – Heimat der Grauen Anfurten.",
+      "en": "Westernmost elven realm beyond the Blue Mountains, ruled by Círdan the Shipwright – home to the Grey Havens."
+    },
+    "d_mithlond": {
+      "de": "Die Grauen Anfurten (Mithlond) am Golf von Lhûn – alter Elbenhafen, von dem die weißen Schiffe in die Unsterblichen Lande aufbrechen.",
+      "en": "The Grey Havens (Mithlond) on the Gulf of Lune – ancient elven port from which the white ships sail to the Undying Lands."
+    },
+    "k_angmar": {
+      "de": "Einstiges Hexenreich im hohen Norden Eriadors – von hier führte der Hexenkönig jahrhundertelang Krieg gegen Arnor, bis sein Reich 1975 D.Z. fiel.",
+      "en": "Former dark realm in northern Eriador – from here the Witch-king waged centuries of war against Arnor until his downfall in T.A. 1975."
+    },
+    "d_nan_angmar": {
+      "de": "Karges Hochtal um die zerfallene Eisenfestung Carn Dûm im Herzen des einstigen Hexenreichs Angmar.",
+      "en": "Bleak highland valley around the ruined iron fortress of Carn Dûm at the heart of former Angmar."
+    },
+    "e_forodwaith": {
+      "de": "Eisige Nordwüste jenseits der Grauen Berge und Angmars – von arktischem Frost und schneidenden Nordwinden gezeichnet.",
+      "en": "Frozen northern wastes beyond the Grey Mountains and Angmar – gripped by perpetual frost and biting polar winds."
+    },
+    "k_forochel": {
+      "de": "Vereiste Küsten rund um die Eisbucht von Forochel, Heimat der Lossoth (Schneemenschen) und letzter Zufluchtsort König Arveduis.",
+      "en": "Frozen shores around the Icebay of Forochel, homeland of the Lossoth (Snowmen) and last refuge of King Arvedui."
+    },
+
+    "k_khazad_dum": {
+      "de": "Uraltes Zwergenreich tief unter dem Nebelgebirge, berühmt für Mithril und gewaltige Hallen – seit dem Erwachen des Balrogs von Orks besetzt.",
+      "en": "Ancient dwarven realm beneath the Misty Mountains, famed for mithril and vast halls – overrun by Orcs since the Balrog awoke."
+    },
+    "d_zirakzigil": {
+      "de": "Kernkammern von Khazad-dûm unter den Gipfeln des Caradhras, Celebdil und Fanuidhol – vom Westtor über die Säulenhallen bis zur Brücke von Khazad-dûm.",
+      "en": "Core chambers of Khazad-dûm beneath Caradhras, Celebdil, and Fanuidhol – from the West-gate through the pillared halls to the Bridge of Khazad-dûm."
+    },
+    "d_barazmekhem": {
+      "de": "Hochgebirgsregion am Rothornpass über den steilen Schultern des Caradhras – berüchtigt für plötzliche Schneestürme.",
+      "en": "High alpine pass of the Redhorn Gate across the shoulders of Caradhras – notorious for sudden, fierce snowstorms."
+    },
+    "c_caradhras_pass": {
+      "de": "Der verschneite Rothornpass am Caradhras, wo Schnee und Steinschlag die Gefährten im Januar 3019 zur Umkehr nach Moria zwangen.",
+      "en": "The snowbound Redhorn Pass on Caradhras, where blizzard and falling rock forced the Fellowship to turn back toward Moria in January 3019."
+    },
+    "c_west_hall": {
+      "de": "Westliches Eingangsgewölbe hinter Durins Tür – zugänglich nur durch das elbische Losungswort am Ufer des düsteren Sees.",
+      "en": "Western entrance vaults behind the Doors of Durin – opened by the elvish password beside the dark lake of the Watcher."
+    },
+    "c_east_hall": {
+      "de": "Erste Halle und Osttor Morias mit der schmalen Brücke von Khazad-dûm, auf der Gandalf sich dem Balrog entgegenstellte.",
+      "en": "First Hall and East-gate of Moria, spanning the narrow Bridge of Khazad-dûm where Gandalf confronted the Balrog."
+    },
+    "c_chamber_of_mazarbul": {
+      "de": "Die Kammer von Mazarbul (Kammer der Chroniken) mit Balins Grabmal – Schauplatz des Kampfs der Gefährten gegen Orks und Höhlentroll.",
+      "en": "The Chamber of Mazarbul (Chamber of Records) holding Balin's tomb – site of the Fellowship's fight against Orcs and a cave-troll."
+    },
+    "c_hall_of_a_thousand_pillars": {
+      "de": "Gewaltige Säulenhallen von Dwarrowdelf (Einundzwanzigste Halle), Zeugnis der einstigen Baukunst von Durins Volk.",
+      "en": "Vast pillared halls of Dwarrowdelf (Twenty-first Hall), towering monument to the craftsmanship of Durin's Folk."
+    },
+    "c_endless_stair": {
+      "de": "Uralte Wendeltreppe aus den tiefsten Abgründen Morias bis hinauf zu Durins Turm auf dem Gipfel des Zirakzigil.",
+      "en": "Ancient spiral stair climbing from Moria's deepest abyss all the way to Durin's Tower atop the peak of Zirakzigil."
+    },
+    "c_central_halls": {
+      "de": "Weitverzweigte mittlere Gänge und Wachstuben unter dem Nebelgebirge, im Ringkrieg Schlupfwinkel zahlreicher Moria-Orks.",
+      "en": "Labyrinthine central corridors and guard-rooms beneath the Misty Mountains, infested with Moria Orcs during the War of the Ring."
+    },
+    "c_great_mines": {
+      "de": "Tiefe Mithril-Stollen und Schächte von Khazad-dûm, in denen die Zwerge einst zu tief und zu gierig gruben.",
+      "en": "Deep mithril shafts and galleries of Khazad-dûm where the Dwarves once delved too greedily and too deep."
+    },
+
+    "k_lothlorien": {
+      "de": "Der Goldene Wald der Mallorn-Bäume, geschützt durch Galadriels Ring Nenya – Zuflucht der Gefährten nach der Flucht aus Moria.",
+      "en": "The Golden Wood of Mallorn trees, sheltered by Galadriel's Ring Nenya – haven for the Fellowship after fleeing Moria."
+    },
+    "d_lorien": {
+      "de": "Herz des Goldenen Waldes zwischen Silberlauf (Celebrant) und dem Großen Strom Anduin.",
+      "en": "Heart of the Golden Wood nestled between the Silverlode (Celebrant) and the Great River Anduin."
+    },
+    "c_caras_galadhon": {
+      "de": "Die umwallte Baumstadt Caras Galadhon auf den gewaltigen Mallorn-Wipfeln – Sitz von Celeborn und Galadriel.",
+      "en": "The walled treetop city of Caras Galadhon high in the great Mallorn boughs – seat of Celeborn and Galadriel."
+    },
+    "c_cerin_amroth": {
+      "de": "Blühender Hügel Cerin Amroth im Herzen Lóriens, umgeben von weißen Elanor- und Niphredil-Blüten.",
+      "en": "Blossoming mound of Cerin Amroth in the heart of Lórien, ringed with golden elanor and pale niphredil flowers."
+    },
+    "c_egladil": {
+      "de": "Der Winkel von Egladil am Zusammenfluss von Silberlauf und Anduin, wo die Gefährten in Elbenbooten nach Süden aufbrachen.",
+      "en": "The Angle of Egladil where Silverlode meets Anduin, from which the Fellowship set out southward in elven boats."
+    },
+
+    "k_rohan": {
+      "de": "Weite Grasebenen der Pferdeherren (Riddermark) zwischen Fangorn, Anduin und dem Weißen Gebirge – treuer Verbündeter Gondors.",
+      "en": "Vast grasslands of the Horse-lords (Riddermark) between Fangorn, Anduin, and the White Mountains – staunch ally of Gondor."
+    },
+    "d_westfold": {
+      "de": "Westliches Markgebiet Rohans zwischen den Furten des Isen und Edoras – geprägt von fruchtbaren Tälern am Fuß des Weißen Gebirges.",
+      "en": "Western march of Rohan between the Fords of Isen and Edoras – marked by fertile valleys along the White Mountains."
+    },
+    "c_helmsdeep": {
+      "de": "Bergtal und Felsenfestung Helms Klamm mit der Hornburg und den Glitzernden Grotten – Bollwerk König Théodens gegen Sarumans Heer.",
+      "en": "Mountain gorge and fortress of Helm's Deep with the Hornburg and Glittering Caves – King Théoden's stronghold against Saruman's host."
+    },
+    "c_gapofrohan": {
+      "de": "Die Pforte von Rohan mit den Furten des Isen zwischen Nebelgebirge und Weißem Gebirge – strategischer Durchgang nach Westen.",
+      "en": "The Gap of Rohan and Fords of Isen between the Misty and White Mountains – vital western pass fiercely contested against Isengard."
+    },
+    "d_thefolde": {
+      "de": "Königsland Rohans im Tal des Schneeborns zwischen dem Weißen Gebirge und den weiten Weiden der Mark.",
+      "en": "Royal heartland of Rohan along the Snowbourn vale between the White Mountains and the open plains of the Mark."
+    },
+    "c_kingstead": {
+      "de": "Edoras auf seinem grünen Hügel mit der Goldenen Halle Meduseld – Königssitz der Herrscher der Riddermark.",
+      "en": "Edoras atop its green hill crowned by the Golden Hall of Meduseld – royal capital of the Kings of the Mark."
+    },
+    "c_dunharrow": {
+      "de": "Hochgelegenes Bergheiligtum Dunharg am Eingang zu den Pfaden der Toten – Sammelplatz der Rohirrim vor dem Ritt nach Gondor.",
+      "en": "Mountain refuge of Dunharrow beside the entrance to the Paths of the Dead – muster-ground of the Rohirrim before riding to Gondor."
+    },
+    "d_eastfold": {
+      "de": "Östliche Ausläufer Rohans entlang der Großen Weststraße zwischen Schneeborn und der Grenze zu Anórien.",
+      "en": "Eastern marches of Rohan along the Great West Road between the Snowbourn and the border of Anórien."
+    },
+    "d_thewold": {
+      "de": "Trockene, hügelige Hochsteppe im Norden Rohans oberhalb des Entwassers – durchquert von den Uruk-hai und ihren Verfolgern.",
+      "en": "Dry, rolling upland downs in northern Rohan above the Entwash – crossed by the Uruk-hai and their pursuers."
+    },
+
+    "k_isengard": {
+      "de": "Ringfestung um den schwarzen Turm Orthanc am Südende des Nebelgebirges – Sitz Sarumans und Schmiede seiner Uruk-hai-Heere.",
+      "en": "Ring-fortress around the black tower of Orthanc at the southern tip of the Misty Mountains – Saruman's seat and Uruk-hai foundry."
+    },
+    "d_isengard": {
+      "de": "Das Tal Nan Curunír (Tal des Zauberers) am Fluss Isen – im März 3019 von Baumbart und den Ents erstürmt und geflutet.",
+      "en": "The Vale of Nan Curunír (Wizard's Vale) along the Isen – stormed and flooded by Treebeard and the Ents in March 3019."
+    },
+    "c_isengard": {
+      "de": "Der Ring von Isengart mit dem unzerstörbaren schwarzen Turm Orthanc – im Ringkrieg zur Kriegsschmiede Sarumans umgebaut.",
+      "en": "The Ring of Isengard enclosing the impenetrable black tower of Orthanc – turned into Saruman's war-foundry during the War of the Ring."
+    },
+    "k_dunland": {
+      "de": "Raues Hügelland westlich des Nebelgebirges – Heimat der stolzen Dunländer, die durch alte Feindschaft gegen Rohan von Saruman aufgewiegelt wurden.",
+      "en": "Rugged hill-country west of the Misty Mountains – homeland of the Dunlendings, stirred by Saruman against their old foes in Rohan."
+    },
+
+    "d_emyn_muil": {
+      "de": "Zerklüftetes, schwer passierbares Felsenlabyrinth zu beiden Seiten des Nen Hithoel und der Rauros-Fälle.",
+      "en": "Craggy, treacherous labyrinth of razor-sharp hills flanking Nen Hithoel and the Falls of Rauros."
+    },
+    "c_amon_hen": {
+      "de": "Amon Hen (Berg des Sehens) am Westufer des Nen Hithoel mit dem alten Steinthron Gondors – Ort von Boromirs Opfer und dem Zerbrechen der Gemeinschaft.",
+      "en": "Amon Hen (Hill of Sight) on the western shore of Nen Hithoel with Gondor's ancient seat – where Boromir fell and the Fellowship broke."
+    },
+    "c_amon_lhaw": {
+      "de": "Amon Lhaw (Berg des Hörens) am Ostufer des Nen Hithoel gegenüber von Amon Hen – alter Beobachtungsposten Gondors.",
+      "en": "Amon Lhaw (Hill of Hearing) on the eastern shore of Nen Hithoel opposite Amon Hen – ancient watch-hill of Gondor."
+    },
+    "c_argonath": {
+      "de": "Die Argonath (Säulen der Könige) – gewaltige in den Fels gehauene Standbilder von Isildur und Anárion am Nordtor Gondors.",
+      "en": "The Argonath (Pillars of the Kings) – colossal rock-carved statues of Isildur and Anárion guarding the northern gate of Gondor."
+    },
+
+    "e_gondor": {
+      "de": "Das mächtige Südkönigreich der Dúnedain, letztes großes Bollwerk der Freien Völker gegen den Schatten Mordors.",
+      "en": "The mighty southern kingdom of the Dúnedain, foremost bulwark of the Free Peoples against the shadow of Mordor."
+    },
+    "k_anorien": {
+      "de": "Nördliche Kernprovinz Gondors mit den sieben Warn-Leuchtfeuern entlang des Weißen Gebirges zwischen Rohan und Minas Tirith.",
+      "en": "Northern heartland of Gondor holding the seven warning beacons along the White Mountains between Rohan and Minas Tirith."
+    },
+    "d_minas_tirith": {
+      "de": "Königliches Kernland Gondors am unteren Anduin rund um die Weiße Stadt, die fruchtbaren Pelennor-Felder und die Ruinen von Osgiliath.",
+      "en": "Royal heartland of Gondor along the lower Anduin encompassing the White City, the fertile Pelennor Fields, and the ruins of Osgiliath."
+    },
+    "c_minas_tirith": {
+      "de": "Die siebenstufige Weiße Stadt Minas Tirith, der Hafen Harlond und die ummauerten Pelennor-Felder – Schauplatz der Entscheidungsschlacht am 15. März 3019.",
+      "en": "The seven-tiered White City of Minas Tirith, the port of Harlond, and the walled Pelennor Fields – site of the decisive battle of 15 March 3019."
+    },
+    "c_osgiliath": {
+      "de": "Ruinen der einstigen Hauptstadt Osgiliath zu beiden Seiten des Anduin – schwer umkämpfter Flussübergang zwischen Minas Tirith und Minas Morgul.",
+      "en": "Ruins of Gondor's former capital Osgiliath straddling the Anduin – fiercely contested river crossing between Minas Tirith and Minas Morgul."
+    },
+    "c_malridh": {
+      "de": "Fruchtbare Ackerlande von Talath Anor im Westen der Weißen Stadt entlang der Ausläufer des Weißen Gebirges.",
+      "en": "Fertile farmlands of Talath Anor west of the White City along the foothills of the White Mountains."
+    },
+    "k_lebennin": {
+      "de": "Fruchtbares Land der Fünf Ströme im Süden Gondors mit reichen Feldern, grünen Tälern und dem großen Hafen Pelargir.",
+      "en": "Fertile Land of the Five Streams in southern Gondor, rich in meadows, rivers, and home to the great port of Pelargir."
+    },
+    "d_pelargir": {
+      "de": "Mündungsgebiet des Anduin rund um den uralten Flottenhafen Pelargir.",
+      "en": "Lower Anduin delta surrounding the ancient royal naval port of Pelargir."
+    },
+    "c_pelargir": {
+      "de": "Ältester númenorischer Hafen Gondors am Anduin – hier eroberte Aragorn mit dem Heer der Toten die Flotte der Korsaren von Umbar.",
+      "en": "Oldest Númenórean port of Gondor on the Anduin – where Aragorn and the Army of the Dead seized the Corsair fleet of Umbar."
+    },
+    "k_belfalas": {
+      "de": "Küstenfürstentum an der Bucht von Belfalas, geprägt von Seefahrt, stolzen Burgen und den Schwanenrittern von Dol Amroth.",
+      "en": "Coastal principality on the Bay of Belfalas, famed for seafaring, proud castles, and the Swan Knights of Dol Amroth."
+    },
+    "c_dol_amroth": {
+      "de": "Weiße Hafenfestung Dol Amroth auf der Halbinsel Belfalas – Sitz Fürst Imrahils und der berühmten Schwanenritter.",
+      "en": "White coastal citadel of Dol Amroth on the cape of Belfalas – seat of Prince Imrahil and the renowned Swan Knights."
+    },
+    "d_lossarnach": {
+      "de": "Blumenreiches Bergtal südwestlich von Minas Tirith, aus dem Forlong der Dicke seine Axtkämpfer zur Verteidigung der Weißen Stadt führte.",
+      "en": "Flower-filled mountain valley south-west of Minas Tirith from which Forlong the Fat led his axemen to defend the White City."
+    },
+    "d_lamedon": {
+      "de": "Hochgelegene Täler am Südfuß des Weißen Gebirges zwischen dem Morthondtal und Lebennin – Heimat tapferer Bergbewohner Gondors.",
+      "en": "High valleys along the southern White Mountains between Morthond Vale and Lebennin – home to hardy Gondorian hillmen."
+    },
+
+    "k_ithilien": {
+      "de": "Gartenland zwischen Anduin und Schattengebirge – einst blühendes Lehen Gondors, im Ringkrieg umkämpftes Grenzland voller Wälder und Bäche.",
+      "en": "Fair garden-land between Anduin and the Mountains of Shadow – once a lush Gondorian fief, fiercely contested during the War of the Ring."
+    },
+    "d_forithilien": {
+      "de": "Nördliches Ithilien zwischen dem Schwarzen Tor und dem Morgultal – Einsatzgebiet von Faramirs Waldläufern.",
+      "en": "Northern Ithilien between the Black Gate and Morgul Vale – patrolled in secret by Faramir's Rangers."
+    },
+    "c_henneth_annun": {
+      "de": "Das verborgene Waldläufer-Versteck Henneth Annûn hinter dem Wasserfall sowie das nahe Feld von Cormallen.",
+      "en": "The hidden Ranger refuge of Henneth Annûn behind its waterfall curtain, near the Field of Cormallen."
+    },
+    "d_harithilien": {
+      "de": "Südliches Ithilien entlang der Harad-Straße, über die die Heere der Haradrim und Mûmakil nach Norden Richtung Minas Tirith zogen.",
+      "en": "Southern Ithilien crossed by the Harad Road, along which Haradrim hosts and Mûmakil marched north toward Minas Tirith."
+    },
+    "d_minas_ithil": {
+      "de": "Das unheimliche Morgultal im Schattengebirge, beherrscht von den Nazgûl und der bleichen Festung Minas Morgul.",
+      "en": "The dread Morgul Vale in the Mountains of Shadow, dominated by the Nazgûl and the pale fortress of Minas Morgul."
+    },
+    "c_minas_ithil": {
+      "de": "Minas Morgul (einst Minas Ithil, Turm des Mondes) – Sitz des Hexenkönigs und Ausfalltor der großen Armee gegen Minas Tirith.",
+      "en": "Minas Morgul (once Minas Ithil, Tower of the Moon) – seat of the Witch-king and sally-port of the great army against Minas Tirith."
+    },
+
+    "d_dagorlad": {
+      "de": "Karge Ebene vor dem Schwarzen Tor – umfasst das alte Schlachtfeld des Letzten Bündnisses und die angrenzenden Totensümpfe.",
+      "en": "Barren expanse before the Black Gate – spanning the ancient battle-plain of the Last Alliance and the bordering Dead Marshes."
+    },
+    "c_dagorlad": {
+      "de": "Dagorlad (Schlachtebene) – hier siegte am Ende des Zweiten Zeitalters das Letzte Bündnis von Elben und Menschen über Saurons Heere.",
+      "en": "Dagorlad (Battle Plain) – where the Last Alliance of Elves and Men defeated Sauron's hosts at the end of the Second Age."
+    },
+    "c_dead_marshes": {
+      "de": "Die Totensümpfe – gespenstische Moore voller Irrlichter und versunkener Gefallener der Schlacht auf der Dagorlad.",
+      "en": "The Dead Marshes – haunted bogs lit by corpse-candles over the sunken dead of the Battle of Dagorlad."
+    },
+
+    "e_mordor": {
+      "de": "Das Schwarze Land Saurons, umschlossen von Aschen- und Schattengebirge – geprägt von Gorgoroth, Barad-dûr und dem Schicksalsberg.",
+      "en": "The Black Land of Sauron, walled by the Ash and Shadow Mountains – dominated by Gorgoroth, Barad-dûr, and Mount Doom."
+    },
+    "d_udun": {
+      "de": "Tiefes, schwer befestigtes Kesseltal im Nordwesten Mordors zwischen dem Schwarzen Tor und der Festung Durthang.",
+      "en": "Deep, heavily fortified volcanic basin in north-western Mordor between the Black Gate and the fortress of Durthang."
+    },
+    "c_morannon": {
+      "de": "Das Schwarze Tor (Morannon) zwischen den Zähnen Mordors (Carchost und Narchost) – Schauplatz der letzten Ablenkungsschlacht am 25. März 3019.",
+      "en": "The Black Gate (Morannon) flanked by the Towers of the Teeth – site of the final diversionary battle on 25 March 3019."
+    },
+    "c_udun": {
+      "de": "Inneres Kesseltal Udûn mit dem Eisenschlund (Carach Angren) – Aufmarsch- und Rüstungskammer der Heere Saurons.",
+      "en": "Inner vale of Udûn leading to the Isenmouthe (Carach Angren) – marshalling ground and armoury of Sauron's legions."
+    },
+    "c_durthang": {
+      "de": "Alte, von Gondor errichtete und von Mordor übernommene Bergfestung Durthang hoch über dem Tal von Udûn.",
+      "en": "Ancient fortress of Durthang high above Udûn – originally built by Gondor to watch Mordor, later seized by Sauron's Orcs."
+    },
+    "d_barad_dur": {
+      "de": "Die verbrannte Vulkanebene Gorgoroth im Herzen Mordors zwischen dem Schicksalsberg und dem Dunklen Turm.",
+      "en": "The scorched volcanic plateau of Gorgoroth at the heart of Mordor between Mount Doom and the Dark Tower."
+    },
+    "c_barad_dur": {
+      "de": "Der Dunkle Turm Barad-dûr, mit der Macht des Einen Rings erbaut – Sitz Saurons, der mit der Vernichtung des Rings in sich zusammenstürzte.",
+      "en": "The Dark Tower of Barad-dûr, raised with the power of the One Ring – Sauron's seat, which collapsed the moment the Ring was unmade."
+    },
+    "c_orodruin": {
+      "de": "Der Schicksalsberg (Orodruin / Amon Amarth) – einziger Ort mit den Schicksalsklüften (Sammath Naur), in denen der Eine Ring geschmiedet und vernichtet wurde.",
+      "en": "Mount Doom (Orodruin / Amon Amarth) – solitary volcano housing the Cracks of Doom (Sammath Naur), where the One Ring was forged and unmade."
+    },
+    "c_baugatsor_i_sauron": {
+      "de": "Öde Aschenfelder im Osten Gorgoroths voller Schlackegruben, Rauchsäulen und endloser Ork-Lager.",
+      "en": "Desolate ash plains of eastern Gorgoroth scarred by slag pits, smoking vents, and sprawling Orc encampments."
+    },
+    "c_mordath": {
+      "de": "Schwarzes Vulkanland Dor Amarth zwischen den Ausläufern des Orodruin und den steilen Hängen von Barad-dûr.",
+      "en": "Black volcanic badlands of Dor Amarth lying between the slopes of Mount Doom and the towering spires of Barad-dûr."
+    },
+    "d_gorgoroth": {
+      "de": "Verbrannte Ascheebene im Herzen Mordors zwischen dem glühenden Schicksalsberg und dem Dunklen Turm Barad-dûr.",
+      "en": "Scorched volcanic ash plain at the heart of Mordor between Mount Doom and the Dark Tower of Barad-dûr."
+    },
+    "c_gorgoroth": {
+      "de": "Verbrannte Ascheebene im Herzen Mordors zwischen dem glühenden Schicksalsberg und dem Dunklen Turm Barad-dûr.",
+      "en": "Scorched volcanic ash plain at the heart of Mordor between Mount Doom and the Dark Tower of Barad-dûr."
+    },
+    "k_nurn": {
+      "de": "Fruchtbarerer Süden Mordors am Binnenmeer Núrnen, wo versklavte Völker die Heere Saurons versorgen mussten – nach dem Ringkrieg von König Elessar befreit.",
+      "en": "More fertile southern plains around the Sea of Núrnen worked by enslaved peoples to feed Sauron's armies – freed by King Elessar after the war."
+    },
+    "d_nurn": {
+      "de": "Weite Felder und Sklavengüter rund um das bittere Binnenmeer Núrnen im Süden Mordors.",
+      "en": "Broad farmlands and slave estates encircling the bitter inland Sea of Núrnen in southern Mordor."
+    },
+
+    "k_lasgalen": {
+      "de": "Riesiger Urwald östlich des Anduin – im Norden das Waldlandreich König Thranduils, im Süden vom Schatten Dol Guldurs bedroht.",
+      "en": "Vast primeval forest east of the Anduin – Thranduil's Woodland Realm in the north, shadowed by Dol Guldur in the south."
+    },
+    "d_aradhrynd": {
+      "de": "Das Waldlandreich im nördlichen Düsterwald rund um den Waldfluss – Heimat der Waldelben unter König Thranduil.",
+      "en": "The Woodland Realm of northern Mirkwood along the Forest River – home of the Silvan Elves ruled by King Thranduil."
+    },
+    "c_aradhrynd": {
+      "de": "Thranduils Hallen – kunstvolle unterirdische Elbenfestung am Waldfluss im Nordosten des Düsterwalds, Sitz von König Thranduil und Heimat von Legolas.",
+      "en": "The Elvenking's Halls – carved woodland-elven halls beside the Forest River in north-eastern Mirkwood, seat of King Thranduil and home of Legolas."
+    },
+    "k_gundabad": {
+      "de": "Berg Gundabad am Schnittpunkt von Nebel- und Graugebirge – heilige Erweckungsstätte Durins des Unsterblichen, im Dritten Zeitalter mächtige Nordfestung der Orks.",
+      "en": "Mount Gundabad where the Misty and Grey Mountains meet – sacred awakening hall of Durin the Deathless, held in the Third Age as the great northern fortress of the Orcs."
+    },
+    "d_gundabad": {
+      "de": "Tiefes Bergmassiv unter dem dreizackigen Gundabad – uralte Zwergenhallen, im Ringkrieg von Orkhorden besetzt.",
+      "en": "Deep mountain massif beneath triple-peaked Gundabad – ancient dwarven halls overrun by northern Orc hosts during the War of the Ring."
+    },
+    "c_gundabad": {
+      "de": "Die düsteren Gipfel und Hallen von Berg Gundabad – Sammelplatz der Nordorks und Ausgangspunkt der Heere in der Schlacht der Fünf Heere.",
+      "en": "The brooding peaks and caverns of Mount Gundabad – rallying point of the northern Orcs and launchpad of the host at the Battle of Five Armies."
+    },
+    "k_erebor": {
+      "de": "Das Königreich unter dem Berg im Einsamen Berg (Erebor) – reichstes Zwergenreich des Dritten Zeitalters unter König Dáin Eisenfuß.",
+      "en": "The Kingdom under the Mountain in the Lonely Mountain (Erebor) – wealthiest dwarven realm of the Third Age under King Dáin Ironfoot."
+    },
+    "k_grey_mountains": {
+      "de": "Die Grauen Berge (Ered Mithrin) – uraltes Zwergensiedlungsland im hohen Norden, aus dem Durins Volk im Dritten Zeitalter von Kalt- und Feuerdrachen vertrieben wurde.",
+      "en": "The Grey Mountains (Ered Mithrin) – ancient northern dwarven mining range from which Durin's Folk were driven by Cold-drakes and Fire-drakes."
+    },
+    "d_withered_heath": {
+      "de": "Die Verdorrte Heide im Osten der Grauen Berge – berüchtigte Brutstätte der großen Drachen des Nordens.",
+      "en": "The Withered Heath in the eastern Grey Mountains – notorious breeding-ground of the great dragons of the north."
+    },
+    "e_blue_mountains": {
+      "de": "Die Blauen Berge (Ered Luin) westlich des Auenlands – uralte Heimat der Zwerge mit den versunkenen Städten Belegost und Nogrod sowie Thorins Hallen im Süden.",
+      "en": "The Blue Mountains (Ered Luin) west of the Shire – ancient dwarven homeland holding the ruined halls of Belegost and Nogrod and Thorin's Halls to the south."
+    },
+    "k_belegost": {
+      "de": "Nördliche Blaue Berge um die uralte Zwergenfestung Belegost (Mickelburg) – Stammland der Breitstrahlen-Zwerge.",
+      "en": "Northern Blue Mountains around the ancient dwarven fortress of Belegost – ancestral seat of the Broadbeam Dwarves."
+    },
+    "d_belegost": {
+      "de": "Alte Hallen von Belegost in den nördlichen Ered Luin, einst berühmt für kunstvolle Schmiedekunst und Kettenhemden.",
+      "en": "Ancient halls of Belegost in the northern Ered Luin, famed of old for master smithcraft and linked mail."
+    },
+    "k_nogrod": {
+      "de": "Mittlere Blaue Berge um die alte Zwergenstadt Nogrod am Berg Dolmed – einst Sitz der Feuerbärte-Zwerge.",
+      "en": "Central Blue Mountains around the ancient dwarven city of Nogrod near Mount Dolmed – former seat of the Firebeard Dwarves."
+    },
+    "d_nogrod": {
+      "de": "Tief in die Ered Luin geschlagene Minen und Schmieden der alten Feuerbärte von Nogrod.",
+      "en": "Deep mines and forges carved into the Ered Luin by the Firebeard Dwarves of Nogrod."
+    },
+    "k_buzra_dum": {
+      "de": "Südliche Blaue Berge westlich des Auenlands – Zufluchtsort von Thorin Eichenschild und den vertriebenen Langbärten vor der Rückeroberung des Erebor.",
+      "en": "Southern Blue Mountains west of the Shire – refuge of Thorin Oakenshield and the exiled Longbeards before the reclamation of Erebor."
+    },
+    "d_dronun_dum": {
+      "de": "Zwergenhallen in den südlichen Blauen Bergen unweit des Auenlands, wo Thorin und sein Volk Schmieden und Minen anlegten.",
+      "en": "Dwarven halls in the southern Blue Mountains west of the Shire, where Thorin and his kin established mines and forges."
+    },
+    "e_yellow_mountains": {
+      "de": "Die Gelben Berge im fernen Südosten – abgeschiedene Gebirgsreiche der Schwarzlocken-Zwerge jenseits von Harad und Mûmakan.",
+      "en": "The Yellow Mountains of the far south-east – remote mountain realms of the Blacklock Dwarves beyond Harad and Mûmakan."
+    },
+    "k_barazimab_ul": {
+      "de": "Zwergenreich Barazimabûl in den Gelben Bergen – tief in die südöstlichen Gebirgszüge gehauene Hallen der Schwarzlocken.",
+      "en": "Dwarven realm of Barazimabûl in the Yellow Mountains – mountain halls carved deep into the south-eastern peaks by the Blacklocks."
+    },
+    "k_blackflame": {
+      "de": "Bergreich Narâgarasi in den westlichen Gelben Bergen, bewohnt von den abgelegenen Clans der Schwarzlocken-Zwerge.",
+      "en": "Mountain realm of Narâgarasi in the western Yellow Mountains, home to distant clans of Blacklock Dwarves."
+    },
+    "k_mablad_dum": {
+      "de": "Östliche Gebirgsfestung Mablâd-dûm in den Gelben Bergen – Außenposten der südlichen Zwergenreiche.",
+      "en": "Eastern mountain citadel of Mablâd-dûm in the Yellow Mountains – outpost of the southern dwarven realms."
+    },
+    "d_azanulinbar_dum": {
+      "de": "Kernhallen von Azanulinbar-dûm im Herzen der Eisenhügel – Bergbau- und Schmiedezentrum von Dáins Volk.",
+      "en": "Core halls of Azanulinbar-dûm in the heart of the Iron Hills – mining and forging stronghold of Dáin's folk."
+    },
+    "k_dale": {
+      "de": "Wiedererblühtes Menschenkönigreich am Fuß des Einsamen Bergs, eng verbündet mit den Zwergen vom Erebor und im Ringkrieg von Ostlingen belagert.",
+      "en": "Reborn realm of Men beneath the Lonely Mountain, closely allied with the Dwarves of Erebor and besieged by Easterlings in March 3019."
+    },
+    "d_dalelands": {
+      "de": "Fruchtbares Fluss- und Seeland zwischen dem Einsamen Berg und dem Langen See mit Thal und Seestadt.",
+      "en": "Fertile river and lake lands between the Lonely Mountain and the Long Lake, centred on Dale and Lake-town."
+    },
+    "c_dale": {
+      "de": "Die Stadt Thal am Fuß des Erebor – nach Smaugs Fall von König Bard wiederaufgebaut und im März 3019 tapfer gegen die Ostlinge verteidigt.",
+      "en": "The city of Dale at the foot of Erebor – rebuilt by King Bard after Smaug's fall and fiercely defended against Easterlings in March 3019."
+    },
+    "c_esgaroth": {
+      "de": "Seestadt (Esgaroth), auf hölzernen Pfählen im Langen See erbaut – lebendiges Handelszentrum zwischen Düsterwald, Thal und Dorwinion.",
+      "en": "Lake-town (Esgaroth), built on wooden pilings over the Long Lake – bustling trading hub linking Mirkwood, Dale, and Dorwinion."
+    },
+    "d_erebor": {
+      "de": "Der Einsame Berg (Erebor) – mächtiges Königreich unter dem Berg von Durins Volk, unter König Dáin Eisenfuß im Ringkrieg belagert.",
+      "en": "The Lonely Mountain (Erebor) – mighty Kingdom under the Mountain of Durin's Folk, besieged under King Dáin Ironfoot during the War of the Ring."
+    },
+    "k_iron_hills": {
+      "de": "Erzreiche Bergkette der Eisenhügel im Nordosten Rhovanions – einstiger Sitz Dáin Eisenfuß' und Heimat streitbarer Zwergenkrieger.",
+      "en": "Ore-rich range of the Iron Hills in north-eastern Rhovanion – former seat of Dáin Ironfoot and home to hardy dwarven warriors."
+    },
+    "k_dorwinion": {
+      "de": "Milde, fruchtbare Hügellande am Nordwestufer des Meers von Rhûn – bis in den Düsterwald berühmt für seine erlesenen Weine.",
+      "en": "Mild, fertile hills on the north-western shore of the Sea of Rhûn – famed even in Mirkwood for its prized wines."
+    },
+    "k_brownlands": {
+      "de": "Verödete Braune Lande östlich des Anduin – einst blühende Gärten der Entfrauen, im Zweiten Zeitalter von Sauron verbrannt.",
+      "en": "Desolate Brown Lands east of the Anduin – once the blooming gardens of the Entwives, scorched by Sauron in the Second Age."
+    },
+    "k_umbar": {
+      "de": "Mächtige Hafenstadt und Festung Umbar an der Südküste – einst stolze Kolonie Númenors, im Ringkrieg Basis der Korsarenflotten gegen Gondor.",
+      "en": "Mighty coastal citadel and haven of Umbar – once a proud colony of Númenor, serving as base for the Corsair fleets raiding Gondor."
+    },
+    "d_umbar": {
+      "de": "Küstenland und tiefe Naturbucht um die mächtige Korsaren-Festung Umbar.",
+      "en": "Coastal marches and deep natural harbour surrounding the formidable Corsair stronghold of Umbar."
+    },
+    "c_umbar": {
+      "de": "Die befestigte Hafenstadt Umbar mit gewaltigen Werften und Korsarenflotten – jahrhundertelanger Rivale Gondors zur See.",
+      "en": "The fortified port city of Umbar with vast shipyards and Corsair fleets – centuries-old maritime rival of Gondor."
+    },
+    "e_haradwaith": {
+      "de": "Weite Wüsten-, Oasen- und Steppenlande im Süden – Heimat der Haradrim, Korsaren und mächtigen Mûmakil, im Ringkrieg mit Mordor verbündet.",
+      "en": "Vast southern deserts, oases, and savannahs – homeland of the Haradrim, Corsairs, and mighty Mûmakil, allied with Mordor."
+    },
+    "e_rhun": {
+      "de": "Ausgedehnte Steppenreiche rund um das Meer von Rhûn im Osten – Heimat der streitbaren Ostlinge und Wagenfahrer.",
+      "en": "Expansive eastern steppes surrounding the Sea of Rhûn – homeland of the fierce Easterlings and Wainriders."
+    },
+
+    "prov:3188": {
+      "de": "Uralter, tiefgrüner Wald Fangorn am Südostfuß des Nebelgebirges – Heimat Baumbarts und der Ents, uralte Hüter der Bäume.",
+      "en": "Ancient, deep forest of Fangorn at the south-eastern eaves of the Misty Mountains – home of Treebeard and the Ents, shepherds of the trees."
+    },
+    "prov:1397": {
+      "de": "Uralter, tiefgrüner Wald Fangorn am Südostfuß des Nebelgebirges – Heimat Baumbarts und der Ents, uralte Hüter der Bäume.",
+      "en": "Ancient, deep forest of Fangorn at the south-eastern eaves of the Misty Mountains – home of Treebeard and the Ents, shepherds of the trees."
+    },
+    "prov:1398": {
+      "de": "Der Goldene Wald Lothlórien – von den gewaltigen Mallorn-Bäumen überwölbt und durch Galadriels Macht vor dem Schatten bewahrt.",
+      "en": "The Golden Wood of Lothlórien – canopied by towering Mallorn trees and shielded from shadow by Galadriel's power."
+    },
+    "prov:1256": {
+      "de": "Langer Bergsee Nen Hithoel im Lauf des Anduin zwischen den Argonath, Amon Hen und den tosenden Rauros-Fällen – Ort des Zerbrechens der Gemeinschaft.",
+      "en": "Long lake of Nen Hithoel on the Anduin between the Argonath, Amon Hen, and the Falls of Rauros – where the Fellowship broke."
+    },
+    "prov:4116": {
+      "de": "Die tosenden Rauros-Fälle am Südende des Nen Hithoel, über die Boromirs Totenboot in den unteren Anduin hinabtrieb.",
+      "en": "The thundering Falls of Rauros at the southern end of Nen Hithoel, over which Boromir's funeral boat passed into the lower Anduin."
+    },
+    "prov:1392": {
+      "de": "Zerklüftetes, schwer passierbares Felsenlabyrinth der Emyn Muil – hier irrten Frodo und Sam umher, bis Gollum ihre Spur aufnahm.",
+      "en": "Craggy, treacherous stone labyrinth of the Emyn Muil – where Frodo and Sam wandered until Gollum caught up with them."
+    },
+    "prov:1393": {
+      "de": "Zerklüftetes, schwer passierbares Felsenlabyrinth der Emyn Muil – hier irrten Frodo und Sam umher, bis Gollum ihre Spur aufnahm.",
+      "en": "Craggy, treacherous stone labyrinth of the Emyn Muil – where Frodo and Sam wandered until Gollum caught up with them."
+    },
+    "prov:1394": {
+      "de": "Zerklüftetes, schwer passierbares Felsenlabyrinth der Emyn Muil – hier irrten Frodo und Sam umher, bis Gollum ihre Spur aufnahm.",
+      "en": "Craggy, treacherous stone labyrinth of the Emyn Muil – where Frodo and Sam wandered until Gollum caught up with them."
+    }
+  }
+}

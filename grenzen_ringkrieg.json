@@ -1,0 +1,287 @@
+{
+  "_beschreibung": "Ergänzungen zu den CK3-Mod-Besitzverhältnissen (history/titles/) für Wendepunkte des Ringkriegs (T.A. 3018–3019), die in den Mod-Jahresdaten nicht tagesgenau abgebildet sind (Nachtrag E2). Alle Mod-Einträge (Isengart 7052.3.3, Osgiliath/Rohan 7052.3.15, Fall Saurons 7052.3.25, Dol Guldur 7052.3.28 & 7052.4.6, Krönung 7052.5.1) werden direkt aus title_history.json übernommen.",
+  "factions": {
+    "gondor":    {"de": "Gondor", "en": "Gondor", "fill": [62, 100, 152, 50], "border": [40, 72, 122, 220]},
+    "rohan":     {"de": "Rohan", "en": "Rohan", "fill": [78, 126, 62, 42], "border": [48, 92, 40, 210]},
+    "free":      {"de": "Freie Völker", "en": "Free Peoples", "fill": [168, 138, 68, 24], "border": [126, 98, 42, 165]},
+    "isengard":  {"de": "Isengart", "en": "Isengard", "fill": [86, 68, 108, 48], "border": [62, 46, 82, 215]},
+    "mordor":    {"de": "Mordor", "en": "Mordor", "fill": [116, 28, 26, 58], "border": [92, 18, 16, 230]},
+    "reunited":  {"de": "Wiedervereinigtes Königreich", "en": "Reunited Kingdom", "fill": [66, 110, 164, 52], "border": [42, 74, 124, 220]},
+    "fallen":    {"de": "Verödet / Gefallen", "en": "Ruined / Fallen", "fill": [52, 46, 44, 30], "border": [72, 62, 56, 125]}
+  },
+  "base_realm_factions": {
+    "e_gondor": "gondor",
+    "k_rohan": "rohan",
+    "e_calenardhon": "rohan",
+    "e_mordor": "mordor",
+    "k_gorgoroth": "mordor",
+    "k_nurn": "mordor",
+    "k_isengard": "isengard",
+    "k_dunland": "isengard",
+    "k_amon_lanc": "mordor",
+    "e_arnor": "free",
+    "k_arthedain": "free",
+    "d_shire": "free",
+    "e_lindon": "free",
+    "k_imladris": "free",
+    "e_orrostar": "free",
+    "k_lothlorien": "free",
+    "e_laurelindorenan": "free",
+    "k_lasgalen": "free",
+    "k_dale": "free",
+    "k_khazad_dum": "free"
+  },
+  "mordor_inner_impass_pids": [731, 732, 733, 734, 735, 736, 741, 743, 744, 745, 746, 748],
+  "rohan_inner_impass_pids": [1381, 1382, 1383, 7978],
+  "gondor_inner_impass_pids": [1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376],
+  "mod_history_rules": [
+    {
+      "titles": ["c_isengard"],
+      "holders": ["k_wastelands_holder"],
+      "faction": "fallen",
+      "comment": "Mod 00_e_enedhwaith.txt: Fall Isengarts"
+    },
+    {
+      "titles": ["c_osgiliath"],
+      "holders": ["linesteward40"],
+      "faction": "gondor",
+      "comment": "Mod 00_e_gondor.txt: Rückeroberung Osgiliaths"
+    },
+    {
+      "source_suffix": "00_e_mordor.txt",
+      "holders": ["k_wastelands_holder", "0"],
+      "day": 185,
+      "faction": "fallen",
+      "comment": "Mod 00_e_mordor.txt (7052.3.25): Zerfall Mordors nach Ringvernichtung"
+    },
+    {
+      "titles": ["k_nurn"],
+      "holders": ["lineofkidjun1"],
+      "day": 185,
+      "faction": "free",
+      "comment": "Mod 00_e_mordor.txt (7052.3.25): Befreiung von Núrn"
+    },
+    {
+      "titles": ["c_cirith_ungol"],
+      "lieges": ["k_ithilien"],
+      "day": 185,
+      "faction": "gondor",
+      "comment": "Mod 00_e_mordor.txt (7052.3.25): Cirith Ungol fällt an Ithilien/Gondor"
+    },
+    {
+      "titles": ["k_amon_lanc", "d_taur_nu_fuin", "d_amon_lanc"],
+      "days": [188, 197],
+      "faction": "free",
+      "comment": "Mod 00_e_greenwood.txt (7052.3.28 & 7052.4.6): Befreiung von Dol Guldur / Düsterwald"
+    },
+    {
+      "holders": ["lineisildur42"],
+      "min_day": 222,
+      "faction": "reunited",
+      "comment": "Mod 00_e_gondor.txt / 00_e_arnor.txt (ab 7052.5.1): König Elessar"
+    },
+    {
+      "lieges": ["h_reunited_kingdom"],
+      "min_day": 222,
+      "faction": "reunited",
+      "comment": "Mod-Titel unter dem Wiedervereinigten Königreich ab Krönung"
+    }
+  ],
+  "baseline_overrides": [
+    {
+      "title": "d_minas_ithil",
+      "faction": "mordor",
+      "source": "Tolkien / Filme (Die Gefährten)",
+      "reason_de": "Minas Morgul (einst Minas Ithil) ist seit T.A. 2002 Festung der Nazgûl unter Mordor.",
+      "reason_en": "Minas Morgul has been a Nazgûl stronghold of Mordor since T.A. 2002."
+    },
+    {
+      "title": "k_amon_lanc",
+      "faction": "mordor",
+      "source": "Tolkien / Mod history/titles/00_e_greenwood.txt",
+      "reason_de": "Dol Guldur im Süd-Düsterwald steht zu Beginn des Ringkriegs unter Saurons Kontrolle.",
+      "reason_en": "Dol Guldur in southern Mirkwood is held by Sauron's forces at the start of the war."
+    },
+    {
+      "title": "k_isengard",
+      "faction": "isengard",
+      "source": "Tolkien / Filme (Die Gefährten)",
+      "reason_de": "Isengart (Orthanc) steht unter Saruman, unabhängig von Gondor.",
+      "reason_en": "Isengard (Orthanc) is ruled by Saruman independently of Gondor."
+    },
+    {
+      "title": "k_dunland",
+      "faction": "isengard",
+      "source": "Tolkien / Filme (Die zwei Türme)",
+      "reason_de": "Die Dunländer sind mit Saruman verbündet und ziehen gegen die Westfold.",
+      "reason_en": "The Dunlendings are allied with Saruman against the Westfold."
+    }
+  ],
+  "events": [
+    {
+      "day": 155,
+      "date": "3019-02-25",
+      "titles": ["c_gapofrohan"],
+      "faction": "isengard",
+      "phase_de": "Vorstoß Isengarts an den Furten des Isen",
+      "phase_en": "Isengard advances across the Fords of Isen",
+      "source": "Mod 00_k_rohan.txt (7052.2.25) + Ergänzung Filme (Die zwei Türme)",
+      "reason_de": "Nach Théodreds Tod an den Furten des Isen besetzen Sarumans Truppen die Pforte von Rohan (Helms Klamm hält).",
+      "reason_en": "After Théodred falls at the Fords of Isen, Saruman's forces occupy the Gap of Rohan while Helm's Deep holds."
+    },
+    {
+      "day": 162,
+      "date": "3019-03-02",
+      "titles": ["c_gapofrohan", "c_grimslade", "c_westfold_vale", "c_upfolde", "b_deepingcoomb"],
+      "faction": "isengard",
+      "phase_de": "Isengart besetzt die Westfold – Belagerung von Helms Klamm",
+      "phase_en": "Isengard overruns the Westfold – Siege of Helm's Deep",
+      "source": "Ergänzung Filme (Die zwei Türme) / Anhang B",
+      "reason_de": "Zweite Schlacht an den Furten des Isen: Sarumans Uruk-hai überrennen die Westfold bis ins Klamm-Tal; die Hornburg (b_helmsdeep) selbst bleibt in Rohans Hand.",
+      "reason_en": "Second Battle of the Fords of Isen: Saruman's Uruk-hai overrun the Westfold to the Deeping Coomb, while the Hornburg itself (b_helmsdeep) holds."
+    },
+    {
+      "day": 163,
+      "date": "3019-03-03",
+      "titles": ["k_isengard", "d_isengard", "c_isengard"],
+      "faction": "fallen",
+      "phase_de": "Die Ents überrennen Isengart",
+      "phase_en": "The Ents overrun Isengard",
+      "source": "Mod history/titles/00_e_enedhwaith.txt (7052.3.3: c_isengard -> k_wastelands_holder)",
+      "reason_de": "Baumbart und die Ents fluten Isengart und brechen Sarumans Macht.",
+      "reason_en": "Treebeard and the Ents flood Isengard and break Saruman's power."
+    },
+    {
+      "day": 164,
+      "date": "3019-03-04",
+      "titles": ["d_westfold", "c_helmsdeep"],
+      "faction": "rohan",
+      "phase_de": "Sieg bei Helms Klamm – Westfold befreit",
+      "phase_en": "Victory at Helm's Deep – Westfold liberated",
+      "source": "Ergänzung Filme (Die zwei Türme) / Anhang B",
+      "reason_de": "Mit Gandalfs und Éomers Entsatzheer wird Sarumans Armee vor der Hornburg vernichtet.",
+      "reason_en": "Gandalf and Éomer's Rohirrim relieve the Hornburg; Saruman's army is destroyed."
+    },
+    {
+      "day": 165,
+      "date": "3019-03-05",
+      "titles": ["k_dunland"],
+      "faction": "free",
+      "phase_de": "Kapitulation Dunlands nach Isengarts Fall",
+      "phase_en": "Dunland yields after Isengard's fall",
+      "source": "Ergänzung Filme / Tolkien (Die zwei Türme)",
+      "reason_de": "Nach der Niederlage bei Helms Klamm und dem Fall Isengarts endet der Krieg an der Westgrenze Rohans.",
+      "reason_en": "After Helm's Deep and the fall of Isengard, the Dunlendings lay down their arms."
+    },
+    {
+      "day": 168,
+      "date": "3019-03-08",
+      "titles": ["d_forithilien", "d_harithilien", "d_emyn_arnen"],
+      "faction": "mordor",
+      "phase_de": "Mordors Heere rücken durch Ithilien vor",
+      "phase_en": "Mordor's armies sweep through Ithilien",
+      "source": "Ergänzung Filme (Die Rückkehr des Königs)",
+      "reason_de": "Heere aus Minas Morgul und Harad besetzen Ithilien bis zum Ostufer des Anduin.",
+      "reason_en": "Forces from Minas Morgul and Harad occupy Ithilien up to the east bank of the Anduin."
+    },
+    {
+      "day": 171,
+      "date": "3019-03-11",
+      "titles": ["c_osgiliath", "d_doranorien"],
+      "faction": "mordor",
+      "phase_de": "Fall von Osgiliath & Cair Andros",
+      "phase_en": "Fall of Osgiliath & Cair Andros",
+      "source": "Ergänzung Filme (Die Rückkehr des Königs) / Anhang B",
+      "reason_de": "Mordors Truppen überqueren den Anduin, erobern Osgiliath und Cair Andros.",
+      "reason_en": "Mordor's forces cross the Anduin, capturing Osgiliath and Cair Andros."
+    },
+    {
+      "day": 173,
+      "date": "3019-03-13",
+      "titles": ["b_pelannor", "b_harlond_gondor", "c_malridh", "d_pelargir"],
+      "faction": "mordor",
+      "phase_de": "Belagerung von Minas Tirith (Pelennor) & Korsaren bei Pelargir",
+      "phase_en": "Siege of Minas Tirith (Pelennor) & Corsairs at Pelargir",
+      "source": "Ergänzung Filme (Die Rückkehr des Königs) / Anhang B",
+      "reason_de": "Der Rammas Echor fällt und Mordor besetzt die Pelennor-Felder und Harlond, während die Stadt Minas Tirith selbst (b_minas_tirith) standhält; im Süden besetzen Korsaren Pelargir.",
+      "reason_en": "The Rammas Echor falls and Mordor occupies the Pelennor Fields and Harlond while Minas Tirith itself (b_minas_tirith) holds; Corsairs take Pelargir."
+    },
+    {
+      "day": 174,
+      "date": "3019-03-14",
+      "titles": ["d_pelargir"],
+      "faction": "gondor",
+      "phase_de": "Aragorn befreit Pelargir & kapert die Korsarenflotte",
+      "phase_en": "Aragorn liberates Pelargir & captures the Corsair fleet",
+      "source": "Ergänzung Filme (Die Rückkehr des Königs)",
+      "reason_de": "Das Heer der Toten vertreibt die Korsaren aus Pelargir; Aragorn segelt den Anduin hinauf.",
+      "reason_en": "The Army of the Dead drives the Corsairs from Pelargir; Aragorn sails up the Anduin."
+    },
+    {
+      "day": 175,
+      "date": "3019-03-15",
+      "titles": ["b_pelannor", "b_harlond_gondor", "c_malridh", "c_osgiliath", "d_doranorien"],
+      "faction": "gondor",
+      "phase_de": "Sieg auf den Pelennor-Feldern – Osgiliath & Anórien befreit",
+      "phase_en": "Victory on the Pelennor Fields – Osgiliath & Anórien liberated",
+      "source": "Mod history/titles/00_e_gondor.txt (7052.3.15: c_osgiliath, b_pelannor, d_minas_tirith -> linesteward40)",
+      "reason_de": "Die Belagerung von Minas Tirith wird gebrochen, der Hexenkönig fällt, Osgiliath wird zurückerobert.",
+      "reason_en": "The siege of Minas Tirith is broken, the Witch-king is slain, and Osgiliath is retaken."
+    },
+    {
+      "day": 182,
+      "date": "3019-03-22",
+      "titles": ["d_forithilien", "d_emyn_arnen"],
+      "faction": "gondor",
+      "phase_de": "Marsch des Heeres des Westens zum Schwarzen Tor",
+      "phase_en": "Host of the West marches to the Black Gate",
+      "source": "Ergänzung Filme (Die Rückkehr des Königs)",
+      "reason_de": "Aragorn führt das Heer des Westens durch Nord-Ithilien bis vor das Schwarze Tor (Morannon).",
+      "reason_en": "Aragorn leads the Host of the West north through Ithilien toward the Black Gate."
+    },
+    {
+      "day": 185,
+      "date": "3019-03-25",
+      "titles": ["e_mordor", "k_gorgoroth", "d_barad_dur", "d_udun", "d_ephel_duath", "d_minas_ithil", "d_harithilien"],
+      "faction": "fallen",
+      "phase_de": "Der Ring vergeht – Fall Saurons & Zusammenbruch Mordors",
+      "phase_en": "The Ring is destroyed – Fall of Sauron & collapse of Mordor",
+      "source": "Mod history/titles/00_e_mordor.txt (7052.3.25: e_mordor/k_gorgoroth/d_udun/c_morannon/c_barad_dur -> 0/wastelands)",
+      "reason_de": "Mit der Vernichtung des Einen Rings stürzt Barad-dûr ein; Mordors Reich löst sich auf, Núrn wird frei.",
+      "reason_en": "With the One Ring destroyed, Barad-dûr falls; Mordor collapses and Núrn is freed."
+    },
+    {
+      "day": 185,
+      "date": "3019-03-25",
+      "titles": ["k_nurn"],
+      "faction": "free",
+      "phase_de": "Der Ring vergeht – Fall Saurons & Befreiung von Núrn",
+      "phase_en": "The Ring is destroyed – Fall of Sauron & liberation of Núrn",
+      "source": "Mod history/titles/00_e_mordor.txt (7052.3.25: k_nurn -> lineofkidjun1)",
+      "reason_de": "Die befreiten Völker von Núrn erhalten das Land um das Meer von Núrnen (nach dem Zerfall von e_mordor).",
+      "reason_en": "The freed peoples of Núrn inherit the lands around the Sea of Núrnen after e_mordor collapses."
+    },
+    {
+      "day": 188,
+      "date": "3019-03-28",
+      "titles": ["k_amon_lanc", "d_taur_nu_fuin"],
+      "faction": "free",
+      "phase_de": "Fall von Dol Guldur – Düsterwald befreit",
+      "phase_en": "Fall of Dol Guldur – Mirkwood cleansed",
+      "source": "Mod history/titles/00_e_greenwood.txt (7052.3.28 & 7052.4.6: k_amon_lanc -> lineofelmo5)",
+      "reason_de": "Galadriel und Celeborn zerstören Dol Guldur; der Düsterwald wird wieder zum Grünwald.",
+      "reason_en": "Galadriel and Celeborn cast down Dol Guldur; southern Mirkwood is cleansed."
+    },
+    {
+      "day": 222,
+      "date": "3019-05-01",
+      "titles": ["e_gondor", "k_ithilien", "d_forithilien", "d_harithilien", "d_emyn_arnen", "d_minas_ithil", "c_isengard", "k_isengard", "e_arnor"],
+      "faction": "reunited",
+      "phase_de": "Krönung König Elessars – Wiedervereinigtes Königreich",
+      "phase_en": "Coronation of King Elessar – The Reunited Kingdom",
+      "source": "Mod history/titles/00_e_gondor.txt & 00_e_arnor.txt (7052.5.1: h_reunited_kingdom -> lineisildur42)",
+      "reason_de": "Aragorn vereint Gondor und Arnor im Wiedervereinigten Königreich; Faramir wird Fürst von Ithilien.",
+      "reason_en": "Aragorn unites Gondor and Arnor as the Reunited Kingdom; Faramir becomes Prince of Ithilien."
+    }
+  ]
+}
