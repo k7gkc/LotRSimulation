@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mittelerde" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#161822" />
+  <title>Mittelerde · Der Ringkrieg</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="/css/hud.css" />
+</head>
+<body data-style="papier">
+  <div id="app">
+    <!-- Kompakte Top-Bar -->
+    <header id="top-bar">
+      <div class="top-brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="8.2" />
+            <circle cx="12" cy="12" r="5.2" opacity="0.55" />
+            <path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span id="brand-title">Mittelerde</span>
+          <span id="brand-subtitle">Der Ringkrieg</span>
+        </div>
+      </div>
+
+      <div class="top-status" aria-live="polite">
+        <span id="top-date">Sommer 3018</span>
+        <span id="top-phase-badge" class="phase-badge is-prologue">Prolog</span>
+      </div>
+
+      <div class="top-actions">
+        <div class="style-seg" role="group" aria-label="Kartenstil">
+          <button type="button" class="style-seg-btn active" data-style="papier" aria-pressed="true">Papier</button>
+          <button type="button" class="style-seg-btn" data-style="farbe" aria-pressed="false">Farbe</button>
+          <button type="button" class="style-seg-btn" data-style="nacht" aria-pressed="false">Nacht</button>
+        </div>
+
+        <div class="popover-wrap">
+          <button type="button" id="btn-layers" class="hud-btn" aria-haspopup="true" aria-expanded="false" aria-controls="layers-popover">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 3 21 8 12 13 3 8 12 3" />
+              <polyline points="3 13 12 18 21 13" />
+              <polyline points="3 17.5 12 22.5 21 17.5" opacity="0.6" />
+            </svg>
+            <span id="lbl-layers">Ebenen</span>
+          </button>
+          <div id="layers-popover" class="hidden" role="menu">
+            <div id="layers-list"></div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-lang" class="hud-btn hud-btn-icon">DE</button>
+        <button type="button" id="btn-help" class="hud-btn hud-btn-icon">?</button>
+        <button type="button" id="btn-drawer-toggle" class="hud-btn hud-btn-icon" aria-expanded="true" aria-controls="folio-panel" aria-label="Seitenleiste umschalten">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="15" y1="4" x2="15" y2="20" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Karten-Bühne (Verbindliche DOM-Anker für Welle 2) -->
+    <main id="map-stage">
+      <div id="map-container"></div>
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- Touch-freundliche Infokarte -->
+      <section id="info-card" class="hidden" role="dialog" aria-modal="false" aria-labelledby="info-title">
+        <div class="info-head">
+          <div class="info-head-text">
+            <div id="info-kicker"></div>
+            <h2 id="info-title"></h2>
+            <div id="info-subtitle" class="hidden"></div>
+          </div>
+          <button type="button" id="info-close" aria-label="Schließen">×</button>
+        </div>
+        <p id="info-body" class="hidden"></p>
+        <div id="info-meta" class="hidden"></div>
+        <button type="button" id="info-focus-btn" class="hidden">Auf Karte zeigen</button>
+      </section>
+
+      <!-- Dynamischer Maßstabsbalken -->
+      <div id="scale-bar" aria-live="off">
+        <div class="scale-top">
+          <span>0</span>
+          <span id="scale-leagues">40 Wegstunden</span>
+        </div>
+        <div id="scale-line"></div>
+        <div id="scale-miles">120 Meilen</div>
+      </div>
+
+      <!-- Edge-Tab zum Öffnen des Drawers im iPad-Querformat -->
+      <button type="button" id="drawer-edge-tab" aria-controls="folio-panel">
+        <span id="drawer-tab-label">Chronik &amp; Legende</span>
+      </button>
+    </main>
+
+    <div id="drawer-backdrop"></div>
+
+    <!-- Folio-Seitenleiste / iPad-Drawer / Portrait-Bottom-Sheet -->
+    <aside id="folio-panel" aria-label="Chronik und Legende">
+      <button type="button" id="sheet-handle" aria-controls="folio-panel">
+        <span class="sheet-peek-text">
+          <span id="sheet-peek-date">Sommer 3018</span>
+          <span id="sheet-peek-title">Prolog · Im Auenland</span>
+        </span>
+        <span class="sheet-chevron" aria-hidden="true">⌃</span>
+      </button>
+
+      <div class="folio-scroll">
+        <!-- Aktuelles Ereignis -->
+        <section class="folio-sec">
+          <div class="sec-head">
+            <span class="sec-kicker" id="sec-event-title">Ereignis</span>
+            <span class="ev-counter" id="ev-counter">0 / 24</span>
+          </div>
+          <div class="ev-meta-row">
+            <span id="ev-film-badge">Die Gefährten</span>
+            <span id="ev-tc">0:00:00 / 3:48:00</span>
+          </div>
+          <div class="ev-prog-track"><div id="ev-prog-fill"></div></div>
+          <div class="ev-date-row">
+            <div id="ev-date">Sommer 3018</div>
+            <div class="ev-nav-btns">
+              <button type="button" id="btn-ev-prev" class="mini-icon-btn" aria-label="Vorheriges Ereignis">‹</button>
+              <button type="button" id="btn-ev-next" class="mini-icon-btn" aria-label="Nächstes Ereignis">›</button>
+            </div>
+          </div>
+          <h3 id="ev-title">Prolog · Im Auenland</h3>
+          <p id="ev-text"></p>
+        </section>
+
+        <div class="folio-rule"></div>
+
+        <!-- Kamera folgt (Follow-Along) -->
+        <section class="folio-sec">
+          <div class="sec-head">
+            <span class="sec-kicker" id="sec-follow-title">Kamera folgt</span>
+            <button type="button" id="btn-follow-toggle" class="follow-pill-btn" aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="follow-state-txt">AUS</span>
+            </button>
+          </div>
+          <div class="follow-selector">
+            <button type="button" id="btn-follow-prev" class="mini-icon-btn" aria-label="Vorheriges Ziel">‹</button>
+            <div id="follow-target-pill">
+              <span id="follow-target-dot" aria-hidden="true"></span>
+              <span id="follow-target-name">Auto (Handlung)</span>
+            </div>
+            <button type="button" id="btn-follow-next" class="mini-icon-btn" aria-label="Nächstes Ziel">›</button>
+          </div>
+          <div id="follow-pan-hint" role="status" aria-live="polite">Kamera gelöst – manuelle Steuerung</div>
+        </section>
+
+        <div class="folio-rule"></div>
+
+        <!-- Legende (Gefährten) -->
+        <section class="folio-sec">
+          <div class="sec-head">
+            <span class="sec-kicker" id="sec-legend-title">Legende</span>
+            <span class="sec-hint" id="sec-legend-hint">Tippen = Folgen</span>
+          </div>
+          <div id="legend-list"></div>
+        </section>
+
+        <div class="folio-rule"></div>
+
+        <!-- Weitere Wege -->
+        <section class="folio-sec">
+          <div class="sec-head">
+            <span class="sec-kicker" id="sec-other-title">Weitere Wege</span>
+          </div>
+          <div id="other-list"></div>
+        </section>
+
+        <div class="folio-rule"></div>
+
+        <!-- Zoom-Anzeige & Quick-Controls -->
+        <section class="folio-sec">
+          <div class="sec-head">
+            <span class="sec-kicker" id="sec-zoom-title">Ansicht &amp; Zoom</span>
+            <span id="zoom-tier-badge">Stufe 1</span>
+          </div>
+          <div class="zoom-readout-row">
+            <span id="zoom-readout">1.0× · Übersicht</span>
+          </div>
+          <div class="zoom-btns">
+            <button type="button" id="btn-zoom-out" class="zoom-btn">−</button>
+            <button type="button" id="btn-zoom-in" class="zoom-btn">+</button>
+            <button type="button" id="btn-zoom-reset" class="zoom-btn">1.0×</button>
+            <button type="button" id="btn-zoom-world" class="zoom-btn">Welt</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Untere Film-Zeitleiste -->
+    <footer id="timeline-bar">
+      <div class="tl-transport">
+        <button type="button" id="btn-prev-event" class="tl-circle-btn sm" aria-label="Vorheriges Ereignis">‹</button>
+        <button type="button" id="btn-play" class="tl-circle-btn lg" aria-pressed="false" aria-label="Abspielen / Pause">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M7 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 7 5.2z" fill="currentColor" />
+          </svg>
+        </button>
+        <button type="button" id="btn-next-event" class="tl-circle-btn sm" aria-label="Nächstes Ereignis">›</button>
+      </div>
+
+      <div class="tl-center">
+        <div id="tl-preview-tip" class="hidden" aria-hidden="true"></div>
+        <div id="tl-track" role="slider" aria-label="Film-Zeitleiste">
+          <div id="tl-segments"></div>
+          <div id="tl-event-dots"></div>
+          <div id="tl-playhead"></div>
+        </div>
+        <div id="tl-film-row"></div>
+      </div>
+
+      <div class="tl-right">
+        <div class="tl-time-info">
+          <span id="tl-day-label">Sommer 3018</span>
+          <span id="tl-timecode">0:00:00 / 11:23:00</span>
+        </div>
+        <div class="tl-speed-row">
+          <span id="tl-speed-lbl">Tempo</span>
+          <div id="tl-speeds" role="group" aria-label="Geschwindigkeit"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Tastenkürzel-Modal -->
+  <div id="shortcuts-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="shortcuts-title">Tastenkürzel</h2>
+        <button type="button" id="shortcuts-close" aria-label="Schließen">×</button>
+      </div>
+      <div id="shortcuts-body"></div>
+      <div id="shortcuts-close-hint">Esc oder ? zum Schließen</div>
+    </div>
+  </div>
+
+  <!-- Lade- / Fehler-Overlay -->
+  <div id="boot-overlay">
+    <div class="boot-card">
+      <div class="boot-spinner" aria-hidden="true"></div>
+      <h1 id="boot-title">Die Karte von Mittelerde wird bereitet …</h1>
+      <p id="boot-sub">Chronik, Wege und Schauplätze werden geladen</p>
+      <button type="button" id="boot-retry" class="hidden">Erneut versuchen</button>
+    </div>
+  </div>
+
+  <script src="/vendor/maplibre-gl.js"></script>
+  <script type="module">
+    import { bus, appState, EV } from "./js/bus.js";
+    import { t } from "./js/i18n.js";
+    import { initHUD } from "./js/hud.js";
+    import { initTimeline } from "./js/timeline.js";
+
+    const bootOverlay = document.getElementById("boot-overlay");
+    const bootTitle = document.getElementById("boot-title");
+    const bootSub = document.getElementById("boot-sub");
+    const bootRetry = document.getElementById("boot-retry");
+
+    async function loadOptionalModule(path, initFnName) {
+      try {
+        const mod = await import(path);
+        if (typeof mod[initFnName] === "function") {
+          mod[initFnName]();
+        }
+      } catch (err) {
+        console.info(`[LotRBoot] Optionales Welle-2-Modul ${path} noch nicht geladen:`, err?.message || err);
+      }
+    }
+
+    async function bootstrap() {
+      bootOverlay.classList.remove("is-error", "is-ready");
+      bootRetry.classList.add("hidden");
+      bootTitle.textContent = t("loading_title", appState.lang);
+      bootSub.textContent = t("loading_sub", appState.lang);
+
+      initHUD();
+      initTimeline();
+
+      try {
+        const res = await fetch("/api/world");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const world = await res.json();
+
+        appState.world = world;
+        appState.otherEnabled = {};
+        for (const p of world?.other_paths?.paths || []) {
+          appState.otherEnabled[p.id] = true;
+        }
+
+        bus.emit(EV.WORLD_READY, { world });
+
+        bootOverlay.classList.add("is-ready");
+        setTimeout(() => bootOverlay.classList.add("hidden"), 380);
+
+        await Promise.all([
+          loadOptionalModule("./js/map_engine.js", "initMapEngine"),
+          loadOptionalModule("./js/routes_follow.js", "initRoutesFollow"),
+          loadOptionalModule("./js/overlay_fx.js", "initOverlayFx"),
+        ]);
+      } catch (err) {
+        console.error("[LotRBoot] Ladefehler:", err);
+        bootOverlay.classList.remove("hidden");
+        bootOverlay.classList.add("is-error");
+        bootTitle.textContent = t("load_error_title", appState.lang);
+        bootSub.textContent = t("load_error_sub", appState.lang);
+        bootRetry.textContent = t("retry", appState.lang);
+        bootRetry.classList.remove("hidden");
+      }
+    }
+
+    bootRetry.addEventListener("click", bootstrap);
+    bootstrap();
+  </script>
+</body>
+</html>
