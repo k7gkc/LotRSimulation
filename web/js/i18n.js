@@ -43,6 +43,8 @@ export const UI = {
     help_btn_title: "Tastenkürzel anzeigen (?)",
     help_close: "Esc oder ? zum Schließen",
     drawer_toggle: "Chronik & Legende",
+    zen_enter: "Nur Karte (H)",
+    zen_exit: "HUD einblenden (H)",
 
     status_prologue: "Prolog",
     status_war: "Ringkrieg",
@@ -134,6 +136,7 @@ export const UI = {
     sc_reset: "Startansicht zurücksetzen (1.0×)",
     sc_style: "Stil wechseln (Papier / Farbe / Nacht)",
     sc_lang: "Sprache wechseln (DE / EN)",
+    sc_zen: "Nur Karte / HUD ein- oder ausblenden",
     sc_help: "Diese Hilfe öffnen / schließen",
     sc_esc: "Infokarte, Menü oder Hilfe schließen",
   },
@@ -168,6 +171,8 @@ export const UI = {
     help_btn_title: "Show keyboard shortcuts (?)",
     help_close: "Esc or ? to close",
     drawer_toggle: "Chronicle & Legend",
+    zen_enter: "Map Only (H)",
+    zen_exit: "Show HUD (H)",
 
     status_prologue: "Prologue",
     status_war: "War of the Ring",
@@ -259,6 +264,7 @@ export const UI = {
     sc_reset: "Reset to start view (1.0×)",
     sc_style: "Cycle style (Paper / Color / Night)",
     sc_lang: "Toggle language (DE / EN)",
+    sc_zen: "Map Only / toggle HUD",
     sc_help: "Open / close this help",
     sc_esc: "Close info card, menu, or help",
   },

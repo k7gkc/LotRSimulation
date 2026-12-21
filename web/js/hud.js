@@ -105,24 +105,59 @@ function otherEffectiveDay(path, day, minute) {
 
 function iconSvgFor(iconKey) {
   switch (iconKey) {
-    case "ring":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-    case "sword":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M12.5 2.5 5 10m-1.5-1 3.5 3.5M4 12l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    case "leaf":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M12.5 3.5c-4.5 0-8 2.5-8 8 4.5 0 8-2.5 8-8zm-8 8L9 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    case "staff":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 2.5v11M6 4.5c0-1.2 4-1.2 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    case "crown":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="m2.5 11.5 1-6 3 3L8 4l1.5 4.5 3-3 1 6z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>`;
-    case "horn":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3 10.5c3.5 0 6.5-2 9-5.5l1.2 2c-2.5 3.5-5.8 5.2-10.2 5.2z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>`;
     case "star":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1.8 9.8 6l4.4.4-3.4 2.9 1 4.3L8 11.2l-3.8 2.4 1-4.3L1.8 6.4 6.2 6z" fill="currentColor"/></svg>`;
+      /* Die Gefährten — Abendstern / achtstrahliger Stern der Gemeinschaft */
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="M9 1.6 10.6 6.2 15.6 5.2 12.1 8.8 16.4 10.9 11.4 11.4 12 16.2 9 12.4 6 16.2 6.6 11.4 1.6 10.9 5.9 8.8 2.4 5.2 7.4 6.2Z" fill="currentColor" opacity="0.96"/>
+        <circle cx="9" cy="9.1" r="1.5" fill="none" stroke="rgba(42,26,12,0.5)" stroke-width="0.9"/>
+      </svg>`;
+    case "ring":
+      /* Frodo & Sam — Der Eine Ring mit feinem Glanzlicht */
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <circle cx="9" cy="9.2" r="5.2" fill="none" stroke="currentColor" stroke-width="2.35"/>
+        <circle cx="9" cy="9.2" r="5.2" fill="none" stroke="rgba(255,248,214,0.65)" stroke-width="0.65" stroke-dasharray="5 28" stroke-dashoffset="2"/>
+        <path d="M6.2 5.4c1.1-.9 2.6-1.3 4-.9" fill="none" stroke="rgba(255,252,232,0.85)" stroke-width="1" stroke-linecap="round"/>
+      </svg>`;
+    case "sword":
+      /* Aragorn, Legolas & Gimli — Andúril / Schwert mit Parierstange & Knauf */
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="M14.6 3.4 13.6 6.1 7.6 12.1 5.9 10.4 11.9 4.4Z" fill="currentColor"/>
+        <path d="M4.2 8.7 9.3 13.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M6.3 11.7 3.6 14.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="3.2" cy="14.8" r="1.25" fill="currentColor"/>
+      </svg>`;
+    case "leaf":
+      /* Merry & Pippin / Pippin — Elbenblatt-Brosche aus Lothlórien */
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="M14.4 3.4c-5.4-.4-9.8 2.4-10.4 8.6 5.6-.3 9.7-3.4 10.4-8.6Z" fill="currentColor"/>
+        <path d="M3.4 13.2c1.8-2.2 4.8-5.1 8.8-7.4" fill="none" stroke="rgba(34,26,14,0.48)" stroke-width="1" stroke-linecap="round"/>
+        <path d="M2.6 14.6 4.4 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`;
+    case "merry":
+    case "horn":
+      /* Merry — Geschwungenes Kriegshorn von Rohan */
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="M2.8 11.8c3.6 0 6.8-1.9 9.5-5.7l1.8-1.2 1.2 1.8-.9 1.6c-2.8 4-6.4 5.9-11.2 5.9a.9.9 0 0 1-.4-1.7Z" fill="currentColor"/>
+        <path d="M11.6 6.4 13.4 8.7" stroke="rgba(42,26,12,0.45)" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="2.7" cy="12.6" r="1.15" fill="currentColor"/>
+      </svg>`;
     case "hat":
-      return `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 2.2 5.2 10.2H10.8z" fill="currentColor"/><path d="M2.2 10.8c2-.9 9.6-.9 11.6 0-.7 1.3-3.1 2-5.8 2s-5.1-.7-5.8-2z" fill="currentColor"/></svg>`;
+      /* Gandalf der Weiße — Spitzhut mit geschwungener Krempe & Hutband */
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="M9.6 2.1c-.4 1.9-1.2 4.1-3.1 8.2h5.2c-1-3.2-1.4-5.7-2.1-8.2Z" fill="currentColor"/>
+        <path d="M6.4 10.1h5.3" stroke="rgba(42,26,12,0.42)" stroke-width="1.1"/>
+        <path d="M2.1 11.7c2.3-1.4 11.5-1.4 13.8 0-1.1 1.7-3.7 2.6-6.9 2.6s-5.8-.9-6.9-2.6Z" fill="currentColor"/>
+      </svg>`;
+    case "staff":
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="M9 4.8v11.1M7 5.2c0-2 4-2 4 0 0 .9-.7 1.6-2 1.6s-2-.7-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+      </svg>`;
+    case "crown":
+      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
+        <path d="m2.8 13.2 1.1-6.8 3.2 3.3L9 4.3l1.9 5.4 3.2-3.3 1.1 6.8Z" fill="currentColor"/>
+      </svg>`;
     default:
-      return `<svg viewBox="0 0 16 16" width="9" height="9" aria-hidden="true"><path d="M8 2.5 13.5 8 8 13.5 2.5 8z" fill="currentColor"/></svg>`;
+      return `<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M8 2.2 13.8 8 8 13.8 2.2 8z" fill="currentColor"/></svg>`;
   }
 }
 
@@ -214,9 +249,12 @@ function applyStaticLabels() {
   setText("sec-zoom-title", "sec_zoom");
   setText("btn-zoom-reset", "zoom_reset");
   setText("btn-zoom-world", "zoom_world");
+  setText("pill-zoom-reset", "zoom_reset");
+  setText("pill-zoom-world", "zoom_world");
   setText("tl-speed-lbl", "speed_label");
   setText("drawer-tab-label", "drawer_toggle");
   setText("follow-pan-hint", "follow_pan_hint");
+  setText("lbl-zen-exit", "zen_exit");
 
   const btnLang = document.getElementById("btn-lang");
   if (btnLang) {
@@ -225,6 +263,16 @@ function applyStaticLabels() {
   }
   document.getElementById("btn-layers")?.setAttribute("title", t("layers_title", lang));
   document.getElementById("btn-help")?.setAttribute("title", t("help_btn_title", lang));
+  const btnZen = document.getElementById("btn-zen");
+  if (btnZen) {
+    btnZen.title = t("zen_enter", lang);
+    btnZen.setAttribute("aria-label", t("zen_enter", lang));
+  }
+  const btnZenExit = document.getElementById("btn-zen-exit");
+  if (btnZenExit) {
+    btnZenExit.title = t("zen_exit", lang);
+    btnZenExit.setAttribute("aria-label", t("zen_exit", lang));
+  }
   document.getElementById("btn-follow-toggle")?.setAttribute("title", t("follow_toggle_title", lang));
   document.getElementById("btn-follow-prev")?.setAttribute("aria-label", t("follow_prev", lang));
   document.getElementById("btn-follow-next")?.setAttribute("aria-label", t("follow_next", lang));
@@ -232,6 +280,10 @@ function applyStaticLabels() {
   document.getElementById("btn-zoom-out")?.setAttribute("title", t("zoom_out", lang));
   document.getElementById("btn-zoom-reset")?.setAttribute("title", t("zoom_reset_title", lang));
   document.getElementById("btn-zoom-world")?.setAttribute("title", t("zoom_world_title", lang));
+  document.getElementById("pill-zoom-in")?.setAttribute("title", t("zoom_in", lang));
+  document.getElementById("pill-zoom-out")?.setAttribute("title", t("zoom_out", lang));
+  document.getElementById("pill-zoom-reset")?.setAttribute("title", t("zoom_reset_title", lang));
+  document.getElementById("pill-zoom-world")?.setAttribute("title", t("zoom_world_title", lang));
   document.getElementById("btn-ev-prev")?.setAttribute("aria-label", t("prev_event", lang));
   document.getElementById("btn-ev-next")?.setAttribute("aria-label", t("next_event", lang));
   document.getElementById("btn-prev-event")?.setAttribute("aria-label", t("prev_event", lang));
@@ -298,6 +350,7 @@ function renderShortcutsModal() {
     ["R", t("sc_reset", lang)],
     ["S", t("sc_style", lang)],
     ["L", t("sc_lang", lang)],
+    ["H", t("sc_zen", lang)],
     ["?", t("sc_help", lang)],
     ["Esc", t("sc_esc", lang)],
   ];
@@ -328,8 +381,9 @@ function buildLegendAndOtherLists() {
       btn.type = "button";
       btn.className = "leg-row";
       btn.dataset.track = tr.name;
+      const iconKey = tr.name === "Merry" ? "merry" : tr.icon;
       btn.innerHTML = `
-        <span class="leg-seal" style="--seal-col:${rgb(tr.color)}">${iconSvgFor(tr.icon)}</span>
+        <span class="leg-seal" style="--seal-col:${rgb(tr.color)}">${iconSvgFor(iconKey)}</span>
         <span class="leg-info">
           <span class="leg-name"></span>
           <span class="leg-sub"></span>
@@ -429,13 +483,18 @@ function updateScaleBar() {
 function updateZoomReadout() {
   const k = Number(appState.kZoom) || 1.0;
   const tier = getZoomTier(k, appState.lang);
+  const tierWord = appState.lang === "en" ? "Tier" : "Stufe";
   const readout = document.getElementById("zoom-readout");
   if (readout) {
     readout.textContent = `${k.toFixed(1)}× · ${tier.label}`;
   }
   const tierBadge = document.getElementById("zoom-tier-badge");
   if (tierBadge) {
-    tierBadge.textContent = `${appState.lang === "en" ? "Tier" : "Stufe"} ${tier.level}`;
+    tierBadge.textContent = `${tierWord} ${tier.level}`;
+  }
+  const pillReadout = document.getElementById("pill-zoom-readout");
+  if (pillReadout) {
+    pillReadout.textContent = `${k.toFixed(1)}× · ${tier.label} (${tierWord} ${tier.level})`;
   }
   updateScaleBar();
 }
@@ -871,6 +930,31 @@ function wireSheetDrag() {
   handle.addEventListener("pointercancel", end);
 }
 
+function toggleZenMode(force = null) {
+  const next = force === null ? !document.body.classList.contains("zen-mode") : Boolean(force);
+  document.body.classList.toggle("zen-mode", next);
+  const btnZen = document.getElementById("btn-zen");
+  if (btnZen) btnZen.setAttribute("aria-pressed", String(next));
+
+  // Close open transient overlays when entering Zen mode
+  if (next) {
+    document.getElementById("layers-popover")?.classList.add("hidden");
+    document.getElementById("btn-layers")?.setAttribute("aria-expanded", "false");
+    drawerOpen = false;
+    sheetExpanded = false;
+    syncPanelClasses();
+  }
+
+  // Trigger MapLibre resize immediately and once layout settles
+  const doResize = () => {
+    if (appState.map && typeof appState.map.resize === "function") {
+      appState.map.resize();
+    }
+  };
+  requestAnimationFrame(doResize);
+  setTimeout(doResize, 260);
+}
+
 function wireControls() {
   // Style switcher
   document.querySelectorAll(".style-seg-btn").forEach((btn) => {
@@ -921,6 +1005,14 @@ function wireControls() {
 
   // Drawer / Bottom-Sheet / Sidebar toggle
   document.getElementById("btn-drawer-toggle")?.addEventListener("click", togglePanel);
+
+  // Zen / Map-Only mode toggle
+  document.getElementById("btn-zen")?.addEventListener("click", () => toggleZenMode());
+  document.getElementById("btn-zen-exit")?.addEventListener("click", () => toggleZenMode(false));
+  window.addEventListener("lotr:zen-toggle", (e) => {
+    const force = e?.detail?.force;
+    toggleZenMode(force === undefined ? null : force);
+  });
   document.getElementById("drawer-edge-tab")?.addEventListener("click", () => {
     drawerOpen = !drawerOpen;
     syncPanelClasses();
@@ -949,19 +1041,21 @@ function wireControls() {
     setFollow(true, lst[(idx + 1) % lst.length], "step");
   });
 
-  // Quick Zoom controls
-  document.getElementById("btn-zoom-in")?.addEventListener("click", () => {
-    bus.emit(EV.CAMERA_CMD, { action: "zoomBy", factor: 1.38 });
-  });
-  document.getElementById("btn-zoom-out")?.addEventListener("click", () => {
-    bus.emit(EV.CAMERA_CMD, { action: "zoomBy", factor: 1 / 1.38 });
-  });
-  document.getElementById("btn-zoom-reset")?.addEventListener("click", () => {
-    bus.emit(EV.CAMERA_CMD, { action: "reset" });
-  });
-  document.getElementById("btn-zoom-world")?.addEventListener("click", () => {
-    bus.emit(EV.CAMERA_CMD, { action: "zoomTo", kZoom: 0.4, x: 4096, y: 2420 });
-  });
+  // Quick Zoom controls (Seitenleiste + immer sichtbare Karten-Pille)
+  const zoomIn = () => bus.emit(EV.CAMERA_CMD, { action: "zoomBy", factor: 1.38 });
+  const zoomOut = () => bus.emit(EV.CAMERA_CMD, { action: "zoomBy", factor: 1 / 1.38 });
+  const zoomReset = () => bus.emit(EV.CAMERA_CMD, { action: "reset" });
+  const zoomWorld = () => bus.emit(EV.CAMERA_CMD, { action: "zoomTo", kZoom: 0.4, x: 4096, y: 2420 });
+
+  document.getElementById("btn-zoom-in")?.addEventListener("click", zoomIn);
+  document.getElementById("btn-zoom-out")?.addEventListener("click", zoomOut);
+  document.getElementById("btn-zoom-reset")?.addEventListener("click", zoomReset);
+  document.getElementById("btn-zoom-world")?.addEventListener("click", zoomWorld);
+
+  document.getElementById("pill-zoom-in")?.addEventListener("click", zoomIn);
+  document.getElementById("pill-zoom-out")?.addEventListener("click", zoomOut);
+  document.getElementById("pill-zoom-reset")?.addEventListener("click", zoomReset);
+  document.getElementById("pill-zoom-world")?.addEventListener("click", zoomWorld);
 
   // Info card close button
   document.getElementById("info-close")?.addEventListener("click", () => {

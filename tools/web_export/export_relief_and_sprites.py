@@ -745,6 +745,902 @@ def _make_city_micro_icons(mode):
     return icons
 
 
+# --------------------------------------------------------------------------- Kreativ-Upgrade: 18 Close-Up-Wahrzeichen, 8 Natur-Details, 18 Karten-Tokens
+CLOSEUP_LANDMARK_SPECS = [
+    ("closeup_bag_end",            2986.0, 1024.0, "Beutelsend",              "Bag End"),
+    ("closeup_prancing_pony",      3205.0, 1048.0, "Zum Tänzelnden Pony",     "The Prancing Pony"),
+    ("closeup_rivendell_falls",    3652.0, 1066.0, "Bruchtal & Wasserfälle",  "Rivendell & Falls"),
+    ("closeup_entmoot",            3632.0, 1524.0, "Entthing im Fangorn",     "Entmoot of Fangorn"),
+    ("closeup_galadriel_mirror",   3824.0, 1344.0, "Caras Galadhon",          "Mirror of Galadriel"),
+    ("closeup_argonath",           4046.0, 1609.0, "Argonath",                "The Argonath"),
+    ("closeup_orthanc_ring",       3529.0, 1534.0, "Ring von Isengart",       "Ring of Isengard"),
+    ("closeup_hornburg",           3569.0, 1651.0, "Hornburg & Klammwall",    "Hornburg & Deeping Wall"),
+    ("closeup_meduseld",           3681.0, 1703.0, "Goldene Halle Meduseld",  "Meduseld"),
+    ("closeup_minas_tirith_tiers", 4106.0, 1883.0, "Minas Tirith (7 Ringe)",  "Minas Tirith"),
+    ("closeup_osgiliath_bridge",   4148.0, 1876.0, "Brücke von Osgiliath",    "Bridge of Osgiliath"),
+    ("closeup_minas_morgul",       4205.0, 1854.0, "Minas Morgul",            "Minas Morgul"),
+    ("closeup_cirith_ungol",       4234.0, 1849.0, "Turm von Cirith Ungol",   "Tower of Cirith Ungol"),
+    ("closeup_mount_doom_crater",  4309.0, 1822.0, "Schicksalsklüfte",        "Cracks of Doom"),
+    ("closeup_black_gate",         4216.0, 1710.0, "Morannon (Schwarzes Tor)","The Black Gate"),
+    ("closeup_henneth_annun",      4158.0, 1770.0, "Henneth Annûn",           "Henneth Annûn"),
+    ("closeup_paths_of_dead",      3677.0, 1742.0, "Pfade der Toten",         "Paths of the Dead"),
+    ("closeup_dead_marshes",       4175.0, 1615.0, "Totensümpfe",             "The Dead Marshes"),
+]
+
+
+def _art_pal(mode):
+    if mode == "nacht":
+        return {
+            "ink": (224, 214, 188, 245),
+            "ink_soft": (172, 164, 144, 195),
+            "ink_dark": (18, 16, 22, 245),
+            "stone": (118, 114, 118, 250),
+            "stone_hi": (176, 172, 168, 252),
+            "stone_sh": (56, 54, 62, 252),
+            "dark_rock": (40, 36, 44, 255),
+            "dark_rock_hi": (84, 78, 86, 250),
+            "grass": (48, 72, 46, 248),
+            "grass_hi": (78, 108, 66, 248),
+            "grass_sh": (28, 44, 30, 248),
+            "leaf": (52, 82, 54, 248),
+            "leaf_hi": (86, 120, 74, 248),
+            "pine": (34, 58, 46, 250),
+            "pine_sh": (18, 32, 28, 252),
+            "mallorn": (198, 160, 70, 250),
+            "mallorn_hi": (238, 206, 112, 252),
+            "bark": (88, 68, 52, 252),
+            "bark_sh": (44, 34, 28, 252),
+            "wood": (132, 100, 68, 250),
+            "roof": (128, 74, 52, 252),
+            "gold": (232, 192, 92, 255),
+            "gold_sh": (166, 126, 48, 255),
+            "silver": (204, 214, 228, 252),
+            "water": (70, 114, 146, 242),
+            "water_hi": (168, 214, 236, 238),
+            "morgul": (124, 218, 152, 245),
+            "morgul_soft": (82, 168, 114, 150),
+            "lava": (250, 126, 42, 252),
+            "lava_hi": (255, 224, 110, 255),
+            "lava_sh": (176, 42, 22, 248),
+            "snow": (222, 230, 240, 252),
+            "ghost": (148, 214, 190, 225),
+            "smoke": (180, 178, 186, 120),
+            "window": (252, 208, 98, 250),
+        }
+    if mode == "farbe":
+        return {
+            "ink": (36, 26, 18, 250),
+            "ink_soft": (70, 56, 42, 195),
+            "ink_dark": (20, 16, 16, 252),
+            "stone": (198, 190, 174, 252),
+            "stone_hi": (244, 240, 228, 255),
+            "stone_sh": (128, 120, 110, 252),
+            "dark_rock": (56, 48, 52, 255),
+            "dark_rock_hi": (98, 88, 92, 252),
+            "grass": (86, 148, 66, 250),
+            "grass_hi": (132, 186, 92, 252),
+            "grass_sh": (52, 102, 42, 250),
+            "leaf": (76, 134, 62, 250),
+            "leaf_hi": (134, 178, 86, 252),
+            "pine": (42, 88, 52, 252),
+            "pine_sh": (22, 50, 32, 252),
+            "mallorn": (224, 178, 54, 252),
+            "mallorn_hi": (250, 220, 108, 255),
+            "bark": (116, 84, 56, 252),
+            "bark_sh": (68, 48, 32, 252),
+            "wood": (148, 104, 64, 252),
+            "roof": (162, 74, 46, 252),
+            "gold": (230, 186, 72, 255),
+            "gold_sh": (168, 124, 38, 255),
+            "silver": (214, 224, 236, 252),
+            "water": (78, 148, 192, 242),
+            "water_hi": (210, 238, 252, 242),
+            "morgul": (128, 214, 138, 245),
+            "morgul_soft": (84, 164, 100, 145),
+            "lava": (244, 102, 28, 252),
+            "lava_hi": (255, 222, 92, 255),
+            "lava_sh": (158, 34, 18, 250),
+            "snow": (246, 249, 254, 255),
+            "ghost": (142, 206, 182, 215),
+            "smoke": (142, 136, 130, 118),
+            "window": (255, 214, 92, 255),
+        }
+    return {
+        "ink": (50, 36, 24, 246),
+        "ink_soft": (86, 66, 48, 188),
+        "ink_dark": (38, 28, 20, 248),
+        "stone": (204, 190, 164, 250),
+        "stone_hi": (240, 232, 212, 252),
+        "stone_sh": (136, 120, 96, 248),
+        "dark_rock": (82, 66, 56, 252),
+        "dark_rock_hi": (128, 108, 92, 248),
+        "grass": (152, 164, 114, 245),
+        "grass_hi": (188, 194, 140, 248),
+        "grass_sh": (108, 118, 78, 245),
+        "leaf": (138, 146, 102, 248),
+        "leaf_hi": (180, 182, 134, 248),
+        "pine": (98, 106, 78, 248),
+        "pine_sh": (64, 68, 50, 248),
+        "mallorn": (212, 174, 88, 248),
+        "mallorn_hi": (242, 214, 134, 252),
+        "bark": (118, 92, 66, 250),
+        "bark_sh": (76, 56, 40, 250),
+        "wood": (146, 112, 76, 248),
+        "roof": (150, 92, 62, 248),
+        "gold": (198, 154, 68, 252),
+        "gold_sh": (142, 106, 44, 252),
+        "silver": (208, 206, 196, 248),
+        "water": (106, 136, 144, 236),
+        "water_hi": (222, 232, 228, 230),
+        "morgul": (126, 180, 128, 235),
+        "morgul_soft": (96, 144, 98, 132),
+        "lava": (218, 92, 36, 248),
+        "lava_hi": (248, 198, 86, 252),
+        "lava_sh": (136, 42, 24, 246),
+        "snow": (242, 238, 228, 252),
+        "ghost": (146, 186, 164, 205),
+        "smoke": (150, 138, 122, 110),
+        "window": (242, 194, 88, 248),
+    }
+
+
+def _make_closeup_landmarks(mode):
+    """18 einzigartige, handgezeichnete Tolkien-Nah-Detail-Illustrationen (4x Übersampling, 96-136 px @2x)."""
+    p = _art_pal(mode)
+    ss = 4
+    out = {}
+
+    def _new(w, h):
+        im = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+        return im, ImageDraw.Draw(im), w * ss, h * ss, w, h
+
+    def _done(im, w, h):
+        return im.resize((w, h), Image.Resampling.LANCZOS)
+
+    def _star(d, cx, cy, r_out, r_in, n, fill, outline=None, lw=1):
+        pts = []
+        for i in range(n * 2):
+            a = -math.pi / 2 + i * math.pi / n
+            r = r_out if i % 2 == 0 else r_in
+            pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+        d.polygon(pts, fill=fill, outline=outline)
+        if outline and lw > 1:
+            d.line(pts + [pts[0]], fill=outline, width=lw)
+
+    # 1. Beutelsend (Bag End): grüner Hügel, runde grüne Tür, Schornstein mit Rauch, Festbaum
+    im, d, W, H, w, h = _new(118, 92)
+    lw = int(1.3 * ss)
+    # Festbaum links oben
+    d.rectangle([W * 0.19, H * 0.30, W * 0.24, H * 0.56], fill=p["bark"], outline=p["ink"], width=ss)
+    for ox, oy, rx, ry, col in (
+        (0.21, 0.22, 0.12, 0.13, p["leaf"]), (0.14, 0.27, 0.08, 0.09, p["leaf_hi"]),
+        (0.28, 0.26, 0.09, 0.10, p["leaf_hi"]), (0.21, 0.16, 0.08, 0.09, p["leaf_hi"]),
+    ):
+        d.ellipse([W * (ox - rx), H * (oy - ry), W * (ox + rx), H * (oy + ry)], fill=col, outline=p["ink"], width=ss)
+    # Rauch aus Schornstein
+    for ox, oy, rr in ((0.61, 0.20, 0.045), (0.66, 0.14, 0.055), (0.72, 0.09, 0.06)):
+        d.ellipse([W * (ox - rr), H * (oy - rr * 0.75), W * (ox + rr), H * (oy + rr * 0.75)], fill=p["smoke"])
+    # Schornstein
+    d.rectangle([W * 0.57, H * 0.23, W * 0.64, H * 0.42], fill=p["roof"], outline=p["ink"], width=ss)
+    d.rectangle([W * 0.555, H * 0.22, W * 0.655, H * 0.26], fill=p["stone_hi"], outline=p["ink"], width=ss)
+    # Grüner Hügel
+    d.pieslice([W * 0.06, H * 0.30, W * 0.94, H * 1.18], 180, 360, fill=p["grass"], outline=p["ink"], width=lw)
+    d.arc([W * 0.10, H * 0.34, W * 0.90, H * 1.12], 195, 315, fill=p["grass_hi"], width=int(2.2 * ss))
+    # Gartenweg
+    d.polygon([(W * 0.46, H * 0.75), (W * 0.54, H * 0.75), (W * 0.60, H * 0.90), (W * 0.38, H * 0.90)],
+              fill=p["stone"], outline=p["ink_soft"])
+    # Runde grüne Tür + Messingknauf
+    d.ellipse([W * 0.40, H * 0.52, W * 0.60, H * 0.78], fill=p["grass_sh"], outline=p["ink"], width=lw)
+    d.ellipse([W * 0.42, H * 0.54, W * 0.58, H * 0.76], fill=(56, 134, 66, 255) if mode != "papier" else (96, 138, 76, 255),
+              outline=p["ink"], width=ss)
+    d.ellipse([W * 0.485, H * 0.635, W * 0.515, H * 0.675], fill=p["gold"], outline=p["ink"], width=max(1, ss // 2))
+    # Runde warme Fenster
+    for fx in (0.29, 0.71):
+        d.ellipse([W * (fx - 0.055), H * 0.58, W * (fx + 0.055), H * 0.71], fill=p["window"], outline=p["ink"], width=ss)
+        d.line([(W * fx, H * 0.58), (W * fx, H * 0.71)], fill=p["ink"], width=max(1, ss // 2))
+        d.line([(W * (fx - 0.055), H * 0.645), (W * (fx + 0.055), H * 0.645)], fill=p["ink"], width=max(1, ss // 2))
+    # Gartenzaun
+    for zx in (0.14, 0.21, 0.28, 0.72, 0.79, 0.86):
+        d.rectangle([W * zx, H * 0.76, W * (zx + 0.02), H * 0.86], fill=p["wood"], outline=p["ink"], width=max(1, ss // 2))
+    d.line([(W * 0.13, H * 0.80), (W * 0.31, H * 0.80)], fill=p["wood"], width=ss)
+    d.line([(W * 0.69, H * 0.80), (W * 0.87, H * 0.80)], fill=p["wood"], width=ss)
+    out["closeup_bag_end"] = _done(im, w, h)
+
+    # 2. Zum Tänzelnden Pony (Prancing Pony, Bree): Fachwerk-Gasthaus mit Laternenlicht
+    im, d, W, H, w, h = _new(112, 92)
+    lw = int(1.3 * ss)
+    # Boden
+    d.ellipse([W * 0.08, H * 0.72, W * 0.92, H * 0.90], fill=p["grass_sh"], outline=p["ink_soft"])
+    # Rauch
+    for ox, oy, rr in ((0.72, 0.19, 0.04), (0.77, 0.13, 0.05)):
+        d.ellipse([W * (ox - rr), H * (oy - rr * 0.8), W * (ox + rr), H * (oy + rr * 0.8)], fill=p["smoke"])
+    # Schornstein
+    d.rectangle([W * 0.68, H * 0.22, W * 0.75, H * 0.44], fill=p["stone_sh"], outline=p["ink"], width=ss)
+    # Erdgeschoss & Seitenflügel
+    d.rectangle([W * 0.14, H * 0.56, W * 0.86, H * 0.82], fill=p["stone_hi"], outline=p["ink"], width=lw)
+    d.rectangle([W * 0.28, H * 0.36, W * 0.72, H * 0.58], fill=p["stone"], outline=p["ink"], width=lw)
+    # Fachwerk-Balken
+    for bx in (0.28, 0.42, 0.58, 0.72):
+        d.line([(W * bx, H * 0.36), (W * bx, H * 0.58)], fill=p["bark_sh"], width=int(1.2 * ss))
+    d.line([(W * 0.28, H * 0.47), (W * 0.72, H * 0.47)], fill=p["bark_sh"], width=ss)
+    d.line([(W * 0.28, H * 0.36), (W * 0.42, H * 0.47)], fill=p["bark_sh"], width=ss)
+    d.line([(W * 0.72, H * 0.36), (W * 0.58, H * 0.47)], fill=p["bark_sh"], width=ss)
+    # Steiles Dach & Seitenflügel-Dächer
+    d.polygon([(W * 0.21, H * 0.39), (W * 0.50, H * 0.16), (W * 0.79, H * 0.39)], fill=p["roof"], outline=p["ink"], width=lw)
+    d.polygon([(W * 0.08, H * 0.58), (W * 0.28, H * 0.46), (W * 0.28, H * 0.58)], fill=p["roof"], outline=p["ink"], width=ss)
+    d.polygon([(W * 0.72, H * 0.46), (W * 0.92, H * 0.58), (W * 0.72, H * 0.58)], fill=p["roof"], outline=p["ink"], width=ss)
+    # Warme Fenster
+    for wx, wy in ((0.20, 0.63), (0.34, 0.63), (0.62, 0.63), (0.76, 0.63), (0.34, 0.40), (0.50, 0.40), (0.62, 0.40)):
+        d.rectangle([W * wx, H * wy, W * (wx + 0.07), H * (wy + 0.10)], fill=p["window"], outline=p["ink"], width=ss)
+    # Torbogen + Laterne
+    d.pieslice([W * 0.44, H * 0.64, W * 0.56, H * 0.96], 180, 360, fill=p["bark_sh"], outline=p["ink"], width=ss)
+    # Laternen-Lichtschein + Wirtshausschild
+    d.ellipse([W * 0.41, H * 0.57, W * 0.59, H * 0.75], fill=(255, 208, 92, 65))
+    d.line([(W * 0.12, H * 0.64), (W * 0.12, H * 0.84)], fill=p["ink"], width=ss)
+    d.line([(W * 0.12, H * 0.64), (W * 0.04, H * 0.64)], fill=p["ink"], width=ss)
+    d.rectangle([W * 0.02, H * 0.66, W * 0.10, H * 0.75], fill=p["gold"], outline=p["ink"], width=max(1, ss // 2))
+    out["closeup_prancing_pony"] = _done(im, w, h)
+
+    # 3. Bruchtal (Rivendell): Wasserfälle, Elben-Steinbrücke & Letztes Heimeliges Haus
+    im, d, W, H, w, h = _new(124, 96)
+    lw = int(1.2 * ss)
+    # Steile Klippen links & rechts
+    d.polygon([(0, H * 0.88), (0, H * 0.14), (W * 0.24, H * 0.24), (W * 0.34, H * 0.88)], fill=p["stone_sh"], outline=p["ink"], width=lw)
+    d.polygon([(W, H * 0.88), (W, H * 0.16), (W * 0.74, H * 0.26), (W * 0.66, H * 0.88)], fill=p["stone_sh"], outline=p["ink"], width=lw)
+    # Wasserfall-Bahnen
+    d.rectangle([W * 0.17, H * 0.24, W * 0.26, H * 0.86], fill=p["water"])
+    d.rectangle([W * 0.74, H * 0.26, W * 0.82, H * 0.86], fill=p["water"])
+    for fx in (0.19, 0.23, 0.76, 0.80):
+        d.line([(W * fx, H * 0.26), (W * fx, H * 0.84)], fill=p["water_hi"], width=int(1.2 * ss))
+    # Flussbecken unten
+    d.ellipse([W * 0.08, H * 0.74, W * 0.92, H * 0.92], fill=p["water"], outline=p["ink_soft"])
+    # Letztes Heimeliges Haus (elegant, Elben-Bögen, spitze Türmchen)
+    d.rectangle([W * 0.33, H * 0.36, W * 0.67, H * 0.66], fill=p["stone_hi"], outline=p["ink"], width=lw)
+    for tx, th in ((0.35, 0.20), (0.50, 0.14), (0.65, 0.22)):
+        d.rectangle([W * (tx - 0.045), H * (th + 0.08), W * (tx + 0.045), H * 0.44], fill=p["stone_hi"], outline=p["ink"], width=ss)
+        d.polygon([(W * (tx - 0.06), H * (th + 0.09)), (W * tx, H * th), (W * (tx + 0.06), H * (th + 0.09))],
+                  fill=p["roof"], outline=p["ink"], width=ss)
+    for ax in (0.39, 0.50, 0.61):
+        d.pieslice([W * (ax - 0.04), H * 0.46, W * (ax + 0.04), H * 0.66], 180, 360, fill=p["window"], outline=p["ink"], width=max(1, ss // 2))
+    # Geschwungene Elben-Steinbrücke
+    d.pieslice([W * 0.16, H * 0.58, W * 0.84, H * 1.02], 195, 345, fill=p["stone"], outline=p["ink"], width=lw)
+    d.pieslice([W * 0.24, H * 0.68, W * 0.76, H * 1.06], 190, 350, fill=p["water"], outline=p["ink"], width=ss)
+    # Grüne Baumkronen
+    for cx, cy, r in ((0.30, 0.56, 0.07), (0.70, 0.56, 0.07), (0.12, 0.34, 0.06), (0.88, 0.34, 0.06)):
+        d.ellipse([W * (cx - r), H * (cy - r), W * (cx + r), H * (cy + r)], fill=p["leaf_hi"], outline=p["ink"], width=ss)
+    out["closeup_rivendell_falls"] = _done(im, w, h)
+
+    # 4. Entthing im Fangorn (Entmoot): knorrige Ent-Eichen im Kreis, Moosfelsen & Nebel
+    im, d, W, H, w, h = _new(112, 92)
+    d.ellipse([W * 0.08, H * 0.64, W * 0.92, H * 0.92], fill=p["grass_sh"], outline=p["ink_soft"])
+    d.ellipse([W * 0.24, H * 0.68, W * 0.76, H * 0.86], fill=(220, 232, 212, 75))
+    # 3 uralte knorrige Bäume / Ents im Halbkreis
+    for bx, sc, is_mid in ((0.22, 0.85, False), (0.50, 1.08, True), (0.78, 0.85, False)):
+        bw = 0.06 * sc
+        top = 0.32 if is_mid else 0.40
+        d.polygon([
+            (W * (bx - bw * 1.4), H * 0.76), (W * (bx - bw), H * top),
+            (W * (bx + bw), H * top), (W * (bx + bw * 1.4), H * 0.76),
+        ], fill=p["bark"], outline=p["ink"], width=ss)
+        # Augen / Knorren-Gesicht beim mittleren Ent
+        if is_mid:
+            d.ellipse([W * 0.47, H * 0.44, W * 0.49, H * 0.47], fill=p["mallorn_hi"])
+            d.ellipse([W * 0.51, H * 0.44, W * 0.53, H * 0.47], fill=p["mallorn_hi"])
+        # Ausladende Äste & Krone
+        d.line([(W * bx, H * (top + 0.06)), (W * (bx - 0.14 * sc), H * (top - 0.08))], fill=p["bark_sh"], width=int(1.8 * ss))
+        d.line([(W * bx, H * (top + 0.06)), (W * (bx + 0.14 * sc), H * (top - 0.08))], fill=p["bark_sh"], width=int(1.8 * ss))
+        cr = 0.14 * sc
+        d.ellipse([W * (bx - cr), H * (top - cr * 1.3), W * (bx + cr), H * (top + cr * 0.5)],
+                  fill=p["pine"], outline=p["ink"], width=ss)
+        d.ellipse([W * (bx - cr * 0.75), H * (top - cr * 1.4), W * (bx + cr * 0.55), H * (top - cr * 0.2)],
+                  fill=p["leaf_hi"])
+    # Moosfelsen im Steinkreis
+    for rx, ry, rw in ((0.33, 0.74, 0.06), (0.50, 0.79, 0.08), (0.67, 0.74, 0.06)):
+        d.ellipse([W * (rx - rw), H * (ry - 0.04), W * (rx + rw), H * (ry + 0.05)], fill=p["stone_sh"], outline=p["ink"], width=ss)
+        d.arc([W * (rx - rw * 0.7), H * (ry - 0.03), W * (rx + rw * 0.7), H * (ry + 0.03)], 190, 350, fill=p["grass_hi"], width=int(1.5 * ss))
+    out["closeup_entmoot"] = _done(im, w, h)
+
+    # 5. Caras Galadhon / Spiegel der Galadriel: goldene Mallorn-Flets & silberner Brunnen
+    im, d, W, H, w, h = _new(112, 98)
+    d.ellipse([W * 0.10, H * 0.72, W * 0.90, H * 0.92], fill=p["grass"], outline=p["ink_soft"])
+    # 2 hohe silbergraue Mallorn-Stämme mit goldenen Kronen & Plattformen (Flets)
+    for tx, fy in ((0.28, 0.44), (0.72, 0.40)):
+        d.polygon([(W * (tx - 0.05), H * 0.78), (W * (tx - 0.025), H * 0.28),
+                   (W * (tx + 0.025), H * 0.28), (W * (tx + 0.05), H * 0.78)],
+                  fill=p["silver"], outline=p["ink"], width=ss)
+        # Goldene Krone
+        d.ellipse([W * (tx - 0.19), H * (fy - 0.30), W * (tx + 0.19), H * (fy - 0.02)],
+                  fill=p["mallorn"], outline=p["ink"], width=ss)
+        d.ellipse([W * (tx - 0.13), H * (fy - 0.28), W * (tx + 0.10), H * (fy - 0.10)], fill=p["mallorn_hi"])
+        # Flet-Plattform + kleiner Pavilion
+        d.rectangle([W * (tx - 0.12), H * fy, W * (tx + 0.12), H * (fy + 0.04)], fill=p["gold"], outline=p["ink"], width=ss)
+        d.polygon([(W * (tx - 0.08), H * fy), (W * tx, H * (fy - 0.10)), (W * (tx + 0.08), H * fy)],
+                  fill=p["stone_hi"], outline=p["ink"], width=ss)
+    # Spiegel-Brunnen der Galadriel in der Mitte
+    d.rectangle([W * 0.45, H * 0.62, W * 0.55, H * 0.78], fill=p["stone_hi"], outline=p["ink"], width=ss)
+    d.ellipse([W * 0.34, H * 0.56, W * 0.66, H * 0.68], fill=p["silver"], outline=p["ink"], width=int(1.3 * ss))
+    d.ellipse([W * 0.38, H * 0.58, W * 0.62, H * 0.66], fill=p["water_hi"], outline=p["water"], width=ss)
+    # Feiner Sternenschimmer auf dem Spiegel
+    _star(d, W * 0.50, H * 0.615, W * 0.05, W * 0.015, 4, (255, 255, 240, 255))
+    out["closeup_galadriel_mirror"] = _done(im, w, h)
+
+    # 6. Argonath: zwei gigantische weiße Königsstatuen links & rechts des Anduin
+    im, d, W, H, w, h = _new(124, 108)
+    lw = int(1.3 * ss)
+    # Anduin-Fluss zwischen den Statuen
+    d.polygon([(W * 0.34, H * 0.62), (W * 0.66, H * 0.62), (W * 0.80, H * 0.94), (W * 0.20, H * 0.94)],
+              fill=p["water"], outline=p["ink_soft"])
+    d.line([(W * 0.42, H * 0.70), (W * 0.36, H * 0.90)], fill=p["water_hi"], width=ss)
+    d.line([(W * 0.58, H * 0.70), (W * 0.64, H * 0.90)], fill=p["water_hi"], width=ss)
+    # Zwei gigantische Statuen (Isildur & Anárion)
+    for sx, side in ((0.25, -1), (0.75, 1)):
+        # Fels-Sockel
+        d.polygon([(W * (sx - 0.19), H * 0.94), (W * (sx - 0.14), H * 0.66),
+                   (W * (sx + 0.14), H * 0.66), (W * (sx + 0.19), H * 0.94)],
+                  fill=p["stone_sh"], outline=p["ink"], width=lw)
+        # Körper / Gewand
+        d.polygon([(W * (sx - 0.10), H * 0.68), (W * (sx - 0.08), H * 0.28),
+                   (W * (sx + 0.08), H * 0.28), (W * (sx + 0.10), H * 0.68)],
+                  fill=p["stone_hi"], outline=p["ink"], width=lw)
+        # Schattenseite
+        d.polygon([(W * sx, H * 0.68), (W * sx, H * 0.28),
+                   (W * (sx + 0.08), H * 0.28), (W * (sx + 0.10), H * 0.68)],
+                  fill=p["stone"])
+        # Kopf + Krone
+        d.ellipse([W * (sx - 0.055), H * 0.17, W * (sx + 0.055), H * 0.30], fill=p["stone_hi"], outline=p["ink"], width=ss)
+        d.polygon([(W * (sx - 0.06), H * 0.20), (W * (sx - 0.03), H * 0.11), (W * sx, H * 0.16),
+                   (W * (sx + 0.03), H * 0.11), (W * (sx + 0.06), H * 0.20)],
+                  fill=p["gold"], outline=p["ink"], width=ss)
+        # Erhobener Warn-Arm zur Mitte!
+        arm_x = sx - side * 0.12
+        d.line([(W * (sx - side * 0.06), H * 0.34), (W * arm_x, H * 0.30), (W * (arm_x - side * 0.02), H * 0.22)],
+               fill=p["stone_hi"], width=int(4.0 * ss))
+        d.line([(W * (sx - side * 0.06), H * 0.34), (W * arm_x, H * 0.30), (W * (arm_x - side * 0.02), H * 0.22)],
+               fill=p["ink"], width=ss)
+    out["closeup_argonath"] = _done(im, w, h)
+
+    # 7. Ring von Isengart (Nan Curunír): schwarzer Obsidian-Turm Orthanc + Steinring + Rauchgruben
+    im, d, W, H, w, h = _new(118, 108)
+    lw = int(1.3 * ss)
+    # Äußerer Steinring (Perspektive)
+    d.ellipse([W * 0.06, H * 0.44, W * 0.94, H * 0.92], fill=p["dark_rock_hi"], outline=p["ink"], width=lw)
+    d.ellipse([W * 0.14, H * 0.49, W * 0.86, H * 0.87], fill=p["dark_rock"], outline=p["ink"], width=ss)
+    # Rauchgruben im Hof
+    for fx, fy in ((0.28, 0.66), (0.72, 0.66), (0.36, 0.78), (0.64, 0.78)):
+        d.ellipse([W * (fx - 0.055), H * (fy - 0.03), W * (fx + 0.055), H * (fy + 0.03)],
+                  fill=p["lava_sh"], outline=p["ink"])
+        d.ellipse([W * (fx - 0.03), H * (fy - 0.015), W * (fx + 0.03), H * (fy + 0.015)], fill=p["lava"])
+        d.ellipse([W * (fx - 0.035), H * (fy - 0.10), W * (fx + 0.035), H * (fy - 0.02)], fill=p["smoke"])
+    # Orthanc (4-zackiger schwarzer Obsidian-Turm)
+    d.polygon([
+        (W * 0.41, H * 0.70), (W * 0.44, H * 0.24), (W * 0.40, H * 0.06),
+        (W * 0.46, H * 0.20), (W * 0.50, H * 0.04), (W * 0.54, H * 0.20),
+        (W * 0.60, H * 0.06), (W * 0.56, H * 0.24), (W * 0.59, H * 0.70),
+    ], fill=p["dark_rock"], outline=p["ink"], width=lw)
+    d.line([(W * 0.50, H * 0.20), (W * 0.50, H * 0.68)], fill=p["dark_rock_hi"], width=int(1.6 * ss))
+    out["closeup_orthanc_ring"] = _done(im, w, h)
+
+    # 8. Helms Klamm (Hornburg): Felsschlucht, Klammwall & Hornburg-Turm
+    im, d, W, H, w, h = _new(124, 96)
+    lw = int(1.3 * ss)
+    # Felswände links & rechts
+    d.polygon([(0, H * 0.90), (0, H * 0.14), (W * 0.34, H * 0.34), (W * 0.40, H * 0.90)],
+              fill=p["stone_sh"], outline=p["ink"], width=lw)
+    d.polygon([(W, H * 0.90), (W, H * 0.18), (W * 0.70, H * 0.38), (W * 0.64, H * 0.90)],
+              fill=p["stone_sh"], outline=p["ink"], width=lw)
+    # Klammwall (lange geschwungene Mauer)
+    d.rectangle([W * 0.16, H * 0.58, W * 0.84, H * 0.84], fill=p["stone"], outline=p["ink"], width=lw)
+    for bx in range(7):
+        px = 0.18 + bx * 0.10
+        d.rectangle([W * px, H * 0.52, W * (px + 0.06), H * 0.58], fill=p["stone_hi"], outline=p["ink"], width=ss)
+    # Bachdurchlass im Wall
+    d.pieslice([W * 0.44, H * 0.70, W * 0.56, H * 0.98], 180, 360, fill=p["water"], outline=p["ink"], width=ss)
+    # Hornburg-Turm auf dem Felsvorsprung
+    d.rectangle([W * 0.20, H * 0.24, W * 0.42, H * 0.62], fill=p["stone_hi"], outline=p["ink"], width=lw)
+    for bx in (0.20, 0.28, 0.36):
+        d.rectangle([W * bx, H * 0.18, W * (bx + 0.055), H * 0.24], fill=p["stone_hi"], outline=p["ink"], width=ss)
+    d.rectangle([W * 0.27, H * 0.34, W * 0.35, H * 0.44], fill=p["window"], outline=p["ink"], width=max(1, ss // 2))
+    out["closeup_hornburg"] = _done(im, w, h)
+
+    # 9. Edoras / Goldene Halle Meduseld: grüner Hügel, goldene Halle, Simbelmynë-Grabhügel
+    im, d, W, H, w, h = _new(118, 96)
+    lw = int(1.3 * ss)
+    # Hügel
+    d.pieslice([W * 0.04, H * 0.36, W * 0.96, H * 1.18], 180, 360, fill=p["grass"], outline=p["ink"], width=lw)
+    # Palisade
+    d.line([(W * 0.14, H * 0.66), (W * 0.86, H * 0.66)], fill=p["wood"], width=int(2.4 * ss))
+    for px in range(13):
+        x = 0.16 + px * 0.056
+        d.line([(W * x, H * 0.62), (W * x, H * 0.72)], fill=p["ink"], width=max(1, ss // 2))
+    # Goldene Halle Meduseld
+    d.rectangle([W * 0.26, H * 0.36, W * 0.74, H * 0.62], fill=p["wood"], outline=p["ink"], width=lw)
+    d.polygon([(W * 0.20, H * 0.40), (W * 0.50, H * 0.14), (W * 0.80, H * 0.40)], fill=p["gold"], outline=p["ink"], width=lw)
+    d.polygon([(W * 0.50, H * 0.14), (W * 0.80, H * 0.40), (W * 0.50, H * 0.40)], fill=p["gold_sh"])
+    d.line([(W * 0.20, H * 0.40), (W * 0.50, H * 0.14), (W * 0.80, H * 0.40)], fill=p["ink"], width=lw)
+    d.pieslice([W * 0.44, H * 0.44, W * 0.56, H * 0.72], 180, 360, fill=p["gold_sh"], outline=p["ink"], width=ss)
+    # Grabhügel mit Simbelmynë-Pünktchen vorne
+    for gx in (0.20, 0.38, 0.62, 0.80):
+        d.pieslice([W * (gx - 0.08), H * 0.74, W * (gx + 0.08), H * 0.92], 180, 360, fill=p["grass_hi"], outline=p["ink"], width=ss)
+        d.ellipse([W * (gx - 0.015), H * 0.77, W * (gx + 0.015), H * 0.80], fill=p["snow"])
+    out["closeup_meduseld"] = _done(im, w, h)
+
+    # 10. Minas Tirith (7 Terrassenringe, Bergsporn & Weißer Turm)
+    im, d, W, H, w, h = _new(124, 114)
+    lw = int(1.2 * ss)
+    # Bergmassiv hinten (Mindolluin)
+    d.polygon([(W * 0.06, H * 0.90), (W * 0.28, H * 0.26), (W * 0.50, H * 0.16),
+               (W * 0.76, H * 0.32), (W * 0.94, H * 0.90)],
+              fill=p["stone_sh"], outline=p["ink"], width=lw)
+    # 7 weiße Terrassenringe
+    for i in range(7):
+        t = i / 6.0
+        half_w = 0.40 - t * 0.24
+        y_top = 0.78 - t * 0.44
+        y_bot = y_top + 0.11
+        d.polygon([(W * (0.50 - half_w), H * y_bot), (W * (0.50 - half_w), H * y_top),
+                   (W * (0.50 + half_w), H * y_top), (W * (0.50 + half_w), H * y_bot)],
+                  fill=p["stone_hi"] if i % 2 == 0 else p["stone"], outline=p["ink"], width=ss)
+    # Großer Felssporn in der Mitte (Prow)
+    d.polygon([(W * 0.44, H * 0.88), (W * 0.47, H * 0.28), (W * 0.53, H * 0.28), (W * 0.56, H * 0.88)],
+              fill=p["stone_hi"], outline=p["ink"], width=lw)
+    # Weißer Turm von Ecthelion oben
+    d.rectangle([W * 0.465, H * 0.10, W * 0.535, H * 0.32], fill=p["snow"], outline=p["ink"], width=lw)
+    d.polygon([(W * 0.455, H * 0.11), (W * 0.50, H * 0.02), (W * 0.545, H * 0.11)], fill=p["gold"], outline=p["ink"], width=ss)
+    out["closeup_minas_tirith_tiers"] = _done(im, w, h)
+
+    # 11. Osgiliath: zerbrochene Anduin-Brücke & Sternenkuppel-Ruine
+    im, d, W, H, w, h = _new(120, 90)
+    d.polygon([(W * 0.30, H * 0.26), (W * 0.70, H * 0.26), (W * 0.78, H * 0.90), (W * 0.22, H * 0.90)],
+              fill=p["water"], outline=p["ink_soft"])
+    # Ruinen-Ufer links & rechts + zerbrochene Sternenkuppel
+    d.rectangle([W * 0.06, H * 0.34, W * 0.32, H * 0.82], fill=p["stone"], outline=p["ink"], width=ss)
+    d.pieslice([W * 0.08, H * 0.16, W * 0.30, H * 0.52], 180, 320, fill=p["stone_hi"], outline=p["ink"], width=ss)
+    d.rectangle([W * 0.68, H * 0.38, W * 0.94, H * 0.82], fill=p["stone_sh"], outline=p["ink"], width=ss)
+    # Gebrochene Brücke über dem Anduin (Lücke in der Mitte!)
+    d.pieslice([W * 0.18, H * 0.44, W * 0.54, H * 0.92], 190, 290, fill=p["stone_hi"], outline=p["ink"], width=int(1.2 * ss))
+    d.pieslice([W * 0.48, H * 0.44, W * 0.84, H * 0.92], 250, 350, fill=p["stone_hi"], outline=p["ink"], width=int(1.2 * ss))
+    out["closeup_osgiliath_bridge"] = _done(im, w, h)
+
+    # 12. Minas Morgul: bleich-grün glimmender Turm & Geisterbrücke
+    im, d, W, H, w, h = _new(114, 108)
+    lw = int(1.3 * ss)
+    # Fahler grüner Leuchtschein
+    d.ellipse([W * 0.22, H * 0.06, W * 0.78, H * 0.66], fill=p["morgul_soft"])
+    # Stadtmauer & Zinnen
+    d.polygon([(W * 0.18, H * 0.84), (W * 0.22, H * 0.54), (W * 0.78, H * 0.54), (W * 0.82, H * 0.84)],
+              fill=p["stone_sh"], outline=p["ink"], width=lw)
+    # Leuchtender Hauptturm
+    d.polygon([(W * 0.40, H * 0.72), (W * 0.44, H * 0.18), (W * 0.50, H * 0.06),
+               (W * 0.56, H * 0.18), (W * 0.60, H * 0.72)], fill=p["morgul"], outline=p["ink"], width=lw)
+    d.ellipse([W * 0.44, H * 0.22, W * 0.56, H * 0.34], fill=(220, 255, 218, 255), outline=p["ink"], width=max(1, ss // 2))
+    # Geisterbrücke vorne
+    d.pieslice([W * 0.12, H * 0.70, W * 0.88, H * 1.06], 195, 345, fill=p["stone"], outline=p["ink"], width=ss)
+    out["closeup_minas_morgul"] = _done(im, w, h)
+
+    # 13. Cirith Ungol: zackiger Wachturm, Höhlenmaul & Spinnweben
+    im, d, W, H, w, h = _new(108, 100)
+    # Felsmassiv
+    d.polygon([(W * 0.04, H * 0.90), (W * 0.18, H * 0.34), (W * 0.56, H * 0.26),
+               (W * 0.96, H * 0.48), (W * 0.94, H * 0.90)], fill=p["dark_rock"], outline=p["ink"], width=ss)
+    # Zackiger Turm (3 Stufen)
+    d.rectangle([W * 0.30, H * 0.34, W * 0.56, H * 0.64], fill=p["dark_rock_hi"], outline=p["ink"], width=ss)
+    d.rectangle([W * 0.35, H * 0.16, W * 0.51, H * 0.36], fill=p["dark_rock"], outline=p["ink"], width=ss)
+    for tx in (0.35, 0.43, 0.49):
+        d.polygon([(W * tx, H * 0.17), (W * (tx + 0.02), H * 0.06), (W * (tx + 0.045), H * 0.17)],
+                  fill=p["dark_rock"], outline=p["ink"], width=ss)
+    # Dunkle Höhle von Kankra (Shelob)
+    d.pieslice([W * 0.58, H * 0.58, W * 0.90, H * 1.08], 180, 360, fill=p["ink_dark"], outline=p["ink"], width=ss)
+    # Spinnweben-Strahlen in der Höhle
+    cx_w, cy_w = W * 0.74, H * 0.76
+    for i in range(6):
+        a = -math.pi + i * math.pi / 5.0
+        d.line([(cx_w, cy_w), (cx_w + math.cos(a) * W * 0.15, cy_w + math.sin(a) * H * 0.16)],
+               fill=p["silver"], width=max(1, ss // 2))
+    out["closeup_cirith_ungol"] = _done(im, w, h)
+
+    # 14. Schicksalsberg-Krater (Mount Doom): hochdetaillierter Nah-Krater + Lavarinnen
+    im, d, W, H, w, h = _new(134, 110)
+    lw = int(1.3 * ss)
+    # Glut-Halo
+    d.ellipse([W * 0.18, H * 0.04, W * 0.82, H * 0.46], fill=(244, 96, 26, 75))
+    # Vulkan-Flanken
+    d.polygon([(W * 0.04, H * 0.92), (W * 0.28, H * 0.42), (W * 0.36, H * 0.26),
+               (W * 0.64, H * 0.26), (W * 0.72, H * 0.42), (W * 0.96, H * 0.92)],
+              fill=p["dark_rock"], outline=p["ink"], width=lw)
+    d.polygon([(W * 0.50, H * 0.26), (W * 0.64, H * 0.26), (W * 0.72, H * 0.42),
+               (W * 0.96, H * 0.92), (W * 0.52, H * 0.92)], fill=p["ink_dark"])
+    # Krater-Schlund
+    d.ellipse([W * 0.35, H * 0.20, W * 0.65, H * 0.33], fill=p["lava_sh"], outline=p["ink"], width=lw)
+    d.ellipse([W * 0.39, H * 0.22, W * 0.61, H * 0.31], fill=p["lava"])
+    d.ellipse([W * 0.44, H * 0.235, W * 0.56, H * 0.29], fill=p["lava_hi"])
+    # Glühende Lavarinnen die Flanken hinab
+    for pts in (
+        [(0.44, 0.30), (0.38, 0.48), (0.32, 0.68), (0.24, 0.88)],
+        [(0.52, 0.31), (0.50, 0.52), (0.54, 0.72), (0.50, 0.90)],
+        [(0.59, 0.30), (0.66, 0.50), (0.72, 0.70), (0.80, 0.88)],
+    ):
+        spts = [(W * a, H * b) for a, b in pts]
+        d.line(spts, fill=p["lava_sh"], width=int(4.2 * ss), joint="curve")
+        d.line(spts, fill=p["lava"], width=int(2.2 * ss), joint="curve")
+        d.line(spts[:3], fill=p["lava_hi"], width=int(0.9 * ss), joint="curve")
+    out["closeup_mount_doom_crater"] = _done(im, w, h)
+
+    # 15. Morannon (Schwarzes Tor): die zwei schwarzen Zähne Carchost & Narchost + Eisentor
+    im, d, W, H, w, h = _new(124, 96)
+    lw = int(1.3 * ss)
+    # Schwarze Mauer + Eisentor
+    d.rectangle([W * 0.22, H * 0.46, W * 0.78, H * 0.88], fill=p["dark_rock_hi"], outline=p["ink"], width=lw)
+    d.rectangle([W * 0.36, H * 0.52, W * 0.64, H * 0.88], fill=p["ink_dark"], outline=p["ink"], width=lw)
+    for gx in (0.42, 0.50, 0.58):
+        d.line([(W * gx, H * 0.52), (W * gx, H * 0.88)], fill=p["dark_rock_hi"], width=int(1.2 * ss))
+    d.line([(W * 0.36, H * 0.64), (W * 0.64, H * 0.64)], fill=p["dark_rock_hi"], width=ss)
+    d.line([(W * 0.36, H * 0.76), (W * 0.64, H * 0.76)], fill=p["dark_rock_hi"], width=ss)
+    # Die zwei Zähne Carchost & Narchost
+    for tx in (0.18, 0.82):
+        d.polygon([(W * (tx - 0.11), H * 0.88), (W * (tx - 0.08), H * 0.22), (W * tx, H * 0.06),
+                   (W * (tx + 0.08), H * 0.22), (W * (tx + 0.11), H * 0.88)],
+                  fill=p["dark_rock"], outline=p["ink"], width=lw)
+        d.ellipse([W * (tx - 0.025), H * 0.26, W * (tx + 0.025), H * 0.32], fill=p["lava"])
+    out["closeup_black_gate"] = _done(im, w, h)
+
+    # 16. Henneth Annûn: Wasserfall-Grotte in Ithilien
+    im, d, W, H, w, h = _new(108, 92)
+    d.pieslice([W * 0.08, H * 0.12, W * 0.92, H * 1.18], 180, 360, fill=p["stone_sh"], outline=p["ink"], width=ss)
+    d.pieslice([W * 0.24, H * 0.32, W * 0.76, H * 1.06], 180, 360, fill=p["ink_dark"], outline=p["ink"], width=ss)
+    # Breiter Wasserfall-Schleier über dem Höhleneingang
+    d.rectangle([W * 0.36, H * 0.22, W * 0.64, H * 0.78], fill=p["water"])
+    for fx in (0.40, 0.48, 0.54, 0.60):
+        d.line([(W * fx, H * 0.24), (W * fx, H * 0.76)], fill=p["water_hi"], width=int(1.4 * ss))
+    d.ellipse([W * 0.12, H * 0.70, W * 0.88, H * 0.92], fill=p["water"], outline=p["ink_soft"])
+    for lx, ly in ((0.18, 0.34), (0.82, 0.36), (0.28, 0.20), (0.72, 0.22)):
+        d.ellipse([W * (lx - 0.09), H * (ly - 0.08), W * (lx + 0.09), H * (ly + 0.08)],
+                  fill=p["leaf"], outline=p["ink"], width=ss)
+    out["closeup_henneth_annun"] = _done(im, w, h)
+
+    # 17. Pfade der Toten / Dunharg: dunkles Felsentor am Dwimorberg mit Púkel-Steinen
+    im, d, W, H, w, h = _new(108, 96)
+    d.polygon([(W * 0.06, H * 0.88), (W * 0.24, H * 0.18), (W * 0.50, H * 0.08),
+               (W * 0.78, H * 0.22), (W * 0.94, H * 0.88)], fill=p["stone_sh"], outline=p["ink"], width=ss)
+    # Schwarzes Felsentor + Geisterschimmer
+    d.ellipse([W * 0.32, H * 0.42, W * 0.68, H * 0.88], fill=p["ghost"])
+    d.pieslice([W * 0.38, H * 0.48, W * 0.62, H * 1.12], 180, 360, fill=p["ink_dark"], outline=p["ink"], width=ss)
+    # Púkel-Steine / stehende Steine links & rechts des Pfads
+    for sx in (0.18, 0.26, 0.74, 0.82):
+        d.polygon([(W * (sx - 0.03), H * 0.88), (W * (sx - 0.02), H * 0.64),
+                   (W * sx, H * 0.58), (W * (sx + 0.02), H * 0.64), (W * (sx + 0.03), H * 0.88)],
+                  fill=p["stone"], outline=p["ink"], width=ss)
+    out["closeup_paths_of_dead"] = _done(im, w, h)
+
+    # 18. Totensümpfe (Dead Marshes): dunkle Tümpel & gespenstische blasse Irrlichter
+    im, d, W, H, w, h = _new(116, 86)
+    d.ellipse([W * 0.06, H * 0.38, W * 0.94, H * 0.88], fill=p["grass_sh"], outline=p["ink_soft"])
+    for px, py, rx, ry in ((0.30, 0.62, 0.20, 0.12), (0.68, 0.58, 0.22, 0.13), (0.50, 0.74, 0.18, 0.09)):
+        d.ellipse([W * (px - rx), H * (py - ry), W * (px + rx), H * (py + ry)],
+                  fill=p["water"], outline=p["ink_soft"])
+    # Schilfhalme
+    for rx in (0.14, 0.18, 0.46, 0.50, 0.82, 0.86):
+        d.line([(W * rx, H * 0.76), (W * (rx + 0.02), H * 0.44)], fill=p["ink"], width=ss)
+    # Gespenstische Irrlichter
+    for fx, fy, r in ((0.28, 0.36, 0.08), (0.52, 0.26, 0.09), (0.74, 0.40, 0.07)):
+        d.ellipse([W * (fx - r), H * (fy - r), W * (fx + r), H * (fy + r)], fill=(142, 224, 198, 95))
+        d.ellipse([W * (fx - r * 0.42), H * (fy - r * 0.42), W * (fx + r * 0.42), H * (fy + r * 0.42)],
+                  fill=(228, 255, 240, 245))
+    out["closeup_dead_marshes"] = _done(im, w, h)
+
+    return out
+
+
+def _make_detail_nature_sprites(mode):
+    """8 kreative Nah-Detail-Natur-/Kultur-Sprites (4x Übersampling, für Fangorn/Lothlórien/Düsterwald/Gebirge/Auenland)."""
+    p = _art_pal(mode)
+    ss = 4
+    out = {}
+
+    def _new(w, h):
+        im = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+        return im, ImageDraw.Draw(im), w * ss, h * ss, w, h
+
+    def _done(im, w, h):
+        return im.resize((w, h), Image.Resampling.LANCZOS)
+
+    # 1. Knorrige alte Eiche (Fangorn / Alter Wald)
+    im, d, W, H, w, h = _new(52, 56)
+    d.polygon([(W * 0.30, H * 0.88), (W * 0.40, H * 0.46), (W * 0.60, H * 0.46), (W * 0.70, H * 0.88)],
+              fill=p["bark"], outline=p["ink"], width=ss)
+    d.line([(W * 0.36, H * 0.86), (W * 0.16, H * 0.90)], fill=p["bark_sh"], width=int(2.2 * ss))
+    d.line([(W * 0.64, H * 0.86), (W * 0.84, H * 0.90)], fill=p["bark_sh"], width=int(2.2 * ss))
+    for cx, cy, rx, ry, col in (
+        (0.50, 0.30, 0.34, 0.22, p["leaf"]), (0.28, 0.40, 0.20, 0.15, p["leaf"]),
+        (0.72, 0.38, 0.22, 0.16, p["leaf"]), (0.44, 0.22, 0.24, 0.14, p["leaf_hi"]),
+    ):
+        d.ellipse([W * (cx - rx), H * (cy - ry), W * (cx + rx), H * (cy + ry)], fill=col, outline=p["ink"], width=ss)
+    out["detail_gnarled_oak"] = _done(im, w, h)
+
+    # 2. Hohe geschichtete Nadelbaum-Gruppe (Düsterwald / Nebelgebirge)
+    im, d, W, H, w, h = _new(44, 58)
+    for tx, sy, sc in ((0.30, 0.90, 0.76), (0.68, 0.90, 0.82), (0.50, 0.92, 1.00)):
+        d.rectangle([W * (tx - 0.03 * sc), H * (sy - 0.14 * sc), W * (tx + 0.03 * sc), H * sy],
+                    fill=p["bark_sh"], outline=p["ink"], width=max(1, ss // 2))
+        for tier in range(4):
+            yt = sy - (0.76 - tier * 0.15) * sc
+            yb = yt + 0.24 * sc
+            hw = (0.09 + tier * 0.055) * sc
+            d.polygon([(W * tx, H * yt), (W * (tx - hw), H * yb), (W * (tx + hw), H * yb)],
+                      fill=p["pine"] if tier % 2 == 0 else p["pine_sh"], outline=p["ink"], width=ss)
+    out["detail_tall_pine"] = _done(im, w, h)
+
+    # 3. Goldener Mallorn-Baum mit Elben-Flet (Lothlórien)
+    im, d, W, H, w, h = _new(50, 58)
+    d.polygon([(W * 0.42, H * 0.90), (W * 0.46, H * 0.34), (W * 0.54, H * 0.34), (W * 0.58, H * 0.90)],
+              fill=p["silver"], outline=p["ink"], width=ss)
+    d.ellipse([W * 0.14, H * 0.08, W * 0.86, H * 0.50], fill=p["mallorn"], outline=p["ink"], width=ss)
+    d.ellipse([W * 0.22, H * 0.10, W * 0.72, H * 0.36], fill=p["mallorn_hi"])
+    d.rectangle([W * 0.26, H * 0.46, W * 0.74, H * 0.52], fill=p["gold"], outline=p["ink"], width=ss)
+    out["detail_mallorn_flet"] = _done(im, w, h)
+
+    # 4. Bemooster umgestürzter Baumstamm + Farne
+    im, d, W, H, w, h = _new(48, 28)
+    d.polygon([(W * 0.10, H * 0.72), (W * 0.18, H * 0.44), (W * 0.86, H * 0.36), (W * 0.90, H * 0.64)],
+              fill=p["bark"], outline=p["ink"], width=ss)
+    d.ellipse([W * 0.10, H * 0.44, W * 0.24, H * 0.72], fill=p["wood"], outline=p["ink"], width=ss)
+    for fx in (0.34, 0.52, 0.70):
+        d.pieslice([W * (fx - 0.12), H * 0.18, W * (fx + 0.12), H * 0.56], 180, 360, fill=p["grass_hi"])
+    out["detail_fallen_log"] = _done(im, w, h)
+
+    # 5. Alpine Felsgrate & Gletscherspalten (Nebelgebirge / Weißes Gebirge)
+    im, d, W, H, w, h = _new(56, 42)
+    d.polygon([(W * 0.06, H * 0.86), (W * 0.32, H * 0.22), (W * 0.48, H * 0.46),
+               (W * 0.64, H * 0.12), (W * 0.94, H * 0.86)],
+              fill=p["stone_sh"], outline=p["ink"], width=ss)
+    d.polygon([(W * 0.32, H * 0.22), (W * 0.42, H * 0.42), (W * 0.24, H * 0.44)], fill=p["snow"])
+    d.polygon([(W * 0.64, H * 0.12), (W * 0.76, H * 0.40), (W * 0.54, H * 0.38)], fill=p["snow"])
+    d.line([(W * 0.64, H * 0.12), (W * 0.62, H * 0.84)], fill=p["ink"], width=ss)
+    out["detail_alpine_crag"] = _done(im, w, h)
+
+    # 6. Kleine gemauerte Steinbrücke
+    im, d, W, H, w, h = _new(48, 30)
+    d.ellipse([W * 0.04, H * 0.58, W * 0.96, H * 0.92], fill=p["water"])
+    d.pieslice([W * 0.08, H * 0.22, W * 0.92, H * 1.18], 185, 355, fill=p["stone_hi"], outline=p["ink"], width=ss)
+    d.pieslice([W * 0.28, H * 0.48, W * 0.72, H * 1.24], 180, 360, fill=p["water"], outline=p["ink"], width=ss)
+    out["detail_stone_bridge"] = _done(im, w, h)
+
+    # 7. Kleine Auenland-Wassermühle
+    im, d, W, H, w, h = _new(48, 40)
+    d.rectangle([W * 0.26, H * 0.40, W * 0.78, H * 0.84], fill=p["stone_hi"], outline=p["ink"], width=ss)
+    d.polygon([(W * 0.20, H * 0.42), (W * 0.52, H * 0.16), (W * 0.84, H * 0.42)], fill=p["roof"], outline=p["ink"], width=ss)
+    d.rectangle([W * 0.50, H * 0.52, W * 0.64, H * 0.66], fill=p["window"], outline=p["ink"], width=max(1, ss // 2))
+    # Mühlrad links
+    d.ellipse([W * 0.08, H * 0.52, W * 0.34, H * 0.86], fill=p["wood"], outline=p["ink"], width=int(1.2 * ss))
+    for i in range(6):
+        a = i * math.pi / 3.0
+        d.line([(W * 0.21, H * 0.69), (W * (0.21 + math.cos(a) * 0.12), H * (0.69 + math.sin(a) * 0.15))],
+               fill=p["ink"], width=max(1, ss // 2))
+    d.ellipse([W * 0.02, H * 0.78, W * 0.96, H * 0.96], fill=p["water"])
+    out["detail_watermill"] = _done(im, w, h)
+
+    # 8. Uralte Menhire / Hügelgräber-Steinkreis (Eriador)
+    im, d, W, H, w, h = _new(48, 36)
+    d.ellipse([W * 0.08, H * 0.56, W * 0.92, H * 0.88], fill=p["grass"], outline=p["ink_soft"])
+    for sx, sh_y in ((0.18, 0.34), (0.38, 0.22), (0.62, 0.24), (0.82, 0.36)):
+        d.polygon([(W * (sx - 0.055), H * 0.76), (W * (sx - 0.04), H * sh_y),
+                   (W * sx, H * (sh_y - 0.06)), (W * (sx + 0.04), H * sh_y), (W * (sx + 0.055), H * 0.76)],
+                  fill=p["stone"], outline=p["ink"], width=ss)
+    out["detail_standing_stones"] = _done(im, w, h)
+
+    return out
+
+
+def _make_token_sprites(mode):
+    """18 charaktertypische, handgezeichnete 64x64 px (@2x) Heraldik-/Wappen-Token-Sprites."""
+    ss = 4
+    dim = 64
+    S = dim * ss
+    # Stil-Anpassung für Außenring / Pergament-Kontrast
+    if mode == "nacht":
+        ring_col = (224, 194, 118, 255)
+        ink = (18, 16, 20, 255)
+    elif mode == "farbe":
+        ring_col = (232, 196, 98, 255)
+        ink = (30, 22, 14, 255)
+    else:
+        ring_col = (192, 152, 76, 255)
+        ink = (42, 30, 18, 255)
+
+    out = {}
+
+    def _base(bg, rim=ring_col):
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        # Weicher Schlagschatten
+        d.ellipse([S * 0.08, S * 0.11, S * 0.92, S * 0.95], fill=(0, 0, 0, 92))
+        # Wappen-Medaillon
+        d.ellipse([S * 0.06, S * 0.06, S * 0.94, S * 0.94], fill=bg, outline=ink, width=int(2.6 * ss))
+        d.ellipse([S * 0.11, S * 0.11, S * 0.89, S * 0.89], outline=rim, width=int(2.0 * ss))
+        return im, d
+
+    def _fin(im):
+        return im.resize((dim, dim), Image.Resampling.LANCZOS)
+
+    def _star(d, cx, cy, r1, r2, n, fill, out_c=None):
+        pts = [
+            (cx + math.cos(-math.pi / 2 + i * math.pi / n) * (r1 if i % 2 == 0 else r2),
+             cy + math.sin(-math.pi / 2 + i * math.pi / n) * (r1 if i % 2 == 0 else r2))
+            for i in range(n * 2)
+        ]
+        d.polygon(pts, fill=fill, outline=out_c)
+
+    # 1. token_fellowship: Goldener 9-zackiger Stern + grünes Lórien-Blatt
+    im, d = _base((38, 66, 52, 255))
+    d.polygon([(S * 0.50, S * 0.20), (S * 0.72, S * 0.52), (S * 0.50, S * 0.82), (S * 0.28, S * 0.52)],
+              fill=(72, 134, 72, 255), outline=(228, 240, 212, 255), width=ss)
+    _star(d, S * 0.50, S * 0.50, S * 0.24, S * 0.10, 9, (246, 206, 86, 255), ink)
+    out["token_fellowship"] = _fin(im)
+
+    # 2. token_frodo_sam: Einer Ring in Gold mit Glutrand + Stich-Klinge
+    im, d = _base((46, 36, 28, 255))
+    d.line([(S * 0.24, S * 0.76), (S * 0.76, S * 0.24)], fill=(208, 224, 240, 255), width=int(3.6 * ss))
+    d.line([(S * 0.24, S * 0.76), (S * 0.42, S * 0.58)], fill=(120, 88, 52, 255), width=int(4.4 * ss))
+    d.ellipse([S * 0.26, S * 0.26, S * 0.74, S * 0.74], outline=(244, 112, 32, 255), width=int(6.2 * ss))
+    d.ellipse([S * 0.28, S * 0.28, S * 0.72, S * 0.72], outline=(255, 216, 78, 255), width=int(4.0 * ss))
+    out["token_frodo_sam"] = _fin(im)
+
+    # 3. token_hunters: Königsblaues Schild mit Andúril, Bogen & Axt
+    im, d = _base((30, 56, 98, 255))
+    # Elbenbogen (links)
+    d.arc([S * 0.22, S * 0.24, S * 0.62, S * 0.76], 110, 250, fill=(214, 178, 98, 255), width=int(2.4 * ss))
+    # Zwergenaxt (rechts)
+    d.line([(S * 0.62, S * 0.28), (S * 0.62, S * 0.76)], fill=(156, 112, 72, 255), width=int(2.2 * ss))
+    d.pieslice([S * 0.54, S * 0.26, S * 0.80, S * 0.50], -60, 60, fill=(214, 222, 232, 255), outline=ink)
+    # Andúril-Schwert (Mitte)
+    d.line([(S * 0.50, S * 0.18), (S * 0.50, S * 0.78)], fill=(238, 244, 252, 255), width=int(3.2 * ss))
+    d.line([(S * 0.38, S * 0.62), (S * 0.62, S * 0.62)], fill=(234, 194, 88, 255), width=int(2.8 * ss))
+    out["token_hunters"] = _fin(im)
+
+    # 4. token_pippin: Waldgrünes Auenland-Blatt & weißer Gondor-Turmhelm
+    im, d = _base((40, 74, 58, 255))
+    d.pieslice([S * 0.26, S * 0.34, S * 0.74, H_ := S * 0.86], 180, 360, fill=(234, 238, 244, 255), outline=ink, width=ss)
+    d.rectangle([S * 0.44, S * 0.20, S * 0.56, S * 0.40], fill=(234, 238, 244, 255), outline=ink, width=ss)
+    d.polygon([(S * 0.28, S * 0.42), (S * 0.34, S * 0.22), (S * 0.40, S * 0.42)], fill=(238, 242, 248, 255))
+    d.polygon([(S * 0.60, S * 0.42), (S * 0.66, S * 0.22), (S * 0.72, S * 0.42)], fill=(238, 242, 248, 255))
+    d.ellipse([S * 0.36, S * 0.60, S * 0.64, S * 0.80], fill=(82, 162, 74, 255), outline=ink, width=ss)
+    out["token_pippin"] = _fin(im)
+
+    # 5. token_merry: Warmes Bronze-Schild mit goldenem Horn & weißem Pferd
+    im, d = _base((104, 70, 38, 255))
+    # Goldenes Rohan-Horn
+    d.arc([S * 0.22, S * 0.36, S * 0.78, S * 0.78], 190, 350, fill=(242, 200, 82, 255), width=int(5.2 * ss))
+    d.ellipse([S * 0.68, S * 0.46, S * 0.82, S * 0.60], fill=(246, 214, 102, 255), outline=ink, width=ss)
+    # Weißes Pferd-Kopf-Silhouette oben
+    d.polygon([(S * 0.38, S * 0.46), (S * 0.42, S * 0.26), (S * 0.56, S * 0.22),
+               (S * 0.60, S * 0.30), (S * 0.50, S * 0.34), (S * 0.50, S * 0.46)],
+              fill=(244, 242, 234, 255), outline=ink)
+    out["token_merry"] = _fin(im)
+
+    # 6. token_gandalf: Strahlend weiß-silberner Zauberer-Spitzhut & leuchtender Stab
+    im, d = _base((58, 72, 92, 255), rim=(242, 246, 252, 255))
+    d.line([(S * 0.70, S * 0.20), (S * 0.70, S * 0.82)], fill=(238, 242, 248, 255), width=int(2.8 * ss))
+    d.ellipse([S * 0.60, S * 0.14, S * 0.80, S * 0.34], fill=(255, 248, 210, 180))
+    d.ellipse([S * 0.65, S * 0.19, S * 0.75, S * 0.29], fill=(255, 255, 242, 255))
+    # Spitzhut
+    d.ellipse([S * 0.18, S * 0.54, S * 0.64, S * 0.72], fill=(234, 238, 246, 255), outline=ink, width=ss)
+    d.polygon([(S * 0.26, S * 0.60), (S * 0.40, S * 0.18), (S * 0.56, S * 0.60)],
+              fill=(246, 248, 252, 255), outline=ink, width=ss)
+    out["token_gandalf"] = _fin(im)
+
+    # 7. token_fallen_gandalf: Zerbrochener grauer Stab + Balrog-Flamme
+    im, d = _base((34, 24, 26, 255), rim=(214, 92, 42, 255))
+    d.ellipse([S * 0.28, S * 0.24, S * 0.72, S * 0.68], fill=(224, 72, 26, 150))
+    d.ellipse([S * 0.36, S * 0.32, S * 0.64, S * 0.60], fill=(252, 188, 62, 230))
+    # Zerbrochener Stab (2 geknickte Hälften)
+    d.line([(S * 0.28, S * 0.78), (S * 0.48, S * 0.54)], fill=(184, 188, 194, 255), width=int(3.2 * ss))
+    d.line([(S * 0.54, S * 0.44), (S * 0.72, S * 0.22)], fill=(184, 188, 194, 255), width=int(3.2 * ss))
+    out["token_fallen_gandalf"] = _fin(im)
+
+    # 8. token_fallen_boromir: Gespaltenes Horn von Gondor
+    im, d = _base((36, 38, 46, 255), rim=(206, 174, 108, 255))
+    d.arc([S * 0.18, S * 0.28, S * 0.54, S * 0.76], 170, 320, fill=(238, 230, 206, 255), width=int(5.0 * ss))
+    d.arc([S * 0.48, S * 0.34, S * 0.84, S * 0.80], 200, 355, fill=(238, 230, 206, 255), width=int(5.0 * ss))
+    d.line([(S * 0.46, S * 0.24), (S * 0.54, S * 0.76)], fill=(208, 62, 46, 255), width=int(2.4 * ss))
+    out["token_fallen_boromir"] = _fin(im)
+
+    # 9. token_black_riders: Schwarze Nazgûl-Kapuze mit bleichem Eisenschein
+    im, d = _base((24, 24, 30, 255), rim=(146, 162, 180, 255))
+    d.polygon([(S * 0.22, S * 0.80), (S * 0.30, S * 0.32), (S * 0.50, S * 0.16),
+               (S * 0.70, S * 0.32), (S * 0.78, S * 0.80)], fill=(12, 12, 16, 255), outline=(146, 160, 176, 255), width=ss)
+    d.ellipse([S * 0.38, S * 0.42, S * 0.45, S * 0.49], fill=(214, 234, 252, 245))
+    d.ellipse([S * 0.55, S * 0.42, S * 0.62, S * 0.49], fill=(214, 234, 252, 245))
+    out["token_black_riders"] = _fin(im)
+
+    # 10. token_witch_king: Zackige Eisenkrone mit rotem Glimmen
+    im, d = _base((26, 20, 28, 255), rim=(214, 68, 44, 255))
+    d.ellipse([S * 0.30, S * 0.46, S * 0.70, S * 0.72], fill=(224, 58, 34, 120))
+    d.polygon([
+        (S * 0.22, S * 0.74), (S * 0.24, S * 0.34), (S * 0.34, S * 0.52),
+        (S * 0.42, S * 0.24), (S * 0.50, S * 0.48), (S * 0.58, S * 0.24),
+        (S * 0.66, S * 0.52), (S * 0.76, S * 0.34), (S * 0.78, S * 0.74),
+    ], fill=(64, 68, 78, 255), outline=(218, 224, 234, 255), width=ss)
+    d.ellipse([S * 0.40, S * 0.58, S * 0.46, S * 0.64], fill=(255, 86, 46, 255))
+    d.ellipse([S * 0.54, S * 0.58, S * 0.60, S * 0.64], fill=(255, 86, 46, 255))
+    out["token_witch_king"] = _fin(im)
+
+    # 11. token_gollum: Zwei große bleich-leuchtende Augen im Schatten
+    im, d = _base((30, 32, 34, 255), rim=(136, 152, 146, 255))
+    for ex in (0.36, 0.64):
+        d.ellipse([S * (ex - 0.12), S * 0.38, S * (ex + 0.12), S * 0.64],
+                  fill=(216, 238, 228, 255), outline=ink, width=ss)
+        d.ellipse([S * (ex - 0.05), S * 0.45, S * (ex + 0.05), S * 0.57], fill=(24, 34, 36, 255))
+        d.ellipse([S * (ex - 0.02), S * 0.46, S * (ex + 0.015), S * 0.495], fill=(255, 255, 255, 255))
+    out["token_gollum"] = _fin(im)
+
+    # 12. token_uruk_hai: Schwarzes Schild mit der Weißen Hand Sarumans
+    im, d = _base((28, 26, 28, 255), rim=(218, 220, 224, 255))
+    # Handfläche + 5 Finger
+    d.ellipse([S * 0.34, S * 0.46, S * 0.66, S * 0.78], fill=(242, 242, 240, 255))
+    for fx, fy, tx, ty in (
+        (0.36, 0.56, 0.24, 0.42), (0.40, 0.48, 0.34, 0.24), (0.48, 0.46, 0.48, 0.19),
+        (0.56, 0.48, 0.60, 0.24), (0.62, 0.54, 0.72, 0.34),
+    ):
+        d.line([(S * fx, S * fy), (S * tx, S * ty)], fill=(242, 242, 240, 255), width=int(3.6 * ss))
+    out["token_uruk_hai"] = _fin(im)
+
+    # 13. token_morgul_host: Rotes Mordor-Auge / Morgul-Mondsichel
+    im, d = _base((34, 20, 24, 255), rim=(132, 214, 152, 255))
+    d.pieslice([S * 0.20, S * 0.26, S * 0.80, S * 0.74], 0, 360, fill=(238, 92, 30, 255), outline=ink, width=ss)
+    d.ellipse([S * 0.30, S * 0.34, S * 0.70, S * 0.66], fill=(252, 188, 54, 255))
+    d.ellipse([S * 0.46, S * 0.32, S * 0.54, S * 0.68], fill=(16, 10, 12, 255))
+    out["token_morgul_host"] = _fin(im)
+
+    # 14. token_corsair_black: Schwarzes Korsaren-Segelschiff mit roter Kante
+    im, d = _base((44, 26, 30, 255), rim=(204, 74, 58, 255))
+    d.polygon([(S * 0.20, S * 0.64), (S * 0.80, S * 0.64), (S * 0.70, S * 0.78), (S * 0.30, S * 0.78)],
+              fill=(24, 20, 22, 255), outline=(218, 96, 78, 255), width=ss)
+    d.polygon([(S * 0.48, S * 0.22), (S * 0.74, S * 0.58), (S * 0.36, S * 0.58)],
+              fill=(22, 18, 22, 255), outline=(212, 72, 54, 255), width=int(1.6 * ss))
+    d.polygon([(S * 0.46, S * 0.28), (S * 0.32, S * 0.58), (S * 0.22, S * 0.58)],
+              fill=(178, 54, 42, 255), outline=ink)
+    out["token_corsair_black"] = _fin(im)
+
+    # 15. token_corsair_gondor: Gondor-Schiff mit Weißem Baum & 7 Sternen
+    im, d = _base((28, 52, 86, 255), rim=(234, 238, 246, 255))
+    d.polygon([(S * 0.20, S * 0.66), (S * 0.80, S * 0.66), (S * 0.70, S * 0.80), (S * 0.30, S * 0.80)],
+              fill=(228, 234, 242, 255), outline=ink, width=ss)
+    d.rectangle([S * 0.32, S * 0.24, S * 0.68, S * 0.60], fill=(244, 246, 252, 255), outline=ink, width=ss)
+    # Weißer Baum (dunkelblauer Stamm auf weißem Segel)
+    d.line([(S * 0.50, S * 0.56), (S * 0.50, S * 0.32)], fill=(28, 52, 86, 255), width=int(2.2 * ss))
+    for bx in (0.40, 0.60):
+        d.line([(S * 0.50, S * 0.44), (S * bx, S * 0.34)], fill=(28, 52, 86, 255), width=int(1.4 * ss))
+    for sx, sy in ((0.38, 0.30), (0.44, 0.26), (0.50, 0.25), (0.56, 0.26), (0.62, 0.30), (0.42, 0.38), (0.58, 0.38)):
+        d.ellipse([S * (sx - 0.02), S * (sy - 0.02), S * (sx + 0.02), S * (sy + 0.02)], fill=(224, 182, 68, 255))
+    out["token_corsair_gondor"] = _fin(im)
+
+    # 16. token_faramir: Waldläufer-Kapuze & gekreuzter Pfeil in Ithilien-Grün
+    im, d = _base((46, 82, 54, 255), rim=(214, 198, 134, 255))
+    d.polygon([(S * 0.26, S * 0.78), (S * 0.36, S * 0.34), (S * 0.50, S * 0.20),
+               (S * 0.64, S * 0.34), (S * 0.74, S * 0.78)], fill=(30, 56, 36, 255), outline=(214, 198, 134, 255), width=ss)
+    d.line([(S * 0.26, S * 0.72), (S * 0.74, S * 0.26)], fill=(238, 224, 174, 255), width=int(2.4 * ss))
+    d.polygon([(S * 0.74, S * 0.26), (S * 0.62, S * 0.28), (S * 0.72, S * 0.38)], fill=(238, 242, 246, 255))
+    out["token_faramir"] = _fin(im)
+
+    # 17. token_rohan_riders: Goldenes Rohan-Pferd & Reiterhelm
+    im, d = _base((42, 78, 42, 255), rim=(238, 196, 78, 255))
+    d.polygon([(S * 0.34, S * 0.76), (S * 0.36, S * 0.44), (S * 0.44, S * 0.24),
+               (S * 0.66, S * 0.26), (S * 0.70, S * 0.36), (S * 0.56, S * 0.42),
+               (S * 0.56, S * 0.60), (S * 0.66, S * 0.76)],
+              fill=(242, 206, 92, 255), outline=ink, width=ss)
+    d.ellipse([S * 0.50, S * 0.29, S * 0.54, S * 0.33], fill=ink)
+    out["token_rohan_riders"] = _fin(im)
+
+    # 18. token_rohan_eomer: Rohan-Speer & grüner Reiter-Wimpel
+    im, d = _base((54, 92, 48, 255), rim=(236, 206, 108, 255))
+    d.line([(S * 0.34, S * 0.80), (S * 0.34, S * 0.18)], fill=(214, 178, 92, 255), width=int(2.6 * ss))
+    d.polygon([(S * 0.34, S * 0.16), (S * 0.28, S * 0.28), (S * 0.40, S * 0.28)], fill=(238, 242, 246, 255), outline=ink)
+    d.polygon([(S * 0.36, S * 0.28), (S * 0.78, S * 0.42), (S * 0.36, S * 0.56)],
+              fill=(238, 198, 76, 255), outline=ink, width=ss)
+    out["token_rohan_eomer"] = _fin(im)
+
+    return out
+
+
 # --------------------------------------------------------------------------- Teil 2: Sprite-Atlas & Shelf-Packer
 def _build_sprite_dict_for_mode(mode):
     """Sammelt ALLE Sprites für einen Stil mit identischem Namenssatz."""
@@ -779,36 +1675,48 @@ def _build_sprite_dict_for_mode(mode):
 
     # High-Res City-/Mikro-Icons
     sprites.update(_make_city_micro_icons(mode))
+
+    # Kreativ-Upgrade: 18 Close-Up-Wahrzeichen, 8 Natur-Details, 18 Karten-Tokens
+    sprites.update(_make_closeup_landmarks(mode))
+    sprites.update(_make_detail_nature_sprites(mode))
+    sprites.update(_make_token_sprites(mode))
     return sprites
 
 
 def _pack_sprites_shelf(sprites_dict, pad=2, max_width=2048):
     """
-    Sauberer Shelf/Row-Bin-Packer mit 2 px Padding gegen WebGL-Textur-Bluten.
-    Gibt (atlas_2x_img, meta_2x, atlas_1x_img, meta_1x) zurück.
+    Kompakter First-Fit-Shelf-Bin-Packer mit 2 px Padding gegen WebGL-Textur-Bluten.
+    Nutzt leere Restbereiche neben hohen Sprites (z. B. Kompassrose) mit aus!
     """
-    # Sortiere nach Höhe absteigend, dann Name (deterministisch & hohe Packdichte)
     items = sorted(sprites_dict.items(), key=lambda kv: (-kv[1].height, -kv[1].width, kv[0]))
 
     def _try_pack(width_limit):
-        x = pad
-        y = pad
-        shelf_h = 0
+        # shelves: [[y, shelf_h, next_x], ...]
+        shelves = []
         placements = {}
         used_w = 0
+        next_y = pad
         for name, im in items:
             w, h = im.size
             if w + 2 * pad > width_limit:
                 return None, 0, 0
-            if x + w + pad > width_limit:
-                x = pad
-                y += shelf_h + pad
-                shelf_h = 0
-            placements[name] = (x, y, w, h)
-            x += w + pad
-            used_w = max(used_w, x)
-            shelf_h = max(shelf_h, h)
-        used_h = y + shelf_h + pad
+            placed = False
+            for sh in shelves:
+                sy, sh_h, sx = sh
+                if h <= sh_h and sx + w + pad <= width_limit:
+                    placements[name] = (sx, sy, w, h)
+                    sh[2] = sx + w + pad
+                    used_w = max(used_w, sh[2])
+                    placed = True
+                    break
+            if not placed:
+                sy = next_y
+                placements[name] = (pad, sy, w, h)
+                nx = pad + w + pad
+                shelves.append([sy, h, nx])
+                used_w = max(used_w, nx)
+                next_y = sy + h + pad
+        used_h = next_y
         return placements, used_w, used_h
 
     placements, used_w, used_h = _try_pack(max_width)
@@ -1301,6 +2209,60 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     ):
         for s in _spatial_subsample(raw_by_kind.get(kind, []), min_dist_1x=dist_v, max_count=max_c, rng=rng):
             _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], _category_for_kind(kind), 4, s[2], prio)
+
+    # 17. Kreativ-Upgrade: 18 individuelle Close-Up-Schauplatz-Vignetten (cat: closeup_landmark, Tier 3 ab 2.2x)
+    for sp_name, cx_l, cy_l, nde, nen in CLOSEUP_LANDMARK_SPECS:
+        _add(
+            cx_l, cy_l, sp_name, sp_name, "closeup_landmark", 3, 0.94, 92,
+            min_zoom_k=2.2, max_zoom_k=12.0, name_de=nde, name_en=nen,
+            layer_override=3,  # sort_key = 30000 + round(y) -> liegt über Wäldern & Bergen
+        )
+        # Feintuning sort_key auf exakt 30200 + round(y) wie gewünscht
+        detail_features[-1]["properties"]["sort_key"] = int(30200 + round(cy_l))
+
+    # 18. Multi-LOD Nah-Detail-Natur (gezielt in Fangorn, Lothlórien, Düsterwald, Hochgebirgen, Auenland & Eriador!)
+    def _scatter_from_half_mask(mask_half, sprite_name, min_dist_1x, max_count, tier, min_zk, sc_lo, sc_hi, prio, layer_ov=2):
+        if mask_half is None:
+            return 0
+        ys_h, xs_h = np.nonzero(mask_half)
+        if len(xs_h) == 0:
+            return 0
+        # Auf Land beschränken
+        cand = []
+        step = max(1, len(xs_h) // (max_count * 10))
+        for i in range(0, len(xs_h), step):
+            hx, hy = int(xs_h[i]), int(ys_h[i])
+            x1, y1 = hx * 2.0 + float(rng.uniform(-0.8, 0.8)), hy * 2.0 + float(rng.uniform(-0.8, 0.8))
+            ix = min(water_mask.shape[1] - 1, max(0, int(x1)))
+            iy = min(water_mask.shape[0] - 1, max(0, int(y1)))
+            if water_mask[iy, ix] == 0:
+                cand.append((x1, y1))
+        picked = _spatial_subsample(cand, min_dist_1x=min_dist_1x, max_count=max_count, rng=rng)
+        for px_v, py_v in picked:
+            _add(px_v, py_v, sprite_name, sprite_name, "detail_nature", tier,
+                 float(rng.uniform(sc_lo, sc_hi)), prio,
+                 min_zoom_k=min_zk, max_zoom_k=12.0, layer_override=layer_ov)
+        return len(picked)
+
+    hm_half = heightmap[::2, ::2]
+    land_half = water_mask[::2, ::2] == 0
+    fang_m = (biome_masks.get("fangorn_old", np.zeros_like(hm_half, dtype=np.uint8)) > 110) & land_half
+    lor_m = (biome_masks.get("lothlorien", np.zeros_like(hm_half, dtype=np.uint8)) > 110) & land_half
+    mirk_m = (biome_masks.get("mirkwood", np.zeros_like(hm_half, dtype=np.uint8)) > 110) & land_half
+    shire_m = (biome_masks.get("shire", np.zeros_like(hm_half, dtype=np.uint8)) > 110) & land_half
+    arnor_m = (biome_masks.get("arnor", np.zeros_like(hm_half, dtype=np.uint8)) > 110) & land_half
+    barrow_m = (biome_masks.get("barrow_downs", np.zeros_like(hm_half, dtype=np.uint8)) > 110) & land_half
+    alpine_m = (hm_half > 36000) & land_half
+
+    _scatter_from_half_mask(fang_m, "detail_gnarled_oak", 14.0, 220, 3, 2.2, 0.72, 1.12, 42, layer_ov=2)
+    _scatter_from_half_mask(fang_m, "detail_fallen_log",  18.0, 140, 4, 3.6, 0.70, 1.05, 24, layer_ov=1)
+    _scatter_from_half_mask(lor_m,  "detail_mallorn_flet", 14.0, 180, 3, 2.2, 0.74, 1.12, 46, layer_ov=2)
+    _scatter_from_half_mask(mirk_m, "detail_tall_pine",   16.0, 380, 3, 2.2, 0.70, 1.12, 42, layer_ov=2)
+    _scatter_from_half_mask(mirk_m, "detail_fallen_log",  24.0, 220, 4, 3.6, 0.68, 1.00, 24, layer_ov=1)
+    _scatter_from_half_mask(alpine_m, "detail_alpine_crag", 22.0, 420, 4, 3.6, 0.68, 1.10, 32, layer_ov=2)
+    _scatter_from_half_mask(shire_m, "detail_watermill",  36.0, 22,  3, 2.2, 0.78, 1.02, 56, layer_ov=3)
+    _scatter_from_half_mask(shire_m, "detail_stone_bridge", 34.0, 24, 3, 2.2, 0.76, 1.00, 54, layer_ov=3)
+    _scatter_from_half_mask(arnor_m | barrow_m, "detail_standing_stones", 44.0, 85, 4, 3.6, 0.72, 1.08, 36, layer_ov=1)
 
     # Echte 2.5D Painter's-Order nach sort_key (Boden -> Hügel -> Berge/Wälder -> Landmarks, jeweils Nord -> Süd)
     core_features.sort(key=lambda ft: ft["properties"]["sort_key"])

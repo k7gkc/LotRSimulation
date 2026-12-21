@@ -340,6 +340,301 @@ def _detect_available_styles():
     return list(_ALL_STYLES)
 
 
+def _catmull_rom_chain(pts, subdivisions=9, alpha=0.5):
+    """
+    Reine Python-Version von centripetal_catmull_rom_chain aus export_vectors.py
+    (alpha=0.5, subdivisions=9), damit ausgerichtete Routen exakt auf den in
+    roads.geojson gerenderten Splines liegen.
+    """
+    n = len(pts)
+    if n <= 2 or subdivisions <= 1:
+        return [(float(p[0]), float(p[1])) for p in pts]
+    arr = [(float(p[0]), float(p[1])) for p in pts]
+
+    def _tj(ti, pa, pb):
+        return ti + max(math.hypot(pb[0] - pa[0], pb[1] - pa[1]) ** alpha, 1e-4)
+
+    def _lerp_pt(pa, pb, w):
+        return (pa[0] + (pb[0] - pa[0]) * w, pa[1] + (pb[1] - pa[1]) * w)
+
+    out = []
+    for i in range(n - 1):
+        p0 = arr[i - 1] if i > 0 else (2.0 * arr[0][0] - arr[1][0], 2.0 * arr[0][1] - arr[1][1])
+        p1 = arr[i]
+        p2 = arr[i + 1]
+        p3 = arr[i + 2] if i + 2 < n else (2.0 * arr[-1][0] - arr[-2][0], 2.0 * arr[-1][1] - arr[-2][1])
+
+        t0 = 0.0
+        t1 = _tj(t0, p0, p1)
+        t2 = _tj(t1, p1, p2)
+        t3 = _tj(t2, p2, p3)
+
+        for s in range(subdivisions):
+            t = t1 + (t2 - t1) * (s / float(subdivisions))
+            a1 = _lerp_pt(p0, p1, (t - t0) / (t1 - t0))
+            a2 = _lerp_pt(p1, p2, (t - t1) / (t2 - t1))
+            a3 = _lerp_pt(p2, p3, (t - t2) / (t3 - t2))
+            b1 = _lerp_pt(a1, a2, (t - t0) / (t2 - t0))
+            b2 = _lerp_pt(a2, a3, (t - t1) / (t3 - t1))
+            out.append(_lerp_pt(b1, b2, (t - t1) / (t2 - t1)))
+    out.append(arr[-1])
+    return out
+
+
+def _cum_lengths(poly):
+    cum = [0.0]
+    for a, b in zip(poly, poly[1:]):
+        cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    return cum
+
+
+def _closest_on_polyline(px, py, poly, cum=None):
+    """Gibt (dist, qx, qy, arc_s) des nächstgelegenen Punktes auf poly zurück."""
+    if cum is None:
+        cum = _cum_lengths(poly)
+    best_d = float("inf")
+    best_qx, best_qy, best_s = poly[0][0], poly[0][1], 0.0
+    for i in range(len(poly) - 1):
+        ax, ay = poly[i]
+        bx, by = poly[i + 1]
+        vx, vy = bx - ax, by - ay
+        l2 = vx * vx + vy * vy
+        if l2 < 1e-12:
+            t = 0.0
+            qx, qy = ax, ay
+        else:
+            t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / l2))
+            qx, qy = ax + t * vx, ay + t * vy
+        d = math.hypot(px - qx, py - qy)
+        if d < best_d:
+            best_d = d
+            best_qx, best_qy = qx, qy
+            best_s = cum[i] + t * (cum[i + 1] - cum[i])
+    return best_d, best_qx, best_qy, best_s
+
+
+def _point_at_arc(poly, cum, s):
+    s = max(0.0, min(cum[-1], s))
+    for i in range(len(poly) - 1):
+        if s <= cum[i + 1] or i == len(poly) - 2:
+            seg = cum[i + 1] - cum[i]
+            t = 0.0 if seg < 1e-12 else (s - cum[i]) / seg
+            return (
+                poly[i][0] + (poly[i + 1][0] - poly[i][0]) * t,
+                poly[i][1] + (poly[i + 1][1] - poly[i][1]) * t,
+            )
+    return poly[-1]
+
+
+def _slice_polyline(poly, s_start, s_end):
+    """Extrahiert exakten Kurven-Ausschnitt zwischen Bogenlängen s_start und s_end (auch rückwärts)."""
+    cum = _cum_lengths(poly)
+    total = cum[-1]
+    s0 = max(0.0, min(total, s_start))
+    s1 = max(0.0, min(total, s_end))
+    rev = s1 < s0
+    lo, hi = (s1, s0) if rev else (s0, s1)
+    pts = [_point_at_arc(poly, cum, lo)]
+    for p, sc in zip(poly, cum):
+        if lo + 1e-6 < sc < hi - 1e-6:
+            pts.append(p)
+    pts.append(_point_at_arc(poly, cum, hi))
+    if rev:
+        pts.reverse()
+    return pts
+
+
+def _dedupe_consecutive(pts, min_dist=0.35):
+    if not pts:
+        return []
+    out = [(float(pts[0][0]), float(pts[0][1]))]
+    for p in pts[1:]:
+        if math.hypot(p[0] - out[-1][0], p[1] - out[-1][1]) >= min_dist:
+            out.append((float(p[0]), float(p[1])))
+    if len(out) == 1 and len(pts) > 1:
+        out.append((float(pts[-1][0]), float(pts[-1][1])))
+    return out
+
+
+def _align_leg_keyframes(pts, day_start, day_end, loc_a, xy_a, loc_b, xy_b):
+    """
+    Erzeugt Keyframes mit exakten Start-/End-Orten/-Tagen und proportionaler
+    Zeitverteilung über die Weglänge entlang der ausgerichteten Straßenpunkte.
+    """
+    cleaned = _dedupe_consecutive(pts, min_dist=0.4)
+    if len(cleaned) < 2:
+        return [
+            [float(day_start), xy_a[0], xy_a[1], loc_a],
+            [float(day_end), xy_b[0], xy_b[1], loc_b],
+        ]
+    # Erst- & Endpunkt exakt auf die kanonischen Ortskoordinaten legen
+    cleaned[0] = (float(xy_a[0]), float(xy_a[1]))
+    cleaned[-1] = (float(xy_b[0]), float(xy_b[1]))
+    cum = _cum_lengths(cleaned)
+    tot = cum[-1] or 1.0
+    out = []
+    for idx, (x, y) in enumerate(cleaned):
+        if idx == 0:
+            out.append([float(day_start), round(x, 2), round(y, 2), loc_a])
+        elif idx == len(cleaned) - 1:
+            out.append([float(day_end), round(x, 2), round(y, 2), loc_b])
+        else:
+            d_pt = day_start + (day_end - day_start) * (cum[idx] / tot)
+            out.append([round(d_pt, 4), round(x, 2), round(y, 2), None])
+    return out
+
+
+def _align_canonical_road_legs(tracks_out, locs):
+    """
+    Rastet alle straßengebundenen Tolkien-Etappen millimetergenau (< 0,5 px)
+    auf die echten, Catmull-Rom-geglätteten Straßen aus assets/karte_stil/roads.json
+    und die kanonischen Pfade aus export_vectors.py ein (ohne data.py /
+    locations_eigene_karte.json anzufassen).
+    """
+    roads_data = _load_json("assets/karte_stil/roads.json", {}) or {}
+    raw_roads = roads_data.get("strassen", [])
+    if len(raw_roads) < 9:
+        return
+
+    def _smooth(raw_pts):
+        poly = _catmull_rom_chain(raw_pts, subdivisions=9, alpha=0.5)
+        return poly, _cum_lengths(poly)
+
+    # Echte Haupt-/Nebenstraßen aus roads.json (identische Glättung wie export_vectors.py)
+    east_road, east_cum = _smooth(raw_roads[0]["punkte"])       # Große Oststraße
+    rohan_road, rohan_cum = _smooth(raw_roads[2]["punkte"])     # Pforte von Rohan – Edoras
+    west_road, west_cum = _smooth(raw_roads[3]["punkte"])       # Große Weststraße (Edoras – Minas Tirith)
+    ithilien_road, ith_cum = _smooth(raw_roads[4]["punkte"])    # Straße durch Ithilien
+    morgul_road, mor_cum = _smooth(raw_roads[5]["punkte"])      # Morgul-Straße
+    coast_road, coast_cum = _smooth(raw_roads[7]["punkte"])     # Küstenstraße Gondor
+
+    # Kanonische Tolkien-Pfade (exakte Stützpunkte wie in export_vectors.py:canonical_roads)
+    bockland_road, _ = _smooth([
+        [2986, 1031], [3012, 1048], [3046, 1068], [3076, 1074],
+        [3106, 1068], [3148, 1072], [3182, 1062], [3205, 1053],
+    ])
+    mueckenwasser_road, _ = _smooth([
+        [3205, 1053], [3236, 1036], [3274, 1028], [3306, 1036], [3330, 1050],
+    ])
+    hulsten_road, hul_cum = _smooth([
+        [3649, 1064], [3626, 1126], [3612, 1192], [3628, 1236],
+        [3659, 1258], [3636, 1284], [3626, 1310],
+    ])
+    dunharrow_road, dun_cum = _smooth([
+        [3681, 1703], [3677, 1734], [3672, 1764], [3664, 1794],
+    ])
+    morgai_road, _ = _smooth([
+        [4234, 1849], [4244, 1812], [4246, 1776], [4240, 1748],
+    ])
+    sauron_road, sau_cum = _smooth([
+        [4240, 1748], [4268, 1784], [4309, 1822], [4332, 1812], [4342, 1801],
+    ])
+
+    def _slice_between(poly, cum, xy_a, xy_b):
+        _, _, _, sa = _closest_on_polyline(xy_a[0], xy_a[1], poly, cum)
+        _, _, _, sb = _closest_on_polyline(xy_b[0], xy_b[1], poly, cum)
+        return _slice_polyline(poly, sa, sb)
+
+    def _build_leg_pts(track_name, loc_a, loc_b, existing_seg):
+        xy_a = locs[loc_a]
+        xy_b = locs[loc_b]
+        leg = (loc_a, loc_b)
+
+        # Gandalf reitet ab Edoras nach Nordosten zu Erkenbrand/Éomer -> nicht auf die Straße drücken!
+        if track_name == "Gandalf the White" and leg == ("Edoras", "Helm's Deep"):
+            return None
+
+        # 1. Die Gefährten (Eriador & Nebelgebirge)
+        if track_name == "The Fellowship":
+            if leg == ("Hobbiton", "Bree"):
+                # Buch I, Kap. 3–8: südlich der Oststraße über Bockenburg-Fähre, Alter Wald, Hügelgräberhöhen
+                return list(bockland_road)
+            if leg == ("Bree", "Weathertop"):
+                # Buch I, Kap. 11: mit Streicher nördlich der Oststraße durch die Mückenwassermoore
+                return list(mueckenwasser_road)
+            if leg == ("Weathertop", "Rivendell"):
+                # Ab der Letzten Brücke (x >= 3400) direkt auf der Großen Oststraße bis Furt des Bruinen & Bruchtal
+                off_road = [(p[1], p[2]) for p in existing_seg if p[1] < 3400.0]
+                if not off_road:
+                    off_road = [(xy_a[0], xy_a[1])]
+                # Eintrittspunkt auf der Großen Oststraße (ab x = 3405, Letzte Brücke)
+                _, _, _, s_entry = _closest_on_polyline(3405.0, 1044.0, east_road, east_cum)
+                _, _, _, s_end = _closest_on_polyline(xy_b[0], xy_b[1], east_road, east_cum)
+                on_road = _slice_polyline(east_road, s_entry, s_end)
+                return off_road + on_road
+            if leg == ("Rivendell", "Caradhras"):
+                return _slice_between(hulsten_road, hul_cum, xy_a, xy_b)
+            if leg == ("Caradhras", "Moria"):
+                return _slice_between(hulsten_road, hul_cum, xy_a, xy_b)
+
+        # 2. Frodo & Sam (Ithilien, Morgul-Straße, Morgai & Saurons Straße)
+        if track_name == "Frodo & Sam":
+            if leg == ("Black Gate", "Ithilien"):
+                return _slice_between(ithilien_road, ith_cum, xy_a, xy_b)
+            if leg == ("Ithilien", "Minas Morgul"):
+                # Auf der Ithilien-Straße bis zur Wegkreuzung (Abzweig Morgul-Straße), dann Morgul-Straße
+                cross_pt = morgul_road[0]
+                _, _, _, s_start = _closest_on_polyline(xy_a[0], xy_a[1], ithilien_road, ith_cum)
+                _, _, _, s_cross = _closest_on_polyline(cross_pt[0], cross_pt[1], ithilien_road, ith_cum)
+                _, _, _, s_m_end = _closest_on_polyline(xy_b[0], xy_b[1], morgul_road, mor_cum)
+                return _slice_polyline(ithilien_road, s_start, s_cross) + _slice_polyline(morgul_road, 0.0, s_m_end)
+            if leg == ("Cirith Ungol", "Mount Doom"):
+                # Morgai-Pfad bis Isenmund [4240, 1748], dann Saurons Straße zum Schicksalsberg
+                _, _, _, s_end = _closest_on_polyline(xy_b[0], xy_b[1], sauron_road, sau_cum)
+                return list(morgai_road) + _slice_polyline(sauron_road, 0.0, s_end)
+
+        # 3. Gemeinsame straßengebundene Etappen aller Gruppen
+        if leg == ("Edoras", "Minas Tirith"):
+            return _slice_between(west_road, west_cum, xy_a, xy_b)
+        if leg == ("Minas Tirith", "Black Gate"):
+            return _slice_between(ithilien_road, ith_cum, xy_a, xy_b)
+        if leg == ("Black Gate", "Cormallen"):
+            # Auf der Ithilien-Straße zurück bis auf Höhe Cormallen, dann kurzer Abzweig ins Feld von Cormallen
+            _, _, _, s_start = _closest_on_polyline(xy_a[0], xy_a[1], ithilien_road, ith_cum)
+            _, _, _, s_turn = _closest_on_polyline(xy_b[0], xy_b[1], ithilien_road, ith_cum)
+            return _slice_polyline(ithilien_road, s_start, s_turn) + [(xy_b[0], xy_b[1])]
+        if leg in (("Edoras", "Helm's Deep"), ("Helm's Deep", "Isengard"), ("Isengard", "Edoras")):
+            return _slice_between(rohan_road, rohan_cum, xy_a, xy_b)
+        if leg in (("Edoras", "Dunharrow"), ("Dunharrow", "Erech")):
+            return _slice_between(dunharrow_road, dun_cum, xy_a, xy_b)
+        if leg == ("Erech", "Pelargir"):
+            return _slice_between(coast_road, coast_cum, xy_a, xy_b)
+
+        return None
+
+    for tr in tracks_out:
+        tname = tr["name"]
+        kfs = tr["keyframes"]
+        if len(kfs) < 2:
+            continue
+        new_kfs = []
+        i = 0
+        while i < len(kfs):
+            kf_i = kfs[i]
+            loc_i = kf_i[3]
+            if loc_i is not None:
+                # Finde nächste benannte Station
+                j = i + 1
+                while j < len(kfs) and kfs[j][3] is None:
+                    j += 1
+                if j < len(kfs) and kfs[j][3] != loc_i and kfs[j][0] > kf_i[0]:
+                    loc_j = kfs[j][3]
+                    seg = kfs[i:j + 1]
+                    aligned_pts = _build_leg_pts(tname, loc_i, loc_j, seg)
+                    if aligned_pts is not None:
+                        leg_kfs = _align_leg_keyframes(
+                            aligned_pts, kf_i[0], kfs[j][0],
+                            loc_i, locs[loc_i], loc_j, locs[loc_j],
+                        )
+                        # Letzten Punkt (loc_j) nicht doppelt schreiben – er wird als i=j im nächsten Schritt ergänzt
+                        new_kfs.extend(leg_kfs[:-1])
+                        i = j
+                        continue
+            new_kfs.append(kf_i)
+            i += 1
+        tr["keyframes"] = new_kfs
+
+
 def build_world_payload():
     """Baut das kalibrierte Gesamt-JSON nach web/contracts.md Abschnitt 3.4."""
     eigene = _load_json("locations_eigene_karte.json", {}) or {}
@@ -460,6 +755,8 @@ def build_world_payload():
             "color": _TOLKIEN_COLORS.get(tr["name"], list(tr["color"])),
             "keyframes": resolved,
         })
+
+    _align_canonical_road_legs(tracks_out, locs)
 
     events_out = []
     for idx, ev in enumerate(_data_mod.EVENTS):

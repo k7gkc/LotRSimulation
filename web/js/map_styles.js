@@ -66,6 +66,7 @@ export const LAYER_GROUPS = Object.freeze({
     "sym-hero-mountains",
     "sym-landmarks-major",
     "sym-landmarks-minor",
+    "sym-closeup-landmarks",
     BARAD_DUR_LAYER_ID,
   ]),
   moria: Object.freeze([
@@ -90,6 +91,7 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "battles-points",
   "fundstuecke-points",
   "sym-barad-dur",
+  "sym-closeup-landmarks",
   "sym-landmarks-major",
   "sym-landmarks-minor",
   "sym-detail-t3",
@@ -120,11 +122,13 @@ const STYLE_PALETTES = Object.freeze({
     hoverFill: "rgba(202, 162, 78, 0.13)",
     hoverLine: "rgba(128, 86, 26, 0.72)",
     selectLine: "#8a5a18",
-    roadHauptCasing: "rgba(230, 216, 186, 0.52)",
-    roadHaupt: "#6a4826",
-    roadNeben: "rgba(106, 74, 42, 0.74)",
-    roadPath: "rgba(96, 68, 40, 0.64)",
-    roadDashed: "rgba(86, 62, 38, 0.60)",
+    roadHauptCasing: "#47301b",
+    roadHauptBed: "#eadab4",
+    roadHaupt: "#6a4522",
+    roadNebenBed: "rgba(218, 194, 146, 0.72)",
+    roadNeben: "#704a24",
+    roadPath: "#5e3f20",
+    roadDashed: "#543b22",
     roadFortWall: "#48392a",
     moriaHallFill: "rgba(44, 34, 26, 0.76)",
     moriaHallFillDeep: "rgba(54, 41, 30, 0.80)",
@@ -173,11 +177,13 @@ const STYLE_PALETTES = Object.freeze({
     hoverFill: "rgba(244, 210, 112, 0.13)",
     hoverLine: "rgba(164, 112, 26, 0.78)",
     selectLine: "#a87018",
-    roadHauptCasing: "rgba(238, 226, 198, 0.54)",
-    roadHaupt: "#744b22",
-    roadNeben: "rgba(116, 78, 40, 0.76)",
-    roadPath: "rgba(98, 68, 36, 0.66)",
-    roadDashed: "rgba(86, 62, 36, 0.62)",
+    roadHauptCasing: "#3e2b18",
+    roadHauptBed: "#f0e1be",
+    roadHaupt: "#6b431e",
+    roadNebenBed: "rgba(226, 200, 152, 0.72)",
+    roadNeben: "#6f4822",
+    roadPath: "#583c1e",
+    roadDashed: "#503920",
     roadFortWall: "#453930",
     moriaHallFill: "rgba(38, 32, 28, 0.76)",
     moriaHallFillDeep: "rgba(48, 38, 32, 0.82)",
@@ -226,11 +232,13 @@ const STYLE_PALETTES = Object.freeze({
     hoverFill: "rgba(232, 194, 108, 0.13)",
     hoverLine: "rgba(236, 196, 104, 0.78)",
     selectLine: "#e8be62",
-    roadHauptCasing: "rgba(14, 18, 26, 0.62)",
-    roadHaupt: "#c8a362",
-    roadNeben: "rgba(188, 156, 102, 0.68)",
-    roadPath: "rgba(176, 148, 100, 0.58)",
-    roadDashed: "rgba(164, 140, 98, 0.56)",
+    roadHauptCasing: "#141a24",
+    roadHauptBed: "#9f8454",
+    roadHaupt: "#e4c478",
+    roadNebenBed: "rgba(42, 38, 30, 0.70)",
+    roadNeben: "#c8a362",
+    roadPath: "#b89658",
+    roadDashed: "#a48a5a",
     roadFortWall: "#9b9282",
     moriaHallFill: "rgba(24, 20, 16, 0.86)",
     moriaHallFillDeep: "rgba(32, 26, 20, 0.90)",
@@ -482,28 +490,38 @@ const TERRAIN_CATS = [
   "detail",
 ];
 
-// Welt-proportionale High-Res Sprite-Skalierung (exakt wie Pygame 0.4×–2.5×, sanft gedämpft bis 12×)
-const WORLD_ICON_SIZE = [
-  "interpolate",
-  ["exponential", 2],
-  ["zoom"],
-  3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.155],
-  4.88, ["*", ["coalesce", ["get", "scale"], 1], 0.41],
-  5.20, ["*", ["coalesce", ["get", "scale"], 1], 0.51],
-  6.20, ["*", ["coalesce", ["get", "scale"], 1], 1.00],
-  7.20, ["*", ["coalesce", ["get", "scale"], 1], 1.90],
-  8.50, ["*", ["coalesce", ["get", "scale"], 1], 2.75],
-  10.0, ["*", ["coalesce", ["get", "scale"], 1], 3.25],
-];
-
-const SEA_VIGNETTE_ICON_SIZE = [
+// Echte weltgekoppelte Exponential-Skalierung (Basis 2) — Berge & Wälder schrumpfen im Nahzoom NIE!
+const TRUE_WORLD_ICON_SIZE = [
   "interpolate",
   ["exponential", 2],
   ["zoom"],
   3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.153],
-  4.88, ["*", ["coalesce", ["get", "scale"], 1], 0.405],
-  6.20, ["*", ["coalesce", ["get", "scale"], 1], 1.02],
-  7.37, ["*", ["coalesce", ["get", "scale"], 1], 2.30],
+  5.20, ["*", ["coalesce", ["get", "scale"], 1], 0.511],
+  7.52, ["*", ["coalesce", ["get", "scale"], 1], 2.555],
+  9.00, ["*", ["coalesce", ["get", "scale"], 1], 7.111],
+  10.50, ["*", ["coalesce", ["get", "scale"], 1], 20.11],
+];
+
+// Sanfte weltgekoppelte Skalierung für Tier-3/4 Nah-Details (exakt bis z=9.0, dann sanft abgebremst)
+const DETAIL_WORLD_ICON_SIZE = [
+  "interpolate",
+  ["exponential", 2],
+  ["zoom"],
+  6.00, ["*", ["coalesce", ["get", "scale"], 1], 0.89],
+  7.52, ["*", ["coalesce", ["get", "scale"], 1], 2.555],
+  9.00, ["*", ["coalesce", ["get", "scale"], 1], 7.111],
+  10.50, ["*", ["coalesce", ["get", "scale"], 1], 10.50],
+];
+
+// Hochauflösende Multi-LOD Close-Up Landmarks (scharf im Nahzoom 4×–13×)
+const CLOSEUP_LANDMARK_ICON_SIZE = [
+  "interpolate",
+  ["exponential", 2],
+  ["zoom"],
+  6.10, ["*", ["coalesce", ["get", "scale"], 1], 0.52],
+  7.52, ["*", ["coalesce", ["get", "scale"], 1], 1.38],
+  9.00, ["*", ["coalesce", ["get", "scale"], 1], 3.20],
+  10.50, ["*", ["coalesce", ["get", "scale"], 1], 6.80],
 ];
 
 // 2.5D Painter's-Order: nutzt `sort_key` (Nord→Süd & Boden→Hügel→Berge→Landmarks), Fallback auf priority
@@ -881,87 +899,113 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 11. Authentische Tolkien-/Josh-Straßen (feine Pergament-Spuren & Punkt-/Strichlinien)
+    // 11. Deutlich sichtbare, edle Tolkien-/Josh-Straßen (Doppel-Tinte + warmes Pergament-Bett)
     {
       id: "roads-fort-wall",
       type: "line",
       source: "roads",
-      minzoom: 6.3,
+      minzoom: 5.8,
       filter: ["==", ["get", "kind"], "fort_wall"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadFortWall,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.3, 1.15, 8.2, 2.0, 10.5, 3.0],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.3, 0.0, 6.65, 0.88],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 1.4, 8.2, 2.5, 10.5, 3.8],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.8, 0.0, 6.2, 0.92],
       },
     },
     {
       id: "roads-dashed",
       type: "line",
       source: "roads",
-      minzoom: 6.3,
+      minzoom: 5.6,
       filter: ["==", ["get", "kind"], "dashed"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadDashed,
-        "line-dasharray": [2.8, 2.4],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.3, 0.72, 8.5, 1.15, 10.5, 1.65],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.3, 0.0, 6.65, 0.80],
+        "line-dasharray": [2.8, 2.2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.6, 1.0, 8.2, 2.0, 10.5, 3.2],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 0.0, 6.0, 0.80],
       },
     },
     {
       id: "roads-path",
       type: "line",
       source: "roads",
-      minzoom: 6.2,
+      minzoom: 5.2,
       filter: ["==", ["get", "kind"], "path"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadPath,
-        "line-dasharray": [0.8, 1.8],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.2, 0.72, 8.5, 1.15, 10.5, 1.6],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.2, 0.0, 6.6, 0.84],
+        "line-dasharray": [2.2, 2.2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.2, 1.2, 7.6, 2.6, 10.5, 4.8],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.2, 0.0, 5.6, 0.78],
+      },
+    },
+    {
+      id: "roads-neben-bed",
+      type: "line",
+      source: "roads",
+      minzoom: 5.0,
+      filter: ["==", ["get", "kind"], "neben"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": pal.roadNebenBed,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 1.5, 7.4, 3.4, 10.5, 6.5],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.4, 0.82],
       },
     },
     {
       id: "roads-neben",
       type: "line",
       source: "roads",
-      minzoom: 5.4,
+      minzoom: 5.0,
       filter: ["==", ["get", "kind"], "neben"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadNeben,
-        "line-dasharray": [1.4, 2.1],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.4, 0.72, 7.4, 1.12, 10.0, 1.65],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.4, 0.0, 5.85, 0.82],
+        "line-dasharray": [2.8, 2.0],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 0.95, 7.4, 1.85, 10.5, 3.1],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.4, 0.88],
       },
     },
     {
       id: "roads-haupt-casing",
       type: "line",
       source: "roads",
-      minzoom: 4.65,
+      minzoom: 4.4,
       filter: ["==", ["get", "kind"], "haupt"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadHauptCasing,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.65, 1.75, 6.6, 2.75, 9.2, 3.9, 10.5, 4.6],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.65, 0.0, 5.1, 0.86],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 3.0, 7.0, 6.9, 10.5, 12.6],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.90],
       },
     },
     {
-      id: "roads-haupt",
+      id: "roads-haupt-bed",
       type: "line",
       source: "roads",
-      minzoom: 4.65,
+      minzoom: 4.4,
+      filter: ["==", ["get", "kind"], "haupt"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": pal.roadHauptBed,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 2.2, 7.0, 5.5, 10.5, 10.5],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.88],
+      },
+    },
+    {
+      id: "roads-haupt-dash",
+      type: "line",
+      source: "roads",
+      minzoom: 4.4,
       filter: ["==", ["get", "kind"], "haupt"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadHaupt,
-        "line-dasharray": [3.2, 2.2],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.65, 0.85, 6.6, 1.32, 9.2, 1.85, 10.5, 2.25],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.65, 0.0, 5.1, 0.88],
+        "line-dasharray": [3.4, 2.4],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 0.95, 7.0, 1.85, 10.5, 3.1],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.90],
       },
     },
 
@@ -1094,7 +1138,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: ["in", ["get", "cat"], ["literal", ["sea_art", "vignette"]]],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": SEA_VIGNETTE_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1124,7 +1168,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1145,7 +1189,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1166,7 +1210,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1176,43 +1220,47 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 15. Detail-Layer aus symbols_detail.geojson (Tier 3 & 4: Felder, Dörfer, Felsen, Büsche, Orklager)
+    // 15. Detail-Layer aus symbols_detail.geojson (Tier 3 & 4: Nah-Bäume, Grate, Brücken, Felder, Dörfer)
     {
       id: "sym-detail-t3",
       type: "symbol",
       source: "symbols_detail",
-      minzoom: 6.1,
-      filter: ["==", ["get", "tier"], 3],
+      minzoom: 6.0,
+      filter: [
+        "all",
+        ["==", ["get", "tier"], 3],
+        ["!=", ["get", "cat"], "closeup_landmark"],
+      ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": DETAIL_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.1, 0.0, 6.5, pal.terrainOpacity],
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.0, 0.0, 6.45, pal.terrainOpacity],
       },
     },
     {
       id: "sym-detail-t4",
       type: "symbol",
       source: "symbols_detail",
-      minzoom: 7.0,
+      minzoom: 6.9,
       filter: ["==", ["get", "tier"], 4],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": DETAIL_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 7.0, 0.0, 7.4, pal.terrainOpacity],
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.9, 0.0, 7.3, pal.terrainOpacity],
       },
     },
 
-    // 16. Hero-Berge (Erebor, Caradhras, Gundabad, Schicksalsberg)
+    // 16. Hero-Berge (Schicksalsberg, Erebor, Caradhras, Gundabad) — echte 2^z Skalierung!
     {
       id: "sym-hero-mountains",
       type: "symbol",
@@ -1221,7 +1269,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: ["==", ["get", "cat"], "hero_mountain"],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1231,7 +1279,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 17. Wahrzeichen & POIs (inkl. separatem Barad-dûr ab Tag 185.85 ausblendbar)
+    // 17. Wahrzeichen, POIs & 18 handgezeichnete Multi-LOD Close-Up Landmarks
     {
       id: "sym-landmarks-minor",
       type: "symbol",
@@ -1244,7 +1292,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1265,13 +1313,30 @@ export function buildMapStyle(styleName = "papier", world = null) {
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
         "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.88, pal.landmarkOpacity],
+      },
+    },
+    {
+      id: "sym-closeup-landmarks",
+      type: "symbol",
+      source: "symbols_detail",
+      minzoom: 6.1,
+      filter: ["==", ["get", "cat"], "closeup_landmark"],
+      layout: {
+        "icon-image": ["get", "sprite"],
+        "icon-size": CLOSEUP_LANDMARK_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "symbol-sort-key": SYMBOL_SORT_KEY,
+      },
+      paint: {
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.1, 0.0, 6.5, 1.0],
       },
     },
     {
@@ -1282,7 +1347,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: ["==", ["get", "cat"], "landmark_barad_dur"],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": WORLD_ICON_SIZE,
+        "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,

@@ -1137,6 +1137,87 @@ def export_roads():
                 "geometry": {"type": "LineString", "coordinates": coords},
             })
 
+    # Kanonische Tolkien-Straßen & Pfade (ergänzend zu roads.json, ohne diese zu ändern)
+    canonical_roads = [
+        # Auenland- & Eriador-Wege
+        {
+            "name": "Auenland-Südstraße (Hobbingen – Tuckbühl – Sarn-Furt)",
+            "kind": "neben",
+            "min_zoom_k": 1.3,
+            "pts": [[2986, 1031], [2998, 1054], [3010, 1085], [3018, 1138], [3025, 1196]],
+        },
+        {
+            "name": "Bockland-Weg & Alter Wald (Hobbingen – Bockenburg-Fähre – Alter Wald – Hügelgräber – Bree)",
+            "kind": "path",
+            "min_zoom_k": 1.1,
+            "pts": [[2986, 1031], [3012, 1048], [3046, 1068], [3076, 1074], [3106, 1068], [3148, 1072], [3182, 1062], [3205, 1053]],
+        },
+        {
+            "name": "Mückenwasser-Pfad (Bree – Wetterspitze)",
+            "kind": "path",
+            "min_zoom_k": 1.2,
+            "pts": [[3205, 1053], [3236, 1036], [3274, 1028], [3306, 1036], [3330, 1050]],
+        },
+        # Gebirgspässe & Nebelgebirge
+        {
+            "name": "Hoher Pass (Bruchtal – Goblinkönig – Alte Furt – Düsterwald)",
+            "kind": "path",
+            "min_zoom_k": 1.1,
+            "pts": [[3649, 1064], [3698, 1056], [3756, 1054], [3826, 1066], [3890, 1080], [3928, 1085]],
+        },
+        {
+            "name": "Hulsten- & Rothornpass-Pfad (Bruchtal – Hulsten – Caradhras – Moria-Westtor)",
+            "kind": "path",
+            "min_zoom_k": 1.1,
+            "pts": [[3649, 1064], [3626, 1126], [3612, 1192], [3628, 1236], [3659, 1258], [3636, 1284], [3626, 1310]],
+        },
+        {
+            "name": "Schattenbach-Stieg (Moria-Osttor – Silberlauf – Caras Galadhon)",
+            "kind": "path",
+            "min_zoom_k": 1.1,
+            "pts": [[3698, 1302], [3732, 1314], [3772, 1326], [3822, 1341]],
+        },
+        # Rohan, Gondor & Mordor
+        {
+            "name": "Westfold-Straße (Furten des Isen – Helms Klamm – Edoras)",
+            "kind": "neben",
+            "min_zoom_k": 0.9,
+            "pts": [[3548, 1618], [3569, 1651], [3616, 1676], [3681, 1703]],
+        },
+        {
+            "name": "Weg nach Dunharg & Pfade der Toten (Edoras – Dunharg – Dwimorberg – Erech)",
+            "kind": "path",
+            "min_zoom_k": 1.1,
+            "pts": [[3681, 1703], [3677, 1734], [3672, 1764], [3664, 1794]],
+        },
+        {
+            "name": "Saurons Straße zum Schicksalsberg (Isenmund – Gorgoroth – Schicksalsberg – Barad-dûr)",
+            "kind": "neben",
+            "min_zoom_k": 1.2,
+            "pts": [[4240, 1748], [4268, 1784], [4309, 1822], [4332, 1812], [4342, 1801]],
+        },
+        {
+            "name": "Morgai-Pfad (Cirith Ungol – Isenmund)",
+            "kind": "path",
+            "min_zoom_k": 1.4,
+            "pts": [[4234, 1849], [4244, 1812], [4246, 1776], [4240, 1748]],
+        },
+    ]
+    for cr in canonical_roads:
+        smooth_pts = centripetal_catmull_rom_chain(cr["pts"], subdivisions=9, alpha=0.5)
+        smooth_pts = douglas_peucker(smooth_pts, 0.14)
+        coords = line_to_lnglat(smooth_pts)
+        if len(coords) >= 2:
+            features.append({
+                "type": "Feature",
+                "properties": {
+                    "name": cr["name"],
+                    "kind": cr["kind"],
+                    "min_zoom_k": float(cr["min_zoom_k"]),
+                },
+                "geometry": {"type": "LineString", "coordinates": coords},
+            })
+
     with open(MIKRO_JSON, encoding="utf-8") as f:
         mikro = json.load(f)
 

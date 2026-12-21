@@ -472,6 +472,8 @@ function wireKeyboard() {
       const idx = STYLE_ORDER.indexOf(appState.style);
       appState.style = STYLE_ORDER[(idx + 1) % STYLE_ORDER.length];
       bus.emit(EV.STYLE_CHANGE, { style: appState.style });
+    } else if (lower === "h") {
+      window.dispatchEvent(new CustomEvent("lotr:zen-toggle", { detail: { force: null } }));
     } else if (key === "?") {
       const modal = document.getElementById("shortcuts-modal");
       if (modal) {
@@ -485,6 +487,8 @@ function wireKeyboard() {
       } else if (popover && !popover.classList.contains("hidden")) {
         popover.classList.add("hidden");
         document.getElementById("btn-layers")?.setAttribute("aria-expanded", "false");
+      } else if (document.body.classList.contains("zen-mode")) {
+        window.dispatchEvent(new CustomEvent("lotr:zen-toggle", { detail: { force: false } }));
       } else if (appState.selectedFeature) {
         appState.selectedFeature = null;
         bus.emit(EV.SELECT_FEATURE, { kind: null, data: null, lngLat: null });

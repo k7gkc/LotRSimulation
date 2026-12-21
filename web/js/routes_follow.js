@@ -27,6 +27,49 @@ const AUTO_EVENT_FOCUS = Object.freeze({
   23: "Aragorn, Legolas & Gimli",
 });
 
+/**
+ * Exaktes Charakter-Token-Sprite-Mapping (64×64 @2x in allen 3 MapLibre-Atlanten).
+ */
+const TRACK_TOKEN_SPRITE = Object.freeze({
+  "The Fellowship": "token_fellowship",
+  "Frodo & Sam": "token_frodo_sam",
+  "Aragorn, Legolas & Gimli": "token_hunters",
+  Pippin: "token_pippin",
+  Merry: "token_merry",
+  "Gandalf the White": "token_gandalf",
+});
+
+const OTHER_TOKEN_SPRITE = Object.freeze({
+  black_riders: "token_black_riders",
+  witch_king: "token_witch_king",
+  gollum: "token_gollum",
+  uruk_hai: "token_uruk_hai",
+  morgul_host: "token_morgul_host",
+  corsair_fleet: "token_corsair_black",
+  faramir: "token_faramir",
+  theoden_eowyn: "token_rohan_riders",
+  eomer: "token_rohan_eomer",
+});
+
+function getTrackSprite(trackName) {
+  return TRACK_TOKEN_SPRITE[trackName] || "token_fellowship";
+}
+
+function getFallenSprite(fallenEntry) {
+  const sym = String(fallenEntry?.symbol || "").toLowerCase();
+  const nm = String(fallenEntry?.name || "").toLowerCase();
+  if (sym === "horn" || nm.includes("boromir")) return "token_fallen_boromir";
+  if (sym === "staff" || sym === "hat" || nm.includes("gandalf")) return "token_fallen_gandalf";
+  return "token_fallen_boromir";
+}
+
+function getOtherSprite(entry, effDay) {
+  if (entry.id === "corsair_fleet" && entry._switchDay != null && effDay >= entry._switchDay) {
+    return "token_corsair_gondor";
+  }
+  return OTHER_TOKEN_SPRITE[entry.id] || "token_black_riders";
+}
+
 // Source-IDs
 const SRC_OTHER_FUTURE = "rf-other-future";
 const SRC_OTHER_PAST = "rf-other-past";
@@ -46,14 +89,12 @@ const LYR_ROUTES_PAST_GLOW = "routes-past-glow";
 const LYR_ROUTES_PAST_CASING = "routes-past-casing";
 const LYR_ROUTES_PAST_CORE = "routes-past-core";
 const LYR_ROUTES_STATIONS = "routes-stations";
+const LYR_OTHER_MARKERS_HALO = "other-markers-halo";
 const LYR_OTHER_MARKERS = "other-markers";
 const LYR_ROUTES_FALLEN_HALO = "routes-fallen-halo";
 const LYR_ROUTES_FALLEN = "routes-fallen";
-const LYR_ROUTES_FALLEN_DOT = "routes-fallen-dot";
 const LYR_ROUTES_SEALS_HALO = "routes-seals-halo";
 const LYR_ROUTES_SEALS = "routes-seals";
-const LYR_ROUTES_SEALS_INNER = "routes-seals-inner";
-const LYR_ROUTES_SEALS_DOT = "routes-seals-dot";
 
 const FELLOWSHIP_LAYER_IDS = [
   LYR_ROUTES_FUTURE,
@@ -63,21 +104,24 @@ const FELLOWSHIP_LAYER_IDS = [
   LYR_ROUTES_STATIONS,
   LYR_ROUTES_FALLEN_HALO,
   LYR_ROUTES_FALLEN,
-  LYR_ROUTES_FALLEN_DOT,
   LYR_ROUTES_SEALS_HALO,
   LYR_ROUTES_SEALS,
-  LYR_ROUTES_SEALS_INNER,
-  LYR_ROUTES_SEALS_DOT,
 ];
 
 const OTHER_LAYER_IDS = [
   LYR_OTHER_FUTURE,
   LYR_OTHER_PAST_CASING,
   LYR_OTHER_PAST_CORE,
+  LYR_OTHER_MARKERS_HALO,
   LYR_OTHER_MARKERS,
 ];
 
-const SEAL_HIT_LAYERS = [LYR_ROUTES_SEALS, LYR_ROUTES_SEALS_HALO];
+const SEAL_HIT_LAYERS = [
+  LYR_ROUTES_SEALS,
+  LYR_OTHER_MARKERS,
+  LYR_ROUTES_SEALS_HALO,
+  LYR_OTHER_MARKERS_HALO,
+];
 
 const EMPTY_FC = Object.freeze({ type: "FeatureCollection", features: [] });
 
@@ -207,8 +251,8 @@ function getStylePalette(styleName) {
 const DEDUP_DIST_PX = 1.2;
 const LONG_SEG_THRESHOLD_PX = 140.0;
 const ORGANIC_MAX_OFFSET_PX = 14.0;
-const SEAL_CLUSTER_DIST_PX = 4.0;
-const SEAL_FAN_RADIUS_PX = 6.0;
+const SEAL_CLUSTER_DIST_PX = 6.0;
+const SEAL_FAN_RADIUS_PX = 10.5;
 
 /**
  * Deterministischer Pseudozufallswert in [-1, 1] für sanfte, reproduzierbare
@@ -789,9 +833,9 @@ function ensureLayers(map) {
     },
   });
 
-  // 8. Feine Marker der Weiteren Wege
+  // 8. Charakter-Tokens der Weiteren Wege (mit optionalem goldenem Follow-Halo)
   addLayerIfMissing(map, {
-    id: LYR_OTHER_MARKERS,
+    id: LYR_OTHER_MARKERS_HALO,
     type: "circle",
     source: SRC_OTHER_MARKERS,
     paint: {
@@ -799,55 +843,69 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "active"], 2.9, 2.1],
-        5.2, ["case", ["get", "active"], 4.0, 3.0],
-        7.5, ["case", ["get", "active"], 5.2, 3.8],
-        10.5, ["case", ["get", "active"], 6.2, 4.5],
+        3.5, ["case", ["get", "isFollow"], 15.0, ["case", ["get", "active"], 9.5, 7.5]],
+        5.2, ["case", ["get", "isFollow"], 17.5, ["case", ["get", "active"], 11.2, 8.8]],
+        8.5, ["case", ["get", "isFollow"], 22.0, ["case", ["get", "active"], 15.0, 11.8]],
+        10.5, ["case", ["get", "isFollow"], 25.0, ["case", ["get", "active"], 17.0, 13.4]],
       ],
-      "circle-color": ["get", "color"],
-      "circle-opacity": ["case", ["get", "active"], 0.94, 0.58],
-      "circle-stroke-color": pal.otherMarkerStroke,
-      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.85, 7.5, 1.3],
-      "circle-stroke-opacity": ["case", ["get", "active"], 0.90, 0.60],
+      "circle-color": ["case", ["get", "isFollow"], pal.sealFollowHalo, pal.sealHalo],
+      "circle-blur": ["case", ["get", "isFollow"], 0.55, 0.42],
     },
   });
 
-  // 9. Gefallenen-Gedenksiegel (Boromir, Gandalf der Graue an der Brücke von Khazad-dûm)
+  addLayerIfMissing(map, {
+    id: LYR_OTHER_MARKERS,
+    type: "symbol",
+    source: SRC_OTHER_MARKERS,
+    layout: {
+      "icon-image": ["get", "sprite"],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-anchor": "center",
+      "icon-size": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        3.5, ["case", ["get", "isFollow"], 0.72, ["case", ["get", "active"], 0.56, 0.44]],
+        5.2, ["case", ["get", "isFollow"], 0.84, ["case", ["get", "active"], 0.62, 0.50]],
+        8.5, ["case", ["get", "isFollow"], 1.06, ["case", ["get", "active"], 0.85, 0.66]],
+        10.5, ["case", ["get", "isFollow"], 1.18, ["case", ["get", "active"], 0.94, 0.72]],
+      ],
+    },
+    paint: {
+      "icon-opacity": ["case", ["get", "isFollow"], 1.0, ["case", ["get", "active"], 0.98, 0.74]],
+    },
+  });
+
+  // 9. Gefallenen-Gedenksymbole (Boromir, Gandalf der Graue an der Brücke von Khazad-dûm)
   addLayerIfMissing(map, {
     id: LYR_ROUTES_FALLEN_HALO,
     type: "circle",
     source: SRC_ROUTES_FALLEN,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 5.8, 5.2, 8.2, 7.5, 10.8, 10.5, 12.6],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 10.5, 5.2, 13.0, 8.5, 17.5, 10.5, 19.5],
       "circle-color": pal.fallenHalo,
-      "circle-blur": 0.38,
+      "circle-blur": 0.48,
     },
   });
 
   addLayerIfMissing(map, {
     id: LYR_ROUTES_FALLEN,
-    type: "circle",
+    type: "symbol",
     source: SRC_ROUTES_FALLEN,
+    layout: {
+      "icon-image": ["get", "sprite"],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-anchor": "center",
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 3.5, 0.58, 5.2, 0.68, 8.5, 0.92, 10.5, 1.04],
+    },
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 3.6, 5.2, 5.2, 7.5, 6.8, 10.5, 8.2],
-      "circle-color": pal.fallenFill,
-      "circle-stroke-color": pal.fallenStroke,
-      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.0, 5.2, 1.4, 7.5, 1.8],
+      "icon-opacity": 0.96,
     },
   });
 
-  addLayerIfMissing(map, {
-    id: LYR_ROUTES_FALLEN_DOT,
-    type: "circle",
-    source: SRC_ROUTES_FALLEN,
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 1.2, 5.2, 1.7, 7.5, 2.3, 10.5, 2.8],
-      "circle-color": pal.fallenDot,
-      "circle-opacity": 0.94,
-    },
-  });
-
-  // 10. Filigrane, juwelenartige Gruppen-Siegel (Halo -> Messing/Tintenrand -> Farbkern -> Akzentring -> Lichtpunkt)
+  // 10. Charaktertypische Gefährten-Siegel (weicher Gold-Halo + handgezeichnetes 64×64 @2x Token)
   addLayerIfMissing(map, {
     id: LYR_ROUTES_SEALS_HALO,
     type: "circle",
@@ -857,79 +915,37 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 9.2, 6.4],
-        5.2, ["case", ["get", "isFollow"], 12.6, 8.8],
-        7.5, ["case", ["get", "isFollow"], 15.8, 11.2],
-        10.5, ["case", ["get", "isFollow"], 18.2, 13.0],
+        3.5, ["case", ["get", "isFollow"], 16.5, 11.4],
+        5.2, ["case", ["get", "isFollow"], 21.0, 14.5],
+        8.5, ["case", ["get", "isFollow"], 27.0, 19.5],
+        10.5, ["case", ["get", "isFollow"], 30.0, 22.0],
       ],
       "circle-color": ["case", ["get", "isFollow"], pal.sealFollowHalo, pal.sealHalo],
-      "circle-blur": ["case", ["get", "isFollow"], 0.48, 0.35],
+      "circle-blur": ["case", ["get", "isFollow"], 0.55, 0.42],
     },
   });
 
   addLayerIfMissing(map, {
     id: LYR_ROUTES_SEALS,
-    type: "circle",
+    type: "symbol",
     source: SRC_ROUTES_SEALS,
-    paint: {
-      "circle-radius": [
+    layout: {
+      "icon-image": ["get", "sprite"],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-anchor": "center",
+      "icon-size": [
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 5.5, 4.4],
-        5.2, ["case", ["get", "isFollow"], 7.6, 6.0],
-        7.5, ["case", ["get", "isFollow"], 9.4, 7.6],
-        10.5, ["case", ["get", "isFollow"], 10.8, 8.8],
-      ],
-      "circle-color": ["get", "color"],
-      "circle-stroke-color": ["case", ["get", "isFollow"], pal.sealFollowStroke, pal.sealStroke],
-      "circle-stroke-width": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 1.4, 1.05],
-        5.2, ["case", ["get", "isFollow"], 1.9, 1.35],
-        7.5, ["case", ["get", "isFollow"], 2.3, 1.65],
+        3.5, ["case", ["get", "isFollow"], 0.84, 0.64],
+        5.2, ["case", ["get", "isFollow"], 1.02, 0.78],
+        8.5, ["case", ["get", "isFollow"], 1.28, 1.05],
+        10.5, ["case", ["get", "isFollow"], 1.40, 1.15],
       ],
     },
-  });
-
-  addLayerIfMissing(map, {
-    id: LYR_ROUTES_SEALS_INNER,
-    type: "circle",
-    source: SRC_ROUTES_SEALS,
     paint: {
-      "circle-radius": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 4.0, 3.1],
-        5.2, ["case", ["get", "isFollow"], 5.6, 4.4],
-        7.5, ["case", ["get", "isFollow"], 7.0, 5.6],
-        10.5, ["case", ["get", "isFollow"], 8.2, 6.5],
-      ],
-      "circle-color": "rgba(0,0,0,0)",
-      "circle-stroke-color": pal.sealInnerRing,
-      "circle-stroke-width": 0.85,
-    },
-  });
-
-  addLayerIfMissing(map, {
-    id: LYR_ROUTES_SEALS_DOT,
-    type: "circle",
-    source: SRC_ROUTES_SEALS,
-    paint: {
-      "circle-radius": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 1.45, 1.15],
-        5.2, ["case", ["get", "isFollow"], 2.0, 1.6],
-        7.5, ["case", ["get", "isFollow"], 2.5, 2.0],
-        10.5, ["case", ["get", "isFollow"], 2.9, 2.35],
-      ],
-      "circle-color": pal.sealCenterDot,
-      "circle-opacity": 0.96,
+      "icon-opacity": 1.0,
     },
   });
 
@@ -953,15 +969,9 @@ function applyStylePalette(map, styleName) {
   setPaint(LYR_ROUTES_PAST_CASING, "line-color", pal.pastCasing);
   setPaint(LYR_ROUTES_STATIONS, "circle-color", pal.stationFill);
   setPaint(LYR_ROUTES_STATIONS, "circle-stroke-color", pal.stationStroke);
-  setPaint(LYR_OTHER_MARKERS, "circle-stroke-color", pal.otherMarkerStroke);
+  setPaint(LYR_OTHER_MARKERS_HALO, "circle-color", ["case", ["get", "isFollow"], pal.sealFollowHalo, pal.sealHalo]);
   setPaint(LYR_ROUTES_FALLEN_HALO, "circle-color", pal.fallenHalo);
-  setPaint(LYR_ROUTES_FALLEN, "circle-color", pal.fallenFill);
-  setPaint(LYR_ROUTES_FALLEN, "circle-stroke-color", pal.fallenStroke);
-  setPaint(LYR_ROUTES_FALLEN_DOT, "circle-color", pal.fallenDot);
   setPaint(LYR_ROUTES_SEALS_HALO, "circle-color", ["case", ["get", "isFollow"], pal.sealFollowHalo, pal.sealHalo]);
-  setPaint(LYR_ROUTES_SEALS, "circle-stroke-color", ["case", ["get", "isFollow"], pal.sealFollowStroke, pal.sealStroke]);
-  setPaint(LYR_ROUTES_SEALS_INNER, "circle-stroke-color", pal.sealInnerRing);
-  setPaint(LYR_ROUTES_SEALS_DOT, "circle-color", pal.sealCenterDot);
 }
 
 function applyLayerVisibility(map) {
@@ -1059,6 +1069,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
         const isFollow = Boolean(appState.followActive && activeFollowTrack === tr.name);
         rawSeals.push({
           trackName: tr.name,
+          sprite: getTrackSprite(tr.name),
           color: tr._colorHex,
           isFollow,
           x: tip.x,
@@ -1070,7 +1081,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
   }
 
   // Kollisions-Auffächerung: stehen mehrere aktive Gruppen auf derselben Position,
-  // fächere ihre Siegel sanft um ~6 Daten-px im Kreis auf, damit jedes einzeln sichtbar & klickbar bleibt.
+  // fächere ihre Siegel sanft im Kreis auf, damit jedes Token einzeln sichtbar & klickbar bleibt.
   const sealVisited = new Array(rawSeals.length).fill(false);
   const sealFeatures = [];
   for (let i = 0; i < rawSeals.length; i++) {
@@ -1088,7 +1099,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
       const s = cluster[0];
       sealFeatures.push({
         type: "Feature",
-        properties: { trackName: s.trackName, color: s.color, isFollow: s.isFollow },
+        properties: { trackName: s.trackName, sprite: s.sprite, color: s.color, isFollow: s.isFollow },
         geometry: { type: "Point", coordinates: s.ll },
       });
     } else {
@@ -1100,7 +1111,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
       }
       cx /= cluster.length;
       cy /= cluster.length;
-      const r = cluster.length >= 4 ? SEAL_FAN_RADIUS_PX + 0.6 : SEAL_FAN_RADIUS_PX;
+      const r = cluster.length >= 4 ? SEAL_FAN_RADIUS_PX + 1.5 : SEAL_FAN_RADIUS_PX;
       for (let k = 0; k < cluster.length; k++) {
         const s = cluster[k];
         const ang = (Math.PI * 2 * k) / cluster.length - Math.PI * 0.5;
@@ -1108,7 +1119,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
         const fy = cy + Math.sin(ang) * r;
         sealFeatures.push({
           type: "Feature",
-          properties: { trackName: s.trackName, color: s.color, isFollow: s.isFollow },
+          properties: { trackName: s.trackName, sprite: s.sprite, color: s.color, isFollow: s.isFollow },
           geometry: { type: "Point", coordinates: dataToLngLat(fx, fy) },
         });
       }
@@ -1148,6 +1159,7 @@ function syncFallenSource(map, day, force = false) {
       type: "Feature",
       properties: {
         name: f.name,
+        sprite: getFallenSprite(f),
         symbol: f.symbol || "",
         color: f._colorHex,
         day: f.day,
@@ -1161,9 +1173,13 @@ function syncFallenSource(map, day, force = false) {
 function syncOtherPathSources(map, day, minute, force = false) {
   const show = Boolean(appState.layers.other_paths);
   const enabledFlags = preparedOtherPaths.map((p) => (appState.otherEnabled[p.id] ? "1" : "0")).join("");
+  const followOtherId =
+    appState.followActive && typeof appState.followTarget === "string" && appState.followTarget.startsWith("other:")
+      ? appState.followTarget.slice(6)
+      : "";
   // Prolog-Minute nur relevant, solange day <= 0
   const minPart = day <= 0.0 ? minute.toFixed(3) : "0";
-  const key = `${show ? 1 : 0}|${day.toFixed(3)}|${minPart}|${enabledFlags}`;
+  const key = `${show ? 1 : 0}|${day.toFixed(3)}|${minPart}|${enabledFlags}|${followOtherId}`;
   if (!force && key === lastOtherKey) return;
   lastOtherKey = key;
 
@@ -1271,20 +1287,25 @@ function syncOtherPathSources(map, day, minute, force = false) {
         }
       }
 
-      // Aktiver / finaler Marker
+      // Aktiver / finaler Charakter-Token
       if (endTip) {
         markerFeatures.push({
           type: "Feature",
           properties: {
             id: p.id,
+            sprite: getOtherSprite(p, ed),
             color: getOtherMarkerColorHex(p, day),
             active: isActive,
+            isFollow: Boolean(followOtherId && followOtherId === p.id),
           },
           geometry: { type: "Point", coordinates: endTip.ll },
         });
       }
     }
   }
+
+  // Aktives Follow-Token nach oben sortieren
+  markerFeatures.sort((a, b) => Number(a.properties.isFollow) - Number(b.properties.isFollow));
 
   setSourceData(map, SRC_OTHER_FUTURE, { type: "FeatureCollection", features: futureFeatures });
   setSourceData(map, SRC_OTHER_PAST, { type: "FeatureCollection", features: pastFeatures });
@@ -1462,11 +1483,16 @@ function isCoarsePointer() {
 }
 
 function handleSealClick(e) {
-  if (!boundMap || !appState.layers.fellowship) return;
+  if (!boundMap) return;
+  if (!appState.layers.fellowship && !appState.layers.other_paths) return;
   if (!e?.point || typeof boundMap.queryRenderedFeatures !== "function") return;
 
-  const existingSealLayers = SEAL_HIT_LAYERS.filter((id) => Boolean(boundMap.getLayer(id)));
-  if (existingSealLayers.length === 0) return;
+  const candidateLayers = SEAL_HIT_LAYERS.filter((id) => {
+    if (!boundMap.getLayer(id)) return false;
+    if (id === LYR_OTHER_MARKERS || id === LYR_OTHER_MARKERS_HALO) return Boolean(appState.layers.other_paths);
+    return Boolean(appState.layers.fellowship);
+  });
+  if (candidateLayers.length === 0) return;
 
   const pad = isCoarsePointer() ? 14 : 6;
   const bbox = [
@@ -1476,7 +1502,7 @@ function handleSealClick(e) {
 
   let hits = [];
   try {
-    hits = boundMap.queryRenderedFeatures(bbox, { layers: existingSealLayers }) || [];
+    hits = boundMap.queryRenderedFeatures(bbox, { layers: candidateLayers }) || [];
   } catch {
     return;
   }
@@ -1484,9 +1510,17 @@ function handleSealClick(e) {
 
   const feat =
     hits.find((h) => h?.layer?.id === LYR_ROUTES_SEALS && h?.properties?.trackName) ||
-    hits.find((h) => h?.properties?.trackName);
-  const trackName = feat?.properties?.trackName;
-  if (!trackName) return;
+    hits.find((h) => h?.layer?.id === LYR_OTHER_MARKERS && h?.properties?.id) ||
+    hits.find((h) => h?.layer?.id === LYR_ROUTES_SEALS_HALO && h?.properties?.trackName) ||
+    hits.find((h) => h?.layer?.id === LYR_OTHER_MARKERS_HALO && h?.properties?.id);
+
+  let target = null;
+  if (feat?.properties?.trackName) {
+    target = feat.properties.trackName;
+  } else if (feat?.properties?.id) {
+    target = `other:${feat.properties.id}`;
+  }
+  if (!target) return;
 
   if (typeof e.preventDefault === "function") e.preventDefault();
   if (e.originalEvent && typeof e.originalEvent.stopPropagation === "function") {
@@ -1494,10 +1528,10 @@ function handleSealClick(e) {
   }
 
   appState.followActive = true;
-  appState.followTarget = trackName;
+  appState.followTarget = target;
   bus.emit(EV.FOLLOW_CHANGE, {
     active: true,
-    target: trackName,
+    target,
     reason: "seal",
   });
 }
