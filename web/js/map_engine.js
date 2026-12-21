@@ -156,6 +156,14 @@ function applyWarPhasePaint(phaseIndex, force = false) {
   if (mapInstance.getLayer("counties-occupied-border")) {
     mapInstance.setFilter("counties-occupied-border", occFilter);
   }
+
+  const warBorderFilter = ["==", ["get", "phase_idx"], safeIdx];
+  if (mapInstance.getLayer("war-borders-glow")) {
+    mapInstance.setFilter("war-borders-glow", warBorderFilter);
+  }
+  if (mapInstance.getLayer("war-borders-line")) {
+    mapInstance.setFilter("war-borders-line", warBorderFilter);
+  }
 }
 
 function applyBaradDurVisibility(day, force = false) {
@@ -263,10 +271,11 @@ function applyAllLayersVisibility() {
       } else if (groupKey === "atmosphere") {
         setLayerVisibility(lid, beaconsVisible);
       } else if (lid === "counties-fill") {
-        // `counties-fill` bleibt für Regionen-Tap aktiv, nur Transparenz schaltet die Färbung aus
+        // `counties-fill` bleibt für Regionen-Tap aktiv, nur Deckkraft schaltet die Aquarell-Lasur um
         setLayerVisibility(lid, true);
         if (mapInstance.getLayer(lid)) {
-          mapInstance.setPaintProperty(lid, "fill-opacity", on ? 1.0 : 0.0);
+          const fillAlpha = appState.style === "nacht" ? 0.24 : (appState.style === "farbe" ? 0.30 : 0.28);
+          mapInstance.setPaintProperty(lid, "fill-opacity", on ? fillAlpha : 0.0);
         }
       } else {
         setLayerVisibility(lid, on);
@@ -445,10 +454,17 @@ function pickHitFeature(point, useTouchBox = false) {
   if (!features || features.length === 0) return null;
 
   for (const lid of INTERACTIVE_HIT_LAYERS) {
-    const match = features.find((f) => f.layer?.id === lid);
+    const match = features.find((f) => {
+      if (f.layer?.id !== lid) return false;
+      if (lid === "sym-detail-t3") {
+        const p = f.properties || {};
+        return (p.cat === "landmark" || p.cat === "poi") && Boolean(p.name_de || p.name_en);
+      }
+      return true;
+    });
     if (match) return match;
   }
-  return features[0];
+  return null;
 }
 
 function isPointOnSeal(point, useTouchBox = false) {
@@ -513,7 +529,7 @@ function handleMapClick(e) {
     }
   }
 
-  if (lid === "sym-barad-dur" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor") {
+  if (lid === "sym-barad-dur" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3") {
     const cityData = matchCityFromSymbol(props, { lng: lngLatArr[0], lat: lngLatArr[1] });
     setCountySelectedState(null);
     bus.emit(EV.SELECT_FEATURE, { kind: "city", data: cityData, lngLat: lngLatArr });
@@ -584,7 +600,7 @@ function handleMapMouseMove(e) {
   } else if (lid === "fundstuecke-points") {
     const item = lookupMaps.fundstuecke.get(props.id);
     bus.emit(EV.HOVER_FEATURE, item ? { kind: "fundstueck", data: item, x: e.point.x, y: e.point.y } : null);
-  } else if (lid === "sym-barad-dur" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor") {
+  } else if (lid === "sym-barad-dur" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3") {
     bus.emit(EV.HOVER_FEATURE, {
       kind: "city",
       data: matchCityFromSymbol(props, e.lngLat),

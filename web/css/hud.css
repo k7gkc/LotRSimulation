@@ -250,7 +250,7 @@ button:focus-visible {
   color: #fff8ea;
   background: #924336;
   white-space: nowrap;
-  max-width: 240px;
+  max-width: 300px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -431,6 +431,19 @@ body[data-style="nacht"] .layer-row.on .layer-check {
   height: 100%;
   pointer-events: none;
   z-index: 4;
+}
+
+#map-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: inset 0 0 42px rgba(42, 28, 14, 0.16), inset 0 0 0 1px rgba(92, 68, 38, 0.22);
+}
+
+body[data-style="nacht"] #map-stage::after {
+  box-shadow: inset 0 0 56px rgba(4, 7, 14, 0.48), inset 0 0 0 1px rgba(212, 175, 96, 0.16);
 }
 
 /* Hide default MapLibre chrome if added */

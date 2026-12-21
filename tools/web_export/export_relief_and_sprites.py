@@ -60,6 +60,7 @@ WEB_BASE_DIR = os.path.join(MAPCACHE_DIR, "web_base")
 WEB_VECTORS_DIR = os.path.join(MAPCACHE_DIR, "web_vectors")
 SPRITES_DIR = os.path.join(WEB_VECTORS_DIR, "sprites")
 SYMBOLS_GEOJSON = os.path.join(WEB_VECTORS_DIR, "symbols.geojson")
+SYMBOLS_DETAIL_GEOJSON = os.path.join(WEB_VECTORS_DIR, "symbols_detail.geojson")
 
 ALL_STYLES = ("papier", "farbe", "nacht")
 BASE_ZOOMS = (2, 3, 4, 5, 6)
@@ -151,6 +152,21 @@ def _load_stil(mode):
         kz._apply_farbe_palette(stil)
     elif mode == "nacht":
         kz._apply_nacht_palette(stil)
+        # Tiefes, edles Mitternachts-Indigo-Pergament
+        f = stil["farben"]
+        f["pergament_hell"] = [46, 46, 54]
+        f["pergament_basis"] = [32, 33, 42]
+        f["pergament_fleck"] = [20, 22, 30]
+        f["meer_tief"] = [14, 20, 32]
+        f["meer_kueste"] = [24, 38, 56]
+    else:
+        # Papier: wärmeres, edleres antikes Pergament (Gold-Ocker-Patina)
+        f = stil["farben"]
+        f["pergament_hell"] = [232, 218, 186]
+        f["pergament_basis"] = [214, 194, 158]
+        f["pergament_fleck"] = [180, 154, 118]
+        f["meer_tief"] = [124, 144, 140]
+        f["meer_kueste"] = [104, 130, 128]
     return stil
 
 
@@ -176,101 +192,103 @@ def _compute_sea_distance_half(water_mask, max_dist=60):
 
 # --------------------------------------------------------------------------- Teil 1: Weiche Relief-Basiskacheln
 def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_1x,
-                          hill_1x, densities, biome_masks):
+                          hill_1x, elev_u8, densities, biome_masks):
     """
     Erzeugt die nahtlose, weiche 8192x5632 Master-Reliefkarte (uint8 RGB) für `mode`.
     Enthält ausschließlich:
-      - Pergament-/Boden-Grundtextur (sanft)
-      - Regionale Biom-Lasuren & Tolkien-Farbzonen
-      - Weiche Höhenschummerung (315°)
+      - Pergament-/Boden-Grundtextur (sanft, mehrskalige Patina)
+      - Regionale Biom-Lasuren & Tolkien-Farbzonen (museumsreif satt & weich)
+      - Plastische 315°-Höhenschummerung (verstärkt in Hochlagen!)
       - Weicher Meerestiefen-Verlauf (ohne harte Küstenlinie, ohne Wellen, ohne Flüsse!)
     """
     H, W = water_mask.shape
     farben = stil["farben"]
     seed = int(stil["seed"])
-    relief_k = float(stil["relief"]["staerke"]) * 1.15
+    relief_k = float(stil["relief"]["staerke"]) * (1.60 if mode == "papier" else 1.55)
     master = np.empty((H, W, 3), dtype=np.uint8)
 
     if mode == "farbe":
         region_washes = [
-            ("shire",       (82.0,  164.0, 62.0),  0.64),
-            ("rohan",       (184.0, 184.0, 108.0), 0.34),
-            ("gondor",      (148.0, 172.0, 108.0), 0.32),
-            ("fangorn_old", (34.0,  74.0,  38.0),  0.68),
-            ("lothlorien",  (208.0, 172.0, 58.0),  0.64),
-            ("mirkwood",    (22.0,  38.0,  30.0),  0.76),
-            ("mordor_nurn", (82.0,  76.0,  58.0),  0.60),
-            ("mordor_core", (48.0,  38.0,  38.0),  0.80),
-            ("kulturland",  (178.0, 192.0, 106.0), 0.22),
+            ("shire",       (72.0,  174.0, 52.0),  0.70),
+            ("rohan",       (188.0, 190.0, 102.0), 0.36),
+            ("gondor",      (142.0, 174.0, 102.0), 0.34),
+            ("fangorn_old", (28.0,  74.0,  34.0),  0.72),
+            ("lothlorien",  (222.0, 182.0, 50.0),  0.72),
+            ("mirkwood",    (18.0,  38.0,  28.0),  0.80),
+            ("mordor_nurn", (78.0,  72.0,  54.0),  0.64),
+            ("mordor_core", (38.0,  30.0,  32.0),  0.84),
+            ("kulturland",  (182.0, 200.0, 104.0), 0.24),
         ]
-        frost_col = np.array([238.0, 243.0, 247.0], dtype=np.float32)
-        frost_str = 0.80
-        ang_col = np.array([62.0, 68.0, 76.0], dtype=np.float32)
-        ang_str = 0.52
-        glow_rgb = np.array([218.0, 56.0, 26.0], dtype=np.float32)
-        glow_s = 0.20
-        ice_sea = np.array([180.0, 218.0, 236.0], dtype=np.float32)
-        ice_sea_str = 0.72
-        sea_mix_base = 0.84
-        patina_amp = 0.12
+        frost_col = np.array([242.0, 246.0, 252.0], dtype=np.float32)
+        frost_str = 0.84
+        ang_col = np.array([56.0, 62.0, 74.0], dtype=np.float32)
+        ang_str = 0.56
+        glow_rgb = np.array([228.0, 64.0, 26.0], dtype=np.float32)
+        glow_s = 0.28
+        ice_sea = np.array([186.0, 224.0, 244.0], dtype=np.float32)
+        ice_sea_str = 0.76
+        sea_mix_base = 0.86
+        patina_amp = 0.13
         grain_scale = 0.55
         vignette_str = 0.08
     elif mode == "nacht":
         region_washes = [
-            ("shire",       (48.0, 60.0, 42.0), 0.42),
-            ("rohan",       (54.0, 50.0, 40.0), 0.28),
-            ("gondor",      (44.0, 50.0, 48.0), 0.28),
-            ("fangorn_old", (22.0, 36.0, 28.0), 0.60),
-            ("lothlorien",  (82.0, 68.0, 36.0), 0.46),
-            ("mirkwood",    (18.0, 26.0, 24.0), 0.70),
-            ("mordor_nurn", (42.0, 36.0, 32.0), 0.54),
-            ("mordor_core", (30.0, 20.0, 22.0), 0.76),
-            ("kulturland",  (68.0, 74.0, 52.0), 0.14),
+            ("shire",       (40.0, 56.0, 44.0), 0.44),
+            ("rohan",       (48.0, 46.0, 42.0), 0.30),
+            ("gondor",      (38.0, 46.0, 52.0), 0.30),
+            ("fangorn_old", (18.0, 34.0, 30.0), 0.62),
+            ("lothlorien",  (92.0, 72.0, 34.0), 0.52),
+            ("mirkwood",    (14.0, 22.0, 26.0), 0.74),
+            ("mordor_nurn", (38.0, 32.0, 34.0), 0.58),
+            ("mordor_core", (26.0, 16.0, 22.0), 0.80),
+            ("kulturland",  (62.0, 70.0, 54.0), 0.16),
         ]
-        frost_col = np.array([76.0, 90.0, 108.0], dtype=np.float32)
-        frost_str = 0.66
-        ang_col = np.array([30.0, 36.0, 46.0], dtype=np.float32)
-        ang_str = 0.54
-        glow_rgb = np.array([176.0, 56.0, 28.0], dtype=np.float32)
-        glow_s = 0.20
-        ice_sea = np.array([44.0, 64.0, 80.0], dtype=np.float32)
-        ice_sea_str = 0.54
-        sea_mix_base = 0.90
-        patina_amp = 0.12
-        grain_scale = 0.50
-        vignette_str = 0.10
-    else:
-        # Papier (warmes, samtiges Pergament + zarte Aquarell-Lasuren)
-        region_washes = [
-            ("shire",       (168.0, 190.0, 138.0), 0.24),
-            ("rohan",       (206.0, 198.0, 152.0), 0.15),
-            ("gondor",      (188.0, 194.0, 162.0), 0.13),
-            ("fangorn_old", (134.0, 156.0, 122.0), 0.27),
-            ("lothlorien",  (222.0, 198.0, 118.0), 0.34),
-            ("mirkwood",    (118.0, 132.0, 118.0), 0.30),
-            ("mordor_nurn", (174.0, 158.0, 138.0), 0.24),
-            ("mordor_core", (134.0, 116.0, 102.0), 0.44),
-            ("kulturland",  (198.0, 188.0, 138.0), 0.16),
-        ]
-        frost_col = np.array([244.0, 243.0, 238.0], dtype=np.float32)
-        frost_str = 0.65
-        ang_col = np.array([148.0, 142.0, 134.0], dtype=np.float32)
-        ang_str = 0.30
-        glow_rgb = None
-        glow_s = 0.0
-        ice_sea = np.array([196.0, 210.0, 214.0], dtype=np.float32)
-        ice_sea_str = 0.46
-        sea_mix_base = 0.80
+        frost_col = np.array([76.0, 94.0, 118.0], dtype=np.float32)
+        frost_str = 0.70
+        ang_col = np.array([24.0, 30.0, 44.0], dtype=np.float32)
+        ang_str = 0.58
+        glow_rgb = np.array([196.0, 68.0, 32.0], dtype=np.float32)
+        glow_s = 0.26
+        ice_sea = np.array([42.0, 66.0, 92.0], dtype=np.float32)
+        ice_sea_str = 0.58
+        sea_mix_base = 0.92
         patina_amp = 0.14
-        grain_scale = 0.55
-        vignette_str = 0.11
+        grain_scale = 0.50
+        vignette_str = 0.12
+    else:
+        # Papier (warmes antikes Pergament mit reicher Wolken-Patina + satten Aquarell-Lasuren)
+        region_washes = [
+            ("shire",       (156.0, 184.0, 120.0), 0.30),
+            ("rohan",       (206.0, 194.0, 140.0), 0.20),
+            ("gondor",      (184.0, 190.0, 152.0), 0.17),
+            ("fangorn_old", (112.0, 142.0, 98.0),  0.36),
+            ("lothlorien",  (228.0, 194.0, 92.0),  0.42),
+            ("mirkwood",    (96.0,  118.0, 92.0),  0.40),
+            ("mordor_nurn", (164.0, 146.0, 124.0), 0.28),
+            ("mordor_core", (116.0, 98.0,  86.0),  0.50),
+            ("kulturland",  (198.0, 186.0, 126.0), 0.20),
+        ]
+        frost_col = np.array([248.0, 245.0, 238.0], dtype=np.float32)
+        frost_str = 0.68
+        ang_col = np.array([138.0, 130.0, 120.0], dtype=np.float32)
+        ang_str = 0.34
+        glow_rgb = np.array([196.0, 74.0, 38.0], dtype=np.float32)
+        glow_s = 0.10
+        ice_sea = np.array([198.0, 212.0, 214.0], dtype=np.float32)
+        ice_sea_str = 0.48
+        sea_mix_base = 0.80
+        patina_amp = 0.17
+        grain_scale = 0.62
+        vignette_str = 0.15
 
     c_deep = np.array(farben["meer_tief"], dtype=np.float32)
     c_coast = np.array(farben["meer_kueste"], dtype=np.float32)
-    c_shallow = np.array([128.0, 180.0, 202.0], dtype=np.float32)
+    c_shallow = np.array([118.0, 194.0, 218.0], dtype=np.float32)
     c_stain = np.array(farben["pergament_fleck"], dtype=np.float32)
     c_base = np.array(farben["pergament_basis"], dtype=np.float32)
     c_light = np.array(farben["pergament_hell"], dtype=np.float32)
+    gold_rim = np.array([224.0, 186.0, 108.0], dtype=np.float32)
+    alpine_snow = np.array([244.0, 247.0, 252.0], dtype=np.float32)
 
     # Streifenweise (512 Zeilen) rendern -> minimaler Speicherbedarf, hohe Geschwindigkeit
     strip_h = 512
@@ -290,19 +308,23 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
         y1 = min(H, y0 + strip_h)
         sh = y1 - y0
 
-        # 1. Nahtlose Pergament-Grundtextur (sanfteres Korn für saubere JPEG-Kompression)
+        # 1. Nahtlose Pergament-Grundtextur (reiche mehrskalige Papierwolken + sanftes Korn)
         ds = 4
         sw = max(2, (W + ds - 1) // ds + 1)
         sh_s = max(2, (sh + ds - 1) // ds + 1)
         gx = (np.arange(sw, dtype=np.float32) * ds)[None, :]
         gy = (y0 + np.arange(sh_s, dtype=np.float32) * ds)[:, None]
+        n0 = kz.value_noise(gx, gy, 980.0, seed + 5)
         n1 = kz.value_noise(gx, gy, 520.0, seed + 11)
         n2 = kz.value_noise(gx, gy, 190.0, seed + 23)
         n3 = kz.value_noise(gx, gy, 68.0, seed + 37)
         n4 = kz.value_noise(gx, gy, 24.0, seed + 53)
-        mottle = 0.40 * n1 + 0.30 * n2 + 0.20 * n3 + 0.10 * n4
+        mottle = 0.24 * n0 + 0.30 * n1 + 0.24 * n2 + 0.14 * n3 + 0.08 * n4
+        if mode == "papier":
+            # Leichte S-Kurve für lebendigere antike Pergament-Wolken
+            mottle = np.clip((mottle - 0.5) * 1.28 + 0.5, 0.0, 1.0)
         fiber = kz.value_noise(gx * 0.45, gy * 1.4, 18.0, seed + 71)
-        patina = np.clip(mottle * 0.85 + fiber * 0.15, 0.0, 1.0)
+        patina = np.clip(mottle * 0.84 + fiber * 0.16, 0.0, 1.0)
         pat_full = np.array(
             Image.fromarray((patina * 255.0).astype(np.uint8)).resize((W, sh), Image.Resampling.BILINEAR),
             dtype=np.float32,
@@ -373,20 +395,30 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
             ga = glow[:, :, None]
             rgb = rgb * (1.0 - ga) + glow_rgb * ga
 
-        # 4. Weiche Höhenschummerung (315°, geglättet gegen Pixelstufen)
+        # 4. Plastische Höhenschummerung (315°, +40% Tiefe in Hochlagen!)
         h_strip = (hill_1x[y0:y1, :].astype(np.float32) - 127.5) * (1.0 / 127.5)
-        rgb *= (1.0 + h_strip * relief_k)[:, :, None]
+        e_strip = elev_u8[y0:y1, :].astype(np.float32) * (1.0 / 255.0)
+        elev_boost = 1.0 + 0.90 * np.clip((e_strip - 0.28) / 0.52, 0.0, 1.0)
+        if mode == "farbe":
+            # Silbrige Schneekämme in den Hochgebirgen (Nebel- & Weißes Gebirge)
+            alpine_t = np.clip((e_strip - 0.58) / 0.28, 0.0, 1.0) ** 1.3 * 0.46
+            rgb = rgb * (1.0 - alpine_t[:, :, None]) + alpine_snow * alpine_t[:, :, None]
+        rgb *= (1.0 + h_strip * relief_k * elev_boost)[:, :, None]
+        if mode == "nacht":
+            # Dezentes antik-goldenes Relief-Licht auf den sonnenzugewandten Gebirgskämmen
+            gold_t = np.clip(h_strip, 0.0, 1.0) * np.clip((e_strip - 0.24) / 0.48, 0.0, 1.0) * 0.26
+            rgb = rgb * (1.0 - gold_t[:, :, None]) + gold_rim * gold_t[:, :, None]
 
         # 5. Weicher Meerestiefen-Verlauf (ausschließlich wm == 1, KEINE harte Küstenlinie/Wellen/Flüsse!)
         sea_a = sea_soft_1x[y0:y1, :].astype(np.float32) * (1.0 / 255.0)
         if sea_a.max() > 0.005:
             dist_s = _upsample_half_strip(sea_dist, y0, y1)
             # Weicher Übergang von Küstenwasser ins tiefe offene Meer
-            near_t = np.exp(-dist_s / 18.0)[:, :, None]
+            near_t = np.exp(-dist_s / (22.0 if mode == "farbe" else 18.0))[:, :, None]
             sea_col = c_deep * (1.0 - near_t) + c_coast * near_t
             if mode == "farbe":
-                shallow_t = np.exp(-dist_s / 7.5)[:, :, None]
-                sea_col = sea_col * (1.0 - 0.36 * shallow_t) + c_shallow * (0.36 * shallow_t)
+                shallow_t = np.exp(-dist_s / 9.0)[:, :, None]
+                sea_col = sea_col * (1.0 - 0.52 * shallow_t) + c_shallow * (0.52 * shallow_t)
 
             # Nördliches Eismeer weich getönt
             if y0 < 980:
@@ -524,14 +556,15 @@ def export_all_base_tiles(styles, heightmap, water_mask, densities, biome_masks)
     print("\n[Teil 1] Berechne weiche Höhenschummerung & Meerestiefenfeld ...", flush=True)
     t0 = time.perf_counter()
 
-    # Geglättetes Relief (315° Lichtwinkel -> Nordwest)
+    # Geglättetes Relief (315° Lichtwinkel -> Nordwest) + geglättete Höhenkarte für Hochlagen-Boost
     hm_u8 = (heightmap.astype(np.float32) * (255.0 / 65535.0)).astype(np.uint8)
-    hm_smooth = np.array(
-        Image.fromarray(hm_u8).filter(ImageFilter.GaussianBlur(radius=2.6)),
-        dtype=np.float32,
-    ) * (1.0 / 255.0)
+    hm_smooth_u8 = np.array(
+        Image.fromarray(hm_u8).filter(ImageFilter.GaussianBlur(radius=2.2)),
+        dtype=np.uint8,
+    )
+    hm_smooth = hm_smooth_u8.astype(np.float32) * (1.0 / 255.0)
     gy, gx = np.gradient(hm_smooth)
-    hill_f = np.clip(-(gx * 0.7071 + gy * 0.7071) * 18.0, -1.0, 1.0)
+    hill_f = np.clip(-(gx * 0.7071 + gy * 0.7071) * 20.0, -1.0, 1.0)
     hill_1x = np.clip((hill_f + 1.0) * 127.5, 0.0, 255.0).astype(np.uint8)
 
     # Weiche Meer-Maske (ausschließlich wm == 1, sanfter GaussianBlur -> keine harte Küste!)
@@ -555,7 +588,7 @@ def export_all_base_tiles(styles, heightmap, water_mask, densities, biome_masks)
         print(f"  [{mode}] Rendere weiche 8192x5632 Master-Reliefkarte ...", flush=True)
         master = _render_master_relief(
             mode, stil, heightmap, water_mask, sea_dist, sea_soft_1x,
-            hill_1x, densities, biome_masks,
+            hill_1x, hm_smooth_u8, densities, biome_masks,
         )
         print(f"  [{mode}] Schneide 512x512 JPEG-XYZ-Kacheln (z={BASE_ZOOMS}) ...", flush=True)
         n_tiles, n_bytes = _export_base_tiles_for_style(mode, master, deep_sea)
@@ -939,16 +972,21 @@ def _tier_zoom_bounds(tier):
     if tier == 0:
         return 0.3, 12.0
     if tier == 1:
-        return 0.8, 12.0
+        return 0.75, 12.0
     if tier == 2:
         return 1.4, 12.0
     if tier == 3:
-        return 2.5, 12.0
-    return 5.0, 12.0
+        return 2.2, 12.0
+    return 3.8, 12.0
+
+
+def _compute_sort_key(kind, y, layer_override=None):
+    layer = kz._SYMBOL_LAYER_RANK.get(kind, 2) if layer_override is None else int(layer_override)
+    return int(layer * 10000 + round(float(y)))
 
 
 def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, sprite_keys):
-    print("\n[Teil 2b] Erzeuge gestaffeltes symbols.geojson (Google-Earth-Pyramide Tier 0..4) ...", flush=True)
+    print("\n[Teil 2b] Erzeuge symbols.geojson + symbols_detail.geojson (volle Tolkien-Dichte, 2.5D sort_key) ...", flush=True)
     t0 = time.perf_counter()
 
     # Lade buildings & provinces für authentische Dorfdichte
@@ -981,13 +1019,15 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
             raw_by_kind[s[3]].append(s)
 
     rng = np.random.default_rng(stil.get("seed", 3019) + 77)
-    features = []
+    core_features = []    # Tier 0..2 -> symbols.geojson
+    detail_features = []  # Tier 3..4 -> symbols_detail.geojson
     used_sprites = set()
 
-    def _add(x, y, sprite_name, cat, tier, scale, priority,
-             min_zoom_k=None, max_zoom_k=None, name_de=None, name_en=None):
+    def _add(x, y, sprite_name, kind, cat, tier, scale, priority,
+             min_zoom_k=None, max_zoom_k=None, name_de=None, name_en=None,
+             layer_override=None):
         if sprite_name not in sprite_keys:
-            raise RuntimeError(f"Unbekannter Sprite '{sprite_name}' in symbols.geojson!")
+            raise RuntimeError(f"Unbekannter Sprite '{sprite_name}'!")
         used_sprites.add(sprite_name)
         if min_zoom_k is None or max_zoom_k is None:
             mz, xz = _tier_zoom_bounds(tier)
@@ -1003,19 +1043,24 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
             "max_zoom_k": round(float(max_zoom_k), 2),
             "scale": round(float(scale), 3),
             "priority": int(priority),
+            "sort_key": _compute_sort_key(kind, y, layer_override=layer_override),
         }
         if name_de:
             props["name_de"] = name_de
         if name_en:
             props["name_en"] = name_en
-        features.append({
+        ft = {
             "type": "Feature",
             "geometry": {
                 "type": "Point",
                 "coordinates": proj.data_to_lnglat(x, y),
             },
             "properties": props,
-        })
+        }
+        if int(tier) <= 2:
+            core_features.append(ft)
+        else:
+            detail_features.append(ft)
 
     # 1. Meereskunst & Kompassrose (Tier 0, exakte Positionen aus kartenschmuck.json)
     if os.path.isfile(SCHMUCK_JSON):
@@ -1023,23 +1068,23 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
             schmuck = json.load(f)
         comp = schmuck.get("compass")
         if comp:
-            # Original-Kompass hat ~964 px Durchmesser bei 2x -> im Atlas auf COMPASS_MAX_PX skaliert
             comp_scale = 964.0 / float(COMPASS_MAX_PX)
             _add(
-                float(comp["x"]), float(comp["y"]), "ocean_compass",
+                float(comp["x"]), float(comp["y"]), "ocean_compass", "ocean_compass",
                 "sea_art", 0, comp_scale, 98,
                 min_zoom_k=0.25, max_zoom_k=float(comp.get("max_zoom", 3.4)),
-                name_de="Windrose", name_en="Compass Rose",
+                name_de="Windrose", name_en="Compass Rose", layer_override=-1,
             )
         for item in schmuck.get("sea_art", []):
             sp_name = f"ocean_{item['kind']}"
             if sp_name in sprite_keys:
                 _add(
-                    float(item["x"]), float(item["y"]), sp_name,
+                    float(item["x"]), float(item["y"]), sp_name, sp_name,
                     "sea_art", 0, 1.0, 96,
                     min_zoom_k=float(item.get("min_zoom", 0.3)),
                     max_zoom_k=float(item.get("max_zoom", 4.5)),
                     name_de=item.get("name_de"), name_en=item.get("name_en"),
+                    layer_override=0,
                 )
 
     # 2. Große Land-Folio-Vignetten (Drachen & Mûmakil, Tier 0)
@@ -1051,8 +1096,8 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         (5280.0, 4180.0, "mumakan_mumakil"),
     ):
         nde, nen = VIGNETTE_NAMES.get(vname, (None, None))
-        _add(vx, vy, f"vignette_{vname}", "vignette", 0, 1.0, 92,
-             min_zoom_k=0.3, max_zoom_k=4.0, name_de=nde, name_en=nen)
+        _add(vx, vy, f"vignette_{vname}", f"vignette_{vname}", "vignette", 0, 1.0, 92,
+             min_zoom_k=0.3, max_zoom_k=4.0, name_de=nde, name_en=nen, layer_override=3)
 
     # 3. Heldenberge (Tier 0)
     hero_mtn_kinds = ("mtn_erebor", "mtn_caradhras", "mtn_gundabad", "mtn_volcano")
@@ -1060,15 +1105,16 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         for s in raw_by_kind.get(hk, ()):
             sx, sy, sc, kd, var, _ = s
             nde, nen = _nearest_name(sx, sy)
-            _add(sx, sy, _sprite_name_for(kd, var, sprite_keys), "hero_mountain", 0, sc, 100,
+            _add(sx, sy, _sprite_name_for(kd, var, sprite_keys), kd, "hero_mountain", 0, sc, 100,
                  min_zoom_k=0.3, max_zoom_k=12.0, name_de=nde, name_en=nen)
 
     # 4. Dynamischer Barad-dûr (Tier 1, mit spezieller Kategorie für Tag-185-Logik)
-    _add(BARAD_DUR_POS[0], BARAD_DUR_POS[1], "landmark_barad_dur",
+    _add(BARAD_DUR_POS[0], BARAD_DUR_POS[1], "landmark_barad_dur", "landmark_barad_dur",
          "landmark_barad_dur", 1, 0.90, 95,
-         min_zoom_k=0.8, max_zoom_k=12.0, name_de="Barad-dûr", name_en="Barad-dûr")
+         min_zoom_k=0.75, max_zoom_k=12.0, name_de="Barad-dûr", name_en="Barad-dûr",
+         layer_override=3)
 
-    # 5. Kuratierte Landmarks nach Tier (1, 2, 3)
+    # 5. ALLE 49 kuratierten Landmarks in Tier 1 (ab 0.75x!), die 4 Hobbit-Wahrzeichen in Tier 3
     hobbit_lmarks = {"landmark_beorns_house", "landmark_stone_trolls", "landmark_goblin_town", "landmark_carrock"}
     for kind, lst in sorted(raw_by_kind.items()):
         if not kind.startswith("landmark_"):
@@ -1077,91 +1123,103 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
             sx, sy, sc, kd, var, raw_tier = s
             nde, nen = _nearest_name(sx, sy)
             if kd in hobbit_lmarks:
-                tier, prio = 3, 74
-            elif raw_tier == 1:
-                tier, prio = 2, 82
+                tier, prio = 3, 78
             else:
                 tier = 1
-                prio = 94 if (nde in MAJOR_JOURNEY_KEYS) else 88
-            _add(sx, sy, _sprite_name_for(kd, var, sprite_keys), "landmark", tier, sc, prio,
+                prio = 94 if (nde in MAJOR_JOURNEY_KEYS) else (88 if raw_tier == 0 else 82)
+            _add(sx, sy, _sprite_name_for(kd, var, sprite_keys), kd, "landmark", tier, sc, prio,
                  name_de=nde, name_en=nen)
 
-    # 6. Gebirgsketten gestaffelt über Tier 0 / 1 / 2
+    # 6. Volle Tolkien-Gebirgsketten (über 10.000 Gipfel schon bei 1.0x!)
     mtn_kinds = ("mtn_sharp", "mtn_round", "mtn_crag", "mtn_snow", "mtn_mordor")
     all_mtns = []
     for mk in mtn_kinds:
         all_mtns.extend(raw_by_kind.get(mk, ()))
-    # Größere Gipfel zuerst bevorzugen
     all_mtns_sorted = sorted(all_mtns, key=lambda s: -float(s[2]))
 
-    t0_mtns = _spatial_subsample(all_mtns_sorted[:4500], min_dist_1x=44.0, max_count=1250, rng=rng)
+    t0_mtns = _spatial_subsample(all_mtns_sorted, min_dist_1x=17.0, max_count=4200, rng=rng)
     used_mtn_xy = {(round(s[0], 1), round(s[1], 1)) for s in t0_mtns}
-    rem_mtns = [s for s in all_mtns if (round(s[0], 1), round(s[1], 1)) not in used_mtn_xy]
-    t1_mtns = _spatial_subsample(rem_mtns, min_dist_1x=32.0, max_count=1550, rng=rng)
-    used_mtn_xy.update((round(s[0], 1), round(s[1], 1)) for s in t1_mtns)
-    rem_mtns2 = [s for s in rem_mtns if (round(s[0], 1), round(s[1], 1)) not in used_mtn_xy]
-    t2_mtns = _spatial_subsample(rem_mtns2, min_dist_1x=24.0, max_count=1250, rng=rng)
+    rem_mtns = [s for s in all_mtns_sorted if (round(s[0], 1), round(s[1], 1)) not in used_mtn_xy]
+    t1_mtns = _spatial_subsample(rem_mtns, min_dist_1x=10.5, max_count=6200, rng=rng)
 
     for s in t0_mtns:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "mountain", 0, s[2], 68)
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "mountain", 0, s[2], 70)
     for s in t1_mtns:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "mountain", 1, s[2], 62)
-    for s in t2_mtns:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "mountain", 2, s[2], 56)
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "mountain", 1, s[2], 64)
 
-    # 7. Wälder gestaffelt über Tier 1 / 2 / 3 (Fangorn, Lothlórien, Düsterwald, Alter Wald, Eryn Vorn ...)
+    # 7. Voller, satter Waldteppich (Tier 0: 4.500 | Tier 1: ~9.500 | Tier 2: ~4.000 | Tier 3: ~4.000)
     forest_kinds = ("tree_ancient", "tree_mallorn", "tree_mirkwood", "tree_leaf", "tree_pine", "tree_pine_snow", "tree_jungle")
     forest_all = []
     for fk in forest_kinds:
         forest_all.extend(raw_by_kind.get(fk, ()))
-    # Besondere Bäume (Mallorn, Urwaldriesen, Düsterwald) dichter & früher
     special_trees = [s for s in forest_all if s[3] in ("tree_ancient", "tree_mallorn", "tree_mirkwood")]
     regular_trees = [s for s in forest_all if s[3] not in ("tree_ancient", "tree_mallorn", "tree_mirkwood")]
 
-    t1_trees = (
-        _spatial_subsample(special_trees, min_dist_1x=34.0, max_count=280, rng=rng)
-        + _spatial_subsample(regular_trees, min_dist_1x=56.0, max_count=420, rng=rng)
+    t0_trees = (
+        _spatial_subsample(special_trees, min_dist_1x=15.0, max_count=1600, rng=rng)
+        + _spatial_subsample(regular_trees, min_dist_1x=21.0, max_count=2900, rng=rng)
     )
-    used_tree_xy = {(round(s[0], 1), round(s[1], 1)) for s in t1_trees}
+    used_tree_xy = {(round(s[0], 1), round(s[1], 1)) for s in t0_trees}
     rem_spec = [s for s in special_trees if (round(s[0], 1), round(s[1], 1)) not in used_tree_xy]
     rem_reg = [s for s in regular_trees if (round(s[0], 1), round(s[1], 1)) not in used_tree_xy]
 
-    t2_trees = (
-        _spatial_subsample(rem_spec, min_dist_1x=20.0, max_count=550, rng=rng)
-        + _spatial_subsample(rem_reg, min_dist_1x=32.0, max_count=1700, rng=rng)
+    t1_trees = (
+        _spatial_subsample(rem_spec, min_dist_1x=9.0, max_count=2000, rng=rng)
+        + _spatial_subsample(rem_reg, min_dist_1x=12.5, max_count=7500, rng=rng)
     )
-    used_tree_xy.update((round(s[0], 1), round(s[1], 1)) for s in t2_trees)
+    used_tree_xy.update((round(s[0], 1), round(s[1], 1)) for s in t1_trees)
     rem_trees2 = [s for s in (rem_spec + rem_reg) if (round(s[0], 1), round(s[1], 1)) not in used_tree_xy]
-    t3_trees = _spatial_subsample(rem_trees2, min_dist_1x=22.0, max_count=2800, rng=rng)
 
+    t2_trees = _spatial_subsample(rem_trees2, min_dist_1x=11.0, max_count=4000, rng=rng)
+    used_tree_xy.update((round(s[0], 1), round(s[1], 1)) for s in t2_trees)
+    rem_trees3 = [s for s in rem_trees2 if (round(s[0], 1), round(s[1], 1)) not in used_tree_xy]
+
+    t3_trees = _spatial_subsample(rem_trees3, min_dist_1x=10.5, max_count=4000, rng=rng)
+
+    for s in t0_trees:
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "forest", 0, s[2], 50)
     for s in t1_trees:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "forest", 1, s[2], 46)
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "forest", 1, s[2], 44)
     for s in t2_trees:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "forest", 2, s[2], 40)
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "forest", 2, s[2], 38)
     for s in t3_trees:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "forest", 3, s[2], 32)
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "forest", 3, s[2], 32)
 
-    # 8. Hügelketten (Tier 2 & 3)
+    # 8. ALLE Hügelketten in Tier 1 (min_dist 22, bis 1850)
     all_hills = raw_by_kind.get("hill", [])
-    t2_hills = _spatial_subsample(all_hills, min_dist_1x=58.0, max_count=620, rng=rng)
-    used_hill_xy = {(round(s[0], 1), round(s[1], 1)) for s in t2_hills}
-    rem_hills = [s for s in all_hills if (round(s[0], 1), round(s[1], 1)) not in used_hill_xy]
-    t3_hills = _spatial_subsample(rem_hills, min_dist_1x=36.0, max_count=850, rng=rng)
-    for s in t2_hills:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "terrain", 2, s[2], 38)
-    for s in t3_hills:
-        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "terrain", 3, s[2], 28)
+    t1_hills = _spatial_subsample(all_hills, min_dist_1x=22.0, max_count=1850, rng=rng)
+    for s in t1_hills:
+        _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "terrain", 1, s[2], 36)
 
-    # 9. Elbentürme, Packeis & Spinnweben (Tier 2)
+    # 9. Sümpfe & Dünen: Kernbestand in Tier 1 (min_dist 28), Rest in Tier 3
+    for kind, t1_max, t3_max, prio in (
+        ("marsh", 950, 700, 34),
+        ("dune", 950, 500, 28),
+    ):
+        all_k = raw_by_kind.get(kind, [])
+        t1_k = _spatial_subsample(all_k, min_dist_1x=28.0, max_count=t1_max, rng=rng)
+        used_k = {(round(s[0], 1), round(s[1], 1)) for s in t1_k}
+        rem_k = [s for s in all_k if (round(s[0], 1), round(s[1], 1)) not in used_k]
+        t3_k = _spatial_subsample(rem_k, min_dist_1x=18.0, max_count=t3_max, rng=rng)
+        for s in t1_k:
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "biome_detail", 1, s[2], prio)
+        for s in t3_k:
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "biome_detail", 3, s[2], prio - 4)
+
+    # 10. Tier 2: Elbentürme, Packeis, Spinnweben, Mordor-Krater/-Spalten, tote Bäume, Wüsten-Mesas
     for kind, dist_v, max_c, prio in (
-        ("elven_spire", 14.0, 40, 60),
-        ("ice_floe", 52.0, 140, 42),
-        ("spiderweb", 36.0, 110, 44),
+        ("elven_spire", 10.0, 40, 62),
+        ("ice_floe", 28.0, 420, 42),
+        ("spiderweb", 24.0, 110, 44),
+        ("mordor_crack", 20.0, 150, 40),
+        ("mordor_pit", 20.0, 160, 40),
+        ("dead_tree", 20.0, 150, 36),
+        ("desert_mesa", 36.0, 140, 42),
     ):
         for s in _spatial_subsample(raw_by_kind.get(kind, []), min_dist_1x=dist_v, max_count=max_c, rng=rng):
-            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), _category_for_kind(kind), 2, s[2], prio)
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], _category_for_kind(kind), 2, s[2], prio)
 
-    # 10. Benannte Ruinen aus besiedlung.json (Tier 3, mit DE/EN Namen)
+    # 11. Benannte Ruinen, Grabhügel & Angmar-Türme (Tier 2, alle ~57 mit DE/EN Namen)
     named_ruin_sites = []
     if os.path.isfile(BESIEDLUNG_JSON):
         with open(BESIEDLUNG_JSON, encoding="utf-8") as f:
@@ -1169,20 +1227,17 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     for rk in ("ruin_arnor", "ruin_elven", "relic_ancient", "barrow_eriador", "barrow_rohan", "angmar_spire"):
         for s in raw_by_kind.get(rk, []):
             nde, nen = _nearest_ruin_name(s[0], s[1], named_ruin_sites)
-            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "ruin", 3, s[2], 62,
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "ruin", 2, s[2], 62,
                  name_de=nde, name_en=nen)
 
-    # 11. Regionaldörfer (Tier 3 = größere, Tier 4 = kleine Weiler)
+    # 12. ALLE Regionaldörfer (Tier <= 1 -> symbols.geojson Tier 2; Rest -> symbols_detail.geojson Tier 3)
     for vk in ("village", "village_shire", "village_rohan", "village_gondor", "village_harad", "village_rhun"):
-        lst = raw_by_kind.get(vk, [])
-        maj = [s for s in lst if s[5] <= 1]
-        min_v = [s for s in lst if s[5] >= 2]
-        for s in _spatial_subsample(maj, min_dist_1x=40.0, max_count=260, rng=rng):
-            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "village", 3, s[2], 54)
-        for s in _spatial_subsample(min_v, min_dist_1x=28.0, max_count=280, rng=rng):
-            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), "village", 4, s[2], 30)
+        for s in raw_by_kind.get(vk, []):
+            v_tier = 2 if s[5] <= 1 else 3
+            v_prio = 56 if v_tier == 2 else 46
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "village", v_tier, s[2], v_prio)
 
-    # 12. Kuratierte Kulturland-Felder aus kulturland.json (Tier 3)
+    # 13. Volle kuratierte Kulturland-Felder aus kulturland.json (Tier 3, symbols_detail.geojson)
     if os.path.isfile(KULTURLAND_JSON):
         with open(KULTURLAND_JSON, encoding="utf-8") as f:
             k_cfg = json.load(f)
@@ -1196,39 +1251,34 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
                 ys = [p[1] for p in poly]
                 x0_p, x1_p = min(xs), max(xs)
                 y0_p, y1_p = min(ys), max(ys)
-                step = max(20.0, float(z.get("cell_1x", 12.0)) * 2.2)
+                step = max(13.0, float(z.get("cell_1x", 12.0)) * 1.35)
                 added = 0
                 py_p = y0_p + step * 0.5
-                while py_p < y1_p and added < 16:
+                while py_p < y1_p and added < 180:
                     px_p = x0_p + step * 0.5
-                    while px_p < x1_p and added < 16:
-                        jx = px_p + float(rng.uniform(-step * 0.2, step * 0.2))
-                        jy = py_p + float(rng.uniform(-step * 0.2, step * 0.2))
+                    while px_p < x1_p and added < 180:
+                        jx = px_p + float(rng.uniform(-step * 0.22, step * 0.22))
+                        jy = py_p + float(rng.uniform(-step * 0.22, step * 0.22))
                         if _point_in_poly(jx, jy, poly):
                             var = int(rng.integers(0, 6))
-                            _add(jx, jy, _sprite_name_for("field_patch", var, sprite_keys),
-                                 "farmland", 3, float(rng.uniform(0.75, 1.0)), 34,
+                            _add(jx, jy, _sprite_name_for("field_patch", var, sprite_keys), "field_patch",
+                                 "farmland", 3, float(rng.uniform(0.76, 1.05)), 34,
                                  name_de=zde, name_en=zen)
                             added += 1
                         px_p += step
                     py_p += step
 
-    # 13. Biom- & Mordor-Details (Tier 3)
-    for kind, dist_v, max_c, prio in (
-        ("vineyard", 28.0, 65, 38),
-        ("oasis", 95.0, 75, 48),
-        ("desert_mesa", 72.0, 120, 42),
-        ("marsh", 38.0, 260, 36),
-        ("marsh_fallen", 24.0, 95, 44),
-        ("dune", 75.0, 220, 30),
-        ("mordor_crack", 38.0, 110, 40),
-        ("mordor_pit", 36.0, 115, 40),
-        ("dead_tree", 34.0, 130, 34),
+    # 14. Tier 3 Details: ALLE Weinberge, Oasen, Totensümpfe & Orklager (symbols_detail.geojson)
+    for kind, prio in (
+        ("vineyard", 40),
+        ("oasis", 48),
+        ("marsh_fallen", 46),
+        ("orc_camp", 44),
     ):
-        for s in _spatial_subsample(raw_by_kind.get(kind, []), min_dist_1x=dist_v, max_count=max_c, rng=rng):
-            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), _category_for_kind(kind), 3, s[2], prio)
+        for s in raw_by_kind.get(kind, []):
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], _category_for_kind(kind), 3, s[2], prio)
 
-    # 14. Mikro-POIs aus city_icons.py (ohne pygame!) (Tier 3)
+    # 15. Mikro-POIs aus city_icons.py (ohne pygame!) (Tier 3, symbols_detail.geojson)
     icon_map = {
         "village_dot": "icon_village_dot",
         "ford_mark": "icon_ford_mark",
@@ -1240,59 +1290,63 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     for c in _load_cities_without_pygame():
         ic_name = icon_map.get(c.get("kind"))
         if ic_name and ic_name in sprite_keys:
-            _add(float(c["x"]), float(c["y"]), ic_name, "poi", 3, 0.85, 66,
-                 name_de=c.get("de"), name_en=c.get("en"))
+            _add(float(c["x"]), float(c["y"]), ic_name, ic_name, "poi", 3, 0.85, 68,
+                 name_de=c.get("de"), name_en=c.get("en"), layer_override=3)
 
-    # 15. Feinste Nah-Details (Tier 4: Orklager, Felsen, Büsche, Gras)
+    # 16. Tier 4: Reiche Bodenstruktur im Nah-Detail (symbols_detail.geojson, ab 3.8x)
     for kind, dist_v, max_c, prio in (
-        ("orc_camp", 32.0, 125, 42),
-        ("rock", 52.0, 1150, 22),
-        ("bush", 64.0, 1000, 18),
-        ("grass", 76.0, 900, 14),
+        ("rock", 24.0, 3500, 22),
+        ("bush", 28.0, 3500, 18),
+        ("grass", 32.0, 2500, 14),
     ):
         for s in _spatial_subsample(raw_by_kind.get(kind, []), min_dist_1x=dist_v, max_count=max_c, rng=rng):
-            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), _category_for_kind(kind), 4, s[2], prio)
+            _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], _category_for_kind(kind), 4, s[2], prio)
 
-    # Sortieren nach Tier, dann Priorität absteigend, dann Y (Painter's Order Nord -> Süd)
-    features.sort(key=lambda ft: (ft["properties"]["tier"], -ft["properties"]["priority"], -ft["geometry"]["coordinates"][1]))
+    # Echte 2.5D Painter's-Order nach sort_key (Boden -> Hügel -> Berge/Wälder -> Landmarks, jeweils Nord -> Süd)
+    core_features.sort(key=lambda ft: ft["properties"]["sort_key"])
+    detail_features.sort(key=lambda ft: ft["properties"]["sort_key"])
 
-    # Automatische Vollständigkeitsprüfung: 100 % aller Sprite-Referenzen müssen existieren!
+    # Automatische Vollständigkeitsprüfung: 100 % aller Sprite-Referenzen aus BEIDEN Dateien müssen existieren!
     missing = used_sprites - sprite_keys
     if missing:
-        raise RuntimeError(f"FEHLENDE SPRITE-REFERENZEN in symbols.geojson: {sorted(missing)}")
+        raise RuntimeError(f"FEHLENDE SPRITE-REFERENZEN: {sorted(missing)}")
 
-    # In alle drei sprite@2x.json noch einmal gegenprüfen
     for mode in ALL_STYLES:
-        jpath = os.path.join(SPRITES_DIR, mode, "sprite@2x.json")
-        if os.path.isfile(jpath):
-            with open(jpath, encoding="utf-8") as f:
-                m_keys = set(json.load(f).keys())
-            miss_m = used_sprites - m_keys
-            if miss_m:
-                raise RuntimeError(f"In '{mode}/sprite@2x.json' fehlen Sprites: {sorted(miss_m)}")
+        for fname in ("sprite@2x.json", "sprite.json"):
+            jpath = os.path.join(SPRITES_DIR, mode, fname)
+            if os.path.isfile(jpath):
+                with open(jpath, encoding="utf-8") as f:
+                    m_keys = set(json.load(f).keys())
+                miss_m = used_sprites - m_keys
+                if miss_m:
+                    raise RuntimeError(f"In '{mode}/{fname}' fehlen Sprites: {sorted(miss_m)}")
 
     os.makedirs(WEB_VECTORS_DIR, exist_ok=True)
-    gj = {"type": "FeatureCollection", "features": features}
-    tmp_p = f"{SYMBOLS_GEOJSON}.tmp.{os.getpid()}"
-    with open(tmp_p, "w", encoding="utf-8") as f:
-        json.dump(gj, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp_p, SYMBOLS_GEOJSON)
+    for out_path, f_list, label in (
+        (SYMBOLS_GEOJSON, core_features, "symbols.geojson"),
+        (SYMBOLS_DETAIL_GEOJSON, detail_features, "symbols_detail.geojson"),
+    ):
+        gj = {"type": "FeatureCollection", "features": f_list}
+        tmp_p = f"{out_path}.tmp.{os.getpid()}"
+        with open(tmp_p, "w", encoding="utf-8") as f:
+            json.dump(gj, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp_p, out_path)
+        t_cnt = Counter(ft["properties"]["tier"] for ft in f_list)
+        c_cnt = Counter(ft["properties"]["cat"] for ft in f_list)
+        sz = os.path.getsize(out_path)
+        print(
+            f"  {label}: {len(f_list):,} Features, {sz / (1024 * 1024):.2f} MB | "
+            f"Tiers: {dict(sorted(t_cnt.items()))} | Cats: {dict(sorted(c_cnt.items()))}",
+            flush=True,
+        )
 
-    tier_counts = Counter(ft["properties"]["tier"] for ft in features)
-    cat_counts = Counter(ft["properties"]["cat"] for ft in features)
-    sz = os.path.getsize(SYMBOLS_GEOJSON)
     dt = time.perf_counter() - t0
-    print(
-        f"  symbols.geojson: {len(features):,} Features, {sz / (1024 * 1024):.2f} MB in {dt:.1f} s | "
-        f"Tiers: {dict(sorted(tier_counts.items()))} | 0 fehlende Sprites!",
-        flush=True,
-    )
-    print(f"  Kategorien: {dict(sorted(cat_counts.items()))}", flush=True)
+    print(f"  0 fehlende Sprites über beide Dateien ({len(used_sprites)} genutzte Sprites)! Fertig in {dt:.1f} s.", flush=True)
     return {
-        "total": len(features),
-        "bytes": sz,
-        "tiers": dict(sorted(tier_counts.items())),
-        "cats": dict(sorted(cat_counts.items())),
+        "core_total": len(core_features),
+        "detail_total": len(detail_features),
+        "core_bytes": os.path.getsize(SYMBOLS_GEOJSON),
+        "detail_bytes": os.path.getsize(SYMBOLS_DETAIL_GEOJSON),
         "missing_sprites": 0,
         "elapsed_s": round(dt, 1),
     }

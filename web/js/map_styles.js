@@ -1,10 +1,19 @@
 /**
  * MapLibre GL JS Stil-Definitionen für die High-Res Vektor-Mittelerde-Karte.
  *
- * Drei authentische Tolkien-Folio-Stile:
- *  - 'papier': Warmes Pergament, Eisengallustinte, gedeckte See- & Flussfarben
- *  - 'farbe':  Topografischer Farbatlas mit lebendigem Wasser & zarten Lasuren
- *  - 'nacht':  Tiefes Mitternachtsblau mit Antikgold-Linien & dezenten Gebietsfarben
+ * Drei authentische Tolkien-Folio-Stile (Vorbild: Pygame-Karte & Josh Puckett):
+ *  - 'papier': Warmes Pergament, Eisengallustinte, sanfte Aquarell-Lasuren
+ *  - 'farbe':  Topografischer Farbatlas mit leuchtendem Aquarell-Wasser
+ *  - 'nacht':  Tiefes Mitternachtsblau mit mattem Altgold & Schiefer-Küsten
+ *
+ * Kernprinzipien:
+ *  - Volle, überlappende Tolkien-Gebirge & Wälder (icon-allow-overlap: true,
+ *    icon-ignore-placement: true, 2.5D Painter's-Order via sort_key).
+ *  - Reine Ringkrieg-Außengrenzen (war_borders.geojson) & zarte Aquarell-Füllung
+ *    UNTER Flüssen, Küsten, Straßen, Gebirgen und Wäldern.
+ *  - 5 gestaffelte Kupferstich-Küstenwellen & Doppel-Küstenlinie.
+ *  - 3-Lagen-Aquarell-Flüsse (glow + casing + core, width_tier 1..4).
+ *  - Authentische Tolkien-Straßen als feine gepunktete/gestrichelte Sepia-Spuren.
  *
  * Verbindliche Verträge: web/contracts.md
  */
@@ -17,6 +26,7 @@ export const DEEP_SEA_COLORS = Object.freeze({
   nacht: "#121920",
 });
 
+// Flaches 4-Element-Array [w, s, e, n] für MapLibre v4.7.1 source_raster.bounds
 export const WORLD_BASE_BOUNDS = Object.freeze([
   -40.0,
   -26.501165,
@@ -32,9 +42,10 @@ export const LAYER_GROUPS = Object.freeze({
     "counties-fill",
     "counties-occupied-fill",
     "counties-occupied-border",
-    "counties-border",
-    "duchies-border",
-    "realms-border",
+    "war-borders-glow",
+    "war-borders-line",
+    "duchies-outline",
+    "counties-outline",
   ]),
   battles: Object.freeze([
     "battle-marches-line",
@@ -50,8 +61,8 @@ export const LAYER_GROUPS = Object.freeze({
     "sym-terrain-t0",
     "sym-terrain-t1",
     "sym-terrain-t2",
-    "sym-terrain-t3",
-    "sym-terrain-t4",
+    "sym-detail-t3",
+    "sym-detail-t4",
     "sym-hero-mountains",
     "sym-landmarks-major",
     "sym-landmarks-minor",
@@ -81,48 +92,51 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "sym-barad-dur",
   "sym-landmarks-major",
   "sym-landmarks-minor",
+  "sym-detail-t3",
   "counties-fill",
 ]);
 
 const STYLE_PALETTES = Object.freeze({
   papier: {
     deepSea: DEEP_SEA_COLORS.papier,
-    wave1: "rgba(56, 76, 72, 0.34)",
-    wave2: "rgba(62, 82, 78, 0.22)",
-    wave3: "rgba(70, 90, 86, 0.13)",
-    coastInner: "rgba(116, 94, 62, 0.16)",
-    coastLine: "#3c2f21",
-    coastGlow: "rgba(232, 220, 192, 0.28)",
-    lakeFill: "#8ea09a",
-    lakeLine: "rgba(56, 68, 64, 0.62)",
-    riverColor: "#5e7a7d",
-    riverCasing: "rgba(218, 210, 188, 0.32)",
-    countyBorder: "rgba(86, 68, 46, 0.26)",
-    duchyBorder: "rgba(76, 56, 36, 0.44)",
-    realmBorder: "rgba(56, 39, 24, 0.64)",
-    occupiedFill: "rgba(128, 34, 28, 0.14)",
-    occupiedBorder: "rgba(122, 32, 24, 0.68)",
-    hoverFill: "rgba(202, 162, 78, 0.14)",
+    waveColor: "#334744",
+    waveAlphaScale: 1.0,
+    coastLandShadow: "rgba(104, 80, 48, 0.24)",
+    coastLineOuter: "rgba(232, 220, 194, 0.44)",
+    coastLineInner: "#3a2b1d",
+    lakeFill: "#8ea6a2",
+    lakeLine: "rgba(48, 62, 58, 0.56)",
+    riverGlow: "rgba(72, 96, 98, 0.34)",
+    riverCasing: "#3f5355",
+    riverCore: "#8db0b2",
+    countyOutline: "rgba(92, 68, 42, 0.11)",
+    duchyOutline: "rgba(82, 58, 34, 0.14)",
+    warFillOpacity: 0.28,
+    warBorderGlowOpacity: 0.30,
+    warBorderLineOpacity: 0.84,
+    warBorderFallback: "#5c4328",
+    occupiedFill: "rgba(132, 34, 26, 0.11)",
+    occupiedBorder: "rgba(128, 34, 24, 0.56)",
+    hoverFill: "rgba(202, 162, 78, 0.13)",
     hoverLine: "rgba(128, 86, 26, 0.72)",
     selectLine: "#8a5a18",
-    roadHauptCasing: "rgba(226, 212, 180, 0.56)",
-    roadHaupt: "#6c4b2a",
-    roadNeben: "#7d5d3b",
-    roadPath: "#6c5236",
-    roadDashed: "#5b4834",
-    roadFortWall: "#483a2c",
-    moriaHallFill: "rgba(44, 34, 26, 0.74)",
-    moriaHallFillDeep: "rgba(54, 41, 30, 0.78)",
-    moriaHallLine: "rgba(214, 178, 108, 0.78)",
-    moriaPassage: "rgba(186, 148, 86, 0.78)",
-    moriaBridge: "#e2b85e",
-    moriaBridgeGlow: "rgba(255, 224, 148, 0.45)",
+    roadHauptCasing: "rgba(230, 216, 186, 0.52)",
+    roadHaupt: "#6a4826",
+    roadNeben: "rgba(106, 74, 42, 0.74)",
+    roadPath: "rgba(96, 68, 40, 0.64)",
+    roadDashed: "rgba(86, 62, 38, 0.60)",
+    roadFortWall: "#48392a",
+    moriaHallFill: "rgba(44, 34, 26, 0.76)",
+    moriaHallFillDeep: "rgba(54, 41, 30, 0.80)",
+    moriaHallLine: "rgba(218, 182, 112, 0.82)",
+    moriaPassage: "rgba(192, 154, 90, 0.82)",
+    moriaBridge: "#e4bc62",
+    moriaBridgeGlow: "rgba(255, 226, 152, 0.48)",
     moriaGateFill: "#d6ad5a",
     moriaGateStroke: "#2b2016",
     seaArtOpacity: 0.90,
-    terrainOpacity: 0.94,
-    landmarkOpacity: 0.98,
-    warFillAlphaScale: 0.88,
+    terrainOpacity: 0.96,
+    landmarkOpacity: 0.99,
     battleFree: "#2f6496",
     battleEnemy: "#9e342e",
     battleContested: "#8f6f36",
@@ -133,47 +147,49 @@ const STYLE_PALETTES = Object.freeze({
     marchGondor: "#355e94",
     relicFill: "#d4a448",
     relicRing: "#4d3618",
-    relicOuter: "rgba(232, 198, 118, 0.45)",
-    beaconRing: "rgba(236, 162, 62, 0.42)",
+    relicOuter: "rgba(232, 198, 118, 0.46)",
+    beaconRing: "rgba(236, 162, 62, 0.44)",
   },
   farbe: {
     deepSea: DEEP_SEA_COLORS.farbe,
-    wave1: "rgba(202, 228, 244, 0.34)",
-    wave2: "rgba(190, 220, 238, 0.22)",
-    wave3: "rgba(176, 210, 232, 0.13)",
-    coastInner: "rgba(58, 76, 56, 0.16)",
-    coastLine: "#28363c",
-    coastGlow: "rgba(208, 228, 236, 0.30)",
-    lakeFill: "#5c8eb0",
-    lakeLine: "rgba(38, 66, 86, 0.64)",
-    riverColor: "#4f84a8",
-    riverCasing: "rgba(196, 222, 236, 0.34)",
-    countyBorder: "rgba(68, 56, 40, 0.25)",
-    duchyBorder: "rgba(58, 46, 32, 0.46)",
-    realmBorder: "rgba(42, 30, 20, 0.66)",
-    occupiedFill: "rgba(146, 36, 28, 0.15)",
-    occupiedBorder: "rgba(138, 30, 22, 0.72)",
-    hoverFill: "rgba(244, 210, 112, 0.14)",
+    waveColor: "#cde6f6",
+    waveAlphaScale: 0.96,
+    coastLandShadow: "rgba(52, 74, 52, 0.22)",
+    coastLineOuter: "rgba(214, 234, 244, 0.42)",
+    coastLineInner: "#26363e",
+    lakeFill: "#5c94b8",
+    lakeLine: "rgba(34, 62, 82, 0.58)",
+    riverGlow: "rgba(38, 76, 102, 0.34)",
+    riverCasing: "#2d5876",
+    riverCore: "#7bb8d8",
+    countyOutline: "rgba(74, 56, 36, 0.11)",
+    duchyOutline: "rgba(62, 46, 30, 0.14)",
+    warFillOpacity: 0.30,
+    warBorderGlowOpacity: 0.32,
+    warBorderLineOpacity: 0.86,
+    warBorderFallback: "#4a3824",
+    occupiedFill: "rgba(148, 36, 26, 0.12)",
+    occupiedBorder: "rgba(140, 30, 22, 0.60)",
+    hoverFill: "rgba(244, 210, 112, 0.13)",
     hoverLine: "rgba(164, 112, 26, 0.78)",
     selectLine: "#a87018",
-    roadHauptCasing: "rgba(236, 224, 196, 0.56)",
-    roadHaupt: "#7b5328",
-    roadNeben: "#8c663a",
-    roadPath: "#6f5434",
-    roadDashed: "#5b4a34",
-    roadFortWall: "#453b32",
-    moriaHallFill: "rgba(38, 32, 28, 0.74)",
-    moriaHallFillDeep: "rgba(48, 38, 32, 0.80)",
-    moriaHallLine: "rgba(232, 190, 108, 0.84)",
-    moriaPassage: "rgba(204, 160, 88, 0.82)",
-    moriaBridge: "#f0c45e",
-    moriaBridgeGlow: "rgba(255, 228, 146, 0.50)",
+    roadHauptCasing: "rgba(238, 226, 198, 0.54)",
+    roadHaupt: "#744b22",
+    roadNeben: "rgba(116, 78, 40, 0.76)",
+    roadPath: "rgba(98, 68, 36, 0.66)",
+    roadDashed: "rgba(86, 62, 36, 0.62)",
+    roadFortWall: "#453930",
+    moriaHallFill: "rgba(38, 32, 28, 0.76)",
+    moriaHallFillDeep: "rgba(48, 38, 32, 0.82)",
+    moriaHallLine: "rgba(234, 192, 110, 0.86)",
+    moriaPassage: "rgba(208, 164, 92, 0.84)",
+    moriaBridge: "#f0c660",
+    moriaBridgeGlow: "rgba(255, 228, 146, 0.52)",
     moriaGateFill: "#e4b85a",
     moriaGateStroke: "#241d16",
     seaArtOpacity: 0.90,
-    terrainOpacity: 0.95,
-    landmarkOpacity: 0.98,
-    warFillAlphaScale: 0.92,
+    terrainOpacity: 0.96,
+    landmarkOpacity: 0.99,
     battleFree: "#2c6ea8",
     battleEnemy: "#b33830",
     battleContested: "#a88234",
@@ -189,42 +205,44 @@ const STYLE_PALETTES = Object.freeze({
   },
   nacht: {
     deepSea: DEEP_SEA_COLORS.nacht,
-    wave1: "rgba(116, 152, 182, 0.24)",
-    wave2: "rgba(96, 132, 162, 0.16)",
-    wave3: "rgba(80, 112, 142, 0.10)",
-    coastInner: "rgba(8, 12, 18, 0.34)",
-    coastLine: "#8d9aa8",
-    coastGlow: "rgba(130, 164, 196, 0.18)",
-    lakeFill: "#1a2b3c",
-    lakeLine: "rgba(118, 152, 182, 0.42)",
-    riverColor: "#5880a2",
-    riverCasing: "rgba(14, 22, 32, 0.45)",
-    countyBorder: "rgba(182, 156, 108, 0.16)",
-    duchyBorder: "rgba(198, 168, 110, 0.28)",
-    realmBorder: "rgba(218, 184, 116, 0.48)",
-    occupiedFill: "rgba(188, 54, 42, 0.18)",
-    occupiedBorder: "rgba(218, 88, 68, 0.68)",
-    hoverFill: "rgba(232, 194, 108, 0.14)",
+    waveColor: "#7ca2c0",
+    waveAlphaScale: 0.66,
+    coastLandShadow: "rgba(6, 10, 16, 0.42)",
+    coastLineOuter: "rgba(182, 154, 102, 0.24)",
+    coastLineInner: "#a89d86",
+    lakeFill: "#1a2d40",
+    lakeLine: "rgba(128, 164, 194, 0.42)",
+    riverGlow: "rgba(14, 24, 36, 0.48)",
+    riverCasing: "#27445e",
+    riverCore: "#6da0c4",
+    countyOutline: "rgba(198, 170, 116, 0.11)",
+    duchyOutline: "rgba(208, 178, 120, 0.14)",
+    warFillOpacity: 0.24,
+    warBorderGlowOpacity: 0.28,
+    warBorderLineOpacity: 0.78,
+    warBorderFallback: "#c8a462",
+    occupiedFill: "rgba(190, 52, 40, 0.14)",
+    occupiedBorder: "rgba(218, 88, 68, 0.58)",
+    hoverFill: "rgba(232, 194, 108, 0.13)",
     hoverLine: "rgba(236, 196, 104, 0.78)",
     selectLine: "#e8be62",
-    roadHauptCasing: "rgba(14, 18, 26, 0.65)",
+    roadHauptCasing: "rgba(14, 18, 26, 0.62)",
     roadHaupt: "#c8a362",
-    roadNeben: "#a88b58",
-    roadPath: "#9a825a",
-    roadDashed: "#8c7a5c",
-    roadFortWall: "#9b9384",
-    moriaHallFill: "rgba(26, 22, 18, 0.84)",
-    moriaHallFillDeep: "rgba(34, 28, 22, 0.88)",
-    moriaHallLine: "rgba(242, 200, 112, 0.88)",
-    moriaPassage: "rgba(222, 178, 96, 0.84)",
+    roadNeben: "rgba(188, 156, 102, 0.68)",
+    roadPath: "rgba(176, 148, 100, 0.58)",
+    roadDashed: "rgba(164, 140, 98, 0.56)",
+    roadFortWall: "#9b9282",
+    moriaHallFill: "rgba(24, 20, 16, 0.86)",
+    moriaHallFillDeep: "rgba(32, 26, 20, 0.90)",
+    moriaHallLine: "rgba(244, 202, 114, 0.90)",
+    moriaPassage: "rgba(224, 180, 98, 0.86)",
     moriaBridge: "#f6cf6e",
-    moriaBridgeGlow: "rgba(255, 224, 132, 0.62)",
+    moriaBridgeGlow: "rgba(255, 224, 132, 0.64)",
     moriaGateFill: "#ecc266",
     moriaGateStroke: "#161412",
-    seaArtOpacity: 0.78,
-    terrainOpacity: 0.88,
-    landmarkOpacity: 0.96,
-    warFillAlphaScale: 0.74,
+    seaArtOpacity: 0.80,
+    terrainOpacity: 0.90,
+    landmarkOpacity: 0.97,
     battleFree: "#4e92cc",
     battleEnemy: "#d45046",
     battleContested: "#d0a44e",
@@ -244,14 +262,28 @@ function getPalette(styleName) {
   return STYLE_PALETTES[styleName] || STYLE_PALETTES.papier;
 }
 
-function rgbaFromArray(arr, alphaScale = 1.0, fallback = "rgba(0,0,0,0)") {
+function solidRgb(arr, fallback = "rgb(140, 112, 68)") {
   if (!Array.isArray(arr) || arr.length < 3) return fallback;
   const r = Math.max(0, Math.min(255, Math.round(arr[0])));
   const g = Math.max(0, Math.min(255, Math.round(arr[1])));
   const b = Math.max(0, Math.min(255, Math.round(arr[2])));
-  const rawA = arr.length >= 4 ? (arr[3] > 1 ? arr[3] / 255 : arr[3]) : 0.25;
-  const a = Math.max(0, Math.min(1, rawA * alphaScale));
-  return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/**
+ * Normalisiert die Alpha-Gewichtung der Fraktions-Aquarelllasur, sodass
+ * `counties-fill` über seine Layer-`fill-opacity` (0.24..0.30) zart und
+ * harmonisch *hinter* den Bergen, Wäldern und Flüssen leuchtet.
+ */
+function washRgbaFromArray(arr, fallback = "rgba(0,0,0,0)") {
+  if (!Array.isArray(arr) || arr.length < 3) return fallback;
+  const r = Math.max(0, Math.min(255, Math.round(arr[0])));
+  const g = Math.max(0, Math.min(255, Math.round(arr[1])));
+  const b = Math.max(0, Math.min(255, Math.round(arr[2])));
+  const rawA = arr.length >= 4 ? (arr[3] > 1 ? arr[3] / 255 : arr[3]) : 0.18;
+  // Relative Stärke erhalten (z. B. Mordor > Gondor > Rohan > Freie Völker)
+  const rel = Math.max(0.42, Math.min(1.0, rawA / 0.22));
+  return `rgba(${r}, ${g}, ${b}, ${rel.toFixed(3)})`;
 }
 
 function resolveOrigin() {
@@ -263,26 +295,21 @@ function resolveOrigin() {
 
 /**
  * Erzeugt eine MapLibre `match`-Expression für die dynamische Ringkrieg-Färbung
- * auf `counties` (Fill-Layer).
- *
- * MapLibre fordert bei `match` mindestens ein Paar und einen Fallback-Wert.
+ * auf `counties-fill` (sanfte Aquarell-Lasur).
  */
 export function buildWarColorExpression(phase, factions, styleName = "papier") {
-  const pal = getPalette(styleName);
+  const _pal = getPalette(styleName);
   const facMap = factions || {};
   const factionColors = {};
   for (const [fid, fdef] of Object.entries(facMap)) {
-    factionColors[fid] = rgbaFromArray(fdef?.fill, pal.warFillAlphaScale, "rgba(0,0,0,0)");
+    factionColors[fid] = washRgbaFromArray(fdef?.fill, "rgba(0,0,0,0)");
   }
 
   const cf = phase?.county_factions || {};
-  const entries = Object.entries(cf);
   const pairs = [];
-  for (const [titleKey, facId] of entries) {
+  for (const [titleKey, facId] of Object.entries(cf)) {
     const col = factionColors[facId];
-    if (col) {
-      pairs.push(titleKey, col);
-    }
+    if (col) pairs.push(titleKey, col);
   }
 
   const baseFallback = (() => {
@@ -301,15 +328,29 @@ export function buildWarColorExpression(phase, factions, styleName = "papier") {
 }
 
 /**
+ * Fraktions-Farbausdruck für reine Ringkrieg-Außengrenzen (`war_borders.geojson`).
+ */
+export function buildWarBorderFactionColorExpression(factions, styleName = "papier") {
+  const pal = getPalette(styleName);
+  const facMap = factions || {};
+  const pairs = [];
+  for (const [fid, fdef] of Object.entries(facMap)) {
+    const rgb = solidRgb(fdef?.border, pal.warBorderFallback);
+    pairs.push(fid, rgb);
+  }
+  if (pairs.length === 0) return pal.warBorderFallback;
+  return ["match", ["get", "faction"], ...pairs, pal.warBorderFallback];
+}
+
+/**
  * Optionaler Randfarben-Ausdruck für feine Grafschaftsgrenzen nach Fraktion.
  */
 export function buildWarBorderExpression(phase, factions, styleName = "papier") {
   const pal = getPalette(styleName);
   const facMap = factions || {};
-  const alphaScale = styleName === "nacht" ? 0.42 : 0.34;
   const factionBorders = {};
   for (const [fid, fdef] of Object.entries(facMap)) {
-    factionBorders[fid] = rgbaFromArray(fdef?.border, alphaScale, pal.countyBorder);
+    factionBorders[fid] = washRgbaFromArray(fdef?.border, pal.countyOutline);
   }
   const cf = phase?.county_factions || {};
   const pairs = [];
@@ -317,8 +358,8 @@ export function buildWarBorderExpression(phase, factions, styleName = "papier") 
     const col = factionBorders[facId];
     if (col) pairs.push(titleKey, col);
   }
-  if (pairs.length === 0) return pal.countyBorder;
-  return ["match", ["get", "title_key"], ...pairs, pal.countyBorder];
+  if (pairs.length === 0) return pal.countyOutline;
+  return ["match", ["get", "title_key"], ...pairs, pal.countyOutline];
 }
 
 /**
@@ -441,14 +482,18 @@ const TERRAIN_CATS = [
   "detail",
 ];
 
-const TERRAIN_ICON_SIZE = [
+// Welt-proportionale High-Res Sprite-Skalierung (exakt wie Pygame 0.4×–2.5×, sanft gedämpft bis 12×)
+const WORLD_ICON_SIZE = [
   "interpolate",
-  ["linear"],
+  ["exponential", 2],
   ["zoom"],
-  3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.20],
-  5.20, ["*", ["coalesce", ["get", "scale"], 1], 0.50],
-  6.20, ["*", ["coalesce", ["get", "scale"], 1], 0.92],
-  8.80, ["*", ["coalesce", ["get", "scale"], 1], 1.60],
+  3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.155],
+  4.88, ["*", ["coalesce", ["get", "scale"], 1], 0.41],
+  5.20, ["*", ["coalesce", ["get", "scale"], 1], 0.51],
+  6.20, ["*", ["coalesce", ["get", "scale"], 1], 1.00],
+  7.20, ["*", ["coalesce", ["get", "scale"], 1], 1.90],
+  8.50, ["*", ["coalesce", ["get", "scale"], 1], 2.75],
+  10.0, ["*", ["coalesce", ["get", "scale"], 1], 3.25],
 ];
 
 const SEA_VIGNETTE_ICON_SIZE = [
@@ -456,11 +501,32 @@ const SEA_VIGNETTE_ICON_SIZE = [
   ["exponential", 2],
   ["zoom"],
   3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.153],
+  4.88, ["*", ["coalesce", ["get", "scale"], 1], 0.405],
   6.20, ["*", ["coalesce", ["get", "scale"], 1], 1.02],
   7.37, ["*", ["coalesce", ["get", "scale"], 1], 2.30],
 ];
 
-const SYMBOL_SORT_KEY = ["-", 100, ["coalesce", ["get", "priority"], 0]];
+// 2.5D Painter's-Order: nutzt `sort_key` (Nord→Süd & Boden→Hügel→Berge→Landmarks), Fallback auf priority
+const SYMBOL_SORT_KEY = [
+  "coalesce",
+  ["get", "sort_key"],
+  ["-", 100, ["coalesce", ["get", "priority"], 0]],
+];
+
+const COAST_WAVES = [
+  { id: "coast-wave-5", kind: "wave_5", opacity: 0.05, w0: 0.68, w1: 0.86 },
+  { id: "coast-wave-4", kind: "wave_4", opacity: 0.10, w0: 0.72, w1: 0.92 },
+  { id: "coast-wave-3", kind: "wave_3", opacity: 0.18, w0: 0.75, w1: 0.98 },
+  { id: "coast-wave-2", kind: "wave_2", opacity: 0.28, w0: 0.80, w1: 1.05 },
+  { id: "coast-wave-1", kind: "wave_1", opacity: 0.42, w0: 0.85, w1: 1.15 },
+];
+
+const RIVER_TIERS = [
+  { tier: 4, minzoom: 3.0, fadeEnd: 3.3, glow: [1.8, 3.6, 7.2, 12.0], casing: [1.25, 2.5, 5.2, 8.8], core: [0.75, 1.55, 3.4, 6.2] },
+  { tier: 3, minzoom: 3.6, fadeEnd: 4.1, glow: [1.5, 3.0, 6.0, 10.2], casing: [1.0, 2.0, 4.2, 7.2], core: [0.60, 1.25, 2.8, 5.0] },
+  { tier: 2, minzoom: 4.6, fadeEnd: 5.15, glow: [1.2, 2.2, 4.0, 6.8], casing: [0.80, 1.45, 2.7, 4.6], core: [0.48, 0.92, 1.85, 3.2] },
+  { tier: 1, minzoom: 6.1, fadeEnd: 6.6, glow: [0.95, 1.65, 2.8, 4.4], casing: [0.62, 1.05, 1.85, 2.9], core: [0.38, 0.68, 1.25, 2.0] },
+];
 
 /**
  * Erstellt das vollständige MapLibre-Style-Objekt für 'papier' | 'farbe' | 'nacht'.
@@ -473,6 +539,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
   const initialPhase = world?.war_timeline?.phases?.[0] || null;
   const factions = world?.war_timeline?.factions || {};
   const warFillExpr = buildWarColorExpression(initialPhase, factions, safeStyle);
+  const warBorderColorExpr = buildWarBorderFactionColorExpression(factions, safeStyle);
 
   const sources = {
     "relief-base": {
@@ -495,9 +562,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "geojson",
       data: `${origin}/data/rivers.geojson`,
     },
-    realms: {
+    war_borders: {
       type: "geojson",
-      data: `${origin}/data/realms.geojson`,
+      data: `${origin}/data/war_borders.geojson`,
     },
     duchies: {
       type: "geojson",
@@ -519,6 +586,10 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "geojson",
       data: `${origin}/data/symbols.geojson`,
     },
+    symbols_detail: {
+      type: "geojson",
+      data: `${origin}/data/symbols_detail.geojson`,
+    },
     "battles-src": {
       type: "geojson",
       data: buildBattlesGeoJSON(world),
@@ -537,13 +608,58 @@ export function buildMapStyle(styleName = "papier", world = null) {
     },
   };
 
-  const terrainTierConfigs = [
-    { id: "sym-terrain-t0", tier: 0, minzoom: 3.0 },
-    { id: "sym-terrain-t1", tier: 1, minzoom: 4.88 },
-    { id: "sym-terrain-t2", tier: 2, minzoom: 5.69 },
-    { id: "sym-terrain-t3", tier: 3, minzoom: 6.52 },
-    { id: "sym-terrain-t4", tier: 4, minzoom: 7.52 },
-  ];
+  const riverLayers = [];
+  for (const rt of RIVER_TIERS) {
+    const fadeExpr = rt.minzoom <= 3.0
+      ? 1.0
+      : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 1.0];
+    const glowOpacityExpr = rt.minzoom <= 3.0
+      ? 0.22
+      : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 0.22];
+
+    riverLayers.push(
+      {
+        id: `rivers-t${rt.tier}-glow`,
+        type: "line",
+        source: "rivers",
+        minzoom: rt.minzoom,
+        filter: ["==", ["get", "width_tier"], rt.tier],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": pal.riverGlow,
+          "line-blur": 1.5,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.glow[0], 5.2, rt.glow[1], 7.4, rt.glow[2], 10.2, rt.glow[3]],
+          "line-opacity": glowOpacityExpr,
+        },
+      },
+      {
+        id: `rivers-t${rt.tier}-casing`,
+        type: "line",
+        source: "rivers",
+        minzoom: rt.minzoom,
+        filter: ["==", ["get", "width_tier"], rt.tier],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": pal.riverCasing,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.casing[0], 5.2, rt.casing[1], 7.4, rt.casing[2], 10.2, rt.casing[3]],
+          "line-opacity": fadeExpr,
+        },
+      },
+      {
+        id: `rivers-t${rt.tier}-core`,
+        type: "line",
+        source: "rivers",
+        minzoom: rt.minzoom,
+        filter: ["==", ["get", "width_tier"], rt.tier],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": pal.riverCore,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.core[0], 5.2, rt.core[1], 7.4, rt.core[2], 10.2, rt.core[3]],
+          "line-opacity": fadeExpr,
+        },
+      },
+    );
+  }
 
   const layers = [
     // 1. Tiefmeer-Hintergrund exakt aus meta.json
@@ -567,65 +683,42 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 3. Gestaffelte Küstenwellen im Meer
-    {
-      id: "coast-wave-3",
+    // 3. 5 gestaffelte Kupferstich-Küstenwellen im Meer
+    ...COAST_WAVES.map((w) => ({
+      id: w.id,
       type: "line",
       source: "coastline",
-      filter: ["==", ["get", "kind"], "wave_3"],
+      filter: ["==", ["get", "kind"], w.kind],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": pal.wave3,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.55, 6.0, 0.95, 9.5, 1.5],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 3.0, 0.55, 5.2, 0.95, 9.5, 0.72],
+        "line-color": pal.waveColor,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
+        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
       },
-    },
-    {
-      id: "coast-wave-2",
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], "wave_2"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.wave2,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.65, 6.0, 1.15, 9.5, 1.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 3.0, 0.65, 5.2, 1.0, 9.5, 0.8],
-      },
-    },
-    {
-      id: "coast-wave-1",
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], "wave_1"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.wave1,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.8, 6.0, 1.35, 9.5, 2.2],
-      },
-    },
+    })),
 
-    // 4. Subtile innere Küstenschattierung auf der Landmasse
+    // 4. Subtile warme innere Küstenschattierung auf der Landmasse
     {
-      id: "coast-land-inner",
+      id: "coast-land-shadow",
       type: "line",
       source: "coastline",
       filter: ["==", ["get", "kind"], "land"],
       layout: { "line-join": "round" },
       paint: {
-        "line-color": pal.coastInner,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 2.0, 5.5, 4.5, 9.0, 8.5],
-        "line-blur": ["interpolate", ["linear"], ["zoom"], 3.0, 1.2, 6.0, 3.0, 9.0, 5.5],
+        "line-color": pal.coastLandShadow,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 2.2, 5.5, 5.2, 9.2, 9.8],
+        "line-blur": ["interpolate", ["linear"], ["zoom"], 3.0, 1.8, 6.0, 3.8, 9.2, 6.5],
       },
     },
 
-    // 5. Dynamische Ringkrieg-Färbung (zugleich Regions-Hit-Layer)
+    // 5. Sanfte Aquarell-Fraktionslasur (UNTER Flüssen, Küsten, Straßen, Bergen & Wäldern!)
     {
       id: "counties-fill",
       type: "fill",
       source: "counties",
       paint: {
         "fill-color": warFillExpr,
-        "fill-opacity": 1.0,
+        "fill-opacity": pal.warFillOpacity,
         "fill-antialias": false,
       },
     },
@@ -638,6 +731,74 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "fill-color": pal.occupiedFill,
         "fill-opacity": 1.0,
         "fill-antialias": false,
+      },
+    },
+
+    // 6. Reine Ringkrieg-Außengrenzen (war_borders.geojson) — KEINE statischen Kasten-Realms!
+    {
+      id: "war-borders-glow",
+      type: "line",
+      source: "war_borders",
+      filter: ["==", ["get", "phase_idx"], 0],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": warBorderColorExpr,
+        "line-blur": 3.5,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 4.5, 5.4, 7.0, 8.2, 10.5, 10.5, 12.5],
+        "line-opacity": pal.warBorderGlowOpacity,
+      },
+    },
+    {
+      id: "war-borders-line",
+      type: "line",
+      source: "war_borders",
+      filter: ["==", ["get", "phase_idx"], 0],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": warBorderColorExpr,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.3, 5.4, 1.85, 8.2, 2.35, 10.5, 2.6],
+        "line-opacity": pal.warBorderLineOpacity,
+      },
+    },
+
+    // 7. Besetzungsrand, Hover/Select & hauchzarte historische Unterteilungen (nur tief im Zoom)
+    {
+      id: "counties-occupied-border",
+      type: "line",
+      source: "counties",
+      minzoom: 4.8,
+      filter: ["in", ["get", "title_key"], ["literal", []]],
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": pal.occupiedBorder,
+        "line-dasharray": [3, 2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.8, 0.85, 7.2, 1.4, 9.5, 2.0],
+      },
+    },
+    {
+      id: "duchies-outline",
+      type: "line",
+      source: "duchies",
+      minzoom: 6.5,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": pal.duchyOutline,
+        "line-dasharray": [3.5, 2.5],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6.5, 0.65, 8.5, 1.0, 10.5, 1.3],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0.0, 6.9, 1.0],
+      },
+    },
+    {
+      id: "counties-outline",
+      type: "line",
+      source: "counties",
+      minzoom: 7.3,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": pal.countyOutline,
+        "line-dasharray": [1.2, 2.2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 7.3, 0.55, 9.0, 0.85, 10.5, 1.1],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 7.3, 0.0, 7.65, 1.0],
       },
     },
     {
@@ -656,8 +817,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.hoverLine,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.0, 6.5, 1.7, 9.5, 2.4],
-        "line-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.9, 0.0],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.0, 6.5, 1.65, 9.5, 2.3],
+        "line-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.88, 0.0],
       },
     },
     {
@@ -667,12 +828,12 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.selectLine,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.6, 6.5, 2.4, 9.5, 3.2],
-        "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.95, 0.0],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.5, 6.5, 2.3, 9.5, 3.0],
+        "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.94, 0.0],
       },
     },
 
-    // 6. Seen & breite Flussmündungen
+    // 8. Seen & breite Flussmündungen
     {
       id: "lakes-fill",
       type: "fill",
@@ -689,222 +850,122 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.lakeLine,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.45, 6.0, 0.9, 9.5, 1.6],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.45, 6.0, 0.9, 9.5, 1.55],
       },
     },
 
-    // 7. Flüsse (4.373 Vektorläufe, nach width_tier gestaffelt)
-    {
-      id: "rivers-t3-casing",
-      type: "line",
-      source: "rivers",
-      minzoom: 3.0,
-      filter: ["==", ["get", "width_tier"], 3],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.riverCasing,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.4, 5.2, 2.9, 7.2, 5.4, 10.0, 9.2],
-      },
-    },
-    {
-      id: "rivers-t3",
-      type: "line",
-      source: "rivers",
-      minzoom: 3.0,
-      filter: ["==", ["get", "width_tier"], 3],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.riverColor,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.85, 7.2, 3.6, 10.0, 6.4],
-      },
-    },
-    {
-      id: "rivers-t2",
-      type: "line",
-      source: "rivers",
-      minzoom: 4.75,
-      filter: ["==", ["get", "width_tier"], 2],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.riverColor,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.75, 0.65, 6.2, 1.25, 8.0, 2.2, 10.0, 3.6],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.75, 0.0, 5.25, 0.88, 9.0, 0.96],
-      },
-    },
-    {
-      id: "rivers-t1",
-      type: "line",
-      source: "rivers",
-      minzoom: 6.45,
-      filter: ["==", ["get", "width_tier"], 1],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.riverColor,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.45, 0.55, 7.8, 1.05, 10.0, 1.9],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.45, 0.0, 6.95, 0.78, 9.0, 0.92],
-      },
-    },
+    // 9. 3-Lagen-Aquarell-Flüsse (glow + casing + core, width_tier 4..1)
+    ...riverLayers,
 
-    // 8. Gestochen scharfe Küstenlinie (bis 12x messerscharf)
+    // 10. Doppel-Küstenlinie (weicher Außenrand + präzise Tinte / mattes Altgold in 'nacht')
     {
-      id: "coast-glow",
+      id: "coast-line-outer",
       type: "line",
       source: "coastline",
       filter: ["==", ["get", "kind"], "land"],
       layout: { "line-join": "round" },
       paint: {
-        "line-color": pal.coastGlow,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.6, 6.0, 2.6, 9.5, 4.0],
+        "line-color": pal.coastLineOuter,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.8, 5.5, 2.9, 8.5, 4.2, 10.5, 5.0],
       },
     },
     {
-      id: "coast-line",
+      id: "coast-line-inner",
       type: "line",
       source: "coastline",
       filter: ["==", ["get", "kind"], "land"],
       layout: { "line-join": "round" },
       paint: {
-        "line-color": pal.coastLine,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.25, 7.5, 1.75, 10.5, 2.55],
+        "line-color": pal.coastLineInner,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.25, 7.5, 1.75, 10.5, 2.45],
       },
     },
 
-    // 9. Hierarchische Grenzen (Grafschaften → Herzogtümer → Reiche)
-    {
-      id: "counties-occupied-border",
-      type: "line",
-      source: "counties",
-      minzoom: 4.5,
-      filter: ["in", ["get", "title_key"], ["literal", []]],
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.occupiedBorder,
-        "line-dasharray": [3, 2],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.9, 6.8, 1.5, 9.5, 2.2],
-      },
-    },
-    {
-      id: "counties-border",
-      type: "line",
-      source: "counties",
-      minzoom: 6.52,
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.countyBorder,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.52, 0.55, 8.2, 0.95, 10.5, 1.35],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.52, 0.0, 6.9, 0.88],
-      },
-    },
-    {
-      id: "duchies-border",
-      type: "line",
-      source: "duchies",
-      minzoom: 5.69,
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.duchyBorder,
-        "line-dasharray": [4, 2.5],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.69, 0.85, 7.5, 1.35, 10.0, 1.9],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.69, 0.0, 6.05, 0.9],
-      },
-    },
-    {
-      id: "realms-border",
-      type: "line",
-      source: "realms",
-      minzoom: 3.0,
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.realmBorder,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.95, 5.2, 1.45, 7.8, 2.05, 10.5, 2.7],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 3.0, 0.65, 5.2, 0.88, 9.0, 0.95],
-      },
-    },
-
-    // 10. Straßen & Mikro-Linien (Doppel- & Strichlinien, bis 12x scharf)
+    // 11. Authentische Tolkien-/Josh-Straßen (feine Pergament-Spuren & Punkt-/Strichlinien)
     {
       id: "roads-fort-wall",
       type: "line",
       source: "roads",
-      minzoom: 6.45,
+      minzoom: 6.3,
       filter: ["==", ["get", "kind"], "fort_wall"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadFortWall,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.45, 1.4, 8.2, 2.4, 10.5, 3.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.45, 0.0, 6.75, 0.92],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6.3, 1.15, 8.2, 2.0, 10.5, 3.0],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.3, 0.0, 6.65, 0.88],
       },
     },
     {
       id: "roads-dashed",
       type: "line",
       source: "roads",
-      minzoom: 6.45,
+      minzoom: 6.3,
       filter: ["==", ["get", "kind"], "dashed"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadDashed,
-        "line-dasharray": [4, 3],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.45, 0.9, 8.5, 1.55, 10.5, 2.2],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.45, 0.0, 6.8, 0.82],
+        "line-dasharray": [2.8, 2.4],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6.3, 0.72, 8.5, 1.15, 10.5, 1.65],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.3, 0.0, 6.65, 0.80],
       },
     },
     {
       id: "roads-path",
       type: "line",
       source: "roads",
-      minzoom: 6.45,
+      minzoom: 6.2,
       filter: ["==", ["get", "kind"], "path"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadPath,
-        "line-dasharray": [1.5, 2.2],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6.45, 0.9, 8.5, 1.6, 10.5, 2.4],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.45, 0.0, 6.8, 0.86],
+        "line-dasharray": [0.8, 1.8],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6.2, 0.72, 8.5, 1.15, 10.5, 1.6],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.2, 0.0, 6.6, 0.84],
       },
     },
     {
       id: "roads-neben",
       type: "line",
       source: "roads",
-      minzoom: 5.5,
+      minzoom: 5.4,
       filter: ["==", ["get", "kind"], "neben"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadNeben,
-        "line-dasharray": [5, 2.5],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.5, 0.85, 7.2, 1.45, 10.0, 2.3],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.5, 0.0, 5.9, 0.85],
+        "line-dasharray": [1.4, 2.1],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.4, 0.72, 7.4, 1.12, 10.0, 1.65],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.4, 0.0, 5.85, 0.82],
       },
     },
     {
       id: "roads-haupt-casing",
       type: "line",
       source: "roads",
-      minzoom: 4.7,
+      minzoom: 4.65,
       filter: ["==", ["get", "kind"], "haupt"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadHauptCasing,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.7, 2.0, 6.5, 3.3, 9.0, 5.0, 10.5, 6.2],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.7, 0.0, 5.1, 0.9],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.65, 1.75, 6.6, 2.75, 9.2, 3.9, 10.5, 4.6],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.65, 0.0, 5.1, 0.86],
       },
     },
     {
       id: "roads-haupt",
       type: "line",
       source: "roads",
-      minzoom: 4.7,
+      minzoom: 4.65,
       filter: ["==", ["get", "kind"], "haupt"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadHaupt,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.7, 0.95, 6.5, 1.65, 9.0, 2.55, 10.5, 3.3],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.7, 0.0, 5.1, 0.92],
+        "line-dasharray": [3.2, 2.2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.65, 0.85, 6.6, 1.32, 9.2, 1.85, 10.5, 2.25],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.65, 0.0, 5.1, 0.88],
       },
     },
 
-    // 11. Moria-Innenkammern, Gänge, Brücke von Khazad-dûm & Tore
+    // 12. Moria-Innenkammern, Gänge, Brücke von Khazad-dûm & Tore
     {
       id: "moria-hall-fill-p1",
       type: "fill",
@@ -1023,7 +1084,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 12. High-Res GPU-Sprites: Gruppe 1 – Meer-Illustrationen & Vignetten (weltgekoppelt!)
+    // 13. High-Res GPU-Sprites: Meer-Illustrationen & Vignetten (weltgekoppelt, überlappend)
     {
       id: "sym-sea-vignette",
       type: "symbol",
@@ -1050,32 +1111,108 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 13. High-Res GPU-Sprites: Gruppe 2 – Gelände, Wälder, Gebirge, Dörfer (tier 0..4)
-    ...terrainTierConfigs.map(({ id, tier, minzoom }) => ({
-      id,
+    // 14. VOLLE, ÜBERLAPPENDE TOLKIEN-GEBIRGE, WÄLDER, HÜGEL & DÖRFER (2.5D Painter's-Order!)
+    {
+      id: "sym-terrain-t0",
       type: "symbol",
       source: "symbols",
-      minzoom,
+      minzoom: 3.0,
       filter: [
         "all",
-        ["==", ["get", "tier"], tier],
+        ["==", ["get", "tier"], 0],
         ["in", ["get", "cat"], ["literal", TERRAIN_CATS]],
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": TERRAIN_ICON_SIZE,
-        "icon-padding": 1,
-        "icon-allow-overlap": false,
+        "icon-size": WORLD_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": tier === 0
-          ? pal.terrainOpacity
-          : ["interpolate", ["linear"], ["zoom"], minzoom, 0.0, minzoom + 0.32, pal.terrainOpacity],
+        "icon-opacity": pal.terrainOpacity,
       },
-    })),
+    },
+    {
+      id: "sym-terrain-t1",
+      type: "symbol",
+      source: "symbols",
+      minzoom: 4.6,
+      filter: [
+        "all",
+        ["==", ["get", "tier"], 1],
+        ["in", ["get", "cat"], ["literal", TERRAIN_CATS]],
+      ],
+      layout: {
+        "icon-image": ["get", "sprite"],
+        "icon-size": WORLD_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "symbol-sort-key": SYMBOL_SORT_KEY,
+      },
+      paint: {
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.6, 0.0, 4.95, pal.terrainOpacity],
+      },
+    },
+    {
+      id: "sym-terrain-t2",
+      type: "symbol",
+      source: "symbols",
+      minzoom: 5.6,
+      filter: [
+        "all",
+        ["==", ["get", "tier"], 2],
+        ["in", ["get", "cat"], ["literal", TERRAIN_CATS]],
+      ],
+      layout: {
+        "icon-image": ["get", "sprite"],
+        "icon-size": WORLD_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "symbol-sort-key": SYMBOL_SORT_KEY,
+      },
+      paint: {
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 0.0, 6.0, pal.terrainOpacity],
+      },
+    },
 
-    // Hero-Berge (Erebor, Caradhras, Gundabad, Schicksalsberg) immer überlappungsfrei sichtbar
+    // 15. Detail-Layer aus symbols_detail.geojson (Tier 3 & 4: Felder, Dörfer, Felsen, Büsche, Orklager)
+    {
+      id: "sym-detail-t3",
+      type: "symbol",
+      source: "symbols_detail",
+      minzoom: 6.1,
+      filter: ["==", ["get", "tier"], 3],
+      layout: {
+        "icon-image": ["get", "sprite"],
+        "icon-size": WORLD_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "symbol-sort-key": SYMBOL_SORT_KEY,
+      },
+      paint: {
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.1, 0.0, 6.5, pal.terrainOpacity],
+      },
+    },
+    {
+      id: "sym-detail-t4",
+      type: "symbol",
+      source: "symbols_detail",
+      minzoom: 7.0,
+      filter: ["==", ["get", "tier"], 4],
+      layout: {
+        "icon-image": ["get", "sprite"],
+        "icon-size": WORLD_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "symbol-sort-key": SYMBOL_SORT_KEY,
+      },
+      paint: {
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 7.0, 0.0, 7.4, pal.terrainOpacity],
+      },
+    },
+
+    // 16. Hero-Berge (Erebor, Caradhras, Gundabad, Schicksalsberg)
     {
       id: "sym-hero-mountains",
       type: "symbol",
@@ -1084,7 +1221,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: ["==", ["get", "cat"], "hero_mountain"],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": TERRAIN_ICON_SIZE,
+        "icon-size": WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1094,26 +1231,26 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 14. High-Res GPU-Sprites: Gruppe 3 – Wahrzeichen & POIs (inkl. separatem Barad-dûr)
+    // 17. Wahrzeichen & POIs (inkl. separatem Barad-dûr ab Tag 185.85 ausblendbar)
     {
       id: "sym-landmarks-minor",
       type: "symbol",
       source: "symbols",
-      minzoom: 6.2,
+      minzoom: 5.5,
       filter: [
         "all",
         ["in", ["get", "cat"], ["literal", ["landmark", "poi"]]],
-        [">=", ["get", "tier"], 3],
+        [">=", ["get", "tier"], 2],
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": TERRAIN_ICON_SIZE,
-        "icon-padding": 1,
-        "icon-allow-overlap": false,
+        "icon-size": WORLD_ICON_SIZE,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.2, 0.0, 6.6, pal.landmarkOpacity],
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 5.5, 0.0, 5.9, pal.landmarkOpacity],
       },
     },
     {
@@ -1124,12 +1261,13 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: [
         "all",
         ["in", ["get", "cat"], ["literal", ["landmark", "poi"]]],
-        ["<=", ["get", "tier"], 2],
+        ["<=", ["get", "tier"], 1],
       ],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": TERRAIN_ICON_SIZE,
+        "icon-size": WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
@@ -1144,7 +1282,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: ["==", ["get", "cat"], "landmark_barad_dur"],
       layout: {
         "icon-image": ["get", "sprite"],
-        "icon-size": TERRAIN_ICON_SIZE,
+        "icon-size": WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
         "symbol-sort-key": SYMBOL_SORT_KEY,
@@ -1154,7 +1292,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 15. Interaktive Heereszüge (3 Züge aus world.battles.marches, ab Stufe 2)
+    // 18. Interaktive Heereszüge (3 Züge aus world.battles.marches, ab Stufe 2)
     {
       id: "battle-marches-line",
       type: "line",
@@ -1187,7 +1325,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 16. Interaktive Schlachten-Marker (15 Schlachten aus world.battles.battles, ab Stufe 2)
+    // 19. Interaktive Schlachten-Marker (15 Schlachten aus world.battles.battles, ab Stufe 2)
     {
       id: "battles-halo",
       type: "circle",
@@ -1251,7 +1389,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 17. Interaktive Fundstücke (47 Relikte aus world.fundstuecke.items, ab Stufe 3)
+    // 20. Interaktive Fundstücke (47 Relikte aus world.fundstuecke.items, ab Stufe 3)
     {
       id: "fundstuecke-ring",
       type: "circle",
@@ -1278,7 +1416,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 18. Interaktive Leuchtfeuer-Trefferpunkte (7 Gipfel Gondors)
+    // 21. Interaktive Leuchtfeuer-Trefferpunkte (7 Gipfel Gondors, zeitgesteuert in map_engine.js)
     {
       id: "beacons-ring",
       type: "circle",

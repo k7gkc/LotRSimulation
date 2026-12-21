@@ -129,131 +129,269 @@ function mixRgbToHex(a, b, t) {
 function getStylePalette(styleName) {
   if (styleName === "nacht") {
     return {
-      pastCasing: "rgba(18, 12, 10, 0.92)",
-      pastGlow: "rgba(222, 182, 98, 0.44)",
-      pastGlowOpacity: 0.46,
-      otherCasing: "rgba(10, 8, 12, 0.80)",
-      futureOpacity: 0.42,
-      futureInactiveOpacity: 0.24,
-      otherFutureOpacity: 0.28,
-      stationFill: "#e9d8b0",
-      stationStroke: "#141016",
-      sealStroke: "#161116",
-      sealFollowStroke: "#fbe094",
-      sealHalo: "rgba(218, 180, 102, 0.30)",
-      sealFollowHalo: "rgba(244, 198, 96, 0.62)",
-      sealInnerRing: "rgba(255, 244, 210, 0.86)",
-      sealCenterDot: "#fdf6e4",
-      otherMarkerStroke: "#141016",
+      pastCasing: "rgba(18, 12, 10, 0.88)",
+      pastGlow: "rgba(226, 190, 112, 0.56)",
+      pastGlowOpacity: 0.36,
+      otherCasing: "rgba(10, 8, 12, 0.72)",
+      futureOpacity: 0.50,
+      futureInactiveOpacity: 0.34,
+      otherFutureOpacity: 0.42,
+      stationFill: "#ece0bf",
+      stationStroke: "#1b141a",
+      sealStroke: "#d8b468",
+      sealFollowStroke: "#ffe59c",
+      sealHalo: "rgba(218, 180, 102, 0.28)",
+      sealFollowHalo: "rgba(244, 198, 96, 0.58)",
+      sealInnerRing: "rgba(255, 246, 214, 0.78)",
+      sealCenterDot: "#fff9e8",
+      otherMarkerStroke: "#161116",
       fallenFill: "#1a151d",
       fallenStroke: "#e6c36c",
-      fallenHalo: "rgba(226, 188, 94, 0.42)",
+      fallenHalo: "rgba(226, 188, 94, 0.36)",
       fallenDot: "#f7e3ad",
     };
   }
   if (styleName === "farbe") {
     return {
-      pastCasing: "rgba(28, 19, 13, 0.88)",
-      pastGlow: "rgba(222, 182, 98, 0.0)",
-      pastGlowOpacity: 0.0,
-      otherCasing: "rgba(28, 20, 14, 0.62)",
-      futureOpacity: 0.36,
-      futureInactiveOpacity: 0.22,
-      otherFutureOpacity: 0.24,
-      stationFill: "#f6efda",
-      stationStroke: "#2b1e14",
-      sealStroke: "#211710",
+      pastCasing: "rgba(32, 22, 14, 0.82)",
+      pastGlow: "rgba(246, 238, 216, 0.72)",
+      pastGlowOpacity: 0.32,
+      otherCasing: "rgba(34, 24, 16, 0.54)",
+      futureOpacity: 0.46,
+      futureInactiveOpacity: 0.30,
+      otherFutureOpacity: 0.38,
+      stationFill: "#f7f0dc",
+      stationStroke: "#2e2015",
+      sealStroke: "#2d1f13",
       sealFollowStroke: "#f6d98a",
-      sealHalo: "rgba(248, 242, 226, 0.44)",
-      sealFollowHalo: "rgba(222, 176, 80, 0.56)",
-      sealInnerRing: "rgba(255, 248, 230, 0.82)",
-      sealCenterDot: "#faf3e0",
-      otherMarkerStroke: "#241911",
+      sealHalo: "rgba(42, 28, 16, 0.28)",
+      sealFollowHalo: "rgba(222, 176, 80, 0.52)",
+      sealInnerRing: "rgba(255, 249, 232, 0.78)",
+      sealCenterDot: "#fff9ea",
+      otherMarkerStroke: "#261a11",
       fallenFill: "#251c16",
       fallenStroke: "#e0bc6a",
-      fallenHalo: "rgba(214, 174, 84, 0.36)",
+      fallenHalo: "rgba(214, 174, 84, 0.32)",
       fallenDot: "#f5e2ae",
     };
   }
   // papier (default)
   return {
-    pastCasing: "rgba(38, 26, 17, 0.86)",
-    pastGlow: "rgba(222, 182, 98, 0.0)",
-    pastGlowOpacity: 0.0,
-    otherCasing: "rgba(42, 30, 20, 0.56)",
-    futureOpacity: 0.35,
-    futureInactiveOpacity: 0.21,
-    otherFutureOpacity: 0.22,
-    stationFill: "#f4ebd4",
-    stationStroke: "#332519",
-    sealStroke: "#251a11",
+    pastCasing: "rgba(42, 29, 18, 0.80)",
+    pastGlow: "rgba(248, 241, 222, 0.78)",
+    pastGlowOpacity: 0.38,
+    otherCasing: "rgba(46, 32, 20, 0.50)",
+    futureOpacity: 0.44,
+    futureInactiveOpacity: 0.29,
+    otherFutureOpacity: 0.36,
+    stationFill: "#f5edd8",
+    stationStroke: "#36271a",
+    sealStroke: "#302114",
     sealFollowStroke: "#f3d284",
-    sealHalo: "rgba(248, 240, 222, 0.42)",
-    sealFollowHalo: "rgba(214, 168, 76, 0.54)",
-    sealInnerRing: "rgba(255, 248, 230, 0.80)",
-    sealCenterDot: "#faf3e0",
-    otherMarkerStroke: "#2a1e14",
+    sealHalo: "rgba(48, 34, 20, 0.25)",
+    sealFollowHalo: "rgba(214, 168, 76, 0.50)",
+    sealInnerRing: "rgba(255, 249, 232, 0.76)",
+    sealCenterDot: "#fff9ea",
+    otherMarkerStroke: "#2d1f14",
     fallenFill: "#2b211a",
     fallenStroke: "#d8b262",
-    fallenHalo: "rgba(206, 166, 82, 0.34)",
+    fallenHalo: "rgba(206, 166, 82, 0.30)",
     fallenDot: "#f4dfaa",
   };
 }
 
 /* -------------------------------------------------------------------------- */
-/*                     Catmull-Rom-Splines & Interpolation                    */
+/*            Centripetal Catmull-Rom (alpha=0.5) & Bereinigung               */
 /* -------------------------------------------------------------------------- */
 
-function crEval(p0, p1, p2, p3, t) {
-  const t2 = t * t;
-  const t3 = t2 * t;
-  const x =
-    0.5 *
-    (2 * p1[0] +
-      (-p0[0] + p2[0]) * t +
-      (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
-      (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
-  const y =
-    0.5 *
-    (2 * p1[1] +
-      (-p0[1] + p2[1]) * t +
-      (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
-      (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
-  return [x, y];
+const DEDUP_DIST_PX = 1.2;
+const LONG_SEG_THRESHOLD_PX = 140.0;
+const ORGANIC_MAX_OFFSET_PX = 14.0;
+const SEAL_CLUSTER_DIST_PX = 4.0;
+const SEAL_FAN_RADIUS_PX = 6.0;
+
+/**
+ * Deterministischer Pseudozufallswert in [-1, 1] für sanfte, reproduzierbare
+ * kartografische Zwischenpunkte auf sehr langen Einzel-Segmenten.
+ */
+function deterministicCurveSign(segIdx, ax, ay, bx, by) {
+  const s = Math.sin((segIdx + 1) * 12.9898 + ax * 0.0173 + ay * 0.0317 + bx * 0.0231 + by * 0.0119) * 43758.5453;
+  const frac = s - Math.floor(s); // [0, 1)
+  const dir = frac < 0.5 ? -1 : 1;
+  const amp = 0.62 + 0.38 * Math.abs(frac * 2 - 1);
+  return dir * amp;
 }
 
 /**
- * Erzeugt hochaufgelöste Catmull-Rom-Stützpunkte im 1x-Datenraum (x, y)
- * und cached direkt [lng, lat] über dataToLngLat().
- * Rückgabe: Array<{ d: number, x: number, y: number, ll: [number, number] }>
+ * Bereinigt aufeinanderfolgende nahezu identische Punkte (< 1.2 Daten-px),
+ * bewahrt aber exakte Verweildauern [dStart, dEnd] für ruhige Aufenthalte.
  */
-function samplePolyline(kfs, steps = 12) {
-  if (!Array.isArray(kfs) || kfs.length === 0) return [];
-  if (kfs.length === 1) {
-    const [d, x, y] = kfs[0];
-    return [{ d, x, y, ll: dataToLngLat(x, y) }];
-  }
-
-  const out = [];
-  const n = kfs.length;
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = kfs[Math.max(0, i - 1)];
-    const p1 = kfs[i];
-    const p2 = kfs[i + 1];
-    const p3 = kfs[Math.min(n - 1, i + 2)];
-    const segLen = Math.hypot(p2[1] - p1[1], p2[2] - p1[2]);
-    // Sehr kurze Segmente brauchen weniger Zwischenpunkte; weite Strecken bleiben rund
-    const segSteps = segLen < 1.5 ? 1 : steps;
-    for (let s = 0; s < segSteps; s++) {
-      const t = s / segSteps;
-      const d = p1[0] + (p2[0] - p1[0]) * t;
-      const [x, y] = crEval([p0[1], p0[2]], [p1[1], p1[2]], [p2[1], p2[2]], [p3[1], p3[2]], t);
-      out.push({ d, x, y, ll: dataToLngLat(x, y) });
+function collapseStayKeyframes(kfs) {
+  const nodes = [];
+  for (let i = 0; i < kfs.length; i++) {
+    const [d, x, y] = kfs[i];
+    if (!Number.isFinite(d) || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const prev = nodes[nodes.length - 1];
+    if (prev && Math.hypot(x - prev.x, y - prev.y) < DEDUP_DIST_PX) {
+      prev.dEnd = Math.max(prev.dEnd, d);
+    } else {
+      nodes.push({ x, y, dStart: d, dEnd: d, isSynthetic: false });
     }
   }
-  const last = kfs[n - 1];
-  out.push({ d: last[0], x: last[1], y: last[2], ll: dataToLngLat(last[1], last[2]) });
+  return nodes;
+}
+
+/**
+ * Fügt auf sehr langen, spärlichen Segmenten (> 140 Daten-px) einen sanften,
+ * deterministischen Zwischenpunkt ein (±2.5 % der Segmentlänge, max. 14 px),
+ * ohne originale Wegpunkte zu verschieben.
+ */
+function insertOrganicMidpoints(nodes) {
+  if (nodes.length < 2) return nodes;
+  const out = [nodes[0]];
+  for (let i = 0; i < nodes.length - 1; i++) {
+    const a = nodes[i];
+    const b = nodes[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len > LONG_SEG_THRESHOLD_PX) {
+      const nx = -dy / len;
+      const ny = dx / len;
+      const rawOffset = Math.min(ORGANIC_MAX_OFFSET_PX, len * 0.025);
+      const offset = rawOffset * deterministicCurveSign(i, a.x, a.y, b.x, b.y);
+      const dMid = (a.dEnd + b.dStart) * 0.5;
+      out.push({
+        x: (a.x + b.x) * 0.5 + nx * offset,
+        y: (a.y + b.y) * 0.5 + ny * offset,
+        dStart: dMid,
+        dEnd: dMid,
+        isSynthetic: true,
+      });
+    }
+    out.push(b);
+  }
   return out;
+}
+
+function knotInterval(a, b) {
+  const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // Centripetal alpha = 0.5 -> sqrt(dist) verhindert Spitzen & Überschwinger-Schleifen
+  return Math.max(1e-4, Math.sqrt(Math.max(0, dist)));
+}
+
+function lerpPtAt(a, b, ta, tb, t) {
+  const denom = tb - ta;
+  if (denom < 1e-6) return a;
+  const wa = (tb - t) / denom;
+  const wb = (t - ta) / denom;
+  return [a[0] * wa + b[0] * wb, a[1] * wa + b[1] * wb];
+}
+
+/**
+ * Barry-Goldman-Algorithmus für Centripetal Catmull-Rom (alpha = 0.5).
+ * Mathematisch garantiert schleifen- und spitzenfrei.
+ */
+function centripetalCrEval(p0, p1, p2, p3, u) {
+  const t0 = 0.0;
+  const t1 = t0 + knotInterval(p0, p1);
+  const t2 = t1 + knotInterval(p1, p2);
+  const t3 = t2 + knotInterval(p2, p3);
+  const t = t1 + u * (t2 - t1);
+
+  const a1 = lerpPtAt(p0, p1, t0, t1, t);
+  const a2 = lerpPtAt(p1, p2, t1, t2, t);
+  const a3 = lerpPtAt(p2, p3, t2, t3, t);
+
+  const b1 = lerpPtAt(a1, a2, t0, t2, t);
+  const b2 = lerpPtAt(a2, a3, t1, t3, t);
+
+  return lerpPtAt(b1, b2, t1, t2, t);
+}
+
+/**
+ * Erzeugt hochaufgelöste, schleifenfreie Centripetal-Catmull-Rom-Stützpunkte
+ * im 1x-Datenraum (x, y) und cached direkt [lng, lat] über dataToLngLat().
+ * Rückgabe: Array<{ d: number, x: number, y: number, ll: [number, number] }>
+ */
+function samplePolyline(kfs, maxSteps = 12) {
+  if (!Array.isArray(kfs) || kfs.length === 0) return [];
+  const collapsed = collapseStayKeyframes(kfs);
+  if (collapsed.length === 0) return [];
+  if (collapsed.length === 1) {
+    const n0 = collapsed[0];
+    const ll = dataToLngLat(n0.x, n0.y);
+    if (n0.dEnd > n0.dStart) {
+      return [
+        { d: n0.dStart, x: n0.x, y: n0.y, ll },
+        { d: n0.dEnd, x: n0.x, y: n0.y, ll },
+      ];
+    }
+    return [{ d: n0.dStart, x: n0.x, y: n0.y, ll }];
+  }
+
+  const nodes = insertOrganicMidpoints(collapsed);
+  const out = [];
+  const n = nodes.length;
+
+  for (let i = 0; i < n - 1; i++) {
+    const nodeA = nodes[i];
+    const nodeB = nodes[i + 1];
+
+    // Exakter Aufenthalt ohne Bewegung (keine Loop-Schleife!)
+    const llA = dataToLngLat(nodeA.x, nodeA.y);
+    if (nodeA.dEnd > nodeA.dStart) {
+      if (out.length === 0 || out[out.length - 1].d < nodeA.dStart) {
+        out.push({ d: nodeA.dStart, x: nodeA.x, y: nodeA.y, ll: llA });
+      }
+      out.push({ d: nodeA.dEnd, x: nodeA.x, y: nodeA.y, ll: llA });
+    }
+
+    const p1 = [nodeA.x, nodeA.y];
+    const p2 = [nodeB.x, nodeB.y];
+    // Reflektierte Endpunkte halten Start/Ende organisch ohne Abknicken
+    const p0 =
+      i > 0
+        ? [nodes[i - 1].x, nodes[i - 1].y]
+        : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]];
+    const p3 =
+      i + 2 < n
+        ? [nodes[i + 2].x, nodes[i + 2].y]
+        : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
+
+    const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const segSteps =
+      segLen < 12 ? 4 : Math.min(Math.max(maxSteps, 14), Math.max(8, Math.round(segLen / 9)));
+
+    const d0 = nodeA.dEnd;
+    const d1 = nodeB.dStart;
+    for (let s = 0; s < segSteps; s++) {
+      if (s === 0 && out.length > 0 && Math.abs(out[out.length - 1].d - d0) < 1e-6) continue;
+      const u = s / segSteps;
+      const d = d0 + (d1 - d0) * u;
+      const [x, y] = centripetalCrEval(p0, p1, p2, p3, u);
+      out.push({ d, x, y, ll: s === 0 ? llA : dataToLngLat(x, y) });
+    }
+  }
+
+  const last = nodes[n - 1];
+  const lastLL = dataToLngLat(last.x, last.y);
+  out.push({ d: last.dStart, x: last.x, y: last.y, ll: lastLL });
+  if (last.dEnd > last.dStart) {
+    out.push({ d: last.dEnd, x: last.x, y: last.y, ll: lastLL });
+  }
+  return out;
+}
+
+function dedupeCoordList(dense) {
+  const coords = [];
+  for (let i = 0; i < dense.length; i++) {
+    const ll = dense[i].ll;
+    if (coords.length === 0 || !sameCoord(coords[coords.length - 1], ll)) {
+      coords.push(ll);
+    }
+  }
+  return coords;
 }
 
 function posAtDay(dense, d) {
@@ -347,7 +485,7 @@ function prepareWorld(world) {
     return {
       ...tr,
       _dense: dense,
-      _allCoords: dense.map((p) => p.ll),
+      _allCoords: dedupeCoordList(dense),
       _startDay: kfs.length ? kfs[0][0] : 0,
       _endDay: kfs.length ? kfs[kfs.length - 1][0] : 0,
       _colorHex: rgbToHex(tr.color, "#c49438"),
@@ -362,7 +500,7 @@ function prepareWorld(world) {
       .filter((k) => Array.isArray(k.pos_1x) && k.pos_1x.length >= 2)
       .map((k) => [Number(k.day), Number(k.pos_1x[0]), Number(k.pos_1x[1])])
       .sort((a, b) => a[0] - b[0]);
-    const dense = samplePolyline(kfs, 10);
+    const dense = samplePolyline(kfs, 12);
     const preAnchors = (p.keyframes || [])
       .filter((k) => k.film_minute != null)
       .map((k) => [Number(k.film_minute), Number(k.day)])
@@ -370,7 +508,7 @@ function prepareWorld(world) {
     return {
       ...p,
       _dense: dense,
-      _allCoords: dense.map((pt) => pt.ll),
+      _allCoords: dedupeCoordList(dense),
       _startDay: kfs.length ? kfs[0][0] : 0,
       _endDay: kfs.length ? kfs[kfs.length - 1][0] : 0,
       _preAnchors: preAnchors,
@@ -542,7 +680,7 @@ function ensureLayers(map) {
   ensureSource(map, SRC_ROUTES_SEALS);
   ensureSource(map, SRC_ROUTES_FALLEN);
 
-  // 1. Weitere Wege – Zukunft (zart gestrichelt)
+  // 1. Weitere Wege – Zukunft (hauchzarte, fein punktierte Kartografie-Spur)
   addLayerIfMissing(map, {
     id: LYR_OTHER_FUTURE,
     type: "line",
@@ -551,12 +689,12 @@ function ensureLayers(map) {
     paint: {
       "line-color": ["get", "color"],
       "line-opacity": pal.otherFutureOpacity,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.85, 5.2, 1.15, 7.5, 1.65, 10.5, 2.2],
-      "line-dasharray": [3, 3],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.75, 5.2, 1.0, 7.5, 1.3, 10.5, 1.55],
+      "line-dasharray": [2.0, 2.8],
     },
   });
 
-  // 2. Weitere Wege – Vergangenheit (dezenter Rand + gestrichelter Farbkern)
+  // 2. Weitere Wege – Vergangenheit (filigraner Rand + zarter Farbfaden)
   addLayerIfMissing(map, {
     id: LYR_OTHER_PAST_CASING,
     type: "line",
@@ -565,7 +703,7 @@ function ensureLayers(map) {
     paint: {
       "line-color": pal.otherCasing,
       "line-opacity": ["get", "casingOpacity"],
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 2.3, 5.2, 3.2, 7.5, 4.4, 10.5, 5.6],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.75, 5.2, 2.2, 7.5, 2.7, 10.5, 3.15],
     },
   });
 
@@ -577,12 +715,12 @@ function ensureLayers(map) {
     paint: {
       "line-color": ["get", "color"],
       "line-opacity": ["get", "opacity"],
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.35, 5.2, 1.95, 7.5, 2.8, 10.5, 3.6],
-      "line-dasharray": [4, 2.4],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.95, 5.2, 1.25, 7.5, 1.55, 10.5, 1.8],
+      "line-dasharray": [4.5, 2.0],
     },
   });
 
-  // 3. Gefährten – Zukunft (feine gestrichelte Vektorlinie)
+  // 3. Gefährten – Zukunft (hauchzarte, fein punktierte Kartografie-Spur)
   addLayerIfMissing(map, {
     id: LYR_ROUTES_FUTURE,
     type: "line",
@@ -591,12 +729,12 @@ function ensureLayers(map) {
     paint: {
       "line-color": ["get", "color"],
       "line-opacity": ["get", "opacity"],
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.0, 5.2, 1.45, 7.5, 2.05, 10.5, 2.6],
-      "line-dasharray": [3, 3],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.95, 5.2, 1.25, 7.5, 1.6, 10.5, 1.9],
+      "line-dasharray": [2.0, 2.8],
     },
   });
 
-  // 4. Gefährten – Vergangenheit: warmer Goldkontrast im Nacht-Stil
+  // 4. Gefährten – Vergangenheit: weicher Pergament-/Nacht-Halo hebt die Route vom Gebirge ab
   addLayerIfMissing(map, {
     id: LYR_ROUTES_PAST_GLOW,
     type: "line",
@@ -605,11 +743,12 @@ function ensureLayers(map) {
     paint: {
       "line-color": pal.pastGlow,
       "line-opacity": pal.pastGlowOpacity,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 5.0, 5.2, 6.8, 7.5, 9.2, 10.5, 11.4],
+      "line-blur": 2.2,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 4.2, 5.2, 5.6, 7.5, 7.4, 10.5, 9.0],
     },
   });
 
-  // 5. Gefährten – Vergangenheit: Tintenrand
+  // 5. Gefährten – Vergangenheit: filigraner Tintenrand
   addLayerIfMissing(map, {
     id: LYR_ROUTES_PAST_CASING,
     type: "line",
@@ -617,12 +756,12 @@ function ensureLayers(map) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": pal.pastCasing,
-      "line-opacity": 0.94,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 3.3, 5.2, 4.7, 7.5, 6.6, 10.5, 8.2],
+      "line-opacity": 0.90,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 2.4, 5.2, 3.1, 7.5, 3.9, 10.5, 4.5],
     },
   });
 
-  // 6. Gefährten – Vergangenheit: Tolkien-Gruppenfarbe
+  // 6. Gefährten – Vergangenheit: leuchtender Edelstein-Farbfaden
   addLayerIfMissing(map, {
     id: LYR_ROUTES_PAST_CORE,
     type: "line",
@@ -630,8 +769,8 @@ function ensureLayers(map) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": ["get", "color"],
-      "line-opacity": 0.97,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.9, 5.2, 2.8, 7.5, 4.0, 10.5, 5.1],
+      "line-opacity": 0.96,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.35, 5.2, 1.85, 7.5, 2.3, 10.5, 2.7],
     },
   });
 
@@ -641,16 +780,16 @@ function ensureLayers(map) {
     type: "circle",
     source: SRC_ROUTES_STATIONS,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 1.4, 5.2, 2.1, 7.5, 3.0, 10.5, 3.9],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 1.2, 5.2, 1.75, 7.5, 2.4, 10.5, 3.0],
       "circle-color": pal.stationFill,
       "circle-stroke-color": pal.stationStroke,
-      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.8, 7.5, 1.3],
-      "circle-opacity": 0.9,
-      "circle-stroke-opacity": 0.85,
+      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.7, 7.5, 1.1],
+      "circle-opacity": 0.88,
+      "circle-stroke-opacity": 0.82,
     },
   });
 
-  // 8. Aktive Marker der Weiteren Wege
+  // 8. Feine Marker der Weiteren Wege
   addLayerIfMissing(map, {
     id: LYR_OTHER_MARKERS,
     type: "circle",
@@ -660,16 +799,16 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "active"], 3.6, 2.6],
-        5.2, ["case", ["get", "active"], 5.2, 3.8],
-        7.5, ["case", ["get", "active"], 6.8, 4.9],
-        10.5, ["case", ["get", "active"], 8.0, 5.8],
+        3.5, ["case", ["get", "active"], 2.9, 2.1],
+        5.2, ["case", ["get", "active"], 4.0, 3.0],
+        7.5, ["case", ["get", "active"], 5.2, 3.8],
+        10.5, ["case", ["get", "active"], 6.2, 4.5],
       ],
       "circle-color": ["get", "color"],
-      "circle-opacity": ["case", ["get", "active"], 0.96, 0.62],
+      "circle-opacity": ["case", ["get", "active"], 0.94, 0.58],
       "circle-stroke-color": pal.otherMarkerStroke,
-      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.0, 7.5, 1.6],
-      "circle-stroke-opacity": ["case", ["get", "active"], 0.92, 0.64],
+      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.85, 7.5, 1.3],
+      "circle-stroke-opacity": ["case", ["get", "active"], 0.90, 0.60],
     },
   });
 
@@ -679,9 +818,9 @@ function ensureLayers(map) {
     type: "circle",
     source: SRC_ROUTES_FALLEN,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 6.8, 5.2, 9.6, 7.5, 12.6, 10.5, 14.8],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 5.8, 5.2, 8.2, 7.5, 10.8, 10.5, 12.6],
       "circle-color": pal.fallenHalo,
-      "circle-blur": 0.35,
+      "circle-blur": 0.38,
     },
   });
 
@@ -690,10 +829,10 @@ function ensureLayers(map) {
     type: "circle",
     source: SRC_ROUTES_FALLEN,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 4.4, 5.2, 6.4, 7.5, 8.6, 10.5, 10.2],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 3.6, 5.2, 5.2, 7.5, 6.8, 10.5, 8.2],
       "circle-color": pal.fallenFill,
       "circle-stroke-color": pal.fallenStroke,
-      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.2, 5.2, 1.7, 7.5, 2.2],
+      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 3.5, 1.0, 5.2, 1.4, 7.5, 1.8],
     },
   });
 
@@ -702,13 +841,13 @@ function ensureLayers(map) {
     type: "circle",
     source: SRC_ROUTES_FALLEN,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 1.5, 5.2, 2.2, 7.5, 3.0, 10.5, 3.5],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 3.5, 1.2, 5.2, 1.7, 7.5, 2.3, 10.5, 2.8],
       "circle-color": pal.fallenDot,
       "circle-opacity": 0.94,
     },
   });
 
-  // 10. Filigrane Gruppen-Siegel (Halo -> Tintenrand/Farbkern -> Akzentring -> Zentrum)
+  // 10. Filigrane, juwelenartige Gruppen-Siegel (Halo -> Messing/Tintenrand -> Farbkern -> Akzentring -> Lichtpunkt)
   addLayerIfMissing(map, {
     id: LYR_ROUTES_SEALS_HALO,
     type: "circle",
@@ -718,13 +857,13 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 10.5, 7.4],
-        5.2, ["case", ["get", "isFollow"], 14.8, 10.4],
-        7.5, ["case", ["get", "isFollow"], 18.8, 13.4],
-        10.5, ["case", ["get", "isFollow"], 21.8, 15.6],
+        3.5, ["case", ["get", "isFollow"], 9.2, 6.4],
+        5.2, ["case", ["get", "isFollow"], 12.6, 8.8],
+        7.5, ["case", ["get", "isFollow"], 15.8, 11.2],
+        10.5, ["case", ["get", "isFollow"], 18.2, 13.0],
       ],
       "circle-color": ["case", ["get", "isFollow"], pal.sealFollowHalo, pal.sealHalo],
-      "circle-blur": ["case", ["get", "isFollow"], 0.42, 0.25],
+      "circle-blur": ["case", ["get", "isFollow"], 0.48, 0.35],
     },
   });
 
@@ -737,10 +876,10 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 6.6, 5.4],
-        5.2, ["case", ["get", "isFollow"], 9.2, 7.6],
-        7.5, ["case", ["get", "isFollow"], 11.8, 9.8],
-        10.5, ["case", ["get", "isFollow"], 13.6, 11.4],
+        3.5, ["case", ["get", "isFollow"], 5.5, 4.4],
+        5.2, ["case", ["get", "isFollow"], 7.6, 6.0],
+        7.5, ["case", ["get", "isFollow"], 9.4, 7.6],
+        10.5, ["case", ["get", "isFollow"], 10.8, 8.8],
       ],
       "circle-color": ["get", "color"],
       "circle-stroke-color": ["case", ["get", "isFollow"], pal.sealFollowStroke, pal.sealStroke],
@@ -748,9 +887,9 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 1.8, 1.3],
-        5.2, ["case", ["get", "isFollow"], 2.5, 1.8],
-        7.5, ["case", ["get", "isFollow"], 3.0, 2.2],
+        3.5, ["case", ["get", "isFollow"], 1.4, 1.05],
+        5.2, ["case", ["get", "isFollow"], 1.9, 1.35],
+        7.5, ["case", ["get", "isFollow"], 2.3, 1.65],
       ],
     },
   });
@@ -764,14 +903,14 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 4.8, 3.8],
-        5.2, ["case", ["get", "isFollow"], 6.8, 5.4],
-        7.5, ["case", ["get", "isFollow"], 8.9, 7.1],
-        10.5, ["case", ["get", "isFollow"], 10.4, 8.4],
+        3.5, ["case", ["get", "isFollow"], 4.0, 3.1],
+        5.2, ["case", ["get", "isFollow"], 5.6, 4.4],
+        7.5, ["case", ["get", "isFollow"], 7.0, 5.6],
+        10.5, ["case", ["get", "isFollow"], 8.2, 6.5],
       ],
       "circle-color": "rgba(0,0,0,0)",
       "circle-stroke-color": pal.sealInnerRing,
-      "circle-stroke-width": 1.0,
+      "circle-stroke-width": 0.85,
     },
   });
 
@@ -784,10 +923,10 @@ function ensureLayers(map) {
         "interpolate",
         ["linear"],
         ["zoom"],
-        3.5, ["case", ["get", "isFollow"], 1.9, 1.5],
-        5.2, ["case", ["get", "isFollow"], 2.7, 2.2],
-        7.5, ["case", ["get", "isFollow"], 3.5, 2.8],
-        10.5, ["case", ["get", "isFollow"], 4.1, 3.3],
+        3.5, ["case", ["get", "isFollow"], 1.45, 1.15],
+        5.2, ["case", ["get", "isFollow"], 2.0, 1.6],
+        7.5, ["case", ["get", "isFollow"], 2.5, 2.0],
+        10.5, ["case", ["get", "isFollow"], 2.9, 2.35],
       ],
       "circle-color": pal.sealCenterDot,
       "circle-opacity": 0.96,
@@ -865,7 +1004,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
 
   const futureFeatures = [];
   const pastFeatures = [];
-  const sealFeatures = [];
+  const rawSeals = [];
 
   for (const tr of preparedTracks) {
     if (tr._dense.length === 0) continue;
@@ -913,19 +1052,64 @@ function syncFellowshipSources(map, day, minute, force = false) {
       }
     }
 
-    // Gruppen-Siegel für zur Zeit `day` aktive Gruppen
+    // Gruppen-Siegel für zur Zeit `day` aktive Gruppen sammeln (für Kollisions-Auffächerung)
     if (isActive) {
       const tip = posAtDay(tr._dense, day);
       if (tip) {
         const isFollow = Boolean(appState.followActive && activeFollowTrack === tr.name);
+        rawSeals.push({
+          trackName: tr.name,
+          color: tr._colorHex,
+          isFollow,
+          x: tip.x,
+          y: tip.y,
+          ll: tip.ll,
+        });
+      }
+    }
+  }
+
+  // Kollisions-Auffächerung: stehen mehrere aktive Gruppen auf derselben Position,
+  // fächere ihre Siegel sanft um ~6 Daten-px im Kreis auf, damit jedes einzeln sichtbar & klickbar bleibt.
+  const sealVisited = new Array(rawSeals.length).fill(false);
+  const sealFeatures = [];
+  for (let i = 0; i < rawSeals.length; i++) {
+    if (sealVisited[i]) continue;
+    const cluster = [rawSeals[i]];
+    sealVisited[i] = true;
+    for (let j = i + 1; j < rawSeals.length; j++) {
+      if (sealVisited[j]) continue;
+      if (Math.hypot(rawSeals[j].x - rawSeals[i].x, rawSeals[j].y - rawSeals[i].y) < SEAL_CLUSTER_DIST_PX) {
+        cluster.push(rawSeals[j]);
+        sealVisited[j] = true;
+      }
+    }
+    if (cluster.length === 1) {
+      const s = cluster[0];
+      sealFeatures.push({
+        type: "Feature",
+        properties: { trackName: s.trackName, color: s.color, isFollow: s.isFollow },
+        geometry: { type: "Point", coordinates: s.ll },
+      });
+    } else {
+      let cx = 0;
+      let cy = 0;
+      for (const s of cluster) {
+        cx += s.x;
+        cy += s.y;
+      }
+      cx /= cluster.length;
+      cy /= cluster.length;
+      const r = cluster.length >= 4 ? SEAL_FAN_RADIUS_PX + 0.6 : SEAL_FAN_RADIUS_PX;
+      for (let k = 0; k < cluster.length; k++) {
+        const s = cluster[k];
+        const ang = (Math.PI * 2 * k) / cluster.length - Math.PI * 0.5;
+        const fx = cx + Math.cos(ang) * r;
+        const fy = cy + Math.sin(ang) * r;
         sealFeatures.push({
           type: "Feature",
-          properties: {
-            trackName: tr.name,
-            color: tr._colorHex,
-            isFollow,
-          },
-          geometry: { type: "Point", coordinates: tip.ll },
+          properties: { trackName: s.trackName, color: s.color, isFollow: s.isFollow },
+          geometry: { type: "Point", coordinates: dataToLngLat(fx, fy) },
         });
       }
     }
