@@ -1,0 +1,168 @@
+# Changelog
+
+Hier steht, **was** sich am Projekt geändert hat, **warum**, **wer** es gebaut hat (Mensch, Modell und Werkzeug) und **was der Nutzer wollte**. So lässt sich später nachvollziehen, welches Modell welchen Teil geliefert hat.
+
+Am Projekt arbeiten mehrere Werkzeuge:
+
+| Werkzeug | Modelle | Rolle bisher |
+|---|---|---|
+| Claude Code | Claude Opus | Review, Bewertung, Aufträge, kleinere Fixes, README |
+| Antigravity | Gemini „Neon“ (Orchestrator), Gemini „Helium“ (Executor), Claude Sonnet (Ausweichmodell bei Limit) | Umsetzung der Karte |
+| Grok Build | Grok 4.7 | Analyse der Karte |
+
+Die Regeln für Modelle stehen in [AGENTS.md](AGENTS.md).
+
+---
+
+## Versionierung
+
+Die Versionsnummer hat die Form `vHAUPT.NEBEN.FIX`.
+
+- **HAUPT** steigt bei einem neuen Fundament, zum Beispiel einer eigenen Karte statt Wikimedia oder einer Web-Karte statt Pygame.
+- **NEBEN** steigt bei einer neuen Funktion oder einem größeren Ausbau.
+- **FIX** steigt bei einer Korrektur ohne neue Funktion.
+
+Jeder Eintrag hat diese Felder. Ein Feld, das nicht zutrifft, wird weggelassen.
+
+```markdown
+## vX.Y.Z (JJJJ-MM-TT) Kurztitel
+
+- **Gebaut von:** Modell (Werkzeug), bei Review auch „Review: Modell“
+- **Wunsch des Nutzers:** was gewünscht war, kurz in eigenen Worten
+- **Warum:** Problem oder Anlass
+- **Änderung:** was konkret geändert wurde, mit Dateien
+- **Entfernt oder reduziert:** was wegfiel
+- **Geprüft:** wie geprüft wurde und mit welchem Ergebnis, auch Fehlschläge
+- **Offen:** bekannte Schwächen, nächste Schritte
+- **Commits:** Kurz-Hashes, bei PRs die PR-Nummer
+```
+
+Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschreibungen und Review-Notizen **nachgetragen**. Bei ihnen ist die Zuordnung zum Modell nach bestem Wissen gemacht.
+
+---
+
+## v2.2.1 (2026-12-21) Hauptorte in Mordor zurück, Kartendaten ohne Browser-Cache
+
+- **Gebaut von:** Claude Opus (Claude Code)
+- **Wunsch des Nutzers:** Den akuten Fehler aus dem Review beheben und eine Versionierung mit Changelog anlegen, damit sichtbar ist, welches Modell was gemacht hat.
+- **Warum:**
+  1. In Antigravity hatte Claude Sonnet nach dem Limit von Neon weitergearbeitet und ist selbst ans Limit gestoßen. Sein Zwischenstand hatte Schicksalsberg und Barad-dûr aus dem Export entfernt (das Ausblenden war auch für die Leuchtfeuer-Gipfel vorgesehen) und die 17 Nahansichts-Wahrzeichen in einen eigenen Atlas verschoben. Die Vektor-Kunst, die das ersetzen sollte (`web/js/hires_art.js`), war aber nirgends eingebunden. In der Karte fehlten die Orte, Auge und Ausbruch glühten im Leeren.
+  2. Der Webserver erlaubte dem Browser, Kartendaten einen Tag lang zwischenzuspeichern. Nach einem neuen Export sah man deshalb oft den alten Stand.
+- **Änderung:**
+  - `tools/web_export/export_relief_and_sprites.py` auf den Stand von `98f3b05` zurückgesetzt und den Export neu laufen lassen.
+  - `web/server.py`: GeoJSON, Sprites und Relief-Kacheln werden mit `no-cache` ausgeliefert. Der Browser fragt per ETag nach und bekommt 304, wenn sich nichts geändert hat.
+  - `CHANGELOG.md` und `AGENTS.md` angelegt, `CLAUDE.md` und `GEMINI.md` verweisen darauf. README verlinkt den Changelog.
+- **Entfernt oder reduziert:** Sonnets unfertiger Entwurf (Export-Patch und `hires_art.js`) ist nicht im Repo. Er ist außerhalb gesichert unter `<Projektordner>/A-261221-Entwurf Sonnet Vektor-Kunst/` und dient als Ausgangspunkt für Paket G.4.
+- **Geprüft:**
+  - Im Browser bei 3,8× über Mordor sind Schicksalsberg und Barad-dûr wieder zu sehen.
+  - Mit einem Test-Server liefert `/data` `no-cache` mit ETag und beim zweiten Abruf 304, Relief-Kacheln und Sprites liefern `no-cache`.
+  - `tools/pruefen.py` lief nicht, weil Pygame nicht berührt wurde.
+- **Offen:** Das rote Auge sitzt noch neben Barad-dûr statt darauf (Paket G.5). Der laufende Server muss neu gestartet werden, damit die neuen Cache-Regeln gelten.
+- **Commits:** siehe Commit „Fix Mordor-Wahrzeichen, Kartendaten ohne Browser-Cache, Changelog“
+
+## v2.2.0 (2026-12-21) Web-Karte v3: Nahansichten, Charakter-Embleme, kanonische Wege
+
+- **Gebaut von:** Gemini Neon als Orchestrator mit Helium-Workern (Antigravity)
+- **Wunsch des Nutzers:**
+  - Beim Zoomen soll ein Wald dicht bleiben und der Schicksalsberg nicht schrumpfen.
+  - Für jede Zoomstufe eigene, individuelle Elemente statt Kopien.
+  - Wege detaillierter, und Routen nach Tolkien auf den Wegen.
+  - Zoomstufe im HUD anzeigen.
+  - Ein Modus, in dem nur die Karte zu sehen ist.
+  - HUD dunkler und rustikaler beige, ohne Rot.
+  - Charakter-Icons, die man erkennt.
+- **Änderung:**
+  - Symbole wachsen mit der Karte mit (`exponential 2`).
+  - 18 Nahansichts-Wahrzeichen und 8 Natur-Detailsymbole.
+  - 18 Charakter-Embleme.
+  - 10 zusätzliche Wege, 28 Routenabschnitte auf Straßen ausgerichtet.
+  - Rustikales HUD mit Zoom-Anzeige und „Nur Karte“ (Taste `H`).
+- **Geprüft:** Nicht im Browser geprüft, weil das Kontingent erschöpft war. Pygame-Leistungstest A.3 knapp über dem Grenzwert, während der Webserver parallel lief.
+- **Offen:** Laut Claude-Review (21.12.):
+  - Mitwachsen macht die Symbole im Nahzoom riesig und unscharf.
+  - Relief-Kacheln gehen nur bis Zoomstufe 6.
+  - Die Symbole wiederholen sich stark.
+  - Die Reichsflächen decken zu stark.
+
+  Dafür gibt es den Auftrag Paket G.
+- **Commits:** `98f3b05`
+
+## v2.1.0 (2026-12-21) Dichte Landschaft und runde Linien
+
+- **Gebaut von:** Gemini Neon mit Helium-Workern (Antigravity)
+- **Wunsch des Nutzers:** Die erste Web-Karte war ein Rückschritt. Es fehlten Gebirge, Wälder und Details, und Flüsse, Routen und Grenzen waren kantig. Die Karte soll umhauen.
+- **Änderung:**
+  - Volle Symboldichte (rund 44.800 Symbole).
+  - Geglättete Küsten, Flüsse und Grenzen.
+  - Nur noch Außengrenzen des Ringkriegs.
+  - Runde Routen (Catmull-Rom zentripetal).
+  - Wärmeres Relief.
+- **Entfernt oder reduziert:** Harte Provinz-Umrisse.
+- **Geprüft:** Browser-Screenshots aller Stile, Pygame-Prüfstand bestanden.
+- **Commits:** `c3ed829`
+
+## v2.0.0 (2026-12-21) Neues Fundament: High-Res Vektorkarte im Browser
+
+- **Gebaut von:** Gemini Neon als Orchestrator, Helium als Executor, Neon als Reviewer (Antigravity). Den Bauplan hat Neon mit dem Nutzer erstellt.
+- **Wunsch des Nutzers:** Eine Karte ohne Unschärfe im Maximalzoom, die auch auf dem iPad läuft.
+- **Änderung:**
+  - Neues Verzeichnis `web/`: MapLibre GL JS lokal, HUD, Zeitleiste, Routen, Kamera folgt, Atmosphäre.
+  - `tools/web_export/` erzeugt Vektoren, Relief, Sprites und Weltdaten nach `.mapcache/`.
+  - `web/server.py` mit `--lan` für das iPad.
+- **Geprüft:** Pygame bleibt unverändert lauffähig.
+- **Commits:** `d7cd69f`
+
+## v1.1.1 (2026-12-13) README: Mod genannt, private Weitergabe der Karte
+
+- **Gebaut von:** Claude Opus (Claude Code)
+- **Wunsch des Nutzers:** Dem Freund fehlte die Karte. Klären, warum sie nicht im Repo liegt, und es im README festhalten.
+- **Änderung:**
+  - Der Mod „LotR: Realms in Exile“ ist mit Link genannt.
+  - Neuer Abschnitt, wie man einen weitergegebenen `.mapcache` nutzt.
+- **Commits:** `5d3075a` (PR k7gkc/LotRSimulation#4)
+
+## v1.1.0 (2026-12-12 bis 2026-12-13) Detail mit Bedeutung, Schrift, Kamera folgt, AI Notes
+
+- **Gebaut von:** Gemini Neon (Antigravity). Auftrag und Review: Claude Opus. AI Notes: Claude Opus. Analyse: Grok 4.7 (Grok Build).
+- **Wunsch des Nutzers:**
+  - Mehr Detailtiefe wie im Auenland, nach dem Vorbild der Karte von Josh Puckett.
+  - Eine Follow-Along-Funktion.
+- **Änderung:** Umgesetzt wurden Paket F.0 bis F.4:
+  - Prüfstand;
+  - Besiedlung, Kulturland und Fundstücke;
+  - Schrifthierarchie;
+  - Kanon-Feinschliff;
+  - Sturmregen über Helms Klamm;
+  - „Kamera folgt“ (Taste `V`).
+
+  Der Ordner `ai-notes/` enthält Neons Notizen und Grok's Analyse.
+- **Offen:** Das volle Mitschauen und Mitlesen (F.5) fehlt. In `fundstuecke.json` steht der Drei-Viertel-Stein mit vier statt drei Vierteln.
+- **Commits:** `337507a` bis `61d92cf`, `ecfd5d2` (PR k7gkc/LotRSimulation#3)
+
+## v1.0.0 (2026-11-27 bis 2026-11-29) Eigene Mittelerde-Karte aus CK3-Geografie
+
+- **Gebaut von:** Gemini Neon (Antigravity). Plan, Auftrag und Reviews: Claude Opus (Claude Code).
+- **Wunsch des Nutzers:** Eine hochauflösende Karte wie im CK3-Mod „Realms in Exile“, um während der Filme die Gegenden im Detail zu erkunden. Die Karte wird selbst gezeichnet, die Geografie stammt aus den Mod-Daten.
+- **Änderung:**
+  - Schritte 1 bis 7: Import, Kartenzeichner, Kachel-Pyramide, Kalibrierung, Gebiete, Grenzen im Dritten Zeitalter, DE/EN.
+  - Review-Fixes F1 bis F10.
+  - Pakete A (Prüfstand), B (Kartengestaltung), C (Atmosphäre) und D (Heereszüge und Schlachten).
+- **Geprüft:** `tools/pruefen.py` mit 5 von 5 Prüfungen bestanden.
+- **Commits:** `7bc5b72` bis `1a9e6eb` (PR k7gkc/LotRSimulation#2)
+
+## v0.2.0 (2026-11-05) Scharfer Zoom und Routen nach Tolkien
+
+- **Gebaut von:** Claude Opus (Claude Code)
+- **Wunsch des Nutzers:** Die Karte soll beim Zoomen scharf bleiben, und Orte und Routen sollen stimmen.
+- **Änderung:**
+  - SVG statt hochskaliertem PNG.
+  - Orte neu vermessen.
+  - Routen nach Tolkiens Zeittafel, Merry und Pippin getrennt.
+  - Gruppen-Siegel und Handschuh-Mauszeiger.
+- **Commits:** `c4e9c5e` bis `974bbdb` (PR k7gkc/LotRSimulation#1)
+
+## v0.1.0 (2026-10-18) Ursprung
+
+- **Gebaut von:** k7gkc
+- **Änderung:** Pygame-HUD mit Wikimedia-Karte, Film-Zeitleiste und Routen der Gefährten.
+- **Commits:** `140e1a0`

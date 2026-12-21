@@ -176,6 +176,11 @@ def _safe_join(real_base, *parts):
     return real_target
 
 
+# Exportierte Kartendaten (GeoJSON, Sprites, Relief-Kacheln) ändern sich bei jedem neuen Export.
+# "no-cache" lässt den Browser per ETag nachfragen (304, wenn unverändert), statt einen Tag alte Daten zu zeigen.
+EXPORT_CACHE = "no-cache"
+
+
 def _read_cached(real_path, compressible=False):
     """Liest Datei (optional mit Gzip-Version & ETag) aus In-Memory-Cache."""
     try:
@@ -427,7 +432,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
                 return
             self._serve_file(
                 target,
-                "public, max-age=86400",
+                EXPORT_CACHE,
                 head_only=head_only,
                 force_mime="application/geo+json; charset=utf-8",
             )
@@ -447,7 +452,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             if not target:
                 self._send_error_clean(403, "Forbidden")
                 return
-            self._serve_file(target, "public, max-age=86400", head_only=head_only)
+            self._serve_file(target, EXPORT_CACHE, head_only=head_only)
             return
 
         # 7. Relief-Basiskacheln: /base/<style>/<z>/<x>/<y>.jpg
@@ -466,7 +471,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
                 return
             target = _safe_join(_REAL_BASE_DIR, st, z_s, x_s, y_file)
             if target and os.path.isfile(target):
-                self._serve_file(target, "public, max-age=86400", head_only=head_only, force_mime="image/jpeg")
+                self._serve_file(target, EXPORT_CACHE, head_only=head_only, force_mime="image/jpeg")
                 return
             # Außerhalb des Kartenausschnitts: gültiges 1x1-JPEG in Tiefmeerfarbe (0 404-Fehler!)
             sea_jpg = _SEA_1X1_JPEG[st]

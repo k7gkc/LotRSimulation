@@ -7,6 +7,10 @@ including how they split after the Fellowship breaks.
 The map shows only the moving dots; the names live in the **legend** on the
 right-hand panel.
 
+What changed, why, and which person or AI model built it is recorded in
+[CHANGELOG.md](CHANGELOG.md) (in German). Rules for AI models working on this
+repo are in [AGENTS.md](AGENTS.md).
+
 ## Install & run
 
 ```bash
