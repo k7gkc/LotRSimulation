@@ -34,12 +34,12 @@ const PIGMENTS = {
     0: "rgba(84,60,38,0.86)", 1: "#8c7960", 2: "#b8a483", 3: "#d9cdab", 4: "#f6f1e4", 5: "#cdc4ae",
     6: "#7b5b3b", 7: "#51392a", 8: "#6e7a52", 9: "#8c9a63", 10: "#b4ba86", 11: "#a49e62",
     12: "#4f5e44", 13: "#68784f", 14: "#8b9969", 15: "#3b4134", 16: "#535b44", 17: "#cfa94f", 18: "#ecd48a",
-    19: "#7f9a52", 20: "#a9bd6c", 21: "#3b3131", 22: "#5e4f49", 23: "#d4551e", 24: "#f4b848",
+    19: "#7f9a52", 20: "#a9bd6c", 21: "#3b3131", 22: "#5e4f49", 23: "#a8482a", 24: "#d99a56",
     25: "rgba(48,36,24,0.26)", 26: "#b3a773", 27: "#d0c693", 28: "#8e865a", 29: "#6b6059", 30: "#5b4b3d",
     31: "#7f8d4b", 32: "#a9a191", 33: "#d0c9b5", 34: "#8f9b5c", 35: "#b5bd7d", 36: "#2f2727", 37: "#4b4140",
-    38: "#f2c25a", 39: "rgba(232,162,60,0.5)", 40: "rgba(84,60,38,0.40)", 41: "#a58257", 42: "#c9c1ae",
+    38: "#e3b765", 39: "rgba(206,150,84,0.40)", 40: "rgba(84,60,38,0.40)", 41: "#a58257", 42: "#c9c1ae",
     43: "#f3ecda", 44: "#cbbfa3", 45: "#a85a3e", 46: "#7d3f2b", 47: "#5d7f92", 48: "#3f5d70", 49: "#d9ae45", 50: "#a87b2b",
-    51: "#ceab60", 52: "#9a7a40", 53: "#7fa5a8", 54: "#aecbc8", 55: "#edf3ea", 56: "#9fd3ae", 57: "#5b9478", 58: "rgba(150,205,170,0.30)",
+    51: "#ceab60", 52: "#9a7a40", 53: "#7fa5a8", 54: "#aecbc8", 55: "#edf3ea", 56: "#9fd3ae", 57: "#5b9478", 58: "rgba(176,178,146,0.30)",
     59: "#dcbd88", 60: "#ab8857", 61: "#48763f", 62: "#b09468", 63: "rgba(120,108,92,0.30)",
   },
   farbe: {
@@ -73,8 +73,7 @@ const PIGMENTS = {
  * Berge, Häuser und Gelände zu einem Bild. Glut, Feuer, Fenster und Linien behalten ihre Farbe.
  */
 const WASH = {
-  papier: { grey: 0.14, mix: 0.12, to: [216, 198, 160] },
-  farbe: { grey: 0.28, mix: 0.18, to: [190, 184, 142] },
+  farbe: { grey: 0.12, mix: 0.10, to: [190, 184, 142] },
   nacht: { grey: 0.24, mix: 0.18, to: [46, 56, 74] },
 };
 const PURE = new Set([TONE.INK, TONE.HATCH, TONE.SHADOW, TONE.LAVA, TONE.LAVA_H, TONE.GLOW, TONE.WINDOW, TONE.MIST, TONE.SMOKE]);
@@ -85,9 +84,22 @@ function washed(css, { grey, mix, to }) {
   return `#${rgb.map((v, i) => Math.round(lerp(lerp(v, lum, grey), to[i], mix)).toString(16).padStart(2, "0")).join("")}`;
 }
 
+/**
+ * Der Papierstil ist eine Federzeichnung: Jede Farbe wird nach ihrer Helligkeit zu einem Braunton zwischen
+ * Tusche und Pergament, nur ein Hauch des Farbtons bleibt. Dieselbe Skala steht im Export (_sepia).
+ */
+const SEPIA = [[0, [44, 29, 18]], [0.3, [104, 78, 52]], [0.6, [174, 148, 110]], [0.8, [222, 203, 166]], [1, [247, 238, 216]]];
+export function sepia([r, g, b], keep = 0.13) {
+  const l = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+  const i = Math.max(1, SEPIA.findIndex(([at]) => at >= l));
+  const [a, from] = SEPIA[i - 1], [z, to] = SEPIA[i];
+  return [r, g, b].map((v, k) => Math.max(0, Math.min(255, Math.round(lerp(from[k], to[k], (l - a) / (z - a)) + (v - l * 255) * keep))));
+}
+const sepiaCss = (css) => (css[0] === "#" ? `#${sepia([1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16))).map((v) => v.toString(16).padStart(2, "0")).join("")}` : css);
+
 export const PALETTES = Object.fromEntries(Object.entries(PIGMENTS).map(([style, pal]) => [
   style,
-  Object.fromEntries(Object.entries(pal).map(([t, css]) => [t, PURE.has(Number(t)) || css[0] !== "#" ? css : washed(css, WASH[style])])),
+  Object.fromEntries(Object.entries(pal).map(([t, css]) => [t, PURE.has(Number(t)) || css[0] !== "#" ? css : style === "papier" ? sepiaCss(css) : washed(css, WASH[style])])),
 ]));
 
 /** MapLibre-Ausdruck: Ton-Code -> Farbe, je Stil. */

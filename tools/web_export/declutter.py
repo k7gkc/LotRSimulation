@@ -146,8 +146,10 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
             w, h = size(p)
             heroes.append((x, y + h * MTN_FOOT, w, h))
 
-    def before_hero(x, foot):
-        return any(abs(x - hx) < w * 0.44 and -h * 0.12 < foot - hf < h * 0.62 for hx, hf, w, h in heroes)
+    def height_before_hero(x, foot):
+        """Erlaubte Höhe: Vorberge dürfen nur den Fuß eines Einzelbergs verdecken. None: keine Grenze."""
+        room = [foot - hf + h * 0.26 for hx, hf, w, h in heroes if abs(x - hx) < w * 0.44 and -h * 0.12 < foot - hf < h * 0.62]
+        return min(room, default=None)
 
     for ft in features:
         p = ft["properties"]
@@ -162,15 +164,25 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
         w, h = size(p)
         foot = y + h * MTN_FOOT
         hero = p["cat"] == "hero_mountain"
+        fixed = p.pop("fest", False)
         if not hero:
-            if before_hero(x, foot):
-                stats["Berg vor Einzelberg"] += 1
-                continue
-            if in_place(x, foot, w * 0.36, h * 0.8, 0, True):
+            room = height_before_hero(x, foot)
+            if room is not None and h > room:
+                if room < h * 0.5:
+                    stats["Berg vor Einzelberg"] += 1
+                    continue
+                k = room / h  # kleiner zeichnen, der Fuß bleibt, wo er ist
+                p["scale"] = round(p["scale"] * k, 3)
+                w, h = w * k, h * k
+                set_xy(ft, x, foot - h * MTN_FOOT)
+                stats["Vorberg verkleinert"] += 1
+            if fixed:
+                pass
+            elif in_place(x, foot, w * 0.36, h * 0.8, 0, True):
                 stats["Berg vor Ort"] += 1
                 continue
             # Straßen brauchen einen sichtbaren Pass
-            if hit(road_main, x, foot, w * 0.2, h * 0.42, 1):
+            if not fixed and hit(road_main, x, foot, w * 0.2, h * 0.42, 1):
                 stats["Berg auf Straße"] += 1
                 continue
         rec = (x, foot, w * 0.40, h * 0.9)

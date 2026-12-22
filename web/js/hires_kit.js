@@ -60,6 +60,13 @@ export const mirror = (pts, s) => pts.map(([x, y]) => [x * s, y]);
 
 /** Fläche mit Tuschekontur: Kontur auf Ebene l, Füllung auf l + 1. */
 export function shape(p, l, tone, ring, ink = INK) {
+  if (tone === T.HILL_M) { // Hügel unter Orten: kein Sockel, der Fuß löst sich ins Gelände auf
+    const ys = ring.map((q) => q[1]), y = Math.max(...ys);
+    p.foot = fx({ foot: { y, len: (y - Math.min(...ys)) * 0.55 } });
+    if (ink) p.add(l, T.INK, offset(ring, ink * NIB), p.foot);
+    p.add(l + 1, tone, ring, p.foot);
+    return;
+  }
   if (ink) p.add(l, T.INK, offset(ring, ink * NIB));
   p.add(l + 1, tone, ring);
 }
@@ -313,10 +320,11 @@ export function soil(p, x, y, rx, ry, tone) {
 }
 const SOIL_FX = fx({ soft: true, a: 0.55 });
 
-/** Wasserfläche aus Uferlinie, mit Wellenstrichen. */
-export function water(p, ring, x, y, rx, ry, ink = 0.22) {
+/** Wasserfläche mit Wellenstrichen. Ohne ink läuft das Ufer weich aus, statt als Scheibe unter dem Ort zu liegen. */
+export function water(p, ring, x, y, rx, ry, ink = 0) {
   p.group();
-  shape(p, 0, T.WATER, ring, ink);
+  if (ink) shape(p, 0, T.WATER, ring, ink);
+  else p.add(1, T.WATER, offset(ring, -Math.min(0.9, ry * 0.25)), fx({ feather: Math.min(2.2, ry * 0.6), a: 0.8 }));
   for (let i = 0; i < rx * 1.3; i++) {
     const a = p.rng() * TAU, d = Math.sqrt(p.rng()) * 0.82;
     const wx = x + Math.cos(a) * rx * d, wy = y + Math.sin(a) * ry * d, l = 0.6 + p.rng() * 1.2;

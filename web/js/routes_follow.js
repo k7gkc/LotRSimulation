@@ -8,7 +8,7 @@ import { bus, appState, EV } from "./bus.js";
 import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { currentEvent } from "./timeline.js";
 import { isPrologueMinute } from "./i18n.js";
-import { addTokenImages, TOKEN_OF } from "./map_tokens.js";
+import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
 
 /**
@@ -1033,7 +1033,7 @@ function syncFellowshipSources(map, day, minute, force = false) {
           active: true,
           x: tip.x,
           y: tip.y,
-          props: { trackName: tr.name, sprite: `seal_${TOKEN_OF[tr.name] || "fellowship"}`, color: tr._colorHex, isFollow },
+          props: { trackName: tr.name, sprite: `seal_${tokenOf(tr, day)}`, color: tr._colorHex, isFollow },
         });
       }
     }

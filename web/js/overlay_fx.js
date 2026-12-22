@@ -1402,7 +1402,7 @@ function drawMountDoom(day, kZoom, style, pxPerData, now) {
   // A) Ambientes Kraterglühen & Aschefahne
   if (day <= dEnd) {
     const flick = 0.85 + 0.10 * Math.sin(now * 2.1) + 0.05 * Math.sin(now * 4.7);
-    const boost = style === "farbe" || style === "nacht" ? 1.0 : 0.78;
+    const boost = style === "farbe" || style === "nacht" ? 0.8 : 0.42;
     const gOutR = Math.max(10, rPx * (style === "farbe" || style === "nacht" ? 2.6 : 2.1));
     drawRadialGlow(sx, sy, gOutR, cOuter, 0.72 * flick * boost, cOuter, 0.30 * flick * boost);
 
@@ -1501,94 +1501,91 @@ function drawMountDoom(day, kZoom, style, pxPerData, now) {
   }
 }
 
+/** Flammenzunge als gezeichnete Fläche, Fuß bei (x, y), Spitze um `lean` versetzt. */
+function flameTongue(x, y, w, h, lean) {
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.5, y);
+  ctx.bezierCurveTo(x - w * 0.95, y - h * 0.36, x - w * 0.12, y - h * 0.5, x + lean, y - h);
+  ctx.bezierCurveTo(x + w * 0.2, y - h * 0.62, x + w * 0.95, y - h * 0.34, x + w * 0.5, y);
+  ctx.closePath();
+}
+
+/** Farben der Feuer: auf Papier Rötel und Ocker, sonst gedeckte Glut. */
+const BEACON_INKS = {
+  papier: { line: "rgba(74, 48, 30, 0.85)", outer: "#b4643a", inner: "#e2b271", light: [186, 118, 62], smoke: "rgba(84, 62, 42, 0.34)" },
+  farbe: { line: "rgba(70, 40, 22, 0.85)", outer: "#cf6a2c", inner: "#f3c56a", light: [226, 138, 58], smoke: "rgba(70, 58, 48, 0.32)" },
+  nacht: { line: "rgba(24, 14, 12, 0.8)", outer: "#d9722e", inner: "#ffd27c", light: [236, 146, 66], smoke: "rgba(150, 150, 168, 0.26)" },
+};
+
+/** Leuchtfeuer: mit der Feder gezeichnete Feuer auf den Steinhaufen der Gipfel, in Kartengröße statt Bildschirmgröße. */
 function drawBeacons(kZoom, style, now) {
   const peaks = prepared.beaconPeaks;
   if (!peaks.length) return;
-  const bCfg = prepared.bCfg;
-  const bCols = bCfg.colors || {};
-  const cOuter = bCols.glow_outer || [232, 118, 28];
-  const cInner = bCols.glow_inner || [255, 198, 72];
-  const cMid = bCols.flame_mid || [248, 138, 36];
-  const cCore = bCols.flame_core || [255, 244, 188];
-  const cCairn = bCols.cairn || [74, 58, 44];
-  const darkBoost = style === "farbe" || style === "nacht" ? 1.14 : 1.0;
-  const scaleZ = clamp(0.75 + kZoom * 0.32, 0.75, 1.9);
+  const ink = BEACON_INKS[style] || BEACON_INKS.papier;
+  const u = Math.max(0.8, getPxPerData());
 
-  // Wandernder goldener Signal-Funke während der 5,5-s-Zündkette
+  // Die Botschaft springt als feine Punktspur von Gipfel zu Gipfel
   if (beaconChainStart !== null && peaks.length >= 2) {
-    const chainDur = Math.max(0.5, Number(bCfg.chain_duration_s || 5.5));
-    const step = chainDur / (peaks.length - 1);
+    const step = Math.max(0.5, Number(prepared.bCfg.chain_duration_s || 5.5)) / (peaks.length - 1);
     const elapsed = Math.max(0, now - beaconChainStart);
-    const segIdx = Math.floor(elapsed / step);
-    if (segIdx >= 0 && segIdx < peaks.length - 1) {
-      const u = (elapsed - segIdx * step) / step;
-      const [x0, y0] = projectLngLat(peaks[segIdx].lngLat);
-      const [x1, y1] = projectLngLat(peaks[segIdx + 1].lngLat);
-      const arcH = clamp(Math.hypot(x1 - x0, y1 - y0) * 0.28, 8, 30);
-      const tx = x0 + (x1 - x0) * u;
-      const ty = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arcH;
-      drawRadialGlow(tx, ty, 12 * scaleZ, cCore, 0.9, cInner, 0.45);
+    const seg = Math.floor(elapsed / step);
+    if (seg < peaks.length - 1) {
+      const [x0, y0] = projectLngLat(peaks[seg].lngLat), [x1, y1] = projectLngLat(peaks[seg + 1].lngLat);
+      const head = (elapsed - seg * step) / step;
+      ctx.fillStyle = ink.outer;
+      for (let k = 0; k < 7; k++) {
+        const t = head - k * 0.055;
+        if (t < 0) break;
+        ctx.globalAlpha = 0.8 * (1 - k / 7);
+        ctx.beginPath();
+        ctx.arc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 6 * u, 1.5 - k * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
   }
 
   for (let i = 0; i < peaks.length; i++) {
     const st = beaconStates[i] || 0;
-    const [sx, sy] = projectLngLat(peaks[i].lngLat);
-    if (sx < -40 || sx > viewW + 40 || sy < -40 || sy > viewH + 40) continue;
+    if (st <= 0.01) continue; // der leere Steinhaufen gehört zur Bergzeichnung
+    const [sx, py] = projectLngLat(peaks[i].lngLat);
+    if (sx < -60 || sx > viewW + 60 || py < -60 || py > viewH + 60) continue;
+    const sy = py - 0.9 * u; // Oberkante des Steinhaufens (buildBeaconPeak)
+    const flare = Math.max(0, st - 1), ph = i * 1.93;
+    const breath = 1 + 0.07 * Math.sin(now * 3.1 + ph) + 0.04 * Math.sin(now * 7.3 + ph * 1.7);
+    const size = u * Math.min(1, st) * (1 + flare * 0.5);
 
-    if (st <= 0.01) {
-      if (kZoom >= 2.2) {
-        ctx.fillStyle = rgba(cCairn, 0.85);
-        ctx.beginPath();
-        ctx.arc(sx, sy, 2.0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      continue;
+    // Feuerschein auf den Hängen: flach, ohne hellen Kern
+    ctx.save();
+    ctx.translate(sx, sy + 4 * u);
+    ctx.scale(1, 0.8);
+    drawRadialGlow(0, 0, (12 + flare * 8) * u * breath, ink.light, 0.26 + flare * 0.2, ink.light, 0.12 + flare * 0.1);
+    ctx.restore();
+
+    // Rauchfaden im Wind
+    ctx.strokeStyle = ink.smoke;
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(0.7, 0.55 * u);
+    ctx.beginPath();
+    for (let k = 0; k <= 9; k++) {
+      const t = k / 9, x = sx + (t * t * 6 + Math.sin(now * 0.9 + ph - t * 5) * 1.1 * t) * u, y = sy - (5.5 + t * 11) * size;
+      if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
     }
+    ctx.stroke();
 
-    const flare = Math.max(0, st - 1);
-    const ph = i * 1.93;
-    const flick = 0.88 + 0.08 * Math.sin(now * 6.8 + ph) + 0.05 * Math.sin(now * 11.7 + ph * 1.7);
-    const intensity = Math.min(1.85, (flick + flare * 0.95) * darkBoost);
-
-    // 1. Weicher äußerer & innerer Feuerschein
-    drawRadialGlow(sx, sy, (16 + flare * 11) * scaleZ, cOuter, Math.min(0.86, 0.68 * intensity), cOuter, Math.min(0.45, 0.28 * intensity));
-    drawRadialGlow(sx, sy - 1 * scaleZ, (8.5 + flare * 6) * scaleZ, cInner, Math.min(0.95, 0.85 * intensity), cMid, Math.min(0.65, 0.48 * intensity));
-
-    // 2. Steinkegel (Cairn) + züngelnde Flammen
-    ctx.fillStyle = rgba(cCairn, 0.95);
-    ctx.beginPath();
-    ctx.arc(sx, sy + 1, Math.max(1.6, 1.9 * scaleZ), 0, Math.PI * 2);
-    ctx.fill();
-
-    const fw = 4.2 * scaleZ * (1 + flare * 0.35);
-    const fh = (10.5 + 1.4 * Math.sin(now * 9.3 + ph)) * scaleZ * (1 + flare * 0.42);
-    const sway = Math.sin(now * 10.5 + ph) * 1.2 * scaleZ;
-
-    ctx.fillStyle = rgba(cMid, Math.min(1, 0.94 * intensity));
-    ctx.beginPath();
-    ctx.moveTo(sx - fw, sy + 0.5);
-    ctx.quadraticCurveTo(sx - fw * 0.9, sy - fh * 0.48, sx + sway, sy - fh);
-    ctx.quadraticCurveTo(sx + fw * 0.9, sy - fh * 0.45, sx + fw, sy + 0.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = rgba(cCore, Math.min(1, 0.98 * intensity));
-    ctx.beginPath();
-    ctx.moveTo(sx - fw * 0.52, sy);
-    ctx.quadraticCurveTo(sx - fw * 0.25, sy - fh * 0.42, sx + sway * 0.7, sy - fh * 0.68);
-    ctx.quadraticCurveTo(sx + fw * 0.35, sy - fh * 0.40, sx + fw * 0.52, sy);
-    ctx.closePath();
-    ctx.fill();
-
-    // 3. Winzige aufsteigende Funken
-    for (let k = 0; k < 2; k++) {
-      const ft = (now * (0.72 + k * 0.24) + ph * 0.3 + k * 0.5) % 1;
-      const fx = sx + Math.sin(now * 5 + ph + k * 2.1) * 3.2 * scaleZ * ft;
-      const fy = sy - fh * 0.65 - ft * 12 * scaleZ;
-      ctx.fillStyle = rgba(cCore, (1 - ft) * 0.85);
-      ctx.beginPath();
-      ctx.arc(fx, fy, Math.max(0.8, 1.15 * scaleZ * (1 - ft * 0.5)), 0, Math.PI * 2);
+    // Drei Zungen mit Tuschekontur, innen hell
+    ctx.strokeStyle = ink.line;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(0.6, 0.32 * u);
+    for (const [dx, w, h, f] of [[-1.25, 1.9, 4.2, 1.1], [1.3, 1.9, 3.8, 1.5], [0, 2.7, 6.8, 1]]) {
+      const hh = h * size * (breath + 0.08 * Math.sin(now * 5.2 * f + ph + dx));
+      const lean = (Math.sin(now * 2.4 * f + ph + dx) * 0.5 + 0.35) * size;
+      flameTongue(sx + dx * size, sy, w * size, hh, lean);
+      ctx.fillStyle = ink.outer;
+      ctx.fill();
+      ctx.stroke();
+      flameTongue(sx + dx * size, sy, w * size * 0.5, hh * 0.56, lean * 0.4);
+      ctx.fillStyle = ink.inner;
       ctx.fill();
     }
   }
@@ -2384,8 +2381,8 @@ function drawTypographyLayer(day, kZoom, style, lang) {
   if (getLayerVisible("moria") && kZoom >= MORIA_MIN_K) {
     ensureMoriaLoaded();
     if (moriaLabels.length) {
-      const mFg = style === "nacht" ? [232, 214, 174] : style === "farbe" ? [246, 234, 200] : [58, 38, 22];
-      const mHalo = style === "nacht" ? [16, 14, 18] : style === "farbe" ? [26, 20, 18] : [224, 212, 186];
+      const mFg = style === "nacht" ? [232, 214, 174] : style === "farbe" ? [246, 234, 200] : [240, 228, 200];
+      const mHalo = style === "nacht" ? [16, 14, 18] : style === "farbe" ? [26, 20, 18] : [46, 32, 22];
       for (const ml of moriaLabels) {
                 if (appState.hiresStats?.placeExtents?.[ml.nameDe]) continue; // Tore sind schon als Ort beschriftet
         const [sx, sy] = projectLngLat(ml.lngLat);

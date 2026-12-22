@@ -635,6 +635,31 @@ def _align_canonical_road_legs(tracks_out, locs):
         tr["keyframes"] = new_kfs
 
 
+# Weg der Gefährten durch Moria (Tag, x, y) in den Hallen aus moria_halls.geojson, Reihenfolge wie im Film:
+# Westtor, Rast an der Weggabelung, große Säulenhalle, Kammer von Mazarbul, zurück durch die Halle, Brücke, Osttor
+MORIA_BRIDGE = [3678.0, 1300.0]
+MORIA_WALK = (
+    (112.15, 3638.0, 1310.4), (112.5, 3648.2, 1310.0), (112.7, 3651.0, 1319.0), (113.0, 3651.0, 1319.0),
+    (113.2, 3653.0, 1309.0), (113.35, 3661.0, 1303.5), (113.5, 3670.0, 1301.5), (113.6, 3668.6, 1289.0),
+    (113.8, 3668.6, 1289.0), (113.88, 3671.0, 1299.0), (113.94, 3674.2, 1300.5), (114.0, *MORIA_BRIDGE),
+    (114.06, *MORIA_BRIDGE), (114.2, 3681.8, 1299.5),
+)
+
+
+def _walk_through_moria(tracks_out):
+    for tr in tracks_out:
+        if tr["name"] == "The Fellowship":
+            tr["keyframes"] = sorted(tr["keyframes"] + [[d, x, y, None] for d, x, y in MORIA_WALK], key=lambda k: k[0])
+
+
+def _paper_label_colors(stil):
+    """Papierstil der Web-Karte: Gewässernamen in brauner Tinte statt in Blau (stil.json gilt auch für Pygame)."""
+    papier = stil.get("schrift_stufen", {}).get("styles", {}).get("papier")
+    if papier:
+        papier.update(meer_fg=[70, 54, 38], meer_halo=[214, 205, 180], fluss_fg=[84, 68, 48])
+    return stil
+
+
 def build_world_payload():
     """Baut das kalibrierte Gesamt-JSON nach web/contracts.md Abschnitt 3.4."""
     eigene = _load_json("locations_eigene_karte.json", {}) or {}
@@ -757,6 +782,7 @@ def build_world_payload():
         })
 
     _align_canonical_road_legs(tracks_out, locs)
+    _walk_through_moria(tracks_out)
 
     events_out = []
     for idx, ev in enumerate(_data_mod.EVENTS):
@@ -775,7 +801,7 @@ def build_world_payload():
     for f in _data_mod.FALLEN:
         fn_de, nt_de, fw_de = _i18n_mod.tr_fallen("de", f)
         fn_en, nt_en, fw_en = _i18n_mod.tr_fallen("en", f)
-        xy = locs.get(f["location"], [DATA_W * 0.5, DATA_H * 0.5])
+        xy = MORIA_BRIDGE if f["location"] == "Khazad-dum" else locs.get(f["location"], [DATA_W * 0.5, DATA_H * 0.5])
         fallen_out.append({
             "name": f["name"],
             "symbol": f.get("symbol", "horn"),
@@ -809,7 +835,7 @@ def build_world_payload():
         "events": events_out,
         "cities": _extract_cities_without_pygame(),
         "labels": (_load_json("assets/karte_stil/labels.json", {}) or {}).get("labels", []),
-        "stil": _load_json("assets/karte_stil/stil.json", {}) or {},
+        "stil": _paper_label_colors(_load_json("assets/karte_stil/stil.json", {}) or {}),
         "other_paths": _load_json("weitere_wege.json", {"paths": []}) or {"paths": []},
         "battles": _load_json("schlachten.json", {"outcome_styles": {}, "battles": [], "marches": []}) or {"outcome_styles": {}, "battles": [], "marches": []},
         "fundstuecke": _load_json("fundstuecke.json", {"regions": {}, "items": []}) or {"regions": {}, "items": []},

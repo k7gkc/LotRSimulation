@@ -5,7 +5,7 @@
 
 import { bus, appState, EV } from "./bus.js";
 import { cssPxPerDataUnit } from "./proj.js";
-import { TOKEN_OF, tokenSvg } from "./map_tokens.js";
+import { TOKEN_OF, tokenOf, tokenSvg } from "./map_tokens.js";
 import { currentEvent, splitMinute, stepEvent } from "./timeline.js";
 import {
   t,
@@ -325,7 +325,7 @@ function buildLegendAndOtherLists() {
       btn.className = "leg-row";
       btn.dataset.track = tr.name;
       btn.innerHTML = `
-        <span class="leg-seal" style="--seal-col:${rgb(tr.color)}">${tokenSvg(TOKEN_OF[tr.name], 24)}</span>
+        <span class="leg-seal" style="--seal-col:${rgb(tr.color)}"></span>
         <span class="leg-info">
           <span class="leg-name"></span>
           <span class="leg-sub"></span>
@@ -538,6 +538,11 @@ function updateDynamicHUD() {
     row.classList.toggle("is-following", isFol);
     row.setAttribute("aria-pressed", String(isFol));
 
+    const token = tr ? tokenOf(tr, day) : "";
+    if (token && row.dataset.token !== token) {
+      row.dataset.token = token;
+      row.querySelector(".leg-seal").innerHTML = tokenSvg(token, 24);
+    }
     const nameEl = row.querySelector(".leg-name");
     if (nameEl) nameEl.textContent = getTrackDisplayLabel(tr, day, lang);
 

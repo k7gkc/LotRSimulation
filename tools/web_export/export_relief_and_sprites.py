@@ -219,6 +219,21 @@ def _region_ground(shape, mode, seed):
     return rgb, np.clip(total, 0.0, 1.0) * strength
 
 
+# Tusche bis Pergament, dieselbe Skala wie SEPIA in web/js/hires_art.js
+_SEPIA_AT = (0.0, 0.3, 0.6, 0.8, 1.0)
+_SEPIA_RGB = ((44, 29, 18), (104, 78, 52), (174, 148, 110), (222, 203, 166), (247, 238, 216))
+
+
+def _sepia(rgb, keep):
+    """Macht aus Farben Brauntöne gleicher Helligkeit, `keep` ist der Rest des Farbtons (Papierstil)."""
+    lum = rgb @ np.array([0.30, 0.59, 0.11], dtype=np.float32)
+    tone = np.stack([np.interp(lum / 255.0, _SEPIA_AT, [c[i] for c in _SEPIA_RGB]) for i in range(3)], axis=-1)
+    return tone.astype(np.float32) + (rgb - lum[..., None]) * keep
+
+
+PAPER_SEA = (188.0, 184.0, 166.0)
+
+
 def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_1x,
                           hill_1x, elev_u8, densities, biome_masks):
     """
@@ -311,6 +326,9 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
 
     c_deep = np.array(farben["meer_tief"], dtype=np.float32)
     c_coast = np.array(farben["meer_kueste"], dtype=np.float32)
+    if mode == "papier":  # Meer als etwas dunkleres, kühleres Papier
+        c_deep = np.array(PAPER_SEA, dtype=np.float32)
+        c_coast = np.array([212.0, 206.0, 186.0], dtype=np.float32)
     c_shallow = np.array([118.0, 194.0, 218.0], dtype=np.float32)
     c_stain = np.array(farben["pergament_fleck"], dtype=np.float32)
     c_base = np.array(farben["pergament_basis"], dtype=np.float32)
@@ -503,6 +521,9 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
         land_w = 1.0 - sea_a
         rgb *= (1.0 - vig * land_w)[:, :, None]
 
+        if mode == "papier":
+            rgb = _sepia(rgb, 0.10)
+
         master[y0:y1, :, :] = np.clip(rgb, 0.0, 255.0).astype(np.uint8)
 
     return master
@@ -621,6 +642,8 @@ def export_all_base_tiles(styles, heightmap, water_mask, densities, biome_masks)
         tm = time.perf_counter()
         stil = _load_stil(mode)
         deep_sea = [int(c) for c in stil["farben"]["meer_tief"]]
+        if mode == "papier":
+            deep_sea = [int(c) for c in _sepia(np.array(PAPER_SEA, dtype=np.float32), 0.10)]
         deep_sea_map[mode] = deep_sea
         print(f"  [{mode}] Rendere weiche 8192x5632 Master-Reliefkarte ...", flush=True)
         master = _render_master_relief(
@@ -1727,7 +1750,7 @@ def _build_sprite_dict_for_mode(mode):
 # (Sättigung raus, Anteil Papierton, Papierton, Tusche)
 SPRITE_WASH = {
     "papier": (0.14, 0.10, (216, 198, 160), (84, 60, 38)),
-    "farbe": (0.30, 0.16, (190, 184, 142), (66, 50, 34)),
+    "farbe": (0.14, 0.10, (190, 184, 142), (66, 50, 34)),
     "nacht": (0.20, 0.12, (46, 56, 74), None),
 }
 
@@ -1746,6 +1769,8 @@ def _wash_sprite(im, mode):
         dark = np.clip((95.0 - lum) / 60.0, 0, 1) * np.clip(1.0 - (hi - lo) / 60.0, 0, 1)
         out += (np.array(ink, dtype=np.float32) - out) * (dark * 0.75)[:, :, None]
     a[:, :, :3] = out + (rgb - out) * glow[:, :, None]
+    if mode == "papier":
+        a[:, :, :3] = _sepia(a[:, :, :3], 0.13)
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
@@ -1916,6 +1941,18 @@ def _spatial_subsample(items, min_dist_1x, max_count, rng):
             if len(out) >= max_count:
                 break
     return out
+
+
+# (x, y, Größe, Bild): bleiben in declutter.py stehen, auch wenn dort sonst Platz für Einzelberge ist
+FOREHILLS = (
+    (3646.0, 1273.0, 0.82, "mtn_snow_1"), (3664.0, 1272.0, 0.90, "mtn_sharp_2"), (3682.0, 1272.0, 0.84, "mtn_snow_3"),
+    (3637.0, 1284.0, 0.74, "mtn_sharp_0"), (3655.0, 1286.0, 1.05, "mtn_snow_2"), (3675.0, 1285.0, 0.92, "mtn_sharp_1"),
+    (3692.0, 1281.0, 0.72, "mtn_sharp_3"),
+    (3700.0, 783.0, 0.86, "mtn_sharp_1"), (3716.0, 788.0, 0.92, "mtn_snow_0"), (3734.0, 787.0, 0.88, "mtn_sharp_2"),
+    (3751.0, 784.0, 0.84, "mtn_snow_3"), (3767.0, 787.0, 0.74, "mtn_sharp_0"),
+    (3706.0, 798.0, 0.88, "mtn_snow_2"), (3725.0, 800.0, 0.96, "mtn_sharp_3"), (3743.0, 798.0, 0.90, "mtn_snow_1"),
+    (3760.0, 799.0, 0.78, "mtn_sharp_1"),
+)
 
 
 def _infill(items, water_mask, dist, radius, neighbours, scale, rng):
@@ -2136,6 +2173,8 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
             else:
                 tier = 1
                 prio = 94 if (nde in MAJOR_JOURNEY_KEYS) else (88 if raw_tier == 0 else 82)
+            if nde == "Seestadt":
+                sx, sy = 4366.4, 957.0  # mitten im Langen See, das Wasser zeichnet die Karte
             _add(sx, sy, _sprite_name_for(kd, var, sprite_keys), kd, "landmark", tier, sc, prio,
                  name_de=nde, name_en=nen)
 
@@ -2157,6 +2196,11 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "mountain", 0, s[2], 70)
     for s in t1_mtns:
         _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "mountain", 1, s[2], 64)
+
+    # Vorberge, die von Hand gesetzt sind: vor dem Caradhras über Moria und vor Gundabad
+    for x, y, sc, name in FOREHILLS:
+        _add(x, y, name, name.rsplit("_", 1)[0], "mountain", 0, sc, 71)
+        core_features[-1]["properties"]["fest"] = True
 
     # 7. Voller, satter Waldteppich (Tier 0: 4.500 | Tier 1: ~9.500 | Tier 2: ~4.000 | Tier 3: ~4.000)
     forest_kinds = ("tree_ancient", "tree_mallorn", "tree_mirkwood", "tree_leaf", "tree_pine", "tree_pine_snow", "tree_jungle")

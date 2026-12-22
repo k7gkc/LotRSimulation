@@ -41,6 +41,23 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.12.0 (2026-12-22) Papier als Sepia-Zeichnung, Orte ohne Sockel, Weg durch Moria
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Papier klar von Farbe abgrenzen, Pause-Taste reparieren, kleine Punkte statt Kreise, Orte ohne runden Sockel in die Karte einbinden, Seestadt an den See anpassen, Berge vor Caradhras und Gundabad, Gefährten in den Hallen von Moria auf dem Filmweg, neue Zeichen für Merry, Pippin, Hexenkönig und Gollum, Leuchtfeuer besser einbinden. Dazu die Frage, ob die Karte für mehrere Modelle in vier Bereiche geteilt werden kann.
+- **Warum:** Papier hatte durch die Farben je Gegend (v2.11.0) fast dieselben Farben wie die Farbkarte. Das Freiräumen vor Einzelbergen ließ Lücken bei Moria und Gundabad. Die Pause-Taste wurde beim Abspielen in jedem Bild neu aufgebaut, dadurch gingen Klicks verloren.
+- **Änderung:**
+  - Papier: Zeichnungen, Relief, Sprites, Gewässer und Gewässernamen in Brauntönen (`sepia` in `hires_art.js`, `_sepia` im Export). Gegenden unterscheiden sich dort im Tonwert, Kriegsfarben sind gedeckte Tinte. Farbe ist etwas satter (`regions.js`, `map_styles.js`).
+  - Pause-Taste: wird nur neu gezeichnet, wenn sich ihr Zustand ändert (`timeline.js`).
+  - Punkte: Schlachten und Fundstücke kleiner und neben den Ort gerückt, Ring der Leuchtfeuer entfernt (`map_styles.js`).
+  - Orte: Hügel und Wasser laufen ohne Kontur ins Gelände aus (`hires_kit.js`). Thal ohne Hügel und Mauerring, Seestadt als Pfahlstadt im See der Karte (`hires_places.js`).
+  - Berge: 16 von Hand gesetzte Vorberge vor Caradhras und Gundabad (`FOREHILLS`). `declutter.py` verkleinert Berge vor Einzelbergen, statt sie zu löschen.
+  - Moria: Weg über Weggabelung, Säulenhalle, Mazarbul und Brücke, Gandalfs Sturz an der Brücke (`export_world_data.py`, nur Web). Hallennamen auf Papier hell statt dunkel.
+  - Zeichen: Merry & Pippin zwei Krüge, Pippin Schild mit Weißem Baum, Merry Rundschild, Hexenkönig hohe schmale Zacken, Gollum lächelt nicht mehr (`map_tokens.js`).
+  - Leuchtfeuer: gezeichnete Flammen in Kartengröße auf dem Steinhaufen statt Leuchtkreisen (`overlay_fx.js`).
+- **Geprüft:** Im Browser Papier, Farbe und Nacht an ausgewählten Stellen. Pause und Start mit echten Mausklicks bei laufender Wiedergabe, Pause auch mit der Leertaste. `tools/pruefen.py --skip-bilder --no-record`: 4 von 4 bestanden. Nicht geprüft: iPad, Ladezeit und Bildrate der Web-Karte, jeder einzelne der benannten Orte.
+- **Offen:** Der Export meldet vier kleine Überschneidungen (Bree/Stadel, Hobbingen/Haferbarton, Minas Tirith/Amon Dîn, Helms Klamm/Grimslade). Die Wasserflächen an Dol Amroth, Pelargir und den Grauen Anfurten sind weich, liegen aber weiter unter der Zeichnung. Nach dem Aktualisieren müssen Relief, Symbole und Weltdaten neu exportiert werden.
+
 ## v2.11.0 (2026-12-22) Gleiche Formen in jeder Zoomstufe, Farben je Gegend, neue Zeichen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

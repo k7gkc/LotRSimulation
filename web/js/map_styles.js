@@ -20,7 +20,7 @@
 
 import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { addTable } from "./map_table.js";
-import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures } from "./hires_art.js";
+import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, sepia } from "./hires_art.js";
 
 // Flaches 4-Element-Array [w, s, e, n] für MapLibre v4.7.1 source_raster.bounds
 export const WORLD_BASE_BOUNDS = Object.freeze([
@@ -78,7 +78,6 @@ export const LAYER_GROUPS = Object.freeze({
     "moria-gate",
   ]),
   atmosphere: Object.freeze([
-    "beacons-ring",
     "beacons-hit",
   ]),
 });
@@ -96,24 +95,24 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
 
 const STYLE_PALETTES = Object.freeze({
   papier: {
-    waveColor: "#334744",
+    waveColor: "#6a563c",
     waveAlphaScale: 1.0,
     coastLandShadow: "rgba(104, 80, 48, 0.24)",
     coastLineOuter: "rgba(232, 220, 194, 0.44)",
     coastLineInner: "#3a2b1d",
-    lakeFill: "#8ea6a2",
-    lakeLine: "rgba(48, 62, 58, 0.56)",
-    riverGlow: "rgba(72, 96, 98, 0.34)",
-    riverCasing: "#3f5355",
-    riverCore: "#8db0b2",
+    lakeFill: "#c3bda5",
+    lakeLine: "rgba(72, 58, 40, 0.62)",
+    riverGlow: "rgba(108, 90, 62, 0.20)",
+    riverCasing: "#66583f",
+    riverCore: "#c6c0a9",
     countyOutline: "rgba(92, 68, 42, 0.11)",
     duchyOutline: "rgba(82, 58, 34, 0.14)",
-    warFillOpacity: 0.28,
-    warBorderGlowOpacity: 0.30,
-    warBorderLineOpacity: 0.84,
+    warFillOpacity: 0.13,
+    warBorderGlowOpacity: 0.16,
+    warBorderLineOpacity: 0.74,
     warBorderFallback: "#5c4328",
-    occupiedFill: "rgba(132, 34, 26, 0.11)",
-    occupiedBorder: "rgba(128, 34, 24, 0.56)",
+    occupiedFill: "rgba(112, 52, 34, 0.09)",
+    occupiedBorder: "rgba(112, 48, 32, 0.52)",
     hoverFill: "rgba(202, 162, 78, 0.13)",
     hoverLine: "rgba(128, 86, 26, 0.72)",
     selectLine: "#8a5a18",
@@ -136,15 +135,15 @@ const STYLE_PALETTES = Object.freeze({
     seaArtOpacity: 0.90,
     terrainOpacity: 0.96,
     landmarkOpacity: 0.99,
-    battleFree: "#2f6496",
-    battleEnemy: "#9e342e",
-    battleContested: "#8f6f36",
+    battleFree: "#4b5f72",
+    battleEnemy: "#8a3f30",
+    battleContested: "#86703f",
     battleStroke: "#efe3c4",
     battleActiveRing: "#e0ad48",
-    marchIsengard: "#5f4978",
-    marchRohan: "#446e38",
-    marchGondor: "#355e94",
-    relicFill: "#d4a448",
+    marchIsengard: "#5e5162",
+    marchRohan: "#5e6a45",
+    marchGondor: "#4c5f77",
+    relicFill: "#b98d47",
     relicRing: "#4d3618",
     relicOuter: "rgba(232, 198, 118, 0.46)",
     beaconRing: "rgba(236, 162, 62, 0.44)",
@@ -263,6 +262,9 @@ function getPalette(styleName) {
   return STYLE_PALETTES[styleName] || STYLE_PALETTES.papier;
 }
 
+/** Reichsfarben auf Papier: gedeckte Tinte statt Farbe. */
+const inkOf = (arr, styleName, keep) => (styleName === "papier" && Array.isArray(arr) ? [...sepia(arr, keep), ...arr.slice(3)] : arr);
+
 function solidRgb(arr, fallback = "rgb(140, 112, 68)") {
   if (!Array.isArray(arr) || arr.length < 3) return fallback;
   const r = Math.max(0, Math.min(255, Math.round(arr[0])));
@@ -299,11 +301,10 @@ function resolveOrigin() {
  * auf `counties-fill` (sanfte Aquarell-Lasur).
  */
 export function buildWarColorExpression(phase, factions, styleName = "papier") {
-  const _pal = getPalette(styleName);
   const facMap = factions || {};
   const factionColors = {};
   for (const [fid, fdef] of Object.entries(facMap)) {
-    factionColors[fid] = washRgbaFromArray(fdef?.fill, "rgba(0,0,0,0)");
+    factionColors[fid] = washRgbaFromArray(inkOf(fdef?.fill, styleName, 0.4), "rgba(0,0,0,0)");
   }
 
   const cf = phase?.county_factions || {};
@@ -336,7 +337,7 @@ export function buildWarBorderFactionColorExpression(factions, styleName = "papi
   const facMap = factions || {};
   const pairs = [];
   for (const [fid, fdef] of Object.entries(facMap)) {
-    const rgb = solidRgb(fdef?.border, pal.warBorderFallback);
+    const rgb = solidRgb(inkOf(fdef?.border, styleName, 0.62), pal.warBorderFallback);
     pairs.push(fid, rgb);
   }
   if (pairs.length === 0) return pal.warBorderFallback;
@@ -363,6 +364,15 @@ export function buildWarBorderExpression(phase, factions, styleName = "papier") 
   return ["match", ["get", "title_key"], ...pairs, pal.countyOutline];
 }
 
+/** Punkt neben die Zeichnung des Ortes rücken, wenn er sonst mitten darauf läge. */
+function besidePlace(world, x, y) {
+  for (const c of world?.cities || []) {
+    const dx = x - Number(c.x), dy = y - Number(c.y);
+    if (Math.abs(dx) < 13 && dy > -18 && dy < 8) return [Number(c.x) + (dx < 0 ? -16 : 16), Math.max(y, Number(c.y) - 2)];
+  }
+  return [x, y];
+}
+
 /**
  * Erzeugt GeoJSON für interaktive Schlachten-Punkte aus `world.battles.battles`.
  */
@@ -372,7 +382,7 @@ export function buildBattlesGeoJSON(world) {
   for (let i = 0; i < list.length; i++) {
     const b = list[i];
     if (!Array.isArray(b?.pos_1x) || b.pos_1x.length < 2) continue;
-    const [lng, lat] = dataToLngLat(Number(b.pos_1x[0]), Number(b.pos_1x[1]));
+    const [lng, lat] = dataToLngLat(...besidePlace(world, Number(b.pos_1x[0]), Number(b.pos_1x[1])));
     features.push({
       type: "Feature",
       id: i + 1,
@@ -427,7 +437,7 @@ export function buildFundstueckeGeoJSON(world) {
   for (let i = 0; i < list.length; i++) {
     const item = list[i];
     if (item?.x == null || item?.y == null) continue;
-    const [lng, lat] = dataToLngLat(Number(item.x), Number(item.y));
+    const [lng, lat] = dataToLngLat(...besidePlace(world, Number(item.x), Number(item.y)));
     features.push({
       type: "Feature",
       id: i + 1,
@@ -725,7 +735,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "relief-base",
       paint: {
         "raster-opacity": 1.0,
-        "raster-saturation": safeStyle === "farbe" ? -0.24 : 0, // gleiche Sättigung wie die Lasurfarben in hires_art.js
+        "raster-saturation": safeStyle === "farbe" ? -0.06 : 0, // gleiche Sättigung wie die Lasurfarben in hires_art.js
         "raster-resampling": "linear",
         "raster-fade-duration": 180,
       },
@@ -1278,8 +1288,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       paint: {
         "circle-color": pal.moriaGateFill,
         "circle-stroke-color": pal.moriaGateStroke,
-        "circle-stroke-width": 1.6,
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.78, 4.2, 8.8, 7.5],
+        "circle-stroke-width": 0.8,
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.78, 1.6, 8.8, 2.6],
         "circle-opacity": moriaFade(0.96),
         "circle-stroke-opacity": moriaFade(1.0),
       },
@@ -1394,8 +1404,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
           "interpolate",
           ["linear"],
           ["zoom"],
-          5.4, ["case", ["boolean", ["feature-state", "active"], false], 12.5, 7.5],
-          8.5, ["case", ["boolean", ["feature-state", "active"], false], 18.0, 11.0],
+          5.4, ["case", ["boolean", ["feature-state", "active"], false], 7, 4],
+          8.5, ["case", ["boolean", ["feature-state", "active"], false], 10, 6],
         ],
         "circle-color": pal.battleActiveRing,
         "circle-opacity": [
@@ -1416,9 +1426,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
           "interpolate",
           ["linear"],
           ["zoom"],
-          5.4, ["case", ["get", "side_theater"], 4.8, 6.2],
-          7.2, ["case", ["get", "side_theater"], 6.4, 8.2],
-          9.5, ["case", ["get", "side_theater"], 8.0, 10.2],
+          5.4, ["case", ["get", "side_theater"], 1.8, 2.3],
+          7.2, ["case", ["get", "side_theater"], 2.3, 2.9],
+          9.5, ["case", ["get", "side_theater"], 3.0, 3.7],
         ],
         "circle-color": [
           "match",
@@ -1435,8 +1445,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
         ],
         "circle-stroke-width": [
           "case",
-          ["boolean", ["feature-state", "active"], false], 2.6,
-          1.7,
+          ["boolean", ["feature-state", "active"], false], 1.4,
+          0.8,
         ],
         "circle-opacity": [
           "case",
@@ -1454,10 +1464,10 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "fundstuecke-src",
       minzoom: 6.55,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.55, 6.8, 9.0, 10.2],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.55, 2.6, 9.0, 4.2],
         "circle-color": pal.relicOuter,
         "circle-blur": 0.4,
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.55, 0.0, 6.85, 0.9],
+        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.55, 0.0, 6.85, 0.45],
       },
     },
     {
@@ -1466,28 +1476,15 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "fundstuecke-src",
       minzoom: 6.55,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.55, 3.6, 9.0, 5.4],
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.55, 1.4, 9.0, 2.4],
         "circle-color": pal.relicFill,
         "circle-stroke-color": pal.relicRing,
-        "circle-stroke-width": 1.35,
+        "circle-stroke-width": 0.7,
         "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.55, 0.0, 6.85, 0.96],
       },
     },
 
     // 21. Interaktive Leuchtfeuer-Trefferpunkte (7 Gipfel Gondors, zeitgesteuert in map_engine.js)
-    {
-      id: "beacons-ring",
-      type: "circle",
-      source: "beacons-src",
-      minzoom: 5.0,
-      paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 5.0, 4.5, 8.0, 7.2],
-        "circle-color": "rgba(0,0,0,0)",
-        "circle-stroke-color": pal.beaconRing,
-        "circle-stroke-width": 1.4,
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.6, 0.65],
-      },
-    },
     {
       id: "beacons-hit",
       type: "circle",

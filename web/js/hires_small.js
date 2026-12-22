@@ -323,7 +323,7 @@ function iceFloe(p) {
 }
 function oasis(p) {
   tufts(p, 0, 1, 14, 5); const rx = span(p, 4.6, 9), ry = rx * span(p, 0.26, 0.42), ring = chaikin(blob(0, 1, rx, ry, 11, p.rng, 0.24), 2);
-  water(p, ring, 0, 1, rx * 0.95, ry * 0.9);
+  water(p, ring, 0, 1, rx * 0.95, ry * 0.9, 0.22);
   const palms = Array.from({ length: 2 + Math.floor(p.rng() * 6) }, () => { const a = span(p, 2.7, 6.7); return [Math.cos(a) * (rx + span(p, 1, 3)), 1 + Math.sin(a) * (ry + span(p, 0.6, 1.6)), span(p, 5.4, 9.4)]; });
   for (const [x, y, h] of palms.sort((a, b) => a[1] - b[1])) palm(p, x, y, h);
   nature(p, "bush_1", -4, 5, 3.6, 3); if (p.rng() < 0.5) { p.group(); const x = 3; shape(p, 0, pick(p, [T.ROOF_R, T.ROOF_B, T.WHITE]), [[x - 2.6, 6], [x, 2.6], [x + 2.6, 6]], 0.18); p.add(2, T.INK, [[x - 0.6, 6], [x, 3.6], [x + 0.6, 6]]); }

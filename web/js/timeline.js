@@ -356,7 +356,11 @@ function syncTimelineUI() {
   });
 
   const btnPlay = document.getElementById("btn-play");
-  if (btnPlay) {
+  // Nur bei echtem Wechsel neu zeichnen: Wird das Symbol in jedem Bild ersetzt, verliert der Browser zwischen
+  // Drücken und Loslassen das Ziel und die Pause-Taste reagiert nicht.
+  const playKey = `${appState.playing}|${lang}`;
+  if (btnPlay && btnPlay.dataset.state !== playKey) {
+    btnPlay.dataset.state = playKey;
     btnPlay.classList.toggle("is-playing", appState.playing);
     btnPlay.setAttribute("aria-pressed", String(appState.playing));
     btnPlay.setAttribute("aria-label", t("play_pause", lang));

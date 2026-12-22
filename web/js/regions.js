@@ -4,12 +4,12 @@
  * (hires_stamps.js) und Nahansicht (hires_layer.js) nutzen dieselben Farbzeilen.
  */
 
-import { hashXY, PALETTES, TONE } from "./hires_art.js";
+import { hashXY, PALETTES, sepia, TONE } from "./hires_art.js";
 
 export const SHADES = 4;
 const WANDER = 62; // Grenzen zwischen Gegenden verlaufen, so weit streuen die Objekte (Daten-Pixel)
 /** Anteil der Regionsfarbe je Stil. */
-const STRENGTH = { papier: 0.4, farbe: 0.52, nacht: 0.36 };
+const STRENGTH = { papier: 0.4, farbe: 0.6, nacht: 0.36 };
 const PART = { rock: 1, leaf: 0.85, pine: 0.6, grass: 1, sand: 0.45, snow: 0.14, mord: 0.25 };
 const SHADE = [[0.93, -5], [1, 0], [1.06, 4], [0.98, 9]]; // Helligkeit, Wärme
 
@@ -58,10 +58,11 @@ export function paletteRow(style, row) {
   for (const [tone, [kind, source]] of Object.entries(KIND)) {
     const c = rgb(base[tone]), to = region[source];
     const k = (lum(c) / lum(to)), s = (STRENGTH[style] ?? 0.5) * PART[kind];
-    out[tone] = `#${c.map((v, i) => {
-      const tinted = (v + (Math.min(255, to[i] * k) - v) * s) * light + warm * (1 - i) * (kind === "snow" ? 0 : 1);
-      return Math.max(0, Math.min(255, Math.round(tinted))).toString(16).padStart(2, "0");
-    }).join("")}`;
+    const tinted = c.map((v, i) => Math.max(0, Math.min(255, Math.round(
+      (v + (Math.min(255, to[i] * k) - v) * s) * light + warm * (1 - i) * (kind === "snow" ? 0 : 1)))));
+    // Auf Papier unterscheiden sich die Gegenden im Tonwert, nicht in der Farbe
+    out[tone] = `#${(style === "papier" ? sepia(tinted.map((v) => Math.min(255, v * (0.86 + 0.28 * lum(to) / 255)))) : tinted)
+      .map((v) => v.toString(16).padStart(2, "0")).join("")}`;
   }
   return out;
 }

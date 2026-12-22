@@ -202,7 +202,6 @@ function dolAmroth(p) {
 }
 
 function pelargir(p) {
-  pond(p, 0, 3.6, 22, 5.6);
   cityGondor(p, { roof: ROOF.blue, ground: T.EARTH });
   tower(p, 0, -5, 4, 12, MAT.white, { roof: ROOF.blue, dome: true, lit: true });
   water(p, chaikin([[-22, 1.8], [22, 1.6], [20, 7.6], [0, 9], [-20, 7.6]], 2), 0, 5, 18, 2.6);
@@ -235,8 +234,8 @@ function edoras(p) {
   p.group();
   const hill = chaikin([[-19, 3], [-14, -3], [-8, -8.6], [-3, -10.6], [4, -10.6], [9, -8], [15, -2.4], [19, 3], [8, 6], [-8, 6]], 2);
   shape(p, 0, T.HILL_M, hill, 0.35);
-  p.add(2, T.HILL_D, clip(hill, 6, -12, 1.5, 7));
-  p.add(3, T.HILL_L, chaikin([[-14, -2.2], [-8, -7.6], [-3.4, -9.4], [-6, -5], [-10, -1.4]], 2));
+  p.add(2, T.HILL_D, clip(hill, 6, -12, 1.5, 7), p.foot);
+  p.add(3, T.HILL_L, chaikin([[-14, -2.2], [-8, -7.6], [-3.4, -9.4], [-6, -5], [-10, -1.4]], 2), p.foot);
   path(p, [[0, 6.4], [-4, 3], [5, 0], [-3.6, -3.4], [1.6, -6.4], [0, -9]], 1.7, 0.9);
   // Goldene Halle
   p.group(); shape(p, 0, T.STONE, [[-7.4, -9], [-6.6, -10.4], [6.6, -10.4], [7.4, -9]]);
@@ -357,7 +356,7 @@ function hobbiton(p) {
   // Der Bühl mit Beutelsend und dem Baum obenauf
   p.group();
   const hill = chaikin([[-19, 0], [-13, -5.6], [-6, -9.4], [3, -10], [10, -7], [18, 0]], 2);
-  shape(p, 0, T.HILL_M, hill, 0.3); p.add(2, T.HILL_D, clip(hill, 9, -11, 5, 1)); p.add(3, T.HILL_L, chaikin([[-14, -4], [-7, -8.4], [0, -9], [-6, -5.6]], 2));
+  shape(p, 0, T.HILL_M, hill, 0.3); p.add(2, T.HILL_D, clip(hill, 9, -11, 5, 1), p.foot); p.add(3, T.HILL_L, chaikin([[-14, -4], [-7, -8.4], [0, -9], [-6, -5.6]], 2), p.foot);
   nature(p, "tree_leaf_1", -6.6, -8.6, 6, 8);
   nature(p, "tree_leaf_2", 13.6, -1.8, 5, 6.6);
   hobbitHole(p, 1, -3, 12, 7.2, { chimney: true });
@@ -381,7 +380,7 @@ function hobbiton(p) {
 function bree(p) {
   p.group();
   const hill = chaikin([[-3, -3], [4, -11], [11, -13], [18, -8], [21, 0], [2, 1]], 2);
-  shape(p, 0, T.HILL_M, hill, 0.3); p.add(2, T.HILL_D, clip(hill, 14, -14, 10, 1));
+  shape(p, 0, T.HILL_M, hill, 0.3); p.add(2, T.HILL_D, clip(hill, 14, -14, 10, 1), p.foot);
   tufts(p, 0, 1.8, 20, 6);
   nature(p, "tree_leaf_2", 13, -6.6, 5, 6.4); nature(p, "tree_leaf_1", 7.4, -7, 4.6, 6);
   for (const [x, y, w] of [[13.6, -4, 4], [8.6, -4.2, 3.8], [-15, -1.6, 4.4], [17, -0.8, 4]]) house(p, x, y, w, 2.2, MAT.stone, p.rng() < 0.5 ? ROOF.thatch : ROOF.red, { rh: 2, win: 2, chimney: p.rng() < 0.7 ? "smoke" : true, beams: true });
@@ -474,7 +473,7 @@ function weathertop(p) {
   p.group();
   const hill = [[-20, 3], [-15, -3.4], [-10, -9], [-6.8, -14.6], [-4, -16], [5, -16.2], [8, -13.6], [11, -8], [16, -2.6], [20, 3], [6, 5], [-8, 5]];
   shape(p, 0, T.HILL_M, hill, 0.4);
-  p.add(2, T.HILL_D, clip(hill, 4, -17, 1, 6));
+  p.add(2, T.HILL_D, clip(hill, 4, -17, 1, 6), p.foot);
   cliff(p, [[-7.6, -9], [-6.6, -14.4], [-4, -16], [5, -16.2], [7.8, -13.4], [8.6, -9], [5, -7.6], [1, -9.4], [-3.4, -7.8]], 2);
   p.group(); for (let i = 0; i < 34; i++) { const x = -15 + p.rng() * 30, y = -1 + p.rng() * 4 - (1 - Math.abs(x) / 15) * 4; for (const k of [-0.2, 0.2]) p.add(0, T.GRASS_L, stroke(x + k, y, x + k * 2, y - 0.8, 0.16, 0.04)); }
   path(p, [[-9, 4], [-3, 1.4], [6, -1.6], [2, -5], [-4, -7.6], [-2, -12], [0, -15.6]], 1.1, 0.5);
@@ -521,7 +520,7 @@ function smallRuin(p, v) {
 function erech(p) {
   p.group();
   const hill = chaikin([[-17, 3], [-10, -2.6], [-4, -5], [4, -5], [10, -2.6], [17, 3], [0, 5]], 2);
-  shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 5, -6, 2, 6)); p.add(3, T.HILL_L, chaikin([[-10, -1.8], [-4, -4.4], [1, -4.6], [-4, -2.4]], 2));
+  shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 5, -6, 2, 6), p.foot); p.add(3, T.HILL_L, chaikin([[-10, -1.8], [-4, -4.4], [1, -4.6], [-4, -2.4]], 2), p.foot);
   p.group(); p.add(0, T.SHADOW, oval(0.8, -3.6, 5, 1.1)); p.add(0, T.MIST, oval(0, -8, 7.4, 7)); p.add(1, T.MIST, oval(0, -8, 6, 5.8));
   p.group();
   const ball = domeRing(0, -6, 4.2, 5, 20).concat([[4, -4.6], [2.6, -3.6], [-2.6, -3.6], [-4, -4.6]]);
@@ -535,7 +534,7 @@ function erech(p) {
 function amonHen(p) {
   p.group();
   const hill = chaikin([[-17, 3], [-11, -4], [-5, -7.6], [5, -7.8], [11, -4], [17, 3], [0, 5]], 2);
-  shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 6, -9, 2, 6));
+  shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 6, -9, 2, 6), p.foot);
   for (const [x, y] of [[-12, -1], [-8.4, -3.6], [9, -3.6], [12.6, -0.6]]) nature(p, "tree_leaf_1", x, y, 5, 7);
   p.group(); p.add(0, T.INK, oval(0, -6.6, 6.4, 1.7, 24)); p.add(1, T.STONE_L, oval(0, -6.6, 6.1, 1.45, 24));
   p.group();
@@ -687,7 +686,7 @@ function smallHarbor(p, v) {
 
 function elostirion(p) {
   p.group(); const hill = chaikin([[-19, 3], [-12, -3], [-5, -5.6], [4, -6], [12, -3], [19, 3], [0, 5.6]], 2);
-  shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 7, -7, 3, 6)); p.add(3, T.HILL_L, chaikin([[-12, -2], [-5, -5], [2, -5.4], [-4, -2.6]], 2));
+  shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 7, -7, 3, 6), p.foot); p.add(3, T.HILL_L, chaikin([[-12, -2], [-5, -5], [2, -5.4], [-4, -2.6]], 2), p.foot);
   tower(p, -11, -1.6, 3, 10, MAT.white, { roof: ROOF.blue, roofH: 4.4, pointed: true, lit: true }); tower(p, 11.4, -1.4, 3, 9, MAT.white, { roof: ROOF.blue, roofH: 4.2, pointed: true, lit: true });
   tower(p, 0, -4.6, 4.4, 17, MAT.white, { taper: 0.72, roof: ROOF.blue, roofH: 5.4, pointed: true, lit: true, door: true, win: 4 });
   p.group(); p.add(0, T.GLOW, oval(0, -20.4, 2.4, 2.4)); p.add(1, T.WINDOW, oval(0, -20.4, 0.7, 0.9)); // der Palantír
@@ -729,21 +728,37 @@ function star(x, y, r, n = 5) {
   return Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * TAU - Math.PI / 2, q = i % 2 ? r * 0.42 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; });
 }
 
-function dale(p) {
-  p.group(); const hill = chaikin([[-19, 3], [-13, -2], [-6, -6], [6, -6.6], [13, -3], [19, 3], [0, 6]], 2); shape(p, 0, T.HILL_M, hill); p.add(2, T.HILL_D, clip(hill, 8, -8, 4, 6));
+function dale(p) { // steht direkt im Gelände: kein Hügel, kein geschlossener Mauerring
   tower(p, 0, -6, 3, 9.4, MAT.sand, { roof: ROOF.red, roofH: 4.4, lit: true, flag: T.GOLD });
   for (let r = 0; r < 3; r++) for (let i = 0; i < 5 + r; i++) { const x = (i - (4 + r) / 2) * 3.9 + (p.rng() - 0.5) * 0.8; if (r === 0 && Math.abs(x) < 1.6) continue; house(p, x, -5 + r * 2.6, 3.4, 2.4 + p.rng() * 0.6, p.rng() < 0.6 ? MAT.sand : MAT.white, p.rng() < 0.7 ? ROOF.red : ROOF.blue, { rh: 2, win: 2, gable: p.rng() < 0.45, chimney: p.rng() < 0.25 ? "smoke" : false, door: p.rng() - 0.5 }); }
-  ringWall(p, 0, 0.8, 16, 4, 2.8, MAT.sand, {}); for (const s of [-1, 1]) tower(p, s * 2.2, 5.2, 2.2, 5, MAT.sand, { roof: ROOF.red, roofH: 2.6 }); p.group(); opening(p, 0, 0, 5, 2, 2.7, T.BARK_D, false, T.SAND_D);
+  for (const s of [-1, 1]) { // Stadtmauer nur nach vorn, in geraden Stücken
+    p.group(); shape(p, 0, MAT.sand.l, [[s * 2, 2], [s * 11.5, 0.4], [s * 11.5, 3.4], [s * 2, 5]]); p.add(2, MAT.sand.d, [[s * 2, 4.3], [s * 11.5, 2.7], [s * 11.5, 3.4], [s * 2, 5]]);
+    for (let i = 0; i < 7; i++) { const x = s * (3 + i * 1.3), y = 2 - (Math.abs(x) - 2) * 0.168; shape(p, 3, MAT.sand.l, rect(x - 0.35, y - 0.6, x + 0.35, y + 0.1), 0.12); }
+    tower(p, s * 12, 3.6, 2.3, 5, MAT.sand, { roof: ROOF.red, roofH: 2.4 });
+  }
+  tufts(p, 0, 5.4, 15, 9);
+  for (const s of [-1, 1]) tower(p, s * 2.2, 5.2, 2.2, 5, MAT.sand, { roof: ROOF.red, roofH: 2.6 }); p.group(); opening(p, 0, 0, 5, 2, 2.7, T.BARK_D, false, T.SAND_D);
   p.group(); for (let i = 0; i < 9; i++) { const x = -8 + i * 2; line(p, 0, T.INK, [[x, -0.4], [x, 0.1]], 0.05); p.add(1, [T.ROOF_R, T.GOLD, T.ROOF_B][i % 3], [[x - 0.3, -0.4], [x + 0.3, -0.4], [x, 0.3]]); }
 }
 
+/** Pfahlstadt im Langen See: kein eigenes Wasser, die Pfähle stehen im See der Karte, ein Steg führt ans Westufer. */
 function laketown(p) {
-  pond(p, 0, 1.4, 21, 7.4);
-  const stilts = (x0, x1, y) => { p.group(); for (let x = x0; x <= x1; x += 1.4) { p.add(0, T.INK, rect(x - 0.2, y, x + 0.2, y + 1.9)); p.add(1, T.BARK_D, rect(x - 0.11, y, x + 0.11, y + 1.8)); p.add(1, T.WATER_L, oval(x, y + 1.9, 0.5, 0.13, 8)); } shape(p, 2, T.BARK_L, rect(x0 - 0.6, y - 0.4, x1 + 0.6, y + 0.3), 0.18); for (let x = x0; x <= x1; x += 0.7) p.add(4, T.HATCH, rect(x, y - 0.4, x + 0.07, y + 0.3)); };
-  stilts(-10, 10, -3); for (let i = 0; i < 5; i++) house(p, -8.4 + i * 4.2, -3.4, 3.7, 2.8 + (i === 2 ? 1.6 : p.rng() * 0.7), MAT.wood, i % 2 ? ROOF.wood : ROOF.thatch, { rh: 2.6, win: 2, gable: i % 2 === 0, chimney: i % 2 ? "smoke" : false, beams: true });
-  tower(p, 11.4, -3.2, 2.2, 8, MAT.wood, { roof: ROOF.wood, roofH: 3, win: 2, lit: true });
-  stilts(-14, 12, 1.4); for (let i = 0; i < 6; i++) if (i !== 3) house(p, -12.6 + i * 4.3, 1, 3.7, 2.3 + p.rng() * 0.8, i % 2 ? MAT.wood : MAT.darkwood, i % 3 ? ROOF.wood : ROOF.thatch, { rh: 2.4, win: 2, gable: i % 2 === 1, chimney: i === 1 ? "smoke" : false });
-  p.group(); line(p, 0, T.INK, [[12, 1.4], [21, -1]], 1); line(p, 1, T.BARK_L, [[12, 1.4], [21, -1]], 0.6); boat(p, -9, 6, 0.6); boat(p, 2, 6.6, 0.7); boat(p, 11.6, 5.4, 0.55);
+  const stilts = (x0, x1, y) => {
+    p.group();
+    for (let x = x0; x <= x1; x += 1.6) {
+      p.add(0, T.INK, rect(x - 0.17, y, x + 0.17, y + 1.7)); p.add(1, T.BARK_D, rect(x - 0.08, y, x + 0.08, y + 1.6));
+      line(p, 1, T.FOAM, [[x - 0.6, y + 1.8], [x + 0.7, y + 1.75]], 0.14, 0.05);
+    }
+    shape(p, 2, T.BARK_L, rect(x0 - 0.5, y - 0.35, x1 + 0.5, y + 0.25), 0.18);
+    for (let x = x0; x <= x1; x += 0.8) p.add(4, T.HATCH, rect(x, y - 0.35, x + 0.07, y + 0.25));
+  };
+  stilts(-5, 6, -4.4);
+  for (const [i, x] of [-3.8, 0.4, 4.6].entries()) house(p, x, -4.8, 3.6, i === 1 ? 4 : 2.6, MAT.wood, i % 2 ? ROOF.wood : ROOF.thatch, { rh: 2.6, win: 2, gable: i % 2 === 0, chimney: i === 2 ? "smoke" : false, beams: true });
+  stilts(-8, 8, 0.6);
+  for (const [i, x] of [-6.6, -2.4, 2.4, 6.4].entries()) house(p, x, 0.2, 3.6, 2.3 + p.rng() * 0.8, i % 2 ? MAT.wood : MAT.darkwood, i % 3 ? ROOF.wood : ROOF.thatch, { rh: 2.4, win: 2, gable: i % 2 === 1, beams: true });
+  p.group(); line(p, 0, T.INK, [[-8, 0.6], [-17, -0.4]], 0.9); line(p, 1, T.BARK_L, [[-8, 0.6], [-17, -0.4]], 0.55);
+  for (let x = -16; x < -8; x += 1.8) p.add(0, T.INK, rect(x - 0.12, 0, x + 0.12, 1.5));
+  boat(p, -2.4, 5, 0.5); boat(p, 5, 4.4, 0.45);
 }
 
 function carrock(p) {
@@ -828,7 +843,7 @@ const PLACES = {
   landmark_dwarven_gate: { draw: (p, v, props) => dwarvenGate(p, /west/i.test(props.name_en || "")), scale: 0.72, up: 24, down: 8 },
   landmark_goblin_town: { draw: goblinTown, scale: 0.62, up: 23, down: 4 },
   landmark_dale: { draw: dale, scale: 0.42, up: 21, down: 6 },
-  landmark_laketown: { draw: laketown, scale: 0.55, up: 13, down: 9 },
+  landmark_laketown: { draw: laketown, scale: 0.6, up: 13, down: 6, half: 9 },
   landmark_carrock: { draw: carrock, scale: 0.55, up: 19, down: 8 },
   landmark_beorns_house: { draw: beornsHouse, scale: 0.55, up: 13, down: 8 },
   landmark_stone_trolls: { draw: stoneTrolls, scale: 0.55, up: 14, down: 7 },
