@@ -1112,16 +1112,25 @@ body.zen-mode #btn-zen-exit {
 }
 
 .leg-seal {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--seal-col);
-  color: #fff9ec;
-  border: 1.5px solid rgba(36, 22, 10, 0.42);
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.45);
+  width: 28px;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Farbe des Wegs auf der Karte */
+.leg-seal::after {
+  content: "";
+  width: 20px;
+  height: 2px;
+  margin-top: 2px;
+  border-radius: 1px;
+  background: var(--seal-col);
+}
+
+.other-icon {
+  display: inline-flex;
   flex-shrink: 0;
 }
 

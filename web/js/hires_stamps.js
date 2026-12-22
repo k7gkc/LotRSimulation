@@ -2,17 +2,19 @@
  * Bilder für die Übersicht (unter HIRES_MIN_ZOOM): Statt eines eigenen, kleinen Bildvorrats werden
  * hier echte Objekte der Karte mit denselben Zeichenfunktionen wie im Nahzoom auf kleine Bilder
  * gemalt. Aus jeder Sorte (Schneeberg, Düne, Dorf ...) werden bis zu MAX_LOOKS verschiedene Vertreter
- * gewählt, alle anderen Objekte der Sorte übernehmen das Bild eines ähnlichen Vertreters.
+ * gewählt, alle anderen Objekte der Sorte übernehmen die Zeichnung eines ähnlichen Vertreters, auch in
+ * der Nahansicht. Beim Hineinzoomen ändert sich deshalb keine Form.
  * Läuft im Hintergrund-Prozess (hires_worker.js).
  */
 
-import { mulberry32 } from "./hires_art.js";
+import { mulberry32, TONE } from "./hires_art.js";
 
-const MAX_LOOKS = 28;
-const PER_LOOK = 5;       // so viele Objekte teilen sich mindestens ein Bild
+const MAX_LOOKS = 36;
+const PER_LOOK = 6;       // so viele Objekte teilen sich mindestens ein Bild
 const SIZE_STEPS = 3;     // Vertreter je Größe, damit Striche beim Vergrößern nicht dick werden
 /** Bildpunkte je Karteneinheit: fein für Stufe 5 und 6, grob darunter (dort würde Feines flimmern). */
 export const RATIOS = Object.freeze({ "": 2, "~s": 0.9 });
+const PEN = 0.8;          // mittlere Deckkraft der Feder, wie im Shader von hires_layer.js
 const FOOT_BANDS = 6;     // Auslauf am Fuß als Verlauf mit so vielen Stufen
 
 /** Wählt Vertreter und trägt bei jedem Objekt `look` (Vertreter) ein. group(o) trennt, was verschieden aussieht. */
@@ -65,7 +67,7 @@ function paint(parts, x, y, ratio, palette) {
   for (const { tone, ring, f } of parts) {
     const color = palette[tone];
     if (!color) continue;
-    const alpha = f?.a ?? 1;
+    const alpha = (f?.a ?? 1) * (tone === TONE.INK || tone === TONE.HATCH ? PEN : 1);
     ctx.fillStyle = color;
     if (f?.soft) { // weicher Fleck: drei ineinanderliegende Flächen
       const cx = ring.reduce((s, q) => s + q[0], 0) / ring.length, cy = ring.reduce((s, q) => s + q[1], 0) / ring.length;
@@ -96,13 +98,13 @@ function paint(parts, x, y, ratio, palette) {
   return { width: w, height: h, data: new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer) };
 }
 
-/** Malt alle Vertreter in den Farben eines Stils. collect(o) liefert die Flächen eines Objekts. */
+/** Malt alle Vertreter. collect(o) liefert die Flächen eines Objekts, palette(o) seine Farbtafel. */
 export function paintLooks(looks, collect, palette) {
   const images = [];
   for (const o of looks) {
     const parts = collect(o);
     for (const [suffix, ratio] of Object.entries(RATIOS)) {
-      images.push({ id: o.lookId + suffix, pixelRatio: ratio, ...paint(parts, o.x, o.y, ratio, palette) });
+      images.push({ id: o.lookId + suffix, pixelRatio: ratio, ...paint(parts, o.x, o.y, ratio, palette(o)) });
     }
   }
   return images;

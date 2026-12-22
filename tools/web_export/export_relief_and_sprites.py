@@ -192,6 +192,33 @@ def _compute_sea_distance_half(water_mask, max_dist=60):
 
 
 # --------------------------------------------------------------------------- Teil 1: Weiche Relief-Basiskacheln
+def _region_ground(shape, mode, seed):
+    """Erdfarbe je Gegend aus web/js/regions.json: RGB und Deckkraft in 1/8 Auflösung, Ränder verlaufen weich."""
+    with open(os.path.join(REPO_DIR, "web", "js", "regions.json"), encoding="utf-8") as f:
+        regions = [r for r in json.load(f)["regions"] if "ground" in r]
+    step = 8
+    h, w = (shape[0] + step - 1) // step, (shape[1] + step - 1) // step
+    x = (np.arange(w, dtype=np.float32) * step)[None, :]
+    y = (np.arange(h, dtype=np.float32) * step)[:, None]
+    # Grenzen nicht als Ellipsen erkennbar lassen
+    wx = x + (kz.value_noise(x, y, 170.0, seed + 811) - 0.5) * 190.0 + (kz.value_noise(x, y, 48.0, seed + 823) - 0.5) * 60.0
+    wy = y + (kz.value_noise(x, y, 170.0, seed + 829) - 0.5) * 190.0 + (kz.value_noise(x, y, 48.0, seed + 839) - 0.5) * 60.0
+    total = np.zeros((h, w), dtype=np.float32)
+    rgb = np.zeros((h, w, 3), dtype=np.float32)
+    for r in regions:
+        col = np.array([int(r["ground"][i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32)
+        if mode == "nacht":
+            col = col * 0.30 + np.array([4.0, 8.0, 16.0], dtype=np.float32)
+        for cx, cy, rx, ry in r["shapes"]:
+            t = np.clip(1.5 - np.hypot((wx - cx) / rx, (wy - cy) / ry), 0.0, 1.0)
+            t = t * t * (3.0 - 2.0 * t)
+            total += t
+            rgb += col * t[:, :, None]
+    rgb /= np.maximum(total, 1e-3)[:, :, None]
+    strength = {"papier": 0.38, "farbe": 0.72, "nacht": 0.42}[mode]
+    return rgb, np.clip(total, 0.0, 1.0) * strength
+
+
 def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_1x,
                           hill_1x, elev_u8, densities, biome_masks):
     """
@@ -210,7 +237,7 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
 
     if mode == "farbe":
         region_washes = [
-            ("shire",       (72.0,  174.0, 52.0),  0.70),
+            ("shire",       (112.0, 174.0, 78.0),  0.50),
             ("rohan",       (188.0, 190.0, 102.0), 0.36),
             ("gondor",      (142.0, 174.0, 102.0), 0.34),
             ("fangorn_old", (28.0,  74.0,  34.0),  0.72),
@@ -291,6 +318,9 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
     gold_rim = np.array([224.0, 186.0, 108.0], dtype=np.float32)
     alpine_snow = np.array([244.0, 247.0, 252.0], dtype=np.float32)
 
+    ground_rgb, ground_a = _region_ground((H, W), mode, seed)
+    ground_img = [Image.fromarray(ground_rgb[:, :, i]) for i in range(3)] + [Image.fromarray(ground_a)]
+
     # Streifenweise (512 Zeilen) rendern -> minimaler Speicherbedarf, hohe Geschwindigkeit
     strip_h = 512
     x_row_f = np.arange(W, dtype=np.float32)
@@ -354,6 +384,12 @@ def _render_master_relief(mode, stil, heightmap, water_mask, sea_dist, sea_soft_
             alpha = np.clip(d_sub * float(wash[3]), 0.0, 0.84)[:, :, None]
             wcol = np.array(wash[:3], dtype=np.float32)
             rgb = rgb * (1.0 - alpha) + wcol * alpha
+
+        # 2b. Erdfarben der Gegenden (regions.json)
+        gr, gg, gb, ga = (
+            np.asarray(im.resize((W, sh), Image.Resampling.BILINEAR, box=(0, y0 / 8, W / 8, y1 / 8))) for im in ground_img
+        )
+        rgb = rgb * (1.0 - ga[:, :, None]) + np.stack([gr, gg, gb], axis=2) * ga[:, :, None]
 
         # 3. Regionsspezifische Tolkien-Farblasuren
         for bname, bcol, bstr in region_washes:
@@ -610,6 +646,9 @@ def export_all_base_tiles(styles, heightmap, water_mask, densities, biome_masks)
         "deep_sea": deep_sea_map,
     }
     meta_path = os.path.join(WEB_BASE_DIR, "meta.json")
+    if os.path.isfile(meta_path):  # Stile lassen sich einzeln rendern
+        with open(meta_path, encoding="utf-8") as f:
+            meta["deep_sea"] = {**json.load(f).get("deep_sea", {}), **deep_sea_map}
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     print(f"  meta.json geschrieben -> {meta_path}", flush=True)
@@ -1879,6 +1918,32 @@ def _spatial_subsample(items, min_dist_1x, max_count, rng):
     return out
 
 
+def _infill(items, water_mask, dist, radius, neighbours, scale, rng):
+    """Füllt Lücken im Inneren von Gebirgen und Wäldern mit kleineren Nachbarn derselben Art.
+
+    Ein neuer Punkt braucht mindestens `neighbours` Nachbarn im Umkreis `radius`, der Saum bleibt also, wie er ist.
+    """
+    cell = float(radius)
+    grid = defaultdict(list)
+    for s in items:
+        grid[(int(s[0] // cell), int(s[1] // cell))].append((s[0], s[1]))
+    out = []
+    for s in items:
+        for _ in range(3):
+            ang, r = rng.uniform(0, 2 * np.pi), rng.uniform(dist, radius * 0.8)
+            x, y = float(s[0] + np.cos(ang) * r), float(s[1] + np.sin(ang) * r)
+            gx, gy = int(x // cell), int(y // cell)
+            d2 = [(x - a) ** 2 + (y - b) ** 2 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in grid.get((gx + i, gy + j), ())]
+            if min(d2, default=0) < dist * dist or sum(d < radius * radius for d in d2) < neighbours:
+                continue
+            if not (0 <= int(y) < water_mask.shape[0] and 0 <= int(x) < water_mask.shape[1]) or water_mask[int(y), int(x)]:
+                continue
+            grid[(gx, gy)].append((x, y))
+            out.append((x, y, float(s[2]) * rng.uniform(*scale), s[3], int(rng.integers(0, 8)), s[5]))
+            break
+    return out
+
+
 def _category_for_kind(kind):
     if kind.startswith("mtn_"):
         return "mountain"
@@ -2044,8 +2109,13 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         for s in raw_by_kind.get(hk, ()):
             sx, sy, sc, kd, var, _ = s
             nde, nen = _nearest_name(sx, sy)
+            sc *= {"mtn_caradhras": 1.4, "mtn_gundabad": 1.2}.get(kd, 1.0)  # müssen ihre Nachbarn überragen
             _add(sx, sy, _sprite_name_for(kd, var, sprite_keys), kd, "hero_mountain", 0, sc, 100,
                  min_zoom_k=0.3, max_zoom_k=12.0, name_de=nde, name_en=nen)
+
+    # Der Dwimorberg über den Pfaden der Toten, zwischen Dunharg und Erech
+    _add(3670.0, 1758.0, "mtn_crag_0", "mtn_crag", "hero_mountain", 0, 1.65, 100,
+         min_zoom_k=0.3, max_zoom_k=12.0, name_de="Dwimorberg", name_en="Dwimorberg")
 
     # 4. Dynamischer Barad-dûr (Tier 1, mit spezieller Kategorie für Tag-185-Logik)
     _add(BARAD_DUR_POS[0], BARAD_DUR_POS[1], "landmark_barad_dur", "landmark_barad_dur",
@@ -2081,6 +2151,8 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     rem_mtns = [s for s in all_mtns_sorted if (round(s[0], 1), round(s[1], 1)) not in used_mtn_xy]
     t1_mtns = _spatial_subsample(rem_mtns, min_dist_1x=10.5, max_count=6200, rng=rng)
 
+    t1_mtns = t1_mtns + _infill(t0_mtns + t1_mtns, water_mask, 7.5, 24.0, 4, (0.72, 0.95), rng)
+
     for s in t0_mtns:
         _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "mountain", 0, s[2], 70)
     for s in t1_mtns:
@@ -2114,6 +2186,8 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     rem_trees3 = [s for s in rem_trees2 if (round(s[0], 1), round(s[1], 1)) not in used_tree_xy]
 
     t3_trees = _spatial_subsample(rem_trees3, min_dist_1x=10.5, max_count=4000, rng=rng)
+
+    t2_trees = t2_trees + _infill(t0_trees + t1_trees + t2_trees, water_mask, 7.0, 22.0, 4, (0.8, 1.05), rng)
 
     # Palmen und Akazien nur im Süden: nördlich davon (Fangorn, Lórien) wird daraus Laubwald
     def _climate(trees):

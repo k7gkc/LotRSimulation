@@ -18,7 +18,7 @@
  * Verbindliche Verträge: web/contracts.md
  */
 
-import { dataToLngLat } from "./proj.js";
+import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { addTable } from "./map_table.js";
 import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures } from "./hires_art.js";
 
@@ -54,12 +54,9 @@ export const LAYER_GROUPS = Object.freeze({
   ]),
   symbols: Object.freeze([
     "sym-sea-vignette",
-    "sym-terrain-t0",
-    "sym-terrain-t1",
-    "sym-terrain-t2",
+    "sym-terrain",
     "hires-volcano",
     "hires-beacon-peaks",
-    "sym-hero-mountains",
     "sym-landmarks-major",
     "sym-landmarks-minor",
     "hires-landmarks",
@@ -481,6 +478,23 @@ const OVERVIEW_IMAGE = ["step", ["zoom"],
   ["coalesce", ["image", ["concat", ["get", "sprite"], "~s"]], ["image", ["get", "sprite"]]],
   5, ["image", ["get", "sprite"]]];
 
+/** Ab dieser Kartenstufe öffnet sich der Berg über Moria. */
+export const MORIA_MIN_K = 8;
+/** Welche Zoomstufe das ist, hängt von der Fensterbreite ab, map_engine.js führt sie nach. */
+const moriaFade = (opacity) => {
+  const z = karteZoomToMapZoom(MORIA_MIN_K - 0.15, document.getElementById("map-container")?.clientWidth);
+  return ["interpolate", ["linear"], ["zoom"], z, 0.0, z + 0.12, opacity];
+};
+export function applyMoriaZoom(map) {
+  for (const id of LAYER_GROUPS.moria) {
+    const type = map.getLayer(id)?.type;
+    if (!type) continue;
+    const now = map.getPaintProperty(id, `${type}-opacity`);
+    map.setPaintProperty(id, `${type}-opacity`, moriaFade(now[now.length - 1]));
+    if (type === "circle") map.setPaintProperty(id, "circle-stroke-opacity", moriaFade(1));
+  }
+}
+
 const TERRAIN_CATS = [
   "mountain",
   "forest",
@@ -513,8 +527,7 @@ const TRUE_WORLD_ICON_SIZE = [
 // noch voll deckenden Sprites ein, erst danach fallen die Sprites weg (kein Durchscheinen).
 export const HIRES_MIN_ZOOM = 6.1;
 export const HIRES_FULL_ZOOM = 6.5;
-const SPRITES_END_ZOOM = 6.8; // so lange blenden die Übersichts-Bilder darunter aus
-const spritesFadeOut = (inExpr, full) => ["interpolate", ["linear"], ["zoom"], ...inExpr, HIRES_FULL_ZOOM, full, SPRITES_END_ZOOM, 0.0];
+const SPRITES_END_ZOOM = 6.55; // kurz nach dem vollen Einblenden, die Formen sind dieselben
 
 // Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
 export const PLACES_MIN_ZOOM = 6.1;
@@ -968,7 +981,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadNebenBed,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 1.5, 7.4, 3.4, 10.5, 6.5],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 0.8, 7.4, 2.8, 10.5, 6.5],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.4, 0.82],
       },
     },
@@ -982,7 +995,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       paint: {
         "line-color": pal.roadNeben,
         "line-dasharray": [2.8, 2.0],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 0.95, 7.4, 1.85, 10.5, 3.1],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 0.5, 7.4, 1.5, 10.5, 3.1],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.4, 0.88],
       },
     },
@@ -995,7 +1008,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadHauptCasing,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 3.0, 7.0, 6.9, 10.5, 12.6],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 1.5, 6.0, 3.0, 7.4, 6.2, 10.5, 12.6],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.90],
       },
     },
@@ -1008,7 +1021,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.roadHauptBed,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 2.2, 7.0, 5.5, 10.5, 10.5],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 0.9, 6.0, 2.1, 7.4, 4.8, 10.5, 10.5],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.88],
       },
     },
@@ -1022,7 +1035,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       paint: {
         "line-color": pal.roadHaupt,
         "line-dasharray": [3.4, 2.4],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 0.95, 7.0, 1.85, 10.5, 3.1],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 0.4, 6.0, 0.8, 7.4, 1.7, 10.5, 3.1],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.90],
       },
     },
@@ -1054,17 +1067,19 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 14. VOLLE, ÜBERLAPPENDE TOLKIEN-GEBIRGE, WÄLDER, HÜGEL & DÖRFER (2.5D Painter's-Order!)
+    // 14. Berge, Wälder, Hügel, Dörfer und Einzelberge in einer Ebene, nach Fußpunkt gestapelt wie im
+    //     Nahzoom. "hires-gl" blendet darüber dieselben Formen ein, erst danach fallen die Bilder weg.
     {
-      id: "sym-terrain-t0",
+      id: "sym-terrain",
       type: "symbol",
       source: "symbols",
       minzoom: 2.0,
       maxzoom: SPRITES_END_ZOOM,
       filter: [
         "all",
-        ["==", ["get", "tier"], 0],
-        ["in", ["get", "cat"], ["literal", TERRAIN_CATS]],
+        ["in", ["get", "cat"], ["literal", [...TERRAIN_CATS, "hero_mountain"]]],
+        ["!=", ["get", "sprite"], "mtn_volcano"],
+        ["<=", ["get", "tier"], ["step", ["zoom"], 0, 4, 1, 5, 2]],
       ],
       layout: {
         "icon-image": OVERVIEW_IMAGE,
@@ -1074,51 +1089,10 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": spritesFadeOut([3.0, pal.terrainOpacity], pal.terrainOpacity),
-      },
-    },
-    {
-      id: "sym-terrain-t1",
-      type: "symbol",
-      source: "symbols",
-      minzoom: 4.6,
-      maxzoom: SPRITES_END_ZOOM,
-      filter: [
-        "all",
-        ["==", ["get", "tier"], 1],
-        ["in", ["get", "cat"], ["literal", TERRAIN_CATS]],
-      ],
-      layout: {
-        "icon-image": OVERVIEW_IMAGE,
-        "icon-size": TRUE_WORLD_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
-      paint: {
-        "icon-opacity": spritesFadeOut([4.6, 0.0, 4.95, pal.terrainOpacity], pal.terrainOpacity),
-      },
-    },
-    {
-      id: "sym-terrain-t2",
-      type: "symbol",
-      source: "symbols",
-      minzoom: 5.6,
-      maxzoom: SPRITES_END_ZOOM,
-      filter: [
-        "all",
-        ["==", ["get", "tier"], 2],
-        ["in", ["get", "cat"], ["literal", TERRAIN_CATS]],
-      ],
-      layout: {
-        "icon-image": OVERVIEW_IMAGE,
-        "icon-size": TRUE_WORLD_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
-      paint: {
-        "icon-opacity": spritesFadeOut([5.6, 0.0, 6.0, pal.terrainOpacity], pal.terrainOpacity),
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"],
+          4, ["case", ["<=", ["get", "tier"], 0], 1, 0],
+          5, ["case", ["<=", ["get", "tier"], 1], 1, 0],
+          6, 1],
       },
     },
 
@@ -1146,71 +1120,47 @@ export function buildMapStyle(styleName = "papier", world = null) {
       paint: { "fill-color": buildToneColorExpression(safeStyle), "fill-antialias": false },
     },
 
-    // 16. Hero-Berge (Erebor, Caradhras, Gundabad) — echte 2^z Skalierung!
-    {
-      id: "sym-hero-mountains",
-      type: "symbol",
-      source: "symbols",
-      minzoom: 2.0,
-      maxzoom: SPRITES_END_ZOOM,
-      filter: ["all", ["==", ["get", "cat"], "hero_mountain"], ["!=", ["get", "sprite"], "mtn_volcano"]],
-      layout: {
-        "icon-image": ["get", "sprite"],
-        "icon-size": TRUE_WORLD_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
-      paint: {
-        "icon-opacity": spritesFadeOut([3.0, pal.landmarkOpacity], pal.landmarkOpacity),
-      },
-    },
-
     // 16b. Moria: Blick in den Berg. Hallen, Gänge, Brücke und Tore liegen über den gezeichneten Bergen.
     {
       id: "moria-hall-shade-p2", // dunkler Saum: der Fels ist rundherum aufgeschnitten
       type: "line",
       source: "moria_halls",
-      minzoom: 7.27,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 2], MORIA_INSIDE],
       layout: { "line-join": "round" },
       paint: {
         "line-color": "#1c140e",
         "line-width": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 5, 8.8, 16],
         "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 4, 8.8, 13],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 7.27, 0.0, 7.42, 0.75],
+        "line-opacity": moriaFade(0.75),
       },
     },
     {
       id: "moria-hall-shade-p1", // dunkler Saum: der Fels ist rundherum aufgeschnitten
       type: "line",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 1], MORIA_INSIDE],
       layout: { "line-join": "round" },
       paint: {
         "line-color": "#1c140e",
         "line-width": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 5, 8.8, 16],
         "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 4, 8.8, 13],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.75],
+        "line-opacity": moriaFade(0.75),
       },
     },
     {
       id: "moria-hall-fill-p1",
       type: "fill",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 1], MORIA_INSIDE],
       paint: {
         "fill-color": pal.moriaHallFill,
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.95],
+        "fill-opacity": moriaFade(0.95),
       },
     },
     {
       id: "moria-hall-light-p1", // Fackelschein an den Wänden, nach innen versetzt
       type: "line",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 1], MORIA_INSIDE],
       layout: { "line-join": "round" },
       paint: {
@@ -1218,38 +1168,35 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "line-offset": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 1.2, 8.8, 5],
         "line-width": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 3, 8.8, 12],
         "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 2.5, 8.8, 11],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.6],
+        "line-opacity": moriaFade(0.6),
       },
     },
     {
       id: "moria-hall-outline-p1",
       type: "line",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 1], MORIA_INSIDE],
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.moriaHallLine,
         "line-width": ["interpolate", ["linear"], ["zoom"], 6.78, 0.7, 8.8, 1.5],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.95],
+        "line-opacity": moriaFade(0.95),
       },
     },
     {
       id: "moria-hall-fill-p2",
       type: "fill",
       source: "moria_halls",
-      minzoom: 7.27,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 2], MORIA_INSIDE],
       paint: {
         "fill-color": pal.moriaHallFillDeep,
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 7.27, 0.0, 7.42, 0.92],
+        "fill-opacity": moriaFade(0.92),
       },
     },
     {
       id: "moria-hall-light-p2", // Fackelschein an den Wänden, nach innen versetzt
       type: "line",
       source: "moria_halls",
-      minzoom: 7.27,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 2], MORIA_INSIDE],
       layout: { "line-join": "round" },
       paint: {
@@ -1257,89 +1204,84 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "line-offset": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 1.2, 8.8, 5],
         "line-width": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 3, 8.8, 12],
         "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 6.78, 2.5, 8.8, 11],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 7.27, 0.0, 7.42, 0.42],
+        "line-opacity": moriaFade(0.42),
       },
     },
     {
       id: "moria-hall-outline-p2",
       type: "line",
       source: "moria_halls",
-      minzoom: 7.27,
       filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "hall"], ["==", ["get", "prio"], 2], MORIA_INSIDE],
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.moriaHallLine,
         "line-width": ["interpolate", ["linear"], ["zoom"], 7.27, 0.6, 9.0, 1.2],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 7.27, 0.0, 7.42, 0.88],
+        "line-opacity": moriaFade(0.88),
       },
     },
     {
       id: "moria-passage-p1",
       type: "line",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "kind"], "passage"], ["==", ["get", "prio"], 1]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.moriaPassage,
         "line-dasharray": [3, 2],
         "line-width": ["interpolate", ["linear"], ["zoom"], 6.78, 1.2, 8.8, 2.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.92],
+        "line-opacity": moriaFade(0.92),
       },
     },
     {
       id: "moria-passage-p2",
       type: "line",
       source: "moria_halls",
-      minzoom: 7.27,
       filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "kind"], "passage"], ["==", ["get", "prio"], 2]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.moriaPassage,
         "line-dasharray": [2, 2],
         "line-width": ["interpolate", ["linear"], ["zoom"], 7.27, 0.95, 9.0, 2.1],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 7.27, 0.0, 7.42, 0.86],
+        "line-opacity": moriaFade(0.86),
       },
     },
     {
       id: "moria-bridge-glow",
       type: "line",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "kind"], "bridge"]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.moriaBridgeGlow,
         "line-width": ["interpolate", ["linear"], ["zoom"], 6.78, 4.5, 8.8, 9.5],
         "line-blur": 2.2,
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.8],
+        "line-opacity": moriaFade(0.8),
       },
     },
     {
       id: "moria-bridge",
       type: "line",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "kind"], "bridge"]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": pal.moriaBridge,
         "line-width": ["interpolate", ["linear"], ["zoom"], 6.78, 2.2, 8.8, 4.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 1.0],
+        "line-opacity": moriaFade(1.0),
       },
     },
     {
       id: "moria-gate",
       type: "circle",
       source: "moria_halls",
-      minzoom: 6.78,
       filter: ["all", ["==", ["geometry-type"], "Point"], ["==", ["get", "kind"], "gate"]],
       paint: {
         "circle-color": pal.moriaGateFill,
         "circle-stroke-color": pal.moriaGateStroke,
         "circle-stroke-width": 1.6,
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 6.78, 4.2, 8.8, 7.5],
-        "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.78, 0.0, 7.05, 0.96],
+        "circle-opacity": moriaFade(0.96),
+        "circle-stroke-opacity": moriaFade(1.0),
       },
     },
 
@@ -1356,7 +1298,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         [">=", ["get", "tier"], 2],
       ],
       layout: {
-        "icon-image": ["get", "sprite"],
+        "icon-image": OVERVIEW_IMAGE,
         "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
@@ -1378,7 +1320,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         ["<=", ["get", "tier"], 1],
       ],
       layout: {
-        "icon-image": ["get", "sprite"],
+        "icon-image": OVERVIEW_IMAGE,
         "icon-size": TRUE_WORLD_ICON_SIZE,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,

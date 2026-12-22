@@ -137,6 +137,18 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
     keep = []
     rest = []
     peaks, mgrid = [], Grid(48.0)
+    # Einzelberge (Caradhras, Gundabad, Erebor ...) stehen frei: davor und direkt daneben nichts Hohes
+    heroes = []
+    for ft in features:
+        p = ft["properties"]
+        if p["cat"] == "hero_mountain" and MOUNTAINS.match(p["sprite"]) and p["sprite"] != "mtn_volcano":
+            x, y = xy_of(ft)
+            w, h = size(p)
+            heroes.append((x, y + h * MTN_FOOT, w, h))
+
+    def before_hero(x, foot):
+        return any(abs(x - hx) < w * 0.44 and -h * 0.12 < foot - hf < h * 0.62 for hx, hf, w, h in heroes)
+
     for ft in features:
         p = ft["properties"]
         if TREES.match(p["sprite"]):
@@ -151,6 +163,9 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
         foot = y + h * MTN_FOOT
         hero = p["cat"] == "hero_mountain"
         if not hero:
+            if before_hero(x, foot):
+                stats["Berg vor Einzelberg"] += 1
+                continue
             if in_place(x, foot, w * 0.36, h * 0.8, 0, True):
                 stats["Berg vor Ort"] += 1
                 continue

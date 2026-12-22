@@ -283,6 +283,8 @@ const MTN_KINDS = {
   crag: { rough: 0.22, exp: 1.05, snow: false, tones: "rock", round: false, meadow: false, ledges: true },
   round: { rough: 0.06, exp: 0.62, snow: false, tones: "rock", round: true, meadow: true },
   mordor: { rough: 0.24, exp: 1.0, snow: false, tones: "mordor", round: false, meadow: false, ledges: true, lava: true },
+  // Berge mit schlechtem Ruf: dunkler Fels, aber ohne Glut (Gundabad, Dwimorberg)
+  grim: { rough: 0.2, exp: 1.0, snow: true, tones: "grim", round: false, meadow: false, ledges: true },
 };
 
 function mountainKindFromSprite(sprite) {
@@ -290,7 +292,8 @@ function mountainKindFromSprite(sprite) {
   if (sprite.startsWith("mtn_sharp")) return "sharp";
   if (sprite.startsWith("mtn_crag") || sprite === "detail_alpine_crag") return "crag";
   if (sprite.startsWith("mtn_round")) return "round";
-  if (sprite.startsWith("mtn_mordor") || sprite === "mtn_gundabad") return "mordor";
+  if (sprite === "mtn_gundabad") return "grim";
+  if (sprite.startsWith("mtn_mordor")) return "mordor";
   return "sharp";
 }
 
@@ -301,9 +304,11 @@ export function buildPeak(sink, subBase, o, rng) {
   const acc = footed(sink, baseY + hw * 0.16, hw * 0.16 + H * 0.2);
   const rough = K.rough * (o.rough || 1);
   const mord = K.tones === "mordor";
-  const tLight = mord ? TONE.MORD_M : TONE.ROCK_M;
-  const tDark = mord ? TONE.MORD_D : TONE.ROCK_D;
-  const tFacet = mord ? TONE.MORD_M : TONE.ROCK_L;
+  const [tLight, tDark, tFacet] = {
+    rock: [TONE.ROCK_M, TONE.ROCK_D, TONE.ROCK_L],
+    grim: [TONE.ROCK_D, TONE.MORD_M, TONE.ROCK_M],
+    mordor: [TONE.MORD_M, TONE.MORD_D, TONE.MORD_M],
+  }[K.tones];
 
   // Flanken
   const nL = 3 + ((rng() * 3) | 0), nR = 3 + ((rng() * 3) | 0);
@@ -453,7 +458,7 @@ export function buildPeak(sink, subBase, o, rng) {
 
 export const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
 function buildMountain(acc, obj, rng) {
-  const kind = mountainKindFromSprite(obj.sprite);
+  const kind = obj.big && obj.sprite.startsWith("mtn_crag") ? "grim" : mountainKindFromSprite(obj.sprite); // Dwimorberg
   const { x: cx, y: cy, w, h } = obj;
   const baseY = cy + h * MTN_FOOT;
   const H = h * 0.9;

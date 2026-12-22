@@ -5,6 +5,7 @@
 
 import { bus, appState, EV } from "./bus.js";
 import { cssPxPerDataUnit } from "./proj.js";
+import { TOKEN_OF, tokenSvg } from "./map_tokens.js";
 import { currentEvent, splitMinute, stepEvent } from "./timeline.js";
 import {
   t,
@@ -101,64 +102,6 @@ function otherEffectiveDay(path, day, minute) {
     }
   }
   return day;
-}
-
-function iconSvgFor(iconKey) {
-  switch (iconKey) {
-    case "star":
-      /* Die Gefährten — Abendstern / achtstrahliger Stern der Gemeinschaft */
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="M9 1.6 10.6 6.2 15.6 5.2 12.1 8.8 16.4 10.9 11.4 11.4 12 16.2 9 12.4 6 16.2 6.6 11.4 1.6 10.9 5.9 8.8 2.4 5.2 7.4 6.2Z" fill="currentColor" opacity="0.96"/>
-        <circle cx="9" cy="9.1" r="1.5" fill="none" stroke="rgba(42,26,12,0.5)" stroke-width="0.9"/>
-      </svg>`;
-    case "ring":
-      /* Frodo & Sam — Der Eine Ring mit feinem Glanzlicht */
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <circle cx="9" cy="9.2" r="5.2" fill="none" stroke="currentColor" stroke-width="2.35"/>
-        <circle cx="9" cy="9.2" r="5.2" fill="none" stroke="rgba(255,248,214,0.65)" stroke-width="0.65" stroke-dasharray="5 28" stroke-dashoffset="2"/>
-        <path d="M6.2 5.4c1.1-.9 2.6-1.3 4-.9" fill="none" stroke="rgba(255,252,232,0.85)" stroke-width="1" stroke-linecap="round"/>
-      </svg>`;
-    case "sword":
-      /* Aragorn, Legolas & Gimli — Andúril / Schwert mit Parierstange & Knauf */
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="M14.6 3.4 13.6 6.1 7.6 12.1 5.9 10.4 11.9 4.4Z" fill="currentColor"/>
-        <path d="M4.2 8.7 9.3 13.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M6.3 11.7 3.6 14.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        <circle cx="3.2" cy="14.8" r="1.25" fill="currentColor"/>
-      </svg>`;
-    case "leaf":
-      /* Merry & Pippin / Pippin — Elbenblatt-Brosche aus Lothlórien */
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="M14.4 3.4c-5.4-.4-9.8 2.4-10.4 8.6 5.6-.3 9.7-3.4 10.4-8.6Z" fill="currentColor"/>
-        <path d="M3.4 13.2c1.8-2.2 4.8-5.1 8.8-7.4" fill="none" stroke="rgba(34,26,14,0.48)" stroke-width="1" stroke-linecap="round"/>
-        <path d="M2.6 14.6 4.4 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-      </svg>`;
-    case "merry":
-    case "horn":
-      /* Merry — Geschwungenes Kriegshorn von Rohan */
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="M2.8 11.8c3.6 0 6.8-1.9 9.5-5.7l1.8-1.2 1.2 1.8-.9 1.6c-2.8 4-6.4 5.9-11.2 5.9a.9.9 0 0 1-.4-1.7Z" fill="currentColor"/>
-        <path d="M11.6 6.4 13.4 8.7" stroke="rgba(42,26,12,0.45)" stroke-width="1" stroke-linecap="round"/>
-        <circle cx="2.7" cy="12.6" r="1.15" fill="currentColor"/>
-      </svg>`;
-    case "hat":
-      /* Gandalf der Weiße — Spitzhut mit geschwungener Krempe & Hutband */
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="M9.6 2.1c-.4 1.9-1.2 4.1-3.1 8.2h5.2c-1-3.2-1.4-5.7-2.1-8.2Z" fill="currentColor"/>
-        <path d="M6.4 10.1h5.3" stroke="rgba(42,26,12,0.42)" stroke-width="1.1"/>
-        <path d="M2.1 11.7c2.3-1.4 11.5-1.4 13.8 0-1.1 1.7-3.7 2.6-6.9 2.6s-5.8-.9-6.9-2.6Z" fill="currentColor"/>
-      </svg>`;
-    case "staff":
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="M9 4.8v11.1M7 5.2c0-2 4-2 4 0 0 .9-.7 1.6-2 1.6s-2-.7-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-      </svg>`;
-    case "crown":
-      return `<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">
-        <path d="m2.8 13.2 1.1-6.8 3.2 3.3L9 4.3l1.9 5.4 3.2-3.3 1.1 6.8Z" fill="currentColor"/>
-      </svg>`;
-    default:
-      return `<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M8 2.2 13.8 8 8 13.8 2.2 8z" fill="currentColor"/></svg>`;
-  }
 }
 
 function followTargetList() {
@@ -381,9 +324,8 @@ function buildLegendAndOtherLists() {
       btn.type = "button";
       btn.className = "leg-row";
       btn.dataset.track = tr.name;
-      const iconKey = tr.name === "Merry" ? "merry" : tr.icon;
       btn.innerHTML = `
-        <span class="leg-seal" style="--seal-col:${rgb(tr.color)}">${iconSvgFor(iconKey)}</span>
+        <span class="leg-seal" style="--seal-col:${rgb(tr.color)}">${tokenSvg(TOKEN_OF[tr.name], 24)}</span>
         <span class="leg-info">
           <span class="leg-name"></span>
           <span class="leg-sub"></span>
@@ -418,6 +360,7 @@ function buildLegendAndOtherLists() {
           <span class="other-check" aria-hidden="true"></span>
         </button>
         <button type="button" class="other-focus" data-pid="${escapeHtml(p.id)}" title="${escapeHtml(t("other_focus_title", appState.lang))}">
+          <span class="other-icon">${tokenSvg(TOKEN_OF[p.id], 16)}</span>
           <span class="other-dot" style="background:${rgb(p.color)}"></span>
           <span class="other-name"></span>
         </button>

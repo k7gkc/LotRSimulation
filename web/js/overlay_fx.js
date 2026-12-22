@@ -16,7 +16,7 @@ import {
   DATA_H,
 } from "./proj.js";
 import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
-import { PLACES_MIN_ZOOM } from "./map_styles.js";
+import { MORIA_MIN_K, PLACES_MIN_ZOOM } from "./map_styles.js";
 import { bus, appState, EV } from "./bus.js";
 
 // 12 Haupt-Reisestationen in der Übersicht (< 1.35x)
@@ -2226,6 +2226,15 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       align = "center";
       dy = c.labelPos === "top" ? -(art.up * px + sz) : art.down * px + sz;
     }
+    // Stehen Reisende am Ort, rückt der Name über oder unter ihre Zeichen
+    for (const spot of appState.sealSpots || []) {
+      const [gx, gy] = projectLngLat(spot.lngLat);
+      if (Math.abs(gx - sx) > spot.r || Math.abs(gy - sy - dy) > spot.r + sz * 0.7) continue;
+      const up = dy < 0;
+      dx = 0;
+      align = "center";
+      dy = gy - sy + (up ? -1 : 1) * (spot.r + sz * 0.8);
+    }
 
     drawLabelText({
       text: txt,
@@ -2371,22 +2380,20 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     renderMacroLabel(lb, false);
   }
 
-  // 6. Moria-Kammernamen (ab 3.0x prio 1, ab 4.2x prio 2, nur wenn moria-Layer aktiv)
-  if (getLayerVisible("moria") && kZoom >= 3.0) {
+  // 6. Moria-Kammernamen (ab MORIA_MIN_K wie die Hallen selbst, nur wenn moria-Layer aktiv)
+  if (getLayerVisible("moria") && kZoom >= MORIA_MIN_K) {
     ensureMoriaLoaded();
     if (moriaLabels.length) {
       const mFg = style === "nacht" ? [232, 214, 174] : style === "farbe" ? [246, 234, 200] : [58, 38, 22];
       const mHalo = style === "nacht" ? [16, 14, 18] : style === "farbe" ? [26, 20, 18] : [224, 212, 186];
       for (const ml of moriaLabels) {
-        const minK = ml.prio === 1 ? Math.max(3.0, ml.minZoomK) : Math.max(4.2, ml.minZoomK);
-        if (kZoom < minK) continue;
-        if (appState.hiresStats?.placeExtents?.[ml.nameDe]) continue; // Tore sind schon als Ort beschriftet
+                if (appState.hiresStats?.placeExtents?.[ml.nameDe]) continue; // Tore sind schon als Ort beschriftet
         const [sx, sy] = projectLngLat(ml.lngLat);
         if (sx < -90 || sx > viewW + 90 || sy < -30 || sy > viewH + 30) continue;
         const txt = lang === "en" ? ml.nameEn : ml.nameDe;
         if (!txt) continue;
-        const fade = smoothstep((kZoom - minK) / 0.35);
-        const sz = ml.prio === 1 ? clamp(10.5 + (kZoom - 3.0) * 0.65, 10.5, 13.0) : clamp(9.5 + (kZoom - 4.2) * 0.45, 9.5, 11.2);
+        const fade = smoothstep((kZoom - MORIA_MIN_K) / 0.35);
+        const sz = ml.prio === 1 ? 13 : 11.2;
         const weight = ml.prio === 1 ? "600" : "500";
         drawLabelText({
           text: txt,

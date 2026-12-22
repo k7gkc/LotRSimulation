@@ -11,7 +11,8 @@
  */
 
 import { lngLatToData } from "./proj.js";
-import { BARAD_DUR_POS, buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, PALETTES, SOUTH_Y, TONE } from "./hires_art.js";
+import { BARAD_DUR_POS, buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, TONE } from "./hires_art.js";
+import { paletteRow, rowAt, setRegions, SHADES } from "./regions.js";
 import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
 import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
@@ -20,14 +21,16 @@ import { chooseLooks, paintLooks } from "./hires_stamps.js";
 
 const CELL = 96;
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
-const MAX_OBJECTS = 24000;
+const MAX_OBJECTS = 40000;
 /** Liegt flach am Boden. Alles andere steht aufrecht und wird nach seinem Fußpunkt gestapelt. */
 const FLAT = /^(field_patch|vineyard|marsh|dune|ice_floe|oasis|mordor_|detail_stone_bridge|grass)/;
 const footDy = (sprite, h) => (/^(mtn_|detail_alpine)/.test(sprite) ? h * MTN_FOOT : /^(hill|desert_mesa)/.test(sprite) ? h * 0.38 : /tree|pine|oak|mallorn/.test(sprite) ? h * 0.45 : 3);
 /** Schatten, Nebel und Glut haben nie einen harten Rand. */
 const SOFT_TONES = new Set([TONE.SHADOW, TONE.MIST, TONE.GLOW, TONE.SMOKE]);
 const SOFT = { soft: true };
+const VERTEX_BYTES = 16; // x, y, dann Ton, Stufe, Deckkraft, Abstand über dem Fuß, Farbzeile
 const FOOT_STEPS = 40; // Stufen je Auslauf-Länge, der Shader rechnet damit zurück
+const scratch = new Uint32Array(4096);
 const grid = new Map();
 let looks = [];         // Vertreter für die Übersichts-Bilder
 let overviewUrl = null; // Symbol-Daten, die auf diese Bilder zeigen
@@ -44,11 +47,13 @@ function toBlobUrl(features) {
 }
 
 async function init(origin, peaks) {
-  const [dims, ...files] = await Promise.all([
+  const [regions, dims, ...files] = await Promise.all([
+    getJSON(new URL("./regions.json", import.meta.url)),
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
     getJSON(`${origin}/data/symbols.geojson`),
     getJSON(`${origin}/data/symbols_detail.geojson`),
   ]);
+  setRegions(regions);
   const mordor = [];
   const dunes = [];
   const objects = [];
@@ -62,18 +67,18 @@ async function init(origin, peaks) {
       mordor.push([x, y]);
     }
     if (/^dune/.test(p.sprite)) dunes.push([x, y]);
-    if (isPlace(p)) places.push({ x, y, props: p });
+    if (isPlace(p)) places.push({ f, x, y, scale: p.scale, props: p });
     const dim = dims[p.sprite];
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
-    if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.92, down: 3 };
+    if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
     objects.push({
       f, x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: dim.width * size, h: dim.height * size,
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
-  places.sort((a, b) => a.y - b.y).forEach((q, rank) => objects.push({ x: q.x, y: q.y, sprite: q.props.sprite, tier: 0, draw: buildPlace, props: q.props, rank }));
+  places.sort((a, b) => a.y - b.y).forEach((q, rank) => objects.push({ ...q, sprite: q.props.sprite, tier: 0, draw: buildPlace, rank, sort: 60000 + rank * 8 }));
   for (const [x, y] of peaks) objects.push({ x, y, sprite: "icon_beacon_peak", tier: 0, draw: buildHero });
   const [vx, vy] = MOUNT_DOOM_CRATER;
   objects.push({ x: vx, y: vy, sprite: "mtn_volcano", tier: 0, draw: buildHero, volcano: true });
@@ -91,33 +96,50 @@ async function init(origin, peaks) {
     if (!grid.has(k)) grid.set(k, []);
     grid.get(k).push(o);
   }
+  for (const o of objects) o.row = rowAt(o.x, o.y);
   const inOverview = new Set(overview);
-  looks = chooseLooks(objects.filter((o) => o.f && !o.big && inOverview.has(o.f)), lookGroup);
-  for (const { f, look, scale } of objects) {
-    if (look) Object.assign(f.properties, { sprite: look.lookId, scale: scale / look.scale });
-  }
-  overviewUrl = toBlobUrl(overview);
+  looks = chooseLooks(objects.filter((o) => o.f && inOverview.has(o.f)), lookGroup);
+  const drawn = new Map(objects.filter((o) => o.look).map((o) => [o.f, o]));
+  overviewUrl = toBlobUrl(overview.map((f) => {
+    const o = drawn.get(f);
+    return o ? { ...f, properties: { ...f.properties, sprite: o.look.lookId, scale: o.scale / o.look.scale, sort_key: o.sort } } : f;
+  }));
   postMessage({ type: "ready", count: objects.length });
 }
 
-/** Was in der Übersicht verschieden aussieht, bekommt eigene Vertreter: Sorte, Boden, Klima, Windrichtung. */
+/** Was in der Übersicht verschieden aussieht, bekommt eigene Vertreter: Sorte, Gegend, Boden, Windrichtung. */
 function lookGroup(o) {
+  if (o.big || o.draw) return `einzeln ${o.x} ${o.y}`;
   const kind = o.sprite.replace(/_?\d+$/, "");
   const wind = kind === "dune" ? Math.round(duneWind(o.x, o.y) * 4) : 0;
-  return [kind, o.wasteland ? "m" : o.arid ? "a" : "", kind === "tree_leaf" && o.y > SOUTH_Y ? "s" : "", wind].join("|");
+  return [kind, o.wasteland ? "m" : o.arid ? "a" : "", Math.floor(o.row / SHADES), wind].join("|");
 }
 
 const drawInto = (o, out) => (o.draw ?? (o.small ? buildSmall : buildObject))(o, out);
 
+/** Fläche mit weichem Rand, Größe und (bei Bedarf) Dreiecken. */
+function makePart(sk, tone, ring, f) {
+  let ax = Infinity, ay = Infinity, bx = -Infinity, by = -Infinity;
+  for (const [x, y] of ring) { if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
+  return { sk, tone, ring, f, size: Math.max(bx - ax, by - ay), rim: undefined, tris: null };
+}
+
+function finishPart(p) {
+  if (p.tris) return;
+  p.rim = p.f && (p.f.soft || p.f.feather) ? rimOf(p.ring, p.f) : null;
+  const n = triangulate(p.rim ? p.rim.core : p.ring, scratch, 0, 0);
+  p.tris = scratch.slice(0, n);
+}
+
 /** Flächen eines einzelnen Objekts in Zeichenreihenfolge. */
 function collectParts(o) {
   const parts = [];
-  drawInto(o, { raw: (sk, tone, polys, f = SOFT_TONES.has(tone) ? SOFT : null) => { for (const ring of polys) parts.push({ sk, tone, ring, f }); } });
+  drawInto(o, { raw: (sk, tone, polys, f = SOFT_TONES.has(tone) ? SOFT : null) => { for (const ring of polys) parts.push(makePart(sk, tone, ring, f)); } });
   return parts.sort((a, b) => a.sk - b.sk);
 }
 
 function stamps(style) {
-  const images = paintLooks(looks, collectParts, PALETTES[style] || PALETTES.papier);
+  const images = paintLooks(looks, collectParts, (o) => paletteRow(style, o.row));
   postMessage({ type: "stamps", style, url: overviewUrl, images }, images.map((im) => im.data.buffer));
 }
 
@@ -134,7 +156,7 @@ function rimOf(ring, f) {
 }
 
 /** Zeichnet alle Objekte im Kasten: verts = je Ecke x, y (Float32, ab Kasten-Ecke) und
- * Ton, Stufe, Deckkraft, Abstand über dem Fuß (Bytes). */
+ * Ton, Stufe, Deckkraft, Abstand über dem Fuß, Farbzeile (Bytes). */
 function build(id, [x0, y0, x1, y1], zoom, tower) {
   const t0 = performance.now();
   let list = [];
@@ -150,43 +172,44 @@ function build(id, [x0, y0, x1, y1], zoom, tower) {
 
   // Was am Bildschirm kleiner als ein knapper Bildpunkt wäre, bleibt weg
   const minSize = 0.8 / (Math.pow(2, zoom + 0.6) / 72);
-  const parts = [];
-  let late = 0;
-  const out = {
-    raw(sk, tone, polys, f = SOFT_TONES.has(tone) ? SOFT : null) {
-      for (const ring of polys) {
-        let ax = Infinity, ay = Infinity, bx = -Infinity, by = -Infinity;
-        for (const [x, y] of ring) { if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
-        if (bx - ax < minSize && by - ay < minSize) continue;
-        parts.push({ sk, tone, ring, late, f, rim: f && (f.soft || f.feather) ? rimOf(ring, f) : null });
-      }
-    },
+  const parts = []; // [Reihenfolge, Fläche, Verschiebung x, y, Maßstab, Stufe, Farbzeile]
+  let nV = 0, nI = 0;
+  const place = (sk, p, ox, oy, k, late, row) => {
+    if (p.size * k < minSize) return;
+    finishPart(p);
+    const m = p.ring.length;
+    nV += m * (p.rim ? 2 : 1);
+    nI += p.tris.length + (p.rim ? m * 6 : 0);
+    parts.push([sk, p, ox, oy, k, late, row]);
   };
   for (const o of list) {
-    late = o.tier >= 4 ? 1 : 0;
-    drawInto(o, out);
+    const late = o.tier >= 4 ? 2 : o.tier === 3 ? 1 : 0;
+    if (o.look) { // dieselbe Zeichnung wie in der Übersicht, an diesen Ort geschoben
+      const q = o.look, k = o.scale / q.scale, up = (o.sort - q.sort) * 1024;
+      q.parts ??= collectParts(q);
+      for (const p of q.parts) place(p.sk + up, p, o.x - q.x * k, o.y - q.y * k, k, late, q.row);
+    } else {
+      for (const p of collectParts(o)) place(p.sk, p, 0, 0, 1, late, o.row);
+    }
   }
-  parts.sort((a, b) => a.sk - b.sk);
+  parts.sort((a, b) => a[0] - b[0]);
 
-  let nV = 0, nI = 0;
-  for (const { ring, rim } of parts) {
-    nV += ring.length * (rim ? 2 : 1);
-    nI += (ring.length - 2 + (rim ? ring.length * 2 : 0)) * 3;
-  }
-  const buf = new ArrayBuffer(nV * 12);
+  const buf = new ArrayBuffer(nV * VERTEX_BYTES);
   const f32 = new Float32Array(buf), u8 = new Uint8Array(buf);
   const index = new Uint32Array(nI);
   let v = 0, n = 0;
-  for (const { ring, rim, f, tone, late: l } of parts) {
+  for (const [, { ring, rim, f, tone, tris }, ox, oy, k, late, row] of parts) {
     const first = v, m = ring.length, a = Math.round((f?.a ?? 1) * 255), foot = f?.foot;
     const vertex = ([x, y], alpha) => {
-      f32[v * 3] = x - x0; f32[v * 3 + 1] = y - y0;
-      u8[v * 12 + 8] = tone; u8[v * 12 + 9] = l; u8[v * 12 + 10] = alpha;
-      u8[v * 12 + 11] = foot ? Math.max(0, Math.min(254, ((foot.y - y) / foot.len) * FOOT_STEPS)) : 255;
+      const b = v * VERTEX_BYTES;
+      f32[v * 4] = ox + x * k - x0; f32[v * 4 + 1] = oy + y * k - y0;
+      u8[b + 8] = tone; u8[b + 9] = late; u8[b + 10] = alpha;
+      u8[b + 11] = foot ? Math.max(0, Math.min(254, ((foot.y - y) / foot.len) * FOOT_STEPS)) : 255;
+      u8[b + 12] = row;
       v++;
     };
     for (const q of rim ? rim.core : ring) vertex(q, a);
-    n = triangulate(rim ? rim.core : ring, index, n, first);
+    for (let i = 0; i < tris.length; i++) index[n++] = first + tris[i];
     if (!rim) continue;
     for (const q of rim.edge) vertex(q, 0);
     for (let i = 0; i < m; i++) {

@@ -8,7 +8,8 @@
 
 import { appState } from "./bus.js";
 import { cssPxPerDataUnit, dataToLngLat, lngLatToData } from "./proj.js";
-import { beaconPeaks, PALETTES } from "./hires_art.js";
+import { beaconPeaks } from "./hires_art.js";
+import { paletteRow, rowCount, setRegions } from "./regions.js";
 import { initPaperGrain, NOISE } from "./paper_grain.js";
 import { BARAD_DUR_FALL_DAY, HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
 
@@ -17,20 +18,22 @@ const BEFORE_ID = "hires-beacon-peaks";
 const PAD = 0.45;          // Rand je Seite, damit Schieben nichts Neues braucht
 const EDGE = 0.12;         // ab hier wird schon während der Bewegung nachbestellt
 const PRELOAD_ZOOM = 0.6;  // vor dem Einblenden rechnen
-const LATE_ZOOM = [7.0, 7.5]; // Steine, Büsche und Gras kommen zuletzt dazu
+const MORE_ZOOM = [6.5, 7.1]; // Einzelbäume, Hügel und Felder zwischen den Objekten der Übersicht
+const LATE_ZOOM = [7.1, 7.7]; // Steine, Büsche und Gras kommen zuletzt dazu
 
 const VS = `#version 300 es
 layout(location=0) in vec2 a_pos;
 layout(location=1) in vec4 a_tone; // Ton, Stufe, Deckkraft, Abstand über dem Fuß
 uniform vec4 u_view; // Verschiebung und Maßstab in Bildschirm-Koordinaten
-uniform vec4 u_pal[64];
-uniform vec2 u_alpha;
+layout(location=2) in float a_row;
+uniform sampler2D u_pal; // Spalte: Ton, Zeile: Gegend und Abstufung
+uniform vec3 u_alpha;
 uniform vec2 u_origin;
 out vec4 v_col;
 out vec3 v_pos; // Kartenpunkt, Abstand über dem Fuß
 flat out float v_ink;
 void main() {
-  v_col = u_pal[int(a_tone.x)] * (a_tone.y > 0.5 ? u_alpha.y : u_alpha.x) * a_tone.z / 255.0;
+  v_col = texelFetch(u_pal, ivec2(int(a_tone.x), int(a_row)), 0) * u_alpha[int(a_tone.y)] * a_tone.z / 255.0;
   v_pos = vec3(a_pos + u_origin, a_tone.w / 40.0);
   v_ink = a_tone.x < 0.5 || abs(a_tone.x - 40.0) < 0.5 ? 1.0 : 0.0; // Kontur und Schraffur
   gl_Position = vec4(a_pos * u_view.zw + u_view.xy, 0.0, 1.0);
@@ -55,14 +58,46 @@ function parseColor(css) {
   return [r / 255, g / 255, b / 255, a];
 }
 
-/** Farbtafel eines Stils, mit Deckkraft vormultipliziert. */
-function paletteArray(style) {
-  const out = new Float32Array(64 * 4);
-  for (const [i, css] of Object.entries(PALETTES[style] || PALETTES.papier)) {
-    const [r, g, b, a] = parseColor(css);
-    out.set([r * a, g * a, b * a, a], i * 4);
+/** Farbtafeln aller Gegenden eines Stils als Bild, mit Deckkraft vormultipliziert. */
+function paletteTexture(gl, style) {
+  const rows = Math.max(1, rowCount());
+  const data = new Uint8Array(64 * rows * 4);
+  for (let row = 0; row < rows; row++) {
+    for (const [i, css] of Object.entries(paletteRow(style, row))) {
+      const [r, g, b, a] = parseColor(css);
+      data.set([r * a, g * a, b * a, a].map((v) => Math.round(v * 255)), (row * 64 + Number(i)) * 4);
+    }
   }
-  return out;
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 64, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  return tex;
+}
+
+/**
+ * map.addImage schickt nach jedem Bild die ganze Namensliste an alle Hintergrund-Prozesse. Bei tausenden
+ * Bildern dauert das Sekunden, deshalb kommen alle bis auf das letzte direkt in die Bildverwaltung.
+ */
+function addImages(map, images) {
+  const todo = images.filter(({ id }) => !map.hasImage(id));
+  const last = todo.pop();
+  if (!last) return;
+  const add = ({ id, pixelRatio, ...image }) => map.addImage(id, image, { pixelRatio });
+  const manager = map.style?.imageManager;
+  const first = todo.pop();
+  if (first) add(first);
+  const RGBA = first && map.style.getImage?.(first.id)?.data?.constructor;
+  for (const im of todo) {
+    if (manager?.addImage && RGBA) {
+      manager.addImage(im.id, { data: new RGBA({ width: im.width, height: im.height }, im.data), pixelRatio: im.pixelRatio, sdf: false, version: 0 });
+    } else add(im);
+  }
+  add(last);
 }
 
 const ramp = (z, a, b) => Math.max(0, Math.min(1, (z - a) / (b - a)));
@@ -123,14 +158,17 @@ export function initHiresLayer(map) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
       gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 12, 0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
       gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, false, 12, 8);
+      gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, false, 16, 8);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, false, 16, 12);
       gl.bindVertexArray(null);
       this.uploaded = null;
-      this.palette = paletteArray(appState.style);
+      this.palette = null;
     },
     onRemove(_map, gl) {
+      gl.deleteTexture(this.palette);
       gl.deleteBuffer(this.vbo);
       gl.deleteBuffer(this.ibo);
       gl.deleteVertexArray(this.vao);
@@ -153,9 +191,12 @@ export function initHiresLayer(map) {
       const o = map.project(dataToLngLat(mesh.box[0], mesh.box[1]));
       gl.uniform4f(this.u.u_view, (2 * o.x) / w - 1, 1 - (2 * o.y) / h, (2 * s) / w, (-2 * s) / h);
       gl.uniform2f(this.u.u_origin, mesh.box[0], mesh.box[1]);
-      gl.uniform4fv(this.u.u_pal, this.palette);
+      this.palette ??= paletteTexture(gl, appState.style);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.palette);
+      gl.uniform1i(this.u.u_pal, 0);
       const alpha = ramp(zoom, HIRES_MIN_ZOOM, HIRES_FULL_ZOOM);
-      gl.uniform2f(this.u.u_alpha, alpha, alpha * ramp(zoom, ...LATE_ZOOM));
+      gl.uniform3f(this.u.u_alpha, alpha, alpha * ramp(zoom, ...MORE_ZOOM), alpha * ramp(zoom, ...LATE_ZOOM));
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.STENCIL_TEST);
       gl.disable(gl.CULL_FACE);
@@ -172,7 +213,7 @@ export function initHiresLayer(map) {
     const set = stampSets[style];
     if (!set) { worker.postMessage({ type: "stamps", style }); return; }
     if (!map.getSource("symbols")) return;
-    for (const { id, pixelRatio, ...image } of set.images) if (!map.hasImage(id)) map.addImage(id, image, { pixelRatio });
+    addImages(map, set.images);
     map.getSource("symbols").setData(set.url);
     stats.looks = set.images.length;
   }
@@ -214,6 +255,11 @@ export function initHiresLayer(map) {
   };
 
   initPaperGrain(map);
+  fetch(new URL("./regions.json", import.meta.url)).then((res) => res.json()).then((json) => {
+    setRegions(json);
+    layer.palette = null;
+    map.triggerRepaint();
+  }).catch((err) => console.warn("[hires_art] regions.json nicht geladen:", err.message));
   worker.postMessage({ type: "init", origin: window.location.origin, peaks: beaconPeaks(appState.world) });
   map.on("move", refresh);
   map.on("moveend", refresh);

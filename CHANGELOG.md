@@ -41,6 +41,32 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.11.0 (2026-12-22) Gleiche Formen in jeder Zoomstufe, Farben je Gegend, neue Zeichen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Moria-Hallen erst ab 8×. Caradhras, Erebor und Gundabad sollen beim Zoomen nicht erst herausstechen und dann verschwinden, der Übergang bei 2,5× soll einheitlich und weich sein. Gebirge und Wälder dichter, ein großer Berg an den Pfaden der Toten. Mehr verschiedene Erd-, Fels- und Grüntöne passend zur Gegend. Figuren-Zeichen mit eigenen Formen statt nur rund, ein zurückhaltender Kreis um gemeinsam Reisende, richtige Positionen. Routen filigraner, auch bei 1×.
+- **Warum:** Die Nahansicht zeichnete jedes Objekt neu, statt die Form der Übersicht zu übernehmen. Die großen Berge kamen in der Übersicht noch aus dem alten Bildvorrat und lagen über allem. Die Zeichen einer Gruppe standen in festen Kartenabständen: bei 1× fast übereinander, bei 10× weit vom Ort entfernt.
+- **Änderung:**
+  - **Übergang:** Übersicht und Nahansicht benutzen dieselbe Zeichnung am selben Platz in derselben Reihenfolge (`hires_stamps.js`, `hires_worker.js`, `hires_layer.js`). Das gilt auch für Einzelberge und benannte Orte. Zusätzliche Bäume und Steine kommen erst danach schrittweise dazu.
+  - **Farben:** `web/js/regions.json` (neu) beschreibt 38 Gegenden mit eigenen Tönen für Fels, Laub und Gras, viele davon auch für den Boden. `web/js/regions.js` (neu) färbt damit die Zeichnungen, je Gegend in vier Abstufungen. Der Export färbt aus derselben Datei den Untergrund aller drei Stile.
+  - **Dichte:** rund 13.800 statt 8.700 Berge und 19.000 statt 12.200 Bäume in der Übersicht. Aufgefüllt wird nur im Inneren von Gebirgen und Wäldern.
+  - **Einzelberge:** Caradhras und Gundabad sind größer und haben freien Vordergrund (`declutter.py`). Gundabad hat keine Glutrisse mehr. Neu ist der Dwimorberg zwischen Dunharg und Erech.
+  - **Moria:** Hallen, Gänge und Namen erst ab 8×, unabhängig von der Fensterbreite.
+  - **Zeichen:** `web/js/map_tokens.js` (neu) mit eigenem Umriss je Figur, etwa Blattspange, Ring und Klinge, Flügelhelm, Horn, Spitzhut, Kapuze, Pferdekopf. Die Legende zeigt dieselben Zeichnungen.
+  - **Runden:** `web/js/map_groups.js` (neu) stellt gemeinsam Reisende in einen feinen Kreis am echten Standort, auch Figuren aus „Weitere Wege“. Abstände zählen in Bildschirmpunkten. Gegner bleiben getrennt und rücken nur so weit ab, dass nichts überdeckt wird. Ortsnamen weichen aus.
+  - **Linien:** Routen etwa halb so breit, Straßen in der Übersicht ebenfalls.
+- **Geprüft:**
+  - Im Browser: Papier bei 1× bis 9×, Farbe und Nacht in Stichproben. Übergang an Caradhras, Erebor und Gundabad vorher und nachher verglichen.
+  - Runden an Tag 165, 167, 174 und 175, Klick auf einzelne Zeichen in der Runde.
+  - Bildrate beim Zoomen: im Mittel 17 ms je Bild, längstes Bild 58 ms. Beim Laden zwei Blockaden unter 0,1 s.
+  - `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+  - Nicht geprüft: iPad, Pygame-Bilder (Pygame-Code ist unverändert).
+- **Offen:**
+  - Schiffe und Mûmakil nutzen in der Übersicht weiter die Bilder aus dem Export.
+  - Stehen Gegner dicht an einer Runde, sitzt ihr Zeichen bei kleinem Zoom einige Bildpunkte neben dem echten Ort.
+  - Die Kartendaten haben sich geändert. Wer sie als Zip bekommt, braucht einen neuen Stand.
+- **Commits:** siehe Commit „Gleiche Formen in jeder Zoomstufe, Farben je Gegend, neue Zeichen“
+
 ## v2.10.0 (2026-12-22) Übersicht aus denselben Zeichnungen, Moria-Hallen sichtbar, Größen in Mordor
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

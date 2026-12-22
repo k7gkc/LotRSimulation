@@ -26,6 +26,7 @@ import {
   styleZToK,
 } from "./proj.js";
 import {
+  applyMoriaZoom,
   buildMapStyle,
   buildWarColorExpression,
   buildBattlesGeoJSON,
@@ -810,6 +811,7 @@ export function initMapEngine() {
   });
   map.on("resize", () => {
     map.setMaxZoom(karteZoomToMapZoom(MAX_KARTE_ZOOM, getContainerWidth())); // 10× hängt an der Kartenbreite
+    applyMoriaZoom(map);
     emitCameraMove();
   });
   map.on("click", handleMapClick);
