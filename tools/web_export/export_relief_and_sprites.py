@@ -38,6 +38,7 @@ for _p in (REPO_DIR, TOOLS_DIR, EXPORT_DIR):
         sys.path.insert(0, _p)
 
 import proj  # noqa: E402
+from declutter import declutter  # noqa: E402
 from map_config import IMPORT_DIR  # noqa: E402
 import karte_zeichnen as kz  # noqa: E402
 from karte_symbole import build_symbol_bank, make_spiderweb  # noqa: E402
@@ -72,18 +73,18 @@ BARAD_DUR_POS = (4380.0, 1802.0)
 
 # Namen für kuratierte Hero- und Tier-1-Wahrzeichen (DE, EN)
 LANDMARK_NAMES = {
-    (4334.9, 882.0): ("Erebor", "Lonely Mountain"),
-    (3659.0, 1258.0): ("Caradhras", "Caradhras"),
-    (3722.0, 772.0): ("Berg Gundabad", "Mount Gundabad"),
+    (4334.9, 869.0): ("Erebor", "Lonely Mountain"),
+    (3659.0, 1244.0): ("Caradhras", "Caradhras"),
+    (3727.0, 761.0): ("Berg Gundabad", "Mount Gundabad"),
     (4309.0, 1822.0): ("Schicksalsberg", "Mount Doom"),
     (3329.5, 1050.2): ("Wetterspitze", "Weathertop"),
     (2794.0, 1070.9): ("Elostirion", "Elostirion"),
     (3009.2, 920.0): ("Annúminas", "Annúminas"),
     (3153.3, 923.3): ("Fornost Erain", "Fornost Erain"),
     (3470.1, 1328.3): ("Ost-in-Edhil", "Ost-in-Edhil"),
-    (3293.1, 1310.9): ("Tharbad", "Tharbad"),
-    (3426.0, 654.0): ("Carn Dûm", "Carn Dûm"),
-    (4098.5, 1877.5): ("Minas Tirith", "Minas Tirith"),
+    (3298.5, 1310.0): ("Tharbad", "Tharbad"),
+    (3416.0, 653.0): ("Carn Dûm", "Carn Dûm"),
+    (4102.0, 1876.0): ("Minas Tirith", "Minas Tirith"),
     (3528.9, 1532.0): ("Isengart", "Isengard"),
     (4205.0, 1846.0): ("Minas Morgul", "Minas Morgul"),
     (3680.8, 1695.0): ("Edoras", "Edoras"),
@@ -94,7 +95,7 @@ LANDMARK_NAMES = {
     (3697.5, 1296.0): ("Moria-Osttor", "East Gate"),
     (4249.0, 910.5): ("Thranduils Hallen", "Elvenking's Halls"),
     (2726.0, 1017.0): ("Graue Anfurten", "Grey Havens"),
-    (3631.0, 2050.0): ("Dol Amroth", "Dol Amroth"),
+    (3613.0, 2036.0): ("Dol Amroth", "Dol Amroth"),
     (4031.6, 1320.5): ("Dol Guldur", "Dol Guldur"),
     (4134.5, 1872.0): ("Osgiliath", "Osgiliath"),
     (3792.6, 2647.5): ("Umbar", "Umbar"),
@@ -106,11 +107,11 @@ LANDMARK_NAMES = {
     (3671.0, 1758.0): ("Pfade der Toten", "Paths of the Dead"),
     (4046.0, 1603.0): ("Argonath", "Argonath"),
     (4234.0, 1843.0): ("Cirith Ungol", "Cirith Ungol"),
-    (4356.0, 910.0): ("Thal", "Dale"),
-    (4348.8, 960.0): ("Seestadt", "Lake-town"),
+    (4340.5, 890.5): ("Thal", "Dale"),
+    (4360.5, 958.5): ("Seestadt", "Lake-town"),
     (3677.0, 1729.0): ("Dunharg", "Dunharrow"),
     (3664.3, 1789.0): ("Erech", "Erech"),
-    (4012.0, 1644.0): ("Amon Hen", "Amon Hen"),
+    (4011.0, 1642.0): ("Amon Hen", "Amon Hen"),
     (4130.0, 1805.0): ("Cair Andros", "Cair Andros"),
     (3735.0, 1707.0): ("Aldburg", "Aldburg"),
     (3757.9, 1838.0): ("Calembel", "Calembel"),
@@ -125,7 +126,7 @@ LANDMARK_NAMES = {
     # Hobbit-Wahrzeichen
     (3985.1, 1018.0): ("Beorns Haus", "Beorn's Hall"),
     (3542.0, 1036.0): ("Die drei Steintrolle", "Three Stone Trolls"),
-    (3804.0, 1016.0): ("Höhlen des Goblinkönigs", "Goblin-town"),
+    (3805.0, 991.0): ("Höhlen des Goblinkönigs", "Goblin-town"),
     (3970.4, 994.0): ("Carrock", "The Carrock"),
 }
 
@@ -2289,6 +2290,19 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
              min_zoom_k=2.2, max_zoom_k=12.0, layer_override=3)
         detail_features[-1]["properties"]["side"] = side
     print(f"  {len(bridges)} Brücken an Straßen, {len(mills)} Mühlen an Bächen", flush=True)
+
+    # Störende Überlagerungen auflösen (declutter.py)
+    all_features = declutter(
+        core_features + detail_features,
+        xy_of=lambda ft: proj.lnglat_to_data(*ft["geometry"]["coordinates"]),
+        set_xy=lambda ft, x, y: ft["geometry"].update(coordinates=proj.data_to_lnglat(x, y)),
+        sprite_json=os.path.join(SPRITES_DIR, "papier", "sprite@2x.json"),
+        places_js=os.path.join(REPO_DIR, "web", "js", "hires_places.js"),
+        rivers=list(_load_lines("rivers.geojson")), roads=list(_load_lines("roads.geojson")),
+        water_mask=water_mask,
+    )
+    core_features = [ft for ft in all_features if ft["properties"]["tier"] <= 2]
+    detail_features = [ft for ft in all_features if ft["properties"]["tier"] > 2]
 
     # Echte 2.5D Painter's-Order nach sort_key (Boden -> Hügel -> Berge/Wälder -> Landmarks, jeweils Nord -> Süd)
     core_features.sort(key=lambda ft: ft["properties"]["sort_key"])

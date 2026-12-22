@@ -1,47 +1,156 @@
 /**
  * Bindet die Vektor-Kunst in die Karte ein: fragt beim Hintergrund-Prozess (hires_worker.js) den
- * sichtbaren Ausschnitt plus Rand an und setzt das Ergebnis in die Quelle "hires-art". Die benannten
- * Orte (hires_places.js) kommen einmal beim Start in die Quelle "hires-landmarks".
+ * sichtbaren Ausschnitt plus Rand an und zeichnet die fertigen Dreiecke in einer eigenen WebGL-Ebene.
+ * Ein Wechsel des Ausschnitts kostet so nur das Hochladen eines Puffers, die Karte ruckelt nicht.
+ * Die benannten Orte (hires_places.js) kommen einmal beim Start in die Quelle "hires-landmarks".
  */
 
-import { lngLatToData } from "./proj.js";
-import { HIRES_MIN_ZOOM } from "./map_styles.js";
+import { appState } from "./bus.js";
+import { cssPxPerDataUnit, dataToLngLat, lngLatToData } from "./proj.js";
+import { PALETTES } from "./hires_art.js";
+import { HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
 
-const PAD = 0.35;          // Rand je Seite, damit kleines Schieben nichts Neues braucht
-const PRELOAD_ZOOM = 0.4;  // etwas vor dem Einblenden rechnen
+const LAYER_ID = "hires-gl";
+const BEFORE_ID = "hires-beacon-peaks";
+const PAD = 0.45;          // Rand je Seite, damit Schieben nichts Neues braucht
+const EDGE = 0.12;         // ab hier wird schon während der Bewegung nachbestellt
+const PRELOAD_ZOOM = 0.6;  // vor dem Einblenden rechnen
+const LATE_ZOOM = [7.0, 7.5]; // Steine, Büsche und Gras kommen zuletzt dazu
+
+const VS = `#version 300 es
+layout(location=0) in vec2 a_pos;
+layout(location=1) in vec2 a_tone;
+uniform vec4 u_view; // Verschiebung und Maßstab in Bildschirm-Koordinaten
+uniform vec4 u_pal[64];
+uniform vec2 u_alpha;
+out vec4 v_col;
+void main() {
+  v_col = u_pal[int(a_tone.x)] * (a_tone.y > 0.5 ? u_alpha.y : u_alpha.x);
+  gl_Position = vec4(a_pos * u_view.zw + u_view.xy, 0.0, 1.0);
+}`;
+const FS = `#version 300 es
+precision mediump float;
+in vec4 v_col;
+out vec4 o_col;
+void main() { o_col = v_col; }`;
+
+function parseColor(css) {
+  if (css[0] === "#") return [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16) / 255).concat(1);
+  const [r, g, b, a = 1] = css.match(/[\d.]+/g).map(Number);
+  return [r / 255, g / 255, b / 255, a];
+}
+
+/** Farbtafel eines Stils, mit Deckkraft vormultipliziert. */
+function paletteArray(style) {
+  const out = new Float32Array(64 * 4);
+  for (const [i, css] of Object.entries(PALETTES[style] || PALETTES.papier)) {
+    const [r, g, b, a] = parseColor(css);
+    out.set([r * a, g * a, b * a, a], i * 4);
+  }
+  return out;
+}
+
+const ramp = (z, a, b) => Math.max(0, Math.min(1, (z - a) / (b - a)));
 
 export function initHiresLayer(map) {
   const worker = new Worker(new URL("./hires_worker.js", import.meta.url), { type: "module" });
   let requestId = 0;
   let requested = null; // { box, zoom } der letzten Anfrage
-  let url = null;
+  let mesh = null;      // { box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
-  const stats = { objects: 0, places: 0, features: 0, ms: 0, placeExtents: null, error: null };
+  const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, placeExtents: null, error: null };
 
-  function viewBox(pad) {
-    const b = map.getBounds();
-    const [x0, y0] = lngLatToData(b.getWest(), b.getNorth());
-    const [x1, y1] = lngLatToData(b.getEast(), b.getSouth());
-    const px = (x1 - x0) * pad, py = (y1 - y0) * pad;
-    return [x0 - px, y0 - py, x1 + px, y1 + py];
+  /** Sichtbarer Ausschnitt mit Rand. Vor dem Einblenden zählt schon der Ausschnitt der Einblend-Stufe. */
+  function viewBox(pad, zoom = map.getZoom()) {
+    const c = map.getContainer();
+    const px = cssPxPerDataUnit(Math.max(zoom, HIRES_MIN_ZOOM));
+    const [cx, cy] = lngLatToData(...map.getCenter().toArray());
+    const hw = (c.clientWidth / px) * (0.5 + pad), hh = (c.clientHeight / px) * (0.5 + pad);
+    return [cx - hw, cy - hh, cx + hw, cy + hh];
   }
 
   function refresh() {
     const zoom = map.getZoom();
     if (zoom < HIRES_MIN_ZOOM - PRELOAD_ZOOM) return;
-    const v = viewBox(0);
     const r = requested;
-    // Beim Hineinzoomen neu rechnen, sobald der alte Ausschnitt viel zu groß ist
-    if (r && zoom - r.zoom < 1.5 && v[0] >= r.box[0] && v[1] >= r.box[1] && v[2] <= r.box[2] && v[3] <= r.box[3]) return;
+    if (r) {
+      const v = viewBox(EDGE);
+      const inside = v[0] >= r.box[0] && v[1] >= r.box[1] && v[2] <= r.box[2] && v[3] <= r.box[3];
+      if (inside && zoom - r.zoom < 0.9) return; // näher dran kommen feinere Striche dazu
+    }
     requested = { box: viewBox(PAD), zoom };
-    worker.postMessage({ type: "build", id: ++requestId, box: requested.box });
+    worker.postMessage({ type: "build", id: ++requestId, box: requested.box, zoom });
   }
 
-  function push() {
-    if (url) map.getSource("hires-art")?.setData(url);
-  }
+  const layer = {
+    id: LAYER_ID,
+    type: "custom",
+    renderingMode: "2d",
+    onAdd(_map, gl) {
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      };
+      this.prog = gl.createProgram();
+      gl.attachShader(this.prog, compile(gl.VERTEX_SHADER, VS));
+      gl.attachShader(this.prog, compile(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(this.prog);
+      this.u = Object.fromEntries(["u_view", "u_pal", "u_alpha"].map((k) => [k, gl.getUniformLocation(this.prog, k)]));
+      this.vao = gl.createVertexArray();
+      this.vbo = gl.createBuffer();
+      this.ibo = gl.createBuffer();
+      gl.bindVertexArray(this.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 12, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, false, 12, 8);
+      gl.bindVertexArray(null);
+      this.uploaded = null;
+      this.palette = paletteArray(appState.style);
+    },
+    onRemove(_map, gl) {
+      gl.deleteBuffer(this.vbo);
+      gl.deleteBuffer(this.ibo);
+      gl.deleteVertexArray(this.vao);
+      gl.deleteProgram(this.prog);
+    },
+    render(gl) {
+      const zoom = map.getZoom();
+      if (!mesh || zoom <= HIRES_MIN_ZOOM || appState.layers?.symbols === false) return;
+      gl.useProgram(this.prog);
+      gl.bindVertexArray(this.vao);
+      if (this.uploaded !== mesh) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.verts, gl.STATIC_DRAW);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
+        this.uploaded = mesh;
+      }
+      const c = map.getContainer();
+      const w = c.clientWidth, h = c.clientHeight;
+      const s = cssPxPerDataUnit(zoom);
+      const o = map.project(dataToLngLat(mesh.box[0], mesh.box[1]));
+      gl.uniform4f(this.u.u_view, (2 * o.x) / w - 1, 1 - (2 * o.y) / h, (2 * s) / w, (-2 * s) / h);
+      gl.uniform4fv(this.u.u_pal, this.palette);
+      const alpha = ramp(zoom, HIRES_MIN_ZOOM, HIRES_FULL_ZOOM);
+      gl.uniform2f(this.u.u_alpha, alpha, alpha * ramp(zoom, ...LATE_ZOOM));
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.STENCIL_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawElements(gl.TRIANGLES, mesh.index.length, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+    },
+  };
 
-  function pushPlaces() {
+  function attach() {
+    if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
+    map.addLayer(layer, map.getLayer(BEFORE_ID) ? BEFORE_ID : undefined);
     if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
   }
 
@@ -50,20 +159,16 @@ export function initHiresLayer(map) {
       placesUrl = data.url;
       stats.places = data.count;
       stats.placeExtents = data.extents;
-      pushPlaces();
+      map.getSource("hires-landmarks")?.setData(placesUrl);
     } else if (data.type === "ready") {
       stats.objects = data.count;
     } else if (data.type === "built") {
-      if (data.id !== requestId) {
-        URL.revokeObjectURL(data.url); // schon überholt
-        return;
-      }
-      const old = url;
-      url = data.url;
+      if (data.id !== requestId) return; // schon überholt
+      mesh = { box: data.box, verts: data.verts, index: new Uint32Array(data.index) };
       stats.features = data.features;
+      stats.triangles = mesh.index.length / 3;
       stats.ms = data.ms;
-      push();
-      if (old) setTimeout(() => URL.revokeObjectURL(old), 10000);
+      map.triggerRepaint();
     } else if (data.type === "error") {
       stats.error = data.message;
       requested = null;
@@ -76,8 +181,10 @@ export function initHiresLayer(map) {
   };
 
   worker.postMessage({ type: "init", origin: window.location.origin });
+  map.on("move", refresh);
   map.on("moveend", refresh);
+  map.on("resize", refresh);
   map.on("load", refresh);
-  map.on("style.load", () => { push(); pushPlaces(); }); // Stilwechsel legt die Quelle neu an, die Geometrie bleibt gleich
+  map.on("style.load", attach); // ein Stilwechsel verwirft eigene Ebenen, die Geometrie bleibt gleich
   return stats;
 }

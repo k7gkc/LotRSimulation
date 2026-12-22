@@ -12,6 +12,8 @@ import {
   dataToLngLat,
   mapZoomToKarteZoom,
   cssPxPerDataUnit,
+  DATA_W,
+  DATA_H,
 } from "./proj.js";
 import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
 import { PLACES_MIN_ZOOM } from "./map_styles.js";
@@ -2270,6 +2272,9 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       sz = clamp(sz, 9.2, Number(t4Max.notiz || 11));
     }
 
+    // Liegt das ganze Kartenblatt im Bild, schrumpft die Schrift mit ihm
+    sz *= clamp((DATA_W * cssPxPerDataUnit(mapRef.getZoom())) / 850, 0.58, 1);
+
     const onDark = style !== "nacht" && (
       Boolean(lb.on_dark) ||
       (typ !== "meer" && isPointInMordorOrShadow(lb.x, lb.y, style, shadowAlpha, stormBox, stormAlpha))
@@ -2430,7 +2435,15 @@ function drawFrame() {
   drawMondschrift(day, kZoom, style, now);
 
   // 2. Messerscharfe Typografie (oberste Ebene, 0 Überlappungen, keine City-Icons!)
+  // Die Schrift endet am gedruckten Rahmen, nicht auf dem Tisch
+  ctx.save();
+  const [ax, ay] = projectLngLat(dataToLngLat(0, 0));
+  const [bx, by] = projectLngLat(dataToLngLat(DATA_W, DATA_H));
+  ctx.beginPath();
+  ctx.rect(ax, ay, bx - ax, by - ay);
+  ctx.clip();
   drawTypographyLayer(day, kZoom, style, lang);
+  ctx.restore();
 
   lastRenderMs = nowMs();
 }

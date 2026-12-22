@@ -799,8 +799,8 @@ function cairAndros(p) {
  * `v` in draw(p, v, props) ist ein fester Zufallswert je Ort, damit gleiche Typen verschieden aussehen.
  */
 const PLACES = {
-  landmark_minas_tirith: { draw: minasTirith, scale: 1, up: 38, down: 9 },
-  landmark_osgiliath: { draw: osgiliath, scale: 0.72, up: 14, down: 7 },
+  landmark_minas_tirith: { draw: minasTirith, scale: 0.85, up: 38, down: 9 },
+  landmark_osgiliath: { draw: osgiliath, scale: 0.58, up: 14, down: 7 },
   landmark_minas_morgul: { draw: minasMorgul, scale: 0.8, up: 25, down: 8 },
   landmark_cirith_ungol: { draw: cirithUngol, scale: 0.62, up: 26, down: 4 },
   landmark_argonath: { draw: argonath, scale: 0.8, up: 29, down: 7 },
@@ -827,8 +827,8 @@ const PLACES = {
   landmark_elvenking_halls: { draw: elvenkingHalls, scale: 0.8, up: 22, down: 7 },
   landmark_dwarven_gate: { draw: (p, v, props) => dwarvenGate(p, /west/i.test(props.name_en || "")), scale: 0.72, up: 24, down: 8 },
   landmark_goblin_town: { draw: goblinTown, scale: 0.62, up: 23, down: 4 },
-  landmark_dale: { draw: dale, scale: 0.7, up: 21, down: 6 },
-  landmark_laketown: { draw: laketown, scale: 0.7, up: 13, down: 9 },
+  landmark_dale: { draw: dale, scale: 0.42, up: 21, down: 6 },
+  landmark_laketown: { draw: laketown, scale: 0.55, up: 13, down: 9 },
   landmark_carrock: { draw: carrock, scale: 0.55, up: 19, down: 8 },
   landmark_beorns_house: { draw: beornsHouse, scale: 0.55, up: 13, down: 8 },
   landmark_stone_trolls: { draw: stoneTrolls, scale: 0.55, up: 14, down: 7 },
@@ -843,7 +843,7 @@ const PLACES = {
   icon_ford_mark: { draw: (p, v, props) => (/bridge/i.test(props.name_en) ? stoneBridge(p, 0, 22, 4, 3) : ford(p)), scale: 0.6, up: 8, down: 6 },
   icon_ruin: { draw: eorlsMound, scale: 0.6, up: 15, down: 5 },
   icon_harbor_ship: { draw: harlond, scale: 0.55, up: 9, down: 9 },
-  icon_beacon_peak: { draw: ravenhill, scale: 0.7, up: 17, down: 4 }, // nur Rabenberg, die Leuchtfeuer zeichnet hires_art.js
+  icon_beacon_peak: { draw: ravenhill, scale: 0.36, up: 17, down: 4 }, // nur Rabenberg, die Leuchtfeuer zeichnet hires_art.js
   closeup_henneth_annun: { draw: hennethAnnun, scale: 0.55, up: 18, down: 8 },
 };
 

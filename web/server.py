@@ -420,6 +420,15 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             self._serve_file(target, "public, max-age=86400", head_only=head_only)
             return
 
+        # 4b. Schreibtisch unter der Karte: /assets/tisch/<z>/<x>/<y>.webp
+        if raw_path.startswith("/assets/tisch/"):
+            target = _safe_join(_REAL_WEB_DIR, *raw_path.lstrip("/").split("/"))
+            if not target or not target.endswith(".webp"):
+                self._send_error_clean(404, "Not found")
+                return
+            self._serve_file(target, "public, max-age=86400", head_only=head_only, force_mime="image/webp")
+            return
+
         # 5. GeoJSON-Vektoren: /data/<name>.geojson
         if raw_path.startswith("/data/"):
             rel = raw_path[len("/data/"):]

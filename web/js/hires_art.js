@@ -28,7 +28,7 @@ export const TONE = Object.freeze({
   SAND: 59, SAND_D: 60, DOOR: 61, EARTH: 62, SMOKE: 63,
 });
 
-const PALETTES = {
+export const PALETTES = {
   papier: {
     0: "rgba(52,37,24,0.94)", 1: "#8c7960", 2: "#b8a483", 3: "#d9cdab", 4: "#f6f1e4", 5: "#cdc4ae",
     6: "#7b5b3b", 7: "#51392a", 8: "#6e7a52", 9: "#8c9a63", 10: "#b4ba86", 11: "#a49e62",
@@ -208,6 +208,7 @@ class Acc {
   }
   flush(out) {
     for (const it of this.items.values()) {
+      if (out.raw) { out.raw(this.base + it.sub, it.tone, it.polys); continue; }
       const polys = it.polys.map((ring) => {
         const r = ring.map(([x, y]) => dataToLngLat(x, y).map((v) => Math.round(v * 1e5) / 1e5));
         r.push(r[0]);
@@ -398,7 +399,7 @@ export function buildPeak(acc, subBase, o, rng) {
   }
 }
 
-const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
+export const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
 function buildMountain(acc, obj, rng) {
   const kind = mountainKindFromSprite(obj.sprite);
   const { x: cx, y: cy, w, h } = obj;
@@ -866,17 +867,35 @@ const WASTELAND_TONES = Object.freeze({
 });
 
 export function buildObject(o, out) {
-  // Berge zählen ab ihrem Fuß: sonst schwebt ein kleiner Gipfel mit seinem Sockel vor einem großen
-  const foot = o.sprite.startsWith("mtn_") ? Math.round(o.h * MTN_FOOT) : 0;
-  const acc = new Acc(o.sort + foot, o.wasteland ? WASTELAND_TONES : null);
+  const acc = new Acc(o.sort, o.wasteland ? WASTELAND_TONES : null);
   drawObject(acc, o, mulberry32(hashXY(o.x, o.y, 0x5bd1e995)));
   acc.flush(out);
+}
+
+/** Der Einsame Berg: ein Gipfel mit Ausläufern, im Süden das Tor zwischen zwei Rippen, daraus der Eilend. */
+function buildErebor(acc, o, rng) {
+  const { x, w, h } = o;
+  const f = o.y + h * MTN_FOOT;
+  const u = w / 58;
+  const peak = (sub, dx, dy, hw, H, kind = "snow") => buildPeak(acc, sub, { kind, px: x + dx * u, topY: f + (dy - H) * u, baseY: f + dy * u, hw: hw * u, rough: 0.9 }, rng);
+  peak(0, -14, -3, 11, 17, "sharp");
+  peak(8, 14, -3, 11, 16, "sharp");
+  peak(16, 0, -1, 17, 35);
+  peak(24, -9.5, 1.5, 6.5, 13, "crag");
+  peak(32, 10, 1.5, 6.5, 12, "crag");
+  const g = (pts) => pts.map(([a, b]) => [x + a * u, f + b * u]);
+  acc.add(40, TONE.WATER, ribbon(g([[0, -0.2], [0.8, 2.5], [3, 5], [5, 8]]), 1.5 * u, 1.1 * u));
+  acc.add(41, TONE.INK, g([[-3.4, 0.3], [-3.4, -5], [0, -7.6], [3.4, -5], [3.4, 0.3]]));
+  acc.add(42, TONE.STONE_L, g([[-3, 0], [-3, -4.8], [0, -7.1], [3, -4.8], [3, 0]]));
+  acc.add(43, TONE.INK, g([[-1.7, 0], [-1.7, -3.7], [0, -5.2], [1.7, -3.7], [1.7, 0]]));
+  acc.add(44, TONE.GLOW, g([[-1, 0], [-1, -2.9], [0, -4], [1, -2.9], [1, 0]]));
 }
 
 /** Zeichnet ein Objekt in einen beliebigen Akkumulator (auch von hires_places.js genutzt). */
 export function drawObject(acc, o, rng) {
   const sp = o.sprite;
-  if (sp.startsWith("mtn_") || sp === "detail_alpine_crag") buildMountain(acc, o, rng);
+  if (sp === "mtn_erebor") buildErebor(acc, o, rng);
+  else if (sp.startsWith("mtn_") || sp === "detail_alpine_crag") buildMountain(acc, o, rng);
   else if (sp.startsWith("hill") || sp === "desert_mesa") buildHill(acc, o, rng);
   else if (sp.startsWith("tree_leaf")) buildLeafTree(acc, o, rng, rng() < 0.35 ? "y" : "m");
   else if (sp.startsWith("tree_pine_snow")) pineTiers(acc, o, rng, true);

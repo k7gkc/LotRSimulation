@@ -41,6 +41,33 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.7.0 (2026-12-22) Karte auf Bilbos Schreibtisch, Orte nach Mod-Daten, aufgeräumte Nahansicht
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Ab etwa 5× lagen Zeichnungen störend übereinander. Der Einsame Berg und andere Orte passten nicht mehr zu Tolkien, alle Orte sollten geprüft werden. Beim Zoomen von 4× auf 5× ruckelte es. Die Karte sollte einen richtigen Rand bekommen und in 3D-Optik auf einem alten Tisch wie in Beutelsend liegen.
+- **Warum:**
+  - Große Berge waren um ihre Bildmitte gezeichnet statt auf ihrem Fuß. Der Erebor reichte so weit nach Süden, dass er Thal und den Rabenberg verdeckte.
+  - Mehrere Orte lagen neben ihrer Baronie in den Mod-Daten, Thal zum Beispiel rund 25 Daten-Pixel (etwa 12 Meilen) zu weit südöstlich.
+  - Ab 5× wechselte die Karte von Bildern zu Vektoren. Diese wurden erst nach dem Zoomen angefragt und kamen gemessen 0,5 bis 2 Sekunden später, während die Bilder schon weg waren. Dazu blockierte die Oberfläche bis zu 104 ms.
+- **Änderung:**
+  - **Orte:** Erebor, Caradhras und Gundabad stehen mit dem Fuß auf ihrem Ort. Erebor hat eine eigene Zeichnung mit Tor und Quelle des Eilend (`web/js/hires_art.js`). Neu nach den Mod-Daten gesetzt: Thal, Seestadt, Dol Amroth, Carn Dûm, Höhlen des Goblinkönigs, Gundabad, Minas Tirith, Amon Hen, Tharbad, Grimslade, Harlond, Rabenberg, sechs Furten und Brücken sowie die sieben Leuchtfeuer (`city_icons.py`, `atmosphaere.json`, `schlachten.json`, `weitere_wege.json`, `tools/karte_zeichnen.py`).
+  - **Aufräumen:** `tools/web_export/declutter.py` (neu) läuft beim Export. Benannte Orte haben Vorrang, Dörfer rücken auf freie Plätze, Bäume und Felsen verschwinden von Berghängen, Straßen, Flüssen und Häusern. Aufrechtes wird nach seinem Fußpunkt gestapelt. Osgiliath, Thal, Seestadt, Rabenberg und Minas Tirith sind kleiner gezeichnet.
+  - **Zoom:** Die Vektor-Kunst läuft über eine eigene WebGL-Ebene (`web/js/hires_layer.js`, `hires_worker.js`, `triangulate.js`) und wird schon während der Bewegung vorbereitet. Sie beginnt jetzt bei etwa 2× statt 5×, die Bilder darunter blenden erst danach aus.
+  - **Tisch:** eigene 3D-Szene mit Kerze, aufgeschlagenem Buch, Tintenfass, Feder, Krug, Pfeife, Ring und mehr (`tools/tisch/szene.glsl`, `tools/tisch_zeichnen.py`), fertig gerendert in `web/assets/tisch` (2,9 MB). Darüber ein gedruckter Zierrahmen (`web/js/map_table.js`). „Welt“ zeigt das ganze Blatt, weiter draußen ist der ganze Tisch zu sehen.
+- **Entfernt oder reduziert:** rund 8.900 von 46.000 Symbolen, vor allem Bäume, Felsen und Büsche an ungünstigen Stellen. 23 namenlose Siedlungen ohne freien Platz fielen weg.
+- **Geprüft:**
+  - Alle Orte aus `city_icons.py` gegen die Baronien und Wunder der Mod-Daten verglichen.
+  - Web-Karte in Farbe: Erebor und Thal, Gondor, Belfalas, Nebelgebirge, Rohan, Auenland, Angmar. Gondor in Papier, Mordor in Nacht. Blatt und Tisch in allen drei Stilen. Leuchtfeuer am 9. März, Schalter „Kartensymbole“. Keine Fehler in der Browser-Konsole.
+  - Zoomfahrten über den alten Wechsel: längste Blockade der Oberfläche 13 bis 24 ms, vorher 18 bis 104 ms.
+  - Pygame: Kacheln aller drei Stile neu gezeichnet, `tools/pruefen.py --skip-bilder` 4/4 bestanden, ein Testbild (Leuchtfeuer) angesehen.
+  - Nicht geprüft: iPad, Bildrate auf einem echten Bildschirm (das Testfenster drosselt sie).
+- **Offen:**
+  - Für Eilenach, Amon Dîn und Halifirien gibt es keinen eindeutigen Eintrag in den Mod-Daten, sie sind nach Reihenfolge und Gelände gesetzt.
+  - Stadel und Bree sowie Haferbarton und Hobbingen berühren sich knapp, weil die Orte dort so nah beieinander liegen.
+  - Der Tisch wird nah herangezoomt unscharf (gerechnet bis etwa 1×). In der Pygame-Version gibt es ihn nicht.
+  - Die Kartendaten haben sich geändert. Wer sie als Zip bekommt, braucht einen neuen Stand.
+- **Commits:** siehe Commit „Karte auf dem Schreibtisch, Orte und Überlagerungen“
+
 ## v2.6.0 (2026-12-22) Gebirge ohne Sockelstriche, passende Größen, Barad-dûr nach Tolkien
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

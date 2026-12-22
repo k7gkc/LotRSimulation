@@ -659,18 +659,18 @@ def generate_all_symbols(
     # Herausragende Berg-, Stadt-, Festungs- & Vorzeit-Wahrzeichen direkt in die Karte einzeichnen
     # (Erebor, Caradhras, Gundabad, Schicksalsberg + Wetterspitze, Vorzeit-Stätten & alle 17 Hauptstädte/-festungen)
     hero_mtns = [
-        (4334.9, 882.0,  1.22, "mtn_erebor",             0, 20.0),
-        (3659.0, 1258.0, 1.08, "mtn_caradhras",          0, 15.0),
-        (3722.0, 772.0,  1.18, "mtn_gundabad",           0, 15.5),
+        (4334.9, 869.0,  0.62, "mtn_erebor",             0, 20.0),
+        (3659.0, 1244.0, 0.95, "mtn_caradhras",          0, 15.0),
+        (3727.0, 761.0,  0.90, "mtn_gundabad",           0, 15.5),
         (4309.0, 1822.0, 1.20 if mode in ("farbe", "nacht") else 1.15, "mtn_volcano", 0, 26.0),
         (3329.5, 1050.2, 0.92, "landmark_weathertop",    0, 11.5),
         (2794.0, 1070.9, 0.95, "landmark_elostirion",    0, 15.0),
         (3009.2, 920.0,  0.94, "landmark_annuminas",     0, 16.0),
         (3153.3, 923.3,  0.95, "landmark_fornost",       0, 16.0),
         (3470.1, 1328.3, 0.95, "landmark_ost_edhil",     0, 15.0),
-        (3293.1, 1310.9, 1.00, "landmark_tharbad",       0, 14.0),
-        (3426.0, 654.0,  1.04, "landmark_carn_dum",      0, 24.0),
-        (4098.5, 1877.5, 0.96, "landmark_minas_tirith",    0, 15.0),
+        (3298.5, 1310.0, 1.00, "landmark_tharbad",       0, 14.0),
+        (3416.0, 653.0,  1.04, "landmark_carn_dum",      0, 24.0),
+        (4102.0, 1876.0, 0.96, "landmark_minas_tirith",    0, 15.0),
         (3528.9, 1532.0, 1.00, "landmark_isengard",        0, 11.5),
         (4205.0, 1846.0, 1.00, "landmark_minas_morgul",    0, 15.0),
         (3680.8, 1695.0, 1.02, "landmark_edoras",          0, 12.0),
@@ -681,7 +681,7 @@ def generate_all_symbols(
         (3697.5, 1296.0, 0.98, "landmark_dwarven_gate",    0, 9.5),
         (4249.0, 910.5,  1.00, "landmark_elvenking_halls", 0, 12.0),
         (2726.0, 1017.0, 1.06, "landmark_grey_havens",     0, 13.0),
-        (3631.0, 2050.0, 1.00, "landmark_dol_amroth",      0, 11.0),
+        (3613.0, 2036.0, 1.00, "landmark_dol_amroth",      0, 11.0),
         (4031.6, 1320.5, 1.00, "landmark_dol_guldur",      0, 12.0),
         (4134.5, 1872.0, 0.92, "landmark_osgiliath",       0, 12.0),
         (3792.6, 2647.5, 1.02, "landmark_umbar",           0, 12.0),
@@ -695,11 +695,11 @@ def generate_all_symbols(
         (3671.0, 1758.0, 0.88, "landmark_ghost_pass",   0),
         (4046.0, 1603.0, 0.94, "landmark_argonath",     0),
         (4234.0, 1843.0, 0.90, "landmark_cirith_ungol", 0),
-        (4356.0, 910.0,  0.94, "landmark_dale",         0),
-        (4348.8, 960.0,  0.94, "landmark_laketown",     0),
+        (4340.5, 890.5,  0.94, "landmark_dale",         0),
+        (4360.5, 958.5,  0.94, "landmark_laketown",     0),
         (3677.0, 1729.0, 0.90, "landmark_atlas_ruin",   0),
         (3664.3, 1789.0, 0.90, "landmark_atlas_ruin",   0),
-        (4012.0, 1644.0, 0.90, "landmark_atlas_ruin",   0),
+        (4011.0, 1642.0, 0.90, "landmark_atlas_ruin",   0),
         (4130.0, 1805.0, 0.90, "landmark_atlas_fort",   0),
         (3735.0, 1707.0, 0.88, "landmark_atlas_town",   0),
         (3757.9, 1838.0, 0.86, "landmark_atlas_town",   0),
@@ -716,7 +716,7 @@ def generate_all_symbols(
     tier2_landmarks = [
         (3985.1, 1018.0, 0.96, "landmark_beorns_house", 0),
         (3542.0, 1036.0, 0.94, "landmark_stone_trolls", 0),
-        (3804.0, 1016.0, 0.98, "landmark_goblin_town",  0),
+        (3805.0, 991.0, 0.98, "landmark_goblin_town",  0),
         (3970.4, 994.0,  0.92, "landmark_carrock",      0),
     ]
     clear_circles = [(hx, hy, hr) for hx, hy, _, _, _, hr in hero_mtns] + [
@@ -727,7 +727,7 @@ def generate_all_symbols(
         (4234.0, 1843.0, 9.0),   # Cirith Ungol
         (3626.0, 1304.0, 9.0),   # Moria-Westtor
         (3697.5, 1296.0, 9.0),   # Moria-Osttor
-        (3804.0, 1016.0, 8.5),   # Höhlen des Goblinkönigs im Hohen Pass freihalten
+        (3805.0, 991.0, 8.5),   # Höhlen des Goblinkönigs im Hohen Pass freihalten
     ]
     def _clear_around_hero(lst):
         out = []
@@ -740,7 +740,7 @@ def generate_all_symbols(
     big_mtns = _clear_around_hero(big_mtns)
     med_mtns = _clear_around_hero(med_mtns)
     special_mtns = [(hx, hy, hsc, hk, hv) for hx, hy, hsc, hk, hv, _ in hero_mtns]
-    # Organische Vorgebirgs-Ausläufer weich um den größeren Fuß des Erebor (Südtal & Thal bei 4356, 916 bleiben frei)
+    # Organische Vorgebirgs-Ausläufer weich um den größeren Fuß des Erebor (Südtal & Thal bei 4340, 896 bleiben frei)
     for fx, fy, fsc, fkd, fvar in (
         (4286.0, 886.0, 0.56, "mtn_round", 0),
         (4293.0, 898.0, 0.60, "mtn_round", 1),
@@ -761,7 +761,7 @@ def generate_all_symbols(
     ):
         ix = min(w - 1, max(0, int(fx)))
         iy = min(h - 1, max(0, int(fy)))
-        if not water_pad[iy, ix] and ((fx - 4356.0) ** 2 + (fy - 916.0) ** 2) >= 22.0 ** 2:
+        if not water_pad[iy, ix] and ((fx - 4340.0) ** 2 + (fy - 896.0) ** 2) >= 22.0 ** 2:
             special_mtns.append((fx, fy, fsc, fkd, fvar))
 
     # Ausschlussmaske für Bäume/Hügel auf hohen Gebirgskämmen + saubere Lichtungen für Folio-Vignetten & Vorzeit-Wahrzeichen
@@ -778,9 +778,9 @@ def generate_all_symbols(
         (3009, 920,  19, 16),  # Annúminas
         (3153, 923,  19, 16),  # Fornost Erain
         (3470, 1328, 16, 14),  # Ost-in-Edhil
-        (3293, 1311, 15, 13),  # Tharbad
-        (3426, 650,  24, 22),  # Carn Dûm (tief in den Nordbergen Angmars, frei von überdeckendem Berg)
-        (4099, 1870, 19, 19),  # Minas Tirith
+        (3298, 1310, 15, 13),  # Tharbad
+        (3416, 649,  24, 22),  # Carn Dûm (tief in den Nordbergen Angmars, frei von überdeckendem Berg)
+        (4102, 1868, 19, 19),  # Minas Tirith
         (3529, 1522, 16, 18),  # Isengart (eng an Methedras/Nan Curunír)
         (4205, 1838, 20, 20),  # Minas Morgul (inkl. Turmspitze frei von Felsbrocken)
         (3681, 1695, 13, 11),  # Edoras
@@ -789,7 +789,7 @@ def generate_all_symbols(
         (3822, 1332, 13, 11),  # Lothlórien (Caras Galadhon)
         (4249, 910,  14, 12),  # Thranduils Hallen
         (2726, 1017, 14, 12),  # Graue Anfurten
-        (3631, 2050, 16, 14),  # Dol Amroth (Belfalas-Halbinsel)
+        (3613, 2036, 16, 14),  # Dol Amroth (Belfalas-Halbinsel)
         (4032, 1320, 13, 11),  # Dol Guldur
         (4135, 1867, 16, 14),  # Osgiliath
         (3793, 2647, 13, 11),  # Umbar
@@ -804,10 +804,10 @@ def generate_all_symbols(
         (4234, 1843, 9,  8),   # Cirith Ungol
         (3626, 1304, 9,  8),   # Moria-Westtor
         (3698, 1296, 9,  8),   # Moria-Osttor
-        (4356, 910,  10, 9),   # Thal
+        (4340, 890,  10, 9),   # Thal
         (3985, 1018, 10, 9),   # Beorns Haus
         (3542, 1036, 9,  8),   # Die drei Steintrolle
-        (3804, 1016, 8,  7),   # Höhlen des Goblinkönigs
+        (3805, 991, 8,  7),   # Höhlen des Goblinkönigs
     ):
         y0_v, y1_v = max(0, vy - ry_v), min(h, vy + ry_v + 1)
         x0_v, x1_v = max(0, vx - rx_v), min(w, vx + rx_v + 1)

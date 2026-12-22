@@ -1045,7 +1045,7 @@ function wireControls() {
   const zoomIn = () => bus.emit(EV.CAMERA_CMD, { action: "zoomBy", factor: 1.38 });
   const zoomOut = () => bus.emit(EV.CAMERA_CMD, { action: "zoomBy", factor: 1 / 1.38 });
   const zoomReset = () => bus.emit(EV.CAMERA_CMD, { action: "reset" });
-  const zoomWorld = () => bus.emit(EV.CAMERA_CMD, { action: "zoomTo", kZoom: 0.4, x: 4096, y: 2420 });
+  const zoomWorld = () => bus.emit(EV.CAMERA_CMD, { action: "world" });
 
   document.getElementById("btn-zoom-in")?.addEventListener("click", zoomIn);
   document.getElementById("btn-zoom-out")?.addEventListener("click", zoomOut);

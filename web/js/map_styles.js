@@ -19,13 +19,8 @@
  */
 
 import { dataToLngLat } from "./proj.js";
+import { addTable } from "./map_table.js";
 import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures } from "./hires_art.js";
-
-export const DEEP_SEA_COLORS = Object.freeze({
-  papier: "#849690",
-  farbe: "#4a7694",
-  nacht: "#121920",
-});
 
 // Flaches 4-Element-Array [w, s, e, n] für MapLibre v4.7.1 source_raster.bounds
 export const WORLD_BASE_BOUNDS = Object.freeze([
@@ -62,8 +57,6 @@ export const LAYER_GROUPS = Object.freeze({
     "sym-terrain-t0",
     "sym-terrain-t1",
     "sym-terrain-t2",
-    "sym-detail-t3",
-    "hires-art",
     "hires-volcano",
     "hires-beacon-peaks",
     "sym-hero-mountains",
@@ -97,13 +90,11 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "hires-landmarks",
   "sym-landmarks-major",
   "sym-landmarks-minor",
-  "sym-detail-t3",
   "counties-fill",
 ]);
 
 const STYLE_PALETTES = Object.freeze({
   papier: {
-    deepSea: DEEP_SEA_COLORS.papier,
     waveColor: "#334744",
     waveAlphaScale: 1.0,
     coastLandShadow: "rgba(104, 80, 48, 0.24)",
@@ -158,7 +149,6 @@ const STYLE_PALETTES = Object.freeze({
     beaconRing: "rgba(236, 162, 62, 0.44)",
   },
   farbe: {
-    deepSea: DEEP_SEA_COLORS.farbe,
     waveColor: "#cde6f6",
     waveAlphaScale: 0.96,
     coastLandShadow: "rgba(52, 74, 52, 0.22)",
@@ -213,7 +203,6 @@ const STYLE_PALETTES = Object.freeze({
     beaconRing: "rgba(248, 168, 56, 0.46)",
   },
   nacht: {
-    deepSea: DEEP_SEA_COLORS.nacht,
     waveColor: "#7ca2c0",
     waveAlphaScale: 0.66,
     coastLandShadow: "rgba(6, 10, 16, 0.42)",
@@ -500,6 +489,7 @@ const TRUE_WORLD_ICON_SIZE = [
   "interpolate",
   ["exponential", 2],
   ["zoom"],
+  2.00, ["*", ["coalesce", ["get", "scale"], 1], 0.0556],
   3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.153],
   5.20, ["*", ["coalesce", ["get", "scale"], 1], 0.511],
   7.52, ["*", ["coalesce", ["get", "scale"], 1], 2.555],
@@ -507,21 +497,12 @@ const TRUE_WORLD_ICON_SIZE = [
   10.50, ["*", ["coalesce", ["get", "scale"], 1], 20.11],
 ];
 
-// Sanfte weltgekoppelte Skalierung für Tier-3/4 Nah-Details (exakt bis z=9.0, dann sanft abgebremst)
-const DETAIL_WORLD_ICON_SIZE = [
-  "interpolate",
-  ["exponential", 2],
-  ["zoom"],
-  6.00, ["*", ["coalesce", ["get", "scale"], 1], 0.89],
-  7.52, ["*", ["coalesce", ["get", "scale"], 1], 2.555],
-  9.00, ["*", ["coalesce", ["get", "scale"], 1], 7.111],
-  10.50, ["*", ["coalesce", ["get", "scale"], 1], 10.50],
-];
-
 // Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. Die Vektoren blenden über den
 // noch voll deckenden Sprites ein, erst danach fallen die Sprites weg (kein Durchscheinen).
-export const HIRES_MIN_ZOOM = 7.0;
-const HIRES_FULL_ZOOM = 7.3;
+export const HIRES_MIN_ZOOM = 6.1;
+export const HIRES_FULL_ZOOM = 6.5;
+const SPRITES_END_ZOOM = 6.8; // so lange blenden die Übersichts-Bilder darunter aus
+const spritesFadeOut = (inExpr, full) => ["interpolate", ["linear"], ["zoom"], ...inExpr, HIRES_FULL_ZOOM, full, SPRITES_END_ZOOM, 0.0];
 
 // Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
 export const PLACES_MIN_ZOOM = 6.1;
@@ -543,7 +524,7 @@ const COAST_WAVES = [
 ];
 
 const RIVER_TIERS = [
-  { tier: 4, minzoom: 3.0, fadeEnd: 3.3, glow: [1.8, 3.6, 7.2, 12.0], casing: [1.25, 2.5, 5.2, 8.8], core: [0.75, 1.55, 3.4, 6.2] },
+  { tier: 4, minzoom: 2.0, fadeEnd: 3.3, glow: [1.8, 3.6, 7.2, 12.0], casing: [1.25, 2.5, 5.2, 8.8], core: [0.75, 1.55, 3.4, 6.2] },
   { tier: 3, minzoom: 3.6, fadeEnd: 4.1, glow: [1.5, 3.0, 6.0, 10.2], casing: [1.0, 2.0, 4.2, 7.2], core: [0.60, 1.25, 2.8, 5.0] },
   { tier: 2, minzoom: 4.6, fadeEnd: 5.15, glow: [1.2, 2.2, 4.0, 6.8], casing: [0.80, 1.45, 2.7, 4.6], core: [0.48, 0.92, 1.85, 3.2] },
   { tier: 1, minzoom: 6.1, fadeEnd: 6.6, glow: [0.95, 1.65, 2.8, 4.4], casing: [0.62, 1.05, 1.85, 2.9], core: [0.38, 0.68, 1.25, 2.0] },
@@ -607,16 +588,6 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "geojson",
       data: `${origin}/data/symbols.geojson`,
     },
-    symbols_detail: {
-      type: "geojson",
-      data: `${origin}/data/symbols_detail.geojson`,
-    },
-    "hires-art": {
-      type: "geojson",
-      data: EMPTY_GEOJSON,
-      tolerance: 0.05,
-      buffer: 64,
-    },
     "hires-landmarks": {
       type: "geojson",
       data: EMPTY_GEOJSON,
@@ -655,10 +626,10 @@ export function buildMapStyle(styleName = "papier", world = null) {
 
   const riverLayers = [];
   for (const rt of RIVER_TIERS) {
-    const fadeExpr = rt.minzoom <= 3.0
+    const fadeExpr = rt.minzoom <= 2.0
       ? 1.0
       : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 1.0];
-    const glowOpacityExpr = rt.minzoom <= 3.0
+    const glowOpacityExpr = rt.minzoom <= 2.0
       ? 0.22
       : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 0.22];
 
@@ -707,12 +678,12 @@ export function buildMapStyle(styleName = "papier", world = null) {
   }
 
   const layers = [
-    // 1. Tiefmeer-Hintergrund exakt aus meta.json
+    // 1. Hintergrund
     {
       id: "background",
       type: "background",
       paint: {
-        "background-color": pal.deepSea,
+        "background-color": "#1c1009", // dunkles Holz, bis der Tisch geladen ist
       },
     },
 
@@ -1160,7 +1131,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       id: "sym-sea-vignette",
       type: "symbol",
       source: "symbols",
-      minzoom: 3.0,
+      minzoom: 2.0,
       maxzoom: 7.45,
       filter: ["in", ["get", "cat"], ["literal", ["sea_art", "vignette"]]],
       layout: {
@@ -1187,8 +1158,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       id: "sym-terrain-t0",
       type: "symbol",
       source: "symbols",
-      minzoom: 3.0,
-      maxzoom: HIRES_FULL_ZOOM,
+      minzoom: 2.0,
+      maxzoom: SPRITES_END_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 0],
@@ -1202,7 +1173,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": pal.terrainOpacity,
+        "icon-opacity": spritesFadeOut([3.0, pal.terrainOpacity], pal.terrainOpacity),
       },
     },
     {
@@ -1210,7 +1181,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols",
       minzoom: 4.6,
-      maxzoom: HIRES_FULL_ZOOM,
+      maxzoom: SPRITES_END_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 1],
@@ -1224,7 +1195,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.6, 0.0, 4.95, pal.terrainOpacity],
+        "icon-opacity": spritesFadeOut([4.6, 0.0, 4.95, pal.terrainOpacity], pal.terrainOpacity),
       },
     },
     {
@@ -1232,7 +1203,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols",
       minzoom: 5.6,
-      maxzoom: HIRES_FULL_ZOOM,
+      maxzoom: SPRITES_END_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 2],
@@ -1246,49 +1217,11 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 0.0, 6.0, pal.terrainOpacity],
+        "icon-opacity": spritesFadeOut([5.6, 0.0, 6.0, pal.terrainOpacity], pal.terrainOpacity),
       },
     },
 
-    // 15. Detail-Layer aus symbols_detail.geojson (Tier 3 & 4: Nah-Bäume, Grate, Brücken, Felder, Dörfer)
-    {
-      id: "sym-detail-t3",
-      type: "symbol",
-      source: "symbols_detail",
-      minzoom: 6.0,
-      maxzoom: HIRES_FULL_ZOOM,
-      filter: [
-        "all",
-        ["==", ["get", "tier"], 3],
-        ["!", ["in", ["get", "cat"], ["literal", ["landmark", "closeup_landmark"]]]],
-        // Kleine benannte Orte zeichnet hires-landmarks, übrig bleiben die Leuchtfeuer-Gipfel
-        ["any", ["!=", ["get", "cat"], "poi"], ["all", ["==", ["get", "sprite"], "icon_beacon_peak"], ["!=", ["get", "name_en"], "Ravenhill"]]],
-        ["any", safeStyle === "nacht", ["!=", ["get", "sprite"], "icon_beacon_peak"]],
-      ],
-      layout: {
-        "icon-image": ["get", "sprite"],
-        "icon-size": DETAIL_WORLD_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
-      paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.0, 0.0, 6.45, pal.terrainOpacity],
-      },
-    },
-    // 15b. Nahzoom: alles Gezeichnete kommt aus hires_art.js und hires_small.js, sortiert in einer Ebene
-    {
-      id: "hires-art",
-      type: "fill",
-      source: "hires-art",
-      minzoom: HIRES_MIN_ZOOM,
-      layout: { "fill-sort-key": ["get", "sk"] },
-      paint: {
-        "fill-color": buildToneColorExpression(safeStyle),
-        "fill-antialias": false,
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], HIRES_MIN_ZOOM, 0.0, HIRES_FULL_ZOOM, 1.0],
-      },
-    },
+    // 15. Ab HIRES_MIN_ZOOM setzt hires_layer.js hier die Ebene "hires-gl" ein (Berge, Wälder, Dörfer, Felder ...)
 
     // 16a. Schicksalsberg (jede Stufe) und Leuchtfeuer-Gipfel als Vektor. Im Nacht-Stil sind die
     //      Berg-Sprites hell, dort kommen die dunklen Vektor-Gipfel erst zusammen mit den Vektor-Bergen.
@@ -1315,8 +1248,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       id: "sym-hero-mountains",
       type: "symbol",
       source: "symbols",
-      minzoom: 3.0,
-      maxzoom: HIRES_FULL_ZOOM,
+      minzoom: 2.0,
+      maxzoom: SPRITES_END_ZOOM,
       filter: ["all", ["==", ["get", "cat"], "hero_mountain"], ["!=", ["get", "sprite"], "mtn_volcano"]],
       layout: {
         "icon-image": ["get", "sprite"],
@@ -1326,7 +1259,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": pal.landmarkOpacity,
+        "icon-opacity": spritesFadeOut([3.0, pal.landmarkOpacity], pal.landmarkOpacity),
       },
     },
 
@@ -1550,6 +1483,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
   ];
+
+  addTable(sources, layers, origin, safeStyle);
 
   return {
     version: 8,

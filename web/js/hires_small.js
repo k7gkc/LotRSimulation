@@ -504,6 +504,11 @@ export function buildSmall(o, out) {
   draw(p, seed % 97, o);
   const scale = base * (0.85 + 0.15 * (o.scale ?? 1));
   for (const { sk, tone, polys } of p.items.values()) {
+    if (out.raw) {
+      out.raw((o.sort - (p.bed && sk === 0 ? BED_DY : 0)) * 1024 + sk, tone,
+        polys.map((ring) => ring.map(([lx, ly]) => [o.x + lx * scale, o.y + dy + ly * scale])));
+      continue;
+    }
     out.push({
       type: "Feature",
       properties: { t: tone, sk: (o.sort - (p.bed && sk === 0 ? BED_DY : 0)) * 1024 + sk },

@@ -39,11 +39,7 @@ import {
 } from "./map_styles.js";
 import { buildHeroFeatures } from "./hires_art.js";
 import { initHiresLayer } from "./hires_layer.js";
-
-const PADDED_WORLD_BOUNDS = [
-  [-46.0, -31.0],
-  [46.0, 31.0],
-];
+import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
 
 const BATTLE_ACTIVE_BEFORE_DAYS = 1.5;
 const BATTLE_ACTIVE_AFTER_DAYS = 2.0;
@@ -457,14 +453,7 @@ function pickHitFeature(point, useTouchBox = false) {
   if (!features || features.length === 0) return null;
 
   for (const lid of INTERACTIVE_HIT_LAYERS) {
-    const match = features.find((f) => {
-      if (f.layer?.id !== lid) return false;
-      if (lid === "sym-detail-t3") {
-        const p = f.properties || {};
-        return (p.cat === "landmark" || p.cat === "poi") && Boolean(p.name_de || p.name_en);
-      }
-      return true;
-    });
+    const match = features.find((f) => f.layer?.id === lid);
     if (match) return match;
   }
   return null;
@@ -532,7 +521,7 @@ function handleMapClick(e) {
     }
   }
 
-  if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3") {
+  if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor") {
     const cityData = matchCityFromSymbol(props, { lng: lngLatArr[0], lat: lngLatArr[1] });
     setCountySelectedState(null);
     bus.emit(EV.SELECT_FEATURE, { kind: "city", data: cityData, lngLat: lngLatArr });
@@ -603,7 +592,7 @@ function handleMapMouseMove(e) {
   } else if (lid === "fundstuecke-points") {
     const item = lookupMaps.fundstuecke.get(props.id);
     bus.emit(EV.HOVER_FEATURE, item ? { kind: "fundstueck", data: item, x: e.point.x, y: e.point.y } : null);
-  } else if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3") {
+  } else if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor") {
     bus.emit(EV.HOVER_FEATURE, {
       kind: "city",
       data: matchCityFromSymbol(props, e.lngLat),
@@ -622,6 +611,12 @@ function handleCameraCmd(cmd) {
   const maxZ = mapInstance.getMaxZoom();
 
   const clampZoom = (z) => Math.max(minZ, Math.min(maxZ, z));
+
+  if (cmd.action === "world") { // ganzes Kartenblatt mit etwas Tisch
+    const [x0, y0, x1, y1] = SHEET;
+    mapInstance.fitBounds(boundsOf([x0 - 1500, y0 - 900, x1 + 1300, y1 + 700]), { duration: cmd.duration ?? 720, essential: true });
+    return;
+  }
 
   if (cmd.action === "reset") {
     const targetZ = clampZoom(karteZoomToMapZoom(1.0, viewW));
@@ -787,9 +782,9 @@ export function initMapEngine() {
     style: buildMapStyle(initialStyleName, worldRef),
     center: dataToLngLat(JOURNEY_CX, JOURNEY_CY),
     zoom: startZoom,
-    minZoom: 3.0,
+    minZoom: 2.0, // weit draußen hält der Tischrand (maxBounds) die Kamera auf
     maxZoom: 10.5,
-    maxBounds: PADDED_WORLD_BOUNDS,
+    maxBounds: TABLE_BOUNDS,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
@@ -797,7 +792,7 @@ export function initMapEngine() {
     fadeDuration: 180,
     doubleClickZoom: true,
     cooperativeGestures: false,
-    antialias: true, // Kantenglättung für die Vektor-Kunst (hires-art zeichnet ohne eigene Umrisslinie)
+    antialias: true, // Kantenglättung für die Vektor-Kunst (hires-gl zeichnet ohne eigene Umrisslinie)
   });
 
   // Natives iPad Zwei-Finger-Pinch-to-Zoom & Ein-Finger-Pan ohne Kartenrotation
