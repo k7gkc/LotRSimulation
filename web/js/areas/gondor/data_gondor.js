@@ -133,7 +133,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 5", draw: G.wose,
   },
   {
-    id: "gondor-gollum", x: 4169.5, y: 1790, stage: 4, scale: 0.75, up: 5, down: 3, half: 5, on: "any", clear: true, days: [167, 169],
+    id: "gondor-gollum", x: 4146.5, y: 1790, stage: 4, scale: 0.75, up: 5, down: 3, half: 5, on: "any", clear: true, days: [167, 169],
     name_de: "Fisch im Mondlicht", name_en: "Fish by Moonlight",
     text_de: "Auf einem Stein hockt etwas Dürres mit einem Fisch in den Händen. Es murmelt und ahnt nicht, dass Bogen auf es gerichtet sind.",
     text_en: "Something skinny squats on a stone with a fish in its hands. It mutters to itself, unaware of the bows trained upon it.",

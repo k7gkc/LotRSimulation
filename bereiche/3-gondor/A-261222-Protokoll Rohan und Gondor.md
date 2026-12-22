@@ -98,7 +98,7 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 |---|---|---|
 | Reis des Weißen Baums im Schnee | 4080, 1896 | am Hang über Minas Tirith |
 | Ein Drúedain sieht zu | 4058, 1836 | zwischen Bäumen im Drúadan-Wald |
-| Gollum mit Fisch (Tag 167 bis 169) | 4169.5, 1790 | am verbotenen Weiher, nur im Zeitfenster |
+| Gollum mit Fisch (Tag 167 bis 169) | 4146.5, 1790 | am verbotenen Weiher, nur im Zeitfenster |
 
 ## Handschrift
 
@@ -114,7 +114,7 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 
 **Korrekturrunde nach Review (23.12.).** Review des Zusammenführers zum Stand `ba18981`, laut Weitergabe vom Nutzer freigegeben.
 
-- Standorte: Grond kleiner und auf den Pelennor westlich des Anduin (4123, 1869). Der Rote Pfeil an die Nordstraße (4112, 1847), Tag 166 bis 168, mit Schimmel, weil das dunkle Pferd nachts verschwand. Weißer Baum und Heilergarten sind jetzt im Stadtbild gezeichnet (Brunnenhof mit dunkler Nische, sechster Ring). Die Grotten sind das Höhlentor in Helms Klamm. Der Weiher liegt am Fuß des Falls von Henneth Annûn, ohne Gollum; Gollum sitzt jetzt am Rand dieses Weihers (4169.5, 1790).
+- Standorte: Grond kleiner und auf den Pelennor westlich des Anduin (4123, 1869). Der Rote Pfeil an die Nordstraße (4112, 1847), Tag 166 bis 168, mit Schimmel, weil das dunkle Pferd nachts verschwand. Weißer Baum und Heilergarten sind jetzt im Stadtbild gezeichnet (Brunnenhof mit dunkler Nische, sechster Ring). Die Grotten sind das Höhlentor in Helms Klamm. Der Weiher liegt am Fuß des Falls von Henneth Annûn, ohne Gollum; Gollum sitzt jetzt westlich neben diesem Weiher (4146.5, 1790); in Papier ist er nur blass zu erkennen.
 - Neu gezeichnet: Éowyn, der Drúadan-Mann, Gollum mit Fisch, die Eulen, die Schafe, das Reis; Dol Amroth, Pelargir und das Entthing als eigene Fassungen; vier Anlagen für Gondors Dörfer (Gehöft, Weiler am Weg, Terrassenhof, selten ein Wachturm).
 - Texte: Weißer Baum (abgestorben unter den Truchsessen), Halifirien-Zeichnung als niedriger Hügel mit schwarzem Stein, Quelle der Fischer am Ethir Buch V Kapitel 1, Sätze bei Kaninchen, Furten-Grab und Fohlenkoppel. Nachgeschlagen (Web): Grabhügel mit Stein und Tod des Baums unter Belecthor II. Kapitel V,1 für die Fischer ließ sich nicht nachschlagen, das bleibt aus dem Gedächtnis.
 - `placeAnchor` aus der Vorgabe gibt es weder in der README noch im Code. Stattdessen haben Weißer Baum, Heilergarten und Grotten eine leere Zeichnung (`inPlace`), also nur eine Klickfläche. Im Schaukasten sind ihre drei Karten deshalb leer.
