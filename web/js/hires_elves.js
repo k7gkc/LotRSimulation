@@ -1,24 +1,18 @@
 /**
  * Siedlungen der Elben: Die Karte setzt überall dieselben Dörfer mit Bauernhäusern. Wo Elben wohnen,
- * tauscht hires_worker.js sie über elvenVillage() gegen diese Zeichnungen aus.
- * Galadhrim leben auf Fletts in den Mallornbäumen, Waldelben in Hütten am Boden und im Geäst.
+ * tauscht hires_worker.js sie über folkVillage() (hires_peoples.js) gegen diese Zeichnungen aus.
+ * Galadhrim leben auf Fletts in den Mallornbäumen, Waldelben in Hütten am Boden und im Geäst,
+ * die Elben von Lindon in weißen Häusern mit Dächern wie umgedrehte Schiffsrümpfe.
  * Lokale Koordinaten wie in hires_small.js.
  */
 
 import { TONE as T, chaikin, lerp } from "./hires_art.js";
 import { shape, line, rect, oval, archRing, nature, tufts, MAT, ROOF } from "./hires_kit.js";
 
-/** Wohngebiete als Ellipsen [x, y, Halbachse x, Halbachse y] in Daten-Pixeln. */
-const HOMES = [
-  ["village_galadhrim", [3790, 1345, 95, 60]], // Lothlórien
-  ["village_silvan", [4175, 870, 130, 95]],    // Waldlandreich im nördlichen Düsterwald
-];
+export const isElven = (sprite) => /^village_(galadhrim|silvan|lindon)/.test(sprite);
 
 /** So breit bleibt der Wald um eine Siedlung frei von nachwachsenden Bäumen (Daten-Pixel, siehe occupied()). */
 export const ELVEN_WIDTH = 46;
-
-/** Sprite der Elbensiedlung an dieser Stelle, sonst null. */
-export const elvenVillage = (x, y) => HOMES.find(([, [cx, cy, rx, ry]]) => Math.hypot((x - cx) / rx, (y - cy) / ry) < 1)?.[0] ?? null;
 
 const span = (p, a, b) => a + p.rng() * (b - a);
 const pick = (p, list) => list[Math.floor(p.rng() * list.length)];
@@ -95,5 +89,55 @@ export function villageSilvan(p) {
       lantern(p, x - s * 2.4, fy + 1.6);
     }]);
   }
+  things.sort((a, b) => a[0] - b[0]).forEach((t) => t[1]());
+}
+
+/** Schlanker Elbenturm: geschwungener Schaft, Umgang mit Bögen, Dach wie eine geschlossene Blüte. */
+export function elfTower(p, x, y, w, h, roof, o = {}) {
+  const e = w / 2, t = y - h, rh = o.roofH ?? w * 2.1;
+  p.group();
+  const side = (s) => chaikin([[x + s * e * 1.35, y], [x + s * e * 0.95, y - h * 0.18], [x + s * e * 0.74, y - h * 0.6], [x + s * e * 0.7, t]], 2, false);
+  const right = side(1);
+  shape(p, 0, T.WHITE, [...side(-1), ...right.slice().reverse()], 0.24);
+  p.add(2, T.WHITE_D, [[x + e * 0.35, y], [x + e * 0.2, t], ...right.slice().reverse()]);
+  const rows = Math.max(1, Math.round(h / 4.6));
+  for (let i = 0; i < rows; i++) { const wy = y - h * ((i + 0.62) / (rows + 0.35)), ww = Math.min(0.62, w * 0.22); p.add(3, T.INK, archRing(x - e * 0.12, wy, ww + 0.22, ww * 3.4, true)); p.add(4, T.WINDOW, archRing(x - e * 0.12, wy, ww, ww * 3, true)); }
+  if (o.door) p.add(3, T.INK, archRing(x, y, w * 0.36, w * 0.85, true));
+  p.group(); // Umgang
+  shape(p, 0, T.WHITE, chaikin([[x - e * 0.7, t + 0.7], [x - e * 1.15, t], [x + e * 1.15, t], [x + e * 0.7, t + 0.7]], 1), 0.2);
+  p.add(1, T.WHITE, rect(x - e * 0.66, t - w * 0.62, x + e * 0.66, t)); for (const f of [-0.42, 0, 0.42]) p.add(2, T.INK, archRing(x + e * f, t, e * 0.3, w * 0.56, true));
+  const b = t - w * 0.55, half = [[e * 1.12, 0], [e * 0.98, -rh * 0.1], [e * 0.56, -rh * 0.3], [e * 0.2, -rh * 0.62], [0, -rh]];
+  const at = (s) => chaikin(half.map(([a, c]) => [x + s * a, b + c]), 1, false);
+  p.group(); shape(p, 0, roof.l, [...at(-1), ...at(1).reverse().slice(1)], 0.24);
+  p.add(2, roof.d, [[x + e * 0.36, b], [x + e * 0.12, b - rh * 0.5], ...at(1).reverse()]);
+  line(p, 3, T.GOLD, [[x, b - rh + 0.3], [x, b - rh - 1.2]], 0.24, 0.07);
+}
+
+/** Haus in Lindon: heller Bogengang, darüber ein Dach wie ein umgedrehter Schiffsrumpf. */
+export function shipHouse(p, x, y, w, h, roof, dir) {
+  const e = w / 2, t = y - h;
+  p.group(); p.add(0, T.SHADOW, [[x - e, y], [x + e, y], [x + e + 1.2, y + 0.5], [x - e + 0.8, y + 0.5]]);
+  shape(p, 1, T.WHITE, rect(x - e, t, x + e, y), 0.22); p.add(3, T.WHITE_D, rect(x + e * 0.5, t, x + e, y));
+  const n = Math.max(3, Math.round(w / 1.5));
+  for (let i = 0; i < n; i++) p.add(4, i % 2 ? T.WINDOW : T.INK, archRing(x - e + (w * (i + 0.5)) / n, y, (w / n) * 0.52, h * 0.82, true));
+  const top = t - w * 0.34, q = (a, b) => [x + a * dir, b];
+  const hull = chaikin([q(-e - 0.7, t + 0.25), q(-e * 0.86, t - w * 0.22), q(-e * 0.2, top), q(e * 0.6, top - 0.1), q(e * 0.98, top - 0.7), q(e * 1.22, top - 1.8), q(e * 1.16, t - 0.5), q(e + 0.5, t + 0.25)], 2);
+  shape(p, 5, roof.l, hull, 0.24);
+  p.add(7, roof.d, chaikin([q(-e - 0.4, t + 0.2), q(-e * 0.3, t - w * 0.12), q(e * 0.9, t - w * 0.13), q(e * 1.14, t - 0.4), q(e + 0.5, t + 0.2)], 1));
+  line(p, 8, T.HATCH, chaikin([q(-e * 0.82, t - w * 0.17), q(0, t - w * 0.25), q(e, t - w * 0.24)], 1, false), 0.12);
+}
+
+export const LINDON_ROOFS = [{ l: T.ROOF_B, d: T.ROOF_BD }, { l: T.WATER_L, d: T.WATER }, { l: T.STONE_L, d: T.STONE }, { l: T.LEAF_M, d: T.LEAF_D }];
+
+/** Lindon: zwei bis vier Schiffsdach-Häuser unter Birken, oft ein schlanker Turm. */
+export function villageLindon(p) {
+  const n = pick(p, [2, 2, 3, 3, 4]), wide = 3.4 * n, roof = pick(p, LINDON_ROOFS), things = [];
+  tufts(p, 0, 1, wide + 3, 4.6);
+  for (let i = 0; i < n; i++) {
+    const x = lerp(-wide, wide, i / (n - 1)) + span(p, -1, 1), y = (i % 2 ? 2.8 : -1.8) + span(p, -0.8, 0.8), w = span(p, 5, 6.6), dir = p.rng() < 0.5 ? -1 : 1;
+    things.push([y, () => { shipHouse(p, x, y, w, span(p, 1.9, 2.4), roof, dir); if (p.rng() < 0.5) lantern(p, x - dir * w * 0.7, y - 1.4); }]);
+  }
+  if (p.rng() < 0.6) { const x = span(p, -wide * 0.5, wide * 0.5), h = span(p, 9, 13); things.push([-4, () => elfTower(p, x, -4, span(p, 1.9, 2.5), h, roof)]); }
+  for (let i = 0; i < 2 + Math.floor(p.rng() * 3); i++) { const x = (i % 2 ? 1 : -1) * (wide + span(p, 3.5, 6)), y = span(p, -3, 4), h = span(p, 5.5, 8.5); things.push([y, () => nature(p, `tree_leaf_${Math.floor(p.rng() * 6)}`, x, y, h * 0.62, h)]); }
   things.sort((a, b) => a[0] - b[0]).forEach((t) => t[1]());
 }

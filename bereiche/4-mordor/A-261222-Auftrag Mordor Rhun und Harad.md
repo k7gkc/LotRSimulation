@@ -10,7 +10,7 @@ Ziel: Beim Hineinzoomen erscheinen immer mehr eigens gezeichnete Details, die zu
 
 Lies zuerst vollständig:
 1. AGENTS.md
-2. bereiche/A-261222-Gemeinsame Regeln.md
+2. bereiche/A-261222-Gemeinsame Regeln.md und bereiche/A-261222-Stilleitfaden Mittelerde.md
 3. bereiche/4-mordor/A-261222-Auftrag Mordor Rhun und Harad.md
 4. web/js/areas/README.md
 5. bereiche/A-261222-Ideen aus der Mod-Karte.md, Abschnitt 4, als Anregung

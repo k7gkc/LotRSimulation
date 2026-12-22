@@ -41,6 +41,24 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.18.0 (2026-12-22) Mehr Mittelerde: Stilleitfaden, Dörfer nach Volk, eigene Handschrift je Modell
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** mehr Tolkien in allen Elementen, erwachsener und realistischer statt kindlich, als Vorgabe für alle Modelle. Dazu soll jedes Modell selbst Elemente zeichnen, damit Vielfalt entsteht und man die Unterschiede sieht.
+- **Warum:** Viele gemeinsame Elemente waren austauschbar: rote Ziegeldächer und Windmühlen überall, Menschendörfer in Lindon, Rohan-Dörfer in Rhovanion. Pferde und Argonath hatten Spielzeug-Proportionen, die Argonath Punktaugen.
+- **Änderung:**
+  - Neu `bereiche/A-261222-Stilleitfaden Mittelerde.md`: Ton, Realismus, Pflicht zur eigenen Handschrift, Formensprache von 16 Völkern und Gegenden, sechs Prüffragen. Verweise in `AGENTS.md`, Gemeinsamen Regeln, allen vier Aufträgen und im Vergleichsbogen, dort zwei neue Kriterien.
+  - `web/js/hires_peoples.js`: eigene Dörfer für Rohirrim, Nordmenschen, Gondor, Zwerge, Dunland und Nurn. `folkVillage()` ordnet sie nach Lage zu.
+  - `web/js/hires_elves.js`: Lindon mit Schiffsrumpf-Dächern und schlanken Türmen, auch in Forlond und Harlond.
+  - `web/js/hires_figures.js`: Pferd, Mensch, Reiter, Hirsch, Vögel und Königsstandbild als Maßstab. Argonath und Weidepferde neu gezeichnet.
+  - Ein Bereich kann Dörfer, Ruinen, Gräber und Lager mit `SMALL` in `places.js` selbst zeichnen. Der Schaukasten zeigt und prüft sie.
+  - `web/js/hires_hamlet.js`: Dorf-Baukasten aus `hires_small.js` herausgelöst.
+- **Entfernt oder reduziert:** rote Hüttendächer auf den Feldern, Dreisteintore in den Steinkreisen, sie erinnerten an Stonehenge.
+- **Geprüft:** Dörfer, Figuren und Argonath auf einer Probeseite und auf der Karte angesehen, in Farbe überall, in Papier und Nacht in Stichproben. `SMALL` mit einer Testzeichnung in Gondor geprüft, falsche Schlüssel meldet der Schaukasten. `tools/pruefen.py` 4/4, beim ersten Lauf lag die Pygame-Leistung unter Last mit 9,7 ms über dem Ziel von 9 ms, im zweiten bei 7,3 ms. Schaukasten von Eriador, Gondor und Mordor: 0 Fehler. Rhovanion nach der Übernahme.
+- **Offen:** Dörfer von Harad und Rhûn, Bäume, Berge und die kleinen Festungen sind unverändert. Die übrigen Menschendörfer in Eriador und im Osten haben noch rote Dächer und Windmühlen. Die Streu-Pferde in Rohan (`areas/gondor/details.js`) stammen noch aus der alten Fassung und gehören dem Bereich. Hirsch, Reiter, Mensch und Vögel sind auf der Karte noch nicht im Einsatz, nur auf einer Probeseite angesehen.
+
+---
+
 ## v2.17.0 (2026-12-22) Einsame Stellen freiräumen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

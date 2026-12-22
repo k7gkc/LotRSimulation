@@ -4,7 +4,8 @@
  */
 
 import { areaAt } from "./list.js";
-import { DETAILS, SCATTER } from "./index.js";
+import { DETAILS, SCATTER, SMALL_BY_AREA } from "./index.js";
+import { OWN_KINDS } from "../hires_small.js";
 import { detailBox, drawDetail, MIN_EVERY, STAGE_ZOOM } from "../hires_details.js";
 import { hashXY } from "../hires_art.js";
 
@@ -39,6 +40,14 @@ export function checkArea(area, places, ground) {
   const errors = [], warnings = [];
   const mine = DETAILS.filter((d) => d.area === area), rows = [...mine, ...SCATTER.filter((d) => d.area === area)];
   const ids = [...DETAILS, ...SCATTER].map((d) => d.id);
+  for (const [kind, draw] of Object.entries(SMALL_BY_AREA[area])) {
+    if (!OWN_KINDS.includes(kind)) { errors.push(`SMALL: "${kind}" gibt es nicht, möglich sind ${OWN_KINDS.join(", ")}`); continue; }
+    try {
+      const m = measure({ draw }, 1);
+      if (m.bad || JSON.stringify(m.parts.map((p) => p.polys)) !== JSON.stringify(measure({ draw }, 1).parts.map((p) => p.polys))) errors.push(`SMALL ${kind}: ungültige Zahlen oder jedes Mal anders, bitte p.rng statt Math.random`);
+      if (m.points > MAX_POINTS) warnings.push(`SMALL ${kind}: ${m.points} Punkte, Richtwert ${MAX_POINTS}`);
+    } catch (e) { errors.push(`SMALL ${kind}: Zeichnung bricht ab: ${e.message}`); }
+  }
   for (const d of rows) {
     const err = (t) => errors.push(`${d.id}: ${t}`), warn = (t) => warnings.push(`${d.id}: ${t}`);
     if (!String(d.id).startsWith(`${area}-`)) err(`id muss mit "${area}-" beginnen`);
