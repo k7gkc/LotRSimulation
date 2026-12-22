@@ -41,6 +41,21 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.13.0 (2026-12-22) Karte in vier Bereiche geteilt, Entdeckungen beim Hineinzoomen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Karte so aufteilen, dass mehrere Modelle gleichzeitig daran arbeiten. Je Bereich ein Startprompt mit Aufgabe und Vorgehen, damit sich später vergleichen lässt, wer wie und warum gehandelt hat. Inhaltlich viele selbst gezeichnete Details nach Tolkien, die erst beim Hineinzoomen erscheinen.
+- **Warum:** Alle Orte und alle Gegenden lagen in je einer Datei. Parallele Arbeit hätte ständig Konflikte erzeugt.
+- **Änderung:**
+  - Vier Bereiche mit eigenen Ordnern in `web/js/areas/`: Eriador, Rhovanion, Gondor (mit Rohan), Mordor (mit Rhûn und Harad). Grenzen in `list.js`. Gemeinsame Standard-Zeichnungen in `hires_commons.js`.
+  - Entdeckungen in vier Zoomstufen (ab 3×, 4,5×, 6,5× und 8,5×) mit Info-Karte beim Anklicken, auf Wunsch nur an bestimmten Tagen der Handlung. Dazu Streu-Elemente, die Wasser, Straßen und Häusern ausweichen (`hires_details.js`, `export_ground.py`).
+  - Je Bereich ein Beispiel von beidem: Alter Weidenmann und Wiesenblumen, Durins Stein und Elanor, Schneemähnes Grab und Pferde, Mûmak und Knochen.
+  - Schaukasten `/bereich.html` mit allen Zeichnungen in drei Stilen und automatischer Prüfung.
+  - `tools/bereiche.py` legt Ordner und Branches an und prüft, ob nur eigene Dateien geändert wurden.
+  - `bereiche/`: gemeinsame Regeln, vier Aufträge mit Startprompt, vier Protokolle, Vergleichsbogen. `AGENTS.md` und `README.md` ergänzt.
+- **Geprüft:** Alle 79 Ortszeichnungen und die Zuordnung der Gegenden sind vor und nach der Teilung gleich (Prüfsummen), ebenso die exportierten Symbole. Entdeckungen, Info-Karte und Tagesgrenze im Browser. Schaukasten für alle Bereiche ohne Fehler. `tools/bereiche.py` in einer Kopie des Repos. `tools/pruefen.py --skip-bilder --no-record`: 4 von 4 bestanden. Nicht geprüft: Leistung mit 160 Entdeckungen, iPad.
+- **Offen:** Die Aufträge sind noch nicht bearbeitet. Die Beispiele sind einfach gehalten. Wer einen älteren Karten-Cache hat, muss einmal `export_ground.py` starten, sonst fehlen die Streu-Elemente.
+
 ## v2.12.0 (2026-12-22) Papier als Sepia-Zeichnung, Orte ohne Sockel, Weg durch Moria
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

@@ -1,0 +1,69 @@
+/**
+ * Prüft die Dateien der Bereiche: Pflichtfelder, Lage, Größe, Überschneidungen, Aufwand.
+ * Läuft im Schaukasten (web/bereich.html). Liefert Klartext, damit auch ein Modell das Ergebnis lesen kann.
+ */
+
+import { areaAt } from "./list.js";
+import { DETAILS, SCATTER } from "./index.js";
+import { detailBox, drawDetail, MIN_EVERY, STAGE_ZOOM } from "../hires_details.js";
+import { hashXY } from "../hires_art.js";
+
+const REF_PX = 1126 / 2210; // CSS-Pixel je Daten-Pixel bei Zoom 1 und normaler Fensterbreite
+const MIN_PX = 12, MAX_PX = 130, MAX_POINTS = 5000, MAX_TEXT = 260;
+const CANON = ["buch", "film", "frei"];
+const GROUND = ["Land", "Wasser", "Fluss", "Straße"];
+const overlap = (a, b, m = 0) => a[0] + m < b[2] && a[2] - m > b[0] && a[1] + m < b[3] && a[3] - m > b[1];
+
+function measure(d, v) {
+  const parts = drawDetail(d, 12345, v), pts = parts.flatMap((p) => p.polys.flat());
+  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+  return { parts, points: pts.length, bad: pts.some((q) => !Number.isFinite(q[0] + q[1])), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+}
+
+/** places: [{ name, box }] der benannten Orte, ground(x, y) aus loadGround. Rückgabe: { errors, warnings, count }. */
+export function checkArea(area, places, ground) {
+  const errors = [], warnings = [];
+  const mine = DETAILS.filter((d) => d.area === area), rows = [...mine, ...SCATTER.filter((d) => d.area === area)];
+  const ids = [...DETAILS, ...SCATTER].map((d) => d.id);
+  for (const d of rows) {
+    const err = (t) => errors.push(`${d.id}: ${t}`), warn = (t) => warnings.push(`${d.id}: ${t}`);
+    if (!String(d.id).startsWith(`${area}-`)) err(`id muss mit "${area}-" beginnen`);
+    if (ids.filter((i) => i === d.id).length > 1) err("id ist doppelt");
+    if (![1, 2, 3, 4].includes(d.stage)) { err("stage muss 1, 2, 3 oder 4 sein"); continue; }
+    if (!(d.up > 0 && d.half > 0)) err("up und half fehlen");
+    let m;
+    try {
+      m = measure(d, 1);
+      if (JSON.stringify(m.parts.map((p) => p.polys)) !== JSON.stringify(measure(d, 1).parts.map((p) => p.polys))) err("Zeichnung ist jedes Mal anders, bitte p.rng statt Math.random");
+    } catch (e) { err(`Zeichnung bricht ab: ${e.message}`); continue; }
+    if (m.bad) err("Zeichnung enthält ungültige Zahlen");
+    if (m.parts.some((p) => !Number.isInteger(p.tone) || p.tone < 0 || p.tone > 63)) err("unbekannter Farbton, nur TONE benutzen");
+    const limit = d.shapes ? MAX_POINTS / 8 : MAX_POINTS;
+    if (m.points > limit) warn(`${m.points} Punkte, Richtwert ${limit}`);
+    if (m.box[0] < -d.half - 1 || m.box[2] > d.half + 1 || m.box[1] < -d.up - 1 || m.box[3] > (d.down ?? 0) + 2) {
+      warn(`Zeichnung ist größer als angegeben: half ${Math.max(-m.box[0], m.box[2]).toFixed(1)}, up ${(-m.box[1]).toFixed(1)}, down ${m.box[3].toFixed(1)}`);
+    }
+    const px = Math.max(2 * d.half, d.up) * (d.scale ?? 1) * REF_PX * STAGE_ZOOM[d.stage - 1];
+    if (d.shapes) {
+      if (!(d.every >= MIN_EVERY[d.stage - 1])) err(`every muss in Stufe ${d.stage} mindestens ${MIN_EVERY[d.stage - 1]} sein`);
+      for (const [cx, cy] of d.shapes) if (areaAt(cx, cy) !== area) err(`Mitte ${cx},${cy} liegt nicht im Bereich`);
+      continue;
+    }
+    if (px < MIN_PX) warn(`beim Einblenden nur ${px.toFixed(0)} px groß: größer zeichnen oder spätere Stufe`);
+    if (px > MAX_PX) warn(`beim Einblenden schon ${px.toFixed(0)} px groß: frühere Stufe oder kleiner`);
+    if (areaAt(d.x, d.y) !== area) err(`Lage ${d.x},${d.y} gehört zu ${areaAt(d.x, d.y)}`);
+    for (const k of ["name_de", "name_en", "text_de", "text_en", "source"]) if (!String(d[k] ?? "").trim()) err(`${k} fehlt`);
+    for (const k of ["text_de", "text_en"]) if (String(d[k] ?? "").length > MAX_TEXT) warn(`${k} ist länger als ${MAX_TEXT} Zeichen`);
+    if (!CANON.includes(d.canon)) err(`canon muss ${CANON.join(", ")} sein`);
+    if (d.days && !(d.days.length === 2 && d.days[0] < d.days[1])) err("days braucht [von, bis]");
+    if (ground) {
+      const g = ground(Math.round(d.x), Math.round(d.y)), want = d.on === "water" ? [1, 2] : d.on === "road" ? [0, 3] : d.on === "any" ? [0, 1, 2, 3] : [0];
+      if (!want.includes(g)) err(`Fußpunkt liegt auf: ${GROUND[g]}. Verschieben oder on setzen`);
+    }
+    const box = detailBox(d);
+    for (const o of places) if (d.place !== o.name && overlap(box, o.box, 1)) warn(`überschneidet ${o.name}. Gewollt? Dann place: "${o.name}"`);
+    for (const o of DETAILS) if (o !== d && o.id < d.id && (!o.days || !d.days || (o.days[0] < d.days[1] && d.days[0] < o.days[1])) && overlap(box, detailBox(o), 1)) warn(`überschneidet ${o.id}`);
+  }
+  const count = Object.fromEntries([1, 2, 3, 4].map((s) => [`Stufe ${s}`, mine.filter((d) => d.stage === s).length]));
+  return { errors, warnings, count: { Entdeckungen: mine.length, "Streu-Elemente": rows.length - mine.length, ...count }, seed: (d) => hashXY(d.x ?? 1, d.y ?? 1, 0x51ed27) };
+}

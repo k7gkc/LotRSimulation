@@ -7,9 +7,10 @@
  */
 
 import { appState } from "./bus.js";
-import { cssPxPerDataUnit, dataToLngLat, lngLatToData } from "./proj.js";
+import { cssPxPerDataUnit, dataToLngLat, lngLatToData, mapZoomToKarteZoom } from "./proj.js";
 import { beaconPeaks } from "./hires_art.js";
-import { paletteRow, rowCount, setRegions } from "./regions.js";
+import { paletteRow, loadRegions, rowCount } from "./regions.js";
+import { STAGE_FADE, STAGE_ZOOM } from "./hires_details.js";
 import { initPaperGrain, NOISE } from "./paper_grain.js";
 import { BARAD_DUR_FALL_DAY, HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
 
@@ -27,7 +28,7 @@ layout(location=1) in vec4 a_tone; // Ton, Stufe, Deckkraft, Abstand über dem F
 uniform vec4 u_view; // Verschiebung und Maßstab in Bildschirm-Koordinaten
 layout(location=2) in float a_row;
 uniform sampler2D u_pal; // Spalte: Ton, Zeile: Gegend und Abstufung
-uniform vec3 u_alpha;
+uniform float u_alpha[7]; // Symbole, Kleinteile, Bodenbewuchs, dann Entdeckungen Stufe 1 bis 4
 uniform vec2 u_origin;
 out vec4 v_col;
 out vec3 v_pos; // Kartenpunkt, Abstand über dem Fuß
@@ -108,8 +109,19 @@ export function initHiresLayer(map) {
   let requested = null; // { box, zoom } der letzten Anfrage
   let mesh = null;      // { box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
+  let dayEdges = [];
   const stampSets = {};  // Stil -> { url, images }, Bilder für die Übersicht
   const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, looks: 0, placeExtents: null, error: null, refresh };
+
+  /** Zählt, wie viele Tagesgrenzen von Entdeckungen vorbei sind. Ändert sich die Zahl, wird neu gezeichnet. */
+  const dayPhase = (day) => dayEdges.filter((e) => e <= day).length;
+  let lastPhase = 0;
+  stats.dayChanged = (day) => {
+    const phase = dayPhase(Number(day ?? 0));
+    if (phase === lastPhase) return;
+    lastPhase = phase;
+    refresh();
+  };
 
   /** Sichtbarer Ausschnitt mit Rand. Vor dem Einblenden zählt schon der Ausschnitt der Einblend-Stufe. */
   function viewBox(pad, zoom = map.getZoom()) {
@@ -124,14 +136,15 @@ export function initHiresLayer(map) {
     const zoom = map.getZoom();
     if (zoom < HIRES_MIN_ZOOM - PRELOAD_ZOOM) return;
     const r = requested;
-    const tower = Number(appState.day ?? 0) < BARAD_DUR_FALL_DAY;
-    if (r && r.tower === tower) {
+    const day = Number(appState.day ?? 0), tower = day < BARAD_DUR_FALL_DAY;
+    const phase = dayPhase(day);
+    if (r && r.tower === tower && r.phase === phase) {
       const v = viewBox(EDGE);
       const inside = v[0] >= r.box[0] && v[1] >= r.box[1] && v[2] <= r.box[2] && v[3] <= r.box[3];
       if (inside && zoom - r.zoom < 0.9) return; // näher dran kommen feinere Striche dazu
     }
-    requested = { box: viewBox(PAD), zoom, tower };
-    worker.postMessage({ type: "build", id: ++requestId, box: requested.box, zoom, tower });
+    requested = { box: viewBox(PAD), zoom, tower, phase };
+    worker.postMessage({ type: "build", id: ++requestId, box: requested.box, zoom, tower, day, k: mapZoomToKarteZoom(zoom, map.getContainer().clientWidth) });
   }
 
   const layer = {
@@ -196,7 +209,8 @@ export function initHiresLayer(map) {
       gl.bindTexture(gl.TEXTURE_2D, this.palette);
       gl.uniform1i(this.u.u_pal, 0);
       const alpha = ramp(zoom, HIRES_MIN_ZOOM, HIRES_FULL_ZOOM);
-      gl.uniform3f(this.u.u_alpha, alpha, alpha * ramp(zoom, ...MORE_ZOOM), alpha * ramp(zoom, ...LATE_ZOOM));
+      const k = mapZoomToKarteZoom(zoom, w);
+      gl.uniform1fv(this.u.u_alpha, [alpha, alpha * ramp(zoom, ...MORE_ZOOM), alpha * ramp(zoom, ...LATE_ZOOM), ...STAGE_ZOOM.map((t) => ramp(k, t, t * STAGE_FADE))]);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.STENCIL_TEST);
       gl.disable(gl.CULL_FACE);
@@ -229,6 +243,8 @@ export function initHiresLayer(map) {
     if (data.type === "places") {
       placesUrl = data.url;
       stats.places = data.count;
+      stats.details = data.details;
+      dayEdges = data.dayEdges;
       stats.placeExtents = data.extents;
       map.getSource("hires-landmarks")?.setData(placesUrl);
     } else if (data.type === "ready") {
@@ -255,11 +271,10 @@ export function initHiresLayer(map) {
   };
 
   initPaperGrain(map);
-  fetch(new URL("./regions.json", import.meta.url)).then((res) => res.json()).then((json) => {
-    setRegions(json);
+  loadRegions().then(() => {
     layer.palette = null;
     map.triggerRepaint();
-  }).catch((err) => console.warn("[hires_art] regions.json nicht geladen:", err.message));
+  }).catch((err) => console.warn("[hires_art] Gegenden nicht geladen:", err.message));
   worker.postMessage({ type: "init", origin: window.location.origin, peaks: beaconPeaks(appState.world) });
   map.on("move", refresh);
   map.on("moveend", refresh);

@@ -1,0 +1,13 @@
+{
+  "regions": [
+    { "name": "Fangorn", "shapes": [[3640, 1555, 95, 85]], "rock": "#6d7564", "leaf": "#2f6239", "grass": "#5f8449" },
+    { "name": "Rohan", "shapes": [[3850, 1640, 230, 95]], "rock": "#a89f82", "leaf": "#969a42", "grass": "#ccbd5a", "ground": "#d2ba55" },
+    { "name": "Weisses Gebirge", "shapes": [[3800, 1810, 340, 75]], "rock": "#c4b89e", "leaf": "#527c52", "grass": "#9fb070" },
+    { "name": "Dwimorberg", "shapes": [[3671, 1766, 22, 26]], "rock": "#4e5057", "leaf": "#38483a", "grass": "#6d7257" },
+    { "name": "Andrast", "shapes": [[3280, 1830, 220, 150]], "rock": "#a99b7c", "leaf": "#6c8c4e", "grass": "#a7b56c", "ground": "#9db06a" },
+    { "name": "Belfalas und Anfalas", "shapes": [[3700, 2030, 330, 130]], "rock": "#b9a98a", "leaf": "#7a9c48", "grass": "#b7c36c", "ground": "#abbd6c" },
+    { "name": "Lebennin", "shapes": [[4000, 1990, 100, 80]], "rock": "#b5aa90", "leaf": "#5fa04a", "grass": "#99c65f", "ground": "#8fc067" },
+    { "name": "Ithilien", "shapes": [[4180, 1930, 60, 210]], "rock": "#8f8a7c", "leaf": "#57906a", "grass": "#8fb26a", "ground": "#7ea76a" },
+    { "name": "Emyn Muil", "shapes": [[4080, 1610, 60, 50]], "rock": "#a89c7c", "leaf": "#7f8250", "grass": "#aba06c" }
+  ]
+}

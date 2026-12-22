@@ -17,6 +17,10 @@ Jede Änderung, die im Repo landet, bekommt einen Eintrag in [CHANGELOG.md](CHAN
 4. **Commit-Nachricht** mit einer Zeile am Ende: `Modell: <Modell> (<Werkzeug>)`.
 5. **Unfertiges** wird nicht committet. Wird die Arbeit unterbrochen, etwa durch ein Limit, kommt ein Eintrag „in Arbeit“ mit dem Zwischenstand in den Changelog, und die Karte muss lauffähig bleiben.
 
+## Arbeit an einem Bereich der Web-Karte
+
+Die Web-Karte ist in vier Bereiche geteilt, an denen mehrere Modelle gleichzeitig arbeiten können. Wer einen Auftrag aus `bereiche/` hat, hält sich an `bereiche/A-261222-Gemeinsame Regeln.md`: nur eigene Ordner ändern, Protokoll statt Changelog-Eintrag führen, auf dem Branch `bereich/<name>` committen. Den Changelog schreibt der Zusammenführer.
+
 ## Grenzen
 
 - `.mapcache/`, die Daten des CK3-Mods und Zitate aus Büchern oder Filmen kommen nie ins Repo. Das Repo ist öffentlich.

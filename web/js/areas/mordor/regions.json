@@ -1,0 +1,12 @@
+{
+  "regions": [
+    { "name": "Harondor", "shapes": [[4100, 2340, 260, 180]], "rock": "#b0966c", "leaf": "#938f45", "grass": "#ccb76e", "ground": "#cbb67a" },
+    { "name": "Umbar", "shapes": [[3880, 2640, 260, 190]], "rock": "#bd9468", "leaf": "#7f9148", "grass": "#ccb068", "ground": "#d0b276" },
+    { "name": "Harad", "shapes": [[4600, 2950, 620, 480]], "rock": "#bb7850", "leaf": "#9c9a48", "grass": "#d3b16a", "ground": "#dcb875" },
+    { "name": "Ferner Sueden", "shapes": [[4800, 4150, 1300, 700]], "rock": "#8c7458", "leaf": "#3d9450", "grass": "#7fb04e", "ground": "#93ad5c" },
+    { "name": "Nurn", "shapes": [[4520, 2010, 230, 100]], "rock": "#755a4c", "leaf": "#77703c", "grass": "#a6945c" },
+    { "name": "Khand", "shapes": [[4950, 2250, 260, 230]], "rock": "#aa8052", "leaf": "#9a8c40", "grass": "#c8a962", "ground": "#c9a96a" },
+    { "name": "Rhun", "shapes": [[4860, 1310, 260, 230]], "rock": "#a18574", "leaf": "#97963a", "grass": "#bdb858", "ground": "#c9ae55" },
+    { "name": "Orocarni", "shapes": [[5700, 1500, 480, 700]], "rock": "#aa6349", "leaf": "#7f8a3e", "grass": "#c4a75e", "ground": "#c1a56a" }
+  ]
+}

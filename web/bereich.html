@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schaukasten der Bereiche</title>
+<style>
+  body { margin: 0; padding: 20px; font: 15px/1.5 -apple-system, system-ui, sans-serif; color: #2e2318; background: #e9dcc0; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 17px; margin: 24px 0 8px; }
+  a, select { color: inherit; font: inherit; } nav { display: flex; gap: 14px; flex-wrap: wrap; } nav [aria-current] { font-weight: 700; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  article { background: #f3ead4; border: 1px solid #c9b48c; padding: 10px; }
+  .row { display: flex; gap: 4px; } canvas { flex: 1; width: 0; aspect-ratio: 1; }
+  h3 { font-size: 15px; margin: 8px 0 2px; } p { margin: 0 0 4px; font-size: 13px; } small { color: #6b563b; }
+  pre { white-space: pre-wrap; background: #f3ead4; border: 1px solid #c9b48c; padding: 10px; }
+</style>
+</head>
+<body>
+<h1>Schaukasten</h1>
+<nav id="nav"></nav>
+<h2>Prüfung</h2>
+<pre id="report">läuft …</pre>
+<h2>Zeichnungen in Papier, Farbe und Nacht</h2>
+<p>Weiche Ränder und Papierkorn zeigt nur die Karte selbst.</p>
+<div id="grid"></div>
+<script type="module">
+import { AREAS } from "./js/areas/list.js";
+import { DETAILS, PLACES_BY_AREA, SCATTER } from "./js/areas/index.js";
+import { checkArea } from "./js/areas/check.js";
+import { drawDetail, loadGround, STAGE_ZOOM } from "./js/hires_details.js";
+import { drawPlace, isPlace, placeBox } from "./js/hires_places.js";
+import { lngLatToData } from "./js/proj.js";
+import { loadRegions, paletteRow, rowAt, rowCount } from "./js/regions.js";
+
+const area = new URLSearchParams(location.search).get("area") || AREAS[0].id;
+const nav = document.getElementById("nav"), grid = document.getElementById("grid"), report = document.getElementById("report");
+for (const a of AREAS) {
+  const link = Object.assign(document.createElement("a"), { href: `?area=${a.id}`, textContent: `${a.nr} ${a.name_de}` });
+  if (a.id === area) link.setAttribute("aria-current", "page");
+  nav.append(link);
+}
+
+function paint(canvas, parts, box, style, row) {
+  const s = canvas.width = canvas.height = 300, c = canvas.getContext("2d");
+  c.fillStyle = { papier: "#ddc9a2", farbe: "#a9b57c", nacht: "#1a212c" }[style];
+  c.fillRect(0, 0, s, s);
+  const [x0, y0, x1, y1] = box, k = (s * 0.86) / Math.max(x1 - x0, y1 - y0), pal = paletteRow(style, row);
+  c.setTransform(k, 0, 0, k, s / 2 - ((x0 + x1) / 2) * k, s / 2 - ((y0 + y1) / 2) * k);
+  for (const { tone, polys, fx } of parts) {
+    c.fillStyle = pal[tone];
+    c.globalAlpha = fx?.a ?? 1;
+    for (const ring of polys) { c.beginPath(); ring.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.fill(); }
+  }
+}
+
+function card(title, lines, parts, box, row) {
+  const el = document.createElement("article"), strip = document.createElement("div");
+  strip.className = "row";
+  for (const style of ["papier", "farbe", "nacht"]) { const c = document.createElement("canvas"); strip.append(c); paint(c, parts, box, style, row); }
+  el.append(strip, Object.assign(document.createElement("h3"), { textContent: title }));
+  lines.forEach((t, i) => el.append(Object.assign(document.createElement(i ? "small" : "p"), { textContent: t })));
+  grid.append(el);
+}
+
+try {
+  const [, ground, ...files] = await Promise.all([loadRegions(), loadGround("/data/ground.bin"),
+    ...["symbols", "symbols_detail"].map((n) => fetch(`/data/${n}.geojson`).then((r) => r.json()))]);
+  const all = files.flatMap((f) => f.features).filter((f) => isPlace(f.properties)).map((f) => {
+    const [x, y] = lngLatToData(...f.geometry.coordinates);
+    return { props: f.properties, x, y, name: f.properties.name_en, box: placeBox(f.properties, x, y) };
+  });
+  const { errors, warnings, count, seed } = checkArea(area, all, ground);
+  if (rowCount() > 255) errors.push(`zu viele Gegenden: ${rowCount() / 4}, höchstens 63`);
+  report.textContent = [`Bereich: ${area}`, Object.entries(count).map(([k, v]) => `${k}: ${v}`).join(", "), `Fehler: ${errors.length}`, ...errors.map((e) => `  ${e}`),
+    `Hinweise: ${warnings.length}`, ...warnings.map((e) => `  ${e}`), ground ? "" : "ground.bin fehlt: Lage auf Land oder Wasser nicht geprüft"].join("\n").trim();
+  for (const d of [...DETAILS, ...SCATTER].filter((q) => q.area === area)) {
+    const [x, y] = d.shapes ? d.shapes[0] : [d.x, d.y];
+    card(d.name_de || d.id, [d.text_de || "Streu-Element", `ab ${STAGE_ZOOM[d.stage - 1]}×, ${d.source || "ohne Info-Karte"}`], drawDetail(d, seed(d), 1), [-d.half, -d.up, d.half, d.down ?? 0], rowAt(x, y));
+  }
+  const own = PLACES_BY_AREA[area];
+  for (const p of all.filter((q) => own[q.props.sprite] || own[q.name])) {
+    const spec = own[p.props.sprite] || own[p.name], h = spec.half ?? 20;
+    card(p.props.name_de, ["Benannter Ort"], drawPlace(p.props, p.x, p.y).sort((a, b) => a.sk - b.sk), [-h, -spec.up, h, spec.down], rowAt(p.x, p.y));
+  }
+} catch (err) {
+  report.textContent = `Fehler: 1\n  ${err.stack || err}`;
+}
+</script>
+</body>
+</html>

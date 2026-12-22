@@ -31,6 +31,7 @@ TREES = re.compile(r"^(tree_|dead_tree|detail_tall_pine|detail_gnarled_oak|detai
 MOUNTAINS = re.compile(r"^(mtn_|detail_alpine_crag)")
 MOVABLE = re.compile(r"^(village|ruin_|relic_|barrow_|orc_camp|angmar_spire|elven_spire|detail_standing_stones)")
 GROUND = re.compile(r"^(dune|marsh|oasis|mordor_|hill|desert_mesa|rock|bush|grass|detail_fallen_log)")
+STANDARD = re.compile(r"^(landmark_atlas_|icon_village_dot|icon_ford_mark|icon_beacon_peak)")
 # halbe Breite, Höhe über und unter dem Fußpunkt
 SIZE = (
     (re.compile(r"^village"), 13.0, 7.0, 5.0),
@@ -44,11 +45,13 @@ SIZE = (
 )
 
 
-def place_sizes(js_path):
-    """{Sprite: (halbe Breite, oben, unten)} aus der Tabelle PLACES in hires_places.js."""
+def place_sizes(js_paths):
+    """{Sprite oder englischer Name: (halbe Breite, oben, unten)} aus den Tabellen in hires_places.js und areas/*/places.js."""
     out = {}
-    with open(js_path, encoding="utf-8") as f:
-        for m in re.finditer(r"^  (\w+): \{ draw: .*scale: ([\d.]+), up: (\d+), down: (\d+)(?:, half: (\d+))?", f.read(), re.M):
+    for path in js_paths:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for m in re.finditer(r'^  "?([^":\n]+)"?: \{ draw: .*scale: ([\d.]+), up: (\d+), down: (\d+)(?:, half: (\d+))?', text, re.M):
             s = float(m[2])
             out[m[1]] = (float(m[5] or 20) * s, float(m[3]) * s, float(m[4]) * s)
     return out
@@ -110,13 +113,15 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
     for ft in features:
         p = ft["properties"]
         sp = p["sprite"]
+        # Standard-Sprites und Rabenberg haben je Ort eigene Zeichnungen, siehe specOf in hires_places.js
+        key = p.get("name_en") if STANDARD.match(sp) and p.get("name_en") in psize else sp
         if sp == "landmark_barad_dur":
             box = (17.0, 44.0, 4.0)  # wie BARAD_DUR_SCALE in hires_art.js
             gy = 10.0
         elif sp == "mtn_volcano":
             box, gy = (49.0, 58.0, 6.0), 19.0
-        elif sp in psize and p["cat"] in ("landmark", "poi", "closeup_landmark") and not (sp == "icon_beacon_peak" and p.get("name_en") != "Ravenhill"):
-            box, gy = psize[sp], 0.0 if sp.startswith("icon_") else GROUND_DY
+        elif key in psize and p["cat"] in ("landmark", "poi", "closeup_landmark") and (sp != "icon_beacon_peak" or key == "Ravenhill"):
+            box, gy = psize[key], 0.0 if sp.startswith("icon_") else GROUND_DY
         elif sp == "icon_beacon_peak":
             box, gy = (13.0, 24.0, 2.0), 26.0
         else:

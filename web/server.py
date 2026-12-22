@@ -352,8 +352,8 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             return
 
         # 1. Startseite
-        if raw_path == "/" or raw_path == "/index.html":
-            target = _safe_join(_REAL_WEB_DIR, "index.html")
+        if raw_path in ("/", "/index.html", "/bereich.html"):
+            target = _safe_join(_REAL_WEB_DIR, raw_path.lstrip("/") or "index.html")
             if not target:
                 self._send_error_clean(403, "Forbidden")
                 return
@@ -432,7 +432,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
         # 5. GeoJSON-Vektoren: /data/<name>.geojson
         if raw_path.startswith("/data/"):
             rel = raw_path[len("/data/"):]
-            if not rel or "/" in rel or not rel.endswith(".geojson"):
+            if not rel or "/" in rel or not rel.endswith((".geojson", ".bin")):
                 self._send_error_clean(404, "Not found")
                 return
             target = _safe_join(_REAL_VECTORS_DIR, rel)
@@ -443,7 +443,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
                 target,
                 EXPORT_CACHE,
                 head_only=head_only,
-                force_mime="application/geo+json; charset=utf-8",
+                force_mime="application/octet-stream" if rel.endswith(".bin") else "application/geo+json; charset=utf-8",
             )
             return
 

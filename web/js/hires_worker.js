@@ -3,20 +3,22 @@
  * Kartenausschnitt, lässt hires_art.js und hires_small.js die Polygone zeichnen und zerlegt sie in
  * Dreiecke. Die fertigen Puffer gehen ohne Kopie an hires_layer.js, die Oberfläche bleibt frei.
  *
- * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1], zoom, tower }
+ * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1], zoom, tower, day, k }
  *        | { type: "stamps", style }
- * Ausgang: { type: "places", url, count, extents } | { type: "ready", count }
+ * Ausgang: { type: "places", url, count, extents, details, dayEdges } | { type: "ready", count }
  *        | { type: "stamps", style, url, images } (Übersichts-Bilder, siehe hires_stamps.js)
  *        | { type: "built", id, box, verts, index, features, ms } | { type: "error", message }
  */
 
 import { lngLatToData } from "./proj.js";
 import { BARAD_DUR_POS, buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, TONE } from "./hires_art.js";
-import { paletteRow, rowAt, setRegions, SHADES } from "./regions.js";
+import { loadRegions, paletteRow, rowAt, SHADES } from "./regions.js";
 import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
 import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
+import { DETAILS, SCATTER } from "./areas/index.js";
+import { clearedBy, detailBox, detailHits, detailObjects, inDays, loadGround, scatterObjects, STAGE_ZOOM } from "./hires_details.js";
 import { chooseLooks, paintLooks } from "./hires_stamps.js";
 
 const CELL = 96;
@@ -47,19 +49,20 @@ function toBlobUrl(features) {
 }
 
 async function init(origin, peaks) {
-  const [regions, dims, ...files] = await Promise.all([
-    getJSON(new URL("./regions.json", import.meta.url)),
+  const [, ground, dims, ...files] = await Promise.all([
+    loadRegions(),
+    loadGround(`${origin}/data/ground.bin`),
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
     getJSON(`${origin}/data/symbols.geojson`),
     getJSON(`${origin}/data/symbols_detail.geojson`),
   ]);
-  setRegions(regions);
   const mordor = [];
   const dunes = [];
   const objects = [];
   const places = [];
   const heroes = {}; // Platz für die Schrift über und unter den großen Bergen
-  const overview = files[0].features;
+  const cleared = clearedBy(DETAILS);
+  const gone = new Set();
   for (const f of files.flatMap((gj) => gj.features)) {
     const p = f.properties;
     const [x, y] = lngLatToData(...f.geometry.coordinates);
@@ -73,6 +76,7 @@ async function init(origin, peaks) {
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
+    if (cleared({ x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size })) { gone.add(f); continue; }
     objects.push({
       f, x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: dim.width * size, h: dim.height * size,
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
@@ -83,8 +87,11 @@ async function init(origin, peaks) {
   const [vx, vy] = MOUNT_DOOM_CRATER;
   objects.push({ x: vx, y: vy, sprite: "mtn_volcano", tier: 0, draw: buildHero, volcano: true });
   objects.push({ x: BARAD_DUR_POS[0], y: BARAD_DUR_POS[1], sprite: "landmark_barad_dur", tier: 0, draw: buildHero, tower: true });
-  postMessage({ type: "places", url: toBlobUrl(placeHits(places)), count: places.length, extents: { ...placeExtents(places), ...heroes } });
+  postMessage({ type: "places", url: toBlobUrl([...placeHits(places), ...detailHits(DETAILS)]), count: places.length, details: DETAILS.length, dayEdges: DETAILS.flatMap((d) => d.days ?? []), extents: { ...placeExtents(places), ...heroes } });
   const close = (list, o, r) => list.some(([x, y]) => Math.abs(x - o.x) < r && Math.hypot(x - o.x, y - o.y) < r);
+  if (ground) objects.push(...scatterObjects(SCATTER, ground, occupied(objects, places)));
+  else if (SCATTER.length) console.warn("[hires_details] ground.bin fehlt, Streu-Elemente entfallen. Abhilfe: tools/web_export/export_ground.py");
+  objects.push(...detailObjects(DETAILS));
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
     if (/^(hill|bush|grass|rock)/.test(o.sprite)) {
@@ -97,6 +104,7 @@ async function init(origin, peaks) {
     grid.get(k).push(o);
   }
   for (const o of objects) o.row = rowAt(o.x, o.y);
+  const overview = files[0].features.filter((f) => !gone.has(f));
   const inOverview = new Set(overview);
   looks = chooseLooks(objects.filter((o) => o.f && inOverview.has(o.f)), lookGroup);
   const drawn = new Map(objects.filter((o) => o.look).map((o) => [o.f, o]));
@@ -105,6 +113,29 @@ async function init(origin, peaks) {
     return o ? { ...f, properties: { ...f.properties, sprite: o.look.lookId, scale: o.scale / o.look.scale, sort_key: o.sort } } : f;
   }));
   postMessage({ type: "ready", count: objects.length });
+}
+
+/** Steht an einer Stelle schon ein Berg, ein Haus, ein Baum, ein Ort oder eine Entdeckung? */
+function occupied(objects, places) {
+  const cells = new Map();
+  const put = (x0, y0, x1, y1) => {
+    for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
+      for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+        const k = cellKey(cx, cy);
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push([x0, y0, x1, y1]);
+      }
+    }
+  };
+  for (const o of objects) {
+    if (!o.w || /^(grass|marsh|dune|ice_floe)/.test(o.sprite)) continue;
+    const foot = o.y + footDy(o.sprite, o.h), hw = o.w * (/tree/.test(o.sprite) ? 0.22 : 0.42);
+    put(o.x - hw, foot - o.h * (/tree/.test(o.sprite) ? 0.45 : 0.85), o.x + hw, foot + 1);
+  }
+  const size = placeExtents(places);
+  for (const { x, y, props } of places) { const s = size[props.name_de]; put(x - s.up * 0.9, y + 8 - s.up, x + s.up * 0.9, y + 8 + s.down); }
+  for (const d of DETAILS) put(...detailBox(d));
+  return (x, y, r) => (cells.get(cellKey(Math.floor(x / CELL), Math.floor(y / CELL))) || []).some(([x0, y0, x1, y1]) => x + r > x0 && x - r < x1 && y > y0 && y - r < y1);
 }
 
 /** Was in der Übersicht verschieden aussieht, bekommt eigene Vertreter: Sorte, Gegend, Boden, Windrichtung. */
@@ -157,13 +188,14 @@ function rimOf(ring, f) {
 
 /** Zeichnet alle Objekte im Kasten: verts = je Ecke x, y (Float32, ab Kasten-Ecke) und
  * Ton, Stufe, Deckkraft, Abstand über dem Fuß, Farbzeile (Bytes). */
-function build(id, [x0, y0, x1, y1], zoom, tower) {
+function build(id, [x0, y0, x1, y1], zoom, tower, day, k) {
   const t0 = performance.now();
   let list = [];
   for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
     for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
       for (const o of grid.get(cellKey(cx, cy)) || []) {
         if (o.tower && !tower) continue; // nach Saurons Fall
+        if (o.d && (STAGE_ZOOM[o.d.stage - 1] > k * 1.9 || !inDays(o.d, day))) continue; // kommt erst näher dran oder an anderen Tagen
         if (o.x >= x0 && o.x <= x1 && o.y >= y0 && o.y <= y1 && (o.tier < 4 || zoom > 6.6)) list.push(o);
       }
     }
@@ -183,13 +215,13 @@ function build(id, [x0, y0, x1, y1], zoom, tower) {
     parts.push([sk, p, ox, oy, k, late, row]);
   };
   for (const o of list) {
-    const late = o.tier >= 4 ? 2 : o.tier === 3 ? 1 : 0;
+    const late = o.late ?? (o.tier >= 4 ? 2 : o.tier === 3 ? 1 : 0);
     if (o.look) { // dieselbe Zeichnung wie in der Übersicht, an diesen Ort geschoben
       const q = o.look, k = o.scale / q.scale, up = (o.sort - q.sort) * 1024;
       q.parts ??= collectParts(q);
-      for (const p of q.parts) place(p.sk + up, p, o.x - q.x * k, o.y - q.y * k, k, late, q.row);
+      for (const p of q.parts) place(p.sk + up, p, o.x - q.x * k, o.y - q.y * k, k, late, q.row ?? o.row);
     } else {
-      for (const p of collectParts(o)) place(p.sk, p, 0, 0, 1, late, o.row);
+      for (const p of o.d ? (o.parts ??= collectParts(o)) : collectParts(o)) place(p.sk, p, 0, 0, 1, late, o.row);
     }
   }
   parts.sort((a, b) => a[0] - b[0]);
@@ -234,7 +266,7 @@ onmessage = async ({ data }) => {
     await ready;
     if (data.type === "build") {
       await new Promise((r) => setTimeout(r)); // neuere Anfragen vorlassen
-      if (data.id === latest) build(data.id, data.box, data.zoom, data.tower);
+      if (data.id === latest) build(data.id, data.box, data.zoom, data.tower, data.day, data.k);
     }
     if (data.type === "stamps") stamps(data.style);
   } catch (err) {

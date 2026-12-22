@@ -168,6 +168,15 @@ the Ring borders.
    python3 middle_earth_hud.py --map wikimedia
    ```
 
+### Working on the web map in four areas
+
+The web map is split into four areas (Eriador, Rhovanion, Rohan & Gondor, Mordor & the East), so several AI models can work in parallel. Each area has its own files in `web/js/areas/` and its own brief and log in `bereiche/` (German).
+
+- `python tools/bereiche.py start <area|alle>` creates a separate folder and branch per area next to this repo.
+- `python tools/bereiche.py pruefen <area>` checks that only the area's own files changed.
+- `/bereich.html?area=<area>` on the web map server shows all drawings of an area and checks their data.
+- If scattered details are missing after an update, run `python tools/web_export/export_ground.py` once.
+
 ## Automated test suite (Prüfstand)
 
 Run the full headless test suite (smoke test across all 3 map modes, fixed-state

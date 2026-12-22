@@ -41,6 +41,7 @@ import {
 } from "./map_styles.js";
 import { buildHeroFeatures } from "./hires_art.js";
 import { initHiresLayer } from "./hires_layer.js";
+import { STAGE_ZOOM } from "./hires_details.js";
 import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
 
 const BATTLE_ACTIVE_BEFORE_DAYS = 1.5;
@@ -169,6 +170,7 @@ function applyWarPhasePaint(phaseIndex, force = false) {
 
 function applyBaradDurVisibility(day, force = false) {
   if (!mapInstance) return;
+  appState.hiresStats?.dayChanged?.(day);
   const symbolsOn = Boolean(appState.layers?.symbols);
   const alive = Number(day ?? 0) < BARAD_DUR_FALL_DAY;
   const visible = symbolsOn && alive;
@@ -454,8 +456,14 @@ function pickHitFeature(point, useTouchBox = false) {
   const features = mapInstance.queryRenderedFeatures(bbox, { layers });
   if (!features || features.length === 0) return null;
 
+  // Entdeckungen liegen oft auf einem Ort und gehen vor, aber nur, wenn sie gerade zu sehen sind
+  const k = mapZoomToKarteZoom(mapInstance.getZoom(), getContainerWidth()), day = Number(appState.day ?? 0);
+  const shown = ({ properties: p }) => k >= STAGE_ZOOM[p.stage - 1] && day >= p.from && day < p.to;
+  const discovery = features.filter((f) => f.properties.detail && shown(f)).sort((a, b) => b.properties.stage - a.properties.stage)[0];
+  if (discovery) return discovery;
+
   for (const lid of INTERACTIVE_HIT_LAYERS) {
-    const match = features.find((f) => f.layer?.id === lid);
+    const match = features.find((f) => f.layer?.id === lid && !f.properties.detail);
     if (match) return match;
   }
   return null;
@@ -523,6 +531,12 @@ function handleMapClick(e) {
     }
   }
 
+  if (props.detail) {
+    setCountySelectedState(null);
+    bus.emit(EV.SELECT_FEATURE, { kind: "detail", data: props, lngLat: lngLatArr });
+    return;
+  }
+
   if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor") {
     const cityData = matchCityFromSymbol(props, { lng: lngLatArr[0], lat: lngLatArr[1] });
     setCountySelectedState(null);
@@ -550,6 +564,7 @@ function handleMapMouseMove(e) {
   }
 
   const hit = pickHitFeature(e.point, false);
+  if (canvas) canvas.title = hit?.properties.detail ? hit.properties[appState.lang === "en" ? "name_en" : "name_de"] : "";
 
   if (!hit) {
     clearCountyHover();
@@ -594,6 +609,8 @@ function handleMapMouseMove(e) {
   } else if (lid === "fundstuecke-points") {
     const item = lookupMaps.fundstuecke.get(props.id);
     bus.emit(EV.HOVER_FEATURE, item ? { kind: "fundstueck", data: item, x: e.point.x, y: e.point.y } : null);
+  } else if (props.detail) {
+    bus.emit(EV.HOVER_FEATURE, { kind: "detail", data: props, x: e.point.x, y: e.point.y });
   } else if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor") {
     bus.emit(EV.HOVER_FEATURE, {
       kind: "city",

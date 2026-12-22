@@ -744,6 +744,10 @@ function renderInfoCard(payload) {
     title = pickLocalized(data.name, lang) || (lang === "en" ? data.name_en : data.name_de) || "";
     body = pickLocalized(data.text, lang) || pickLocalized(data.description, lang) || "";
     if (regObj) meta.push([t("meta_region", lang), pickLocalized(regObj, lang)]);
+  } else if (kind === "detail") {
+    title = (lang === "en" ? data.name_en : data.name_de) || "";
+    body = (lang === "en" ? data.text_en : data.text_de) || "";
+    if (data.source) meta.push([t("meta_source", lang), data.source]);
   } else if (kind === "beacon") {
     const bCfg = world?.atmosphere?.beacons;
     kicker = pickLocalized(bCfg?.subtitle, lang) || t("kind_beacon", lang);

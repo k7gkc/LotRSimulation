@@ -18,6 +18,7 @@ Alle Ausgaben landen ausschließlich unter .mapcache/.
 import argparse
 import ast
 import copy
+import glob
 import json
 import math
 import os
@@ -193,9 +194,11 @@ def _compute_sea_distance_half(water_mask, max_dist=60):
 
 # --------------------------------------------------------------------------- Teil 1: Weiche Relief-Basiskacheln
 def _region_ground(shape, mode, seed):
-    """Erdfarbe je Gegend aus web/js/regions.json: RGB und Deckkraft in 1/8 Auflösung, Ränder verlaufen weich."""
-    with open(os.path.join(REPO_DIR, "web", "js", "regions.json"), encoding="utf-8") as f:
-        regions = [r for r in json.load(f)["regions"] if "ground" in r]
+    """Erdfarbe je Gegend aus web/js/areas/*/regions.json: RGB und Deckkraft in 1/8 Auflösung, Ränder verlaufen weich."""
+    regions = []
+    for path in sorted(glob.glob(os.path.join(REPO_DIR, "web", "js", "areas", "*", "regions.json"))):
+        with open(path, encoding="utf-8") as f:
+            regions += [r for r in json.load(f)["regions"] if "ground" in r]
     step = 8
     h, w = (shape[0] + step - 1) // step, (shape[1] + step - 1) // step
     x = (np.arange(w, dtype=np.float32) * step)[None, :]
@@ -2425,7 +2428,7 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         xy_of=lambda ft: proj.lnglat_to_data(*ft["geometry"]["coordinates"]),
         set_xy=lambda ft, x, y: ft["geometry"].update(coordinates=proj.data_to_lnglat(x, y)),
         sprite_json=os.path.join(SPRITES_DIR, "papier", "sprite@2x.json"),
-        places_js=os.path.join(REPO_DIR, "web", "js", "hires_places.js"),
+        places_js=[os.path.join(REPO_DIR, "web", "js", "hires_places.js"), *glob.glob(os.path.join(REPO_DIR, "web", "js", "areas", "*", "places.js"))],
         rivers=list(_load_lines("rivers.geojson")), roads=list(_load_lines("roads.geojson")),
         water_mask=water_mask, field_zones=field_zones, vine_spots=vine_spots, make_field=_make_field,
     )

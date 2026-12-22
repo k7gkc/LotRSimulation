@@ -1,0 +1,166 @@
+/** Benannte Orte, Bereich Nebelgebirge und Rhovanion. Aufbau und Koordinaten: siehe hires_places.js. */
+
+import { TONE as T, blob, chaikin, stroke, ribbon, lerp } from "../../hires_art.js";
+import {
+  TAU, offset, rect, oval, shape, line, MAT, ROOF, archRing, opening, flag, domeRing, tower, house,
+  smoke, tufts, water, pond, cliff, DARK_ROCK, crag, nature, column, ruinWall, path, fence, boat, bridge,
+} from "../../hires_kit.js";
+import { ravenhill } from "../../hires_small.js";
+
+function lothlorien(p) {
+  tufts(p, 0, 2, 20, 6.6);
+    const tree = (x, y, h, w, flet) => {
+    p.group(); p.add(0, T.SHADOW, oval(x + 1, y, w * 0.4, 0.8));
+    const tr = [[x - 1.7, y + 0.3], [x - 0.75, y - 2], [x - 0.55, y - h * 0.84], [x + 0.55, y - h * 0.84], [x + 0.75, y - 2], [x + 1.7, y + 0.3], [x, y - 0.4]];
+    shape(p, 0, T.MALL_BARK, tr); p.add(2, T.STONE, [[x + 0.15, y - 0.4], [x + 0.15, y - h * 0.84], [x + 0.55, y - h * 0.84], [x + 0.75, y - 2], [x + 1.7, y + 0.3]]);
+    for (const s of [-1, 1]) { line(p, 0, T.INK, [[x, y - h * 0.5], [x + s * w * 0.3, y - h * 0.72]], 0.8, 0.5); line(p, 1, T.MALL_BARK, [[x, y - h * 0.5], [x + s * w * 0.3, y - h * 0.72]], 0.5, 0.25); }
+    p.group();
+    const bl = [];
+    for (let i = 0; i < 11; i++) bl.push([x + (p.rng() - 0.5) * w * 0.85, y - h * (0.72 + p.rng() * 0.26), w * (0.17 + p.rng() * 0.08)]);
+    bl.sort((a, b) => a[1] - b[1]);
+    const rings = bl.map(([bx, by, r]) => chaikin(blob(bx, by, r, r * 0.72, 10, p.rng, 0.14), 1));
+    rings.forEach((r) => p.add(0, T.INK, offset(r, 0.25)));
+    rings.forEach((r) => p.add(1, T.MALL_M, r));
+    bl.forEach(([bx, by, r]) => { p.add(2, T.GOLD_D, chaikin(blob(bx + r * 0.25, by + r * 0.35, r * 0.6, r * 0.25, 9, p.rng, 0.15), 1)); p.add(3, T.MALL_L, chaikin(blob(bx - r * 0.22, by - r * 0.24, r * 0.52, r * 0.26, 9, p.rng, 0.18), 1)); });
+    for (let i = 0; i < 26; i++) { const lx = x + (p.rng() - 0.5) * w, ly = y - h * (0.62 + p.rng() * 0.4); p.add(4, i % 2 ? T.MALL_L : T.GOLD_D, [[lx, ly - 0.24], [lx + 0.16, ly], [lx, ly + 0.24], [lx - 0.16, ly]]); }
+    if (flet) {
+      for (const [f, fw] of flet) {
+        const fy = y - h * f;
+        p.group();
+        shape(p, 0, T.WHITE_D, chaikin([[x - fw, fy], [x + fw, fy], [x + fw * 0.8, fy + 0.7], [x - fw * 0.8, fy + 0.7]], 1), 0.2);
+        for (let i = 0; i <= 6; i++) p.add(2, T.WHITE, rect(x - fw + (i / 6) * fw * 2 - 0.07, fy - 0.8, x - fw + (i / 6) * fw * 2 + 0.07, fy));
+        p.add(2, T.WHITE, rect(x - fw, fy - 0.9, x + fw, fy - 0.75));
+        house(p, x, fy, fw * 1.05, 1.7, MAT.white, ROOF.blue, { gable: true, rh: 1.4, win: 0, door: 0 });
+        p.group(); for (const s of [-1, 1]) { p.add(0, T.GLOW, oval(x + s * fw * 0.8, fy + 1.5, 0.6, 0.6, 12)); p.add(1, T.WINDOW, oval(x + s * fw * 0.8, fy + 1.5, 0.24, 0.3, 9)); }
+      }
+    }
+    // Wendeltreppe
+    if (flet) { p.group(); for (let i = 0; i < 9; i++) { const yy = y - 1 - (i * h * flet[0][0]) / 10; line(p, 0, T.WHITE, [[x - 0.95, yy], [x + 0.95, yy - 0.9]], 0.24); } }
+  };
+  tree(-12.6, -3, 17, 10); tree(12.4, -3, 18, 10.6);
+  tree(-6.4, -0.6, 21, 11, [[0.42, 2.6]]); tree(8, 0, 19, 10.6, [[0.45, 2.5]]);
+  tree(0.6, 1.4, 27, 14, [[0.3, 2.8], [0.52, 3.6]]);
+  // Galadriels Spiegel
+  p.group();
+  shape(p, 0, T.STONE, [[-7.6, 6.4], [-7.2, 4.4], [-5.2, 4.4], [-4.8, 6.4]]); p.add(2, T.ROCK_D, [[-6, 6.4], [-6, 4.4], [-5.2, 4.4], [-4.8, 6.4]]);
+  p.group(); p.add(0, T.INK, oval(-6.2, 4.2, 2.4, 0.85)); p.add(1, T.STONE_L, oval(-6.2, 4.2, 2.15, 0.68)); p.add(2, T.WATER, oval(-6.2, 4.2, 1.7, 0.46)); p.add(3, T.FOAM, oval(-6.6, 4.1, 0.7, 0.13));
+  p.group(); for (let i = 0; i < 26; i++) { const x = -17 + p.rng() * 34, y = 2.6 + p.rng() * 4.6; p.add(0, i % 2 ? T.WHITE : T.GOLD, oval(x, y, 0.2, 0.17, 5)); }
+}
+
+function dolGuldur(p) {
+  cliff(p, [[-17, 4], [-13, -4], [-8, -9], [-2, -11], [6, -10], [12, -5], [17, 4]], 3, DARK_ROCK);
+  for (const [x, y, h, w] of [[-8.4, -5, 8, 3.2], [8.6, -5, 9, 3.4], [-4, -8, 11, 3.4], [4.6, -8, 9.6, 3.4]]) tower(p, x, y, w, h, MAT.dark, { roof: p.rng() < 0.6 ? ROOF.dark : null, roofH: 4.4, pointed: true });
+  tower(p, 0.4, -8, 5, 15.4, MAT.dark, { taper: 0.7, roof: null, win: 4, pointed: true });
+  p.group(); for (const s of [-1, 0, 1]) shape(p, 0, T.TOWER_M, [[0.4 + s * 1.3 - 0.5, -23], [0.4 + s * 1.3 + 0.5, -23], [0.4 + s * 2.1, -27 + Math.abs(s)]], 0.2); p.add(2, T.MIST, oval(0.4, -19, 2.6, 3)); p.add(3, T.GHOST, oval(0.4, -19.4, 0.6, 1));
+  ruinWall(p, -12, -2, -2.4, 4.6, MAT.dark, { arches: 3, pointed: true }); ruinWall(p, 1.6, 12.4, -2.2, 4.4, MAT.dark, { arches: 3, pointed: true, fall: true });
+  bridge(p, -5, 5, 1.4, 3, 3, MAT.dark, {});
+  p.group(); for (let i = 0; i < 9; i++) { const x = -14 + i * 3.4; line(p, 0, T.BARK_D, [[x, 4.4], [x + 1.4, 1.4], [x - 0.4, -1], [x + 0.8, -3.2]], 0.5, 0.12); } // Dornen
+  nature(p, "tree_mirkwood_1", -15.4, 5, 6, 9); nature(p, "tree_mirkwood_2", 15.6, 5, 6, 9); nature(p, "dead_tree_1", 9.4, 5.4, 4, 5.6);
+}
+
+function goblinTown(p) {
+  crag(p, -10, 2, 11, 21, "crag"); crag(p, 10, 2, 11, 23, "crag"); cliff(p, [[-14, 4], [-12, -7], [-5, -13], [4, -13.6], [11, -8], [14, 4]], 4);
+  p.group(); opening(p, 0, 0, 3.4, 15, 12.6, T.INK, false, T.ROCK_D);
+  p.group();
+  for (const [x0, y0, x1, y1] of [[-6.6, 0.4, 1, -1.6], [6.8, 1.4, -1.4, 0], [-5.6, -3.6, 4, -4.6], [5.4, -5.6, -1, -7.2]]) { line(p, 0, T.INK, [[x0, y0], [x1, y1]], 0.75); line(p, 1, T.BARK_L, [[x0, y0], [x1, y1]], 0.42); for (let i = 0; i < 7; i++) { const x = lerp(x0, x1, i / 6), y = lerp(y0, y1, i / 6); line(p, 0, T.BARK, [[x, y], [x + 0.2, y + 2.6]], 0.2); } }
+  for (const [x, y] of [[-4.6, -4], [3.4, -5], [-5.6, 0], [5.8, 1], [0, -0.8]]) { p.add(2, T.GLOW, oval(x, y - 1.1, 1.3, 1.3)); p.add(3, T.LAVA, [[x - 0.24, y - 0.6], [x, y - 1.9], [x + 0.24, y - 0.6]]); p.add(4, T.LAVA_H, [[x - 0.1, y - 0.6], [x, y - 1.3], [x + 0.1, y - 0.6]]); }
+  for (const [x, y, w] of [[-3, 3, 3], [2.6, 3.2, 3.2]]) house(p, x, y, w, 1.4, MAT.darkwood, ROOF.wood, { gable: true, rh: 1.6, win: 0 });
+}
+
+function elvenkingHalls(p) {
+  cliff(p, [[-18, 2], [-16, -8], [-9, -14], [0, -16], [9, -14.4], [16, -8], [18, 2]], 5);
+  for (const [x, y, w] of [[-14, -6, 6], [-7.6, -11.6, 6.4], [1, -13.4, 6.6], [9, -11.6, 6.4], [15, -5.6, 6]]) nature(p, "tree_leaf_1", x, y, w, w * 1.3);
+  p.group(); // Tor zwischen Baumsäulen
+  opening(p, 0, 0, 1.4, 6.4, 9.4, T.BARK_D, true, T.STONE_L); p.add(2, T.WINDOW, archRing(0, 1.4, 3.2, 6, true)); p.add(3, T.GLOW, archRing(0, 1.4, 5, 8, true));
+  p.group(); for (const s of [-1, 1]) for (const x of [4.4, 7.8, 11.2]) { column(p, s * x, 1.4, 1.2, 8.4 - x * 0.35, MAT.stone); for (const k of [-1, 1]) line(p, 1, T.BARK_L, [[s * x, 1.4 - 6 + x * 0.3], [s * x + k * 1.5, -7.4 + x * 0.35]], 0.5, 0.15); }
+  water(p, ribbon(chaikin([[-20, 4.6], [-7, 3.6], [6, 4.8], [20, 3.8]], 2, false), 3.8, 3.8), 0, 4.2, 17, 1.4);
+  bridge(p, -4, 4, 2.6, 2.6, 1, MAT.stone, { rise: 0.8 }); nature(p, "tree_mirkwood_1", -17, 7, 6, 9); nature(p, "tree_mirkwood_2", 17, 7, 6, 9);
+}
+
+function dwarvenGate(p, west) {
+  crag(p, -11, 1, 12, 22, "snow"); crag(p, 11, 1, 12, 24, "snow");
+  cliff(p, [[-14, 4], [-12, -9], [-6, -16], [2, -17], [9, -14], [13, -7], [14, 4]], 4);
+  if (west) {
+    p.group(); // Tür von Durin aus Ithildin zwischen zwei Stechpalmen
+    p.add(0, T.MIST, oval(0, -4, 6, 7.6)); p.add(1, T.INK, offset(archRing(0, 2.4, 7, 11.4), 0.25)); p.add(2, T.ROCK_D, archRing(0, 2.4, 7, 11.4));
+    const arc = (r, y) => Array.from({ length: 13 }, (_, i) => [-Math.cos((i / 12) * Math.PI) * r, y - Math.sin((i / 12) * Math.PI) * r]);
+    line(p, 3, T.FOAM, [[-3, 2.2], ...arc(3, -5.6), [3, 2.2]], 0.2); line(p, 3, T.FOAM, [[-2.4, 2.2], ...arc(2.4, -5.6), [2.4, 2.2]], 0.12); p.add(3, T.FOAM, rect(-0.06, -4.2, 0.06, 2.3));
+    for (const s of [-1, 1]) { line(p, 3, T.FOAM, [[s * 1.7, 2.2], [s * 1.6, -2], [s * 1.2, -4]], 0.2, 0.1); for (let i = 0; i < 6; i++) line(p, 3, T.FOAM, [[s * 1.6, -1.6 - i * 0.35], [s * (1.6 + Math.cos(i) * 0.6), -2.4 - i * 0.4]], 0.1, 0.05); }
+    for (let i = 0; i < 7; i++) p.add(3, T.FOAM, star(-1.5 + i * 0.5, -6.6 - Math.sin((i / 6) * Math.PI) * 0.8, 0.18)); p.add(4, T.FOAM, star(0, -2.6, 0.72, 8)); // sieben Sterne und Stern Feanors
+    nature(p, "tree_pine_1", -6.4, 3.4, 4.6, 9.6); nature(p, "tree_pine_2", 6.4, 3.4, 4.6, 9.6);
+    pond(p, 0, 6, 15, 2.7); p.group(); for (const x of [-8, 5.6, 9.6]) { line(p, 0, T.INK, [[x, 6.4], [x + 0.7, 4.4], [x - 0.2, 3.2], [x + 0.6, 2.4]], 0.75, 0.3); line(p, 1, T.GHOST_D, [[x, 6.4], [x + 0.7, 4.4], [x - 0.2, 3.2], [x + 0.6, 2.5]], 0.45, 0.12); } // Wächter im Wasser
+    return;
+  }
+  p.group(); // Osttor: Pfeilerhalle mit Treppe
+  shape(p, 0, T.STONE, [[-7.4, 2], [-7, -9], [-3, -12.6], [3, -12.6], [7, -9], [7.4, 2]]); p.add(2, T.ROCK_D, [[2, 2], [2, -12.6], [3, -12.6], [7, -9], [7.4, 2]]);
+  opening(p, 3, 0, 2, 5.4, 9.6, T.INK, false, T.STONE_L); p.add(5, T.GLOW, archRing(0, 2, 3, 5)); p.add(5, T.HATCH, rect(-6.6, -9.2, 6.6, -9)); for (let i = 0; i < 12; i++) p.add(5, T.INK, stroke(-5 + i * 0.9, -9.6, -4.6 + i * 0.9, -10.3, 0.13));
+  for (const s of [-1, 1]) { p.group(); shape(p, 0, T.STONE_L, [[s * 4.4, 2], [s * 4.5, -4], [s * 4, -6.4], [s * 5, -8.2], [s * 6.2, -6.4], [s * 6, -4], [s * 6.4, 2]], 0.2); p.add(2, T.ROCK_D, [[s * 4.7, -4.4], [s * 5.9, -4.4], [s * 5.7, -1.6], [s * 5.3, 0], [s * 4.9, -1.6]]); p.add(3, T.INK, rect(s * 5.1 - 0.5, -5.8, s * 5.1 + 0.5, -5.5)); } // Zwergenwächter
+  p.group(); for (let i = 0; i < 6; i++) shape(p, 0, i % 2 ? T.STONE : T.STONE_L, rect(-3.4 - i * 0.7, 2 + i * 0.62, 3.4 + i * 0.7, 2.6 + i * 0.62), 0.12);
+}
+
+function star(x, y, r, n = 5) {
+  return Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * TAU - Math.PI / 2, q = i % 2 ? r * 0.42 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; });
+}
+
+function dale(p) { // steht direkt im Gelände: kein Hügel, kein geschlossener Mauerring
+  tower(p, 0, -6, 3, 9.4, MAT.sand, { roof: ROOF.red, roofH: 4.4, lit: true, flag: T.GOLD });
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 5 + r; i++) { const x = (i - (4 + r) / 2) * 3.9 + (p.rng() - 0.5) * 0.8; if (r === 0 && Math.abs(x) < 1.6) continue; house(p, x, -5 + r * 2.6, 3.4, 2.4 + p.rng() * 0.6, p.rng() < 0.6 ? MAT.sand : MAT.white, p.rng() < 0.7 ? ROOF.red : ROOF.blue, { rh: 2, win: 2, gable: p.rng() < 0.45, chimney: p.rng() < 0.25 ? "smoke" : false, door: p.rng() - 0.5 }); }
+  for (const s of [-1, 1]) { // Stadtmauer nur nach vorn, in geraden Stücken
+    p.group(); shape(p, 0, MAT.sand.l, [[s * 2, 2], [s * 11.5, 0.4], [s * 11.5, 3.4], [s * 2, 5]]); p.add(2, MAT.sand.d, [[s * 2, 4.3], [s * 11.5, 2.7], [s * 11.5, 3.4], [s * 2, 5]]);
+    for (let i = 0; i < 7; i++) { const x = s * (3 + i * 1.3), y = 2 - (Math.abs(x) - 2) * 0.168; shape(p, 3, MAT.sand.l, rect(x - 0.35, y - 0.6, x + 0.35, y + 0.1), 0.12); }
+    tower(p, s * 12, 3.6, 2.3, 5, MAT.sand, { roof: ROOF.red, roofH: 2.4 });
+  }
+  tufts(p, 0, 5.4, 15, 9);
+  for (const s of [-1, 1]) tower(p, s * 2.2, 5.2, 2.2, 5, MAT.sand, { roof: ROOF.red, roofH: 2.6 }); p.group(); opening(p, 0, 0, 5, 2, 2.7, T.BARK_D, false, T.SAND_D);
+  p.group(); for (let i = 0; i < 9; i++) { const x = -8 + i * 2; line(p, 0, T.INK, [[x, -0.4], [x, 0.1]], 0.05); p.add(1, [T.ROOF_R, T.GOLD, T.ROOF_B][i % 3], [[x - 0.3, -0.4], [x + 0.3, -0.4], [x, 0.3]]); }
+}
+
+/** Pfahlstadt im Langen See: kein eigenes Wasser, die Pfähle stehen im See der Karte, ein Steg führt ans Westufer. */
+function laketown(p) {
+  const stilts = (x0, x1, y) => {
+    p.group();
+    for (let x = x0; x <= x1; x += 1.6) {
+      p.add(0, T.INK, rect(x - 0.17, y, x + 0.17, y + 1.7)); p.add(1, T.BARK_D, rect(x - 0.08, y, x + 0.08, y + 1.6));
+      line(p, 1, T.FOAM, [[x - 0.6, y + 1.8], [x + 0.7, y + 1.75]], 0.14, 0.05);
+    }
+    shape(p, 2, T.BARK_L, rect(x0 - 0.5, y - 0.35, x1 + 0.5, y + 0.25), 0.18);
+    for (let x = x0; x <= x1; x += 0.8) p.add(4, T.HATCH, rect(x, y - 0.35, x + 0.07, y + 0.25));
+  };
+  stilts(-5, 6, -4.4);
+  for (const [i, x] of [-3.8, 0.4, 4.6].entries()) house(p, x, -4.8, 3.6, i === 1 ? 4 : 2.6, MAT.wood, i % 2 ? ROOF.wood : ROOF.thatch, { rh: 2.6, win: 2, gable: i % 2 === 0, chimney: i === 2 ? "smoke" : false, beams: true });
+  stilts(-8, 8, 0.6);
+  for (const [i, x] of [-6.6, -2.4, 2.4, 6.4].entries()) house(p, x, 0.2, 3.6, 2.3 + p.rng() * 0.8, i % 2 ? MAT.wood : MAT.darkwood, i % 3 ? ROOF.wood : ROOF.thatch, { rh: 2.4, win: 2, gable: i % 2 === 1, beams: true });
+  p.group(); line(p, 0, T.INK, [[-8, 0.6], [-17, -0.4]], 0.9); line(p, 1, T.BARK_L, [[-8, 0.6], [-17, -0.4]], 0.55);
+  for (let x = -16; x < -8; x += 1.8) p.add(0, T.INK, rect(x - 0.12, 0, x + 0.12, 1.5));
+  boat(p, -2.4, 5, 0.5); boat(p, 5, 4.4, 0.45);
+}
+
+function carrock(p) {
+  water(p, chaikin([[-19, -3], [-6, -6], [8, -5.4], [19, -2], [18, 5], [5, 7.6], [-9, 7.4], [-19, 4]], 2), 0, 1, 15, 5);
+  cliff(p, [[-9, 4], [-9.6, -2], [-7, -8], [-6.4, -14], [-2, -17.4], [4, -17], [6.6, -12], [8, -5], [9.6, 0], [8.4, 4.4], [0, 6]], 1.4);
+  p.group(); for (let i = 0; i < 20; i++) { const f = i / 19, x = -6.4 + f * 9 + Math.sin(f * 6) * 1.2, y = 3.4 - f * 20; shape(p, 0, i % 2 ? T.STONE : T.STONE_L, rect(x, y, x + 1.7 - f * 0.6, y + 0.55), 0.1); }
+  p.group(); p.add(0, T.GRASS, chaikin(blob(0.8, -17.2, 4.6, 0.8, 14, p.rng, 0.12), 1)); nature(p, "bush_1", 3, -16.6, 2.6, 2.2); p.group(); for (let i = 0; i < 16; i++) p.add(0, T.FOAM, blob(-10 + p.rng() * 20, 4.6 + p.rng() * 1.8, 0.8, 0.25, 8, p.rng, 0.15)); nature(p, "rock_1", -13.6, 4, 3, 2.4); nature(p, "rock_2", 13.4, 4.4, 3.4, 2.6);
+}
+
+function beornsHouse(p) {
+  tufts(p, 0, 1.6, 19, 6.4);
+  for (const [x, y] of [[-15.6, -2], [-9.4, -4], [10, -4], [15.8, -2]]) nature(p, "tree_ancient_2", x, y, 6.4, 9.4);
+  house(p, 0, 0, 15, 4, MAT.darkwood, ROOF.thatch, { rh: 5, win: 5, beams: true, chimney: "smoke" });
+  p.group(); for (const s of [-1, 1]) { line(p, 0, T.INK, [[s * 5.8, -8.8], [s * 7.2, -11]], 0.8, 0.4); line(p, 1, T.BARK_L, [[s * 5.8, -8.8], [s * 7.1, -10.9]], 0.5, 0.2); }
+  for (const x of [-13.4, -10.8, 11, 13.6]) { p.group(); shape(p, 0, T.THATCH, domeRing(x, 2.6, 1.15, 2, 10), 0.18); for (const y of [0.9, 1.5, 2.1]) p.add(2, T.THATCH_D, rect(x - 0.95, y + 0.1, x + 0.95, y + 0.22)); p.add(3, T.INK, oval(x, 2.1, 0.28, 0.24, 8)); for (let i = 0; i < 4; i++) p.add(4, T.INK, oval(x + (p.rng() - 0.5) * 3.4, -0.2 - p.rng() * 1.6, 0.11, 0.09, 5)); } // Bienenkörbe
+  fence(p, -17, -2.6, 5.4, 1.3); fence(p, 2.6, 17, 5.4, 1.3); path(p, [[0, 0.2], [0.5, 3], [0, 8]], 1.4, 2); p.group(); for (let i = 0; i < 34; i++) p.add(0, [T.ROOF_R, T.WHITE, T.GOLD, T.ROOF_B][i % 4], oval((p.rng() - 0.5) * 32, 3.2 + p.rng() * 1.6, 0.2, 0.17, 5));
+}
+
+/** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
+export const PLACES = {
+  landmark_lothlorien: { draw: lothlorien, scale: 1.1, up: 27, down: 9 },
+  landmark_dol_guldur: { draw: dolGuldur, scale: 0.85, up: 27, down: 6 },
+  landmark_elvenking_halls: { draw: elvenkingHalls, scale: 0.8, up: 22, down: 7 },
+  landmark_dwarven_gate: { draw: (p, v, props) => dwarvenGate(p, /west/i.test(props.name_en || "")), scale: 0.72, up: 24, down: 8 },
+  landmark_goblin_town: { draw: goblinTown, scale: 0.62, up: 23, down: 4 },
+  landmark_dale: { draw: dale, scale: 0.42, up: 21, down: 6 },
+  landmark_laketown: { draw: laketown, scale: 0.6, up: 13, down: 6, half: 9 },
+  landmark_carrock: { draw: carrock, scale: 0.55, up: 19, down: 8 },
+  landmark_beorns_house: { draw: beornsHouse, scale: 0.55, up: 13, down: 8 },
+  "Ravenhill": { draw: ravenhill, scale: 0.36, up: 17, down: 4 },
+};

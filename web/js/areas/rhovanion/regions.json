@@ -1,0 +1,15 @@
+{
+  "regions": [
+    { "name": "Nebelgebirge Nord", "shapes": [[3700, 960, 120, 220]], "rock": "#7f8a9e", "leaf": "#3f6f55", "grass": "#8fa678" },
+    { "name": "Caradhras und Moria", "shapes": [[3690, 1270, 110, 105]], "rock": "#9a7d6c", "leaf": "#4f7450", "grass": "#a09a70" },
+    { "name": "Nebelgebirge Sued", "shapes": [[3580, 1450, 90, 90]], "rock": "#76867c", "leaf": "#456f4a", "grass": "#86a070" },
+    { "name": "Lorien", "shapes": [[3850, 1350, 90, 70]], "rock": "#a99f86", "leaf": "#a59b3e", "grass": "#d6c05e" },
+    { "name": "Braune Lande", "shapes": [[4240, 1480, 190, 100]], "rock": "#97836c", "leaf": "#8c7c48", "grass": "#ae966a", "ground": "#b99066" },
+    { "name": "Duesterwald Nord", "shapes": [[4120, 960, 170, 150]], "rock": "#5f6f6c", "leaf": "#2f6b4c", "grass": "#6b8c58" },
+    { "name": "Duesterwald Sued", "shapes": [[4110, 1230, 160, 120]], "rock": "#565260", "leaf": "#4b4a52", "grass": "#6e6c58" },
+    { "name": "Tal des Anduin", "shapes": [[3885, 1040, 70, 260]], "rock": "#94917e", "leaf": "#6da748", "grass": "#a0c660", "ground": "#a6cb6a" },
+    { "name": "Erebor und Thal", "shapes": [[4345, 880, 110, 100]], "rock": "#a5866a", "leaf": "#5d8046", "grass": "#b6b46c", "ground": "#c0a463" },
+    { "name": "Eisenberge", "shapes": [[4680, 860, 210, 90]], "rock": "#a06c54", "leaf": "#6f7f44", "grass": "#b0a266", "ground": "#bb8c68" },
+    { "name": "Graue Berge", "shapes": [[4120, 670, 380, 70]], "rock": "#666e7f", "leaf": "#44665c", "grass": "#93a08a" }
+  ]
+}

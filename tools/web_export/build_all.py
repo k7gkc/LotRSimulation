@@ -46,6 +46,7 @@ def main():
     t_all = time.perf_counter()
     if not args.skip_vectors:
         run_step("1/3 Vektoren", "export_vectors.py")
+        run_step("Bodenkarte", "export_ground.py")
     if not args.skip_relief:
         run_step("2/3 Relief & Sprites", "export_relief_and_sprites.py", ["--styles", args.styles])
     if not args.skip_world:
