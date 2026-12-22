@@ -129,6 +129,19 @@ export const FORMS = Object.freeze({
     crests: [[[-1, 0], [-0.68, 0.2], [-0.44, 0.46], [-0.21, 0.8], [0, 1], [0.17, 0.83], [0.42, 0.47], [0.66, 0.22], [1, 0]]],
     mirror: false, jag: 0.02, zig: 0.05, snow: { cap: 0.66, teeth: 0.1 }, marks: ["rockRibs", "ribs"], side: 0, hatch: 3,
   },
+  // Vorberge am Fuß des Erebor
+  spur: {
+    crests: [[[-1, 0], [-0.6, 0.4], [-0.3, 0.7], [0, 1], [0.24, 0.72], [0.5, 0.5], [0.76, 0.2], [1, 0]]],
+    jag: 0.03, zig: 0.05, marks: ["ribs"], side: 0, hatch: 1,
+  },
+  // Leuchtfeuer-Hügel von Anórien: einzelner, begehbarer Gipfel mit Matten
+  beacon: {
+    crests: [
+      [[-1, 0], [-0.7, 0.26], [-0.46, 0.5], [-0.3, 0.56], [-0.12, 0.96], [0.1, 1], [0.26, 0.7], [0.48, 0.52], [0.72, 0.22], [1, 0]],
+      [[-1, 0], [-0.66, 0.3], [-0.36, 0.66], [-0.12, 0.97], [0.1, 1], [0.34, 0.62], [0.56, 0.5], [0.78, 0.2], [1, 0]],
+    ],
+    zig: 0.05, meadow: 0.36, marks: ["ribs", "wood"], side: 0, hatch: 1,
+  },
   // Caradhras: ein einzelnes, grausames Horn, rot unter dem Schnee
   redhorn: {
     crests: [[[-1, 0], [-0.7, 0.24], [-0.5, 0.36], [-0.4, 0.58], [-0.2, 0.7], [-0.05, 0.96], [0.03, 1], [0.12, 0.78], [0.22, 0.52], [0.4, 0.44], [0.52, 0.22], [1, 0]]],
@@ -193,7 +206,7 @@ function summitsOf(pts) {
   return tops;
 }
 
-/** Zeichnet einen Berg. style: { form, tones, slim, tall }, o: { px, baseY, hw, H, rough } */
+/** Zeichnet einen Berg. style: { form, tones, slim, tall, bare (ohne Schnee und Wald) }, o: { px, baseY, hw, H, rough } */
 export function buildMassif(sink, sub, style, o, rng) {
   const form = FORMS[style.form], { px, baseY } = o, hw = o.hw * (style.slim ?? 1), H = o.H * (style.tall ?? 1);
   const acc = footed(sink, baseY + hw * 0.16, hw * 0.16 + H * 0.2);
@@ -247,7 +260,7 @@ export function buildMassif(sink, sub, style, o, rng) {
   }
 
   // Schnee
-  const snow = form.snow ?? {};
+  const snow = style.bare ? {} : form.snow ?? {};
   if (snow.cap) {
     const line = snow.cap + any(-0.05, 0.05), N = 26, us = Array.from({ length: N + 1 }, (_, i) => -1 + (2 * i) / N);
     let tooth = 1;
@@ -353,7 +366,7 @@ export function buildMassif(sink, sub, style, o, rng) {
       for (const [x, y] of trees) { const s = hw * any(0.07, 0.1); acc.add(sub + 6, TONE.PINE_D, [[x - s * 0.5, y], [x, y - s * 1.9], [x + s * 0.5, y]]); acc.add(sub + 7, TONE.PINE_M, [[x - s * 0.36, y - s * 0.12], [x, y - s * 1.6], [x - s * 0.02, y - s * 0.12]]); }
     },
   };
-  for (const m of form.marks) draw[m]();
+  for (const m of form.marks) if (!style.bare || m !== "wood") draw[m]();
 
   // Schraffur im Schatten und Lichtkante am Kamm
   for (let i = 0; i < form.hatch; i++) {
