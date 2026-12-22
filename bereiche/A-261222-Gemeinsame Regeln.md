@@ -54,7 +54,7 @@ Nur diese beiden Ordner: `web/js/areas/<bereich>/` und `bereiche/<nr>-<bereich>/
 - Keine Exporte starten (`tools/web_export/`): Alle vier Ordner teilen sich denselben Karten-Cache.
 - Fehlt im Baukasten etwas, als Hilfsfunktion in die eigene Datei schreiben und im Protokoll unter „Wünsche an das Gemeinsame“ nennen.
 - `ground` in `regions.json` wirkt erst nach einem Export. `rock`, `leaf` und `grass` wirken sofort.
-- Walddichte (`web/js/hires_forest.js`) und Bergformen (`web/js/ranges.js`) gelten für alle Bereiche. Keine Wälder mit Streu-Elementen auffüllen. Wünsche dazu ins Protokoll.
+- Walddichte (`web/js/hires_forest.js`) und Berge gelten für alle Bereiche. Jedes Gebirge hat eine eigene Form (`web/js/hires_mountains.js`), die Zuordnung steht in `web/js/ranges.js`. Keine eigenen Gebirge zeichnen, sondern Orte, Wege und Spuren darin. Keine Wälder mit Streu-Elementen auffüllen. Wünsche dazu ins Protokoll.
 - Namenlose Dörfer (`web/js/hires_peoples.js`, `hires_elves.js`) und Figuren (`web/js/hires_figures.js`) haben eine gemeinsame Rückfallfassung. Nicht dort ändern, sondern im eigenen Bereich eigene zeichnen: `SMALL` in `places.js`. Benannte Orte zeichnet weiter der Bereich.
 - Kein Eintrag im `CHANGELOG.md`. Den schreibt der Zusammenführer aus den Protokollen, sonst gibt es vier Konflikte.
 - Committen auf dem eigenen Branch ist erwünscht. Nicht pushen, nicht mergen, keine PRs.

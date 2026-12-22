@@ -13,7 +13,8 @@
  */
 
 import { dataToLngLat } from "./proj.js";
-import { rangeAt } from "./ranges.js";
+import { HEROES, rangeAt } from "./ranges.js";
+import { FORMS, buildMassif } from "./hires_mountains.js";
 
 // ---------------------------------------------------------------------------------------------- Töne
 export const TONE = Object.freeze({
@@ -159,7 +160,7 @@ function centroid(pts) {
 const NIB = 0.6; // Federbreite: Anteil der in den Zeichnungen angegebenen Konturstärke
 
 /** Umriss um eine Federbreite nach außen. */
-function grow(pts, width) {
+export function grow(pts, width) {
   const d = width * NIB;
   const [cx, cy] = centroid(pts);
   return pts.map(([x, y]) => {
@@ -250,7 +251,7 @@ export function placeFx(f, y, scale) {
 export const itemKey = (sub, tone, f) => (f ? f.id : 0) * 1e7 + sub * 64 + tone;
 
 /** Stift, dessen Striche alle unten auslaufen: So wachsen Berge und Hügel aus dem Gelände. */
-const footed = (acc, y, len) => {
+export const footed = (acc, y, len) => {
   const f = fx({ foot: { y, len } });
   return { add: (sub, tone, ring) => acc.add(sub, tone, ring, f) };
 };
@@ -300,20 +301,11 @@ const MTN_KINDS = {
   grim: { rough: 0.2, exp: 1.0, snow: true, tones: "grim", round: false, meadow: false, ledges: true },
 };
 
-function mountainKindFromSprite(sprite) {
-  if (sprite.startsWith("mtn_snow") || sprite === "mtn_caradhras" || sprite === "mtn_erebor") return "snow";
-  if (sprite.startsWith("mtn_sharp")) return "sharp";
-  if (sprite.startsWith("mtn_crag") || sprite === "detail_alpine_crag") return "crag";
-  if (sprite.startsWith("mtn_round")) return "round";
-  if (sprite === "mtn_gundabad") return "grim";
-  if (sprite.startsWith("mtn_mordor")) return "mordor";
-  return "sharp";
-}
-
+/** Einzelner Berg in einfacher Form, für Kulissen hinter Orten und die Leuchtfeuer. Gebirge: hires_mountains.js. */
 export function buildPeak(sink, subBase, o, rng) {
-  const K = { ...MTN_KINDS[o.kind], ...o.style };
+  const K = MTN_KINDS[o.kind];
   const { px, baseY } = o;
-  const hw = o.hw * (K.slim ?? 1), H = (baseY - o.topY) * (K.tall ?? 1), topY = baseY - H;
+  const { hw, topY } = o, H = baseY - topY;
   const acc = footed(sink, baseY + hw * 0.16, hw * 0.16 + H * 0.2);
   const rough = K.rough * (o.rough || 1);
   const mord = K.tones === "mordor";
@@ -321,7 +313,6 @@ export function buildPeak(sink, subBase, o, rng) {
     rock: [TONE.ROCK_M, TONE.ROCK_D, TONE.ROCK_L],
     grim: [TONE.ROCK_D, TONE.MORD_M, TONE.ROCK_M],
     mordor: [TONE.MORD_M, TONE.MORD_D, TONE.MORD_M],
-    ash: [TONE.ASH, TONE.MORD_M, TONE.STONE],
   }[K.tones];
 
   // Flanken
@@ -336,7 +327,7 @@ export function buildPeak(sink, subBase, o, rng) {
     if (K.ledges && i % 2 === 0) y += H * 0.05 * (rng() - 0.2);
     L.push([x, y]);
   }
-  const peak = [px + (rng() - 0.5) * hw * 0.12 + hw * (K.lean ?? 0), topY];
+  const peak = [px + (rng() - 0.5) * hw * 0.12, topY];
   L.push(peak);
   let R = [];
   for (let i = nR; i >= 1; i--) {
@@ -349,7 +340,6 @@ export function buildPeak(sink, subBase, o, rng) {
   }
   const footR = [px + hwR, baseY];
   if (K.round) {
-    if (K.dome) L.splice(-1, 1, [peak[0] - hw * K.dome, topY + H * 0.07], [peak[0] - hw * K.dome * 0.2, topY], [peak[0] + hw * K.dome * 0.8, topY + H * 0.05]);
     const line = chaikin(L.concat(R, [footR]), 2, false).slice(0, -1);
     let top = 0;
     line.forEach((p, i) => { if (p[1] < line[top][1]) top = i; });
@@ -423,7 +413,7 @@ export function buildPeak(sink, subBase, o, rng) {
 
   // Schneekappe
   if (K.snow) {
-    const yS = topY + H * ((K.snowLine ?? 0.30) + rng() * 0.14);
+    const yS = topY + H * (0.3 + rng() * 0.14);
     const xl = xAtY(L, yS), xr = xAtY([peak].concat(R), yS);
     const teeth = [];
     const nT = 4 + ((rng() * 3) | 0);
@@ -444,16 +434,6 @@ export function buildPeak(sink, subBase, o, rng) {
     const termAbove = term.filter((p) => p[1] < yS).reverse();
     sRing.push(...termAbove);
     acc.add(subBase + 5, TONE.SNOW_S, sRing);
-  }
-
-  // Gesteinsschichten: leicht geneigte Bänder von Flanke zu Flanke, in der Mitte unterbrochen
-  for (let i = 0; i < (K.bands ?? 0); i++) {
-    const yb = topY + H * (0.3 + (0.52 * (i + 0.5)) / K.bands + (rng() - 0.5) * 0.05), tilt = H * 0.05;
-    const xl = xAtY(L, yb), xr = xAtY([peak].concat(R, [footR]), yb), gap = 0.3 + rng() * 0.4;
-    for (const [a, b] of [[0.05, gap - 0.06], [gap + 0.06, 0.95]]) {
-      const at = (f, d = 0) => [lerp(xl, xr, f), yb + tilt * (f - 0.5) + d];
-      acc.add(subBase + 6, TONE.HATCH, ribbon([at(a), at((a + b) / 2, H * 0.012), at(b)], hw * 0.03, hw * 0.05));
-    }
   }
 
   // Lava-Risse für Mordor-Gebirge
@@ -483,24 +463,15 @@ export function buildPeak(sink, subBase, o, rng) {
 
 export const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
 function buildMountain(acc, obj, rng) {
-  const kind = obj.big && obj.sprite.startsWith("mtn_crag") ? "grim" : mountainKindFromSprite(obj.sprite); // Dwimorberg
-  const { x: cx, y: cy, w, h } = obj;
-  const style = obj.big ? undefined : rangeAt(cx, cy)?.style;
-  const baseY = cy + h * MTN_FOOT;
-  const H = h * 0.9;
-  const nPk = obj.big ? 3 : 1 + (rng() < 0.55 ? 1 : 0) + (rng() < 0.22 ? 1 : 0);
-  const main = { kind, style, px: cx + (rng() - 0.5) * w * 0.14, topY: baseY - H * (0.92 + rng() * 0.08), baseY, hw: w * (0.34 + rng() * 0.08), rough: 1 };
-  const side = [];
-  for (let i = 1; i < nPk; i++) {
-    const dir = i % 2 ? -1 : 1;
-    side.push({
-      kind, style, px: main.px + dir * w * (0.22 + rng() * 0.14), topY: baseY - H * (0.46 + rng() * 0.26),
-      baseY: baseY - h * 0.03, hw: main.hw * (0.6 + rng() * 0.2), rough: 1.1,
-    });
+  const { x: cx, y: cy, w, h, sprite } = obj, range = rangeAt(cx, cy, sprite).style, hero = obj.big ? HEROES[sprite] : null;
+  const style = hero ?? range, neighbour = FORMS[range.form].side;
+  const baseY = cy + h * MTN_FOOT, H = h * 0.9, px = cx + (rng() - 0.5) * w * 0.14, hw = w * (0.38 + rng() * 0.08);
+  const nSide = hero ? 2 : (rng() < neighbour ? 1 : 0) + (rng() < neighbour * 0.3 ? 1 : 0);
+  for (let i = 0; i < nSide; i++) { // Nebengipfel in der Form des Gebirges
+    const dir = i % 2 ? 1 : -1;
+    buildMassif(acc, i * 8, range, { px: px + dir * w * (0.24 + rng() * 0.14), baseY: baseY - h * 0.03, hw: hw * (0.56 + rng() * 0.2), H: H * (0.44 + rng() * 0.24) }, rng);
   }
-  let sub = 0;
-  for (const s of side) { buildPeak(acc, sub, s, rng); sub += 8; }
-  buildPeak(acc, sub, main, rng);
+  buildMassif(acc, nSide * 8, style, { px, baseY, hw, H: H * (0.92 + rng() * 0.08) }, rng);
 }
 
 // ---------------------------------------------------------------------------------------------- Hügel
@@ -1027,7 +998,7 @@ function buildErebor(acc, o, rng) {
   const peak = (sub, dx, dy, hw, H, kind = "snow") => buildPeak(acc, sub, { kind, px: x + dx * u, topY: f + (dy - H) * u, baseY: f + dy * u, hw: hw * u, rough: 0.9 }, rng);
   peak(0, -14, -3, 11, 17, "sharp");
   peak(8, 14, -3, 11, 16, "sharp");
-  peak(16, 0, -1, 17, 35);
+  buildMassif(acc, 16, { form: "lone" }, { px: x, baseY: f - u, hw: 19 * u, H: 35 * u }, rng);
   peak(24, -9.5, 1.5, 6.5, 13, "crag");
   peak(32, 10, 1.5, 6.5, 12, "crag");
   const g = (pts) => pts.map(([a, b]) => [x + a * u, f + b * u]);

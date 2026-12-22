@@ -41,6 +41,22 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.19.0 (2026-12-23) Jedes Gebirge mit eigener Gestalt
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Gebirge und einzelne Berge wirken zu gleich, vor allem die dunklen waagerechten Streifen in den Blauen Bergen stören. Die Gebirge sollen sich klar unterscheiden, als Aufgabe der gemeinsamen Grundlage. Die Modelle arbeiten weiter an den Elementen ihrer Bereiche.
+- **Warum:** Alle Gebirge nutzten dieselbe Pyramide mit anderen Maßen und Farben.
+- **Änderung:**
+  - Neu `web/js/hires_mountains.js`: 17 Formen mit eigenen Kammlinien, eigenem Schnee und eigener Zeichnung des Gesteins. Blaue Berge: abgetragene Rücken mit Rinnen. Angmar: gekrümmte Klauen. Nebelgebirge Nord: vergletscherte Hörner. Moria: Pfeiler mit Klüften. Nebelgebirge Süd: niedrig und bewaldet. Graue Berge: zerborsten mit Schutt. Eisenberge: stumpfe Kuppen mit Rostfahnen. Weißes Gebirge: helle Grate mit Schneefeldern. Emyn Muil: gekippte Platten. Aschengebirge: Nadeln über Asche. Schattengebirge: schwarze Klingen. Orocarni und der Süden: rote, geriefte Wände.
+  - Caradhras, Gundabad, Dwimorberg und Erebor haben je eine eigene Gestalt.
+  - `web/js/ranges.js`: ordnet nur noch Umriss und Form zu. Neu sind Schattengebirge und die Berge des Düsterwalds. Außerhalb der Umrisse entscheidet die Himmelsrichtung.
+  - `bereiche/A-261222-Gemeinsame Regeln.md`: Berge gehören zur Grundlage.
+- **Entfernt oder reduziert:** die waagerechten Gesteinsstreifen. Im Schattengebirge gibt es viel weniger Lava-Risse.
+- **Geprüft:** alle Formen auf einer Probeseite, auf der Karte in Farbe alle genannten Gebirge, in Papier zwei Ausschnitte, in Nacht einer. `tools/pruefen.py` 4/4. Schaukasten mit den Inhalten der Modelle in einer Testkopie: Eriador unverändert, Rhovanion ein Hinweis weniger und weiter die zwei bekannten Fehler, Gondor ein neuer Hinweis (`gondor-pukel-maenner`, 46 % sichtbar).
+- **Offen:** Mancher Berg am Rand eines Gebirges hat noch die Ersatzform oder die Grundfarbe, etwa im Osten der Eisenberge, weil die Farbumrisse in den Bereichsordnern liegen. Leuchtfeuer-Gipfel, Schicksalsberg und Hügel sind unverändert. Die Bereichsordner haben den Stand noch nicht.
+
+---
+
 ## v2.18.0 (2026-12-22) Mehr Mittelerde: Stilleitfaden, Dörfer nach Volk, eigene Handschrift je Modell
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

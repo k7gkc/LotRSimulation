@@ -156,7 +156,7 @@ function lookGroup(o) {
   if (o.big || o.draw || o.elven) return `einzeln ${o.x} ${o.y}`;
   const kind = o.sprite.replace(/_?\d+$/, "");
   const wind = kind === "dune" ? Math.round(duneWind(o.x, o.y) * 4) : 0;
-  const range = /^mtn_/.test(kind) ? rangeAt(o.x, o.y)?.name : "";
+  const range = /^mtn_/.test(kind) ? rangeAt(o.x, o.y, kind).name : "";
   return [kind, range, o.wasteland ? "m" : o.arid ? "a" : "", Math.floor(o.row / SHADES), wind].join("|");
 }
 
