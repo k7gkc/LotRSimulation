@@ -13,6 +13,7 @@ Lies zuerst vollständig:
 2. bereiche/A-261222-Gemeinsame Regeln.md
 3. bereiche/4-mordor/A-261222-Auftrag Mordor Rhun und Harad.md
 4. web/js/areas/README.md
+5. bereiche/A-261222-Ideen aus der Mod-Karte.md, Abschnitt 4, als Anregung
 
 Du änderst nur web/js/areas/mordor/ und dein Protokoll in bereiche/4-mordor/.
 Halte dich an den Ablauf in Abschnitt 6 der Regeln: erst Plan ins Protokoll, dann die Probe mit 6 Entdeckungen und 1 Streu-Element. Zeig mir danach drei Bilder und warte auf meine Antwort.

@@ -41,6 +41,15 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.16.2 (2026-12-22) Ideenliste aus der Mod-Karte, Klick auf Zeichen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die CK3-Mod-Karte noch einmal als Inspiration durchsehen und die Ideen an die vier Bereiche geben, damit die Karte abwechslungsreicher wird.
+- **Warum:** Helium meldete im Protokoll von Bereich 1, dass bei Bruchtal statt der Entdeckung das Fenster des Ortes erscheint. Ursache: Auf Elronds Ratsrund steht das Zeichen der Gefährten. Der Klick galt dem Zeichen, das alte Fenster blieb aber stehen und sah wie die Antwort aus.
+- **Änderung:** Ein Klick auf ein Zeichen schließt die offene Info-Karte (`web/js/map_engine.js`). Neu ist `bereiche/A-261222-Ideen aus der Mod-Karte.md` mit Ideen je Bereich, Stelle, Art und Quelle, dazu Spielregeln für eine Ideenrunde. Gemeinsame Regeln und die Startprompts von Bereich 3 und 4 verweisen darauf.
+- **Geprüft:** Klick auf Ort und danach auf das Zeichen bei Bruchtal: Fenster schließt, Kamera folgt. Im Ordner von Bereich 1 öffnen Schmieden von Andúril, Elbenlaternen und Ratsrund die richtige Karte. Alle Stellen der Ideenliste liegen im genannten Bereich. `tools/pruefen.py --skip-bilder`: 4 von 4 bestanden.
+- **Offen:** Die Ideen stützen sich auf die Objektdaten des Mods, nicht auf einen Rundgang im Spiel. Die Angaben zur Quelle sind ein erster Hinweis. Ob an jeder Stelle Platz ist, prüft das Modell des Bereichs. Felsformen, Baumarten, Stromschnellen und Nebel je Gegend sind Wünsche an die Basis und noch nicht gebaut.
+
 ## v2.16.1 (2026-12-22) Kleinere Info-Karten
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
