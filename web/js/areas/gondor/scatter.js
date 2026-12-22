@@ -62,20 +62,25 @@ function laurel(p, v) {
   for (let i = 0; i < 5; i++) p.add(3, v % 3 ? T.WHITE : T.GOLD, oval((p.rng() - 0.5) * 4, (p.rng() - 0.3) * 0.8, 0.14, 0.12, 5));
 }
 
-/** Schafe in Lamedon, in kleinen Trupps. */
+/** Schafe auf der Weide, von der Seite: zottiges Vlies, langer dunkler Kopf, dünne Beine. */
 function sheep(p, v) {
   const one = (x, y, s, graze) => {
+    const at = (pts) => pts.map(([a, b]) => [x + a * s, y + b]);
     p.group();
-    for (const d of [-0.7, -0.35, 0.45, 0.75]) line(p, 0, T.BARK_D, [[x + d * s, y - 0.7], [x + d * s, y]], 0.2);
-    shape(p, 1, T.WHITE_D, blob(x, y - 1.2, 1.25, 0.75, 9, p.rng, 0.16), 0.1);
-    p.add(2, T.SHADOW, chaikin([[x - 0.8, y - 0.8], [x + 0.9, y - 1], [x + 0.5, y - 0.55], [x - 0.6, y - 0.55]], 1));
-    const hx = x + s * 1.35, hy = graze ? y - 0.5 : y - 1.8;
-    shape(p, 3, T.BARK, oval(hx, hy, 0.42, 0.36, 8), 0.08);
+    for (const [a, k] of [[-0.75, -0.08], [-0.45, 0.04], [0.5, -0.04], [0.8, 0.08]]) line(p, 0, T.BARK_D, at([[a, -0.8], [a + k, -0.4], [a + k * 0.4, 0]]), 0.17, 0.1);
+    const fleece = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2, r = i % 2 ? 1 : 0.87; return [Math.cos(a) * 1.3 * r, -1.25 + Math.sin(a) * 0.74 * r]; });
+    shape(p, 1, T.WHITE_D, at(fleece), 0.09);
+    p.add(3, T.SHADOW, at(chaikin([[-1.15, -1.05], [0, -0.95], [1.15, -1.1], [0.7, -0.62], [-0.6, -0.6]], 1)));
+    const head = graze
+      ? [[1.05, -1.3], [1.45, -1.05], [1.85, -0.45], [1.72, -0.22], [1.45, -0.3], [1.05, -0.8]]
+      : [[0.95, -1.55], [1.25, -2.05], [1.55, -2.15], [2.02, -1.85], [1.92, -1.65], [1.52, -1.65], [1.3, -1.25]];
+    shape(p, 4, T.BARK_D, at(head), 0.05);
+    line(p, 6, T.BARK_D, at(graze ? [[1.3, -1.1], [1.05, -0.85]] : [[1.42, -2.05], [1.12, -2.12]]), 0.16, 0.05);
   };
   const s = v % 2 ? 1 : -1;
-  one(0, 0, s, v % 3 === 0);
-  if (v % 3) one(-3 * s, 0.7, s, v % 3 === 1);
-  if (v % 4 === 1) one(1.4 * s, 1.6, -s, true);
+  one(0, 0, s, v % 3 !== 1);
+  if (v % 3) one(-3 * s, 0.7, s, v % 3 === 2);
+  if (v % 4 === 1) one(1.4 * s, 1.7, -s, true);
 }
 
 /** Möwen über der Brandung. */
@@ -95,6 +100,6 @@ export const SCATTER = [
   { id: "gondor-findlinge", stage: 3, every: 26, scale: 0.8, up: 2.6, half: 4, shapes: [[3960, 1650, 90, 66], [3830, 1668, 80, 36]], variants: 8, draw: boulders },
   { id: "gondor-schilf", stage: 3, every: 14, scale: 0.8, up: 4.2, half: 5, shapes: [[3930, 1716, 70, 30], [4006, 1744, 46, 30], [4048, 1776, 26, 24]], variants: 10, draw: reeds },
   { id: "gondor-lorbeer", stage: 3, every: 17, scale: 0.8, up: 7.2, half: 2.5, shapes: [[4172, 1860, 26, 80], [4166, 1960, 36, 70], [4166, 1748, 18, 36]], variants: 12, draw: laurel },
-  { id: "gondor-schafe", stage: 3, every: 24, scale: 0.75, up: 2.4, half: 5, shapes: [[3752, 1868, 62, 30], [3832, 1900, 56, 34]], variants: 12, draw: sheep },
+  { id: "gondor-schafe", stage: 3, every: 24, scale: 0.95, up: 2.4, half: 5, shapes: [[3752, 1868, 62, 30], [3832, 1900, 56, 34]], variants: 12, draw: sheep },
   { id: "gondor-moewen", stage: 2, every: 24, scale: 0.9, up: 6, half: 5, shapes: [[3566, 2066, 44, 30], [3640, 2076, 60, 24], [3766, 2096, 70, 22], [3930, 2112, 46, 22]], variants: 10, draw: gulls },
 ];

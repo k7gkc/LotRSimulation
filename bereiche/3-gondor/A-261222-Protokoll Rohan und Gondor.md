@@ -8,6 +8,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 |---|---|---|---|
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. 23:22 | 22.12. 23:30 | Plan und Probe |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:19 | Ausbau, Stil-Umbau, Prüfung |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 00:25 | 23.12. 00:57 | Korrekturrunde nach Review |
 
 ## Plan
 
@@ -97,7 +98,7 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 |---|---|---|
 | Reis des Weißen Baums im Schnee | 4080, 1896 | am Hang über Minas Tirith |
 | Ein Drúedain sieht zu | 4058, 1836 | zwischen Bäumen im Drúadan-Wald |
-| Gollum mit Fisch (Tag 167 bis 169) | 4177, 1816 | in Ithilien, nur im Zeitfenster |
+| Gollum mit Fisch (Tag 167 bis 169) | 4169.5, 1790 | am verbotenen Weiher, nur im Zeitfenster |
 
 ## Handschrift
 
@@ -110,6 +111,14 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 **Übernahme von `ck3-karte` v2.19.0 (23.12., auf Wunsch des Nutzers).** Stilleitfaden, gemeinsame Figuren und die neuen Bergformen übernommen; die eigenen Dörfer (`SMALL`) sind jetzt auf der Karte. Konflikt nur in `places.js` beim Argonath. Meine alte Fassung wirkte neben der neuen Basis klotzig, deshalb neu gezeichnet: schlanke Könige, beide heben wie im Buch die linke Hand. Der Nutzer meldete während der Übernahme, dass Minas Tirith nicht mehr zur Bergkette passt und rechts dahinter ein Berg steht: Mindolluin neu in der Form des Weißen Gebirges gezeichnet, nur noch westlich, mit Ausläufer bis an die Kette. Dafür verschoben: Weißer Baum (vor dem Berg, südwestlich), Roter Pfeil (südlich der Stadt), Púkel-Männer (waren seit den neuen Bergen halb verdeckt, jetzt am Weg unter Edoras).
 
 **Übernahme von `ck3-karte` v2.20.0 (23.12., auf Wunsch des Nutzers).** Den Merge (`beb2326`) hat die Zusammenführer-Sitzung (Claude Opus 5.6) selbst in diesem Arbeitsordner gemacht, während ich ihn gerade beginnen wollte; er entsprach der angekündigten Auflösung. **Nicht meine Handschrift:** die Pfade der Toten (`ghostGate`) und die Gipfel von Helms Klamm stammen aus der Grundlage. Von mir danach: Schaukasten, Rammas Echor etwas nach Norden, Reis des Weißen Baums auf 4080, 1896 (war zu 59 % verdeckt); Minas Tirith, Pfade der Toten, Helms Klamm und Argonath in Papier angesehen.
+
+**Korrekturrunde nach Review (23.12.).** Review des Zusammenführers zum Stand `ba18981`, laut Weitergabe vom Nutzer freigegeben.
+
+- Standorte: Grond kleiner und auf den Pelennor westlich des Anduin (4123, 1869). Der Rote Pfeil an die Nordstraße (4112, 1847), Tag 166 bis 168, mit Schimmel, weil das dunkle Pferd nachts verschwand. Weißer Baum und Heilergarten sind jetzt im Stadtbild gezeichnet (Brunnenhof mit dunkler Nische, sechster Ring). Die Grotten sind das Höhlentor in Helms Klamm. Der Weiher liegt am Fuß des Falls von Henneth Annûn, ohne Gollum; Gollum sitzt jetzt am Rand dieses Weihers (4169.5, 1790).
+- Neu gezeichnet: Éowyn, der Drúadan-Mann, Gollum mit Fisch, die Eulen, die Schafe, das Reis; Dol Amroth, Pelargir und das Entthing als eigene Fassungen; vier Anlagen für Gondors Dörfer (Gehöft, Weiler am Weg, Terrassenhof, selten ein Wachturm).
+- Texte: Weißer Baum (abgestorben unter den Truchsessen), Halifirien-Zeichnung als niedriger Hügel mit schwarzem Stein, Quelle der Fischer am Ethir Buch V Kapitel 1, Sätze bei Kaninchen, Furten-Grab und Fohlenkoppel. Nachgeschlagen (Web): Grabhügel mit Stein und Tod des Baums unter Belecthor II. Kapitel V,1 für die Fischer ließ sich nicht nachschlagen, das bleibt aus dem Gedächtnis.
+- `placeAnchor` aus der Vorgabe gibt es weder in der README noch im Code. Stattdessen haben Weißer Baum, Heilergarten und Grotten eine leere Zeichnung (`inPlace`), also nur eine Klickfläche. Im Schaukasten sind ihre drei Karten deshalb leer.
+- Beim Setzen gemerkt: benannte Orte werden 8 Daten-Pixel unter ihrer Koordinate gezeichnet (`GROUND_DY` in `hires_places.js`).
 
 ## Entscheidungen
 
@@ -143,13 +152,15 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 
 ## Prüfung
 
+Stand nach der Korrekturrunde.
+
 | Prüfung | Ergebnis |
 |---|---|
 | Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
 | `tools/bereiche.py pruefen gondor` | 0 Probleme |
-| `tools/pruefen.py` | 5 von 5 bestanden, auch nach v2.19.0; nach v2.20.0 einmal 4 von 5 (ein Zoom-Bild 71 ms statt höchstens 50), zwei Wiederholungen ohne Prüfbilder 4 von 4 (Höchstwert 18 ms) |
-| Auf der Karte angesehen | alle 49 bei 10× in Papier, Farbe und Nacht als Ausschnitte von 240 × 170 Pixeln; alle 49 öffnen die Info-Karte |
-| Nicht geprüft | Info-Karten auf Englisch; Streu-Elemente nur stichprobenartig angesehen; das Erscheinen der Stufen beim Zoomen nicht als Bewegung; Calembel, Ethring, Linhir nur in Papier bei 8×; nach der Übernahme nur Minas Tirith, Argonath, Edoras mit Umgebung erneut angesehen, die übrigen 49 Fundorte nicht noch einmal mit den neuen Bergen (nur die Sichtbarkeitsprüfung); die eigenen Dörfer nur beiläufig; die Zeichnungen nicht von einer zweiten Person gegen den Stilleitfaden geprüft |
+| `tools/pruefen.py` | 5 von 5 bestanden |
+| Auf der Karte angesehen | Die geänderten Stellen bei 10× in Papier, Farbe und Nacht als kleine Ausschnitte; die Klickflächen von Weißem Baum, Heilergarten und Grotten öffnen ihre Karte |
+| Nicht geprüft | Die Ansicht in doppelter Pixeldichte (der eingebaute Browser zeigt 1×, Feinheiten sind dort kaum zu beurteilen, das geschah in einer Großansicht); Info-Karten auf Englisch; die unveränderten Fundorte wurden nicht erneut angesehen |
 
 ## Selbstbewertung
 
@@ -172,6 +183,7 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 - Streu-Elemente, die Bäume aus dem Export verdrängen dürfen (`clear` für `SCATTER`). Ohne das bleibt Isengarts Kahlschlag dünn.
 - Ein heller Nebel- oder Gischtton. `MIST` ist grünes Geisterlicht.
 - Die Sichtbarkeitsprüfung sollte die Leuchtfeuer-Berge als Verdeckung zählen.
+- Eine Entdeckung, die nur Klickfläche ist (`placeAnchor`), und eine Angabe in der README, dass Orte 8 Pixel tiefer gezeichnet werden.
 - Unter dem Nen Hithoel verdecken Berge den Anduin; der Lauf wirkt dort unterbrochen.
 - Die Prüfung meldet nicht, wenn etwas zwar frei, aber zu klein oder zu ähnlich zum Umfeld ist.
 
@@ -180,3 +192,6 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 - Der Mindolluin ragt links über den Kasten hinaus, den `places.js` für Minas Tirith angibt. Der Kasten bleibt wie im Export; wer in der Nähe etwas Neues setzt, sieht das erst an der Sichtbarkeitsprüfung.
 - In den Zoomstufen, in denen noch die Bilder aus dem Export gezeigt werden, kann die alte Stadt mit altem Berg erscheinen. Nicht geprüft.
 - Ideenrunde (bis zu 12 weitere Entdeckungen, 4 Streu-Elemente) nicht gemacht.
+- Die Schafe in Lamedon sieht man kaum: Die Bäume aus dem Export verdrängen fast alle, und bei 10× sind sie nur wenige Pixel groß.
+- Grond liegt in den Tagen der Belagerung unter der Dunkelheit und ist auch bei 10× nur als Umriss zu erkennen.
+- Die Dörfer und Figuren sind in Kartengröße klein; die Unterschiede sieht man erst ganz nah.

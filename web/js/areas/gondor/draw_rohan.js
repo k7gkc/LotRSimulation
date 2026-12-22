@@ -327,17 +327,35 @@ export function weaponRack(p) {
   folk(p, 6.6, 0.8, 1.05, T.LEAF_D, { spear: 5, hood: T.GOLD_D, shield: T.LEAF_M });
 }
 
-/** Éowyn in Weiß mit goldenem Haar, neben ihr das Banner der Mark im Wind. */
+/** Éowyn auf der Stufe vor Meduseld: schlank, im Profil, beide Hände auf dem Schwertknauf, das Haar im Wind. */
 export function shieldmaiden(p) {
-  soil(p, 0, 0.2, 5.4, 1.8, T.STONE);
-  p.group(); line(p, 0, T.BARK_D, [[2.8, 0], [2.8, -10]], 0.3);
-  shape(p, 1, T.LEAF_M, chaikin([[2.9, -10], [5.4, -10.4], [8.4, -9.4], [7, -8], [8.2, -6.8], [5, -7.2], [2.9, -6.8]], 1), 0.16);
-  line(p, 3, T.WHITE, chaikin([[3.8, -8], [4.8, -9], [6, -8.6], [6.4, -9.3]], 1, false), 0.42, 0.2);
-  p.group();
-  shape(p, 0, T.WHITE, chaikin([[-2, 0], [-1.2, -2.6], [-0.9, -4], [0.3, -4], [0.6, -2.6], [1.4, 0]], 1), 0.18);
-  p.add(2, T.WHITE_D, [[0, -3.8], [0.3, -4], [0.6, -2.6], [1.4, 0], [0.4, 0]]);
-  shape(p, 3, T.SAND, oval(-0.3, -4.6, 0.55, 0.6, 9), 0.14);
-  p.add(5, T.GOLD, chaikin([[-0.8, -4.7], [-0.4, -5.4], [0.3, -5.2], [1.2, -3.8], [2, -3], [0.8, -3.2], [0.2, -4.2]], 1));
+  soil(p, 0, 0.4, 7.4, 2, T.STONE);
+  p.group(); // Stufen der Halle
+  for (let i = 0; i < 3; i++) shape(p, i * 2, i % 2 ? T.STONE : T.STONE_L, rect(-6.4 + i * 1.1, 0.8 - (i + 1) * 0.8, -2.2 + i * 0.3, 0.8 - i * 0.8), 0.12);
+  p.group(); // geschnitzter Pfosten
+  shape(p, 0, T.BARK, rect(-5.3, -9.6, -4.4, -1.6), 0.14);
+  for (let y = -8.8; y < -2; y += 1.2) line(p, 2, T.GOLD_D, [[-5.3, y], [-4.4, y - 0.6]], 0.14);
+  line(p, 2, T.BARK_D, [[-5.4, -9.4], [-6.2, -10.4], [-6, -11]], 0.4, 0.18);
+  p.group(); // Banner: weißes Pferd auf Grün, in Fetzen auslaufend
+  line(p, 0, T.BARK_D, [[4.4, 0.2], [4.4, -12.4]], 0.28);
+  shape(p, 1, T.LEAF_D, chaikin([[4.5, -12.2], [6.4, -12.6], [8.6, -11.8], [8, -11], [8.8, -10.2], [8.2, -9.2], [6.4, -9.6], [4.5, -9]], 1), 0.14);
+  steed(p, 6.4, -9.9, 0.42, -1, T.WHITE, { run: true, mane: T.WHITE, leg: T.WHITE });
+  p.group(); // Haar weht nach hinten
+  for (const [dy, len, w] of [[0, 2.6, 0.42], [0.35, 3.1, 0.34], [0.8, 2.3, 0.28]]) line(p, 0, T.GOLD, chaikin([[-0.1, -8.3 + dy * 0.4], [-0.9, -7.5 + dy], [-1.5, -6.6 + dy], [-0.4 - len, -6.2 + dy * 1.4]], 2, false), w, 0.06);
+  p.group(); // Kleid: enge Taille, weiter Saum in Falten
+  shape(p, 0, T.WHITE, chaikin([[-0.55, -7.2], [0.4, -7.25], [0.62, -6.2], [0.34, -4.9], [0.7, -3], [1.35, -0.2], [0.5, 0.1], [-0.3, -0.2], [-1.5, 0.15], [-1.15, -2], [-0.55, -4.9], [-0.78, -6.3]], 1), 0.14);
+  p.add(2, T.WHITE_D, chaikin([[0.2, -4.9], [0.7, -3], [1.35, -0.2], [0.5, 0.1], [0.25, -2.4]], 1));
+  for (const pts of [[[-0.2, -4.7], [-0.5, -2.4], [-0.85, -0.1]], [[0.05, -4.2], [0, -2], [-0.1, -0.2]]]) line(p, 3, T.HATCH, pts, 0.1, 0.16);
+  line(p, 4, T.GOLD_D, [[-0.55, -5], [0.36, -4.9]], 0.2); // Gürtel
+  p.group(); // Kopf im Profil, Blick den Reitern nach
+  shape(p, 0, T.SAND, [[-0.34, -8.15], [-0.16, -8.45], [0.16, -8.46], [0.36, -8.2], [0.38, -7.98], [0.54, -7.82], [0.34, -7.74], [0.3, -7.5], [0.06, -7.38], [-0.12, -7.55], [-0.14, -7.22], [-0.34, -7.25]], 0.08);
+  p.add(2, T.GOLD, chaikin([[-0.5, -7.6], [-0.44, -8.4], [-0.02, -8.72], [0.36, -8.42], [0.3, -8.24], [-0.02, -8.3], [-0.18, -7.9], [-0.22, -7.3]], 1));
+  p.group(); // Arme zum Schwert, langer offener Ärmel
+  shape(p, 0, T.WHITE_D, chaikin([[-0.2, -6.9], [0.36, -6.7], [0.7, -5.6], [1.55, -5.35], [1.6, -4.95], [1.05, -4.1], [0.5, -5], [-0.1, -5.9]], 1), 0.1);
+  line(p, 3, T.SAND, [[1.5, -5.2], [1.95, -5.15]], 0.3, 0.2);
+  p.group(); // das Schwert, Spitze auf dem Stein
+  line(p, 0, T.INK, [[2, -5], [2, 0.3]], 0.34, 0.14); line(p, 1, T.STONE_L, [[2, -4.8], [2, 0.1]], 0.2, 0.06);
+  line(p, 2, T.GOLD_D, [[1.45, -4.75], [2.55, -4.75]], 0.22); line(p, 2, T.BARK_D, [[2, -4.8], [2, -5.6]], 0.24); p.add(3, T.GOLD, oval(2, -5.75, 0.22, 0.22, 8));
 }
 
 /** Koppel vor der Stadt: eine Stute mit Fohlen und ein Bursche mit Heu. */
@@ -354,14 +372,10 @@ export function foalPen(p) {
   oldStone(p, 11, 2.4, 0.9, 0.3);
 }
 
-/** Glitzernde Grotten: ein Spalt im Fels, darin Kristalle und eine Lampe. */
-export function glitterCaves(p) {
-  cliff(p, [[-8, 1], [-7, -5], [-3.6, -8.4], [1, -9], [5, -7], [7.6, -3], [8, 1]], 2);
-  p.group(); p.add(0, T.INK, chaikin([[-4.6, 0.8], [-4, -4], [-1, -6.4], [2.6, -5.4], [4.4, -2.4], [4.8, 0.8]], 1));
-  p.add(1, T.GLOW, oval(0, -1.8, 3.4, 2.6));
-  const crystal = (x, y, h, w, tone) => shape(p, 2, tone, [[x - w, y], [x - w * 0.7, y - h * 0.8], [x, y - h], [x + w * 0.7, y - h * 0.8], [x + w, y]], 0.1);
-  for (const [x, y, h, w, t] of [[-3.2, 0.6, 3, 0.55, T.GHOST], [-2.2, 0.8, 2, 0.45, T.WATER_L], [2.6, 0.6, 3.4, 0.6, T.WATER_L], [3.6, 0.8, 2, 0.45, T.GHOST], [1.6, 0.8, 1.6, 0.4, T.WHITE], [-0.8, -4.8, -1.6, 0.35, T.WATER_L], [1, -4.9, -2.2, 0.4, T.GHOST]]) crystal(x, y, h, w, t);
-  folk(p, -0.4, 0.8, 0.8, T.ROOF_RD, { hood: T.STONE });
-  p.add(6, T.LAVA_H, oval(0.6, -0.8, 0.35, 0.42, 7));
-  rubble(p, -6, 1.6, 1.8, 3); rubble(p, 6, 1.6, 1.8, 3);
+/** Die Grotten hinter der Klamm: im Höhlentor der Hornburg funkeln Kristalle. Steht im Bild von Helms Klamm (places.js). */
+export function caveGlint(p, x, y) {
+  p.group(); p.add(0, T.GLOW, oval(x, y - 1.7, 1.5, 1.8, 16));
+  for (const [a, b, h, w, t] of [[-1.1, 0, 2, 0.34, T.GHOST], [-0.5, 0, 1.2, 0.3, T.WATER_L], [0.8, 0, 2.4, 0.38, T.WATER_L], [1.3, 0, 1.1, 0.26, T.WHITE], [0.2, 0, 0.8, 0.24, T.GHOST]]) shape(p, 2, t, [[x + a - w, y + b], [x + a - w * 0.7, y + b - h * 0.8], [x + a, y + b - h], [x + a + w * 0.7, y + b - h * 0.8], [x + a + w, y + b]], 0.08);
+  for (const [a, b] of [[-0.7, -3], [0.4, -3.6], [1, -2.9]]) p.add(5, T.WHITE, [[x + a, y + b - 0.3], [x + a + 0.12, y + b], [x + a, y + b + 0.3], [x + a - 0.12, y + b]]);
+  folk(p, x - 2.2, y, 0.55, T.ROOF_RD, { hood: T.STONE }); // der Zwerg am Eingang
 }

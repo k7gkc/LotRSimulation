@@ -3,12 +3,15 @@
 import { TONE as T, fx, blob, chaikin, stroke, ribbon, lerp } from "../../hires_art.js";
 import {
   TAU, rect, oval, mirror, shape, line, MAT, ROOF, archRing, opening, flag, domeRing, tower, wall,
-  ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall,
+  ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall, merlons,
   rubble, path, fence, boat, bridge, ROCK_OF,
 } from "../../hires_kit.js";
 import { eorlsMound, harlond } from "../../hires_small.js";
 import { buildMassif } from "../../hires_mountains.js";
 import { TOWNS } from "./towns.js";
+import { courtTree, flame, healGarden } from "./draw_gondor.js";
+import { caveGlint } from "./draw_rohan.js";
+import { folk } from "./figures.js";
 
 function minasTirith(p) {
   // Mindolluin im Westen, in der Form des Weißen Gebirges: Ausläufer zur Kette, Gipfel, Sattel zur Stadt
@@ -42,6 +45,8 @@ function minasTirith(p) {
       else house(p, hx, hy, 1.2 + p.rng() * 0.6, 1.3 + p.rng() * 0.6, MAT.white, p.rng() < 0.3 ? ROOF.blue : MAT.stone, { rh: 0.7, win: 1, door: false, gable: p.rng() < 0.4, lit: p.rng() < 0.6 });
     }
     const at = ringWall(p, 0, y, rx, ry, h, i === 0 ? MAT.stone : MAT.white, { size: 0.55, n: 26 });
+    if (i === L - 1) courtTree(p, 0, y - 0.6); // Brunnenhof mit dem Weißen Baum
+    if (i === L - 2) healGarden(p, 4.6, y - 0.8); // Garten der Heiler im sechsten Ring
     // Tore wechseln je Ring die Seite, im untersten Ring steht das Große Tor
     if (i > 0 && i < L - 1) {
       const q = at(Math.PI * (i % 2 ? 0.34 : 0.67));
@@ -145,28 +150,70 @@ function cityGondor(p, o) {
   }
 }
 
+/** Dol Amroth: eine Seefeste aus verwittertem Stein auf dem Vorgebirge, flache Zinnendächer, der Seeturm über der Brandung. */
 function dolAmroth(p) {
-  pond(p, 0, 3, 23, 6);
-  cliff(p, [[-15, 3], [-14, -5], [-9, -8], [10, -9], [15, -5], [17, 3], [6, 5], [-7, 5]], 5);
-  for (let i = 0; i < 6; i++) house(p, -10.4 + i * 4.1, -5.2 - (i % 2) * 0.6, 3.2, 2.2, MAT.white, i % 3 ? ROOF.blue : ROOF.red, { win: 2, door: false, rh: 1.8 });
-  tower(p, -7, -8, 3, 9, MAT.white, { roof: ROOF.blue, roofH: 5 });
-  tower(p, 7.4, -8, 3, 8.4, MAT.white, { roof: ROOF.blue, roofH: 5 });
-  tower(p, 0, -8, 5, 10, MAT.white, { win: 2, lit: true });
-  tower(p, 0, -18.8, 2.8, 4.6, MAT.white, { roof: ROOF.blue, roofH: 5.4, flag: T.ROOF_B });
-  ringWall(p, 0, -5.4, 13.6, 3.4, 3, MAT.white, {});
-  for (const x of [-12.6, 12.6]) tower(p, x, -3.4, 2.6, 6, MAT.white, {});
-  p.group(); opening(p, 0, 0, -2, 1.9, 2.6, T.BARK_D, true, T.WHITE_D);
-  boat(p, -17, 3.4, 0.75); boat(p, 14.4, 7, 0.9); // Schwanenschiff-Hafen
-  p.group(); for (let i = 0; i < 12; i++) p.add(0, T.FOAM, blob(-13 + i * 2.4, 4.6 + Math.sin(i) * 0.5, 0.9, 0.22, 8, p.rng, 0.15));
+  const slate = { l: T.STONE, d: T.ROCK_D };
+  pond(p, -2, 4, 25, 6.4);
+  cliff(p, [[-19, 4], [-17.5, -3], [-12, -5], [-8, -10], [3, -11.5], [13, -9], [19, -5], [23, 3], [12, 5.6], [-4, 6]], 6);
+  // Palas und Häuser hinter der Ringmauer, niedrig und grau gedeckt
+  house(p, -2.5, -11, 9, 4.6, MAT.stone, slate, { rh: 2.2, win: 4, door: false });
+  house(p, 6.6, -10, 5.4, 3.4, MAT.stone, slate, { rh: 1.6, win: 2, door: false, gable: true });
+  tower(p, -8.4, -9.6, 4.6, 8.6, MAT.stone, { taper: 0.92, roof: null, win: 2 });
+  merlons(p, 8, MAT.stone, -10.7, -6.1, -18.2, 0.9);
+  tower(p, 1.6, -13.4, 4.4, 9.8, MAT.stone, { taper: 0.86, roof: null, win: 3 });
+  merlons(p, 8, MAT.stone, -0.6, 3.8, -23.2, 0.9);
+  // Mauerzug in Stufen dem Fels entlang
+  wall(p, -13.4, -3, -5, 4.8, MAT.stone, { y1: -7.4, size: 0.9 }); merlons(p, 8, MAT.stone, -13, -3.4, -10.4, 0.8);
+  wall(p, -3, 14.6, -7.4, 4.8, MAT.stone, { y1: -5, size: 0.9 }); merlons(p, 8, MAT.stone, -2.6, 14, -11, 0.8);
+  for (const [x, y, h] of [[-13.6, -3.6, 7.6], [14.8, -4, 7]]) { tower(p, x, y, 4, h, MAT.stone, { taper: 0.94, roof: null, win: 1 }); merlons(p, 8, MAT.stone, x - 2, x + 2, y - h, 0.8); }
+  p.group(); opening(p, 0, -3, -7.2, 2.4, 3, T.INK, true, T.WHITE_D);
+  // Seeturm auf der Klippe mit Feuerkorb
+  tower(p, 18.4, -3, 3.6, 17, MAT.stone, { taper: 0.74, roof: null, win: 4 });
+  p.group(); shape(p, 0, T.STONE_L, rect(16.4, -21, 20.4, -20), 0.14); flame(p, 18.4, -21, 1.1);
+  // Banner: weißer Schwan auf Blau
+  p.group(); line(p, 0, T.BARK_D, [[1.6, -23.6], [1.6, -30]], 0.3);
+  shape(p, 1, T.ROOF_BD, [[1.8, -29.8], [8, -29.2], [7.2, -27.6], [8.2, -26], [1.8, -25.6]], 0.12);
+  line(p, 3, T.WHITE, chaikin([[3.2, -27], [4.6, -26.6], [5.6, -27.2], [5.3, -28.4], [6.1, -28.6]], 2, false), 0.42, 0.14);
+  p.add(3, T.WHITE, [[3.2, -27.1], [4.2, -28.4], [4.8, -26.9]]);
+  // Schwanenschiff vor dem Kai: hoher Hals am Bug, gebauschtes Segel an der Rah
+  wall(p, -13, -5, 6.2, 1.4, MAT.stone, { size: 0.6 });
+  p.group();
+  shape(p, 0, T.WHITE, [[-24.6, 7], [-22.6, 9.6], [-16, 9.8], [-12.6, 7], [-13.8, 6.6], [-16, 7.8], [-22, 7.8]], 0.16);
+  p.add(2, T.WHITE_D, [[-23.4, 8.6], [-22.6, 9.6], [-16, 9.8], [-14.6, 8.6]]);
+  const neck = chaikin([[-23.4, 7.8], [-25.4, 6.4], [-25.6, 4], [-24.2, 2.8], [-22.9, 3.4]], 2, false);
+  line(p, 3, T.INK, neck, 1.15, 0.6); line(p, 4, T.WHITE, neck, 0.85, 0.35);
+  line(p, 3, T.BARK_D, [[-19, 8], [-19, -0.6]], 0.3); line(p, 3, T.BARK_D, [[-22.4, 0.4], [-15.6, 0.4]], 0.26);
+  shape(p, 4, T.WHITE_D, [[-22.2, 0.6], [-15.8, 0.6], [-15.2, 3], [-16, 5.6], [-19, 6.2], [-22, 5.6], [-22.8, 3]], 0.14);
+  p.add(6, T.ROOF_BD, [[-19.8, 2], [-18.2, 2], [-18.4, 4.6], [-19.6, 4.6]]);
+  p.group(); for (let i = 0; i < 22; i++) p.add(0, T.FOAM, blob(-4 + i * 1.3 + p.rng(), 4.6 + Math.sin(i * 1.7) * 0.9, 0.5 + p.rng() * 0.9, 0.22 + p.rng() * 0.25, 8, p.rng, 0.25));
 }
 
+/** Pelargir: alter Flusshafen. Kaimauern, Speicher mit dunklen Dächern, der kantige Turm der Númenórer und ein Wald von Masten. */
 function pelargir(p) {
-  cityGondor(p, { roof: ROOF.blue, ground: T.EARTH });
-  tower(p, 0, -5, 4, 12, MAT.white, { roof: ROOF.blue, dome: true, lit: true });
-  water(p, chaikin([[-22, 1.8], [22, 1.6], [20, 7.6], [0, 9], [-20, 7.6]], 2), 0, 5, 18, 2.6);
-  bridge(p, -12, 12, 0.6, 2, 7, MAT.stone, {});
-  for (const x of [-13.4, 13.4]) tower(p, x, 3, 3.2, 7, MAT.white, { door: true });
-  boat(p, -8, 5.6, 0.95); boat(p, 1, 7, 1.1); boat(p, 10, 5.6, 0.9, T.ROOF_R);
+  const slate = { l: T.STONE, d: T.ROCK_D };
+  soil(p, 0, -3, 24, 7, T.EARTH);
+  // Stadt hinter dem Hafen: Mauer, Speicher und Häuser gestaffelt
+  wall(p, -20, 20, -8.4, 3.4, MAT.stone, { size: 0.8 }); merlons(p, 8, MAT.stone, -19.6, 19.6, -11.8, 0.7);
+  for (const x of [-20.4, 20.4]) { tower(p, x, -7.6, 3.6, 7, MAT.stone, { roof: null, win: 1 }); merlons(p, 8, MAT.stone, x - 1.8, x + 1.8, -14.6, 0.7); }
+  for (const [x, y, w, h] of [[-14.6, -7, 6, 3.2], [-7.6, -7.6, 5, 4], [8.6, -7.4, 5.6, 3.8], [15, -6.6, 5, 3]]) house(p, x, y, w, h, MAT.stone, x % 2 ? slate : ROOF.thatch, { rh: 1.7, win: 2, door: false, gable: w < 5.5 });
+  tower(p, 0, -6.4, 6, 12.6, MAT.white, { taper: 0.82, roof: null, win: 3 });
+  p.group(); shape(p, 0, T.STONE_L, rect(-3.2, -20.4, 3.2, -19), 0.16); merlons(p, 4, MAT.stone, -3, 3, -20.4, 1);
+  p.group(); line(p, 0, T.BARK_D, [[0, -20.6], [0, -25]], 0.28); shape(p, 1, T.TOWER_D, [[0.2, -24.8], [4.6, -24.4], [3.4, -23.4], [4.6, -22.4], [0.2, -22.2]], 0.1);
+  p.add(3, T.WHITE, [[1.2, -23.9], [2, -23.3], [1.2, -22.7], [1.6, -23.3]]);
+  // lange Speicher am Kai
+  for (const [x, w] of [[-11, 9], [9.6, 10]]) { house(p, x, -1.6, w, 2.8, MAT.stone, ROOF.wood, { rh: 2, door: false, win: 0 }); for (let a = x - w / 2 + 1; a < x + w / 2 - 1; a += 2.3) { p.group(); opening(p, 0, a, -1.6, 1.2, 1.8, T.BARK_D, false, T.STONE_L); } }
+  // Hafenbecken mit Kaikante, Stegen und Schiffen
+  water(p, chaikin([[-24, 0], [24, -0.4], [22, 7.6], [0, 9.4], [-22, 7.6]], 2), 0, 4.4, 20, 4);
+  wall(p, -23, 23, 0.6, 1.8, MAT.stone, { size: 0.7 });
+  p.group(); for (const x of [-15, -3, 11]) { shape(p, 0, T.BARK_L, rect(x - 0.7, 0.4, x + 0.7, 4.2), 0.14); for (const y of [1.6, 2.8]) line(p, 2, T.BARK_D, [[x - 0.7, y], [x + 0.7, y]], 0.14); }
+  p.group(); // Masten ohne Segel dicht an dicht
+  for (const [x, h] of [[-19.4, 9], [-17, 7], [-7.4, 8.4], [2, 7.6], [6.4, 9.6], [17.6, 8]]) {
+    line(p, 0, T.BARK_D, [[x, 3], [x, 3 - h]], 0.26); line(p, 0, T.BARK_D, [[x - 1.8, 3.6 - h], [x + 1.8, 3.2 - h]], 0.2);
+    line(p, 1, T.SAND_D, [[x - 1.6, 3.9 - h], [x + 1.6, 3.5 - h]], 0.5);
+    shape(p, 2, T.BARK, [[x - 2.6, 2.4], [x - 1.8, 3.8], [x + 1.8, 3.8], [x + 2.8, 2.2], [x + 1.6, 3], [x - 1.4, 3]], 0.14);
+  }
+  boat(p, -10, 7, 1.05, T.SAND); boat(p, 14, 6.4, 0.9, T.WHITE_D);
+  for (const x of [-22.4, 22.4]) { tower(p, x, 4.4, 3, 6, MAT.stone, { roof: null, win: 1 }); merlons(p, 8, MAT.stone, x - 1.5, x + 1.5, -1.6, 0.6); }
 }
 
 function rohanTown(p) {
@@ -223,6 +270,7 @@ function helmsDeep(p) {
   p.group(); // Klamm und Eingang der Höhlen
   p.add(0, T.ROCK_D, [[-9, -5], [10, -6], [11, 2], [-9, 2]]);
   opening(p, 1, 5.2, -4.6, 3.4, 4.6, T.INK, false, T.ROCK_M);
+  caveGlint(p, 5.2, -4.6); // die Glitzernden Grotten
   tufts(p, 0, 3.6, 19, 4);
   // Klammwall
   wall(p, -2, 14, 1.4, 6, MAT.stone, { size: 0.9 });
@@ -277,26 +325,35 @@ function isengard(p) {
   p.group(); opening(p, 0, 0, 7.2, 2.2, 2.9, T.INK, false, T.ROCK_D);
 }
 
+/** Entthing in Derndingel: Ents, hoch wie junge Bäume und kaum von ihnen zu unterscheiden, im Kreis; am Rand zwei Hobbits. */
 function entmoot(p) {
   tufts(p, 0, 1, 19, 7);
-  for (const [x, y, w] of [[-15, -3, 8], [-9, -5, 9], [9, -5, 9], [15, -3, 8], [0, -6, 9]]) nature(p, "tree_ancient_1", x, y, w, w * 1.75);
-  p.group(); p.add(0, T.GRASS_L, oval(0, 1.6, 9.6, 3.4, 24)); p.add(1, T.HATCH, oval(0, 1.6, 3, 0.9, 18)); p.add(2, T.STONE_L, oval(0, 1.4, 2.6, 0.7, 18));
-  // Ents im Kreis
-  for (const [x, y, s] of [[-9.6, 0.6, 1.05], [-4.8, -1.4, 0.95], [1, -2, 1], [6.4, -1, 1.1], [10.6, 1.6, 0.95], [-6.4, 5, 1.2], [5.4, 5.4, 1.15]]) {
-    const q = (dx, dy) => [x + dx * s, y + dy * s];
-    p.group(); p.add(0, T.SHADOW, oval(x + 0.6, y, 2 * s, 0.5 * s));
-    const body = [q(-1.5, 0), q(-0.5, -1), q(-0.95, -4), q(-0.8, -6.6), q(0.8, -6.6), q(1, -4), q(0.5, -1), q(1.6, 0), q(0.5, -0.2), q(0, -1.6), q(-0.5, -0.2)];
-    for (const d of [-1, 1]) {
-      line(p, 0, T.INK, [q(d * 0.8, -5), q(d * 2.1, -4), q(d * 2.5, -2.2 - (d > 0 ? 2.6 : 0))], 0.95 * s, 0.6 * s);
-      line(p, 1, T.BARK, [q(d * 0.8, -5), q(d * 2.1, -4), q(d * 2.5, -2.3 - (d > 0 ? 2.4 : 0))], 0.6 * s, 0.28 * s);
+  for (const [x, y, w] of [[-15.6, -4, 7], [-9.6, -6.4, 8], [9.4, -6.2, 8], [15.6, -3.4, 7], [0, -7.4, 8]]) nature(p, "tree_ancient_1", x, y, w, w * 1.7);
+  p.group(); p.add(0, T.HILL_D, oval(0, 1.8, 13, 5, 30)); p.add(1, T.GRASS_L, oval(0, 2, 10.4, 3.6, 28));
+  const ent = (x, y, h, lean, bark, bark2, leaf) => {
+    const q = (dx, dy) => [x + dx * h - lean * dy * h * 0.12, y + dy * h];
+    const w = (pts) => pts.map(([a, b]) => q(a, b));
+    p.group(); p.add(0, T.SHADOW, oval(x + h * 0.08, y, h * 0.24, h * 0.06));
+    for (const d of [-1, 1]) { // Arme wie Äste, mit langen Zweigfingern
+      const arm = w([[d * 0.07, -0.66], [d * 0.22, -0.56 - (d > 0 ? 0.06 : 0)], [d * 0.24, -0.38 - (d > 0 ? 0.36 : 0)]]);
+      line(p, 0, T.INK, arm, h * 0.085, h * 0.05); line(p, 1, bark, arm, h * 0.055, h * 0.026);
+      const end = d > 0 ? [0.24, -0.74] : [-0.24, -0.38];
+      for (const [fx2, fy] of [[0.05, -0.07], [0.02, -0.11], [-0.03, -0.09]]) line(p, 2, bark, w([end, [end[0] + d * fx2, end[1] + fy * (d > 0 ? 1 : -0.6)]]), h * 0.018, h * 0.006);
     }
-    shape(p, 0, T.BARK, body, 0.22);
-    p.add(2, T.BARK_D, [q(0.2, -6.6), q(0.8, -6.6), q(1, -4), q(0.5, -1), q(1.6, 0), q(0.5, -0.2), q(0.2, -2)]);
-    p.add(3, T.WINDOW, oval(...q(-0.34, -5.7), 0.17 * s, 0.2 * s, 7)); p.add(3, T.WINDOW, oval(...q(0.34, -5.7), 0.17 * s, 0.2 * s, 7));
-    p.add(3, T.MOSS, [q(-0.6, -5), q(0.6, -5), q(0.35, -3.6), q(0, -2.8), q(-0.35, -3.6)]);
-    p.group();
-    for (let i = 0; i < 5; i++) shape(p, 0, i % 2 ? T.LEAF_M : T.LEAF_D, blob(...q(-1.2 + i * 0.6, -7.1 - (i % 2) * 0.7), 0.95 * s, 0.75 * s, 8, p.rng, 0.15), 0.16);
-  }
+    shape(p, 3, bark, w([[-0.17, 0], [-0.06, -0.1], [-0.09, -0.36], [-0.115, -0.66], [-0.075, -0.8], [-0.085, -0.93], [-0.02, -0.99], [0.075, -0.94], [0.065, -0.8], [0.125, -0.66], [0.08, -0.36], [0.075, -0.1], [0.2, 0], [0.05, -0.02], [0.01, -0.22], [-0.04, -0.02]]), h * 0.014);
+    p.add(5, bark2, w([[0.01, -0.97], [0.075, -0.94], [0.065, -0.8], [0.125, -0.66], [0.08, -0.36], [0.075, -0.1], [0.2, 0], [0.05, -0.02], [0.02, -0.3], [0.04, -0.7]]));
+    for (const a of [-0.055, -0.015, 0.025]) line(p, 6, T.HATCH, w([[a, -0.62], [a - 0.012, -0.38], [a + 0.008, -0.16]]), h * 0.011);
+    line(p, 6, T.INK, w([[-0.062, -0.875], [-0.018, -0.865]]), h * 0.014); line(p, 6, T.INK, w([[0.022, -0.865], [0.064, -0.878]]), h * 0.014); // tiefe Brauenschatten
+    for (let i = 0; i < 6; i++) { const a = -0.06 + i * 0.024; line(p, 7, i % 2 ? T.MOSS : T.LEAF_D, w([[a, -0.82], [a * 1.5, -0.66 + (i % 3) * 0.05]]), h * 0.02, h * 0.004); }
+    p.group(); for (let i = 0; i < 9; i++) { const a = -0.11 + p.rng() * 0.22, b = -1 - p.rng() * 0.1; line(p, i % 2, i % 2 ? leaf : T.LEAF_D, w([[a * 0.3, -0.95], [a, b]]), h * 0.04, h * 0.008); }
+  };
+  ent(-4.8, -0.6, 10.4, 0.3, T.BARK, T.BARK_D, T.LEAF_M);
+  ent(1, -1.4, 12.6, -0.1, T.BARK_L, T.BARK, T.PINE_M);
+  ent(6.6, -0.4, 9.6, -0.5, T.STONE, T.ROCK_D, T.LEAF_L);
+  ent(-10, 2.4, 9.2, 0.5, T.BARK_L, T.BARK, T.LEAF_M);
+  ent(11, 3, 10.2, -0.6, T.BARK, T.BARK_D, T.PINE_L);
+  ent(-5.6, 5.6, 8.4, 0.2, T.STONE, T.ROCK_D, T.LEAF_L);
+  folk(p, 3.6, 6, 0.55, T.STONE); folk(p, 5, 6.2, 0.55, T.LEAF_D); // Merry und Pippin
 }
 
 /** Stein von Erech: schwarze Kugel auf kahlem Hügel, halb in der Erde. */

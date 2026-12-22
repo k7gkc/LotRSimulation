@@ -1,7 +1,7 @@
 /** Eigene Dörfer: Höfe der Rohirrim und Weiler aus Gondors Stein. Jedes sieht über p.rng anders aus. */
 
-import { TONE as T, chaikin } from "../../hires_art.js";
-import { line, oval, rect, shape, smoke, tufts } from "../../hires_kit.js";
+import { TONE as T, blob, chaikin } from "../../hires_art.js";
+import { house, line, merlons, oval, rect, shape, smoke, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
 import { folk, oldStone, steed } from "./figures.js";
 
 /** Langhaus der Mark, schräg gesehen: hohes Strohdach, Bohlenwand, gekreuzte Giebelhölzer. */
@@ -53,27 +53,76 @@ export function stoneHouse(p, x, y, w, h) {
   line(p, 6, T.HATCH, [[x - w / 2, y - h * 0.45], [x - w * 0.34, y - h * 0.45]], 0.1);
 }
 
+/** Baum am Haus: schlanke Zypresse oder runder Obstbaum. */
+function garthTree(p, x, y, k, slim) {
+  p.group();
+  line(p, 0, T.BARK_D, [[x, y], [x, y - (slim ? 0.9 : 1.6) * k]], 0.3 * k);
+  if (slim) {
+    shape(p, 1, T.PINE_M, chaikin([[x, y - 5.4 * k], [x + 0.75 * k, y - 3 * k], [x + 0.55 * k, y - 0.9 * k], [x - 0.55 * k, y - 0.9 * k], [x - 0.75 * k, y - 3 * k]], 1), 0.12);
+    p.add(3, T.PINE_D, chaikin([[x, y - 5 * k], [x + 0.6 * k, y - 2.8 * k], [x + 0.45 * k, y - 1.1 * k], [x + 0.05 * k, y - 1.2 * k]], 1));
+  } else {
+    shape(p, 1, T.LEAF_M, blob(x, y - 2.3 * k, 1.25 * k, 1.05 * k, 10, p.rng, 0.2), 0.12);
+    p.add(3, T.LEAF_D, blob(x + 0.35 * k, y - 2 * k, 0.75 * k, 0.65 * k, 8, p.rng, 0.2));
+  }
+}
+
+/** Bruchsteinmauer als Linienzug mit Decksteinen. */
+function garthWall(p, pts) {
+  p.group();
+  line(p, 0, T.INK, pts, 0.95); line(p, 1, T.STONE, pts, 0.7); line(p, 2, T.STONE_L, pts.map(([x, y]) => [x, y - 0.3]), 0.22);
+}
+
+/** Gehöft: Wohnhaus mit steilem Dach, Scheune und Ummauerung, dahinter Obstbäume. */
+function farmstead(p, f) {
+  for (let i = 0; i < 4; i++) garthTree(p, f * (-9.4 + i * 2.6 + p.rng()), -4 - (i % 2), 0.85, false);
+  house(p, f * -2.4, -1.4, 6.4, 2.8, MAT.white, { l: T.STONE, d: T.ROCK_D }, { rh: 2.2, win: 2 });
+  house(p, f * 5, 0, 4.4, 2.2, MAT.stone, ROOF.thatch, { rh: 1.8, win: 0, door: true, gable: true });
+  garthTree(p, f * 9.4, 0.4, 0.9, true);
+  garthWall(p, [[f * -8.6, 0], [f * -8.2, 3], [f * -1.6, 3.8]]); garthWall(p, [[f * 1.2, 3.8], [f * 8, 3], [f * 8.6, 1]]);
+  p.group(); shape(p, 0, T.STONE_L, oval(f * 1.6, 1.8, 0.9, 0.45, 12), 0.14); p.add(2, T.WATER, oval(f * 1.6, 1.75, 0.55, 0.26, 10)); // Brunnen
+  folk(p, f * -4.4, 2.6, 0.75, T.STONE);
+}
+
+/** Weiler am Weg: versetzte Steinhäuser, Beete und Zypressen. */
+function lane(p, f) {
+  p.group(); line(p, 0, T.EARTH, chaikin([[f * -11, 3.8], [f * -4, 1.2], [f * 2, 1.8], [f * 10.6, -1.8]], 2, false), 1.2, 0.8);
+  stoneHouse(p, f * -7, -0.4, 4.2 + p.rng(), 2.4);
+  house(p, f * -0.6, -1.8, 4.6, 2.4, MAT.white, ROOF.blue, { rh: 1.5, win: 2, gable: p.rng() < 0.5 });
+  stoneHouse(p, f * 6.2, -3, 4, 2.2);
+  stoneHouse(p, f * 3.6, 4.6, 3.8, 2);
+  for (const x of [-10, 3.4, 9.6]) garthTree(p, f * x, x > 0 && x < 5 ? -2.6 : -1, 0.8, true);
+  p.group(); for (let r = 0; r < 3; r++) line(p, 0, r % 2 ? T.LEAF_M : T.MOSS, [[f * -8.4, 3.2 + r * 0.85], [f * -3, 2.6 + r * 0.85]], 0.34);
+  folk(p, f * -2.4, 1.8, 0.75, T.ROOF_B, { hood: T.STONE_L });
+}
+
+/** Terrassenhof am Hang: Trockenmauern, Reben, ein Haus mit Laube. */
+function terraces(p, f) {
+  for (let r = 0; r < 3; r++) {
+    const y = 0.2 + r * 1.9, w = 6.4 + r * 1.6;
+    garthWall(p, [[f * -w, y - 0.3], [0, y + 0.3], [f * w, y - 0.4]]);
+    p.group(); for (let x = -w + 0.9; x < w - 0.6; x += 1.35) p.add(0, r % 2 ? T.LEAF_M : T.LEAF_D, blob(f * x, y - 0.8, 0.5, 0.4, 7, p.rng, 0.3));
+  }
+  stoneHouse(p, f * -1.6, -1.6, 5.4, 2.8);
+  house(p, f * 3.4, -1.8, 2.8, 2, MAT.white, { l: T.STONE, d: T.ROCK_D }, { rh: 1.4, win: 1, door: false, gable: true });
+  garthTree(p, f * -6.4, -0.8, 1, true); garthTree(p, f * 6.6, -0.6, 0.9, false);
+  folk(p, f * 2, 3.4, 0.7, T.THATCH_D);
+}
+
+/** Alter Wachturm mit Hof, nur selten. */
+function watchFarm(p, f) {
+  tower(p, f * 3.6, -1.6, 3, 7.4, MAT.stone, { taper: 0.86, roof: null, win: 2 });
+  merlons(p, 8, MAT.stone, f * 3.6 - 1.5, f * 3.6 + 1.5, -9, 0.6);
+  stoneHouse(p, f * -3, -0.6, 5.2, 2.6);
+  garthWall(p, [[f * -8, 0.4], [f * -6, 3], [f * 5, 3.2], [f * 7.6, 0.2]]);
+  garthTree(p, f * -8.6, -0.8, 0.9, false); garthTree(p, f * 8.8, 1.2, 0.8, true);
+  folk(p, f * 1.4, 2, 0.75, T.TOWER_D, { spear: 5 });
+}
+
 function gondorVillage(p, v) {
   tufts(p, 0, 1.4, 12, 3.6);
-  const flip = p.rng() < 0.5 ? -1 : 1;
-  stoneHouse(p, flip * (-1 - p.rng() * 2), -2.6, 5 + p.rng() * 2, 3.2 + p.rng());
-  const tx = flip * (3.6 + p.rng() * 2), th = 6 + p.rng() * 3; // Turm mit Umgang und Schieferhaube
-  p.group();
-  shape(p, 0, T.WHITE, [[tx - 1.3, -2], [tx - 1.1, -2 - th], [tx + 1.1, -2 - th], [tx + 1.3, -2]], 0.14);
-  p.add(2, T.WHITE_D, rect(tx + 0.3, -2 - th, tx + 1.1, -2));
-  shape(p, 3, T.STONE_L, rect(tx - 1.7, -2.6 - th, tx + 1.7, -2 - th), 0.12);
-  for (const a of [-1.5, -0.5, 0.5, 1.5]) line(p, 5, T.STONE_L, [[tx + a, -2.6 - th], [tx + a, -3.4 - th]], 0.2);
-  line(p, 5, T.STONE_L, [[tx - 1.6, -3.4 - th], [tx + 1.6, -3.4 - th]], 0.18);
-  shape(p, 6, T.ROOF_B, [[tx - 1, -3.4 - th], [tx, -5.6 - th], [tx + 1, -3.4 - th]], 0.12);
-  for (const a of [-4, -2.2]) p.add(7, T.INK, rect(tx - 0.16, -2 + a - 0.2, tx + 0.16, -2 + a + 0.6));
-  stoneHouse(p, flip * (-7 - p.rng()), 0.6, 4 + p.rng(), 2.4);
-  if (p.rng() < 0.7) stoneHouse(p, flip * (7.4 + p.rng()), 1.2, 3.8 + p.rng(), 2.2);
-  p.group(); // Gartenmauer und Stufen
-  line(p, 0, T.STONE, [[-flip * 5, 2.4], [-flip * 1, 3.2], [flip * 3, 2.8]], 0.5);
-  for (let i = 0; i < 4; i++) line(p, 1, T.STONE_L, [[flip * 0.4 - 1.1 - i * 0.2, -1.6 + i * 0.9], [flip * 0.4 + 0.7 - i * 0.2, -1.6 + i * 0.9]], 0.34);
-  folk(p, flip * (1.6 + p.rng() * 2), 3.8, 0.75, [T.TOWER_D, T.STONE, T.ROOF_B][v % 3], { hood: p.rng() < 0.5 ? T.STONE_L : undefined });
-  if (p.rng() < 0.35) oldStone(p, flip * 11, 3.4, 0.9);
-  else { p.group(); for (let i = 0; i < 5; i++) p.add(0, i % 2 ? T.LEAF_M : T.LEAF_D, oval(flip * 9.6 + p.rng() * 1.4, 2.6 + p.rng(), 0.6, 0.5, 8)); }
+  const flip = p.rng() < 0.5 ? -1 : 1, kind = v % 7;
+  [farmstead, lane, terraces, farmstead, lane, terraces, watchFarm][kind](p, flip);
+  if (p.rng() < 0.2) oldStone(p, -flip * 11.6, 3.6, 0.9);
 }
 
 export const SMALL = { village_rohan: rohanVillage, village_gondor: gondorVillage };

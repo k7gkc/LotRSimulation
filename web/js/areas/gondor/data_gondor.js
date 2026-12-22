@@ -2,6 +2,9 @@
 
 import * as G from "./draw_gondor.js";
 
+/** Nur eine Klickfläche: das Bild steht in places.js im Ort selbst. */
+const inPlace = () => {};
+
 export const GONDOR = [
   {
     id: "gondor-scheideweg", x: 4157, y: 1876, stage: 3, scale: 0.95, up: 12, down: 2.5, half: 8, clear: true,
@@ -25,7 +28,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 6", draw: G.snowmanesHowe,
   },
   {
-    id: "gondor-grond", x: 4134, y: 1918, stage: 1, scale: 0.55, up: 19, down: 6, half: 24, clear: true, days: [173, 175],
+    id: "gondor-grond", x: 4123, y: 1869, stage: 1, scale: 0.4, up: 19, down: 6, half: 24, clear: true, place: "Minas Tirith", days: [173, 175],
     name_de: "Grond vor den Toren", name_en: "Grond at the Gates",
     text_de: "Mordors Heer belagert die Stadt. Türme rollen heran, und in ihrer Mitte der große Rammbock mit dem Wolfskopf, den sie Grond nennen.",
     text_en: "The host of Mordor besieges the city. Siege towers roll forward, and among them the great wolf-headed ram they call Grond.",
@@ -53,18 +56,18 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 4", draw: G.mumak,
   },
   {
-    id: "gondor-verbotener-weiher", x: 4166, y: 1802, stage: 3, scale: 0.75, up: 11, down: 3, half: 10, on: "any", clear: true, place: "Henneth Annûn",
+    id: "gondor-verbotener-weiher", x: 4158, y: 1787, stage: 3, scale: 0.75, up: 7, down: 3, half: 10, on: "any", clear: true, place: "Henneth Annûn",
     name_de: "Der verbotene Weiher", name_en: "The Forbidden Pool",
-    text_de: "Unter dem Wasserfall liegt ein Weiher, an dem kein Fremder stehen darf. Im Mondlicht hockt eine dürre Gestalt am Rand und sucht Fische.",
-    text_en: "Beneath the waterfall lies a pool where no stranger may stand. In the moonlight a skinny figure crouches at its edge, looking for fish.",
+    text_de: "Unter dem Wasserfall liegt ein dunkler Weiher, an dem kein Fremder stehen darf, ohne den Tod zu wagen. Im Mondlicht wachen Schützen in den Felsen.",
+    text_en: "Beneath the waterfall lies a dark pool where no stranger may come on pain of death. In the moonlight bowmen keep watch among the rocks.",
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 6", draw: G.forbiddenPool,
   },
   {
-    id: "gondor-weisser-baum", x: 4088, y: 1908, stage: 3, scale: 0.65, up: 13, down: 3, half: 10, clear: true, place: "Minas Tirith",
+    id: "gondor-weisser-baum", x: 4102, y: 1866.9, stage: 3, scale: 0.85, up: 5, down: 0.8, half: 3.6, clear: true, place: "Minas Tirith",
     name_de: "Der Weiße Baum", name_en: "The White Tree",
-    text_de: "Am Brunnen der Veste steht der dürre Baum, seit die Könige fehlen. Vier Wächter in Schwarz halten Tag und Nacht bei ihm aus.",
-    text_en: "By the fountain of the citadel stands the withered tree, bare since the kings failed. Four guards in black keep watch over it day and night.",
-    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 1", draw: G.whiteTree,
+    text_de: "Am Brunnen der Veste steht der dürre Baum, abgestorben in der Zeit der Truchsessen. Gefällt wird er nicht: Wächter in Schwarz halten Tag und Nacht bei ihm aus.",
+    text_en: "By the fountain of the citadel stands the withered tree, dead since the days of the Stewards. None will fell it: guards in black keep watch over it day and night.",
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 1", draw: inPlace,
   },
   {
     id: "gondor-feuerwache", x: 3934, y: 1790, stage: 3, scale: 0.75, up: 10, down: 4, half: 10, clear: true,
@@ -83,7 +86,7 @@ export const GONDOR = [
   {
     id: "gondor-kaninchen", x: 4170, y: 1809, stage: 4, scale: 0.75, up: 5.5, down: 3, half: 7.5, clear: true, days: [167, 169],
     name_de: "Kaninchen und Kräuter", name_en: "Herbs and Stewed Rabbit",
-    text_de: "Ein kleines Feuer, ein Topf und Lorbeerblätter: Sam kocht mitten im Feindesland. Der Rauch hat die Waldläufer schon bemerkt gemacht.",
+    text_de: "Ein kleines Feuer, ein Topf und Lorbeerblätter: Sam kocht mitten im Feindesland. Der Rauch hat ihn den Waldläufern schon verraten.",
     text_en: "A small fire, a pot and bay leaves: Sam is cooking in the enemy's borderland. The smoke has already caught the Rangers' notice.",
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 4", draw: G.rabbitStew,
   },
@@ -116,35 +119,35 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 2", draw: G.baldor,
   },
   {
-    id: "gondor-setzling", x: 4080, y: 1896, stage: 4, scale: 0.75, up: 7, down: 2, half: 5, clear: true, place: "Minas Tirith",
+    id: "gondor-setzling", x: 4080, y: 1896, stage: 4, scale: 0.95, up: 7, down: 2, half: 5, clear: true, place: "Minas Tirith",
     name_de: "Ein Reis im Schnee", name_en: "A Sapling in the Snow",
     text_de: "Hoch am Hang, wo niemand sucht, wächst ein junges Bäumchen mit weißer Blüte. Sein Ahn steht verdorrt am Brunnen der Veste.",
     text_en: "High on the slope where no one looks, a young tree bears a white blossom. Its forebear stands withered by the citadel fountain.",
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 5", draw: G.sapling,
   },
   {
-    id: "gondor-wilder-mann", x: 4058, y: 1836, stage: 4, scale: 0.75, up: 8, down: 1.5, half: 6, clear: true,
+    id: "gondor-wilder-mann", x: 4058, y: 1836, stage: 4, scale: 0.85, up: 10.6, down: 2.2, half: 7.1, clear: true,
     name_de: "Jemand sieht zu", name_en: "Someone Is Watching",
     text_de: "Zwischen den Stämmen des Drúadan-Waldes steht einer, reglos wie ein alter Stumpf. Sein Volk kennt Wege, die kein Ork findet.",
     text_en: "Among the trunks of the Drúadan Forest someone stands as still as an old stump. His people know paths that no Orc will find.",
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 5", draw: G.wose,
   },
   {
-    id: "gondor-gollum", x: 4177, y: 1816, stage: 4, scale: 0.75, up: 5, down: 3, half: 5, on: "any", clear: true, days: [167, 169],
+    id: "gondor-gollum", x: 4169.5, y: 1790, stage: 4, scale: 0.75, up: 5, down: 3, half: 5, on: "any", clear: true, days: [167, 169],
     name_de: "Fisch im Mondlicht", name_en: "Fish by Moonlight",
     text_de: "Auf einem Stein hockt etwas Dürres mit einem Fisch in den Händen. Es murmelt und ahnt nicht, dass Bogen auf es gerichtet sind.",
     text_en: "Something skinny squats on a stone with a fish in its hands. It mutters to itself, unaware of the bows trained upon it.",
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 6", draw: G.gollumFish,
   },
   {
-    id: "gondor-kraeutergarten", x: 4108, y: 1916, stage: 3, scale: 0.65, up: 8, down: 3, half: 8, clear: true, place: "Minas Tirith",
+    id: "gondor-kraeutergarten", x: 4105.9, y: 1869.5, stage: 3, scale: 0.85, up: 3, down: 0.5, half: 3, clear: true, place: "Minas Tirith",
     name_de: "Der Garten der Heiler", name_en: "The Healers' Garden",
     text_de: "Bei den Häusern der Heilung wachsen Kräuter. Die Heiler wissen viel, nur vom Königskraut halten sie wenig, bis einer kommt, der es braucht.",
     text_en: "Herbs grow beside the Houses of Healing. The healers know much, yet think little of kingsfoil until one comes who needs it.",
-    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 8", draw: G.herbGarden,
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 8", draw: inPlace,
   },
   {
-    id: "gondor-botenreiter", x: 4126, y: 1904, stage: 3, scale: 0.7, up: 8, down: 2, half: 8, clear: true, place: "Minas Tirith", days: [169, 171],
+    id: "gondor-botenreiter", x: 4112, y: 1847, stage: 3, scale: 0.7, up: 8, down: 2, half: 8, clear: true, place: "Minas Tirith", days: [166, 168],
     name_de: "Der Rote Pfeil", name_en: "The Red Arrow",
     text_de: "Ein Bote gürtet sein Pferd. Er trägt einen Pfeil mit rot gefärbter Spitze nach Rohan: Gondors Bitte um Hilfe in höchster Not.",
     text_en: "A messenger girths his horse. He bears an arrow with a red-painted barb to Rohan: Gondor's plea for aid in its darkest hour.",

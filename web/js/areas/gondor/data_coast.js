@@ -36,7 +36,7 @@ export const COAST = [
     name_de: "Hütten der Fischer", name_en: "The Fishers' Huts",
     text_de: "Zwischen den vielen Mündungen des Anduin leben Fischer auf Pfählen. Sie flicken Netze und halten Ausschau nach schwarzen Segeln.",
     text_en: "Among the many mouths of the Anduin fisher-folk live on stilts. They mend their nets and keep watch for black sails.",
-    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 9 (Fischer am Ethir)", draw: C.stiltHuts,
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 1 (Fischer am Ethir)", draw: C.stiltHuts,
   },
   {
     id: "gondor-druedain", x: 3300, y: 1845, stage: 3, scale: 0.75, up: 6, down: 3, half: 10, clear: true,

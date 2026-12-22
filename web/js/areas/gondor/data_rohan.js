@@ -2,6 +2,9 @@
 
 import * as R from "./draw_rohan.js";
 
+/** Nur eine Klickfläche: das Bild steht in places.js im Ort selbst. */
+const inPlace = () => {};
+
 export const ROHAN = [
   {
     id: "gondor-rauros", x: 4031, y: 1680, stage: 1, scale: 0.85, up: 31, down: 3.5, half: 20, clear: true, on: "any",
@@ -34,7 +37,7 @@ export const ROHAN = [
   {
     id: "gondor-furten-grab", x: 3556, y: 1600, stage: 2, scale: 0.8, up: 11.5, down: 3.5, half: 11.5, clear: true, days: [164, 100000],
     name_de: "Das Grab an den Furten", name_en: "The Mound at the Fords",
-    text_de: "Hier liegen die Reiter, die die Furten des Isen hielten. Gandalf ließ sie bestatten: ein Hügel im Ring weißer Steine, bestückt mit Speeren.",
+    text_de: "Hier liegen die Reiter, die die Furten des Isen hielten. Gandalf ließ sie bestatten: ein Hügel im Ring weißer Steine, umsteckt mit Speeren.",
     text_en: "Here lie the riders who held the Fords of Isen. Gandalf had them buried under a mound ringed with white stones and set with spears.",
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 8", draw: R.fordMound,
   },
@@ -95,11 +98,11 @@ export const ROHAN = [
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 5", draw: R.cutCords,
   },
   {
-    id: "gondor-grotten", x: 3515, y: 1622, stage: 4, scale: 0.65, up: 10, down: 2, half: 8, clear: true, place: "Helm's Deep",
+    id: "gondor-grotten", x: 3573.9, y: 1646.1, stage: 4, scale: 0.95, up: 4.6, down: 0.5, half: 3.2, clear: true, place: "Helm's Deep",
     name_de: "Die Glitzernden Grotten", name_en: "The Glittering Caves",
     text_de: "Hinter der Klamm öffnen sich Hallen voller Kristalle und stiller Seen. Ein Zwerg schwärmt davon und will einen Elben überreden, sie anzusehen.",
     text_en: "Behind the Deep lie halls full of crystals and silent pools. A Dwarf speaks of them with longing and means to persuade an Elf to see them.",
-    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 8", draw: R.glitterCaves,
+    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 8", draw: inPlace,
   },
   {
     id: "gondor-waffen", x: 3652, y: 1686, stage: 4, scale: 0.65, up: 9, down: 2, half: 8, clear: true, place: "Edoras", days: [161, 163],
@@ -109,7 +112,7 @@ export const ROHAN = [
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 6", draw: R.weaponRack,
   },
   {
-    id: "gondor-eowyn", x: 3686, y: 1680, stage: 3, scale: 0.7, up: 11, down: 2, half: 9, clear: true, place: "Edoras", days: [162, 166],
+    id: "gondor-eowyn", x: 3690, y: 1680, stage: 3, scale: 0.8, up: 12.8, down: 2.5, half: 8.8, clear: true, place: "Edoras", days: [162, 166],
     name_de: "Die Herrin vor der Halle", name_en: "The Lady before the Hall",
     text_de: "In Weiß steht Éowyn neben dem Banner und sieht den Reitern nach. Ihr ist aufgetragen, das Volk zu hüten, während andere in den Kampf ziehen.",
     text_en: "Éowyn stands in white beside the banner and watches the riders go. Hers is the charge to guard the people while others ride to war.",
@@ -118,8 +121,8 @@ export const ROHAN = [
   {
     id: "gondor-koppel", x: 3655, y: 1678, stage: 3, scale: 0.6, up: 8, down: 3, half: 11, clear: true, place: "Edoras",
     name_de: "Die Fohlenkoppel", name_en: "The Foaling Paddock",
-    text_de: "Unter der Stadt grasen die Stuten mit ihren Fohlen. Hier lernt ein Kind der Mark früher reiten als schreiben.",
-    text_en: "Below the town the mares graze with their foals. Here a child of the Mark learns to ride long before anything else.",
+    text_de: "Unter der Stadt grasen die Stuten mit ihren Fohlen. Hier sitzt ein Kind der Mark im Sattel, kaum dass es laufen kann.",
+    text_en: "Below the town the mares graze with their foals. Here a child of the Mark is in the saddle almost as soon as it can walk.",
     canon: "frei", source: "Frei ergänzt: Pferdezucht der Rohirrim", draw: R.foalPen,
   },
 ];

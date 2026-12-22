@@ -1,7 +1,7 @@
 /** Zeichnungen für das Weiße Gebirge, Anórien, Minas Tirith und Ithilien. */
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
-import { cliff, domeRing, line, oval, rect, rubble, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
+import { cliff, domeRing, line, oval, rect, rubble, ROCK_OF, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
 import { blossoms, folk, log, mound, rider, steed, oldStone } from "./figures.js";
 
 /** Der sitzende Steinkönig am Scheideweg: Orks haben ihm einen rohen Kopf aufgesetzt, der alte liegt blumenbekränzt daneben. */
@@ -72,7 +72,7 @@ export function snowmanesHowe(p) {
 }
 
 
-const flame = (p, x, y, k) => {
+export const flame = (p, x, y, k) => {
   p.add(6, T.LAVA, chaikin([[x - 0.8 * k, y], [x - 0.5 * k, y - 1.6 * k], [x - 0.1 * k, y - 1 * k], [x + 0.2 * k, y - 2.4 * k], [x + 0.8 * k, y - 0.8 * k], [x + 0.6 * k, y]], 1));
   p.add(7, T.LAVA_H, chaikin([[x - 0.35 * k, y], [x, y - 1.3 * k], [x + 0.35 * k, y]], 1));
 };
@@ -138,38 +138,32 @@ export function rammas(p) {
   line(p, 4, T.EARTH, chaikin([[0, 0.8], [0.6, 2], [3, 2.4]], 2, false), 2.6, 1.6, fx({ a: 0.8 }));
 }
 
-/** Das leere Königsgrab auf dem Halifirien: steinerne Kammer im Ring alter Steine, darum Heidekraut. */
+/** Elendils Grab: ein niedriger grüner Hügel voll weißer Sterne, davor ein schwarzer Stein. */
 export function halifirien(p) {
-  mound(p, 0, 1.4, 11, 5, T.HILL_L);
+  mound(p, 0, 1.6, 11.5, 5.4, T.HILL_L);
   p.group();
-  for (let i = 0; i < 11; i++) {
-    const a = (i / 11) * Math.PI * 2, x = Math.cos(a) * 7.6, y = -3 + Math.sin(a) * 2.2;
-    if (y > -1.4 && Math.abs(x) < 3) continue;
-    shape(p, i < 6 ? 2 : 0, T.STONE_L, [[x - 0.55, y], [x - 0.4, y - 1.8], [x + 0.35, y - 2], [x + 0.55, y]], 0.16);
+  for (let i = 0; i < 9; i++) { // verwitterte Stufen den Hang hinauf
+    const y = 1.6 - i * 0.42, x = 7.4 - i * 0.55 + Math.sin(i * 1.3) * 0.5;
+    line(p, 0, T.STONE, [[x - 1, y], [x + 0.6, y - 0.1]], 0.34);
   }
-  p.group();
-  shape(p, 0, T.WHITE, [[-3.4, -2.4], [-3, -6], [3, -6], [3.4, -2.4]], 0.24);
-  p.add(2, T.WHITE_D, [[0.8, -6], [3, -6], [3.4, -2.4], [1.2, -2.4]]);
-  shape(p, 3, T.STONE_L, [[-3.8, -5.8], [0, -8.6], [3.8, -5.8]], 0.24);
-  p.add(5, T.INK, rect(-1, -5, 1, -2.4));
-  for (let i = 0; i < 22; i++) p.add(6, i % 2 ? T.LEAF_M : T.MOSS, blob(-9 + p.rng() * 18, -1.6 + p.rng() * 3, 0.55, 0.36, 7, p.rng, 0.3));
-  oldStone(p, 9.6, 2, 1, 0.3);
+  mound(p, -0.6, -2.2, 5.2, 3, T.GRASS);
+  p.group(); for (let i = 0; i < 46; i++) { const a = p.rng() * Math.PI, r = Math.sqrt(p.rng()); p.add(0, i % 9 ? T.WHITE : T.MOSS, oval(-0.6 + Math.cos(a) * r * 4.6, -2.2 - Math.sin(a) * r * 2.6, 0.2, 0.17, 6)); }
+  p.group(); p.add(0, T.SHADOW, oval(0.2, -1.4, 1.8, 0.45, 12));
+  shape(p, 1, T.TOWER_M, [[-1.3, -1.4], [-1.1, -4.2], [-0.2, -5], [0.9, -4.4], [1.2, -1.4]], 0.18);
+  p.add(3, T.TOWER_D, [[0.3, -4.7], [0.9, -4.4], [1.2, -1.4], [0.4, -1.4]]);
+  for (const [x, s] of [[-0.6, 1], [0, -1], [0.55, 1]]) line(p, 4, T.STONE_L, [[x - 0.14, -3.6], [x, -3.1 - s * 0.3], [x + 0.16, -3.6 + s * 0.15]], 0.09);
+  tufts(p, 0, 1, 9, 2.4);
 }
 
-/** Der Weiße Baum am Brunnen, dürr, davor vier Wächter der Veste. */
-export function whiteTree(p) {
+/** Brunnenhof der Veste: der dürre Weiße Baum am Wasser, zwei Wächter in Schwarz. Steht im Stadtbild (places.js). */
+export function courtTree(p, x, y) {
+  p.group(); shape(p, 0, T.TOWER_M, [[x - 2.3, y], [x - 2.3, y - 3.4], [x - 1.4, y - 4.8], [x, y - 5.3], [x + 1.4, y - 4.8], [x + 2.3, y - 3.4], [x + 2.3, y]], 0.12); // dunkle Nische, damit der helle Baum vor dem Turm steht
+  p.group(); shape(p, 0, T.STONE_L, oval(x, y, 2.3, 0.6, 16), 0.14); p.add(2, T.WATER, oval(x, y, 1.6, 0.36, 14));
   p.group();
-  shape(p, 0, T.STONE_L, oval(0, -0.6, 9.4, 3.4, 28), 0.26);
-  p.add(2, T.GRASS_L, oval(0, -0.9, 7.4, 2.4, 24));
-  shape(p, 3, T.WATER, oval(0, -0.6, 4.4, 1.5, 20), 0.2);
-  p.add(5, T.WATER_L, oval(-1.2, -0.9, 1.8, 0.5, 10));
-  p.group(); // der dürre Stamm mit kahlen Ästen
-  const branch = (pts, w0, w1) => { line(p, 0, T.INK, pts, w0 + 0.45, w1 + 0.35); line(p, 1, T.WHITE, pts, w0, w1); };
-  branch([[0.4, -1.4], [0, -5], [0.3, -8]], 1.5, 0.9);
-  for (const pts of [[[0.1, -6], [-2.6, -8], [-4.6, -8.4]], [[0.2, -7], [-1.6, -10], [-2, -12]], [[0.2, -7.6], [2.4, -9.8], [2.6, -11.8]], [[0.1, -5.6], [2.8, -7], [5, -7]], [[0.3, -8], [0.4, -11], [1, -12.8]], [[-2.6, -8], [-3.4, -10.2]], [[2.4, -9.8], [4.2, -10.4]]]) branch(pts, 0.55, 0.14);
-  p.group();
-  line(p, 0, T.WATER_L, chaikin([[-3, -1], [-3.4, -3.4], [-4.4, -1.2]], 2, false), 0.24, 0.1);
-  for (const [x, y] of [[-7.6, -2.2], [7.6, -2.2], [-6, 1.8], [6, 1.8]]) folk(p, x, y, 0.95, T.TOWER_D, { spear: 5, hood: T.STONE_L });
+  const branch = (pts, w0, w1) => { const at = pts.map(([a, b]) => [x + a, y + b]); line(p, 0, T.INK, at, w0 + 0.3, w1 + 0.22); line(p, 1, T.WHITE, at, w0, w1); };
+  branch([[0, 0], [-0.1, -1.6], [0.1, -2.7]], 0.6, 0.34);
+  for (const pts of [[[0, -1.9], [-0.9, -2.7], [-1.7, -2.8]], [[0, -2.4], [-0.6, -3.5], [-0.7, -4.3]], [[0, -2.5], [0.8, -3.3], [0.9, -4.2]], [[0, -1.8], [1, -2.3], [1.8, -2.3]], [[0.1, -2.7], [0.2, -4], [0.4, -4.7]]]) branch(pts, 0.18, 0.05);
+  for (const a of [-2.9, 2.9]) folk(p, x + a, y + 0.5, 0.6, T.TOWER_D, { spear: 4.6, hood: T.STONE_L });
 }
 
 /** Holzstoß eines Leuchtfeuers mit Wachhütte, die Wächter halten Ausschau. */
@@ -207,21 +201,14 @@ export function swanKnights(p) {
   tufts(p, 0, 2, 11, 2);
 }
 
-/** Verbotener Weiher unter dem Wasserfall: Mondlicht, und am Rand eine dünne Gestalt. */
+/** Der verbotene Weiher am Fuß des Falls von Henneth Annûn: schwarzes Wasser, der Mond darin, zwei Schützen in den Felsen. */
 export function forbiddenPool(p) {
-  cliff(p, [[-10, -2], [-9, -8], [-6, -10.6], [-2.4, -10], [-1.6, -5], [-2, -1.6]], -8);
-  cliff(p, [[10, -2], [9.6, -7], [6, -10], [2, -9.6], [1.4, -5], [1.8, -1.6]], 7);
-  water(p, chaikin([[-9, -2], [-2, -3.2], [6, -3], [10, -0.6], [6, 2.6], [-4, 3], [-9.6, 1]], 2), 0, 0, 8.4, 2.8);
-  p.group();
-  shape(p, 0, T.WATER_L, [[-1.4, -9.8], [1.4, -9.8], [1.8, -2], [-1.8, -2]], 0.14);
-  for (const x of [-0.9, -0.1, 0.8]) line(p, 2, T.FOAM, [[x * 0.8, -9.6], [x, -5.6], [x * 1.2, -2.2]], 0.34, 0.12);
-  for (let i = 0; i < 9; i++) p.add(3, T.FOAM, blob(-2.6 + p.rng() * 5.2, -2.2 + p.rng(), 0.7, 0.42, 8, p.rng, 0.2));
-  p.group(); p.add(0, T.WHITE, oval(5.2, 0.2, 1.1, 0.5, 14)); for (const d of [0.9, 1.5]) line(p, 1, T.WHITE, [[4.4, d], [6, d]], 0.16, 0.05); // Mond im Wasser
-  p.group(); shape(p, 0, T.ROCK_M, blob(-6.4, 1.6, 2.2, 1, 8, p.rng, 0.2), 0.2);
-  line(p, 2, T.ROCK_D, [[-6.8, 0.8], [-6, -0.4], [-4.8, -0.2], [-4, 1]], 0.55, 0.3);
-  p.add(3, T.ROCK_D, oval(-4.4, -0.8, 0.7, 0.6, 9));
-  line(p, 3, T.ROCK_D, [[-6, -0.2], [-6.4, 0.8], [-5.2, 1.2]], 0.3);
-  tufts(p, 0, 3, 9, 1);
+  water(p, chaikin([[-2.4, -6.6], [-0.4, -6.4], [0.6, -4.2], [3.6, -3.4], [7.6, -1.4], [6.4, 1.6], [1, 2.8], [-5, 2.2], [-7.8, -0.2], [-4.8, -2.8], [-1.6, -3.8]], 2), 0, 0, 7, 2.6);
+  p.group(); p.add(0, T.WHITE, oval(1.6, 0.2, 1.1, 0.5, 14)); for (const d of [0.9, 1.5]) line(p, 1, T.WHITE, [[0.8, d], [2.4, d]], 0.16, 0.05); // Mond im Wasser
+  for (const [x, y, w, h] of [[-7.6, 0.4, 2.2, 1.5], [7.8, -0.6, 2, 1.6], [-4.4, 2.6, 1.6, 0.9], [5.4, 2.4, 1.4, 0.8]]) { p.group(); shape(p, 0, T.ROCK_M, blob(x, y - 0.5, w, h, 9, p.rng, 0.2), 0.16); p.add(2, T.ROCK_D, blob(x + 0.5, y - 0.2, w * 0.55, h * 0.55, 7, p.rng, 0.2)); }
+  folk(p, -8, -1.4, 0.75, T.PINE_D, { hood: T.PINE_M, sit: true }); folk(p, 8.2, -2.2, 0.75, T.MOSS, { hood: T.PINE_M, sit: true });
+  for (const [x, s] of [[-7.2, 1], [7.4, -1]]) { p.group(); line(p, 0, T.BARK_D, chaikin([[x, -4], [x + s * 0.9, -2.9], [x, -1.8]], 2, false), 0.18); line(p, 1, T.STONE_L, [[x, -4], [x, -1.8]], 0.05); }
+  tufts(p, 0, 2.6, 8, 1);
 }
 
 /** Olifant mit Turm auf dem Rücken, unter ihm kleine Krieger aus dem Süden. */
@@ -298,20 +285,32 @@ export function milestone(p) {
   tufts(p, 0, 0.4, 5, 1.4);
 }
 
-/** Eulen in einer Mauernische: die Alte wacht, zwei Junge schauen. */
+/** Eulen an der Flussfeste: eine brütet in der Mauerlücke, die andere streicht lautlos ab. */
 export function owlNest(p) {
   p.group(); // Stumpf eines alten Wachturms
-  shape(p, 0, T.WHITE_D, [[-3.2, 0.6], [-2.8, -7.6], [-2, -8.8], [-1.2, -7.4], [0, -9.6], [0.8, -8.2], [2, -9], [2.8, -7.8], [3.2, 0.6]], 0.14);
-  p.add(2, T.STONE, [[1.2, -8.4], [2, -9], [2.8, -7.8], [3.2, 0.6], [1.4, 0.6]]);
-  for (let i = 1; i < 6; i++) for (let j = 0; j < 4; j++) line(p, 3, T.HATCH, [[-2.6 + j * 1.4 + (i % 2) * 0.6, -i * 1.3], [-1.8 + j * 1.4 + (i % 2) * 0.6, -i * 1.3]], 0.1);
-  p.add(4, T.INK, [[-1, -4.4], [-1, -6], [-0.5, -6.7], [0.1, -6.8], [0.7, -6.4], [0.9, -5.6], [0.9, -4.4]]);
-  p.group(); // die Eule nur als Umriss in der Nische
-  shape(p, 0, T.THATCH_D, [[-0.55, -4.5], [-0.72, -5.3], [-0.55, -5.9], [-0.62, -6.35], [-0.24, -6.05], [0.14, -6.08], [0.5, -6.4], [0.46, -5.85], [0.62, -5.2], [0.42, -4.5]], 0.08);
-  p.add(2, T.SAND, [[-0.4, -5.75], [-0.04, -5.85], [0.34, -5.75], [-0.04, -5.3]]);
-  p.group(); line(p, 0, T.STONE_L, [[-1.3, -4.4], [1.2, -4.4]], 0.34);
-  p.group(); for (let i = 0; i < 24; i++) p.add(0, i % 2 ? T.LEAF_D : T.MOSS, oval(-3 + p.rng() * 1.6 + i * 0.03, 0.4 - (i / 24) * 6 - p.rng(), 0.42, 0.34, 6));
-  oldStone(p, 4.6, 0.8, 0.8, -0.4);
-  rubble(p, -4, 1, 1.6, 4);
+  shape(p, 0, T.WHITE_D, [[-1.6, 0.8], [-1.2, -7.4], [-0.4, -8.6], [0.4, -7.2], [1.6, -9.4], [2.4, -8], [3.6, -8.8], [4.4, -7.6], [4.8, 0.8]], 0.14);
+  p.add(2, T.STONE, [[2.8, -8.2], [3.6, -8.8], [4.4, -7.6], [4.8, 0.8], [3, 0.8]]);
+  for (let i = 1; i < 7; i++) for (let j = 0; j < 4; j++) line(p, 3, T.HATCH, [[-1.1 + j * 1.45 + (i % 2) * 0.6, -i * 1.2], [-0.2 + j * 1.45 + (i % 2) * 0.6, -i * 1.2]], 0.1);
+  p.add(4, T.INK, [[0.2, -3.6], [0.2, -5.8], [0.8, -6.7], [1.7, -6.9], [2.6, -6.4], [2.9, -5.4], [2.9, -3.6]]);
+  p.group(); // sitzende Eule, Dreiviertelansicht, Augen halb geschlossen
+  shape(p, 0, T.BARK_L, chaikin([[0.8, -3.7], [0.65, -5], [0.95, -5.9], [1.75, -6.15], [2.4, -5.75], [2.45, -4.8], [2.25, -3.9], [1.6, -3.5]], 1), 0.08);
+  p.add(2, T.BARK, chaikin([[1.75, -5.2], [2.45, -4.9], [2.3, -3.9], [2.6, -3.2], [1.9, -3.75]], 1));
+  p.add(3, T.SAND, chaikin([[0.8, -5.45], [1.2, -5.75], [1.45, -5.45], [1.7, -5.75], [2.1, -5.45], [1.85, -4.9], [1.45, -4.75], [1.05, -4.95]], 1));
+  line(p, 4, T.INK, [[0.98, -5.34], [1.3, -5.28]], 0.09); line(p, 4, T.INK, [[1.62, -5.28], [1.96, -5.34]], 0.09); line(p, 4, T.BARK_D, [[1.46, -5.24], [1.42, -4.9]], 0.14, 0.04);
+  for (const [x, y] of [[1, -4.4], [1.4, -4.2], [1.8, -4.45], [1.15, -3.9], [1.6, -3.85]]) line(p, 4, T.BARK_D, [[x, y], [x + 0.12, y + 0.28]], 0.09);
+  p.group(); line(p, 0, T.STONE_L, [[0, -3.5], [3.1, -3.5]], 0.36);
+  p.group(); // die zweite im Gleitflug
+  const wing = (s, lift) => {
+    const pts = [[-4.2, -6.4], [-4.2 + s * 1.1, -7.3 - lift], [-4.2 + s * 2.3, -7.6 - lift], [-4.2 + s * 2.2, -7.1 - lift], [-4.2 + s * 2.05, -6.75 - lift], [-4.2 + s * 1.6, -6.6 - lift * 0.6], [-4.2 + s * 1.15, -6.25], [-4.2, -5.9]];
+    shape(p, 0, T.BARK_L, pts, 0.08);
+    for (const f of [0.7, 1.2, 1.7]) line(p, 2, T.BARK_D, [[-4.2 + s * f, -7 - lift * f * 0.45], [-4.2 + s * (f - 0.1), -6.55 - lift * f * 0.3]], 0.1);
+  };
+  wing(-1, 0.3); wing(1, 0.6);
+  shape(p, 3, T.BARK_L, chaikin([[-4.75, -6.5], [-4.2, -6.95], [-3.65, -6.5], [-3.95, -5.6], [-4.2, -5.15], [-4.45, -5.6]], 1), 0.07);
+  p.add(5, T.SAND, oval(-4.2, -6.45, 0.34, 0.3, 9));
+  p.group(); for (let i = 0; i < 24; i++) p.add(0, i % 2 ? T.LEAF_D : T.MOSS, oval(-1.6 + p.rng() * 1.6 + i * 0.03, 0.6 - (i / 24) * 6 - p.rng(), 0.42, 0.34, 6));
+  oldStone(p, 5.8, 1, 0.8, -0.4);
+  rubble(p, -3, 1.4, 1.6, 4);
 }
 
 /** Baldors Gebeine vor der verschlossenen Tür unter dem Berg. */
@@ -331,62 +330,89 @@ export function baldor(p) {
   rubble(p, 4, 1.4, 1.6, 4); rubble(p, -4.4, 1.6, 1.4, 3);
 }
 
-/** Zwei Kinder und ein Kräutergarten der Häuser der Heilung. */
-export function herbGarden(p) {
-  p.group(); shape(p, 0, T.WHITE_D, [[-7, 1.4], [-6.4, -2.4], [6.4, -2.4], [7, 1.4]], 0.22); p.add(2, T.EARTH, [[-6, 0.8], [-5.6, -1.8], [5.6, -1.8], [6, 0.8]]);
+/** Der Heilergarten im sechsten Ring: Beete an der Mauer, ein Bäumchen, eine Heilerin. Steht im Stadtbild (places.js). */
+export function healGarden(p, x, y) {
+  p.group(); shape(p, 0, T.EARTH, [[x - 2.3, y], [x - 1.9, y - 1.1], [x + 1.9, y - 1.1], [x + 2.3, y]], 0.14);
   p.group();
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) p.add(0, [T.LEAF_M, T.LEAF_L, T.MOSS][r], blob(-5 + i * 1.25, -1.4 + r * 0.9, 0.5, 0.34, 7, p.rng, 0.3));
-  blossoms(p, -2.6, -0.6, 1.6, 0.8, 7); blossoms(p, 3, 0, 1.4, 0.6, 5, T.GOLD);
-  folk(p, -5.6, -2.2, 0.95, T.WHITE, { hood: T.WHITE_D });
-  folk(p, 5.4, 1.8, 0.85, T.STONE_L, { hood: T.WHITE });
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) p.add(0, [T.LEAF_M, T.LEAF_L][(r + i) % 2], oval(x - 1.6 + i * 0.66 + r * 0.2, y - 0.85 + r * 0.55, 0.3, 0.24, 7));
+  p.add(1, T.GOLD, oval(x - 0.9, y - 0.5, 0.14, 0.12, 6)); p.add(1, T.WHITE, oval(x + 0.5, y - 0.9, 0.14, 0.12, 6));
+  p.group(); line(p, 0, T.BARK_D, [[x + 2, y - 0.6], [x + 2, y - 1.6]], 0.2); shape(p, 1, T.LEAF_D, oval(x + 2, y - 2, 0.6, 0.7, 10), 0.1);
+  folk(p, x - 1.9, y - 0.1, 0.5, T.WHITE, { hood: T.WHITE_D });
 }
 
 /** Die Ställe und die Jungen von Gondor: ein Bote sattelt sein Pferd vor dem Tor. */
 export function errandRider(p) {
   tufts(p, 0, 0.8, 7, 1.6);
-  steed(p, 0.6, 0, 1, -1, T.BARK_D, {});
-  folk(p, 4.4, 0.6, 1, T.TOWER_D, { hood: T.STONE_L });
+  steed(p, 0.6, 0, 1, -1, T.WHITE_D, { mane: T.STONE, leg: T.STONE_L }); // ein Schimmel hebt sich auch nachts ab
+  folk(p, 4.4, 0.6, 1, T.STONE_L, { hood: T.WHITE_D });
   p.group(); line(p, 0, T.ROOF_R, [[3.6, -1.8], [5.6, -2.2]], 0.5, 0.3); // der rote Pfeil
   p.add(2, T.ROOF_RD, [[5.4, -2.7], [6.6, -2.4], [5.5, -1.7]]);
   folk(p, -5.2, 1, 0.66, T.BARK_L);
 }
 
-/** Der Setzling des Weißen Baumes im Geröll am Hang. */
+/** Das Reis: ein dünner heller Stamm in einer Felsnische, ringsum Schneereste. */
 export function sapling(p) {
-  p.group(); shape(p, 0, T.SNOW, chaikin([[-4, 0.8], [-2.6, -1.4], [0, -1.8], [3, -1], [4.2, 0.8], [0, 1.6]], 2), 0.2);
-  p.add(2, T.SNOW_S, chaikin([[1, -1.4], [3, -1], [4.2, 0.8], [1.6, 1.2]], 2));
-  line(p, 3, T.INK, [[0, -0.6], [-0.1, -3.4], [0.2, -5]], 0.6, 0.3); line(p, 4, T.WHITE, [[0, -0.6], [-0.1, -3.4], [0.2, -5]], 0.3, 0.14);
-  for (const [x, y] of [[-1.1, -3.6], [1, -4], [-0.6, -5], [0.9, -5.4], [0.2, -5.8], [-1.4, -4.4]]) shape(p, 5, T.LEAF_L, oval(x, y, 0.62, 0.36, 8), 0.12);
-  p.add(7, T.WHITE, oval(0.3, -6.4, 0.3, 0.3, 7));
-  rubble(p, -3.8, 1.2, 1.6, 4); rubble(p, 3.6, 1.4, 1.6, 3);
+  cliff(p, [[-4.9, 1.2], [-4.4, -2.6], [-3.1, -4.4], [-1.7, -3.7], [-0.2, -4.4], [1.5, -3.6], [2.8, -5], [4.2, -3.4], [5, 1.2]], 0.6, ROCK_OF.grim);
+  p.group(); // Schnee liegt in Fetzen auf den Absätzen
+  for (const pts of [[[-4.3, -2.7], [-3.1, -4.2], [-1.9, -3.7], [-2.7, -3.3], [-3.2, -3.5], [-3.6, -2.8]], [[1.8, -3.6], [2.8, -4.8], [4, -3.5], [3.3, -3.6], [2.9, -3.1], [2.4, -3.6]], [[-4.4, 0.9], [-2.6, 0.2], [-0.6, 0.5], [1.4, 0.1], [3.4, 0.8], [1.6, 1.4], [-2, 1.5]]]) shape(p, 0, T.SNOW, pts, 0.07);
+  p.add(2, T.SNOW_S, [[-0.6, 0.7], [1.4, 0.4], [3.4, 0.8], [1.6, 1.4], [0, 1.3]]);
+  p.group();
+  const twig = (pts, w0, w1) => { line(p, 0, T.INK, pts, w0 + 0.2, w1 + 0.14); line(p, 1, T.WHITE, pts, w0 * 1.3, w1 * 1.3); };
+  twig(chaikin([[0, 0.6], [-0.25, -1.4], [0.15, -3], [-0.05, -4.6], [0.1, -6]], 2, false), 0.34, 0.1);
+  for (const pts of [[[-0.15, -1.8], [-1.1, -2.6], [-1.5, -3.5]], [[0.05, -2.7], [1.1, -3.4], [1.7, -4.3]], [[0.05, -3.9], [-0.8, -4.6], [-1.05, -5.5]], [[-0.02, -4.7], [0.8, -5.3], [1, -6.1]]]) twig(pts, 0.16, 0.05);
+  p.group(); // schmale Blätter, silbrig an der Unterseite
+  for (const [x, y] of [[-1.5, -3.5], [1.7, -4.3], [-1.05, -5.5], [1, -6.1], [0.1, -6]]) for (let i = 0; i < 6; i++) {
+    const a = p.rng() * Math.PI * 2, r = 0.25 + p.rng() * 0.45, lx = x + Math.cos(a) * r, ly = y + Math.sin(a) * r * 0.7;
+    line(p, i % 2, [T.LEAF_D, T.LEAF_M][i % 2], [[lx, ly], [lx + Math.cos(a) * 0.5, ly + Math.sin(a) * 0.3 + 0.12]], 0.22, 0.04);
+  }
+  for (const [x, y] of [[0.15, -6.55], [-0.2, -6.3], [0.42, -6.25], [0.1, -6.15]]) p.add(3, T.SNOW, oval(x, y, 0.2, 0.18, 7));
 }
 
-/** Ein Wilder Mann steht reglos zwischen den Stämmen und sieht zu. */
+/** Ein Drúadan, halb hinter einem Stamm: gedrungen, breit, nur mit Gras gegürtet. */
 export function wose(p) {
-  const tree = (x, y, h) => { p.group(); shape(p, 0, T.BARK_D, [[x - 0.7, y], [x - 0.4, y - h], [x + 0.4, y - h], [x + 0.7, y]], 0.16); shape(p, 2, T.LEAF_D, blob(x, y - h, 2.4, 1.9, 10, p.rng, 0.2), 0.2); };
-  tree(-3.4, -1, 5); tree(3.2, -0.6, 4.4);
-  p.group();
-  shape(p, 0, T.BARK_L, [[-0.9, 0], [-1.1, -1.4], [-0.7, -2.4], [0.8, -2.4], [1.2, -1.4], [1, 0]], 0.18);
-  shape(p, 2, T.MOSS, [[-1.2, -1.3], [1.3, -1.3], [1, -0.4], [0.3, -0.8], [-0.3, -0.3], [-1, -0.5]], 0.12);
-  shape(p, 3, T.BARK_L, oval(0, -2.9, 0.72, 0.62, 9), 0.16);
-  p.add(5, T.SHADOW, [[-0.56, -3.2], [0.56, -3.2], [0.46, -2.8], [-0.46, -2.8]]);
-  line(p, 5, T.THATCH_D, [[-0.3, -2.5], [0, -1.9], [0.3, -2.5]], 0.3, 0.1);
-  line(p, 5, T.BARK_D, [[1.4, 0], [1.6, -3.8]], 0.2);
-  tufts(p, 0, 0.6, 4, 1);
+  soil(p, 0, 0.4, 6, 1.7, T.HILL_D);
+  p.group(); for (let i = 0; i < 14; i++) p.add(0, i % 2 ? T.PINE_D : T.LEAF_D, blob(-3.4 + p.rng() * 5.4, -5.6 + p.rng() * 4.4, 1.1 + p.rng(), 0.9 + p.rng() * 0.7, 9, p.rng, 0.3));
+  p.group(); // der Mann, leicht geduckt, lugt nach links
+  for (const [x, d] of [[-0.7, -0.5], [0.8, 0.45]]) line(p, 0, T.SAND_D, [[x * 0.7, -2.3], [x + d, -1.3], [x + d * 0.6, 0.1]], 0.75, 0.4);
+  shape(p, 1, T.SAND, chaikin([[-1.35, -4.3], [-0.6, -4.9], [0.8, -4.8], [1.5, -4], [1, -2.9], [0.9, -2.1], [-0.85, -2.1], [-0.95, -3]], 1), 0.16);
+  p.add(3, T.SHADOW, chaikin([[0.3, -4.8], [1.5, -4], [1, -2.9], [0.9, -2.1], [0.2, -2.2], [0.6, -3.6]], 1));
+  line(p, 4, T.INK, [[-1.25, -4.1], [-2.1, -3], [-1.95, -1.9]], 0.6, 0.34); line(p, 5, T.SAND, [[-1.25, -4.1], [-2.1, -3], [-1.95, -1.9]], 0.38, 0.16);
+  p.group(); // Grasschurz
+  for (let i = 0; i < 17; i++) { const x = -0.95 + i * 0.115; line(p, 0, i % 3 ? T.THATCH_D : T.MOSS, [[x, -2.5], [x + (p.rng() - 0.5) * 0.5, -1.1 - p.rng() * 0.5]], 0.22, 0.05); }
+  p.group(); // flacher Kopf, schwere Braue, dünner Kinnbart
+  shape(p, 0, T.SAND, [[-1.05, -5.35], [-0.8, -5.9], [0, -6.02], [0.45, -5.7], [0.5, -5.05], [0.15, -4.62], [-0.55, -4.62], [-0.85, -4.9], [-1.15, -5.05]], 0.12);
+  p.add(2, T.BARK_D, [[-1.05, -5.4], [0.2, -5.5], [0.15, -5.24], [-0.98, -5.14]]);
+  p.add(2, T.BARK_D, chaikin([[-0.5, -6], [0.45, -5.9], [0.62, -5.1], [0.35, -4.9], [0.2, -5.6]], 1));
+  for (const x of [-0.7, -0.45, -0.2]) line(p, 3, T.BARK_D, [[x, -4.68], [x - 0.1, -4.2]], 0.1, 0.03);
+  p.group(); // Stamm davor, die Finger greifen um die Rinde
+  shape(p, 0, T.BARK_D, [[0.9, 0.5], [1.4, -2], [1.25, -5], [1.5, -8.6], [3, -8.8], [2.85, -5.4], [3.05, -2.4], [3.8, 0.5]], 0.16);
+  for (const x of [1.75, 2.3]) line(p, 2, T.BARK, [[x, -8], [x - 0.15, -4], [x + 0.2, -0.4]], 0.18, 0.1);
+  for (const y of [-3.9, -3.55, -3.2]) line(p, 3, T.SAND, [[1.9, y], [1.15, y + 0.1]], 0.24, 0.16);
+  p.group(); for (let i = 0; i < 16; i++) p.add(0, [T.LEAF_D, T.PINE_M, T.LEAF_M][i % 3], blob(-0.6 + p.rng() * 6.4, -9.2 + p.rng() * 2.4, 1.1 + p.rng(), 0.7 + p.rng() * 0.6, 9, p.rng, 0.35));
+  p.group(); for (let i = 0; i < 18; i++) { const x = -3.4 + i * 0.38; line(p, 0, i % 2 ? T.LEAF_D : T.MOSS, [[x, 0.7], [x + (p.rng() - 0.5) * 0.7, -0.1 - p.rng() * 0.8]], 0.18, 0.04); }
 }
 
-/** Gollum kauert auf einem Stein und hält einen Fisch. */
+/** Gollum am Wasser: dürr, Knie höher als der Rücken, ein Fisch in den langen Fingern. */
 export function gollumFish(p) {
-  water(p, chaikin([[-5, 0], [-2, -1.6], [3, -1.4], [5, 0.6], [1, 2], [-3.6, 1.8]], 2), 0, 0.2, 4, 1.6);
-  p.group(); shape(p, 0, T.ROCK_D, blob(-0.6, 0.4, 2.2, 1.1, 8, p.rng, 0.22), 0.2);
-  p.group();
-  shape(p, 0, T.STONE, chaikin([[-1.8, -0.4], [-1.6, -2.2], [-0.2, -2.8], [0.8, -1.8], [0.4, -0.4]], 2), 0.16);
-  line(p, 2, T.STONE, [[-1.2, -0.6], [-2.2, -1.6], [-1.6, 0.2]], 0.34);
-  shape(p, 3, T.STONE, oval(0.7, -2.9, 0.75, 0.68, 9), 0.14);
-  p.add(5, T.SHADOW, [[0.6, -3.3], [1.4, -3.1], [1.3, -2.7], [0.6, -2.8]]);
-  line(p, 4, T.STONE, [[0, -2], [1.2, -1.2], [2, -1.6]], 0.28);
-  shape(p, 5, T.WATER_L, [[1.6, -1.7], [2.4, -2.2], [3.3, -1.6], [3.9, -2], [3.8, -1], [3.3, -1.4], [2.4, -0.9]], 0.12);
-  
+  water(p, chaikin([[-5, 0], [-2, -1.4], [3, -1.2], [5, 0.8], [1.6, 2.6], [-3.6, 2.2]], 2), 0, 0.4, 4, 1.8);
+  p.group(); shape(p, 0, T.ROCK_D, chaikin([[-3, 1.2], [-2.6, -0.2], [-0.8, -0.8], [1, -0.4], [1.8, 1], [0, 1.6]], 1), 0.14); p.add(2, T.ROCK_M, [[-2.4, -0.2], [-0.8, -0.7], [0.8, -0.4], [-0.6, 0]]);
+  const limb = (l, pts, w0, w1) => { line(p, l, T.INK, pts, w0 + 0.2, w1 + 0.16); line(p, l + 1, T.STONE_L, pts, w0, w1); };
+  p.group(); limb(0, [[-1.3, -1.5], [-0.1, -2.9], [-0.5, -0.8]], 0.34, 0.14); // abgewandtes Bein
+  p.group(); // Rücken: hoch gekrümmt, die Rippen zeichnen sich ab
+  shape(p, 0, T.STONE_L, chaikin([[-1.9, -1], [-2.1, -2], [-1.4, -3], [-0.2, -3.45], [0.7, -3.05], [0.5, -2.5], [-0.4, -2.5], [-0.9, -1.7], [-1.1, -0.9]], 1), 0.1);
+  p.add(2, T.SHADOW, chaikin([[-1.9, -1.2], [-1.1, -0.9], [-0.9, -1.7], [-0.4, -2.5], [0.5, -2.5], [-0.2, -2.9], [-1.2, -2.2]], 1));
+  for (let i = 0; i < 3; i++) line(p, 3, T.HATCH, [[-1.2 + i * 0.4, -3.05 - i * 0.1], [-0.9 + i * 0.4, -2.5 - i * 0.05]], 0.09);
+  p.group(); limb(0, [[-1.6, -1.4], [-0.5, -3.3], [-1.1, -0.5]], 0.46, 0.18); for (const d of [0.55, 0.8, 1]) line(p, 3, T.STONE_L, [[-1.1, -0.5], [-1.1 + d, -0.35 + d * 0.15]], 0.14, 0.05);
+  p.group(); // Kopf: lang gezogen, wenige Strähnen, spitzes Kinn
+  shape(p, 0, T.STONE_L, [[0.45, -3.55], [0.7, -4.15], [1.25, -4.28], [1.75, -3.95], [1.82, -3.6], [2.05, -3.42], [1.78, -3.3], [1.86, -2.95], [1.5, -2.72], [1.05, -2.92], [0.6, -3]], 0.1);
+  p.add(2, T.SHADOW, [[0.45, -3.55], [0.6, -3], [1.05, -2.92], [1.2, -3.3], [0.8, -3.75]]);
+  line(p, 3, T.INK, [[1.34, -3.68], [1.72, -3.6]], 0.11); line(p, 3, T.INK, [[1.45, -3.08], [1.82, -3.12]], 0.07);
+  shape(p, 3, T.STONE_L, [[0.78, -3.55], [0.34, -3.95], [0.66, -3.3]], 0.06);
+  for (const [x, y] of [[0.3, -4.5], [0.55, -4.75], [1.05, -4.8]]) line(p, 4, T.INK, chaikin([[1, -4.2], [(x + 1) / 2, y + 0.2], [x, y + 0.1]], 1, false), 0.07, 0.03);
+  p.group(); // Arme greifen nach vorn zum Fisch
+  limb(0, [[-0.1, -2.9], [0.9, -1.7], [2.3, -2.3]], 0.3, 0.12);
+  for (const d of [-0.2, 0.05, 0.3]) line(p, 3, T.STONE_L, [[2.25, -2.3], [2.75, -2.3 + d]], 0.12, 0.05);
+  p.group(); shape(p, 0, T.SNOW_S, [[2.1, -2.5], [2.8, -2.9], [3.5, -2.6], [3.9, -2.95], [3.85, -2.2], [3.5, -2.35], [2.8, -2.05]], 0.09); line(p, 2, T.WHITE, [[2.4, -2.6], [3.3, -2.6]], 0.12);
 }
 
 /** Pippin in der Tracht der Veste und der Junge Bergil sitzen auf der Mauer. */
