@@ -295,6 +295,66 @@ function lastBridge(p) {
   p.add(5, T.WHITE, [[0, -3.9], [-0.5, -2.5], [0, -2.2]]);
 }
 
+// ---------------------------------------------------------------------------------------------- Eigene Dörfer & Ruinen (SMALL)
+/** Eigenes Auenland-Dorf: niedrige Smials asymmetrisch im Hang, Trockenmauer, Nutzgarten, schmaler Weg. */
+function smallShireVillage(p) {
+  const s = p.rng() < 0.5 ? 1 : -1;
+  tufts(p, 0, 1.0, 12.6, 3.6);
+  // Geschwungener Feldweg ohne harte Ränder
+  path(p, [[-11 * s, 3.4], [-3 * s, 1.8], [4 * s, 2.2], [11 * s, 3.6]], 0.9, 1.2);
+  // Zwei bis drei unregelmäßig gesetzte Hobbithöhlen im flachen Rasenhügel
+  const dx = (p.rng() - 0.5) * 2.2;
+  const doors = [T.DOOR, T.ROOF_B, T.GOLD_D, T.ROOF_RD];
+  const d1 = doors[Math.floor(p.rng() * doors.length)];
+  const d2 = doors[(doors.indexOf(d1) + 1 + Math.floor(p.rng() * 2)) % doors.length];
+  hobbitHole(p, (-5.6 + dx) * s, -0.4, 8.8 + p.rng() * 1.4, 4.2 + p.rng() * 0.7, { door: d1, chimney: true, wins: [-1, 1] });
+  hobbitHole(p, (5.8 + dx * 0.6) * s, 0.9, 7.6 + p.rng() * 1.2, 3.6 + p.rng() * 0.6, { door: d2, chimney: p.rng() < 0.6, wins: [-1] });
+  if (p.rng() < 0.65) hobbitHole(p, (0.4 - dx * 0.5) * s, 2.9, 6.2, 2.9, { door: T.DOOR, wins: [1] });
+  // Kleines abgezäuntes Gemüsebeet & niedrige Trockenmauer (Auenland-Alltag)
+  p.group();
+  const gx = -9.4 * s;
+  for (let r = 0; r < 3; r++) {
+    p.add(0, T.EARTH, rect(gx - 2.2, 1.8 + r * 0.65, gx + 2.2, 2.15 + r * 0.65));
+    for (let i = 0; i < 4; i++) p.add(1, T.LEAF_D, oval(gx - 1.6 + i * 1.05, 1.9 + r * 0.65, 0.24, 0.18, 6));
+  }
+  fence(p, Math.min(gx - 2.4, gx + 2.4), Math.max(gx - 2.4, gx + 2.4), 1.6, 0.95);
+  nature(p, p.rng() < 0.5 ? "tree_leaf_1" : "tree_leaf_2", 10.6 * s, -1.2, 4.0, 5.4);
+}
+
+/** Eigene Arnor-Ruine (Leitmotiv): zerbrochener Spitzbogen, eingesunkene Pflasterstufen, gestürzte Säulentrommel, Moos. */
+function smallArnorRuin(p) {
+  const s = p.rng() < 0.5 ? 1 : -1;
+  const shift = (p.rng() - 0.5) * 2.0;
+  tufts(p, 0, 1.0, 12.2, 3.0);
+  // Eingesunkenes Pflaster & zerbrochene Stufen (Leitmotiv des alten Nordreichs)
+  p.group();
+  for (let i = 0; i < 6; i++) {
+    const px = -7.5 + i * 2.9 + (p.rng() - 0.5) * 0.9, py = 0.8 + (p.rng() - 0.5) * 1.2;
+    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, oval(px, py, 0.95, 0.34, 6), 0.12);
+  }
+  // Schmale verwitterte Mauer mit halbem Spitzbogen & Quaderfugen
+  p.group();
+  const ax = (-3.2 + shift) * s;
+  ruinWall(p, ax - 5.2, ax + 5.0, -0.2, 5.4 + p.rng() * 1.6, MAT.stone, { arches: 1, pointed: true, ivy: true, fall: s > 0 });
+  // Zweiter kleiner Pfeilerstumpf gegenüber
+  const px = (6.6 + shift * 0.4) * s, ph = 5.2 + p.rng() * 3.0;
+  shape(p, 1, T.STONE_L, [[px - 1.5, 0.4], [px - 1.35, -ph], [px + 0.1, -ph - 0.9], [px + 1.25, -ph + 0.5], [px + 1.5, 0.4]], 0.2);
+  p.add(3, T.ROCK_D, [[px + 0.1, -ph - 0.7], [px + 1.25, -ph + 0.5], [px + 1.5, 0.4], [px + 0.15, 0.4]]);
+  p.add(3, T.MOSS, oval(px - 0.8, -0.6, 0.65, 0.9, 6));
+  // Gestürzte Säulentrommel & sparsames Geröll
+  p.group();
+  shape(p, 0, T.STONE, [[1.4 * s, 1.4], [3.6 * s, 1.0], [3.8 * s, 2.2], [1.6 * s, 2.5]], 0.16);
+  p.add(2, T.STONE_L, oval(1.5 * s, 1.95, 0.34, 0.55, 8));
+  rubble(p, 0, 1.6, 8.6, 7, MAT.stone);
+  nature(p, "bush_1", -9.2 * s, 1.6, 2.8, 2.3);
+}
+
+/** Eigene Fassungen namenloser Dörfer und Ruinen im Bereich Eriador (Stilrunde). */
+export const SMALL = {
+  village_shire: smallShireVillage,
+  ruin_arnor: smallArnorRuin,
+};
+
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
 export const PLACES = {
   landmark_hobbiton: { draw: hobbiton, scale: 1.1, up: 18, down: 9 },

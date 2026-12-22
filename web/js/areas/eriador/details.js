@@ -258,40 +258,103 @@ function openBarrow(p) {
   shape(p, 0, T.STONE, [[-0.6, -5.8], [-0.5, -9.2], [0.2, -9.9], [0.8, -9.0], [0.7, -5.8]], 0.2);
 }
 
-/** Schwarzer Reiter: klares Seitenprofil mit trabendem Rappen, helle Mondlicht-Kanten für Nacht ohne Papier/Farbe zu stören. */
+// ---------------------------------------------------------------------------------------------- Eigene Figuren (Stilrunde — nicht aus hires_figures.js!)
+/** Dünne, maßstabsgetreue Kontur für unsere Figuren: wächst behutsam mit der Größe. */
+const figInk = (k) => Math.min(0.18, 0.08 + k * 0.09);
+
+/**
+ * Eigenes Pferd in natürlichen Proportionen (Schulter, Brust, Widerrist, langer gerader Kopf ~2/5 Widerristhöhe,
+ * schlanke gegliederte Beine mit Fessel & Huf, kein Punktauge). s=1 nach rechts, -1 nach links; y=0 Boden.
+ */
+function eriadorHorse(p, x, y, k, s, coat, o = {}) {
+  const m = (pts) => pts.map(([a, b]) => [x + a * s * k, y + b * k]);
+  const w = figInk(k), shade = o.dark ?? T.TOWER_D, mane = o.mane ?? T.INK, rim = o.rim ?? null;
+  p.group();
+  p.add(0, T.SHADOW, oval(x + 0.3 * s * k, y, 5.4 * k, 0.55 * k, 10));
+  // Ferne Beine (hinten & vorn), schlank zulaufend mit Gelenkknick
+  const rearFar = [[-3.1, -5.6], [-3.8, -3.5], [-4.3, -1.7], [-3.9, 0]];
+  const frontFar = [[3.3, -5.4], [4.0, -3.2], [4.7, -1.5], [5.1, -0.1]];
+  for (const pts of [rearFar, frontFar]) line(p, 0, shade, m(pts), 0.72 * k, 0.36 * k);
+  // Schweif in ruhiger Biegung
+  line(p, 0, mane, m([[-4.3, -8.5], [-5.5, -7.8], [-5.9, -5.2], [-5.5, -3.0]]), 0.78 * k, 0.18 * k);
+  // Rumpf, schräge Schulter, hoher Widerrist, geschwungener Hals & schmaler Kopf
+  const outline = chaikin([
+    [-4.3, -8.6], [-2.8, -9.1], [-0.4, -8.9], [1.6, -9.6], [2.9, -9.6], [3.9, -11.4], [5.0, -12.8],
+    [5.8, -13.1], [6.4, -14.1], [6.6, -13.0], [7.8, -11.5], [8.7, -10.1], [8.5, -9.4], [7.7, -9.4],
+    [6.6, -10.2], [5.6, -10.2], [4.4, -7.8], [3.8, -5.5], [1.4, -4.9], [-1.8, -5.1], [-3.8, -5.8], [-4.6, -7.2],
+  ], 1);
+  if (rim !== null) line(p, 1, rim, m([[-4.2, -8.7], [-2.6, -9.2], [1.6, -9.7], [2.9, -9.7], [5.0, -12.9], [6.2, -13.9], [8.6, -10.0]]), 0.24 * k, 0.1 * k);
+  shape(p, 1, coat, m(outline), w);
+  // Bauch- und Backenschatten für echte Körpertiefe
+  p.add(3, T.SHADOW, m(chaikin([[-3.8, -6.2], [-1.6, -5.6], [1.8, -5.4], [3.6, -6.0], [3.5, -5.4], [1.4, -4.9], [-1.8, -5.1], [-3.8, -5.8]], 1)));
+  p.add(3, T.SHADOW, m([[5.9, -11.8], [7.3, -10.4], [6.6, -10.1], [5.5, -10.9]]));
+  // Nahe Beine (im Schritt leicht versetzt, deutlicher Huf)
+  const rearNear = [[-3.7, -5.9], [-4.4, -3.7], [-5.2, -1.9], [-4.8, 0]];
+  const frontNear = [[2.6, -5.5], [2.4, -3.2], [2.1, -1.5], [2.4, 0]];
+  for (const pts of [rearNear, frontNear]) {
+    line(p, 2, T.INK, m(pts), 0.92 * k, 0.44 * k);
+    line(p, 3, coat, m(pts), 0.72 * k, 0.34 * k);
+    p.add(4, T.INK, m([[pts[3][0] - 0.32, 0], [pts[3][0] + 0.42, 0], [pts[3][0] + 0.28, -0.45], [pts[3][0] - 0.24, -0.45]]));
+  }
+  // Mähne entlang des Kammbogens
+  line(p, 3, mane, m([[5.6, -13.1], [4.3, -11.7], [3.0, -9.9]]), 0.76 * k, 0.3 * k);
+  if (o.tack !== undefined) {
+    shape(p, 4, o.tack, m([[-1.0, -9.1], [1.8, -9.5], [2.0, -7.2], [-0.8, -6.9]]), w * 0.7);
+    line(p, 5, o.rein ?? T.INK, m([[7.9, -9.9], [5.2, -9.2], [2.4, -9.9]]), 0.16 * k);
+  }
+}
+
+/**
+ * Eigene menschliche / elbische Gestalt (~7,5 Köpfe hoch, geneigte natürliche Haltung, Gesicht im Schatten).
+ * s=1 nach rechts, -1 nach links; y=0 Boden; o: tall (Elb), cloak, trim, staff, lantern, stride.
+ */
+function eriadorFigure(p, x, y, k, s, cloak, o = {}) {
+  const h = o.tall ? 13.6 : 12.0, lean = o.lean ?? 0.05;
+  const m = (pts) => pts.map(([a, b]) => [x + (a - b * lean) * s * k, y + b * k]);
+  const w = figInk(k), st = o.stride ?? 0.45;
+  p.group();
+  p.add(0, T.SHADOW, oval(x + 0.2 * s * k, y, 1.9 * k, 0.38 * k, 8));
+  for (const d of [-1, 1]) p.add(0, T.INK, m([[d * st - 0.35, -1.2], [d * st - 0.28, 0], [d * st + 0.52, 0], [d * st + 0.3, -1.2]]));
+  // Schmaler, asymmetrisch fallender Reisemantel
+  const mantle = chaikin([
+    [-1.65 - st * 0.6, -0.7], [-1.35, -h * 0.45], [-1.25, -h * 0.72], [-0.6, -h * 0.81],
+    [0.55, -h * 0.81], [1.15, -h * 0.71], [1.25, -h * 0.42], [1.35 + st * 0.3, -0.7], [0.2, -0.5], [-0.9, -0.8],
+  ], 1);
+  shape(p, 1, cloak, m(mantle), w);
+  // Licht- und Schattenseite (Licht von links oben)
+  p.add(3, T.SHADOW, m([[-1.6 - st * 0.5, -0.8], [-1.25, -h * 0.72], [-0.4, -h * 0.79], [-0.5, -0.65]]));
+  if (o.trim !== undefined) line(p, 3, o.trim, m([[0.85, -h * 0.72], [0.95, -h * 0.42], [1.15 + st * 0.2, -0.8]]), 0.22 * k, 0.14 * k);
+  // Kopf mit Kapuze — kein Gesicht, kein Punktauge
+  const hood = chaikin([[-0.95, -h * 0.79], [-0.88, -h * 0.93], [-0.15, -h], [0.65, -h * 0.95], [0.76, -h * 0.84], [0.3, -h * 0.78]], 1);
+  shape(p, 2, cloak, m(hood), w * 0.9);
+  p.add(4, T.INK, m([[0.22, -h * 0.94], [0.68, -h * 0.9], [0.64, -h * 0.82], [0.2, -h * 0.81]])); // Gesichtsschatten
+  if (o.staff) line(p, 4, T.BARK_L, m([[1.65, 0], [1.55, -h * 0.78], [1.7, -h * 1.08]]), 0.26 * k, 0.15 * k);
+  if (o.lantern) {
+    const [lx, ly] = m([[2.05, -h * 0.62]])[0];
+    line(p, 4, T.INK, m([[1.15, -h * 0.66], [2.05, -h * 0.66]]), 0.14 * k);
+    p.add(4, T.GLOW, oval(lx, ly + 0.55 * k, 0.95 * k, 0.95 * k, 9));
+    shape(p, 5, T.WINDOW, [[lx, ly], [lx + 0.36 * k, ly + 0.55 * k], [lx, ly + 1.05 * k], [lx - 0.36 * k, ly + 0.55 * k]], 0.1 * k);
+  }
+}
+
+/** Schwarzer Reiter (Stilrunde): eigenes Pferd & Kapuzenreiter mit schmalem Lichtsaum statt Doppelrand. */
 function blackRider(p) {
-  tufts(p, 0, 0.9, 5.8, 1.2);
-  // Hintere Pferdebeine (mit feiner heller Kante für Nacht)
+  tufts(p, 0, 0.7, 5.2, 1.0);
+  p.add(0, T.EARTH, chaikin([[-6.4, 0.7], [0, 0.35], [6.6, 0.7]], 1), fx({ soft: true, a: 0.48 }));
+  eriadorHorse(p, 0, 0, 0.68, 1, T.TOWER_D, { dark: T.INK, mane: T.INK, rim: T.STONE_L, tack: T.TOWER_M, rein: T.STONE_L });
+  // Aufrechter, leicht vorgeneigter Nazgûl im Sattel, schwerer dunkler Mantel über der Kruppe
   p.group();
-  line(p, 0, T.STONE_L, [[-3.15, -2.8], [-3.95, -1.2], [-4.65, 0.5]], 0.72, 0.36);
-  line(p, 1, T.INK, [[-3.1, -2.8], [-3.8, -1.2], [-4.5, 0.5]], 0.54, 0.26);
-  line(p, 0, T.STONE_L, [[1.85, -2.6], [2.75, -1.0], [3.75, 0.4]], 0.72, 0.36);
-  line(p, 1, T.INK, [[1.8, -2.6], [2.6, -1.0], [3.6, 0.4]], 0.54, 0.26);
-  // Schweif
-  line(p, 0, T.STONE_L, [[-3.95, -4.3], [-5.75, -3.5], [-6.2, -1.0]], 0.84, 0.22);
-  line(p, 1, T.TOWER_D, [[-3.9, -4.2], [-5.6, -3.4], [-6.1, -1.0]], 0.64, 0.14);
-  // Pferdekörper: dunkles Rappenfell mit hellem Rücken-/Brustsaum
-  shape(p, 1, T.STONE_L, chaikin([[-4.2, -4.6], [-2.0, -5.05], [0.9, -4.85], [3.0, -5.05], [3.55, -2.9], [1.4, -2.0], [-1.8, -2.0], [-4.1, -2.9]], 2), 0.14);
-  shape(p, 2, T.TOWER_D, chaikin([[-4.0, -4.4], [-2.0, -4.8], [0.9, -4.6], [2.8, -4.8], [3.3, -2.9], [1.4, -2.1], [-1.8, -2.1], [-3.9, -2.9]], 2), 0.16);
-  p.add(3, T.TOWER_M, chaikin([[-3.5, -4.2], [-1.4, -4.6], [1.6, -4.5], [2.3, -3.6], [-1.8, -3.5]], 1));
-  // Vordere Pferdebeine (angehobener Huf klar getrennt)
-  line(p, 2, T.STONE_L, [[-2.05, -2.6], [-1.8, -0.8], [-2.25, 0.6]], 0.76, 0.36);
-  line(p, 3, T.INK, [[-2.0, -2.6], [-1.7, -0.8], [-2.1, 0.6]], 0.56, 0.26);
-  line(p, 2, T.STONE_L, [[2.65, -2.85], [3.9, -1.4], [5.05, -2.25]], 0.7, 0.36);
-  line(p, 3, T.INK, [[2.6, -2.8], [3.8, -1.5], [4.9, -2.3]], 0.5, 0.24);
-  // Deutlicher langer Pferdehals + Pferdekopf + spitze Ohren mit heller Kontur
-  shape(p, 2, T.STONE_L, chaikin([[2.0, -4.7], [3.3, -7.45], [4.6, -8.15], [6.05, -7.05], [6.65, -5.8], [5.75, -5.15], [4.2, -5.9], [3.2, -3.4]], 1), 0.12);
-  shape(p, 3, T.TOWER_D, chaikin([[2.1, -4.6], [3.3, -7.2], [4.5, -7.9], [5.8, -6.9], [6.4, -5.8], [5.7, -5.3], [4.2, -6.0], [3.2, -3.5]], 1), 0.14);
-  shape(p, 4, T.STONE_L, [[3.7, -7.5], [4.1, -9.0], [4.75, -7.6]], 0.08);
-  shape(p, 5, T.INK, [[3.82, -7.55], [4.1, -8.75], [4.58, -7.62]], 0.06);
-  line(p, 5, T.WHITE, [[5.45, -5.7], [1.5, -6.4]], 0.16, 0.12); // Zügel
-  // Aufrecht sitzender Nazgûl mit klar abgesetzter Kapuze & hellem Mondsaum
-  p.group();
-  shape(p, 0, T.WHITE_D, chaikin([[-4.85, -5.35], [-1.75, -7.35], [-1.15, -10.0], [0.4, -11.15], [1.85, -9.75], [1.55, -7.2], [1.95, -5.55], [-0.6, -4.2], [-3.35, -4.3]], 1), 0.14);
-  shape(p, 1, T.INK, chaikin([[-4.6, -5.3], [-1.6, -7.2], [-1.0, -9.8], [0.4, -10.8], [1.6, -9.6], [1.4, -7.2], [1.8, -5.6], [-0.6, -4.3], [-3.2, -4.4]], 1), 0.14);
-  shape(p, 2, T.TOWER_M, [[-1.1, -9.6], [0.3, -11.4], [1.8, -9.7], [0.9, -9.1], [-0.2, -9.1]], 0.12);
-  line(p, 3, T.WHITE, [[-4.55, -5.4], [-1.75, -7.35], [-1.05, -10.0], [0.3, -11.45]], 0.28, 0.1);
-  p.add(3, T.LAVA, oval(1.05, -9.95, 0.16, 0.15, 6));
+  const cloak = chaikin([
+    [1.1, -6.4], [1.0, -9.2], [0.6, -10.5], [-0.35, -10.6], [-1.3, -9.1], [-2.8, -6.6],
+    [-3.7, -5.0], [-2.4, -4.9], [-0.9, -5.9], [0.2, -5.5], [0.9, -4.1], [1.4, -4.3],
+  ], 1);
+  shape(p, 0, T.INK, cloak, 0.14);
+  p.add(2, T.TOWER_M, [[-0.5, -10.1], [-1.5, -8.5], [-3.2, -5.6], [-2.5, -5.5], [-0.8, -8.6]]);
+  // Kapuze mit tiefem Schatten (ohne rotes Punktauge — bedrohlicher durch Stille)
+  shape(p, 2, T.TOWER_D, chaikin([[-0.5, -10.2], [-0.3, -11.4], [0.45, -11.8], [1.1, -11.1], [1.05, -10.1], [0.35, -9.9]], 1), 0.12);
+  p.add(4, T.INK, [[0.35, -11.3], [1.0, -11.0], [0.95, -10.2], [0.32, -10.2]]);
+  line(p, 4, T.STONE_L, [[-3.45, -5.1], [-1.3, -9.0], [-0.35, -11.2], [0.45, -11.75]], 0.18, 0.08); // schmaler Mondlicht-Saum
+  line(p, 3, T.TOWER_D, [[0.9, -8.6], [2.4, -7.8], [3.5, -7.1]], 0.44, 0.24); // Arm zu den Zügeln
 }
 
 /** Gasthaus Zum Grünen Drachen in Wasserau mit Reetdach und Drachenschild. */
@@ -877,30 +940,20 @@ function londDaerRuin(p) {
   }
 }
 
-/** Elben-Pilger auf dem Weg nach Westen zu den Turmbergen mit Laternen und Stäben. */
+/** Elben-Pilger (Stilrunde): vier gestaffelte eigene Elbengestalten auf altem Weg mit Arnor-Grenzstein (Leitmotiv). */
 function elvenPilgrims(p) {
-  tufts(p, 0, 0.8, 7.6, 1.6);
-  // Schwacher staubiger Pfad unter den Wanderern
-  p.add(0, T.EARTH, chaikin([[-8.0, 0.9], [0, 0.4], [8.2, 0.8]], 1), fx({ soft: true, a: 0.6 }));
-  // Drei schlanke Elbengestalten nach links (Westen) gehend
-  const elf = (x, h, cloak, trim, lantern = false) => {
-    p.group();
-    // Umhang / Gewand mit klarer heller/dunkler Trennung für Sepia & Nacht
-    shape(p, 0, cloak, [[x - 1.35, 0.6], [x - 0.75, -h * 0.68], [x - 0.15, -h * 0.82], [x + 0.75, -h * 0.65], [x + 1.35, 0.6]], 0.2);
-    p.add(2, trim, [[x - 1.15, 0.55], [x - 0.68, -h * 0.66], [x - 0.1, -h * 0.78], [x - 0.2, 0.55]]);
-    // Kopf mit Kapuze/Haar
-    shape(p, 2, T.WHITE, oval(x - 0.1, -h * 0.92, 0.62, 0.68, 9), 0.16);
-    p.add(3, T.GOLD_D, oval(x + 0.15, -h * 0.98, 0.42, 0.5, 8));
-    // Langer Wanderstab
-    line(p, 3, T.BARK_L, [[x - 1.1, 0.6], [x - 1.5, -h * 1.15]], 0.22, 0.14);
-    if (lantern) {
-      p.add(3, T.GLOW, oval(x - 1.55, -h * 1.12, 1.35, 1.35, 10));
-      shape(p, 4, T.WINDOW, [[x - 1.55, -h * 1.12 - 0.65], [x - 1.15, -h * 1.12], [x - 1.55, -h * 1.12 + 0.65], [x - 1.95, -h * 1.12]], 0.14);
-    }
-  };
-  elf(-4.6, 6.2, T.ROOF_B, T.WHITE, true);
-  elf(0.2, 6.8, T.WHITE_D, T.WHITE, false);
-  elf(4.8, 5.9, T.ROOF_BD, T.STONE_L, true);
+  tufts(p, 0, 0.8, 8.8, 1.5);
+  // Ausgetretener Westpfad mit eingesunkenem Pflasterstein (Leitmotiv)
+  p.add(0, T.EARTH, chaikin([[-9.0, 0.85], [0, 0.3], [9.2, 0.75]], 1), fx({ soft: true, a: 0.56 }));
+  for (const [px, py] of [[-5.6, 0.65], [-0.8, 0.72], [4.2, 0.62]]) shape(p, 0, T.STONE, oval(px, py, 0.58, 0.22, 6), 0.1);
+  // Kleiner verwitterter Wegstein des Nordreichs am Rand
+  shape(p, 1, T.STONE_L, [[-8.0, 0.6], [-7.9, -2.0], [-7.25, -2.5], [-6.7, -1.9], [-6.6, 0.6]], 0.12);
+  p.add(3, T.ROCK_D, [[-7.2, -2.35], [-6.7, -1.9], [-6.6, 0.6], [-7.18, 0.6]]);
+  // Vier schlanke Elben in ruhigem Zug nach Westen (verschieden hoch, versetzt, kein Gleichschritt)
+  eriadorFigure(p, -4.4, 0.45, 0.54, -1, T.WHITE_D, { tall: true, trim: T.WHITE, staff: true, lantern: true, stride: 0.55, lean: 0.04 });
+  eriadorFigure(p, -1.3, 0.2, 0.52, -1, T.ROOF_B, { tall: true, trim: T.STONE_L, stride: 0.25, lean: 0.06 });
+  eriadorFigure(p, 2.2, 0.5, 0.55, -1, T.STONE_L, { tall: true, trim: T.WHITE, staff: true, stride: 0.6, lean: 0.03 });
+  eriadorFigure(p, 5.4, 0.25, 0.5, -1, T.ROOF_BD, { tall: true, trim: T.STONE_L, lantern: true, stride: 0.35, lean: 0.05 });
 }
 
 /** Kleine Schafherde im Westviertel mit Trockenmauer, Schäferhund und Hirtenstab. */

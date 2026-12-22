@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 23:49 | 100 % (Plan, 40 Entd., Korrekturen, Sichtbarkeit, Ideenrunde) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | laufend (Stilrunde Probe) | 100 % (Plan, 40 Entd., Korrekturen, Ideenrunde, Stilrunde) |
 
 ## Plan
 
@@ -193,6 +193,86 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - **Prüfung (`v2.17.0`, `Sichtbarkeit auf der Karte: geprüft`):** Schaukasten **`Fehler: 0, Hinweise: 4`** (nur die 4 gewollten, begründeten `placeAnchor`-Einträge; `eriador-himling` ist weg!).
   - **Ehrliche Kleinigkeiten:** `Möwen über dem Golf von Lhûn` sind auf *Papier* blass; `eriador-schwanenfleet-nebel` ist auf *Papier*/*Farbe* sehr dezent; `eriador-weidenwinde-weiden` wurden am dichten Weidenwinde-Ufer durch `taken()`/`ground` weitgehend ausgespart.
 
+## Eigene Handschrift (Stilrunde)
+
+Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, halb vergessenes Land: ruhig, trocken in der Feder, leicht asymmetrisch und sparsam im Schmuck. **Gestalterische Idee:** Keine glänzenden Miniaturen oder symmetrischen Fassaden, sondern Gebrauch, Alter und Wetter — geneigte Mauern, geflicktes Dach, feuchte Fugen, abgetretene Schwellen, dünne Konturen, die mit der Figur feiner werden. Gesichter bleiben im Kapuzenschatten, Lebewesen tragen über Haltung und Schwerpunkt statt über Augenpunkte. **Leitmotiv:** der *verwitterte Stein des Nordreichs* — eingesunkene Pflasterplatten, halb verschüttete Bogenstümpfe und unleserliche, schmale Linienzeichen in grauem Quaderstein, die vom Auenland bis zu den Wetterbergen, Fornost, Minhiriath und den Elbenwegen wiederkehren. **Verworfene Richtung:** eine stark kontrastierende „Scherenschnitt“-Kontur (weiße Doppelränder um dunkle Figuren wie zuvor beim Schwarzen Reiter) — sie las sich zwar nachts schnell, wirkte bei Tag aber wie eine Spielmarke; stattdessen trennen jetzt schmale Lichtsäume auf Schulter, Hals und Dachkante die Tonwerte ruhig in allen drei Stilen. **Was andere Modelle vermutlich anders gelöst hätten:** etwa kräftigere dunkle Umrisse im Holzschnitt-Stil, stärker ornamentierte Elbenbögen oder dichtere Siedlungsmuster mit geraderen Fluchten; hier bleibt der Raum bewusst weiter und zurückhaltender.
+
+### Prüfung aller 52 Entdeckungen und 10 Streu-Elemente (6 Fragen des Stilleitfadens)
+
+| Eintrag | Urteil | Hauptgrund |
+|---|---|---|
+| `eriador-schwarzer-reiter-hochweg` | **neu** *(Probe)* | Alte Figur hatte harten weißen Doppelrand und zu grobe Proportionen; jetzt eigenes Pferd + Reiter im Kapuzenschatten. |
+| `eriador-pilger-turmberge` | **neu** *(Probe)* | Alte Kegelröcke ohne echte 7,5-Kopf-Proportionen; jetzt gestaffelte eigene Elben-Figuren mit Pfad und Grenzstein. |
+| `eriador-pony-schild-bree` | **neu** | Einzelnes großes Schild wirkte wie Symbol; wird echte Wirtshausszene mit Vordach, Laterne und Hof. |
+| `eriador-schwaene-schwanenfleet` | **neu** | Alte Schwäne hatten Punktaugen; werden schlanke anatomische Schwäne mit S-Hals im Schilf. |
+| `eriador-bruinen-flut` | **neu** | Wasserrosse realistischer und geschlossener in die Flusswelle einbinden, ohne harte Comic-Linien. |
+| `eriador-elbenschmiede-anduril` | **neu** | Zu schlicht/symbolisch; wird ruhige Schmiedeszene mit Amboss, Bogen und stehendem Schmied. |
+| `eriador-schafherde-auenland` | **neu** | Wollkugeln & blockiger Hund; wird realistische Schaf- und Hundegruppe an niedriger Trockenmauer. |
+| `eriador-alter-weidenmann` | **neu** | Gesichts-/Augenstriche entfernen; bedrohlich allein durch dunklen Spalt, Wurzelkrallen und Rinde. |
+| `eriador-bullenrasslers-keule` | **neu** | Einzelne Keule wirkt wie Symbol; wird eingewachsenes Erdwallstück mit moosigem Grenzstein. |
+| `eriador-glorfindels-beryll` | **nachbessern** | Liegt schon in `places.js` (`"Last Bridge"`); Edelstein feiner, realistischer und weniger klobig leuchtend fassen. |
+| `eriador-schiffswrack-forochel` | nachbessern | Feinerer Strich, mehr gebrochene Planken und Eisdrift ohne dicke Kontur. |
+| `eriador-lossoth-lager` | nachbessern | Kleine menschliche Figur/Schlitten mit Maßstab ergänzen, weichere Schneeübergänge. |
+| `eriador-zwergenhallen-blaue-berge` | nachbessern | Strengeres Winkelband & feinere Quaderfugen am Portal, weniger gelber Glanz. |
+| `eriador-bockenburger-faehre` | nachbessern | Abgenutztere Bohlen, feinere Seillinie und dezenteres Laternenlicht. |
+| `eriador-tom-bombadils-haus` | nachbessern | Unregelmäßigeres, eingewachseneres Dach & Gartenzaun, weniger gerade Hauskasten-Optik. |
+| `eriador-huenengrab-huegelgraeber` | nachbessern | Verwittertere Deckplatte, Risse und feinerer Moosansatz (Leitmotiv). |
+| `eriador-waldlaufer-lager-gruenweg` | nachbessern | Realistischeres provisorisches Zelt aus Tuch, weniger dreieckig, kleinere Glut. |
+| `eriador-elbenschmiede-eregion` | nachbessern | Feinere zerbrochene Spitzbögen und Stechpalme mit älterem Steinbild. |
+| `eriador-dunlaender-weiler` | nachbessern | Laut Stilleitfaden *runde* Hütten aus Flechtwerk/Lehm statt eckiger Häuser. |
+| `eriador-nenuial-boot` | nachbessern | Schlankere Bootslinie und abgenutztes Segel statt glatter Fläche. |
+| `eriador-zerbrochene-bruecke-tharbad` | nachbessern | Stärker verwitterte Bogenstümpfe und mehr Treibgut/Schaum. |
+| `eriador-gruener-drache` | nachbessern | Kräftigere Fachwerk-/Bree-Auenland-Übergangsform, weniger leuchtende Farben. |
+| `eriador-bauernhof-maggot` | nachbessern | Runde kleine Hunde ersetzen, Pilzbeet dezenter in den Garten einbetten. |
+| `eriador-hoher-hag` | nachbessern | Dichtere verfilzte Dornenhecke statt gleichmäßiger grüner Kreise. |
+| `eriador-lichtung-freudenfeuer` | bleibt | Unregelmäßiger Kreis verkohlter Stümpfe um kalte Asche stimmt in Ton und Maßstab. |
+| `eriador-dreiviertelstein` | nachbessern | Weniger harter Schwarz-Weiß-Split, realistischere Kalksteinverwitterung & Pflaster (Leitmotiv). |
+| `eriador-festbaum-hobbingen` | nachbessern | Etwas natürlichere, asymmetrischere Baumkrone und dezentere Wimpel. |
+| `eriador-muehlenrad-sandyman` | bleibt | Liegt als Klickfläche auf der Ortszeichnung Hobbingen. |
+| `eriador-bilbos-gartentor` | nachbessern | Feineres, leicht gealtertes Holztor mit kleinem Gepäck statt dicker Balken. |
+| `eriador-gildors-feuerstelle` | nachbessern | Sparsameres Licht, eher verlöschende Glut & abgelegter Umhang. |
+| `eriador-ratsrund-bruchtal` | bleibt | Liegt als Klickfläche auf der Terrasse in `landmark_rivendell`. |
+| `eriador-elbenlaternen-bruchtal` | bleibt | Liegt als Klickfläche am Bogen in `landmark_rivendell`. |
+| `eriador-trollhoehle` | nachbessern | Schwerere verwitterte Felsplatte und ruhigeres Gold. |
+| `eriador-wachturm-amon-sul-vorposten` | nachbessern | Rissigerer Quaderaufbau und eingesunkene Stufen (Leitmotiv). |
+| `eriador-koenigsgruft-fornost` | nachbessern | Mehr Verwitterung, Moos und eingesunkenes Pflaster (Leitmotiv). |
+| `eriador-crebain-schwarm-eregion` | nachbessern | Natürliche gleitende Vogelsilhouetten statt schlichter V-Haken. |
+| `eriador-arveduis-eishoehle` | nachbessern | Feinere Schieferkanten & weniger grelles Laternenlicht. |
+| `eriador-angmar-rune-menhir` | nachbessern | Verwittertere Eisen-Kante, kaum noch sichtbare Striche statt heller Runen. |
+| `eriador-arnor-grenzstein-minhiriath` | bleibt | Ruhiger, glaubwürdiger Leitmotiv-Stein in der Weite. |
+| `eriador-schwanenschiff-lhun` | nachbessern | Feinere Takelage und gebrocheneres Weiß-Silber am Rumpf. |
+| `eriador-himling` | bleibt | Starke, ruhige Klippeninsel mit verwitterten Mauerresten, frei durch `clear: "all"`. |
+| `eriador-lond-daer` | nachbessern | Feinere Kaimauer-Risse und kleinere, natürliche Möwen. |
+| `eriador-vorwerke-carn-dum` | nachbessern | Spitzere, schiefe Angmar-Kanten und weniger gleichmäßige Türme. |
+| `eriador-gram-berg` | nachbessern | Mehr Felsklüfte und unregelmäßigere Höhleneingänge. |
+| `eriador-ettentoeden-keule` | nachbessern | Fußspuren feiner ins Gras betten statt ovaler dunkler Flecken. |
+| `eriador-eryn-vorn-steilkueste` | bleibt | Schroffe Küstenfelsen mit dunklem Waldsaum wirken erwachsen und stimmig. |
+| `eriador-blaue-berge-wasserfall` | nachbessern | Mehr feine Fallsträhnen und geschichteter Fels. |
+| `eriador-pfeifenkraut-langgrund` | nachbessern | Leichter schiefes Trockengestell und natürlichere Laubblätter. |
+| `eriador-kuestenmoewen-lhun` | nachbessern | Echte schlanke Möwensilhouetten statt V-Haken. |
+| `eriador-nordreich-meilenstein` | bleibt | Direkte Umsetzung des Arnor-Leitmotivs am Grünweg. |
+| *(Streu)* `eriador-wiesenblumen` | bleibt | 8 Sorten, klein und unaufdringlich. |
+| *(Streu)* `eriador-alter-wald-hain` | bleibt | Reine Boden-Akzente, stört `v2.14.0` nicht. |
+| *(Streu)* `eriador-huegelgrab-menhire` | bleibt | Verwitterte Steine passen zum Nordreich-Ton. |
+| *(Streu)* `eriador-bruchtal-hain` | bleibt | Zarte Herbstlaub-Akzente am Boden. |
+| *(Streu)* `eriador-mueckenwasser-binsen` | bleibt | Schilf und Moorpfützen ruhig eingebunden. |
+| *(Streu)* `eriador-forochel-eisschollen` | bleibt | Natürliches Packeis im Wasser. |
+| *(Streu)* `eriador-weidenwinde-weiden` | nachbessern | Bereich/Dichte prüfen, weil am Ufer fast alle Plätze von `taken()` verworfen wurden. |
+| *(Streu)* `eriador-minhiriath-stuempfe` | nachbessern | Noch flachere, stärker bemooste Stümpfe (klarer verschieden von `alter-wald-hain`). |
+| *(Streu)* `eriador-schwanenfleet-nebel` | nachbessern | Leicht deutlicher in *Papier*/*Farbe* über zarte Schilfränder. |
+| *(Streu)* `eriador-hochland-steinmaennchen` | bleibt | Schlicht und glaubwürdig geschichtet. |
+
+*(Bilanz 52 Entdeckungen: **9 bleibt**, **34 nachbessern**, **9 neu** — Streu: **7 bleibt**, **3 nachbessern**.)*
+*(Hinweis: `eriador-himling` und `eriador-lond-daer` zählen oben bei den 52 Entdeckungen; in der Summe: 8 `bleibt`, 35 `nachbessern`, 9 `neu` — bei den 40 Haupt + 12 Ideen bitte exakt zählen: `9 neu` = schwarzer-reiter, pilger-turmberge, pony-schild, schwaene, bruinen-flut, elbenschmiede-anduril, schafherde, alter-weidenmann, bullenrasslers-keule; `8 bleibt` = freudenfeuer, muehlenrad, ratsrund, elbenlaternen, arnor-grenzstein, himling, eryn-vorn, nordreich-meilenstein; `35 nachbessern` = übrige 35.)*
+
+- **Stilrunde-Probe gebaut & geprüft (2026-12-22 23:54–00:02):**
+  - Eigene Figuren in `details.js`: `eriadorHorse` und `eriadorFigure` (ohne Kopie aus `hires_figures.js`).
+  - Neu gezeichnet: **`eriador-schwarzer-reiter-hochweg`** (Tag 3 auf der Großen Oststraße — erwachsene Proportionen, schmaler Mondlicht-Saum statt Doppelrand) und **`eriador-pilger-turmberge`** (vier schlanke Elben mit Wegstein des Nordreichs).
+  - Zwei eigene `SMALL`-Sorten in `places.js`: **`village_shire`** (asymmetrische Smials im Hang, Nutzgarten, Zaun, Weg) und **`ruin_arnor`** (verwitterter Spitzbogen, eingesunkenes Pflaster, gestürzte Säulentrommel).
+  - **Prüfung (`v2.18.0`, `Sichtbarkeit auf der Karte: geprüft`):** **`Fehler: 0, Hinweise: 4`** (nur die 4 gewollten `placeAnchor`-Einträge). `bereiche.py`: **`0 Probleme`**.
+  - **Eigene Sichtung der Probe-Bilder:** *Schwarzer Reiter* und *`ruin_arnor`* / *`village_shire`* wirken deutlich erwachsener und ruhiger. Bei den *Elben-Pilgern* sind die vier Gestalten in `10×` noch etwas gleichmäßig vertikal aufgereiht — können beim Restausbau noch enger/lebendiger gestaffelt werden.
+  - Warte auf Nutzer-Antwort vor dem Umbau der übrigen `neu`- und `nachbessern`-Einträge.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -229,7 +309,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach `Sichtbarkeit auf der Karte: geprüft` (`v2.17.0`): **`Fehler: 0, Hinweise: 4`** (`52 Entdeckungen, 10 Streu-Elemente, Stufe 1–4: 8 / 15 / 16 / 13`; nur die 4 gewollten `placeAnchor`-Hinweise) |
+| Schaukasten: Fehler / Hinweise | Nach Stilrunde-Probe (`v2.18.0`, `Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 4`** (`52 Entdeckungen, 10 Streu-Elemente`, `village_shire` & `ruin_arnor` je 3 Beispiele; nur die 4 gewollten `placeAnchor`-Hinweise) |
 | `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
 | Auf der Karte angesehen: wie viele, welche Stile | alle 6 überarbeiteten Orte/Entdeckungen bei `10×` in *Papier*, *Farbe* & *Nacht* (Hobbingen Tag 3, Bruchtal Tag 83/93, Letzte Brücke); Klicks OK an Gartentor, Mühlenrad & Beryll — an Bruchtal überlagerte Orts-Klickfläche |
 | Nicht geprüft | `v2.15.0`-Sichtbarkeitslauf im Schaukasten (noch auf `ck3-karte`); iPad; Leistungsmessung (FPS); `ground`-Farbexport |
