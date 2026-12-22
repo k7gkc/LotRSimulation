@@ -19,7 +19,9 @@ import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js"
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
 import { DETAILS, SCATTER } from "./areas/index.js";
 import { clearedBy, detailBox, detailHits, detailObjects, inDays, loadGround, scatterObjects, STAGE_ZOOM } from "./hires_details.js";
+import { growForest } from "./hires_forest.js";
 import { chooseLooks, paintLooks } from "./hires_stamps.js";
+import { rangeAt } from "./ranges.js";
 
 const CELL = 96;
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
@@ -89,8 +91,13 @@ async function init(origin, peaks) {
   objects.push({ x: BARAD_DUR_POS[0], y: BARAD_DUR_POS[1], sprite: "landmark_barad_dur", tier: 0, draw: buildHero, tower: true });
   postMessage({ type: "places", url: toBlobUrl([...placeHits(places), ...detailHits(DETAILS)]), count: places.length, details: DETAILS.length, dayEdges: DETAILS.flatMap((d) => d.days ?? []), extents: { ...placeExtents(places), ...heroes } });
   const close = (list, o, r) => list.some(([x, y]) => Math.abs(x - o.x) < r && Math.hypot(x - o.x, y - o.y) < r);
-  if (ground) objects.push(...scatterObjects(SCATTER, ground, occupied(objects, places)));
-  else if (SCATTER.length) console.warn("[hires_details] ground.bin fehlt, Streu-Elemente entfallen. Abhilfe: tools/web_export/export_ground.py");
+  if (ground) {
+    const taken = occupied(objects, places), streu = scatterObjects(SCATTER, ground, taken);
+    const crowded = occupied(streu.map((o) => ({ ...o, w: (o.d.half ?? 2) * 2 * o.scale, h: (o.d.up ?? 3) * o.scale })), []);
+    const free = (x, y, r) => [-r, 0, r].every((d) => ground(x + d, y) === 0) && !taken(x, y, r) && !crowded(x, y, r);
+    for (const t of growForest(objects, free)) objects.push({ ...t, sort: Math.round(20000 + t.y + footDy(t.sprite, t.h)), late: 2 + t.stage });
+    objects.push(...streu);
+  } else if (SCATTER.length) console.warn("[hires_details] ground.bin fehlt, Streu-Elemente entfallen. Abhilfe: tools/web_export/export_ground.py");
   objects.push(...detailObjects(DETAILS));
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
@@ -143,7 +150,8 @@ function lookGroup(o) {
   if (o.big || o.draw) return `einzeln ${o.x} ${o.y}`;
   const kind = o.sprite.replace(/_?\d+$/, "");
   const wind = kind === "dune" ? Math.round(duneWind(o.x, o.y) * 4) : 0;
-  return [kind, o.wasteland ? "m" : o.arid ? "a" : "", Math.floor(o.row / SHADES), wind].join("|");
+  const range = /^mtn_/.test(kind) ? rangeAt(o.x, o.y)?.name : "";
+  return [kind, range, o.wasteland ? "m" : o.arid ? "a" : "", Math.floor(o.row / SHADES), wind].join("|");
 }
 
 const drawInto = (o, out) => (o.draw ?? (o.small ? buildSmall : buildObject))(o, out);
@@ -195,7 +203,8 @@ function build(id, [x0, y0, x1, y1], zoom, tower, day, k) {
     for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
       for (const o of grid.get(cellKey(cx, cy)) || []) {
         if (o.tower && !tower) continue; // nach Saurons Fall
-        if (o.d && (STAGE_ZOOM[o.d.stage - 1] > k * 1.9 || !inDays(o.d, day))) continue; // kommt erst näher dran oder an anderen Tagen
+        const stage = o.d?.stage ?? o.stage;
+        if (stage && (STAGE_ZOOM[stage - 1] > k * 1.9 || (o.d && !inDays(o.d, day)))) continue; // kommt erst näher dran oder an anderen Tagen
         if (o.x >= x0 && o.x <= x1 && o.y >= y0 && o.y <= y1 && (o.tier < 4 || zoom > 6.6)) list.push(o);
       }
     }
