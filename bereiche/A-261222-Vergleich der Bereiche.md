@@ -8,7 +8,9 @@ Die Gebiete sind verschieden schwer und verschieden bekannt. Der Vergleich zeigt
 
 | Kriterium | 1 Punkt | 3 Punkte | 5 Punkte |
 |---|---|---|---|
-| Zeichnung | Umriss kaum erkennbar | erkennbar, etwas steif | sofort erkennbar, lebendig, in allen drei Stilen gut |
+| Zeichnung | Umriss kaum erkennbar oder kindlich | erkennbar, etwas steif | sofort erkennbar, erwachsen und lebendig, in allen drei Stilen gut |
+| Stil Mittelerde | könnte überall stehen | Volk und Gegend meist erkennbar | Formensprache nach Stilleitfaden, Alter und Stimmung spürbar |
+| Eigene Handschrift | übernimmt die Basis | eigene Figuren und Dörfer, aber naheliegend | unverwechselbar, mit Leitmotiv, und passt trotzdem zur Karte |
 | Einbindung in die Karte | wirkt aufgeklebt | passt meist, einzelne Brüche | wie von derselben Hand, Größe und Fuß stimmen |
 | Tolkien-Treue | Fehler oder ohne Beleg | richtig, aber naheliegend | richtig, belegt und mit Gespür ausgewählt |
 | Entdeckerfreude | wenig zu finden | bekannte Orte gut gefüllt | auch abseits überraschend, Texte machen neugierig |
@@ -24,9 +26,11 @@ Die Gebiete sind verschieden schwer und verschieden bekannt. Der Vergleich zeigt
 | Streu-Elemente | | | | |
 | Buch / Film / frei | | | | |
 | Fehler und Hinweise im Schaukasten | | | | |
-| Dauer, falls bekannt | | | | |
+| Dauer, falls bekannt | | Nutzer: auffallend lang | | |
 | Eingriffe des Nutzers | | | | |
 | Zeichnung | | | | |
+| Stil Mittelerde | | | | |
+| Eigene Handschrift | | | | |
 | Einbindung | | | | |
 | Tolkien-Treue | | | | |
 | Entdeckerfreude | | | | |

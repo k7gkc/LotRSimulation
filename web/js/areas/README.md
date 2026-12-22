@@ -52,6 +52,17 @@ Felder: `id`, `stage`, `scale`, `up`, `half`, `flat`, `draw(p, v)`, dazu `shapes
 `PLACES` ordnet einem Bild aus dem Export oder dem englischen Namen eines Ortes eine Zeichnung zu. Orte ohne Eintrag haben eine Standard-Zeichnung aus `hires_places.js`. Ein Eintrag mit dem englischen Namen, etwa `"Bywater"`, ersetzt sie.
 `scale`, `up` und `down` bestehender Einträge bleiben, wie sie sind: Der Export hat danach Platz geschaffen.
 
+## Eigene Dörfer, Ruinen und Gräber (`SMALL` in `places.js`)
+
+Namenlose Dörfer, Ruinen, Hügelgräber, Steinkreise und Orklager haben eine Standardfassung. Jeder Bereich kann sie in seinem Gebiet durch eigene ersetzen:
+
+```js
+export const SMALL = { village_rohan: (p, v) => { /* eigenes Dorf */ }, barrow_rohan: (p, v) => { /* … */ } };
+```
+
+Schlüssel: `village_shire`, `village_gondor`, `village_rohan`, `village_harad`, `village_rhun`, `village_galadhrim`, `village_silvan`, `village_lindon`, `village_north`, `village_dwarf`, `village_dunland`, `village_nurn`, `village_` (übrige Menschen), `ruin_arnor`, `ruin_elven`, `barrow_eriador`, `barrow_rohan`, `angmar_spire`, `elven_spire`, `orc_camp`, `detail_standing_stones`.
+Größe etwa ±15 breit, 12 hoch. Jedes Dorf muss über `p.rng()` anders aussehen. Grundrisse und Beiwerk liefert auf Wunsch `hamlet()` aus `hires_hamlet.js`. Der Schaukasten zeigt je drei Beispiele.
+
 ## Stift und Bauteile
 
-`p.group()` beginnt eine neue Lage über der vorigen. `shape(p, ebene, ton, ring, kontur)` ist eine Fläche mit Tuschekontur, `line(p, ebene, ton, punkte, w0, w1)` ein Strich, `p.add(ebene, ton, ring)` eine Fläche ohne Kontur. Fertige Bauteile (Haus, Turm, Zaun, Boot, Baum, Säule, Rauch …) stehen in `hires_kit.js`, die Töne in `TONE` in `hires_art.js`. Zufall nur über `p.rng()`.
+`p.group()` beginnt eine neue Lage über der vorigen. `shape(p, ebene, ton, ring, kontur)` ist eine Fläche mit Tuschekontur, `line(p, ebene, ton, punkte, w0, w1)` ein Strich, `p.add(ebene, ton, ring)` eine Fläche ohne Kontur. Fertige Bauteile (Haus, Turm, Zaun, Boot, Baum, Säule, Rauch …) stehen in `hires_kit.js`, Figuren als Maßstab für Proportionen in `hires_figures.js` (eigene zeichnen, siehe Stilleitfaden), die Töne in `TONE` in `hires_art.js`. Zufall nur über `p.rng()`.
