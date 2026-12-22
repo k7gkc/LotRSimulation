@@ -10,9 +10,10 @@ Ziel: Beim Hineinzoomen erscheinen immer mehr eigens gezeichnete Details, die zu
 
 Lies zuerst vollständig:
 1. AGENTS.md
-2. bereiche/A-261222-Gemeinsame Regeln.md
+2. bereiche/A-261222-Gemeinsame Regeln.md und bereiche/A-261222-Stilleitfaden Mittelerde.md
 3. bereiche/3-gondor/A-261222-Auftrag Rohan und Gondor.md
 4. web/js/areas/README.md
+5. bereiche/A-261222-Ideen aus der Mod-Karte.md, Abschnitt 3, als Anregung
 
 Du änderst nur web/js/areas/gondor/ und dein Protokoll in bereiche/3-gondor/.
 Halte dich an den Ablauf in Abschnitt 6 der Regeln: erst Plan ins Protokoll, dann die Probe mit 6 Entdeckungen und 1 Streu-Element. Zeig mir danach drei Bilder und warte auf meine Antwort.

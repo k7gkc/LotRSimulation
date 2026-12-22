@@ -4,7 +4,8 @@
  */
 
 import { areaAt } from "./list.js";
-import { DETAILS, SCATTER } from "./index.js";
+import { DETAILS, SCATTER, SMALL_BY_AREA } from "./index.js";
+import { OWN_KINDS } from "../hires_small.js";
 import { detailBox, drawDetail, MIN_EVERY, STAGE_ZOOM } from "../hires_details.js";
 import { hashXY } from "../hires_art.js";
 
@@ -20,11 +21,33 @@ function measure(d, v) {
   return { parts, points: pts.length, bad: pts.some((q) => !Number.isFinite(q[0] + q[1])), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
 }
 
+const HIDDEN = 0.25, PARTLY = 0.6; // sichtbarer Anteil: darunter Fehler, darunter Hinweis
+
+/** rows: Ergebnis der Karte ({ id, seen, by, place }), siehe hires_cover.js. */
+export function checkCover(area, rows) {
+  const errors = [], warnings = [], mine = new Map(DETAILS.filter((d) => d.area === area).map((d) => [d.id, d]));
+  for (const { id, seen, by, place } of rows) {
+    if (!mine.has(id) || seen >= PARTLY) continue;
+    const text = `${id}: nur zu ${Math.round(seen * 100)} % zu sehen, verdeckt vor allem durch ${by}. `;
+    if (place && place === mine.get(id).place) warnings.push(`${text}Neben den Ort stellen oder in places.js in den Ort zeichnen`); // Orte liegen immer oben
+    else (seen < HIDDEN ? errors : warnings).push(`${text}Verschieben`);
+  }
+  return { errors, warnings };
+}
+
 /** places: [{ name, box }] der benannten Orte, ground(x, y) aus loadGround. Rückgabe: { errors, warnings, count }. */
 export function checkArea(area, places, ground) {
   const errors = [], warnings = [];
   const mine = DETAILS.filter((d) => d.area === area), rows = [...mine, ...SCATTER.filter((d) => d.area === area)];
   const ids = [...DETAILS, ...SCATTER].map((d) => d.id);
+  for (const [kind, draw] of Object.entries(SMALL_BY_AREA[area])) {
+    if (!OWN_KINDS.includes(kind)) { errors.push(`SMALL: "${kind}" gibt es nicht, möglich sind ${OWN_KINDS.join(", ")}`); continue; }
+    try {
+      const m = measure({ draw }, 1);
+      if (m.bad || JSON.stringify(m.parts.map((p) => p.polys)) !== JSON.stringify(measure({ draw }, 1).parts.map((p) => p.polys))) errors.push(`SMALL ${kind}: ungültige Zahlen oder jedes Mal anders, bitte p.rng statt Math.random`);
+      if (m.points > MAX_POINTS) warnings.push(`SMALL ${kind}: ${m.points} Punkte, Richtwert ${MAX_POINTS}`);
+    } catch (e) { errors.push(`SMALL ${kind}: Zeichnung bricht ab: ${e.message}`); }
+  }
   for (const d of rows) {
     const err = (t) => errors.push(`${d.id}: ${t}`), warn = (t) => warnings.push(`${d.id}: ${t}`);
     if (!String(d.id).startsWith(`${area}-`)) err(`id muss mit "${area}-" beginnen`);

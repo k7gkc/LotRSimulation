@@ -4,9 +4,10 @@
  * Dreiecke. Die fertigen Puffer gehen ohne Kopie an hires_layer.js, die Oberfläche bleibt frei.
  *
  * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1], zoom, tower, day, k }
- *        | { type: "stamps", style }
+ *        | { type: "stamps", style } | { type: "cover" } (nur Schaukasten: Sichtbarkeit der Entdeckungen)
  * Ausgang: { type: "places", url, count, extents, details, dayEdges } | { type: "ready", count }
  *        | { type: "stamps", style, url, images } (Übersichts-Bilder, siehe hires_stamps.js)
+ *        | { type: "cover", rows: [{ id, seen, by, place }] }
  *        | { type: "built", id, box, verts, index, features, ms } | { type: "error", message }
  */
 
@@ -17,9 +18,12 @@ import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
 import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
-import { ELVEN_WIDTH, elvenVillage } from "./hires_elves.js";
-import { DETAILS, SCATTER } from "./areas/index.js";
+import { ELVEN_WIDTH, isElven } from "./hires_elves.js";
+import { folkVillage } from "./hires_peoples.js";
+import { DETAILS, SCATTER, SMALL_BY_AREA } from "./areas/index.js";
+import { areaAt } from "./areas/list.js";
 import { clearedBy, detailBox, detailHits, detailObjects, inDays, loadGround, scatterObjects, STAGE_ZOOM } from "./hires_details.js";
+import { visibility } from "./hires_cover.js";
 import { growForest } from "./hires_forest.js";
 import { chooseLooks, paintLooks } from "./hires_stamps.js";
 import { rangeAt } from "./ranges.js";
@@ -78,11 +82,11 @@ async function init(origin, peaks) {
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
-    const elven = /^village_/.test(p.sprite) ? elvenVillage(x, y) : null;
+    const sprite = folkVillage(x, y, p.sprite), elven = isElven(sprite); // wer hier wirklich wohnt
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
     if (cleared({ x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size })) { gone.add(f); continue; }
     objects.push({
-      f, x, y, small, elven, sprite: elven ?? p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: elven ? ELVEN_WIDTH : dim.width * size, h: dim.height * size,
+      f, x, y, small, elven, sprite, own: small ? SMALL_BY_AREA[areaAt(x, y)] : undefined, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: elven ? ELVEN_WIDTH : dim.width * size, h: dim.height * size,
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
@@ -158,6 +162,46 @@ function lookGroup(o) {
 
 const drawInto = (o, out) => (o.draw ?? (o.small ? buildSmall : buildObject))(o, out);
 
+/** Ruft visit(Reihenfolge, Fläche, Verschiebung x, y, Maßstab, Farbzeile) für jede Fläche eines Objekts auf. */
+function eachPart(o, visit) {
+  if (o.look) { // dieselbe Zeichnung wie in der Übersicht, an diesen Ort geschoben
+    const q = o.look, k = o.scale / q.scale, up = (o.sort - q.sort) * 1024;
+    q.parts ??= collectParts(q);
+    for (const p of q.parts) visit(p.sk + up, p, o.x - q.x * k, o.y - q.y * k, k, q.row ?? o.row);
+  } else {
+    for (const p of o.d ? (o.parts ??= collectParts(o)) : collectParts(o)) visit(p.sk, p, 0, 0, 1, o.row);
+  }
+}
+
+const COVER_REACH = 260; // so weit reichen die größten Berge (Daten-Pixel)
+
+/** Wie viel ist von jeder Entdeckung zu sehen, wenn ganz hineingezoomt ist? */
+function cover() {
+  const near = (d) => {
+    const out = [];
+    for (let cx = Math.floor((d.x - COVER_REACH) / CELL); cx <= Math.floor((d.x + COVER_REACH) / CELL); cx++) {
+      for (let cy = Math.floor((d.y - COVER_REACH) / CELL); cy <= Math.floor((d.y + COVER_REACH) / CELL); cy++) {
+        for (const o of grid.get(cellKey(cx, cy)) || []) {
+          const days = o.d?.days, mine = d.d.days;
+          if (o === d || o.sort < d.sort || (days && mine && (days[0] >= mine[1] || mine[0] >= days[1]))) continue;
+          if (o.w && (Math.abs(o.x - d.x) > o.w + 20 || Math.abs(o.y - d.y) > o.h + 30)) continue;
+          out.push(o);
+        }
+      }
+    }
+    return out;
+  };
+  const rows = [];
+  for (const cell of grid.values()) {
+    for (const o of cell) {
+      if (o.sprite !== "entdeckung") continue;
+      const { seen, by } = visibility(o, near(o), eachPart);
+      rows.push({ id: o.d.id, seen, by: by && (by.d?.id ?? by.props?.name_de ?? by.sprite), place: by?.props?.name_en });
+    }
+  }
+  postMessage({ type: "cover", rows });
+}
+
 /** Fläche mit weichem Rand, Größe und (bei Bedarf) Dreiecken. */
 function makePart(sk, tone, ring, f) {
   let ax = Infinity, ay = Infinity, bx = -Infinity, by = -Infinity;
@@ -227,13 +271,7 @@ function build(id, [x0, y0, x1, y1], zoom, tower, day, k) {
   };
   for (const o of list) {
     const late = o.late ?? (o.tier >= 4 ? 2 : o.tier === 3 ? 1 : 0);
-    if (o.look) { // dieselbe Zeichnung wie in der Übersicht, an diesen Ort geschoben
-      const q = o.look, k = o.scale / q.scale, up = (o.sort - q.sort) * 1024;
-      q.parts ??= collectParts(q);
-      for (const p of q.parts) place(p.sk + up, p, o.x - q.x * k, o.y - q.y * k, k, late, q.row ?? o.row);
-    } else {
-      for (const p of o.d ? (o.parts ??= collectParts(o)) : collectParts(o)) place(p.sk, p, 0, 0, 1, late, o.row);
-    }
+    eachPart(o, (sk, p, ox, oy, k, row) => place(sk, p, ox, oy, k, late, row));
   }
   parts.sort((a, b) => a[0] - b[0]);
 
@@ -280,6 +318,7 @@ onmessage = async ({ data }) => {
       if (data.id === latest) build(data.id, data.box, data.zoom, data.tower, data.day, data.k);
     }
     if (data.type === "stamps") stamps(data.style);
+    if (data.type === "cover") cover();
   } catch (err) {
     postMessage({ type: "error", message: String(err?.message || err) });
   }

@@ -6,6 +6,7 @@ import {
   ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall,
   rubble, path, fence, boat, bridge,
 } from "../../hires_kit.js";
+import { stoneKing } from "../../hires_figures.js";
 import { eorlsMound, harlond } from "../../hires_small.js";
 
 function minasTirith(p) {
@@ -86,31 +87,12 @@ function argonath(p) {
   cliff(p, [[20, 4], [19, -10], [14, -12], [9, -10], [6, -4], [5, 4]], 13);
   water(p, chaikin([[-3.6, -11], [3.6, -11], [5.6, -3], [8, 6], [-8, 6], [-5.6, -3]], 2), 0, -1, 4.4, 6);
   for (const s of [-1, 1]) {
-    const at = (pts) => mirror(pts, s).map(([x, y]) => [x + s * 0, y]);
-    const lit = s < 0;
-    p.group();
-    // Sockel und Gewand
-    shape(p, 0, T.STONE, at([[5.2, 3], [5.6, -3], [14.6, -3], [15, 3]]));
-    p.add(2, T.ROCK_D, at([[lit ? 5.2 : 11, 3], [lit ? 5.6 : 11, -3], [lit ? 8 : 14.6, -3], [lit ? 8 : 15, 3]]));
-    p.group();
-    shape(p, 0, T.STONE_L, at([[6.4, -3], [7, -13], [7.4, -19.4], [9, -20.8], [11.4, -20.8], [13, -19.2], [13.4, -12], [14, -3]]));
-    p.add(2, T.STONE, at(lit ? [[6.4, -3], [7, -13], [7.4, -19.4], [9, -20.8], [9.2, -12], [8.8, -3]] : [[11.4, -3], [11, -12], [11.4, -20.8], [13, -19.2], [13.4, -12], [14, -3]]));
-    for (const x of [7.6, 9.2, 10.5, 11.8, 12.8]) line(p, 3, T.HATCH, at([[x, -3.2], [x + 0.2, -8], [x - 0.2, -12.5]]), 0.22, 0.08);
-    shape(p, 3, T.STONE, at([[7, -13], [13.4, -12.2], [13.4, -11.3], [7, -12]]), 0.12);
-    // Erhobener Arm zum Fluss, die andere Hand trägt die Axt
-    p.group();
-    shape(p, 0, T.STONE_L, at([[8.4, -19.8], [7.4, -17.4], [4.2, -18.6], [2.9, -21.4], [2.3, -23.6], [3.3, -24], [4.6, -20.8]]), 0.28);
-    for (let i = 0; i < 4; i++) p.add(2, T.INK, stroke(s * (2.3 + i * 0.28), -23.9, s * (2.5 + i * 0.28), -22.9, 0.1, 0.05));
-    shape(p, 2, T.STONE, at([[13, -19], [14.8, -14.6], [13.6, -11.4], [12.4, -12], [13.2, -14.4], [12, -17]]), 0.22);
-    shape(p, 4, T.ROCK_D, at([[13, -16], [13.5, -16], [13.7, -7], [13.2, -7]]), 0.12);
-    shape(p, 4, T.STONE, at([[13.5, -16.4], [15.6, -17.4], [15.8, -14], [13.6, -14.6]]), 0.16);
-    // Kopf mit Helm, Bart und Krone
-    p.group();
-    shape(p, 0, T.STONE_L, at([[8.7, -20.6], [8.5, -24], [9.4, -25.4], [11, -25.4], [11.9, -24], [11.7, -20.8], [10.2, -19]]));
-    p.add(2, T.STONE, at([[10.6, -20], [10.8, -25.4], [11.9, -24], [11.7, -20.8]]));
-    shape(p, 2, T.STONE, at([[8.2, -24.2], [8.5, -27.4], [9.4, -26], [10.2, -28.2], [11, -26], [11.9, -27.4], [12.2, -24.2]]), 0.18);
-    p.add(4, T.INK, rect(s * 9.5 - 0.3, -23.4, s * 9.5 + 0.3, -23.1)); p.add(4, T.INK, rect(s * 10.9 - 0.3, -23.4, s * 10.9 + 0.3, -23.1));
-    for (const x of [9.4, 10.2, 11]) line(p, 4, T.HATCH, at([[x, -21.8], [x, -19.9]]), 0.16, 0.05);
+    const at = (pts) => mirror(pts, s);
+    p.group(); // Sockel, aus dem Fels der Schlucht gehauen
+    shape(p, 0, T.STONE, at([[5.2, 4], [5.6, 0.4], [6.4, 0], [6.6, -2.8], [14, -2.8], [14.3, 0], [15, 0.4], [15.4, 4]]));
+    p.add(2, T.ROCK_D, at([[5.2, 4], [5.6, 0.4], [6.4, 0], [6.6, -2.8], [8, -2.8], [8, 4]]));
+    for (const y of [-1.4, 0.4, 2.2]) p.add(3, T.HATCH, at([[5.8, y], [14.8, y], [14.8, y + 0.12], [5.8, y + 0.12]]));
+    stoneKing(p, s * 10.4, -2.8, 0.98, -s);
   }
   boat(p, 0.4, 3.4, 0.42);
 }

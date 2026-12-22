@@ -41,6 +41,69 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.18.0 (2026-12-22) Mehr Mittelerde: Stilleitfaden, Dörfer nach Volk, eigene Handschrift je Modell
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** mehr Tolkien in allen Elementen, erwachsener und realistischer statt kindlich, als Vorgabe für alle Modelle. Dazu soll jedes Modell selbst Elemente zeichnen, damit Vielfalt entsteht und man die Unterschiede sieht.
+- **Warum:** Viele gemeinsame Elemente waren austauschbar: rote Ziegeldächer und Windmühlen überall, Menschendörfer in Lindon, Rohan-Dörfer in Rhovanion. Pferde und Argonath hatten Spielzeug-Proportionen, die Argonath Punktaugen.
+- **Änderung:**
+  - Neu `bereiche/A-261222-Stilleitfaden Mittelerde.md`: Ton, Realismus, Pflicht zur eigenen Handschrift, Formensprache von 16 Völkern und Gegenden, sechs Prüffragen. Verweise in `AGENTS.md`, Gemeinsamen Regeln, allen vier Aufträgen und im Vergleichsbogen, dort zwei neue Kriterien.
+  - `web/js/hires_peoples.js`: eigene Dörfer für Rohirrim, Nordmenschen, Gondor, Zwerge, Dunland und Nurn. `folkVillage()` ordnet sie nach Lage zu.
+  - `web/js/hires_elves.js`: Lindon mit Schiffsrumpf-Dächern und schlanken Türmen, auch in Forlond und Harlond.
+  - `web/js/hires_figures.js`: Pferd, Mensch, Reiter, Hirsch, Vögel und Königsstandbild als Maßstab. Argonath und Weidepferde neu gezeichnet.
+  - Ein Bereich kann Dörfer, Ruinen, Gräber und Lager mit `SMALL` in `places.js` selbst zeichnen. Der Schaukasten zeigt und prüft sie.
+  - `web/js/hires_hamlet.js`: Dorf-Baukasten aus `hires_small.js` herausgelöst.
+- **Entfernt oder reduziert:** rote Hüttendächer auf den Feldern, Dreisteintore in den Steinkreisen, sie erinnerten an Stonehenge.
+- **Geprüft:** Dörfer, Figuren und Argonath auf einer Probeseite und auf der Karte angesehen, in Farbe überall, in Papier und Nacht in Stichproben. `SMALL` mit einer Testzeichnung in Gondor geprüft, falsche Schlüssel meldet der Schaukasten. `tools/pruefen.py` 4/4, beim ersten Lauf lag die Pygame-Leistung unter Last mit 9,7 ms über dem Ziel von 9 ms, im zweiten bei 7,3 ms. Schaukasten von Eriador, Gondor und Mordor: 0 Fehler. Rhovanion nach der Übernahme.
+- **Offen:** Dörfer von Harad und Rhûn, Bäume, Berge und die kleinen Festungen sind unverändert. Die übrigen Menschendörfer in Eriador und im Osten haben noch rote Dächer und Windmühlen. Die Streu-Pferde in Rohan (`areas/gondor/details.js`) stammen noch aus der alten Fassung und gehören dem Bereich. Hirsch, Reiter, Mensch und Vögel sind auf der Karte noch nicht im Einsatz, nur auf einer Probeseite angesehen.
+
+---
+
+## v2.17.0 (2026-12-22) Einsame Stellen freiräumen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Heliums Probe der Ideenrunde ansehen.
+- **Warum:** Auf der verlassenen Felsinsel Himling standen aus der Grundkarte ein Dorf mit Windmühle und ein Schneeberg vor der neuen Entdeckung. Ein Bereich konnte beides nicht entfernen.
+- **Änderung:** Eine Entdeckung kann mit `clear: "all"` auch namenlose Dörfer und Berge wegräumen, benannte Orte bleiben (`web/js/hires_details.js`, beschrieben in `web/js/areas/README.md`). `clear: true` wirkt wie bisher.
+- **Geprüft:** In einer Testkopie mit Heliums Himling in Farbe bei 2× und 10×: Insel frei, Schaukasten meldet Himling nicht mehr als verdeckt. `tools/pruefen.py --skip-bilder`: 4 von 4 bestanden.
+- **Offen:** Noch nutzt kein Bereich den neuen Wert. Weitere Dörfer an unbewohnten Stellen der Grundkarte wurden nicht gesucht.
+
+## v2.16.2 (2026-12-22) Ideenliste aus der Mod-Karte, Klick auf Zeichen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die CK3-Mod-Karte noch einmal als Inspiration durchsehen und die Ideen an die vier Bereiche geben, damit die Karte abwechslungsreicher wird.
+- **Warum:** Helium meldete im Protokoll von Bereich 1, dass bei Bruchtal statt der Entdeckung das Fenster des Ortes erscheint. Ursache: Auf Elronds Ratsrund steht das Zeichen der Gefährten. Der Klick galt dem Zeichen, das alte Fenster blieb aber stehen und sah wie die Antwort aus.
+- **Änderung:** Ein Klick auf ein Zeichen schließt die offene Info-Karte (`web/js/map_engine.js`). Neu ist `bereiche/A-261222-Ideen aus der Mod-Karte.md` mit Ideen je Bereich, Stelle, Art und Quelle, dazu Spielregeln für eine Ideenrunde. Gemeinsame Regeln und die Startprompts von Bereich 3 und 4 verweisen darauf.
+- **Geprüft:** Klick auf Ort und danach auf das Zeichen bei Bruchtal: Fenster schließt, Kamera folgt. Im Ordner von Bereich 1 öffnen Schmieden von Andúril, Elbenlaternen und Ratsrund die richtige Karte. Alle Stellen der Ideenliste liegen im genannten Bereich. `tools/pruefen.py --skip-bilder`: 4 von 4 bestanden.
+- **Offen:** Die Ideen stützen sich auf die Objektdaten des Mods, nicht auf einen Rundgang im Spiel. Die Angaben zur Quelle sind ein erster Hinweis. Ob an jeder Stelle Platz ist, prüft das Modell des Bereichs. Felsformen, Baumarten, Stromschnellen und Nebel je Gegend sind Wünsche an die Basis und noch nicht gebaut.
+
+## v2.16.1 (2026-12-22) Kleinere Info-Karten
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Fenster beim Klick auf einen Ort oder eine Region sind zu groß.
+- **Änderung:** Info-Karte 248 statt 340 px breit, kleinere Schrift und Abstände, Angaben fortlaufend statt im Raster (`web/css/hud.css`). „Auf Karte zeigen“ ist jetzt ein Symbol neben dem Schließen-Kreuz (`web/index.html`, `web/js/hud.js`). Auf dem Handy füllt die Karte nicht mehr die ganze Breite.
+- **Entfernt oder reduziert:** „Rang“ bei Orten (interner Wert), die doppelte Zeile unter dem Titel von Regionen und Angaben, die nur den Titel wiederholen.
+- **Geprüft:** Region, Ort, Schlacht und Entdeckung in Papier, Entdeckung auch in Nacht und in Handybreite, beide Knöpfe. `tools/pruefen.py --skip-bilder`: erster Lauf 3 von 4, zweiter Lauf 4 von 4. Welcher Test im ersten Lauf durchfiel, wurde nicht festgehalten. Python-Code unverändert. Nicht geprüft: echtes iPad.
+
+## v2.16.0 (2026-12-22) Übersicht „Wer hat was gebaut?“
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Auf einen Blick sehen, welches Modell was gebaut hat.
+- **Warum:** Die Angaben lagen verteilt im Changelog, in vier Protokollen in verschiedenen Ordnern und in den Commits.
+- **Änderung:** Neue Seite `/modelle.html` auf dem Kartenserver, verlinkt im Schaukasten: Stand je Bereich, Arbeit nach Modell, Versionen der Grundlage, Protokolle zum Lesen. `tools/modelle.py` sammelt die Daten bei jedem Aufruf neu, auch aus den Ordnern der Bereiche. `web/server.py` hat dafür `/api/modelle` und `/api/protokoll/<bereich>`. Regeln und README ergänzt.
+- **Geprüft:** Seite in Desktop- und Handybreite, Angaben mit Commits, Protokollen und Changelog verglichen, unbekannte Bereiche liefern 404. `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+- **Offen:** Die Seite ist so genau wie die Protokolle. Welches Modell eine einzelne Entdeckung gezeichnet hat, zeigt sie nicht.
+
+## v2.15.0 (2026-12-22) Schaukasten meldet verdeckte Entdeckungen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Der Schaukasten soll melden, wenn eine Entdeckung auf der Karte verdeckt ist.
+- **Warum:** Im Bereich Rhovanion waren mehrere Entdeckungen hinter Bergen verschwunden, der Schaukasten meldete trotzdem 0 Fehler.
+- **Änderung:** Neu ist `web/js/hires_cover.js`. Es rechnet mit den gezeichneten Flächen aus, welcher Anteil einer Entdeckung zu sehen ist und was sie verdeckt. `hires_worker.js` beantwortet die Anfrage, `areas/check.js` bewertet: unter 25 % Fehler, unter 60 % Hinweis. Liegt die Entdeckung mit `place` absichtlich in einem Ort, bleibt es ein Hinweis. Die normale Karte rechnet nichts zusätzlich. Regeln und `web/js/areas/README.md` ergänzt.
+- **Geprüft:** In einer Kopie mit den Daten der Bereiche 1 und 2. Rhovanion (Stand d8a1860): 9 Fehler, 7 Hinweise, die von Hand gefundenen verdeckten Motive sind alle dabei. Eriador (Stand bf85e54): 0 Fehler, 6 Hinweise. Bereiche 3 und 4 ohne Befund. Karte an vier Stellen ohne Fehler, `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+- **Verworfen:** Entdeckungen mit `place` über den Ort zu zeichnen. Dann schwebten Motive in der Luft oder standen doppelt da.
+- **Offen:** Beschriftungen, Figuren, Lagersymbole und Wege zählen nicht als verdeckend. Gerechnet wird für ganz hineingezoomt. Die Bereichs-Ordner haben die Prüfung noch nicht.
+
 ## v2.14.1 (2026-12-22) Elbensiedlungen statt Bauernhäuser in Lórien und im Düsterwald
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
