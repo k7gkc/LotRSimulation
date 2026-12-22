@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | laufend (Ideenrunde Probe) | 100 % (Plan, 40 Entd., Korrekturen, Ideenrunde) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 23:49 | 100 % (Plan, 40 Entd., Korrekturen, Sichtbarkeit, Ideenrunde) |
 
 ## Plan
 
@@ -184,6 +184,15 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - **Kleine Schwäche:** Der braune Schäferhund an der `Schafherde` ist im *Nacht*-Stil recht dunkel — bekommt nach Freigabe eine hellere Kante.
   - Warte auf Nutzer-Antwort vor dem Bau der übrigen 8 Entdeckungen und 4 Streu-Elemente.
 
+- **Ideenrunde abgeschlossen (2026-12-22 23:41–23:49, nach `v2.17.0` / `4cd4c77`):**
+  - `eriador-himling`: `clear: "all"` gesetzt — `mtn_snow_5` und namenlose Inselhütten sind vollständig verschwunden, die Klippeninsel steht jetzt frei im Meer.
+  - `eriador-schafherde-auenland`: heller Mondsaum am Schäferhund ergänzt — im *Nacht*-Stil jetzt klar erkennbar.
+  - **Restliche 8 Entdeckungen gebaut:** `eriador-vorwerke-carn-dum` (`clear: "all"`, `frei`), `eriador-gram-berg` (`clear: "all"`), `eriador-ettentoeden-keule`, `eriador-eryn-vorn-steilkueste` (`clear: "all"`), `eriador-blaue-berge-wasserfall` (`clear: "all"`, `frei`), `eriador-pfeifenkraut-langgrund`, `eriador-kuestenmoewen-lhun`, `eriador-nordreich-meilenstein`.
+  - **4 neue Streu-Elemente gebaut:** `eriador-weidenwinde-weiden`, `eriador-minhiriath-stuempfe`, `eriador-schwanenfleet-nebel` (`flat: true`), `eriador-hochland-steinmaennchen`.
+  - **Gesamtstand Bereich 1:** **52 Entdeckungen** (`42 × buch`, `10 × frei`; Stufe 1–4: **8 / 15 / 16 / 13**) und **10 Streu-Elemente**.
+  - **Prüfung (`v2.17.0`, `Sichtbarkeit auf der Karte: geprüft`):** Schaukasten **`Fehler: 0, Hinweise: 4`** (nur die 4 gewollten, begründeten `placeAnchor`-Einträge; `eriador-himling` ist weg!).
+  - **Ehrliche Kleinigkeiten:** `Möwen über dem Golf von Lhûn` sind auf *Papier* blass; `eriador-schwanenfleet-nebel` ist auf *Papier*/*Farbe* sehr dezent; `eriador-weidenwinde-weiden` wurden am dichten Weidenwinde-Ufer durch `taken()`/`ground` weitgehend ausgespart.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -220,7 +229,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach `Sichtbarkeit auf der Karte: geprüft` (`v2.16.2`): **`Fehler: 0, Hinweise: 5`** (4 gewollte `placeAnchor` + `eriador-himling` 32 % durch `mtn_snow_5`) |
+| Schaukasten: Fehler / Hinweise | Nach `Sichtbarkeit auf der Karte: geprüft` (`v2.17.0`): **`Fehler: 0, Hinweise: 4`** (`52 Entdeckungen, 10 Streu-Elemente, Stufe 1–4: 8 / 15 / 16 / 13`; nur die 4 gewollten `placeAnchor`-Hinweise) |
 | `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
 | Auf der Karte angesehen: wie viele, welche Stile | alle 6 überarbeiteten Orte/Entdeckungen bei `10×` in *Papier*, *Farbe* & *Nacht* (Hobbingen Tag 3, Bruchtal Tag 83/93, Letzte Brücke); Klicks OK an Gartentor, Mühlenrad & Beryll — an Bruchtal überlagerte Orts-Klickfläche |
 | Nicht geprüft | `v2.15.0`-Sichtbarkeitslauf im Schaukasten (noch auf `ck3-karte`); iPad; Leistungsmessung (FPS); `ground`-Farbexport |
