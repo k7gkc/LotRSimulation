@@ -1,6 +1,6 @@
 /** Benannte Orte, Bereich Eriador. Aufbau und Koordinaten: siehe hires_places.js. */
 
-import { TONE as T, blob, chaikin, stroke } from "../../hires_art.js";
+import { TONE as T, blob, chaikin, ribbon, stroke } from "../../hires_art.js";
 import {
   TAU, rect, oval, shape, line, MAT, ROOF, archRing, opening, tower, wall, house, smoke, tufts,
   water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall, rubble, path, fence, boat, bridge,
@@ -79,8 +79,25 @@ function rivendell(p) {
     for (let i = 0; i < n; i++) opening(p, 0, x - w / 2 + ((i + 0.5) * w) / n, y - 0.15, (w / n) * 0.6, h * 0.78, i % 3 === 1 ? T.WINDOW : T.ROCK_D, true, T.WHITE_D);
   };
   hall(-5.6, -3, 6.4, 3, 5, ROOF.red); hall(5.6, -2.8, 6.4, 3, 5, ROOF.gold); hall(0, -1.6, 7.4, 3.8, 5, ROOF.red);
-  // Terrasse mit Rat, Ring aus Sitzen
+  // Terrasse mit Rat, Ring aus Sitzen und warmen Elbenlaternen
   p.group(); shape(p, 0, T.WHITE_D, chaikin([[-6.4, -1.4], [6.4, -1.4], [5, 0.8], [-5, 0.8]], 1)); p.add(2, T.WHITE, oval(0, -0.4, 3.6, 0.7)); for (let i = 0; i < 9; i++) p.add(3, T.BARK, oval(-Math.cos((i / 8) * Math.PI) * 3, -0.6 + Math.sin((i / 8) * Math.PI) * 0.7, 0.2, 0.2, 6));
+  for (const [lx, ly] of [[-7.2, -1.6], [7.2, -1.6], [-2.8, 0.9], [2.8, 0.9]]) { p.add(3, T.GLOW, oval(lx, ly, 0.75, 0.75, 8)); p.add(4, T.WINDOW, oval(lx, ly, 0.28, 0.34, 8)); }
+  // Goldene & kupferfarbene Herbstkronen in den Schluchten von Imladris
+  p.group();
+  for (const [tx, ty, rx, ry, body, hi] of [
+    [-14.5, -1.8, 3.4, 2.3, T.GOLD_D, T.GOLD],
+    [14.2, -1.4, 3.2, 2.2, T.ROOF_R, T.MALL_L],
+    [-10.6, 0.8, 2.6, 1.8, T.ROOF_RD, T.GOLD],
+    [10.8, 1.0, 2.8, 1.9, T.GOLD_D, T.MALL_L],
+    [-18.6, 1.6, 2.4, 1.8, T.LEAF_Y, T.GOLD],
+    [18.8, 1.8, 2.5, 1.8, T.ROOF_R, T.GOLD],
+  ]) {
+    shape(p, 0, body, chaikin(blob(tx, ty, rx, ry, 8, p.rng, 0.16), 2), 0.18);
+    p.add(2, hi, chaikin(blob(tx - rx * 0.28, ty - ry * 0.25, rx * 0.56, ry * 0.52, 7, p.rng, 0.14), 1));
+  }
+  // Feiner Wasserfallnebel über dem Bruinen
+  p.group();
+  for (const [mx, my, rx] of [[-11.2, 3.0, 3.2], [11.4, 3.2, 3.4], [0.2, 5.4, 5.0]]) p.add(0, T.MIST, chaikin(blob(mx, my, rx, 1.1, 10, p.rng, 0.16), 1));
   water(p, chaikin([[-14, 2.4], [-6, 2], [6, 2], [14, 2.4], [16, 5.4], [6, 7.8], [-7, 7.6], [-16, 5.2]], 2), 0, 4.8, 12, 2.2);
   bridge(p, -7, 7, 3.4, 2.4, 3, MAT.white, { rise: 1.6 });
   for (const [x, y, w] of [[-8.4, 0.6, 3.6], [8.6, 0.8, 3.6], [-17.6, 4.6, 4.6], [17.8, 4.8, 4.6], [-13.8, 6.8, 3.6], [14.4, 7, 3.6]]) nature(p, Math.abs(x) > 15 ? "tree_pine_1" : "tree_leaf_1", x, y, w, w * 1.45);
@@ -151,6 +168,106 @@ function stoneTrolls(p) {
   p.group(); for (let i = 0; i < 7; i++) shape(p, 0, i % 2 ? T.STONE : T.ROCK_M, oval(Math.cos((i / 7) * TAU) * 1.7, 4.2 + Math.sin((i / 7) * TAU) * 0.7, 0.45, 0.34, 8), 0.12); line(p, 2, T.BARK_D, [[-1, 4.5], [1, 4]], 0.36); line(p, 2, T.BARK_D, [[-0.9, 3.9], [1, 4.6]], 0.36);
 }
 
+// ---------------------------------------------------------------------------------------------- Eigene Zeichnungen für Orte mit Standard-Vorlage
+/** Forlond (Nordhafen von Lindon): silberweiße Elbentürme mit blauen Dächern, Bögen & Sternenlaternen. */
+function forlond(p) {
+  tufts(p, 0, -1.2, 16, 3.2, T.PINE_D);
+  water(p, chaikin([[-18, 1.2], [18, 1.2], [19, 6.8], [0, 8.2], [-19, 6.8]], 2), 0, 4.4, 15, 3.0);
+  // Schlanke Elben-Bogenhalle & blaue Turmspitzen
+  tower(p, -10.4, -0.8, 2.8, 10.6, MAT.white, { roof: ROOF.blue, roofH: 4.8, pointed: true, lit: true });
+  tower(p, -3.0, -1.2, 2.4, 8.2, MAT.white, { roof: ROOF.blue, roofH: 3.8, pointed: true, lit: true });
+  tower(p, 9.6, -1.0, 2.8, 9.6, MAT.white, { roof: ROOF.blue, roofH: 4.6, pointed: true, lit: true });
+  house(p, 3.2, -0.4, 9.0, 3.2, MAT.white, ROOF.blue, { rh: 2.2, win: 0, door: false });
+  p.group();
+  for (let i = 0; i < 5; i++) opening(p, 0, -0.2 + i * 1.7, -0.4, 1.0, 2.3, i % 2 ? T.WINDOW : T.ROOF_BD, true, T.WHITE_D);
+  bridge(p, -15.5, -5.2, 2.1, 1.5, 4, MAT.white, {});
+  bridge(p, 5.2, 15.5, 2.1, 1.5, 4, MAT.white, {});
+  for (const lx of [-5.2, 5.2]) { p.add(3, T.GLOW, oval(lx, 0.2, 0.85, 0.85, 8)); p.add(4, T.WINDOW, oval(lx, 0.2, 0.3, 0.38, 8)); }
+  boat(p, -8.8, 5.2, 0.72, T.WHITE);
+  boat(p, 8.4, 6.0, 0.88, T.ROOF_B);
+  nature(p, "tree_pine_1", -14.8, -0.8, 3.6, 5.8);
+  nature(p, "tree_pine_2", 14.6, -0.6, 3.6, 5.6);
+}
+
+/** Harlond (Südhafen von Lindon): elfenbeinfarbene Terrassenhallen mit Gold- und Kupferdächern. */
+function harlondLindon(p) {
+  tufts(p, 0, -1.0, 16, 3.0);
+  water(p, chaikin([[-18, 1.4], [18, 1.4], [18.5, 6.6], [0, 8.0], [-18.5, 6.6]], 2), 0, 4.4, 15, 2.8);
+  tower(p, -11.2, -1.0, 2.6, 9.0, MAT.white, { roof: ROOF.gold, roofH: 4.0, pointed: true, lit: true });
+  tower(p, 0.0, -1.6, 3.0, 11.4, MAT.white, { roof: ROOF.gold, roofH: 4.6, dome: true, lit: true });
+  tower(p, 11.0, -1.0, 2.6, 8.6, MAT.white, { roof: ROOF.red, roofH: 3.8, pointed: true, lit: true });
+  for (const [hx, r] of [[-5.8, ROOF.gold], [5.8, ROOF.red]]) {
+    house(p, hx, -0.4, 6.2, 2.8, MAT.white, r, { rh: 2.0, win: 0, door: false });
+    p.group();
+    for (let i = 0; i < 3; i++) opening(p, 0, hx - 1.8 + i * 1.8, -0.4, 1.0, 2.1, T.WINDOW, true, T.WHITE_D);
+  }
+  bridge(p, -16, -2, 2.2, 1.5, 5, MAT.white, {});
+  bridge(p, 2, 16, 2.2, 1.5, 5, MAT.white, {});
+  boat(p, -6.5, 5.6, 0.78, T.GOLD);
+  boat(p, 7.6, 5.0, 0.68, T.WHITE);
+  // Goldene Küstenbäume statt einheitlichem Grün
+  for (const tx of [-14.8, 14.8]) {
+    shape(p, 0, T.GOLD_D, chaikin(blob(tx, -3.2, 2.4, 1.9, 8, p.rng, 0.16), 1), 0.18);
+    p.add(2, T.GOLD, chaikin(blob(tx - 0.6, -3.7, 1.3, 1.0, 7, p.rng, 0.14), 1));
+  }
+}
+
+/** Michelbinge: Hauptort des Auenlands mit Mathomhaus-Kuppel, Kreidehügel und Lockholes. */
+function michelDelving(p) {
+  tufts(p, 0, 1.4, 16, 4.2);
+  const hill = chaikin([[-16, 1.2], [-10, -4.6], [0, -6.8], [10, -4.2], [16, 1.2]], 2);
+  shape(p, 0, T.STONE_L, hill, 0.24); // weiße Kreidehöhen (White Downs)
+  p.add(2, T.HILL_M, chaikin([[-13, -1.6], [-6, -5.6], [3, -6.0], [11, -2.6], [5, -1.8], [-8, -1.4]], 2), p.foot);
+  // Mathomhaus mit rundem Kuppeldach oben
+  tower(p, -3.2, -3.8, 5.2, 4.8, MAT.white, { roof: ROOF.green, roofH: 2.6, dome: true, lit: true, door: true });
+  hobbitHole(p, 6.2, -1.6, 7.8, 4.0, { door: T.ROOF_R, chimney: true, wins: [-1, 1] });
+  hobbitHole(p, -9.8, 1.0, 7.4, 3.8, { door: T.ROOF_B, chimney: true, wins: [1] });
+  hobbitHole(p, 2.6, 2.6, 7.2, 3.6, { door: T.GOLD_D, wins: [-1] });
+  // Kleine runde Häuser & Weg
+  house(p, 11.4, 2.2, 4.0, 2.2, MAT.white, ROOF.red, { rh: 2.0, win: 2, door: 0, round: true });
+  path(p, [[-3.2, -3.8], [-1.0, 0.8], [2.4, 5.2]], 1.0, 1.4);
+  nature(p, "tree_leaf_1", -13.6, 2.6, 4.4, 5.8);
+}
+
+/** Wasserau: Weiher, Holzsteg und freundliche Hobbithäuser mit Reetdächern. */
+function bywater(p) {
+  tufts(p, 0, 1.4, 15, 4.2);
+  pond(p, 0.6, 3.4, 11.0, 2.8);
+  house(p, -5.2, -0.6, 5.4, 2.8, MAT.stone, ROOF.thatch, { rh: 2.4, win: 2, chimney: "smoke", round: true });
+  house(p, 5.8, -0.4, 5.0, 2.6, MAT.white, ROOF.red, { rh: 2.2, win: 2, chimney: true, round: true });
+  hobbitHole(p, -10.8, 1.6, 6.8, 3.4, { door: T.DOOR, wins: [1] });
+  hobbitHole(p, 11.0, 1.8, 6.6, 3.3, { door: T.GOLD_D, wins: [-1] });
+  bridge(p, -3.4, 4.6, 2.4, 1.4, 2, MAT.wood, { rise: 0.7 });
+  nature(p, "tree_leaf_2", 12.6, -2.0, 4.4, 5.8);
+}
+
+/** Bockenburg: Großbau von Brandyhall tief im grünen Bockhügel mit gestaffelten Türen. */
+function bucklebury(p) {
+  tufts(p, 0, 1.4, 16, 4.2);
+  const hill = chaikin([[-16, 1.8], [-11, -5.8], [-2, -8.8], [8, -7.2], [15.5, 1.8]], 2);
+  shape(p, 0, T.HILL_M, hill, 0.28);
+  p.add(2, T.HILL_D, clip(hill, 6, -9, 3, 2), p.foot);
+  // Mehrstöckige Eingänge von Brandyhall
+  hobbitHole(p, -5.6, 0.8, 8.6, 4.2, { door: T.DOOR, chimney: true, wins: [-1, 1] });
+  hobbitHole(p, 4.8, 1.2, 8.8, 4.4, { door: T.ROOF_R, chimney: true, wins: [-1, 1] });
+  hobbitHole(p, -0.6, -3.2, 7.2, 3.4, { door: T.GOLD_D, wins: [-1, 1] });
+  fence(p, -13.4, -9.2, 2.6, 1.1);
+  fence(p, 9.2, 13.6, 2.6, 1.1);
+  nature(p, "tree_leaf_1", -12.4, -1.6, 4.6, 6.4);
+  nature(p, "tree_leaf_2", 12.0, -1.8, 4.4, 6.0);
+}
+
+/** Brandyweinbrücke: lange steinerne Bogenbrücke mit Zwillings-Torhäusern & Laternen. */
+function brandywineBridge(p) {
+  water(p, ribbon(chaikin([[-1.8, -7.0], [-0.4, 0], [0.8, 6.5]], 2, false), 6.2, 8.4), 0, 0, 4.0, 5.2);
+  bridge(p, -15.5, 15.5, -0.4, 3.2, 5, MAT.stone, { rise: 1.4 });
+  for (const gx of [-11.8, 11.8]) {
+    tower(p, gx, -0.8, 2.8, 5.6, MAT.white, { roof: ROOF.blue, roofH: 2.2, lit: true });
+    p.add(3, T.GLOW, oval(gx * 0.72, -1.8, 0.7, 0.7, 8));
+    p.add(4, T.WINDOW, oval(gx * 0.72, -1.8, 0.25, 0.32, 8));
+  }
+}
+
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
 export const PLACES = {
   landmark_hobbiton: { draw: hobbiton, scale: 1.1, up: 18, down: 9 },
@@ -165,4 +282,11 @@ export const PLACES = {
   landmark_grey_havens: { draw: greyHavens, scale: 0.85, up: 19, down: 9 },
   landmark_elostirion: { draw: elostirion, scale: 0.75, up: 28, down: 6 },
   landmark_stone_trolls: { draw: stoneTrolls, scale: 0.55, up: 14, down: 7 },
+  // Eigene Zeichnungen für bisherige Standard-Orte:
+  Forlond: { draw: forlond, scale: 0.7, up: 17, down: 8 },
+  "Harlond (Lindon)": { draw: harlondLindon, scale: 0.7, up: 17, down: 8 },
+  "Michel Delving": { draw: michelDelving, scale: 0.62, up: 11, down: 6 },
+  Bywater: { draw: bywater, scale: 0.6, up: 10, down: 7 },
+  Bucklebury: { draw: bucklebury, scale: 0.62, up: 11, down: 6 },
+  "Brandywine Bridge": { draw: brandywineBridge, scale: 0.66, up: 9, down: 7 },
 };

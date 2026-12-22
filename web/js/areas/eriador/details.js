@@ -291,12 +291,13 @@ function blackRider(p) {
   shape(p, 1, T.TOWER_D, chaikin([[-3.8, -4.6], [-1.6, -5.2], [1.4, -4.9], [3.6, -5.0], [4.0, -3.0], [1.8, -2.4], [-1.6, -2.4], [-3.8, -3.2]], 2), 0.22);
   shape(p, 1, T.TOWER_D, chaikin([[2.6, -4.6], [4.2, -7.8], [5.8, -8.3], [6.6, -6.9], [5.4, -6.4], [4.4, -6.6], [3.8, -3.2]], 1), 0.22);
   line(p, 2, T.INK, [[-3.7, -4.4], [-5.2, -3.4], [-5.0, -1.5]], 0.6, 0.16); // Schweif
-  // Verhüllter Nazgûl mit fliegendem Mantel
+  // Verhüllter Nazgûl mit fliegendem Mantel (Mondlicht-Kante für Nacht-Lesbarkeit)
   p.group();
   shape(p, 0, T.INK, chaikin([[-4.8, -5.8], [-2.2, -7.6], [-0.4, -10.8], [1.1, -10.6], [1.5, -8.0], [0.2, -5.2], [-2.8, -4.6]], 2), 0.18);
-  shape(p, 2, T.TOWER_M, chaikin([[-1.4, -9.8], [-0.2, -11.4], [1.0, -10.5], [0.3, -9.0]], 1), 0.16); // Kapuzenkante
-  line(p, 3, T.WHITE_D, [[-4.4, -6.1], [-1.8, -7.6], [0.2, -10.6]], 0.16, 0.08); // schwaches Randlicht für Nacht
-  p.add(3, T.LAVA, oval(0.55, -10.1, 0.16, 0.14, 6)); // rotes Pferdeauge/Glutpunkt sparsam
+  shape(p, 2, T.TOWER_M, chaikin([[-1.4, -9.8], [-0.2, -11.4], [1.0, -10.5], [0.3, -9.0]], 1), 0.16);
+  line(p, 3, T.WHITE, [[-4.5, -6.0], [-1.9, -7.6], [0.1, -10.8]], 0.24, 0.1);
+  line(p, 3, T.STONE_L, [[-3.4, -4.5], [2.4, -4.9], [4.6, -7.8]], 0.16, 0.08);
+  p.add(3, T.LAVA, oval(0.55, -10.1, 0.16, 0.14, 6));
 }
 
 /** Gasthaus Zum Grünen Drachen in Wasserau mit Reetdach und Drachenschild. */
@@ -636,88 +637,328 @@ function bullroarerClub(p) {
 }
 
 // ---------------------------------------------------------------------------------------------- Weitere Streu-Elemente: Bruchtal/Trollhöhen & Mückenwasser
-/** Dichter Herbstlaub- und Kiefernwald für Bruchtal, Trollhöhen, Chetwald & Eryn Vorn (8 Varianten). */
+/** Dichte Herbstbuchen- und Kiefernhaine für Bruchtal, Trollhöhen, Chetwald & Eryn Vorn (8 Gruppen-Varianten). */
 function autumnWoodsGrove(p, v) {
   const kind = v % 8;
-  if (kind < 3) { // Herbstbuchen (Gold, Kupfer, Rotbraun) — grenzt Bruchtal & Trollhöhen warm ab
-    const h = 4.8 + kind * 0.9, lean = (kind - 1) * 0.5;
-    line(p, 0, T.INK, [[0, 0.5], [lean * 0.5, -h * 0.5], [lean, -h]], 0.92, 0.36);
-    line(p, 1, T.BARK_D, [[0, 0.5], [lean * 0.5, -h * 0.5], [lean, -h]], 0.64, 0.2);
-    const body = kind === 0 ? T.GOLD_D : kind === 1 ? T.ROOF_R : T.LEAF_Y;
-    const top = kind === 0 ? T.GOLD : kind === 1 ? T.MALL_L : T.LEAF_L;
-    shape(p, 2, body, chaikin(blob(lean, -h - 1.1, 3.0, 2.3, 8, p.rng, 0.18), 2), 0.2);
-    p.add(4, top, chaikin(blob(lean - 0.85, -h - 1.7, 1.65, 1.25, 7, p.rng, 0.15), 1));
-  } else if (kind < 6) { // Hohe Kiefern mit roter Rinde & geschichteter Krone
-    const h = 6.2 + (kind - 3) * 1.1;
-    line(p, 0, T.INK, [[0, 0.5], [0.1, -h]], 0.72, 0.26);
-    line(p, 1, T.ROOF_RD, [[0, 0.5], [0.1, -h]], 0.45, 0.16);
+  const pine = (px, h, w) => {
+    line(p, 0, T.BARK_D, [[px, 0.5], [px, -h * 0.45]], 0.6, 0.24);
     for (let t = 0; t < 3; t++) {
-      const y = -h + 1.0 + t * 1.55, w = 1.6 + t * 0.85;
-      shape(p, 2 + t, t === 2 ? T.PINE_D : t === 1 ? T.PINE_M : T.PINE_L, [[0.1, y - 1.8], [w, y + 0.6], [-w, y + 0.6]], 0.16);
+      const y = -h * 0.92 + t * (h * 0.24), ww = w * (0.62 + t * 0.26);
+      shape(p, 1 + t, t === 2 ? T.PINE_D : t === 1 ? T.PINE_M : T.PINE_L, [[px, y - h * 0.26], [px + ww, y + h * 0.12], [px - ww, y + h * 0.12]], 0.15);
     }
-  } else if (kind === 6) { // Moosiger Felsbrocken mit Herbstfarn
-    shape(p, 0, T.ROCK_M, chaikin([[-2.1, 0.6], [-1.8, -1.6], [0.2, -2.3], [2.0, -1.1], [2.1, 0.6]], 1), 0.18);
-    p.add(2, T.GOLD, oval(-0.8, -1.2, 0.85, 0.45, 6));
-  } else { // Zweistamm-Birke / junge Buche
-    for (const s of [-1, 1]) {
-      line(p, 0, T.WHITE_D, [[s * 0.4, 0.5], [s * 1.2, -3.9]], 0.48, 0.18);
-      shape(p, 1, s < 0 ? T.MALL_L : T.LEAF_M, chaikin(blob(s * 1.3, -4.5, 1.8, 1.4, 7, p.rng, 0.18), 1), 0.16);
+  };
+  const beech = (bx, h, rx, body, hi) => {
+    line(p, 0, T.BARK_D, [[bx, 0.5], [bx, -h * 0.42]], 0.72, 0.28);
+    shape(p, 1, body, chaikin(blob(bx, -h * 0.58, rx, rx * 0.72, 8, p.rng, 0.16), 1), 0.18);
+    p.add(3, hi, chaikin(blob(bx - rx * 0.28, -h * 0.7, rx * 0.55, rx * 0.44, 6, p.rng, 0.14), 1));
+  };
+  if (kind < 3) { // Herbstbuchen-Gruppe (keine einsamen Lollipop-Bäume!)
+    beech(-2.6, 5.2, 2.3, kind === 1 ? T.ROOF_RD : T.GOLD_D, kind === 1 ? T.ROOF_R : T.GOLD);
+    beech(2.4, 4.8, 2.2, T.LEAF_Y, T.MALL_L);
+    beech(0.0, 6.2, 2.6, kind === 2 ? T.LEAF_D : T.GOLD_D, kind === 2 ? T.LEAF_L : T.GOLD);
+  } else if (kind < 6) { // Dichte Kiefern- & Herbstbuchengruppe
+    pine(-2.5, 6.2, 2.0);
+    pine(2.4, 5.8, 1.9);
+    beech(0.1, 4.9, 2.4, kind === 4 ? T.ROOF_R : T.GOLD_D, T.GOLD);
+  } else if (kind === 6) { // Moosiger Fels + zwei Kiefern dahinter
+    pine(-2.1, 6.0, 1.9);
+    pine(2.2, 5.4, 1.8);
+    shape(p, 3, T.ROCK_M, chaikin([[-1.9, 0.6], [-1.5, -1.5], [0.4, -2.0], [1.9, -1.0], [2.0, 0.6]], 1), 0.18);
+    p.add(4, T.GOLD, oval(-0.6, -1.0, 0.8, 0.42, 6));
+  } else { // Lichte Birken- & Kieferngruppe
+    pine(2.0, 6.0, 2.0);
+    for (const [bx, body, hi] of [[-2.4, T.MALL_L, T.GOLD], [-0.4, T.LEAF_M, T.LEAF_L]]) {
+      line(p, 0, T.WHITE_D, [[bx, 0.5], [bx + 0.15, -3.4]], 0.42, 0.18);
+      shape(p, 1, body, chaikin(blob(bx, -3.8, 1.85, 1.45, 7, p.rng, 0.16), 1), 0.16);
+      p.add(3, hi, oval(bx - 0.5, -4.2, 0.9, 0.65, 6));
     }
   }
 }
 
-/** Mückenwassermoore: Schilf, Rohrkolben, Moorpfützen und blasses Wollgras (8 Varianten). */
+/** Mückenwassermoore: Schilf, Rohrkolben, Moorpfützen und blasses Wollgras (hellere Spitzen für Nacht). */
 function midgewaterReeds(p, v) {
   const kind = v % 8;
-  if (kind < 3) { // Rohrkolben-Gruppe
+  if (kind < 3) {
     for (let i = -1; i <= 1; i++) {
       const x = i * 1.15, h = 2.6 + (i === 0 ? 0.9 : 0);
-      line(p, 0, T.LEAF_D, [[x, 0.6], [x + i * 0.35, -h]], 0.2, 0.08);
-      p.add(1, T.BARK_D, oval(x + i * 0.28, -h + 0.55, 0.28, 0.65, 6));
+      line(p, 0, T.LEAF_M, [[x, 0.6], [x + i * 0.35, -h]], 0.22, 0.09);
+      p.add(1, T.BARK, oval(x + i * 0.28, -h + 0.55, 0.28, 0.65, 6));
     }
-  } else if (kind < 5) { // Dunkle Moorpfütze mit Grashalmen
-    p.add(0, T.WATER, chaikin(blob(0, 0.2, 2.8, 0.9, 10, p.rng, 0.18), 1), fx({ soft: true, a: 0.72 }));
-    for (let i = -2; i <= 2; i += 2) line(p, 1, T.MIRK_M, [[i * 0.9, 0.4], [i * 1.0, -1.6]], 0.18, 0.05);
-  } else if (kind < 7) { // Blasses Wollgras
+  } else if (kind < 5) {
+    p.add(0, T.WATER_L, chaikin(blob(0, 0.2, 2.8, 0.9, 10, p.rng, 0.18), 1), fx({ soft: true, a: 0.72 }));
+    for (let i = -2; i <= 2; i += 2) line(p, 1, T.LEAF_L, [[i * 0.9, 0.4], [i * 1.0, -1.6]], 0.2, 0.06);
+  } else if (kind < 7) {
     for (let i = 0; i < 3; i++) {
       const x = -1.2 + i * 1.2, h = 1.9 + p.rng() * 0.7;
-      line(p, 0, T.MIRK_M, [[x, 0.5], [x + (i - 1) * 0.3, -h]], 0.16, 0.06);
-      p.add(1, T.WHITE, oval(x + (i - 1) * 0.3, -h, 0.32, 0.28, 6));
+      line(p, 0, T.LEAF_M, [[x, 0.5], [x + (i - 1) * 0.3, -h]], 0.18, 0.07);
+      p.add(1, T.WHITE, oval(x + (i - 1) * 0.3, -h, 0.34, 0.3, 6));
     }
-  } else { // Krummer Moorast
-    line(p, 0, T.BARK_D, [[-2.0, 0.6], [0.0, -0.7], [1.9, 0.2]], 0.46, 0.18);
-    p.add(1, T.MOSS, oval(-0.2, -0.7, 0.75, 0.32, 6));
+  } else {
+    line(p, 0, T.BARK, [[-2.0, 0.6], [0.0, -0.7], [1.9, 0.2]], 0.48, 0.2);
+    p.add(1, T.LEAF_L, oval(-0.2, -0.7, 0.75, 0.34, 6));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------- Paket C: Lindon, Blaue Berge, Eregion, Dunland, Minhiriath, Angmar, Forochel
+/** Weißes Elben-Schwanenschiff im Golf von Lhûn (ohne eigenen Teich). */
+function lhunSwanShip(p) {
+  for (let i = 0; i < 6; i++) {
+    const wx = -11 + i * 4.4, wy = 1.9 + (p.rng() - 0.5) * 1.1;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.6, wy], [wx, wy - 0.25], [wx + 1.5, wy + 0.1]], 0.22, 0.06);
+  }
+  p.group();
+  const hull = chaikin([[-10.4, -2.0], [-8.8, 1.5], [4.6, 1.6], [8.8, -1.6], [10.8, -5.8], [9.9, -6.9], [8.0, -5.8], [6.4, -3.2], [2.4, -1.8], [-6.6, -1.5], [-8.8, -3.2]], 1);
+  shape(p, 0, T.WHITE, hull, 0.28);
+  p.add(2, T.WHITE_D, chaikin([[-8.6, 0.2], [4.4, 1.4], [8.2, -1.5], [6.0, -0.4], [-6.6, -0.3]], 1));
+  p.add(2, T.GOLD, [[-8.8, -1.5], [6.2, -1.7], [6.2, -1.1], [-8.8, -0.9]]); // feine Goldleiste
+  // Hoher Mast mit geblähtem weißem Segel
+  p.group();
+  shape(p, 0, T.BARK_L, rect(-0.35, -16.0, 0.35, -1.5), 0.18);
+  shape(p, 1, T.WHITE, chaikin([[0.2, -15.2], [6.8, -10.8], [5.8, -3.4], [0.2, -3.0], [1.6, -8.8]], 2), 0.22);
+  p.add(3, T.WHITE_D, chaikin([[3.2, -12.6], [6.6, -10.6], [5.6, -3.6], [3.0, -3.4]], 1));
+  shape(p, 1, T.ROOF_B, chaikin([[-0.4, -13.6], [-4.8, -7.8], [-3.8, -3.4], [-0.4, -3.2]], 1), 0.2); // blaues Vorsegel (Kontrast in Papier!)
+  line(p, 3, T.GOLD, [[0.1, -15.9], [2.6, -16.4], [1.8, -15.4], [0.1, -15.2]], 0.22, 0.14);
+}
+
+/** Schneemenschen-Lager der Lossoth am Kap von Forochel. */
+function lossothCamp(p) {
+  tufts(p, 0, 1.0, 9.5, 2.0, T.SNOW_S);
+  // Drei Schneehütten (Iglus) mit dunklem Eingang & Schatten
+  for (const [ix, rx, ry] of [[-6.8, 3.6, 2.9], [1.0, 4.4, 3.6], [7.6, 3.0, 2.5]]) {
+    const dome = domeRing(ix, 0.8, rx, ry, 14);
+    shape(p, 0, T.SNOW, dome, 0.22);
+    p.add(2, T.SNOW_S, [[ix + rx * 0.18, 0.8], [ix + rx * 0.45, 0.8 - ry * 0.85], [ix + rx, 0.8]]);
+    p.add(3, T.TOWER_D, [[ix - 0.85, 0.8], [ix - 0.75, -0.7], [ix + 0.75, -0.7], [ix + 0.85, 0.8]]);
+  }
+  // Kleines Lagerfeuer & Schlitten vorn
+  p.add(3, T.GLOW, oval(-2.4, 1.2, 1.2, 0.9, 10));
+  p.add(4, T.LAVA, chaikin([[-2.9, 1.4], [-2.5, -0.4], [-1.9, 1.4]], 1));
+  line(p, 3, T.BARK_D, [[3.2, 1.8], [7.8, 1.5], [8.5, 0.9]], 0.34, 0.2);
+}
+
+/** Monumentales Zwergentor in den Blauen Bergen (Ered Luin). */
+function blueMountainsHall(p) {
+  tufts(p, 0, 1.0, 10.6, 2.0, T.PINE_D);
+  // Blaugraue Schiefer-Felswand (gestaffelt und kantig — typisch Ered Luin)
+  p.group();
+  const cliff = [[-11.2, 1.0], [-10.0, -7.8], [-5.2, -13.6], [0.4, -15.2], [5.8, -13.0], [10.2, -6.8], [11.4, 1.0]];
+  shape(p, 0, T.ROOF_B, cliff, 0.3);
+  p.add(2, T.ROOF_BD, [[0.6, -15.1], [5.8, -13.0], [10.2, -6.8], [11.4, 1.0], [1.8, 1.0]]);
+  p.add(2, T.STONE_L, [[-9.4, -6.8], [-5.2, -13.6], [-1.2, -14.5], [-4.8, -7.2]]);
+  // Geometrisches Zwergentor mit Pfeilern, Runenband und zwei Laternen
+  p.group();
+  shape(p, 0, T.STONE_L, [[-5.6, 1.0], [-5.6, -7.4], [5.6, -7.4], [5.6, 1.0]], 0.26);
+  shape(p, 1, T.TOWER_D, [[-3.1, 1.0], [-3.1, -5.0], [0.0, -6.2], [3.1, -5.0], [3.1, 1.0]], 0.18);
+  for (const x of [-4.4, 4.4]) shape(p, 2, T.ROOF_BD, rect(x - 0.55, -7.4, x + 0.55, 1.0), 0.16);
+  line(p, 3, T.GOLD, [[-5.2, -7.9], [5.2, -7.9]], 0.28, 0.28);
+  for (const lx of [-4.4, 4.4]) {
+    p.add(3, T.GLOW, oval(lx, -3.4, 0.85, 0.85, 8));
+    p.add(4, T.WINDOW, rect(lx - 0.28, -3.8, lx + 0.28, -3.0));
+  }
+  // Zwei kleine Gebirgskifern links und rechts
+  for (const tx of [-8.8, 8.8]) shape(p, 3, T.PINE_D, [[tx, -4.6], [tx + 1.8, 1.0], [tx - 1.8, 1.0]], 0.16);
+}
+
+/** Ruinen einer Elbenschmiede in Eregion (Gwaith-i-Mírdain). */
+function eregionForge(p) {
+  tufts(p, 0, 1.0, 8.4, 2.1);
+  rubble(p, 0, 0.9, 6.8, 8, MAT.white);
+  p.group();
+  for (const [x, h] of [[-5.4, 7.6], [-1.2, 9.4], [3.2, 6.0]]) shape(p, 0, T.WHITE, rect(x - 0.75, 0.9 - h, x + 0.75, 0.9), 0.2);
+  line(p, 1, T.WHITE_D, [[-5.4, -6.6], [-3.3, -9.2], [-1.2, -8.4]], 0.65, 0.55); // gebrochener Spitzbogen
+  // Kalte Schmiede-Esse und Stechpalme (Symbol Eregions!)
+  shape(p, 2, T.ROCK_D, [[-3.6, 0.9], [-3.2, -2.0], [0.6, -2.0], [1.0, 0.9]], 0.2);
+  p.add(3, T.PINE_D, chaikin(blob(5.4, -1.2, 2.2, 1.8, 8, p.rng, 0.2), 1));
+  for (const [hx, hy] of [[4.8, -1.5], [5.8, -0.8], [5.2, -0.6]]) p.add(4, T.ROOF_R, oval(hx, hy, 0.22, 0.2, 6));
+}
+
+/** Kleiner Weiler der Dunländer aus Holz, Stein und Torfdächern. */
+function dunlandHamlet(p) {
+  tufts(p, 0, 1.0, 10.0, 2.2);
+  house(p, -4.6, 0.6, 6.2, 2.8, MAT.grey, ROOF.thatch, { rh: 2.6, win: 1, door: 0.2, lit: false });
+  house(p, 3.8, 0.8, 7.0, 3.0, MAT.darkwood, ROOF.thatch, { rh: 2.9, win: 2, door: -0.25, chimney: "smoke" });
+  fence(p, -9.4, -1.2, 1.2, 1.1);
+  // Niedrige Trockensteinmauer rechts
+  shape(p, 2, T.ROCK_D, [[7.6, 1.0], [8.0, -0.5], [10.4, -0.4], [10.8, 1.1]], 0.16);
+}
+
+/** Schlankes altes Boot auf dem Abendrotsee (Nenuial) bei Annúminas (ohne eigenen Teich). */
+function nenuialBoat(p) {
+  for (let i = 0; i < 6; i++) {
+    const wx = -8 + i * 3.2, wy = 1.4 + (p.rng() - 0.5) * 1.1;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.3, wy], [wx, wy - 0.2], [wx + 1.2, wy + 0.08]], 0.18, 0.05);
+  }
+  p.group();
+  const hull = chaikin([[-7.2, -1.4], [-5.2, 1.1], [4.4, 1.1], [7.2, -1.8], [6.4, -2.3], [4.0, -0.2], [-4.8, -0.2], [-6.5, -1.9]], 1);
+  shape(p, 0, T.BARK_L, hull, 0.24);
+  p.add(2, T.BARK_D, [[-5.0, 0.2], [4.3, 1.0], [6.2, -0.7], [-4.6, 0.1]]);
+  // Eingezogener Mast & kleines weiß-goldenes Wimpelchen
+  shape(p, 2, T.BARK_D, rect(-0.24, -8.8, 0.24, -0.2), 0.14);
+  shape(p, 3, T.WHITE, [[0.18, -8.5], [3.6, -5.2], [3.0, -1.4], [0.18, -1.2]], 0.18);
+  line(p, 4, T.GOLD, [[0.2, -8.6], [2.4, -8.9], [1.6, -8.0]], 0.2, 0.12);
+}
+
+/** Zerbrochene Brücke von Tharbad im Gwathló (ohne eigenen Teich). */
+function tharbadBrokenBridge(p) {
+  for (let i = 0; i < 7; i++) {
+    const wx = -10.5 + i * 3.5, wy = 1.6 + (p.rng() - 0.5) * 1.4;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.5, wy], [wx, wy - 0.25], [wx + 1.4, wy + 0.1]], 0.22, 0.06);
+  }
+  p.group();
+  // Linker eingestürzter Steinbogen
+  shape(p, 0, T.STONE_L, [[-11.2, 1.2], [-11.2, -5.0], [-4.2, -5.4], [-2.2, -3.4], [-3.8, 1.2], [-5.2, 1.2], [-5.6, -2.6], [-8.8, -2.6], [-9.4, 1.2]], 0.24);
+  // Rechter Pfeilerstumpf
+  shape(p, 0, T.STONE, [[3.4, 1.2], [2.8, -3.2], [4.6, -5.2], [11.2, -4.8], [11.2, 1.2], [9.4, 1.2], [8.8, -2.4], [5.8, -2.4], [5.2, 1.2]], 0.24);
+  p.add(2, T.ROCK_D, [[7.8, -4.8], [11.2, -4.8], [11.2, 1.2], [9.4, 1.2], [8.8, -2.4], [7.8, -2.4]]);
+  // Schäumende Strömung in der Lücke
+  line(p, 3, T.FOAM, [[-2.6, 0.8], [0.0, 1.6], [2.8, 0.6]], 0.38, 0.12);
+}
+
+/** Schwarm schwarzer Crebain am Himmel über Eregion (Tage 105–111, heller Saum für Nacht). */
+function crebainFlock(p) {
+  const birds = [[-4.2, -5.4, 1.0], [-1.8, -6.9, 1.15], [1.2, -6.0, 1.05], [3.6, -4.6, 0.9], [-2.6, -3.5, 0.85], [0.6, -3.8, 1.1], [2.8, -2.2, 0.8], [-0.4, -1.8, 0.78]];
+  for (const [bx, by, s] of birds) {
+    line(p, 0, T.STONE_L, [[bx - 1.55 * s, by + 0.28 * s], [bx - 0.55 * s, by - 0.8 * s], [bx, by - 0.05 * s], [bx + 0.6 * s, by - 0.8 * s], [bx + 1.6 * s, by + 0.28 * s]], 0.28 * s, 0.08 * s);
+    line(p, 1, T.INK, [[bx - 1.5 * s, by + 0.4 * s], [bx - 0.55 * s, by - 0.65 * s], [bx, by + 0.1 * s], [bx + 0.6 * s, by - 0.65 * s], [bx + 1.55 * s, by + 0.4 * s]], 0.42 * s, 0.1 * s);
+  }
+}
+
+/** Drei weiße Schwäne auf dem Schwanenfleet (ohne eigenen Teich). */
+function swanfleetSwans(p) {
+  for (const [sx, sy, dir] of [[-3.4, 0.6, 1], [0.8, -0.4, 1], [3.6, 0.9, -1]]) {
+    line(p, 0, T.FOAM, [[sx - 1.5 * dir, sy + 0.5], [sx + 1.4 * dir, sy + 0.4]], 0.2, 0.06);
+    shape(p, 1, T.WHITE, chaikin([[sx - 1.3 * dir, sy + 0.3], [sx - 0.7 * dir, sy - 0.9], [sx + 0.9 * dir, sy - 0.7], [sx + 1.4 * dir, sy + 0.2], [sx, sy + 0.5]], 1), 0.16);
+    line(p, 2, T.WHITE, [[sx + 0.9 * dir, sy - 0.3], [sx + 1.5 * dir, sy - 1.9], [sx + 1.9 * dir, sy - 2.1]], 0.42, 0.26);
+    p.add(3, T.INK, oval(sx + 2.0 * dir, sy - 2.1, 0.16, 0.12, 5));
+  }
+}
+
+/** Eishöhle König Arveduis an der Steilküste von Forochel. */
+function arveduiCave(p) {
+  const cliff = chaikin([[-6.4, 1.0], [-5.8, -4.6], [-2.0, -7.2], [2.4, -7.0], [5.8, -4.2], [6.4, 1.0]], 1);
+  shape(p, 0, T.SNOW_S, cliff, 0.26);
+  p.add(2, T.ROOF_BD, chaikin([[1.0, -6.9], [2.4, -7.0], [5.8, -4.2], [6.4, 1.0], [1.2, 1.0]], 1));
+  p.add(2, T.SNOW, chaikin([[-5.4, -4.4], [-2.0, -7.2], [1.4, -6.8], [-2.2, -5.0]], 1));
+  // Dunkle Höhlenöffnung mit Eiszapfen & schwachem Glutpunkt
+  shape(p, 2, T.TOWER_D, [[-2.4, 1.0], [-2.0, -2.6], [0.0, -4.2], [2.0, -2.6], [2.4, 1.0]], 0.16);
+  for (const ix of [-1.2, -0.2, 0.8]) p.add(3, T.SNOW, [[ix - 0.24, -3.4], [ix + 0.24, -3.4], [ix, -1.7]]);
+  p.add(3, T.GLOW, oval(0.0, 0.0, 0.9, 0.7, 8));
+  p.add(4, T.WINDOW, oval(0.0, 0.15, 0.28, 0.24, 6));
+}
+
+/** Dunkler Runen-Menhir an der Grenze zu Angmar. */
+function angmarMenhir(p) {
+  tufts(p, 0, 0.8, 4.6, 1.2, T.ASH);
+  shape(p, 0, T.TOWER_M, [[-2.0, 0.8], [-1.6, -5.8], [-0.2, -8.8], [1.3, -6.4], [2.1, 0.8]], 0.24);
+  p.add(2, T.TOWER_D, [[0.1, -8.2], [1.3, -6.4], [2.1, 0.8], [0.2, 0.8]]);
+  // Kühle verblasste Eisen-Runen & Schneeanwehung
+  for (let i = 0; i < 3; i++) line(p, 3, T.GHOST, [[-0.8, -1.6 - i * 1.8], [-0.2, -2.3 - i * 1.8], [-0.6, -2.8 - i * 1.8]], 0.14);
+  p.add(3, T.SNOW, chaikin([[-1.8, -5.4], [-0.2, -8.8], [0.5, -7.2], [-0.8, -5.0]], 1));
+}
+
+/** Verwitterter Grenzstein von Cardolan in der Weite von Minhiriath (frei ergänzt). */
+function cardolanMarker(p) {
+  tufts(p, 0, 0.8, 5.2, 1.4, T.LEAF_Y);
+  rubble(p, 0, 0.7, 4.4, 5, MAT.stone);
+  shape(p, 0, T.STONE_L, [[-1.6, 0.7], [-1.4, -4.4], [-0.4, -5.6], [1.0, -4.8], [1.5, 0.7]], 0.22);
+  p.add(2, T.ROCK_D, [[0.2, -5.1], [1.0, -4.8], [1.5, 0.7], [0.2, 0.7]]);
+  p.add(3, T.MOSS, oval(-0.9, -0.6, 0.65, 0.85, 6));
+  for (let i = 0; i < 2; i++) line(p, 3, T.HATCH, [[-0.8, -2.6 - i * 1.2], [0.0, -2.6 - i * 1.2]], 0.14);
+}
+
+// ---------------------------------------------------------------------------------------------- Weitere Streu-Elemente: Blaue Berge, Angmar, Forochel
+/** Blaue Berge (Ered Luin): verwitterte schiefergrau-blaue Felsgruppen, Runensteine & Felstannen (8 Varianten). */
+function blueMountainsCrags(p, v) {
+  const kind = v % 8;
+  if (kind < 3) { // Natürliche schiefergraue Doppel-Klippen statt blauer Dreiecke
+    const h = 4.2 + kind * 1.0, hw = 3.2 + (kind % 2) * 0.6;
+    shape(p, 0, T.STONE, [[-hw, 0.6], [-hw * 0.6, -h * 0.65], [-0.4, -h], [0.8, -h * 0.6], [hw * 0.55, -h * 0.78], [hw, 0.6]], 0.22);
+    p.add(2, T.ROOF_BD, [[-0.4, -h], [0.8, -h * 0.6], [hw * 0.55, -h * 0.78], [hw, 0.6], [0.1, 0.6]]);
+    p.add(2, T.SNOW_S, [[-hw * 0.5, -h * 0.55], [-0.4, -h], [-0.7, -h * 0.35]]);
+  } else if (kind < 5) { // smaragdgrüne Bergtanne
+    const h = 5.4 + (kind - 3) * 1.1;
+    line(p, 0, T.BARK_D, [[0, 0.6], [0, -h * 0.6]], 0.55, 0.24);
+    for (let t = 0; t < 3; t++) shape(p, 1 + t, t === 2 ? T.PINE_D : T.PINE_M, [[0, -h + t * 1.4], [1.7 + t * 0.6, -h + 2.2 + t * 1.3], [-1.7 - t * 0.6, -h + 2.2 + t * 1.3]], 0.16);
+  } else if (kind === 5) { // kleiner Zwergen-Runenstein
+    shape(p, 0, T.STONE_L, [[-1.0, 0.6], [-0.85, -3.2], [0.85, -3.2], [1.0, 0.6]], 0.18);
+    line(p, 2, T.GOLD, [[-0.4, -2.1], [0.0, -2.5], [0.4, -2.1]], 0.16);
+    line(p, 2, T.GOLD, [[0.0, -2.5], [0.0, -0.8]], 0.16);
+  } else { // zerbrochene Schieferplatten im Moos
+    shape(p, 0, T.ROCK_M, [[-2.4, 0.6], [-1.6, -1.2], [1.8, -0.9], [2.4, 0.6]], 0.18);
+    p.add(1, T.MOSS, oval(-0.8, -0.7, 0.7, 0.35, 6));
+  }
+}
+
+/** Angmar & Ettenöden: eisenschwarze steile Schieferspitzen mit hellem Frostsaum (8 Varianten). */
+function angmarSpikes(p, v) {
+  const kind = v % 8;
+  if (kind < 4) {
+    const h = 5.0 + (kind % 3) * 1.3, lean = (kind - 1.5) * 0.6;
+    shape(p, 0, T.STONE, [[-2.2, 0.6], [-0.8 + lean * 0.5, -h * 0.7], [lean, -h], [1.0 + lean * 0.4, -h * 0.6], [2.3, 0.6]], 0.24);
+    p.add(2, T.TOWER_D, [[lean, -h], [1.0 + lean * 0.4, -h * 0.6], [2.3, 0.6], [0.2, 0.6]]);
+    p.add(3, T.SNOW_S, [[-0.8 + lean * 0.5, -h * 0.7], [lean, -h], [-0.2, -h * 0.35]]);
+  } else if (kind < 6) {
+    for (let i = 0; i < 4; i++) shape(p, i, i % 2 ? T.STONE : T.TOWER_M, oval((i - 1.5) * 0.7, 0.3 - (i === 1 || i === 2 ? 0.55 : 0), 0.75, 0.44, 6), 0.12);
+    p.add(4, T.SNOW, oval(0, -0.6, 0.9, 0.28, 6));
+  } else {
+    for (const sx of [-1.2, 0.4, 1.8]) line(p, 0, T.STONE_L, [[sx, 0.6], [sx + 0.3, -2.6]], 0.38, 0.12);
+  }
+}
+
+/** Eisbucht von Forochel: driftende Packeis-Schollen & kleine Eisberge (8 Varianten, on: water). */
+function forochelIceFloes(p, v) {
+  const kind = v % 8;
+  if (kind < 4) { // flache Packeis-Scholle mit dunkler Unterkante für Papier-Kontrast
+    const rx = 2.6 + (kind % 3) * 1.1, ry = 1.0 + (kind % 2) * 0.35;
+    const ring = blob(0, 0.2, rx, ry, 7, p.rng, 0.22, (kind - 1.5) * 0.1);
+    shape(p, 0, T.TOWER_M, ring.map(([x, y]) => [x, y + 0.42]), 0.14);
+    shape(p, 1, T.SNOW_S, ring, 0.18);
+    p.add(3, T.SNOW, ring.map(([x, y]) => [x * 0.78, y * 0.68 - 0.15]));
+  } else if (kind < 7) { // kleiner gezackter Eisberg
+    const h = 3.0 + (kind - 4) * 0.9;
+    shape(p, 0, T.SNOW, [[-2.6, 0.4], [-1.6, -h * 0.8], [0.2, -h], [1.9, -h * 0.55], [2.8, 0.4]], 0.2);
+    p.add(2, T.ROOF_B, [[0.2, -h], [1.9, -h * 0.55], [2.8, 0.4], [0.3, 0.4]]);
+    line(p, 3, T.FOAM, [[-3.1, 0.5], [0.0, 0.8], [3.2, 0.4]], 0.22, 0.06);
+  } else { // zerbrochene Eiskristall-Linie auf dem Wasser
+    line(p, 0, T.FOAM, [[-3.0, 0.2], [0.0, -0.3], [3.0, 0.3]], 0.26, 0.08);
+    shape(p, 1, T.SNOW, oval(-1.0, -0.1, 1.1, 0.5, 6), 0.14);
   }
 }
 
 // ---------------------------------------------------------------------------------------------- Streu-Elemente: 8 Sorten
-/** Alter Wald: dichte knorrige Eichen, Farne, Mooswurzeln und Pilzringe (8 echte Varianten). */
+/** Alter Wald: dichte Baumgruppen aus knorrigen Eichen, Unterholz & Farnen (8 echte Varianten). */
 function oldForestGrove(p, v) {
   const kind = v % 8;
-  if (kind < 4) { // 4 verschiedene knorrige Eichen & Buchen
-    const h = 4.6 + (kind % 3) * 1.1, lean = (kind - 1.5) * 0.55;
-    tufts(p, 0, 0.5, 2.8, 0.9);
-    line(p, 0, T.INK, [[0, 0.5], [lean * 0.5, -h * 0.5], [lean, -h]], 1.05, 0.42);
-    line(p, 1, T.BARK_D, [[0, 0.5], [lean * 0.5, -h * 0.5], [lean, -h]], 0.72, 0.24);
-    const crownTone = kind === 0 ? T.PINE_D : kind === 1 ? T.LEAF_D : kind === 2 ? T.MIRK_M : T.MOSS;
-    const hiTone = kind === 2 ? T.LEAF_M : T.LEAF_L;
-    shape(p, 2, crownTone, chaikin(blob(lean, -h - 0.9, 2.9 + (kind % 2) * 0.6, 2.2, 8, p.rng, 0.18), 2), 0.2);
-    p.add(4, hiTone, chaikin(blob(lean - 0.9, -h - 1.4, 1.5, 1.1, 7, p.rng, 0.15), 1));
-  } else if (kind === 4) { // Farnfächer
-    for (let i = -2; i <= 2; i++) line(p, 0, i % 2 ? T.LEAF_D : T.MOSS, [[0, 0.4], [i * 0.85, -1.3], [i * 1.5, -2.1]], 0.28, 0.06);
-  } else if (kind === 5) { // Bemooster Baumstumpf
-    shape(p, 0, T.BARK_D, [[-1.3, 0.5], [-1.0, -1.5], [1.0, -1.4], [1.4, 0.5]], 0.16);
-    shape(p, 1, T.BARK_L, oval(0, -1.45, 1.0, 0.42, 8), 0.12);
-    p.add(2, T.MOSS, oval(-0.8, 0.1, 0.6, 0.35, 6));
-  } else if (kind === 6) { // Fliegenpilz-Büschel
-    for (const [mx, h] of [[-1.0, 1.0], [0.1, 1.45], [1.1, 0.9]]) {
-      p.add(0, T.WHITE, rect(mx - 0.14, 0.4 - h, mx + 0.14, 0.4));
-      shape(p, 1, T.ROOF_R, chaikin([[mx - 0.55, 0.4 - h], [mx, -0.25 - h], [mx + 0.55, 0.4 - h]], 1), 0.12);
-      p.add(2, T.WHITE, oval(mx - 0.16, 0.12 - h, 0.11, 0.09, 5));
+  const oak = (ox, h, w, tone, hi) => {
+    line(p, 0, T.INK, [[ox, 0.4], [ox + 0.2, -h * 0.65]], 0.85, 0.36);
+    line(p, 1, T.BARK_D, [[ox, 0.4], [ox + 0.2, -h * 0.65]], 0.58, 0.22);
+    shape(p, 2, tone, chaikin(blob(ox + 0.15, -h * 0.72, w, w * 0.76, 8, p.rng, 0.18), 1), 0.2);
+    p.add(4, hi, chaikin(blob(ox - w * 0.25, -h * 0.86, w * 0.52, w * 0.42, 6, p.rng, 0.14), 1));
+  };
+  if (kind < 4) { // Dichtes 2–3-Bäume-Gehölz statt Einzelbaum
+    tufts(p, 0, 0.6, 5.2, 1.0);
+    oak(-2.4 + (kind % 2) * 0.4, 4.4 + (kind % 2) * 0.9, 2.5, T.PINE_D, T.LEAF_M);
+    oak(2.2 - (kind % 2) * 0.3, 4.0 + ((kind + 1) % 2) * 1.1, 2.4, kind === 1 ? T.MIRK_M : T.LEAF_D, T.LEAF_L);
+    if (kind % 2 === 0) oak(0.1, 5.8, 2.8, T.LEAF_D, T.LEAF_L);
+    p.add(5, T.MOSS, chaikin(blob(0, 0.2, 2.6, 0.9, 7, p.rng, 0.2), 1));
+  } else if (kind === 4) { // dichtes Farn- und Buschdickicht
+    for (const bx of [-2.4, 0, 2.4]) shape(p, 0, bx ? T.PINE_D : T.LEAF_D, chaikin(blob(bx, -0.8, 1.7, 1.3, 7, p.rng, 0.2), 1), 0.18);
+    for (let i = -2; i <= 2; i++) line(p, 2, T.LEAF_L, [[0, 0.4], [i * 1.1, -1.6]], 0.24, 0.06);
+  } else if (kind === 5) { // Bemooster Baumstumpf + junger Trieb
+    oak(2.0, 4.2, 2.2, T.LEAF_D, T.LEAF_M);
+    shape(p, 1, T.BARK_D, [[-2.6, 0.5], [-2.3, -1.5], [-0.4, -1.4], [-0.1, 0.5]], 0.16);
+    shape(p, 2, T.BARK_L, oval(-1.35, -1.45, 0.95, 0.38, 7), 0.12);
+    p.add(3, T.MOSS, oval(-2.0, 0.1, 0.6, 0.32, 6));
+  } else if (kind === 6) { // Fliegenpilz-Büschel unterm Strauch
+    shape(p, 0, T.PINE_D, chaikin(blob(0.4, -1.3, 2.5, 1.6, 8, p.rng, 0.18), 1), 0.18);
+    for (const [mx, h] of [[-2.2, 1.1], [-0.9, 1.45], [0.2, 1.0]]) {
+      p.add(1, T.WHITE, rect(mx - 0.14, 0.4 - h, mx + 0.14, 0.4));
+      shape(p, 2, T.ROOF_R, chaikin([[mx - 0.55, 0.4 - h], [mx, -0.25 - h], [mx + 0.55, 0.4 - h]], 1), 0.12);
     }
-  } else { // Liegende Mooswurzel
-    line(p, 0, T.BARK_D, [[-2.6, 0.5], [-0.4, -0.3], [2.4, 0.4]], 0.65, 0.3);
-    p.add(1, T.MOSS, chaikin([[-1.8, -0.1], [-0.6, -0.6], [0.6, -0.2], [-0.8, 0.2]], 1));
+  } else { // Liegende Mooswurzel + Farn + Baum dahinter
+    oak(-0.8, 4.8, 2.6, T.PINE_D, T.MOSS);
+    line(p, 3, T.BARK_D, [[-3.2, 0.6], [-0.2, -0.2], [2.8, 0.5]], 0.65, 0.3);
+    p.add(4, T.MOSS, chaikin([[-2.2, 0.0], [-0.4, -0.5], [1.0, -0.1], [-0.8, 0.3]], 1));
   }
 }
 
@@ -839,7 +1080,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 5", draw: buckleburyFerry,
   },
   {
-    id: "eriador-tom-bombadils-haus", x: 3122, y: 1068, stage: 2, scale: 0.62, up: 10, down: 3, half: 11, clear: true,
+    id: "eriador-tom-bombadils-haus", x: 3122, y: 1068, stage: 2, scale: 0.62, up: 15, down: 3, half: 11, clear: true,
     name_de: "Tom Bombadils Haus", name_en: "Tom Bombadil's House",
     text_de: "Am Ostrand des Alten Waldes steht das friedliche Haus von Tom Bombadil und Goldbeere mit blauer Tür, rauchendem Schornstein und hellen Seerosen im Garten.",
     text_en: "On the eastern edge of the Old Forest stands the peaceful house of Tom Bombadil and Goldberry with a blue door, smoking chimney and pale water-lilies.",
@@ -874,14 +1115,14 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 1", draw: partyTree,
   },
   {
-    id: "eriador-gruener-drache", x: 3010, y: 1042, stage: 3, scale: 0.52, up: 9, down: 2.2, half: 9.5, clear: true, place: "Bywater",
+    id: "eriador-gruener-drache", x: 3013, y: 1044, stage: 3, scale: 0.52, up: 14.5, down: 2.5, half: 10, clear: true, place: "Bywater",
     name_de: "Zum Grünen Drachen", name_en: "The Green Dragon",
     text_de: "Im behaglichen Gasthaus von Wasserau treffen sich Bauern und Müller bei dunklem Bier am Kaminfeuer, bevor die weiten Wege in die Welt rufen.",
     text_en: "In the cosy inn of Bywater, farmers and millers gather for dark ale by the hearth before the wide roads call them away.",
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 2", draw: greenDragon,
   },
   {
-    id: "eriador-bauernhof-maggot", x: 3052, y: 1084, stage: 3, scale: 0.54, up: 8, down: 2.5, half: 9.5, clear: true,
+    id: "eriador-bauernhof-maggot", x: 3052, y: 1084, stage: 3, scale: 0.54, up: 13.5, down: 2.5, half: 10.5, clear: true,
     name_de: "Bauer Maggots Hof", name_en: "Farmer Maggot's Farm",
     text_de: "Im sumpfigen Bruchland am Brandywein wachsen die berühmten Pilze des streitbaren Bauern, streng bewacht von seinen wachsamen Hofhunden.",
     text_en: "In the marshy Marish by the Brandywine grow the famous mushrooms of the stout farmer, fiercely guarded by his watchful hounds.",
@@ -959,7 +1200,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 11", draw: midgewaterHut,
   },
   {
-    id: "eriador-nazgul-lager-wetterspitze", x: 3348, y: 1062, stage: 3, scale: 0.58, up: 7, down: 2.2, half: 7.5, clear: true, days: [12, 16],
+    id: "eriador-nazgul-lager-wetterspitze", x: 3356, y: 1068, stage: 3, scale: 0.58, up: 7, down: 2.2, half: 7.5, clear: true, days: [12, 16],
     name_de: "Lager unter der Wetterspitze", name_en: "Camp below Weathertop",
     text_de: "Unter den zerbrochenen Mauern von Amon Sûl glimmt noch das Feuer einer unheimlichen Nacht. Verwundete Reisende fliehen von hier ostwärts in Richtung der Letzten Brücke.",
     text_en: "Beneath the broken walls of Amon Sûl embers linger from a perilous night. From here wounded travellers flee eastward toward the Last Bridge.",
@@ -1008,18 +1249,106 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: andurilForge,
   },
   {
-    id: "eriador-bullenrasslers-keule", x: 3020, y: 970, stage: 4, scale: 0.56, up: 7, down: 2, half: 5, clear: true,
+    id: "eriador-bullenrasslers-keule", x: 3026, y: 967, stage: 4, scale: 0.56, up: 7, down: 2, half: 5, clear: true,
     name_de: "Bullenrasslers Gedenkstein", name_en: "Bullroarer's Marker",
     text_de: "Ein unscheinbarer Stein mit schwerer Eichenkeule und kleinem Erdloch erinnert an den riesenhaften Hobbit Bandobras Tuk und die Schlacht von Grünfeld.",
     text_en: "An unassuming stone beside a heavy oak club and a small turf hole recalls giant Bandobras Took and the Battle of Greenfields.",
     canon: "buch", source: "Der Hobbit, Kapitel 1", draw: bullroarerClub,
   },
+  // --- Paket C ---
+  {
+    id: "eriador-schwanenschiff-lhun", x: 2600, y: 1085, stage: 1, scale: 0.92, up: 18, down: 3.5, half: 12, on: "water",
+    name_de: "Schwanenschiff im Golf von Lhûn", name_en: "Swan-ship in the Gulf of Lune",
+    text_de: "Mit weißem Schwanenbug und geblähtem Segel gleitet ein Elbenschiff aus den Grauen Anfurten hinaus aufs offene Meer gen Westen.",
+    text_en: "With white swan-prow and billowing sail an Elven ship glides out from the Grey Havens toward the open sea in the West.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 9", draw: lhunSwanShip,
+  },
+  {
+    id: "eriador-lossoth-lager", x: 3040, y: 585, stage: 1, scale: 0.9, up: 7, down: 3, half: 12, clear: true,
+    name_de: "Lager der Lossoth", name_en: "Camp of the Lossoth",
+    text_de: "Die Schneemenschen von Forochel errichten halbrunde Schneehütten an der gefrorenen Bucht und reisen auf leichten Schlitten über das Eis.",
+    text_en: "The Snowmen of Forochel build rounded snow-huts along the frozen bay and travel across the ice on slender sleds.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A, I.iii", draw: lossothCamp,
+  },
+  {
+    id: "eriador-zwergenhallen-blaue-berge", x: 2660, y: 1045, stage: 1, scale: 0.85, up: 17, down: 3, half: 13, clear: true,
+    name_de: "Zwergenhallen der Blauen Berge", name_en: "Dwarven Halls of Ered Luin",
+    text_de: "In den blaugrauen Schieferwänden von Ered Luin führen streng geschnittene Felsportale in die stillen Exilhallen der Zwerge.",
+    text_en: "Into the blue-grey slate cliffs of Ered Luin sharply carved rock portals open into the quiet exiled halls of the Dwarves.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A, III", draw: blueMountainsHall,
+  },
+  {
+    id: "eriador-elbenschmiede-eregion", x: 3440, y: 1265, stage: 2, scale: 0.68, up: 11, down: 2.5, half: 9, clear: true,
+    name_de: "Schmiederuine in Eregion", name_en: "Elven Forge Ruin in Eregion",
+    text_de: "Zwischen immergrünen Stechpalmen zeugen schlanke weiße Bögen und eine kalte Esse von der Kunst der einstigen Elbenschmiede von Hollin.",
+    text_en: "Among evergreen hollies slender white arches and a cold hearth recall the craft of the former Elven-smiths of Hollin.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: eregionForge,
+  },
+  {
+    id: "eriador-dunlaender-weiler", x: 3412, y: 1465, stage: 2, scale: 0.66, up: 12.5, down: 2.5, half: 12, clear: true,
+    name_de: "Weiler der Dunländer", name_en: "Dunlending Hamlet",
+    text_de: "Niedrige Stein- und Torfhütten mit Trockenmauern und rauchenden Herden ducken sich in die rauen Hügel von Dunland.",
+    text_en: "Low stone and turf huts with drystone walls and smoking hearths crouch among the rugged hills of Dunland.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A & F", draw: dunlandHamlet,
+  },
+  {
+    id: "eriador-nenuial-boot", x: 2985, y: 908, stage: 2, scale: 0.72, up: 10, down: 3, half: 9, on: "water",
+    name_de: "Boot auf dem Abendrotsee", name_en: "Boat on Lake Evendim",
+    text_de: "Ein schlankes altes Segelboot treibt still auf dem dunklen Wasser des Nenuial unweit der versunkenen Terrassen von Annúminas.",
+    text_en: "A slender wooden boat drifts quietly on the dark waters of Nenuial not far from the sunken terraces of Annúminas.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A, I.iii", draw: nenuialBoat,
+  },
+  {
+    id: "eriador-zerbrochene-bruecke-tharbad", x: 3298, y: 1309, stage: 2, scale: 0.66, up: 8, down: 3, half: 12.5, on: "water", place: "Tharbad",
+    name_de: "Zerbrochene Brücke von Tharbad", name_en: "Broken Bridge of Tharbad",
+    text_de: "Vom einst stolzen Übergang der Großen Straße über den Gwathló ragen nur noch zerbrochene Steinbögen aus der weißen Strömung.",
+    text_en: "Of the once-proud crossing of the Great Road over the Gwathló, only shattered stone arches still stand in the white current.",
+    canon: "buch", source: "Nachrichten aus Mittelerde, Die Geschichte von Galadriel und Celeborn", draw: tharbadBrokenBridge,
+  },
+  {
+    id: "eriador-crebain-schwarm-eregion", x: 3510, y: 1368, stage: 4, scale: 0.6, up: 8, down: 1.5, half: 6.5, days: [105, 111],
+    name_de: "Schwarm der Crebain", name_en: "Flock of Crebain",
+    text_de: "Dunkle Krähenschwärme aus Dunland kreisen dicht über Eregion und spähen auf der Suche nach den Gefährten über die Ebene.",
+    text_en: "Dark flocks of crows from Dunland wheel tightly above Eregion, scanning the empty plains for the Fellowship.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: crebainFlock,
+  },
+  {
+    id: "eriador-schwaene-schwanenfleet", x: 3434, y: 1335, stage: 4, scale: 0.62, up: 3.5, down: 2.5, half: 6.5, on: "water",
+    name_de: "Schwäne im Schwanenfleet", name_en: "Swans of Swanfleet",
+    text_de: "In den stillen Marscharmen des Nîn-in-Eilph ziehen weiße Schwäne lautlos ihre Bahnen zwischen Schilf und Nebel.",
+    text_en: "In the quiet marsh channels of Nîn-in-Eilph white swans glide silently between reeds and mist.",
+    canon: "buch", source: "Nachrichten aus Mittelerde", draw: swanfleetSwans,
+  },
+  {
+    id: "eriador-arveduis-eishoehle", x: 2820, y: 560, stage: 4, scale: 0.56, up: 8, down: 2, half: 7, clear: true,
+    name_de: "Arveduis Eishöhle", name_en: "Arvedui's Ice Cave",
+    text_de: "In einer vereisten Uferhöhle an der Spitze von Forochel fand der letzte König von Arthedain Schutz vor dem Schneesturm des Nordens.",
+    text_en: "Inside an icy coastal cave near the cape of Forochel the last king of Arthedain sheltered from the northern blizzard.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A, I.iii", draw: arveduiCave,
+  },
+  {
+    id: "eriador-angmar-rune-menhir", x: 3440, y: 725, stage: 4, scale: 0.58, up: 10, down: 2, half: 5, clear: true,
+    name_de: "Eisen-Menhir von Angmar", name_en: "Iron Menhir of Angmar",
+    text_de: "Ein dunkler, schneeverwehter Spitzstein trägt verblasste kühle Runen an den Hängen des einstigen Reichs des Hexenkönigs.",
+    text_en: "A dark snow-drifted obelisk bears faint cold runes on the slopes of the former realm of the Witch-king.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A, I.iii", draw: angmarMenhir,
+  },
+  {
+    id: "eriador-arnor-grenzstein-minhiriath", x: 3130, y: 1270, stage: 4, scale: 0.58, up: 7, down: 2, half: 5, clear: true,
+    name_de: "Grenzstein von Cardolan", name_en: "Cardolan Border Marker",
+    text_de: "Abseits aller Wege ragt in den weiten Ebenen von Minhiriath ein letzter bemooster Stein aus den Tagen des alten Nordreichs.",
+    text_en: "Far from any road on the wide plains of Minhiriath stands a lone mossy pillar from the days of the old North-kingdom.",
+    canon: "frei", source: "Frei ergänzt als Grenzspur des zerfallenen Teilreichs Cardolan", draw: cardolanMarker,
+  },
 ];
 
 export const SCATTER = [
   { id: "eriador-wiesenblumen", stage: 3, every: 17, scale: 0.6, up: 3, half: 3.5, variants: 8, shapes: [[2985, 1050, 150, 95]], draw: meadowFlowers },
-  { id: "eriador-alter-wald-hain", stage: 2, every: 22, scale: 0.85, up: 9, half: 4, variants: 8, shapes: [[3110, 1072, 34, 48], [3086, 1094, 18, 22]], draw: oldForestGrove },
+  { id: "eriador-alter-wald-hain", stage: 2, every: 22, scale: 0.85, up: 9, half: 6, variants: 8, shapes: [[3116, 1082, 42, 48], [3086, 1094, 22, 24]], draw: oldForestGrove },
   { id: "eriador-huegelgrab-menhire", stage: 2, every: 26, scale: 0.8, up: 6, half: 4.2, variants: 8, shapes: [[3155, 1072, 42, 46], [3292, 1014, 45, 36]], draw: barrowMenhirs },
-  { id: "eriador-bruchtal-hain", stage: 2, every: 22, scale: 0.88, up: 10, half: 4.2, variants: 8, shapes: [[3620, 1068, 48, 40], [3534, 1022, 66, 48], [3246, 1030, 34, 28], [2860, 1455, 78, 48]], draw: autumnWoodsGrove },
+  { id: "eriador-bruchtal-hain", stage: 2, every: 22, scale: 0.88, up: 9, half: 6, variants: 8, shapes: [[3615, 1065, 58, 46], [3534, 1022, 66, 48], [3246, 1030, 34, 28], [2860, 1455, 78, 48]], draw: autumnWoodsGrove },
   { id: "eriador-mueckenwasser-binsen", stage: 3, every: 15, scale: 0.65, up: 4.5, half: 3.2, variants: 8, shapes: [[3258, 1020, 42, 32]], draw: midgewaterReeds },
+  { id: "eriador-blaue-berge-felsen", stage: 2, every: 26, scale: 0.85, up: 8, half: 4.2, variants: 8, shapes: [[2640, 880, 95, 220], [2660, 1230, 110, 95]], draw: blueMountainsCrags },
+  { id: "eriador-angmar-zacken", stage: 2, every: 28, scale: 0.88, up: 9, half: 4.2, variants: 8, shapes: [[3470, 725, 165, 95], [3545, 910, 65, 45]], draw: angmarSpikes },
+  { id: "eriador-forochel-eisschollen", stage: 1, every: 40, scale: 0.9, up: 4.5, down: 2.2, half: 5, on: "water", variants: 8, shapes: [[2830, 490, 220, 75]], draw: forochelIceFloes },
 ];

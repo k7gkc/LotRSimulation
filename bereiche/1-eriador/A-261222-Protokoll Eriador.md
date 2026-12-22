@@ -1,12 +1,12 @@
 # Protokoll Bereich 1: Eriador
 
-Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt die Prüfung an. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
+Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 ## Wer
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | laufend | 100 % |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 22:25 | 100 % |
 
 ## Plan
 
@@ -28,12 +28,12 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 
 | Geplante Entdeckung | Stufe | Quelle | gebaut? |
 |---|---|---|---|
-| `eriador-schwanenschiff-lhun` | 1 | buch: HdR, Anhänge / Buch VI, Kap. 9 | nein |
-| `eriador-schiffswrack-forochel` | 1 | buch: HdR, Anhang A, I.iii | Probe |
-| `eriador-lossoth-lager` | 1 | buch: HdR, Anhang A, I.iii | nein |
+| `eriador-schwanenschiff-lhun` | 1 | buch: HdR, Buch VI, Kap. 9 | ja |
+| `eriador-schiffswrack-forochel` | 1 | buch: HdR, Anhang A, I.iii | ja |
+| `eriador-lossoth-lager` | 1 | buch: HdR, Anhang A, I.iii | ja |
 | `eriador-bruinen-flut` (`days: [26, 29]`, `place: "Ford of Bruinen"`) | 1 | buch: HdR, Buch I, Kap. 12 | ja |
-| `eriador-zwergenhallen-blaue-berge` | 1 | buch: HdR, Anhang A, III | nein |
-| `eriador-alter-weidenmann` | 2 | buch: HdR, Buch I, Kap. 6 (Bestand) | Probe |
+| `eriador-zwergenhallen-blaue-berge` | 1 | buch: HdR, Anhang A, III | ja |
+| `eriador-alter-weidenmann` | 2 | buch: HdR, Buch I, Kap. 6 (Bestand) | ja |
 | `eriador-bockenburger-faehre` | 2 | buch: HdR, Buch I, Kap. 5 | ja (3069, 1084) |
 | `eriador-tom-bombadils-haus` | 2 | buch: HdR, Buch I, Kap. 7 | ja |
 | `eriador-huenengrab-huegelgraeber` | 2 | buch: HdR, Buch I, Kap. 8 | ja |
@@ -46,12 +46,12 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 | `eriador-bilbos-gartentor` (`place: "Hobbiton"`, `days: [0, 30]`) | 4 | buch: HdR, Buch I, Kap. 1–2 | ja |
 | `eriador-gildors-feuerstelle` (Geheimnis 2) | 4 | buch: HdR, Buch I, Kap. 3 | ja |
 | `eriador-waldlaufer-lager-gruenweg` | 2 | frei: passend zu Dúnedain-Wachen in HdR Anhang A | ja |
-| `eriador-elbenschmiede-eregion` | 2 | buch: HdR, Buch II, Kap. 4 / Anhänge | nein |
-| `eriador-dunlaender-weiler` | 2 | buch: HdR, Anhang A / F | nein |
-| `eriador-nenuial-boot` | 2 | buch: HdR, Anhang A, I.iii (Annúminas/Nenuial) | nein |
-| `eriador-zerbrochene-bruecke-tharbad` | 2 | buch: HdR, Nachrichten aus Mittelerde | nein |
-| `eriador-dreiviertelstein` | 3 | buch: HdR, Prolog & Buch I, Kap. 3 | Probe |
-| `eriador-festbaum-hobbingen` (`place: "Hobbiton"`) | 3 | buch: HdR, Buch I, Kap. 1 | Probe |
+| `eriador-elbenschmiede-eregion` | 2 | buch: HdR, Buch II, Kap. 4 | ja |
+| `eriador-dunlaender-weiler` | 2 | buch: HdR, Anhang A & F | ja |
+| `eriador-nenuial-boot` | 2 | buch: HdR, Anhang A, I.iii | ja |
+| `eriador-zerbrochene-bruecke-tharbad` (`place: "Tharbad"`) | 2 | buch: Nachrichten aus Mittelerde | ja |
+| `eriador-dreiviertelstein` | 3 | buch: HdR, Prolog & Buch I, Kap. 3 | ja |
+| `eriador-festbaum-hobbingen` (`place: "Hobbiton"`) | 3 | buch: HdR, Buch I, Kap. 1 | ja |
 | `eriador-pony-schild-bree` (`place: "Bree"`) | 3 | buch: HdR, Buch I, Kap. 9 | ja |
 | `eriador-mueckenwasser-huette` | 3 | buch: HdR, Buch I, Kap. 11 | ja |
 | `eriador-nazgul-lager-wetterspitze` (`days: [12, 16]`) | 3 | buch: HdR, Buch I, Kap. 11 | ja |
@@ -61,13 +61,13 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 | `eriador-koenigsgruft-fornost` | 3 | buch: HdR, Anhang A, I.iii | ja |
 | `eriador-elbenlaternen-bruchtal` (`place: "Rivendell"`) | 4 | buch: HdR, Buch II, Kap. 1 | ja |
 | `eriador-elbenschmiede-anduril` (`place: "Rivendell"`, `days: [80, 96]`) | 4 | buch: HdR, Buch II, Kap. 3 | ja |
-| `eriador-crebain-schwarm-eregion` (`days: [105, 111]`) | 4 | buch/film: HdR, Buch II, Kap. 3 | nein |
-| `eriador-schwaene-schwanenfleet` | 4 | buch: HdR, Nachrichten aus Mittelerde | nein |
-| `eriador-glorfindels-beryll` (Geheimnis 1) | 4 | buch: HdR, Buch I, Kap. 12 | Probe |
+| `eriador-crebain-schwarm-eregion` (`days: [105, 111]`) | 4 | buch: HdR, Buch II, Kap. 3 | ja |
+| `eriador-schwaene-schwanenfleet` | 4 | buch: Nachrichten aus Mittelerde | ja |
+| `eriador-glorfindels-beryll` (Geheimnis 1) | 4 | buch: HdR, Buch I, Kap. 12 | ja |
 | `eriador-bullenrasslers-keule` (Geheimnis 3) | 4 | buch: Der Hobbit, Kap. 1 | ja |
-| `eriador-arveduis-eishoehle` | 4 | buch: HdR, Anhang A, I.iii | nein |
-| `eriador-angmar-rune-menhir` | 4 | buch: HdR, Anhang A, I.iii | nein |
-| `eriador-arnor-grenzstein-minhiriath` | 4 | frei: Grenzmarke Cardolans am alten Nordreich-Weg | nein |
+| `eriador-arveduis-eishoehle` | 4 | buch: HdR, Anhang A, I.iii | ja |
+| `eriador-angmar-rune-menhir` | 4 | buch: HdR, Anhang A, I.iii | ja |
+| `eriador-arnor-grenzstein-minhiriath` | 4 | frei: Grenzspur Cardolan in Minhiriath | ja |
 
 ## Verlauf
 
@@ -103,6 +103,20 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 - 2 neue Streu-Elemente mit je 8 Varianten: `eriador-bruchtal-hain` (dichte Herbstbuchen in Gold/Kupfer/Rotbraun, Kiefern mit roter Rinde, Birken direkt vor Bruchtal, in den Trollhöhen, im Chetwald und in Eryn Vorn) sowie `eriador-mueckenwasser-binsen` (Rohrkolben, Moorpfützen, Wollgras).
 - Zwischenstand: 28 Entdeckungen, 5 Streu-Elemente.
 
+### 2026-12-22 22:18–22:25 — Ortszeichnungen, Regionsfarben und Feinschliff
+- **Ortszeichnungen (`places.js`) und Regionen (`regions.json`):**
+  - `landmark_rivendell` (Maße unverändert) mit goldenen und kupferfarbenen Herbstkronen, Elbenlaternen und Wasserfallnebel ausgebaut.
+  - 6 bisherige Standard-Orte mit eigenen Zeichnungen versehen: **Forlond** (silberweiß-blau), **Harlond (Lindon)** (elfenbein-gold/kupfer — bewusst farblich klar getrennt von Forlond), **Michel Delving** (Mathomhaus-Kuppel & Kreidehügel), **Bywater** (Weiher & Holzsteg), **Bucklebury** (Brandyhall im Hügel) und **Brandywine Bridge** (Bogenbrücke mit Torhäusern & Laternen).
+  - `regions.json`: `rock`, `leaf`, `grass` für klare Gebirgs- und Waldtrennung angepasst (Blaue Berge kühl schieferblau, Angmar dunkel eisenschieferig, Bruchtal warm herbstkupfern, plus `Hügelgräberhöhen` und `Trollhöhen`).
+- **Browser-Vollprüfung (40 Entdeckungen, 8 Streu-Elemente, 18 Ortszeichnungen):**
+  - Erstbefund: `Fehler: 1` (`eriador-bullenrasslers-keule` lag auf Fluss), `Hinweise: 6` (Boxgrößen bei Bombadil, Grüner Drache, Maggot, Dunländer Weiler, Forochel-Eisschollen; `nazgul-lager-wetterspitze` überlappte Weathertop). Zudem wirkten einzelne Herbstbäume vor Bruchtal zu „lollipop“-artig, Blaue-Berge-Streu zu spitz-blau und einige Elemente im *Nacht*-Stil zu dunkel.
+  - **Korrekturen:** `bullenrasslers-keule` → `(3026, 967)` (`g=0`), `nazgul-lager-wetterspitze` → `(3356, 1068)`, alle 5 Boxgrößen korrigiert; `oldForestGrove` und `autumnWoodsGrove` zu mehrstämmigen 2–3-Bäume-Gruppen umgebaut; `blueMountainsCrags` zu gedämpfteren Schiefer-Doppelklippen; Nacht-Highlights für `Crebain`, `Angmar-Zacken`, `Mückenwasser-Binsen` und `Schwarzer Reiter`.
+  - **Zweiter Check:** `Fehler: 0`, `Hinweise: 1` (`eriador-gruener-drache` berührte knapp `Hobbiton`). Anschließend nach `(3013, 1044)` (`g=0`, 33,8 px von Hobbingen) gerückt.
+- **Geheimnisse (Stufe 4) — Lage:**
+  1. `eriador-glorfindels-beryll` — `(3512, 1045)` (östlich der Letzten Brücke, nördlich der Straße)
+  2. `eriador-gildors-feuerstelle` — `(3032, 1086)` (Grüne Hügel im Südosten des Auenlands)
+  3. `eriador-bullenrasslers-keule` — `(3026, 967)` (Nordviertel bei Grünfeld)
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -121,10 +135,10 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Probe: Fehler 0, Hinweise 0 (Abschluss offen: `(ausfüllen)`) |
-| `tools/bereiche.py pruefen eriador` | Probe: 2 eigene Dateien, keine Farb-/Zufallsfehler (Protokoll: 13 offene Endfelder) |
-| Auf der Karte angesehen: wie viele, welche Stile | Probe: alle 6 Entdeckungen + Streu-Element in Papier & Farbe (im Schaukasten auch Nacht) |
-| Nicht geprüft | iPad; übrige 34 Entdeckungen noch nicht gebaut |
+| Schaukasten: Fehler / Hinweise | vor letztem 3-px-Versatz: Fehler 0, Hinweise 1 (`eriador-gruener-drache` → nach `(3013, 1044)` behoben; erneuter Browser-Re-Check offen) |
+| `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
+| Auf der Karte angesehen: wie viele, welche Stile | Schaukasten: alle 40 Entdeckungen, 8 Streu-Elemente & 18 Orte in Papier, Farbe & Nacht; Karte: Auenland, Alter Wald, Hügelgräberhöhen, Bree, Bruchtal, Trollhöhen, Forlond, Harlond, Blaue Berge, Angmar, Forochel (Farbe, Papier & Stichproben Nacht) |
+| Nicht geprüft | iPad; erneuter Schaukasten-Lauf nach dem 3-px-Versatz von `eriador-gruener-drache`; Leistungsmessung (FPS) mit allen 40 Entdeckungen und 8 Streu-Elementen; `ground`-Farbexport (per Regel untersagt) |
 
 ## Selbstbewertung
 
@@ -132,18 +146,19 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | (ausfüllen) | |
-| Einbindung in die Karte | (ausfüllen) | |
-| Tolkien-Treue | (ausfüllen) | |
-| Entdeckerfreude | (ausfüllen) | |
-| Sauberkeit im Code | (ausfüllen) | |
+| Zeichnung | 4 | Alle 40 Entdeckungen, 8 Streu-Sorten (64 Varianten) und 6 neue Ortszeichnungen wirken eigenständig und lesbar in Papier, Farbe und Nacht; einzelne Blaue-Berge-Schieferreste im Vorland wirken noch leicht spitz. |
+| Einbindung in die Karte | 4 | Kein Sockel, weiche Füße und stimmige Wasser-/Straßen-Platzierung; lediglich die Waldflächen unmittelbar vor Bruchtal und im Alten Wald bleiben durch `MIN_EVERY: 22` und Aussparungen der Karte noch etwas lichter als ein dichter Forst. |
+| Tolkien-Treue | 5 | 38 von 40 Entdeckungen sind direkt aus HdR, Der Hobbit, Anhängen und Nachrichten aus Mittelerde belegt (nur 2 `frei`), keine Zitate, 6-teilige Spur und 6 zeitgebundene `days`-Einträge. |
+| Entdeckerfreude | 5 | Vom lebendigen Auenland bis Forochel und Angmar überall Überraschungen in allen vier Stufen, dazu 3 echte Kenner-Geheimnisse und 2 angereicherte Hauptorte (`Hobbiton`, `Rivendell`). |
+| Sauberkeit im Code | 4 | Nur eigene Bereichsdateien geändert, ausschließlich `TONE` und `p.rng()`, klare Hilfsfunktionen ohne Wiederholungen; `details.js` ist wegen 40 + 8 Zeichnungen recht lang. |
 
-- Beste drei Entdeckungen: (ausfüllen)
-- Schwächste drei und warum: (ausfüllen)
+- **Beste drei Entdeckungen:** **Glorfindels Beryll** (echtes Buch-Geheimnis mit starkem Sepia-/Nacht-Funkeln), **Wrack im Eis von Forochel** (atmosphärische Stufe-1-Szene im Wasser) und **Offenes Hügelgrab** (stimmt perfekt mit den neuen Hügelgräber-Menhiren zusammen).
+- **Schwächste drei und warum:** **Lossoth-Lager** (weiß auf weiß in *Farbe* dezent, lebt v. a. von den dunklen Eingängen), **Schwarm der Crebain** (im *Nacht*-Stil trotz hellem Saum fein und klein), **Arnor-Grenzstein in Minhiriath** (bewusst schlicht und `frei`, abseits der Hauptachsen).
 
 ## Wünsche an das Gemeinsame
 
 Was im Baukasten, in den Regeln oder in der Karte fehlt:
 - Im Schaukasten (`/bereich.html`) wird von einem `SCATTER`-Eintrag nur 1 Variante als Vorschau gezeigt statt aller `variants` nebeneinander.
-- Beim Stilwechsel *Papier* → *Farbe* trat in der Konsole einmal `[object DOMException]` in `maplibre-gl.js:42` auf (Kern, außerhalb des Bereichs).
-- (ausfüllen)
+- Für wirklich geschlossene Wälder (Alter Wald, Trollhöhen, Tal vor Bruchtal) wäre eine niedrigere `MIN_EVERY`-Untergrenze für reine Baum-`SCATTER` oder dichteres Grund-Baumspray im Export hilfreich.
+- Beim Stilwechsel *Papier* → *Farbe* → *Nacht* trat in der Konsole einmal `[object DOMException]` in `maplibre-gl.js:42` auf (Kern, außerhalb des Bereichs).
+- Die `ground`-Farbwerte in `regions.json` greifen erst nach einem gemeinsamen Export beim Zusammenführen.
