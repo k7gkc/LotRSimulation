@@ -1516,6 +1516,15 @@ def generate_all_symbols(
         for s in lst:
             all_syms.append((s[0], s[1], s[2], s[3], s[4], tier))
 
+    # Bauplatz von Barad-dûr räumen (erst hier, damit der Zufallslauf aller übrigen Symbole gleich bleibt).
+    # Die Berge dahinter bleiben stehen: das ist der Ausläufer der Ered Lithui, an dessen Ende der Turm steht.
+    def _on_barad_dur(s):
+        dx, dy = abs(s[0] - 4380.0), s[1] - 1802.0
+        if s[3].startswith("mtn_"):
+            return dx < 34.0 and -8.0 < dy < 40.0
+        return dx < 32.0 and -38.0 < dy < 24.0
+    all_syms = [s for s in all_syms if not _on_barad_dur(s)]
+
     layer_rank = _SYMBOL_LAYER_RANK
     all_syms.sort(key=lambda s: (layer_rank[s[3]], s[1]))
 

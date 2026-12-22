@@ -21,7 +21,7 @@ import pygame
 from label_render import render_label
 
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-BARAD_DUR_POS_1X = (4342.2, 1801.4)
+BARAD_DUR_POS_1X = (4380.0, 1802.0)
 BARAD_DUR_SIZE_1X = (36.0, 44.0)
 BARAD_DUR_ANCHOR_Y = 0.84
 BARAD_DUR_CROWN_Y_FRAC = 0.14
@@ -110,7 +110,7 @@ CITIES = [
 
     # --- Große Hauptstädte & Festungen (direkt in Kacheln eingezeichnet; Barad-dûr bleibt dynamisch wegen Tag 185) ---
     {"de": "Minas Tirith",   "en": "Minas Tirith",   "x": 4098.5, "y": 1882.5, "kind": "label_only",   "tier": 1, "size": 1.24, "label_pos": "left"},
-    {"de": "Barad-dûr",      "en": "Barad-dûr",      "x": 4342.2, "y": 1801.4, "kind": "label_only",   "tier": 1, "size": 1.24, "label_pos": "right", "vanish_after_fall": True},
+    {"de": "Barad-dûr",      "en": "Barad-dûr",      "x": 4380.0, "y": 1813.0, "kind": "label_only",   "tier": 1, "size": 1.24, "vanish_after_fall": True},
     {"de": "Isengart",       "en": "Isengard",       "x": 3528.9, "y": 1534.3, "kind": "label_only",   "tier": 1, "size": 1.20},
     {"de": "Minas Morgul",   "en": "Minas Morgul",   "x": 4205.0, "y": 1854.0, "kind": "label_only",   "tier": 1, "size": 1.12, "label_pos": "top"},
     {"de": "Edoras",         "en": "Edoras",         "x": 3680.8, "y": 1703.2, "kind": "label_only",   "tier": 1, "size": 1.16, "label_pos": "top"},

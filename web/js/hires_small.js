@@ -479,9 +479,9 @@ export function namedVillage(p, v, props) {
 // ---------------------------------------------------------------------------------------------- Tabelle
 /** Sprite-Anfang -> Zeichnung. scale: Daten-Pixel je Einheit, dy: Grundlinie unter der Bildmitte. */
 const SMALL = [
-  ["village_shire", villageShire, 0.55, 3], ["village_gondor", villageGondor, 0.55, 3], ["village_rohan", villageRohan, 0.55, 3],
-  ["village_harad", villageHarad, 0.52, 3], ["village_rhun", villageRhun, 0.52, 3], ["village_", villageMen, 0.55, 3],
-  ["field_patch", fields, 0.72, 0], ["vineyard", vineyard, 0.6, 0],
+  ["village_shire", villageShire, 0.74, 3], ["village_gondor", villageGondor, 0.74, 3], ["village_rohan", villageRohan, 0.74, 3],
+  ["village_harad", villageHarad, 0.7, 3], ["village_rhun", villageRhun, 0.7, 3], ["village_", villageMen, 0.74, 3],
+  ["field_patch", fields, 0.95, 0], ["vineyard", vineyard, 0.8, 0],
   ["marsh_fallen", marshFallen, 0.55, 0], ["marsh_", marsh, 0.62, 0], ["dune", dune, 1.45, 1], ["ice_floe", iceFloe, 0.9, 0], ["oasis", oasis, 0.6, 1],
   ["mordor_crack", crack, 0.8, 0], ["mordor_pit", pit, 0.62, 0], ["orc_camp", orcCamp, 0.6, 3],
   ["ruin_arnor", ruinArnor, 0.56, 3], ["ruin_elven", ruinElven, 0.58, 3], ["barrow_eriador", barrowEriador, 0.62, 3], ["barrow_rohan", barrowRohan, 0.55, 2],

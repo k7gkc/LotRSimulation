@@ -484,7 +484,7 @@ function prepareWorld(world) {
 
   // Auge-von-Barad-dûr-Momente vorbereiten
   const eyeCfg = atm.eye_of_sauron || {};
-  const bdRaw = eyeCfg.barad_dur_1x || [4342.2, 1801.4];
+  const bdRaw = eyeCfg.barad_dur_1x || [4380.0, 1802.0];
   const baradCrown = [Number(bdRaw[0]), Number(bdRaw[1]) - BARAD_DUR_CROWN_DY];
   const eyeMoments = (eyeCfg.moments || []).map((m) => {
     const px = Number(m.pos_1x[0]);

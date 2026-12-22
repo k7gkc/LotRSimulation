@@ -1194,7 +1194,7 @@ def export_roads():
             "name": "Saurons Straße zum Schicksalsberg (Isenmund – Gorgoroth – Schicksalsberg – Barad-dûr)",
             "kind": "neben",
             "min_zoom_k": 1.2,
-            "pts": [[4240, 1748], [4268, 1784], [4309, 1822], [4332, 1812], [4342, 1801]],
+            "pts": [[4240, 1748], [4268, 1784], [4309, 1822], [4344, 1816], [4380, 1808]],
         },
         {
             "name": "Morgai-Pfad (Cirith Ungol – Isenmund)",

@@ -255,7 +255,7 @@ export function buildPeak(acc, subBase, o, rng) {
   // Flanken
   const nL = 3 + ((rng() * 3) | 0), nR = 3 + ((rng() * 3) | 0);
   const hwR = hw * (0.88 + rng() * 0.26);
-  const L = [[px - hw, baseY]];
+  let L = [[px - hw, baseY]];
   for (let i = 1; i <= nL; i++) {
     const t = i / (nL + 1);
     let x = lerp(px - hw, px, Math.pow(t, 0.92));
@@ -266,7 +266,7 @@ export function buildPeak(acc, subBase, o, rng) {
   }
   const peak = [px + (rng() - 0.5) * hw * 0.12, topY];
   L.push(peak);
-  const R = [];
+  let R = [];
   for (let i = nR; i >= 1; i--) {
     const t = i / (nR + 1);
     let x = lerp(px + hwR, px, Math.pow(t, 0.92));
@@ -276,12 +276,35 @@ export function buildPeak(acc, subBase, o, rng) {
     R.push([x, y]);
   }
   const footR = [px + hwR, baseY];
-  const bottom = [[px + hwR * 0.5, baseY + hw * 0.07], [px - hw * 0.5, baseY + hw * 0.05]];
-  let ring = L.concat(R, [footR], bottom);
-  if (K.round) ring = chaikin(ring, 2, true);
+  if (K.round) {
+    const line = chaikin(L.concat(R, [footR]), 2, false).slice(0, -1);
+    let top = 0;
+    line.forEach((p, i) => { if (p[1] < line[top][1]) top = i; });
+    peak[0] = line[top][0]; peak[1] = line[top][1];
+    L = line.slice(0, top).concat([peak]);
+    R = line.slice(top + 1);
+  }
+  // Fuß: Bergrippen laufen verschieden weit ins Tal aus, dazwischen greifen Kerben hinein. Keine gerade Kante.
+  const bottom = [], ribs = [];
+  const nRib = 3 + ((rng() * 3) | 0);
+  for (let i = nRib * 2 - 1; i >= 1; i--) {
+    const f = (i + (rng() - 0.5) * 0.6) / (nRib * 2);
+    const rib = i % 2 === 1;
+    const p = [lerp(px - hw, px + hwR, f), baseY + hw * (rib ? 0.10 + rng() * 0.13 : -0.05 + rng() * 0.07)];
+    bottom.push(p);
+    if (rib) ribs.push(p);
+  }
+  const ring = L.concat(R, [footR], bottom);
 
+  // Kontur nur an den Flanken, zum Fuß hin auslaufend: unten stünde sie als Strich vor dem Berg dahinter
   const inkW = Math.max(0.28, hw * 0.045);
-  acc.add(subBase, TONE.INK, grow(ring, inkW));
+  const flank = L.concat(R, [footR]);
+  const nF = flank.length - 1;
+  const outer = grow(ring, inkW).slice(0, nF + 1).map((p, i) => {
+    const k = Math.min(1, Math.min(i, nF - i) / Math.max(1, nF * 0.18));
+    return [lerp(flank[i][0], p[0], k), lerp(flank[i][1], p[1], k)];
+  });
+  acc.add(subBase, TONE.INK, outer.concat(bottom));
   acc.add(subBase + 1, tLight, ring);
 
   // Terminator (Licht von links oben)
@@ -291,11 +314,10 @@ export function buildPeak(acc, subBase, o, rng) {
   for (let j = 1; j <= m; j++) {
     const t = j / m;
     const zig = (j % 2 ? 1 : -1) * hw * (K.round ? 0.02 : 0.07) * (j === m ? 0 : 1);
-    term.push([lerp(peak[0], tEndX, t) + zig, lerp(peak[1], baseY + hw * 0.04, t)]);
+    term.push([lerp(peak[0], tEndX, t) + zig, lerp(peak[1], baseY, t)]);
   }
   const rightRev = [footR].concat(R.slice().reverse());
-  const shadow = term.concat([[px + hwR * 0.5, baseY + hw * 0.07]], rightRev);
-  const shadowPoly = K.round ? chaikin(shadow, 1, true) : shadow;
+  const shadowPoly = term.concat(bottom.filter((p) => p[0] > tEndX).reverse(), rightRev);
   // Lichtfacette links
   const lf = [peak.slice()];
   for (let i = L.length - 2; i >= Math.max(1, Math.floor(L.length * 0.35)); i--) lf.push(L[i].slice());
@@ -305,17 +327,26 @@ export function buildPeak(acc, subBase, o, rng) {
 
   // Wiesengürtel (alpine Matten) unten
   if (K.meadow) {
-    const yb = baseY - H * (0.16 + rng() * 0.06);
+    const yb = baseY - H * (0.08 + rng() * 0.06);
     const xl = xAtY(L, yb), xr = xAtY([peak].concat(R, [footR]), yb);
     const band = [[xl, yb]];
-    const segs = 4;
-    for (let s = 1; s < segs; s++) band.push([lerp(xl, xr, s / segs), yb + (s % 2 ? -1 : 1) * H * 0.025]);
-    band.push([xr, yb], footR.slice(), bottom[0].slice(), bottom[1].slice(), L[0].slice());
-    for (let i = 1; i < L.length && L[i][1] > yb; i++) band.push(L[i].slice());
-    acc.add(subBase + 2, TONE.HILL_M, K.round ? chaikin(band, 1, true) : band);
+    const segs = 8;
+    for (let s = 1; s < segs; s++) band.push([lerp(xl, xr, (s + (rng() - 0.5) * 0.5) / segs), yb + H * (s % 2 ? -0.03 - rng() * 0.07 : 0.05)]);
+    band.push([xr, yb], footR, ...bottom, L[0]);
+    for (let i = 1; i < L.length && L[i][1] > yb; i++) band.push(L[i]);
+    acc.add(subBase + 2, TONE.HILL_M, band);
   }
 
   acc.add(subBase + 3, tDark, shadowPoly);
+
+  // Runsen zwischen den Rippen: auf der Lichtseite dunkel, auf der Schattenseite hell abgesetzt
+  for (const [rx, ry] of ribs) {
+    const up = 0.22 + rng() * 0.22;
+    const head = [lerp(rx, peak[0], up * 0.75), baseY - H * up];
+    const lit = rx < tEndX;
+    const side = hw * (0.07 + rng() * 0.07) * (lit ? 1 : -1);
+    acc.add(subBase + 3, lit ? tDark : tLight, [head, [rx + side, baseY - hw * 0.01], [rx, ry], [lerp(rx, head[0], 0.5) - side * 0.12, lerp(ry, head[1], 0.5)]]);
+  }
 
   // Schneekappe
   if (K.snow) {
@@ -367,10 +398,11 @@ export function buildPeak(acc, subBase, o, rng) {
   }
 }
 
+const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
 function buildMountain(acc, obj, rng) {
   const kind = mountainKindFromSprite(obj.sprite);
   const { x: cx, y: cy, w, h } = obj;
-  const baseY = cy + h * 0.44;
+  const baseY = cy + h * MTN_FOOT;
   const H = h * 0.9;
   const nPk = obj.big ? 3 : 1 + (rng() < 0.55 ? 1 : 0) + (rng() < 0.22 ? 1 : 0);
   const main = { kind, px: cx + (rng() - 0.5) * w * 0.14, topY: baseY - H * (0.92 + rng() * 0.08), baseY, hw: w * (0.34 + rng() * 0.08), rough: 1 };
@@ -402,7 +434,12 @@ function buildHill(acc, obj, rng) {
   pts.push([cx + w * 0.25, baseY + h * 0.07], [cx - w * 0.25, baseY + h * 0.06]);
   const ring = chaikin(pts, 2, true);
   acc.add(0, TONE.SHADOW, grow(blob(cx + w * 0.08, baseY + h * 0.03, w * 0.5, h * 0.1, 10, rng, 0.05), 0));
-  acc.add(1, TONE.INK, grow(ring, Math.max(0.25, w * 0.035)));
+  // Kontur nur auf dem Rücken, zum Fuß hin auslaufend (wie bei den Bergen)
+  const outer = grow(ring, Math.max(0.25, w * 0.035)).map((p, i) => {
+    const k = Math.max(0, Math.min(1, (baseY - ring[i][1]) / (top * 0.35)));
+    return [lerp(ring[i][0], p[0], k), lerp(ring[i][1], p[1], k)];
+  });
+  acc.add(1, TONE.INK, outer);
   acc.add(2, TONE.HILL_M, ring);
   acc.add(3, TONE.HILL_D, chaikin([[cx + w * 0.05, baseY - top * 0.9], [cx + w * 0.5, baseY], [cx + w * 0.25, baseY + h * 0.07], [cx + w * 0.02, baseY + h * 0.03]], 2, true));
   acc.add(4, TONE.HILL_L, chaikin([[cx - w * 0.38, baseY - top * 0.2], [cx - w * 0.2, baseY - top * 0.75], [cx - w * 0.02, baseY - top * 0.85], [cx - w * 0.18, baseY - top * 0.45]], 2, true));
@@ -689,24 +726,24 @@ function buildLog(acc, obj, rng) {
 
 // ---------------------------------------------------------------------------------------------- Helden
 export const MOUNT_DOOM_CRATER = Object.freeze([4309.0, 1781.5]);
-export const BARAD_DUR_POS = Object.freeze([4342.2, 1801.4]);
+export const BARAD_DUR_POS = Object.freeze([4380.0, 1802.0]);
 /** Abstand Kronen-Auge von Barad-dûr zum Zentrum (Daten-Pixel, weltgekoppelt). */
-export const BARAD_DUR_CROWN_DY = 31.5;
+export const BARAD_DUR_CROWN_DY = 54.5;
 
 function buildVolcano(acc, rng) {
   const [cx, cy] = MOUNT_DOOM_CRATER;
   const baseY = cy + 52;
-  const hwBase = 56;
+  const hwBase = 46;
   const rimL = [cx - 9.5, cy + 1.2], rimR = [cx + 9.5, cy + 1.2];
-  const left = [[cx - hwBase, baseY], [cx - 44, baseY - 7], [cx - 38, baseY - 16], [cx - 30, baseY - 30], [cx - 22, baseY - 40], [cx - 15, cy + 12], rimL];
-  const right = [rimR, [cx + 14, cy + 11], [cx + 22, baseY - 38], [cx + 31, baseY - 28], [cx + 39, baseY - 15], [cx + 46, baseY - 6], [cx + hwBase, baseY]];
-  const bottom = [[cx + 28, baseY + 5], [cx - 28, baseY + 4]];
+  const left = [[cx - hwBase, baseY], [cx - 36, baseY - 7], [cx - 31, baseY - 16], [cx - 25, baseY - 30], [cx - 19, baseY - 40], [cx - 15, cy + 12], rimL];
+  const right = [rimR, [cx + 14, cy + 11], [cx + 19, baseY - 38], [cx + 26, baseY - 28], [cx + 32, baseY - 15], [cx + 38, baseY - 6], [cx + hwBase, baseY]];
+  const bottom = [[cx + 34, baseY + 5], [cx + 25, baseY + 1.5], [cx + 14, baseY + 6], [cx + 4, baseY + 2], [cx - 8, baseY + 6.5], [cx - 20, baseY + 1.5], [cx - 31, baseY + 5]];
   const sil = left.concat([[cx - 5, cy - 1.2], [cx + 5, cy - 1.2]], right, bottom);
-  acc.add(0, TONE.SHADOW, blob(cx + 6, baseY + 2, 62, 7, 14, rng, 0.05));
+  acc.add(0, TONE.SHADOW, blob(cx + 5, baseY + 2, 51, 7, 14, rng, 0.05));
   acc.add(1, TONE.INK, grow(sil, 1.5));
   acc.add(2, TONE.MORD_M, sil);
   // dunkle Schattenseite
-  acc.add(3, TONE.MORD_D, [[cx + 2, cy - 1], [cx + 5, cy - 1.2], ...right, ...bottom.slice(0, 1), [cx + 6, baseY + 2], [cx - 2, baseY - 14], [cx + 1, cy + 14]]);
+  acc.add(3, TONE.MORD_D, [[cx + 2, cy - 1], [cx + 5, cy - 1.2], ...right, ...bottom.slice(0, 4), [cx - 2, baseY - 14], [cx + 1, cy + 14]]);
   // Aschegrate
   const ridges = [[-1, 0.30], [-1, 0.62], [1, 0.26], [1, 0.58], [0, 0.1]];
   ridges.forEach(([d, f], i) => {
@@ -733,7 +770,7 @@ function buildVolcano(acc, rng) {
 
 function buildBaradDur(acc, rng) {
   const [cx, cy] = BARAD_DUR_POS;
-  const by = cy + 33;
+  const by = cy + 10; // Fuß knapp unter dem Ortspunkt, dahinter der Ausläufer der Ered Lithui
   const T = (dx, dy) => [cx + dx, by + dy];
   acc.add(0, TONE.SHADOW, blob(cx + 3, by + 1, 28, 4.5, 12, rng, 0.05));
   const found = [T(-27, 2), T(-20, -6), T(-12, -9), T(12, -9), T(20, -6), T(27, 2), T(14, 5), T(-14, 5)];
@@ -829,7 +866,9 @@ const WASTELAND_TONES = Object.freeze({
 });
 
 export function buildObject(o, out) {
-  const acc = new Acc(o.sort, o.wasteland ? WASTELAND_TONES : null);
+  // Berge zählen ab ihrem Fuß: sonst schwebt ein kleiner Gipfel mit seinem Sockel vor einem großen
+  const foot = o.sprite.startsWith("mtn_") ? Math.round(o.h * MTN_FOOT) : 0;
+  const acc = new Acc(o.sort + foot, o.wasteland ? WASTELAND_TONES : null);
   drawObject(acc, o, mulberry32(hashXY(o.x, o.y, 0x5bd1e995)));
   acc.flush(out);
 }

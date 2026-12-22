@@ -408,7 +408,7 @@ class AtmosphereLayer:
         self._eye_cfg = cfg.get("eye_of_sauron") or {}
         self._eye_moments = []
         if self._eye_cfg:
-            bd = self._eye_cfg.get("barad_dur_1x", [4342.2, 1801.4])
+            bd = self._eye_cfg.get("barad_dur_1x", [4380.0, 1802.0])
             self._barad_nx = float(bd[0]) / self.map_w
             self._barad_ny = float(bd[1]) / self.map_h
             for m in self._eye_cfg.get("moments", []):

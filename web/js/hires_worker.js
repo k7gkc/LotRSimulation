@@ -15,6 +15,11 @@ import { buildSmall, isSmallSprite } from "./hires_small.js";
 const CELL = 96;
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
 const MAX_OBJECTS = 9000;
+const TREE_SCALE = 0.68; // Bäume neben Häusern, im Verhältnis zur Größe der alten Sprites
+const LOG_SCALE = 0.3; // Umgestürzte Stämme
+const isTree = (sprite) => /^(tree_|dead_tree|detail_tall_pine|detail_gnarled_oak|detail_mallorn_flet)/.test(sprite);
+/** Freier Platz um Siedlungen und Felder: [halbe Breite, nach oben, nach unten] in Daten-Pixeln. */
+const CLEARING = [[/^village_/, 15, 6, 13], [/^(field_patch|vineyard)/, 14, 8, 11]];
 const grid = new Map();
 const cellKey = (cx, cy) => cx * 4096 + cy;
 
@@ -47,7 +52,7 @@ async function init(origin) {
     const dim = dims[p.sprite];
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
-    const size = (p.scale || 1) / (dim.pixelRatio || 2);
+    const size = ((p.scale || 1) * (isTree(p.sprite) ? TREE_SCALE : p.sprite === "detail_fallen_log" ? LOG_SCALE : 1)) / (dim.pixelRatio || 2);
     objects.push({
       x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, w: dim.width * size, h: dim.height * size,
       sort: p.sort_key ?? Math.round(y), tier: p.tier, big: p.cat === "hero_mountain",
@@ -55,7 +60,25 @@ async function init(origin) {
   }
   // Benannte Orte gibt es einmal für die ganze Karte
   postMessage({ type: "places", url: toBlobUrl(buildPlaces(places)), count: places.length, extents: placeExtents(places) });
+  const clearings = new Map();
   for (const o of objects) {
+    const c = CLEARING.find(([re]) => re.test(o.sprite));
+    if (!c) continue;
+    const k = cellKey(Math.floor(o.x / CELL), Math.floor(o.y / CELL));
+    if (!clearings.has(k)) clearings.set(k, []);
+    clearings.get(k).push([o.x, o.y, c[1], c[2], c[3]]);
+  }
+  const inClearing = ({ x, y }) => {
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      for (const [cx, cy, w, up, down] of clearings.get(cellKey(gx + i, gy + j)) || []) {
+        if (Math.abs(x - cx) < w && y > cy - up && y < cy + down) return true;
+      }
+    }
+    return false;
+  };
+  for (const o of objects) {
+    if (isTree(o.sprite) && inClearing(o)) continue;
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
     o.wasteland = /^(hill|bush|grass|rock)/.test(o.sprite)
       && mordor.some(([mx, my]) => Math.hypot(mx - o.x, my - o.y) < WASTE_RADIUS);

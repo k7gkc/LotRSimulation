@@ -54,6 +54,9 @@ PASSPUNKTE_PX = {
 # Alle 28 Orte aus data.py mit exakten Koordinaten in 8192x5632
 EXACT_LOCATIONS_PX = dict(PASSPUNKTE_PX)
 EXACT_LOCATIONS_PX.update({
+    # Der Passpunkt oben (Mod-Lage) bleibt für die Kalibrierung. Gezeigt wird der Turm rund
+    # 35 Meilen östlich des Schicksalsbergs, am Ende eines Ausläufers der Ered Lithui.
+    "Barad-dur":    (4380.0, 1802.0),
     "Moria":        (3626.0, 1309.5),   # Westtor (Türen Durins, c_west_hall)
     "Emyn Muil":    (4080.2, 1598.7),   # emynmuil1 (östlich Nen Hithoel)
     "Dead Marshes": (4187.0, 1600.0),   # b_dead_marshes

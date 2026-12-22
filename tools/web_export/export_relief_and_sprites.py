@@ -68,7 +68,7 @@ TILE_SIZE = 512
 JPEG_QUALITY = 88
 COMPASS_MAX_PX = 640  # Hochauflösend und dennoch kompakt im 2048/4096-Atlas
 
-BARAD_DUR_POS = (4342.2, 1801.4)
+BARAD_DUR_POS = (4380.0, 1802.0)
 
 # Namen für kuratierte Hero- und Tier-1-Wahrzeichen (DE, EN)
 LANDMARK_NAMES = {

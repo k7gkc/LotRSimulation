@@ -41,6 +41,32 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.6.0 (2026-12-22) Gebirge ohne Sockelstriche, passende Größen, Barad-dûr nach Tolkien
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Bäume, Dörfer und Felder sollen in der Größe zusammenpassen. Vor manchen Gipfeln stand die waagrechte Grundlinie eines anderen Bergs, das soll wie ein Gebirge aussehen. Schicksalsberg und Barad-dûr standen zu nah beieinander und sollen nach Tolkien liegen.
+- **Warum:**
+  - Die Kontur lief auch unter dem Berg entlang. Außerdem wurden Berge nach ihrer Mitte gestapelt statt nach ihrem Fuß, dadurch schwebten kleine Gipfel samt Sockel vor großen.
+  - Bäume waren vier- bis fünfmal so hoch wie Häuser.
+  - Der Turm stand nach dem Kartenmaßstab 19 Meilen vom Schicksalsberg. Nachschlagewerke nennen meist rund 30 Meilen, einzelne 40 oder nur 10.
+- **Änderung:**
+  - `web/js/hires_art.js`: Kontur bei Bergen und Hügeln nur noch auf den Flanken, zum Fuß hin auslaufend. Der Fuß besteht aus Bergrippen und Kerben, dazu Runsen und unregelmäßige Wiesen. Berge werden nach ihrem Fuß gestapelt. Der Schicksalsberg ist schmaler, Barad-dûr steht mit dem Fuß auf seinem Ortspunkt.
+  - `web/js/hires_worker.js`: Bäume auf 68 %, umgestürzte Stämme auf 30 %. Auf Dörfern und Feldern stehen keine Bäume mehr.
+  - `web/js/hires_small.js`: Dörfer rund 35 %, Felder und Weinberge rund 30 % größer.
+  - Barad-dûr liegt jetzt bei (4380, 1802): rund 36 Meilen östlich des Schicksalsbergs und 91 Meilen vom Schwarzen Tor, am Ende eines Ausläufers der Ered Lithui. Der Schicksalsberg bleibt, wo er war. Angepasst sind Turm, Schild, Auge, Schatten über Mordor, die Straßen dorthin und Gollums Weg (`city_icons.py`, `atmosphaere.json`, `atmosphaere.py`, `weitere_wege.json`, `roads.json`, `locations_eigene_karte.json`, Werkzeuge unter `tools/`). Gilt für Web-Karte und Pygame.
+- **Geprüft:**
+  - Web-Karte: Nebelgebirge, Auenland, Gondor, Rohan, Düsterwald und Mordor in Farbe, Mordor in Nacht, Weißes Gebirge in Papier. Keine Fehler in der Browser-Konsole.
+  - Pygame: Kacheln aller drei Stile neu gezeichnet, `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+  - Web-Karte: Auge an Tag 13, Ausbruch an Tag 185 und verschwundener Turm an Tag 188 sitzen an der neuen Stelle.
+  - Pygame-Bilder von Mordor angesehen (`tests/bilder.py --mode eigene`), Turm, Auge und Ausbruch passen.
+  - Nicht geprüft: iPad, Bildrate der Web-Karte.
+- **Offen:**
+  - Das Pygame-Testbild „34 Auge erloschen“ zeigt den 25. März statt eines Tages nach dem Fall. Ursache nicht untersucht.
+  - Lichte Wälder wirken durch die kleineren Bäume lockerer.
+  - Unter etwa 5× erscheinen weiter die alten Bilder mit den alten Größen und Bergsockeln.
+  - Die Kartendaten haben sich geändert. Wer sie als Zip bekommt, braucht einen neuen Stand.
+- **Commits:** siehe Commit „Gebirge, Größen und Lage von Barad-dûr“
+
 ## v2.5.0 (2026-12-22) Dörfer, Felder, Sümpfe und Brücken als Vektor-Zeichnungen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
