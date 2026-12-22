@@ -41,6 +41,15 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.17.0 (2026-12-22) Einsame Stellen freiräumen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Heliums Probe der Ideenrunde ansehen.
+- **Warum:** Auf der verlassenen Felsinsel Himling standen aus der Grundkarte ein Dorf mit Windmühle und ein Schneeberg vor der neuen Entdeckung. Ein Bereich konnte beides nicht entfernen.
+- **Änderung:** Eine Entdeckung kann mit `clear: "all"` auch namenlose Dörfer und Berge wegräumen, benannte Orte bleiben (`web/js/hires_details.js`, beschrieben in `web/js/areas/README.md`). `clear: true` wirkt wie bisher.
+- **Geprüft:** In einer Testkopie mit Heliums Himling in Farbe bei 2× und 10×: Insel frei, Schaukasten meldet Himling nicht mehr als verdeckt. `tools/pruefen.py --skip-bilder`: 4 von 4 bestanden.
+- **Offen:** Noch nutzt kein Bereich den neuen Wert. Weitere Dörfer an unbewohnten Stellen der Grundkarte wurden nicht gesucht.
+
 ## v2.16.2 (2026-12-22) Ideenliste aus der Mod-Karte, Klick auf Zeichen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

@@ -15,6 +15,7 @@ export const STAGE_FADE = 1.12; // voll sichtbar ab Schwelle mal diesem Wert
 export const MIN_EVERY = Object.freeze([36, 22, 13, 8]);
 const LATE = 2; // die ersten drei Einblend-Stufen im Shader gehören den Symbolen aus dem Export
 const COVERING = /^(tree|dead_tree|bush|grass|rock|hill|detail_)/; // weicht vor einer Entdeckung mit `clear`
+const LONELY = /^(mtn|village)_/; // weicht nur bei `clear: "all"`, benannte Orte bleiben immer
 const VARIANTS = 6;
 
 export const inDays = (d, day) => !d.days || (day >= d.days[0] && day < d.days[1]);
@@ -45,8 +46,9 @@ export function detailObjects(details) {
 
 /** Verdeckt ein Symbol aus dem Export eine Entdeckung mit `clear`? Dann fällt es in allen Zoomstufen weg. */
 export function clearedBy(details) {
-  const boxes = details.filter((d) => d.clear).map(detailBox);
-  return (o) => COVERING.test(o.sprite) && boxes.some(([x0, y0, x1, y1]) => o.x + o.w * 0.35 > x0 && o.x - o.w * 0.35 < x1 && o.y + o.h * 0.45 > y0 + (y1 - y0) * 0.3 && o.y - o.h * 0.4 < y1);
+  const boxes = details.filter((d) => d.clear).map(detailBox), lonely = details.filter((d) => d.clear === "all").map(detailBox);
+  const kind = (sprite) => (COVERING.test(sprite) ? boxes : LONELY.test(sprite) ? lonely : []);
+  return (o) => kind(o.sprite).some(([x0, y0, x1, y1]) => o.x + o.w * 0.35 > x0 && o.x - o.w * 0.35 < x1 && o.y + o.h * 0.45 > y0 + (y1 - y0) * 0.3 && o.y - o.h * 0.4 < y1);
 }
 
 /** Bodenkarte aus export_ground.py: halbe Auflösung, 2 Bit je Punkt. 0 Land, 1 Wasser, 2 Fluss, 3 Straße. */

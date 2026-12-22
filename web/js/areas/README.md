@@ -36,7 +36,7 @@ Jeder Ordner gehört genau einem Bereich. Umrisse: `list.js`. Regeln und Aufträ
 | `canon` | `"buch"`, `"film"` oder `"frei"` (erfunden, passt aber in die Welt) |
 | `source` | Werk und Kapitel oder Film. Bei `frei`: „Frei ergänzt“ mit Begründung in Stichworten |
 | `draw(p, v)` | Zeichnung, `v` ist ein fester Zufallswert |
-| `clear` | `true`: Bäume, Büsche, Steine und Hügel, die sie verdecken, fallen weg. Berge und Orte bleiben stehen |
+| `clear` | `true`: Bäume, Büsche, Steine und Hügel, die sie verdecken, fallen weg. Berge und Orte bleiben stehen. `"all"`: auch namenlose Dörfer und Berge fallen weg, in allen Zoomstufen. Nur für einsame Stellen wie eine unbewohnte Insel, nie mitten im Gebirge |
 | `on` | Untergrund: ohne Angabe Land, sonst `"water"`, `"road"` oder `"any"` |
 | `place` | englischer Name des Ortes, auf dem sie absichtlich liegt. Der Ort wird trotzdem darüber gezeichnet: daneben stellen oder in `places.js` in den Ort zeichnen |
 | `days` | `[von, bis]`: nur an diesen Tagen der Handlung zu sehen. Tag 0 ist der 23. September 3018 |
