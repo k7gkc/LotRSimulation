@@ -7,6 +7,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. 23:22 | 22.12. 23:30 | Plan und Probe |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:04 | Ausbau, Stil-Umbau, Prüfung |
 
 ## Plan
 
@@ -69,6 +70,43 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 
 **Schritt 1, Probe (22.12.).** Gebaut: Rauros (Stufe 1), schwarze Schiffe vor Pelargir (1), verbrannter Uruk-Haufen (2), König am Scheideweg (3), Púkel-Männer (3), Spange im Gras (4), Streu-Element Baumstümpfe um Isengart. Angesehen im Schaukasten und auf der Karte in Papier, Farbe (alle sechs) und Nacht (vier von sechs), jede der sechs angeklickt, die Info-Karte öffnet. Verbessert: siehe Fehlschläge. Stand: wartet auf die Antwort des Nutzers. Commit auf `bereich/gondor`.
 
+**Schritt 2, Isengart, Fangorn, Rohan (22.12.).** 11 Entdeckungen, Zeichnungen auf `draw_*.js` und `data_*.js` aufgeteilt. Commit `09d27c1`.
+
+**Schritt 3, Gebirge, Anórien, Minas Tirith, Ithilien (22.12.).** 13 Entdeckungen. Commit `f6f3a8d`.
+
+**Stil-Umbau (22./23.12.).** Der Zusammenführer meldete einen neuen Wunsch des Nutzers: erwachsener, weniger kindlich, eigene Handschrift je Modell (`A-261222-Stilleitfaden Mittelerde.md`, v2.18.0 auf `ck3-karte`). Neu gezeichnet: eigene Menschen, Pferde und Reiter in `figures.js` (kleiner Kopf, Gelenke, Gesicht im Schatten), eigene Streu-Pferde, eigene Dorf-Sorten in `villages.js` (Halle mit Pferdekopf-Giebel, Steinhaus mit Flachdach und Turm), Punktaugen überall entfernt (auch beim Argonath), Funkelsterne weg, Schneemähnes Grab, Meilenstein, Eulennest und Baldor neu aufgebaut.
+
+**Schritt 4 und Extras (22./23.12.).** Küste und Westen (9), drei Geheimnisse, je drei Einzelheiten an Minas Tirith und Edoras, sechs weitere Streu-Elemente, eigene Zeichnungen für Calembel, Ethring und Linhir (`towns.js`). Commit `93569ca`.
+
+**Prüfdurchgang (23.12.).** Alle 49 Entdeckungen am Fundort bei 10× in Papier, Farbe und Nacht als kleine Ausschnitte angesehen, per Skript angeklickt (48 öffneten die Karte, der König am Scheideweg nur im Skript nicht; mit echtem Klick geprüft: öffnet). Verbessert: graue Boote dunkler, Brandflächen ohne `ASH`, Elbenspange mit dunklerer Spur, Pfeil und Flasche.
+
+### Stand in Zahlen
+
+- 49 Entdeckungen: 40 aus dem Auftrag (Stufe 1 bis 4: 5 / 11 / 13 / 11) und 9 Zugaben (3 Geheimnisse, 6 Einzelheiten an zwei Orten). Zusammen 5 / 11 / 17 / 16.
+- Vorlage: 42 Buch, 2 Film, 5 frei (Meilenstein, Eulennest, Ganggrab, Reiher, Fohlenkoppel). 25 mit `days`.
+- 8 Streu-Elemente: Baumstümpfe, Wildpferde, Simbelmynë, Findlinge, Schilf mit Kranich, Lorbeer und Zypressen, Schafe, Möwen.
+- 3 eigene Orts-Zeichnungen, 2 eigene Dorf-Sorten.
+
+### Spur zum Folgen: die zwei Verschleppten
+
+Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Handlung: Boote bei Parth Galen (Tag 155 bis 158) → Elbenspange (157 bis 161) → verbrannter Haufen am Waldrand (ab 159) → zerschnittene Fesseln (159 bis 175) → Quellhall (immer) → Staudamm (162 bis 165) → Treibgut vor Isengart (164 bis 170). Schwäche: Boote und Spange überschneiden sich nur an einem Tag, man muss den Zeitregler weiterschieben.
+
+### Drei Geheimnisse (Stufe 4)
+
+| Geheimnis | Ort (Daten-Pixel) | Versteck |
+|---|---|---|
+| Reis des Weißen Baums im Schnee | 4072, 1898 | am Hang über Minas Tirith |
+| Ein Drúedain sieht zu | 4058, 1836 | zwischen Bäumen im Drúadan-Wald |
+| Gollum mit Fisch (Tag 167 bis 169) | 4177, 1816 | in Ithilien, nur im Zeitfenster |
+
+## Handschrift
+
+- Leitidee: Ein Land, das von zwei Völkern nacheinander bewohnt wird, gezeigt an Spuren. Kaum jemand posiert; man sieht, was geschehen ist oder gerade getan wird.
+- Leitmotiv: der alte verwitterte Grenzstein Gondors mit drei Kerben (`oldStone`). Er steht auch in Rohan, denn Calenardhon war einmal Gondors Land.
+- Eigen: Menschen mit kleinem Kopf und Gesicht im Schatten; Pferde mit Gelenken und dunkler hinterlegten nahen Beinen; Rohan in Holz, Reet und Pferdekopf-Giebeln; Gondor in hellem Stein, Flachdach, Rundbogen, Turm mit Umgang und Schieferhaube.
+- Verworfen: rundliche Figuren mit Punktaugen, Funkelsterne um Fundstücke, Einzeldinge wie Symbole (erster Schneemähnen-Grabstein, nackter Meilenstein, Schädelreihe).
+- Vermutlich anders als andere: mehr Spuren und Überreste, weniger Figuren in Aktion, ein wiederkehrender Stein statt wiederkehrender Zierformen.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -78,6 +116,9 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 | Spange größer als maßstäblich (rund 2 Daten-Pixel), mit Spur und Funkeln | Maßstäblich wäre sie unsichtbar | Nur die Spange ohne Spur |
 | Scheiterhaufen und Grabhügel der Reiter in einer Zeichnung | Beides gehört zum selben Ort der Handlung und erklärt sich gegenseitig | Zwei Entdeckungen nebeneinander |
 | Schiffe mit Hecklichtern | In Nacht waren die schwarzen Segel kaum vom Wasser zu trennen | Helle Segel (widerspricht dem Namen) |
+| Argonath in `places.js` behalten, nur Augen und Mund durch Helmschatten ersetzt | Der Stilleitfaden verbietet Punktaugen; die neue Basis-Fassung liegt nur auf `ck3-karte` | Neu zeichnen |
+| Grenzstein als Leitmotiv | verbindet beide Völker, klein genug zum Wiederholen | Weißer Baum als Ornament (zu herrschaftlich für Rohan) |
+| `ck3-karte` nicht selbst übernommen | Mergen ist laut `AGENTS.md` Sache des Nutzers | Selbst mergen |
 | `days` Schiffe 166 bis 173, Haufen 159 bis 560, Spange 157 bis 161 | Ankunft Aragorns in Pelargir um den 13. März; die Spange wird bald gefunden | Spange dauerhaft |
 
 ## Fehlschläge und Korrekturen
@@ -87,15 +128,22 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 - Königskopf, Púkel-Männer, Stümpfe und Spange waren auf der Karte zu klein, obwohl der Schaukasten nichts meldete. Maßstäbe um etwa die Hälfte bis das Doppelte erhöht.
 - Die Speere auf dem Grabhügel sahen wie ein Kamm aus, jetzt unterschiedlich geneigt, dazu ein Rundschild.
 - Rauros überschnitt zweimal die Fläche von Amon Hen, nach Süden gerückt.
+- Staudamm und Treibgut lagen erst in den Bergen, auf der Straße oder unter Schrift, dreimal verschoben.
+- Feuerwache hinter dem Leuchtfeuer-Berg unsichtbar, Baldor an der Nordstelle zu 0 % sichtbar; beide verschoben. Die Prüfung meldet Leuchtfeuer-Berge nicht.
+- Schattenfell sah mit Lichtschein wie ein Schwan aus; Schein entfernt.
+- Zwei Entdeckungen hießen `gondor-simbelmyne` wie das Streu-Element; die Entdeckung heißt jetzt `gondor-neues-grab`.
+- Möwen mit `on: "water"` erschienen nur viermal (Ellipsen zu groß über Land und Meer gemischt); ohne die Einschränkung an die Küstenlinie gelegt.
+- Verbrannte Flächen mit `ASH` wirkten in Farbe bläulich. Der blaue Teich neben dem Uruk-Haufen ist dagegen ein Sumpf-Zeichen aus dem Export und bleibt.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft (Stand der Probe) |
+| Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
 | `tools/bereiche.py pruefen gondor` | 0 Probleme |
-| Auf der Karte angesehen: wie viele, welche Stile | 6 neue und Schneemähnes Grab angeklickt; Papier und Farbe alle 6, Nacht 4 (ohne Púkel-Männer und Spange) |
-| Nicht geprüft | Info-Karten auf Englisch; die Stümpfe in Nacht; das Umschalten der Stufen wurde nur an Einzelbildern (3,2×, 4,2×, 5,2×, 10×) angesehen, nicht als Bewegung; Aufnahmen bei ausgeblendeten Zeichen der Gefährten (per CSS nur im Browser) |
+| `tools/pruefen.py` | 5 von 5 bestanden |
+| Auf der Karte angesehen | alle 49 bei 10× in Papier, Farbe und Nacht als Ausschnitte von 240 × 170 Pixeln; alle 49 öffnen die Info-Karte |
+| Nicht geprüft | Info-Karten auf Englisch; Streu-Elemente nur stichprobenartig angesehen; das Erscheinen der Stufen beim Zoomen nicht als Bewegung; Calembel, Ethring, Linhir nur in Papier bei 8×; die eigenen Dörfer nur in der Vorschau (auf der Karte erst nach Übernahme von `ck3-karte`); die Zeichnungen nicht von einer zweiten Person gegen den Stilleitfaden geprüft |
 
 ## Selbstbewertung
 
@@ -103,20 +151,25 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | 3 | Vorläufig, nur Probe: Rauros und Schiffe tragen, Púkel-Männer und Königskopf sind in Kartengröße wenig ausdrucksstark. |
-| Einbindung in die Karte | 3 | Vorläufig: nichts verdeckt Orte, aber Rauros wirkt noch etwas aufgesetzt und die Stümpfe stehen dünn. |
-| Tolkien-Treue | 4 | Alle sechs aus den Büchern; Kapitelangaben aus dem Gedächtnis. |
-| Entdeckerfreude | 3 | Vorläufig: Spur und Zeitfenster funktionieren, sechs Funde sind noch wenig. |
-| Sauberkeit im Code | 4 | Nur `TONE` und `p.rng`, gemeinsame Bauteile genutzt. |
+| Zeichnung | 3 | Größere Szenen (Rauros, Grond, Múmak, Schiffe) tragen; vieles andere ist in Kartengröße klein und ähnlich hell. |
+| Einbindung in die Karte | 3 | Nichts verdeckt Orte oder Namen laut Prüfung; einzelne Stellen liegen dicht an Bergen, Straßen oder Zeichen aus dem Export. |
+| Tolkien-Treue | 4 | 42 Buch, 2 Film, 5 frei; Kapitelangaben aus dem Gedächtnis, nur einzelne nachgesehen. |
+| Entdeckerfreude | 4 | Spur über sieben Stellen, Zeitfenster und drei Verstecke; die Spange ist schwer zu finden. |
+| Sauberkeit im Code | 4 | Nur `TONE` und `p.rng`; die Dateien sind nach Gegenden geteilt, einige Zeilen sind sehr lang. |
 
-- Beste drei Entdeckungen: Rauros, schwarze Schiffe, verbrannter Haufen (vorläufig).
-- Schwächste drei und warum: Púkel-Männer (klein, zwischen Grabhügeln und Bergen leicht zu übersehen), König am Scheideweg (ähnelt in Kartengröße den Ruinen um Osgiliath), Spange (lebt fast nur von Spur und Funkeln).
+- Beste drei Entdeckungen: Rauros-Fälle, Grond vor dem Tor, schwarze Schiffe.
+- Schwächste drei und warum: Elbenspange (maßstäblich winzig), Waldläufer im Versteck (verschwimmt mit dem Buschwerk), König am Scheideweg (ähnelt in Kartengröße den Ruinen um Osgiliath).
+- Ethring und Linhir heben sich weniger von der Standard-Stadt ab als Calembel: Furt und Kai sind bei 8× kaum zu lesen.
 
 ## Wünsche an das Gemeinsame
 
-Was im Baukasten, in den Regeln oder in der Karte fehlt:
-
-- Streu-Elemente, die auf einer Fläche Bäume aus dem Export verdrängen dürfen (etwa `clear` für `SCATTER`). Ohne das lässt sich Isengarts Kahlschlag kaum zeigen.
-- Ein eigener heller Nebel- oder Gischtton. `MIST` ist grünes Geisterlicht.
+- Streu-Elemente, die Bäume aus dem Export verdrängen dürfen (`clear` für `SCATTER`). Ohne das bleibt Isengarts Kahlschlag dünn.
+- Ein heller Nebel- oder Gischtton. `MIST` ist grünes Geisterlicht.
+- Die Sichtbarkeitsprüfung sollte die Leuchtfeuer-Berge als Verdeckung zählen.
 - Unter dem Nen Hithoel verdecken Berge den Anduin; der Lauf wirkt dort unterbrochen.
-- Die Sichtbarkeitsprüfung meldet nicht, wenn etwas zwar frei, aber zu klein oder zu ähnlich zum Umfeld ist.
+- Die Prüfung meldet nicht, wenn etwas zwar frei, aber zu klein oder zu ähnlich zum Umfeld ist.
+
+## Offen
+
+- `ck3-karte` (v2.18.0) ist noch nicht in diesem Branch. Erst danach erscheinen die eigenen Dorf-Sorten (`SMALL`). Bei einem Konflikt in `places.js` die eigene Fassung behalten.
+- Ideenrunde (bis zu 12 weitere Entdeckungen, 4 Streu-Elemente) nicht gemacht.
