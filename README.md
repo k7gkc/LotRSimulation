@@ -175,6 +175,7 @@ The web map is split into four areas (Eriador, Rhovanion, Rohan & Gondor, Mordor
 - `python tools/bereiche.py start <area|alle>` creates a separate folder and branch per area next to this repo.
 - `python tools/bereiche.py pruefen <area>` checks that only the area's own files changed.
 - `/bereich.html?area=<area>` on the web map server shows all drawings of an area and checks their data.
+- `/modelle.html` shows which AI model built what: areas, steps, logs and shared versions. `python tools/modelle.py` prints the same.
 - If scattered details are missing after an update, run `python tools/web_export/export_ground.py` once.
 
 ## Automated test suite (Prüfstand)

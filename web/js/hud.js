@@ -718,9 +718,6 @@ function renderInfoCard(payload) {
     if (data.duchy_name_de || data.duchy_name_en) {
       meta.push([t("meta_duchy", lang), (lang === "en" ? data.duchy_name_en : data.duchy_name_de) || data.duchy_name_de]);
     }
-    if (data.tier === "realm" || data.tier === "duchy") {
-      subtitle = t(tierKey, lang);
-    }
   } else if (kind === "battle") {
     kicker = data.side_theater ? `${t("kind_battle", lang)} · ${t("kind_side_theater", lang)}` : t("kind_battle", lang);
     title = pickLocalized(data.name, lang) || (lang === "en" ? data.name_en : data.name_de) || "";
@@ -759,7 +756,6 @@ function renderInfoCard(payload) {
     title = (lang === "en" ? data.name_en || data.en : data.name_de || data.de) || pickLocalized(data.name, lang) || "";
     const kindLabel = formatCityKind(data.kind, lang);
     if (kindLabel) meta.push([t("meta_type", lang), kindLabel]);
-    if (data.tier != null) meta.push([t("meta_tier", lang), `${data.tier}`]);
     body = pickLocalized(data.description, lang) || pickLocalized(data.text, lang) || "";
   }
 
@@ -779,18 +775,19 @@ function renderInfoCard(payload) {
   }
 
   const metaEl = document.getElementById("info-meta");
+  const facts = meta.filter(([, v]) => v && v !== title); // „Reich: Rohan“ sagt unter dem Titel Rohan nichts Neues
   if (metaEl) {
-    metaEl.innerHTML = meta
-      .filter(([, v]) => Boolean(v))
+    metaEl.innerHTML = facts
       .map(([k, v]) => `<div class="info-meta-item"><span class="info-meta-k">${escapeHtml(k)}</span><span class="info-meta-v">${escapeHtml(v)}</span></div>`)
       .join("");
-    metaEl.classList.toggle("hidden", meta.length === 0);
+    metaEl.classList.toggle("hidden", facts.length === 0);
   }
 
   const focusBtn = document.getElementById("info-focus-btn");
   if (focusBtn) {
     const canFocus = Array.isArray(lngLat) || (data.x != null && data.y != null) || Array.isArray(data.pos_1x);
-    focusBtn.textContent = t("focus_feature", lang);
+    focusBtn.title = t("focus_feature", lang);
+    focusBtn.setAttribute("aria-label", focusBtn.title);
     focusBtn.classList.toggle("hidden", !canFocus);
     focusBtn.onclick = () => {
       if (Array.isArray(lngLat)) {
