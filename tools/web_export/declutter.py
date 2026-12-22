@@ -4,6 +4,8 @@
 Jedes Symbol bekommt einen Fußpunkt und einen Platzbedarf in Daten-Pixeln. Die Regeln:
   - Benannte Orte haben Vorrang. Was davor oder darauf stünde, fällt weg, Berge dahinter bleiben.
   - Nichts steht auf einem Berghang, in einem Fluss, auf einer Straße oder auf einem Dorf.
+  - Nur Eis, Schiffe und Sümpfe berühren Wasser, alles andere hält Abstand vom Ufer.
+  - Felder füllen, was zwischen Ufern, Straßen und Dörfern frei ist (fields.py).
   - Dörfer und Ruinen rücken auf den nächsten freien Platz, erst wenn es keinen gibt, fallen sie weg.
 Gilt für die Übersichts-Bilder und die Vektor-Zeichnungen gleichermaßen.
 """
@@ -15,7 +17,9 @@ import re
 from collections import Counter, defaultdict
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
+
+from fields import build_fields, paint_fields
 
 TREE_SCALE = 0.68   # Bäume neben Häusern
 LOG_SCALE = 0.3     # Umgestürzte Stämme
@@ -26,14 +30,13 @@ MASK_SCALE = 1      # Pixel je Daten-Pixel in den Fluss- und Straßenmasken
 TREES = re.compile(r"^(tree_|dead_tree|detail_tall_pine|detail_gnarled_oak|detail_mallorn_flet)")
 MOUNTAINS = re.compile(r"^(mtn_|detail_alpine_crag)")
 MOVABLE = re.compile(r"^(village|ruin_|relic_|barrow_|orc_camp|angmar_spire|elven_spire|detail_standing_stones)")
-FIELDS = re.compile(r"^(field_patch|vineyard)")
-GROUND = re.compile(r"^(marsh|oasis|mordor_|hill|desert_mesa|rock|bush|grass|detail_fallen_log)")
+GROUND = re.compile(r"^(dune|marsh|oasis|mordor_|hill|desert_mesa|rock|bush|grass|detail_fallen_log)")
 # halbe Breite, Höhe über und unter dem Fußpunkt
 SIZE = (
     (re.compile(r"^village"), 13.0, 7.0, 5.0),
     (re.compile(r"^(ruin_|relic_|barrow_|angmar|elven_sp|detail_standing)"), 10.0, 8.0, 4.0),
     (re.compile(r"^orc_camp"), 11.0, 6.0, 4.0),
-    (FIELDS, 12.0, 6.0, 6.0),
+    (re.compile(r"^dune"), 19.0, 4.0, 5.0),
     (re.compile(r"^(marsh|oasis)"), 10.0, 5.0, 5.0),
     (re.compile(r"^mordor_"), 9.0, 4.0, 4.0),
     (re.compile(r"^(hill|desert_mesa)"), 14.0, 9.0, 3.0),
@@ -58,6 +61,9 @@ class Grid:
     def add(self, x, y, item):
         self.d[(int(x // self.cell), int(y // self.cell))].append(item)
 
+    def items(self):
+        return (i for items in self.d.values() for i in items)
+
     def near(self, x, y):
         cx, cy = int(x // self.cell), int(y // self.cell)
         for i in (-1, 0, 1):
@@ -74,8 +80,11 @@ def _line_mask(shape, lines, width):
     return np.asarray(img) > 0
 
 
-def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, water_mask):
-    """Gibt die bereinigte Liste zurück. xy_of/set_xy rechnen zwischen Feature und Daten-Pixeln um."""
+def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, water_mask, field_zones, vine_spots, make_field):
+    """Gibt die bereinigte Liste zurück. xy_of/set_xy rechnen zwischen Feature und Daten-Pixeln um.
+
+    make_field(parzelle) macht aus einer Parzelle aus fields.py ein Feature.
+    """
     with open(sprite_json, encoding="utf-8") as f:
         dims = json.load(f)
     psize = place_sizes(places_js)
@@ -200,23 +209,39 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
         vgrid.add(*spot, spot)
         keep.append(ft)
 
-    # 3. Felder, dann Bäume, dann Boden
-    fgrid, tgrid = Grid(), Grid()
+    # 3. Felder zwischen allem, was schon steht
+    img = Image.new("L", (shape[1], shape[0]), 0)
+    d = ImageDraw.Draw(img)
+    for x, foot, hw, up, down, _ in places:
+        d.ellipse([x - hw, foot - up * 0.55, x + hw, foot + down + 2], fill=255)
+    for x, y in vgrid.items():
+        d.ellipse([x - 13, y - 7, x + 13, y + 7], fill=255)
+    for x, foot, hw, h in peaks:
+        d.polygon([(x - hw * 1.15, foot + 2), (x, foot - h), (x + hw * 1.15, foot + 2)], fill=255)
+    for pr, pts in rivers:
+        d.line([tuple(p) for p in pts], fill=255, width=2 + 2 * pr["width_tier"])
+    for pr, pts in roads:
+        d.line([tuple(p) for p in pts], fill=255, width=5 if pr["kind"] == "haupt" else 3)
+    shore = Image.fromarray((water_mask > 0).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))
+    fields = build_fields(field_zones, vine_spots, (np.asarray(img) > 0) | (np.asarray(shore) > 0))
+    keep.extend(make_field(f) for f in fields)
+    img = Image.new("L", (shape[1], shape[0]), 0)
+    paint_fields(ImageDraw.Draw(img), fields)
+    field_mask = np.asarray(img) > 0
+    stats["Parzelle"] = len(fields)
+
+    # 4. Bäume, dann Boden
+    tgrid = Grid()
     ground = []
     for ft in sorted(later, key=_order):
         p = ft["properties"]
         sp = p["sprite"]
         x, y = xy_of(ft)
-        if FIELDS.match(sp):
-            if on_slope(x, y, 6) or in_place(x, y, 9, 3, 4, False) or hit(river_big, x, y, 7, 3, 3) or hit(road_main, x, y, 6, 2, 2):
-                stats["Feld"] += 1
-                continue
-            fgrid.add(x, y, (x, y))
-        elif TREES.match(sp):
+        if TREES.match(sp):
             w, h = size(p)
             foot = y + h * 0.45
             covers = any(abs(x - a) < 15 and -3 < foot - b < h + 3 for a, b in vgrid.near(x, y)) \
-                or any(abs(x - a) < 13 and -6 < foot - b < h + 2 for a, b in fgrid.near(x, y))
+                or hit(field_mask, x, foot, 2.5, 1.5, 1) or hit(water_mask, x, foot, 2.5, 2, 2)
             if covers or on_slope(x, foot) or in_place(x, foot, w * 0.4, h * 0.8, 0, True) \
                     or hit(river_all, x, foot, 1.5, 1.5, 1) or hit(road, x, foot, 2, h * 0.3, 1):
                 stats["Baum"] += 1
@@ -226,10 +251,13 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
             _, rx, up, down = next(s for s in SIZE if s[0].match(sp))
             if sp.startswith("marsh_fallen"):
                 pass  # Totensümpfe: dicht gewollt
+            elif not sp.startswith("marsh") and hit(water_mask, x, y, rx + 1, up * 0.6, down + 1):
+                stats["Boden im Wasser"] += 1
+                continue
             elif on_slope(x, y, rx * 0.2) or in_place(x, y, rx, up, down, False) or near_village(x, y, rx + 11, up + 5) \
                     or hit(river_big, x, y, rx * 0.45, up * 0.5, down * 0.5) or hit(river_all, x, y, 2, 2, 2) \
                     or hit(road, x, y, rx * 0.45, up * 0.5, down * 0.5) \
-                    or any(abs(x - a) < rx + 9 and abs(y - b) < up + 4 for a, b in fgrid.near(x, y)) \
+                    or hit(field_mask, x, y, rx, up * 0.6, down) \
                     or any(abs(x - a) < rx + g and abs(y - b) < (up + 2) for a, b, g in ground_near(ground, x, y)):
                 stats["Boden"] += 1
                 continue
@@ -257,7 +285,7 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
 
 def _order(ft):
     sp = ft["properties"]["sprite"]
-    return 0 if FIELDS.match(sp) else 1 if TREES.match(sp) else 2
+    return 0 if TREES.match(sp) else 1
 
 
 def ground_near(ground, x, y):

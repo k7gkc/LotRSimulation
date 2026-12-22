@@ -41,6 +41,31 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.9.0 (2026-12-22) Felder passen ins Gelände, keine gestempelten Elemente
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Richtung stimmt, aber am Meer von Rhûn liegen Felder im Wasser, und dort wie anderswo wirken Elemente kopiert. Das soll behoben werden.
+- **Warum:** Der Export setzte Felder in ein festes Raster und prüfte dabei das Wasser nicht. Weinberge waren immer dasselbe Rechteck. Dörfer, Dünen, Elbentürme, Hügel und Laubbäume hatten je nur einen Bauplan mit kleinen Abweichungen.
+- **Änderung:**
+  - **Fluren statt Blöcke:** `tools/web_export/fields.py` (neu) teilt das Kulturland in Gewanne und Parzellen. Jede Parzelle endet an Ufer, Fluss, Straße, Dorf oder Berg und hat eine eigene Furchenrichtung.
+  - **Acht Nutzungen** in `web/js/hires_fields.js` (neu): Getreide, Wiese, Acker, Gemüse, Blumen, Obst, Weide mit Schafen oder Kühen, Wein. Dazu Hecken, Zäune und Mauern, nur an einzelnen Seiten.
+  - **Wasser:** `declutter.py` hält jetzt auch Dünen, Bäume, Felsen und Büsche vom Ufer fern.
+  - **Dörfer:** fünf Grundrisse (Straße, Anger, Haufendorf, Zeile, Streuhöfe) mit 2 bis 9 Häusern. Pferde, Zäune und Palmen stehen nicht mehr an festen Plätzen.
+  - **Dünen:** Riffeln, lange Kämme und Sicheldünen auf weichem Sandboden, der Wind dreht sich übers Land. Hügel zwischen Dünen sind sandfarben.
+  - **Bäume:** sechs Wuchsformen bei Laubbäumen, dazu mehr Streuung bei Tannen und Schirmakazien.
+  - **Weiteres:** fünf Arten von Elbenbauten, eigene Profile für Hügel, neue Lavarisse und Gruben in Mordor, Oasen mit unterschiedlicher Form.
+- **Entfernt oder reduziert:** Seerosen-Tümpel in Mordor, die alten Feld- und Weinbergblöcke. Rund 400 Symbole, die ins Wasser ragten.
+- **Geprüft:**
+  - Datenprüfung: 351 Parzellen, kein Punkt davon im Wasser. Im Wasser stehen nur noch Eis, Schiffe, Brücken, eine Furt und Orte, die dorthin gehören.
+  - Im Browser in Farbe: Dorwinion und Meer von Rhûn, Auenland, Rohan, Lindon, Lebennin, Harad, Wüste, Dschungel im Süden, Eismeer, Mordor, Düsterwald. In Papier: Meer von Rhûn. In Nacht: Auenland. Keine Fehler der Karte in der Konsole.
+  - Rechenlast gegen v2.8.0 an fünf Ausschnitten: viermal gleich oder weniger Dreiecke, in der Wüste etwa ein Drittel mehr (842.000 statt 630.000).
+  - `tools/pruefen.py --skip-bilder`: Der Leistungstest fiel einmal durch (Ausreißer 60,5 ms beim Schieben), als nebenher der Browser rechnete. Die Wiederholung bestand 4/4.
+  - Nicht geprüft: iPad, Bildrate auf einem echten Bildschirm, Pygame-Bilder (Pygame-Code ist unverändert).
+- **Offen:**
+  - Die Übersicht in kleinen Zoomstufen nutzt weiter Bilder aus einem festen Vorrat, etwa bei Dünen in Harad. Dort wiederholen sich Formen.
+  - Die Kartendaten haben sich geändert. Wer sie als Zip bekommt, braucht einen neuen Stand.
+- **Commits:** siehe Commit „Felder passen ins Gelände, keine gestempelten Elemente“
+
 ## v2.8.0 (2026-12-22) Eine Zeichnung statt aufgeklebter Symbole, Zoom bis 10×
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

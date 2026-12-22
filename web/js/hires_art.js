@@ -477,12 +477,14 @@ function buildHill(sink, obj, rng) {
   const { x: cx, y: cy, w, h } = obj;
   const baseY = cy + h * 0.38;
   const acc = footed(sink, baseY + h * 0.05, h * 0.3);
+  // Jeder Hügel hat ein eigenes Profil: Scheitel links oder rechts, flach oder steil, mit einem oder zwei Rücken
   const pts = [[cx - w * 0.5, baseY]];
-  const n = 6;
-  const top = h * (0.55 + rng() * 0.2);
-  for (let i = 1; i < n; i++) {
-    const t = i / n;
-    pts.push([cx - w * 0.5 + w * t, baseY - Math.sin(t * Math.PI) * top * (0.9 + rng() * 0.2)]);
+  const n = 9, top = h * (0.36 + rng() * 0.44), peak = 0.3 + rng() * 0.4, twin = rng() < 0.4 ? 0.35 + rng() * 0.4 : 0, sharp = 0.75 + rng() * 0.7;
+  const second = peak < 0.5 ? peak + 0.32 : peak - 0.32;
+  const rise = (t, m) => Math.pow(Math.sin(Math.PI * (t < m ? (t / m) * 0.5 : 0.5 + ((t - m) / (1 - m)) * 0.5)), sharp);
+  for (let k = 1; k < n; k++) {
+    const t = k / n, u = Math.max(0, 1 - Math.abs(t - second) / 0.26);
+    pts.push([cx - w * 0.5 + w * t, baseY - top * Math.max(rise(t, peak) * (twin ? 0.82 : 1), rise(t, peak) * 0.7 + twin * u * 0.6) * (0.94 + rng() * 0.12)]);
   }
   pts.push([cx + w * 0.5, baseY]);
   pts.push([cx + w * 0.25, baseY + h * 0.07], [cx - w * 0.25, baseY + h * 0.06]);
@@ -494,8 +496,12 @@ function buildHill(sink, obj, rng) {
   });
   acc.add(1, TONE.INK, outer);
   acc.add(2, TONE.HILL_M, ring);
-  acc.add(3, TONE.HILL_D, chaikin([[cx + w * 0.05, baseY - top * 0.9], [cx + w * 0.5, baseY], [cx + w * 0.25, baseY + h * 0.07], [cx + w * 0.02, baseY + h * 0.03]], 2, true));
-  acc.add(4, TONE.HILL_L, chaikin([[cx - w * 0.38, baseY - top * 0.2], [cx - w * 0.2, baseY - top * 0.75], [cx - w * 0.02, baseY - top * 0.85], [cx - w * 0.18, baseY - top * 0.45]], 2, true));
+  // Licht und Schatten folgen dem Profil: rechts vom Scheitel dunkel, links davon hell
+  const ridge = pts.slice(0, n + 1), px = cx - w * 0.5 + w * peak, along = (from, to, k) => ridge.filter(([x]) => x >= from && x <= to).map(([x, y]) => [x, baseY - (baseY - y) * k]);
+  const dark = along(px + w * 0.02, cx + w * 0.5, 0.97);
+  if (dark.length > 2) acc.add(3, TONE.HILL_D, chaikin([...dark, [cx + w * 0.25, baseY + h * 0.07], [px + w * 0.06, baseY + h * 0.03], [px + w * 0.1, baseY - top * 0.4]], 2, true));
+  const lit = along(cx - w * 0.42, px, 0.93);
+  if (lit.length > 1) acc.add(4, TONE.HILL_L, chaikin([...lit, ...lit.slice().reverse().map(([x, y]) => [x + w * 0.03, baseY - (baseY - y) * 0.52])], 2, true));
   const nT = 2 + ((rng() * 3) | 0);
   for (let i = 0; i < nT; i++) {
     const gx = cx + (rng() - 0.5) * w * 0.6, gy = baseY - top * (0.15 + rng() * 0.45);
@@ -547,42 +553,77 @@ function leafCrown(acc, cx, cy, rx, ry, nBlobs, rng, tones, subBase) {
   return blobs;
 }
 
+/** Wuchsformen der Laubbäume: Kronenbreite und -höhe, Stamm, Ballen, wie oft sie vorkommen. */
+const LEAF_HABITS = [
+  { part: 0.30, rx: 0.50, ry: 0.36, trunk: 0.32, balls: 5 }, // rundkronig
+  { part: 0.18, rx: 0.64, ry: 0.30, trunk: 0.24, balls: 7, thick: 1.35 }, // breite Eiche
+  { part: 0.14, rx: 0.17, ry: 0.44, trunk: 0.12, balls: 5, column: true }, // Pappel
+  { part: 0.14, rx: 0.36, ry: 0.42, trunk: 0.34, balls: 5, thick: 0.62, bark: TONE.WHITE_D }, // Birke
+  { part: 0.12, rx: 0.52, ry: 0.32, trunk: 0.40, balls: 5, lean: 0.24 }, // vom Wind gebeugt
+  { part: 0.12, rx: 0.40, ry: 0.28, trunk: 0.18, balls: 4, stems: 2 }, // mehrstämmig und niedrig
+];
+
+const SOUTH_Y = 2300;
+
 function buildLeafTree(acc, obj, rng, variant) {
   const { x: cx, y: cy, w, h } = obj;
+  let k = rng(), habit = LEAF_HABITS[0];
+  for (const q of LEAF_HABITS) { habit = q; if ((k -= q.part) < 0) break; }
+  if (habit.bark && cy > SOUTH_Y) habit = LEAF_HABITS[1]; // im warmen Süden wachsen keine Birken
   const baseY = cy + h * 0.46;
-  const th = h * (0.30 + rng() * 0.12), tw = w * 0.16;
-  const crownCy = baseY - th - h * 0.22;
-  acc.add(0, TONE.SHADOW, blob(cx + w * 0.1, baseY, w * 0.42, h * 0.07, 9, rng, 0.08));
-  const tr = trunkPoly(cx, baseY, tw, th + h * 0.05, rng);
-  acc.add(1, TONE.INK, grow(tr, Math.max(0.2, w * 0.04)));
-  acc.add(2, TONE.BARK, tr);
-  acc.add(2, TONE.BARK_D, [tr[2], tr[3], [tr[3][0] - tw * 0.4, tr[3][1]], [tr[2][0] - tw * 0.1, tr[2][1]]]);
-  const tones = variant === "y" ? [TONE.LEAF_Y, TONE.LEAF_D, TONE.LEAF_L] : [TONE.LEAF_M, TONE.LEAF_D, TONE.LEAF_L];
-  leafCrown(acc, cx, crownCy, w * 0.5, h * 0.36, 4 + ((rng() * 3) | 0), rng, tones, 3);
+  const th = h * habit.trunk * lerp(0.8, 1.2, rng()), tw = w * 0.15 * (habit.thick ?? 1);
+  const lean = (rng() - 0.5) * w * 0.14 + (rng() < 0.5 ? -1 : 1) * w * (habit.lean ?? 0);
+  const rx = w * habit.rx * lerp(0.86, 1.14, rng()), ry = h * habit.ry * lerp(0.88, 1.12, rng());
+  const crownX = cx + lean, crownCy = baseY - th - ry * 0.62;
+  acc.add(0, TONE.SHADOW, blob(cx + w * 0.1, baseY, Math.max(rx * 0.85, w * 0.26), h * 0.065, 9, rng, 0.08));
+  const bark = habit.bark ?? TONE.BARK;
+  for (let i = 0; i < (habit.stems ?? 1); i++) {
+    const side = habit.stems ? (i ? 1 : -1) * w * 0.09 : 0;
+    const path = [[cx + side * 0.4, baseY], [cx + side + lean * 0.3, baseY - th * 0.55], [crownX + side * 2, baseY - th - h * 0.1]];
+    const tr = ribbon(path, tw * 1.25, tw * 0.62);
+    acc.add(1, TONE.INK, ribbon(path, tw * 1.25 + w * 0.045, tw * 0.62 + w * 0.045));
+    acc.add(2, bark, tr);
+    if (habit.bark) for (let j = 0; j < 3; j++) { const f = 0.2 + j * 0.25; acc.add(2, TONE.INK, stroke(cx + lean * 0.3 * f - tw * 0.35, baseY - th * f, cx + lean * 0.3 * f + tw * 0.15, baseY - th * f, 0.14)); }
+    else acc.add(2, TONE.BARK_D, ribbon(path.map(([x, y]) => [x + tw * 0.28, y]), tw * 0.5, tw * 0.25));
+  }
+  const tones = variant === "y" ? [TONE.LEAF_Y, TONE.LEAF_D, TONE.LEAF_L] : rng() < 0.18 ? [TONE.MOSS, TONE.LEAF_D, TONE.LEAF_M] : [TONE.LEAF_M, TONE.LEAF_D, TONE.LEAF_L];
+  if (habit.column) {
+    const f = (t) => rx * Math.sin(Math.pow(t, 0.72) * Math.PI) + 0.1, top = baseY - th - ry * 1.75, bot = baseY - th * 0.7, left = [], right = [];
+    for (let i = 0; i <= 7; i++) { const t = i / 7, y = lerp(top, bot, t); left.push([crownX - f(t) * lerp(0.86, 1.1, rng()), y]); right.push([crownX + f(t) * lerp(0.86, 1.1, rng()), y]); }
+    const jag = (pts, dir) => pts.flatMap(([x, y], i) => (i && i < 7 ? [[x, y], [x - dir * rx * 0.22, y + ry * 0.07]] : [[x, y]])); // Laub steht in Büscheln ab
+    const ring = chaikin(jag(left, -1).concat(jag(right, 1).reverse()), 1);
+    acc.add(3, TONE.INK, grow(ring, Math.max(0.22, w * 0.03))); acc.add(4, tones[0], ring);
+    acc.add(5, tones[1], chaikin(right.concat(right.slice().reverse().map(([x, y]) => [lerp(crownX, x, 0.3 + rng() * 0.3), y])), 1));
+    for (let i = 0; i < 6; i++) { const y = lerp(top, bot, 0.2 + i * 0.12), x = crownX - rx * lerp(-0.1, 0.6, rng()); acc.add(6, tones[i % 2 ? 2 : 1], stroke(x, y, x + rx * 0.16, y - ry * 0.16, w * 0.045, w * 0.015)); }
+    return;
+  }
+  leafCrown(acc, crownX, crownCy, rx, ry, habit.balls - 1 + ((rng() * 3) | 0), rng, tones, 3);
   for (let i = 0; i < 3; i++) {
-    const lx = cx + (rng() - 0.5) * w * 0.6, ly = crownCy + (rng() - 0.3) * h * 0.2;
+    const lx = crownX + (rng() - 0.5) * rx * 1.2, ly = crownCy + (rng() - 0.3) * h * 0.2;
     acc.add(10, TONE.LEAF_D, stroke(lx, ly, lx + w * 0.05, ly + h * 0.04, Math.max(0.15, w * 0.025), 0.1));
   }
 }
 
 function pineTiers(acc, obj, rng, snow) {
-  const { x: cx, y: cy, w, h } = obj;
+  const { x: x0, y: cy, w, h } = obj;
   const baseY = cy + h * 0.46;
-  const tiers = 3 + (h > 26 ? 1 : 0);
+  // Jede Tanne hat eigene Breite, Etagenzahl und Neigung, manche sind auf einer Seite licht
+  const slim = lerp(0.62, 1.12, rng()), tiers = 3 + ((rng() * 2.4) | 0) + (h > 26 ? 1 : 0), lean = (rng() - 0.5) * w * 0.16, bare = rng() < 0.3 ? (rng() < 0.5 ? -1 : 1) : 0;
   const th = h * 0.14;
-  acc.add(0, TONE.SHADOW, blob(cx + w * 0.1, baseY, w * 0.36, h * 0.06, 9, rng, 0.08));
-  const tr = trunkPoly(cx, baseY, w * 0.12, th, rng);
+  acc.add(0, TONE.SHADOW, blob(x0 + w * 0.1, baseY, w * 0.36, h * 0.06, 9, rng, 0.08));
+  const tr = trunkPoly(x0, baseY, w * 0.12, th, rng);
   acc.add(1, TONE.INK, grow(tr, Math.max(0.2, w * 0.035)));
   acc.add(2, TONE.BARK_D, tr);
   const crownH = h * 0.88;
   for (let i = 0; i < tiers; i++) {
-    const t0 = i / tiers;
-    const yb = baseY - th * 0.6 - crownH * (1 - 1) - crownH * (t0 * 0.74);
-    const yt = yb - crownH * (0.40 + 0.0 * i);
-    const hwT = w * 0.5 * lerp(1.0, 0.52, t0) * (0.92 + rng() * 0.16);
+    const t0 = i / tiers, cx = x0 + lean * t0;
+    const yb = baseY - th * 0.6 - crownH * (t0 * 0.74);
+    const yt = yb - crownH * (0.24 + 0.5 / tiers);
+    const hwT = w * 0.5 * slim * lerp(1.0, 0.46, t0) * (0.86 + rng() * 0.28);
     const sag = hwT * 0.12;
-    const pts = [[cx - hwT, yb], [cx - hwT * 0.35, yb - sag * 0.4], [cx, yt + (rng() - 0.5) * 0.6]];
-    pts.push([cx + hwT * 0.4, yb - sag * 0.4], [cx + hwT, yb]);
+    const hl = hwT * (bare < 0 && i % 2 ? 0.7 : 1), hr = hwT * (bare > 0 && i % 2 ? 0.7 : 1);
+    const pts = [[cx - hl, yb + (rng() - 0.5) * sag], [cx - hwT * 0.35, yb - sag * 0.4], [cx, yt + (rng() - 0.5) * 0.6]];
+    pts.push([cx + hwT * 0.4, yb - sag * 0.4], [cx + hr, yb + (rng() - 0.5) * sag]);
     pts.push([cx + hwT * 0.5, yb + sag], [cx + hwT * 0.1, yb + sag * 0.3], [cx - hwT * 0.35, yb + sag * 1.1]);
     const sub = 3 + i * 4;
     acc.add(sub, TONE.INK, grow(pts, Math.max(0.2, w * 0.045)));
@@ -696,13 +737,15 @@ function buildJungle(acc, obj, rng) {
     acc.add(1, TONE.INK, grow(tr, Math.max(0.2, w * 0.03)));
     acc.add(2, TONE.BARK, tr);
     acc.add(2, TONE.BARK, ribbon([[cx + lean * 0.7, baseY - h * 0.4], [cx + lean - w * 0.18, baseY - h * 0.58]], w * 0.06, w * 0.035));
-    const tiers = 2 + (rng() < 0.5 ? 1 : 0);
-    for (let i = 0; i < tiers; i++) {
-      const yy = baseY - h * (0.56 + i * 0.13), rx = w * (0.52 - i * 0.12);
-      const c = blob(cx + lean + (rng() - 0.5) * w * 0.1, yy, rx, h * 0.12, 9, rng, 0.1);
-      acc.add(3 + i * 2, TONE.INK, grow(c, Math.max(0.2, w * 0.04)));
-      acc.add(4 + i * 2, TONE.JUNG_M, c);
-      acc.add(4 + i * 2, TONE.JUNG_L, blob(c[0][0] - rx * 0.5, yy - h * 0.03, rx * 0.5, h * 0.05, 7, rng, 0.15));
+    // Schirme sitzen auf eigenen Ästen: mal ein breiter, mal mehrere versetzte
+    const n = 1 + ((rng() * 3.4) | 0), wide = n === 1 ? 0.6 : 0.44, side = rng() < 0.5 ? -1 : 1;
+    for (let i = 0; i < n; i++) {
+      const rx = w * wide * lerp(0.62, 1.12, rng()), ox = n === 1 ? 0 : side * (i % 2 ? 1 : -1) * w * lerp(0.08, 0.3, rng()), yy = baseY - h * (0.52 + i * lerp(0.09, 0.15, rng()));
+      if (i) acc.add(2, TONE.BARK, ribbon([[cx + lean * 0.8, baseY - h * 0.42], [cx + lean + ox, yy + h * 0.04]], w * 0.055, w * 0.03));
+      const c = blob(cx + lean + ox, yy, rx, h * lerp(0.075, 0.15, rng()), 11, rng, 0.16);
+      acc.add(3 + i * 2, TONE.INK, grow(c, Math.max(0.2, w * 0.035)));
+      acc.add(4 + i * 2, rng() < 0.25 ? TONE.MOSS : TONE.JUNG_M, c);
+      acc.add(4 + i * 2, TONE.JUNG_L, blob(cx + lean + ox - rx * 0.3, yy - h * 0.035, rx * 0.45, h * 0.035, 7, rng, 0.2));
     }
   }
 }
@@ -922,8 +965,14 @@ const WASTELAND_TONES = Object.freeze({
   [TONE.ROCK_D]: TONE.MORD_D, [TONE.ROCK_M]: TONE.MORD_M, [TONE.ROCK_L]: TONE.ASH,
 });
 
+/** Zwischen Dünen sind Hügel aus Sand und das Gras ist dürr. */
+const ARID_TONES = Object.freeze({
+  [TONE.HILL_M]: TONE.SAND, [TONE.HILL_L]: TONE.THATCH, [TONE.HILL_D]: TONE.SAND_D,
+  [TONE.LEAF_D]: TONE.THATCH_D, [TONE.LEAF_M]: TONE.MOSS, [TONE.GRASS]: TONE.THATCH_D, [TONE.GRASS_L]: TONE.THATCH,
+});
+
 export function buildObject(o, out) {
-  const acc = new Acc(o.sort, o.wasteland ? WASTELAND_TONES : null);
+  const acc = new Acc(o.sort, o.wasteland ? WASTELAND_TONES : o.arid ? ARID_TONES : null);
   drawObject(acc, o, mulberry32(hashXY(o.x, o.y, 0x5bd1e995)));
   acc.flush(out);
 }

@@ -45,6 +45,7 @@ async function init(origin, peaks) {
     getJSON(`${origin}/data/symbols_detail.geojson`),
   ]);
   const mordor = [];
+  const dunes = [];
   const objects = [];
   const places = [];
   const heroes = {}; // Platz für die Schrift über und unter den großen Bergen
@@ -54,6 +55,7 @@ async function init(origin, peaks) {
     if (/^(mtn_mordor|mordor_)/.test(p.sprite)) {
       mordor.push([x, y]);
     }
+    if (/^dune/.test(p.sprite)) dunes.push([x, y]);
     if (isPlace(p)) places.push({ x, y, props: p });
     const dim = dims[p.sprite];
     const small = isSmallSprite(p.sprite);
@@ -61,7 +63,7 @@ async function init(origin, peaks) {
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.92, down: 3 };
     objects.push({
-      x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, w: dim.width * size, h: dim.height * size,
+      x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: dim.width * size, h: dim.height * size,
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
@@ -70,10 +72,14 @@ async function init(origin, peaks) {
   const [vx, vy] = MOUNT_DOOM_CRATER;
   objects.push({ x: vx, y: vy, sprite: "mtn_volcano", tier: 0, draw: buildHero, volcano: true });
   postMessage({ type: "places", url: toBlobUrl(placeHits(places)), count: places.length, extents: { ...placeExtents(places), ...heroes } });
+  const close = (list, o, r) => list.some(([x, y]) => Math.abs(x - o.x) < r && Math.hypot(x - o.x, y - o.y) < r);
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
-    o.wasteland = /^(hill|bush|grass|rock)/.test(o.sprite)
-      && mordor.some(([mx, my]) => Math.hypot(mx - o.x, my - o.y) < WASTE_RADIUS);
+    if (/^(hill|bush|grass|rock)/.test(o.sprite)) {
+      o.wasteland = close(mordor, o, WASTE_RADIUS);
+      o.arid = !o.wasteland && /^(hill|bush|grass)/.test(o.sprite) && close(dunes, o, WASTE_RADIUS);
+    }
+    if (/^marsh_\d/.test(o.sprite) && close(mordor, o, WASTE_RADIUS * 0.6)) continue; // keine Seerosen in Mordor
     const k = cellKey(Math.floor(o.x / CELL), Math.floor(o.y / CELL));
     if (!grid.has(k)) grid.set(k, []);
     grid.get(k).push(o);

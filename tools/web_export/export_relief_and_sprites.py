@@ -2185,40 +2185,24 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
             v_prio = 56 if v_tier == 2 else 46
             _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "village", v_tier, s[2], v_prio)
 
-    # 13. Volle kuratierte Kulturland-Felder aus kulturland.json (Tier 3, symbols_detail.geojson)
+    # 13. Kulturland: Zonen und Weinberg-Lagen, die Parzellen entstehen beim Aufräumen (fields.py)
+    field_zones = []
     if os.path.isfile(KULTURLAND_JSON):
         with open(KULTURLAND_JSON, encoding="utf-8") as f:
-            k_cfg = json.load(f)
-        for z in k_cfg.get("zones", []):
-            zde = (z.get("name") or {}).get("de")
-            zen = (z.get("name") or {}).get("en")
-            for poly in z.get("polygons", []):
-                if len(poly) < 3:
-                    continue
-                xs = [p[0] for p in poly]
-                ys = [p[1] for p in poly]
-                x0_p, x1_p = min(xs), max(xs)
-                y0_p, y1_p = min(ys), max(ys)
-                step = max(13.0, float(z.get("cell_1x", 12.0)) * 1.35)
-                added = 0
-                py_p = y0_p + step * 0.5
-                while py_p < y1_p and added < 180:
-                    px_p = x0_p + step * 0.5
-                    while px_p < x1_p and added < 180:
-                        jx = px_p + float(rng.uniform(-step * 0.22, step * 0.22))
-                        jy = py_p + float(rng.uniform(-step * 0.22, step * 0.22))
-                        if _point_in_poly(jx, jy, poly):
-                            var = int(rng.integers(0, 6))
-                            _add(jx, jy, _sprite_name_for("field_patch", var, sprite_keys), "field_patch",
-                                 "farmland", 3, float(rng.uniform(0.76, 1.05)), 34,
-                                 name_de=zde, name_en=zen)
-                            added += 1
-                        px_p += step
-                    py_p += step
+            field_zones = json.load(f).get("zones", [])
+    vine_spots = [(s[0], s[1]) for s in raw_by_kind.get("vineyard", [])]
 
-    # 14. Tier 3 Details: ALLE Weinberge, Oasen, Totensümpfe & Orklager (symbols_detail.geojson)
+    def _make_field(f):
+        kind = "vineyard" if f["crop"] == "vine" else "field_patch"
+        name = f.get("name") or {}
+        _add(f["x"], f["y"], _sprite_name_for(kind, 0, sprite_keys), kind, "farmland", 3, 1.0, 34,
+             name_de=name.get("de"), name_en=name.get("en"))
+        ft = detail_features.pop()
+        ft["properties"].update(crop=f["crop"], dir=f["dir"], ring=f["ring"])
+        return ft
+
+    # 14. Tier 3 Details: ALLE Oasen, Totensümpfe & Orklager (symbols_detail.geojson)
     for kind, prio in (
-        ("vineyard", 40),
         ("oasis", 48),
         ("marsh_fallen", 46),
         ("orc_camp", 44),
@@ -2325,7 +2309,7 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         sprite_json=os.path.join(SPRITES_DIR, "papier", "sprite@2x.json"),
         places_js=os.path.join(REPO_DIR, "web", "js", "hires_places.js"),
         rivers=list(_load_lines("rivers.geojson")), roads=list(_load_lines("roads.geojson")),
-        water_mask=water_mask,
+        water_mask=water_mask, field_zones=field_zones, vine_spots=vine_spots, make_field=_make_field,
     )
     core_features = [ft for ft in all_features if ft["properties"]["tier"] <= 2]
     detail_features = [ft for ft in all_features if ft["properties"]["tier"] > 2]
@@ -2463,20 +2447,6 @@ def _nearest_ruin_name(x, y, sites):
     return best
 
 
-def _point_in_poly(x, y, poly):
-    inside = False
-    n = len(poly)
-    j = n - 1
-    for i in range(n):
-        xi, yi = poly[i][0], poly[i][1]
-        xj, yj = poly[j][0], poly[j][1]
-        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) + 1e-12) + xi):
-            inside = not inside
-        j = i
-    return inside
-
-
-# --------------------------------------------------------------------------- Main
 def main():
     parser = argparse.ArgumentParser(description="Exportiert weiche Relief-Basiskacheln, GPU-Sprites und symbols.geojson.")
     parser.add_argument("--styles", default="papier,farbe,nacht", help="Kommagetrennte Stile (papier,farbe,nacht).")

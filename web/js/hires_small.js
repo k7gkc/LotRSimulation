@@ -1,5 +1,5 @@
 /**
- * Kleinteile als Vektor (hires_small.js): Dörfer, Felder, Sümpfe, Dünen, Ruinen, Orklager, Brücken,
+ * Kleinteile als Vektor (hires_small.js): Dörfer, Sümpfe, Dünen, Ruinen, Orklager, Brücken,
  * Mühlen. Jedes Stück entsteht aus seiner Koordinate, zwei Dörfer sehen daher nie gleich aus.
  *
  * hires_worker.js ruft buildSmall() für die Objekte im Kartenausschnitt. Die Tabelle SMALL ganz unten
@@ -12,6 +12,7 @@ import {
   TAU, Pen, offset, rect, oval, shape, line, MAT, ROOF, archRing, domeRing, tower, ruinWall, rubble,
   smoke, tufts, soil, water, clip, nature, column, path, fence, crag, hobbitHole, boat,
 } from "./hires_kit.js";
+import { drawField } from "./hires_fields.js";
 
 const pick = (p, list) => list[Math.floor(p.rng() * list.length) % list.length];
 const span = (p, a, b) => a + p.rng() * (b - a);
@@ -94,20 +95,56 @@ function windmill(p, x, y) {
 }
 const EXTRAS = { well: (p, x, y) => well(p, x, y), hay: (p, x, y) => haystack(p, x, y, span(p, 0.8, 1.1)), wood: (p, x, y) => woodpile(p, x - 1, y), garden: (p, x, y) => garden(p, x, y - 0.6) };
 
-/** Allgemeines Dorf: Plätze verteilen, Weg, Häuser und Beiwerk nach Tiefe gemischt zeichnen. */
+/** Grundrisse: Straße, Anger, Haufendorf, Zeile, Streuhöfe. Jeder liefert Hausplätze und Wege. */
+const LAYOUTS = {
+  street(p, n, k) {
+    const t = span(p, -0.32, 0.32), bow = span(p, -3, 3), L = 5 + n * 1.5;
+    const at = (f) => [f * L, f * L * t + bow * (1 - f * f) - bow * 0.5];
+    const spots = [];
+    for (let i = 0; i < n; i++) { const [x, y] = at(-0.88 + (1.76 * (i + 0.5)) / n + span(p, -0.05, 0.05)); spots.push([x, y + (i % 2 ? 3.6 : -1.7) * k + span(p, -0.5, 0.5)]); }
+    return { spots, paths: [[at(-1.15), at(-0.4), at(0.4), at(1.15)]] };
+  },
+  green(p, n, k) {
+    const rx = 5.5 + n * 0.7, ry = (2.6 + n * 0.32) * k, a0 = p.rng() * TAU, out = p.rng() * TAU;
+    const spots = Array.from({ length: n }, (_, i) => { const a = a0 + ((i + span(p, -0.2, 0.2)) / n) * TAU * 0.92; return [Math.cos(a) * rx, Math.sin(a) * ry + 1]; });
+    return { spots, center: [0, 1.4], paths: [[[Math.cos(out) * rx * 0.3, 1.4], [Math.cos(out) * rx, Math.sin(out) * ry + 1], [Math.cos(out + 0.3) * rx * 1.7, Math.sin(out + 0.3) * ry * 1.8 + 1]]] };
+  },
+  heap(p, n, k) {
+    const s = p.rng() < 0.5 ? -1 : 1;
+    return { spots: plots(p, n, 4.5 + n * 0.95, (2.2 + n * 0.45) * k, 5.2, 2.6 * k), paths: [[[s * 3, 2], [s * 9, span(p, 1, 5)], [s * 15, span(p, -3, 7)]]] };
+  },
+  row(p, count, k) {
+    const n = Math.min(count, 4), s = p.rng() < 0.5 ? -1 : 1, L = 4 + n * 2.6, arc = span(p, 2.5, 7) * s;
+    const at = (f, d) => [f * L, arc * (1 - f * f) * 0.8 + d];
+    const spots = Array.from({ length: n }, (_, i) => at(n === 1 ? 0 : -0.9 + (1.8 * i) / (n - 1), span(p, -1.3, 1.3) * k));
+    return { spots, paths: [[at(-1.1, 1.6), at(-0.4, 1.9), at(0.4, 1.9), at(1.1, 1.6)]] };
+  },
+  farms(p, n, k) {
+    const spots = plots(p, Math.min(n, 4), 13, 6 * k, 9, 3.4 * k);
+    return { spots, paths: spots.slice(1).map((q, i) => [spots[i], [(q[0] + spots[i][0]) / 2 + span(p, -2, 2), (q[1] + spots[i][1]) / 2 + span(p, -1, 1.5)], q]) };
+  },
+};
+const LAYOUT_NAMES = ["street", "green", "heap", "heap", "row", "farms"];
+const LEAFY = Array.from({ length: 10 }, (_, i) => `tree_leaf_${i}`);
+
+/** Allgemeines Dorf: Grundriss wählen, dann Häuser und Beiwerk nach Tiefe gemischt zeichnen. */
 function hamlet(p, o) {
-  const n = o.n ?? 4 + Math.floor(p.rng() * 4);
-  if (o.tuft !== null) tufts(p, 0, 0.6, 15 + n * 0.7, 5.4 + n * 0.25, o.tuft);
-  const s = p.rng() < 0.5 ? -1 : 1;
-  path(p, [[-17 * s, span(p, 1, 4)], [-6 * s, span(p, -1, 2)], [4 * s, span(p, 0.5, 3)], [17 * s, span(p, -2, 3)]], 1.2, 1);
-  const spots = plots(p, n + 2, 13.5, 4.6, o.dx ?? 6, o.dy ?? 2.8);
-  const first = Math.floor(spots.length * 0.35);
-  spots.forEach(([x, y], i) => {
-    if (i === first && o.main) o.main(p, x, y);
-    else if (o.extras && (i === spots.length - 1 || i === 1)) EXTRAS[pick(p, o.extras)](p, x, y);
-    else o.house(p, x, y);
-  });
-  for (let i = 0; i < (o.trees ?? 2); i++) { const k = i % 2 ? 1 : -1; nature(p, pick(p, o.tree ?? ["tree_leaf_1", "tree_leaf_2"]), k * s * span(p, 14.5, 18), span(p, -1.5, 3.5), 4.6, 6.4); }
+  const n = o.n ?? pick(p, [2, 3, 3, 4, 4, 5, 6, 7, 9]), plan = LAYOUTS[pick(p, o.plans ?? LAYOUT_NAMES)](p, n, o.k ?? 1);
+  const rx = Math.max(...plan.spots.map((q) => Math.abs(q[0]))) + 5;
+  if (o.tuft !== null) tufts(p, 0, 0.6, rx * 0.9, 5.4, o.tuft);
+  for (const q of plan.paths) if (q.length > 2) path(p, q, span(p, 0.9, 1.4), 0.8);
+  const things = plan.spots.map(([x, y], i) => [y, () => o.house(p, x, y, i)]);
+  if (o.main && p.rng() < (o.mainP ?? 0.6)) { const i = Math.floor(p.rng() * things.length), [x, y] = plan.spots[i]; things[i] = [y, () => o.main(p, x, y)]; }
+  const clear = (x, y, dx, dy) => plan.spots.every((q) => Math.abs(q[0] - x) > dx || y - q[1] > dy || q[1] - y > dy * 0.8);
+  const scatter = (count, dx, dy, w, draw) => {
+    for (let t = 0; t < 14 && count > 0; t++) { const x = span(p, -w, w), y = span(p, -5, 7); if (clear(x, y, dx, dy)) { things.push([y, () => draw(x, y)]); count--; } }
+  };
+  if (plan.center) { const [x, y] = plan.center; things.push([y, () => (p.rng() < 0.5 ? well(p, x, y) : nature(p, pick(p, o.tree ?? LEAFY), x, y, 4.6, 6))]); }
+  scatter(Math.floor(p.rng() * 3), 3.8, 2.2, rx * 0.8, (x, y) => EXTRAS[pick(p, o.extras ?? ["wood"])](p, x, y));
+  scatter(o.trees ?? Math.floor(p.rng() * 5), 3.6, 3, rx + 2, (x, y) => { const h = span(p, 4.6, 7.4); (o.plant ?? ((a, b) => nature(p, pick(p, o.tree ?? LEAFY), a, b, h * 0.74, h)))(x, y, h); });
+  if (o.beast) scatter(o.beast.n, 3.4, 1.8, rx + 1, o.beast.draw);
+  things.sort((a, b) => a[0] - b[0]).forEach((t) => t[1]());
+  return { rx };
 }
 
 function villageMen(p) {
@@ -123,34 +160,51 @@ function villageMen(p) {
 function villageShire(p) {
   const doors = [T.DOOR, T.ROOF_R, T.ROOF_B, T.GOLD_D];
   hamlet(p, {
-    n: 3 + Math.floor(p.rng() * 2), dx: 8, dy: 3.6, extras: ["garden", "hay", "well"], trees: 3,
+    n: pick(p, [2, 3, 3, 4, 5]), k: 1.35, plans: ["heap", "farms", "row", "green"], mainP: 0.16, extras: ["garden", "hay", "well"],
     house: (q, x, y) => hobbitHole(q, x, y, span(q, 7, 9), span(q, 3.8, 4.7), { door: pick(q, doors), chimney: q.rng() < 0.6, wins: q.rng() < 0.5 ? [-1, 1] : [q.rng() < 0.5 ? -1 : 1] }),
-    main: p.rng() < 0.3 ? windmill : undefined,
+    main: windmill,
   });
 }
 function villageGondor(p) {
   hamlet(p, {
-    extras: ["well", "garden", "wood"], tree: ["tree_pine_1", "tree_leaf_1"],
+    extras: ["well", "garden", "wood"], tree: ["tree_pine_1", "tree_pine_4", ...LEAFY.slice(0, 4)],
     house: (q, x, y) => cot(q, x, y, span(q, 4.2, 5.6), span(q, 2.4, 3.2), q.rng() < 0.75 ? MAT.white : MAT.stone, q.rng() < 0.75 ? ROOF.blue : ROOF.dark, { rh: span(q, 1.7, 2.3), gable: q.rng() < 0.35, chimney: q.rng() < 0.35 }),
     main: (q, x, y) => { const f = q.rng() < 0.5; tower(q, x, y, 3.2, span(q, 7, 9.5), MAT.white, f ? { flag: T.WHITE, door: true } : { roof: ROOF.blue, roofH: 3.4, door: true }); },
   });
 }
 function villageRohan(p) {
-  const pal = p.rng() < 0.55;
-  if (pal) fence(p, -14, 14, -3.6, 1.8);
+  const pal = p.rng() < 0.3, herd = p.rng();
+  if (pal) { // Palisade im Bogen, mal von Westen, mal von Osten
+    const a0 = span(p, 2.7, 3.5), a1 = a0 + span(p, 1.6, 3.2);
+    palisade(p, Array.from({ length: 9 }, (_, i) => { const a = lerp(a0, a1, i / 8); return [Math.cos(a) * 14, Math.sin(a) * 6.4 + 1]; }), 1.7);
+  }
   hamlet(p, {
-    extras: ["hay", "wood", "hay"], trees: pal ? 0 : 1,
+    extras: ["hay", "wood", "hay"], trees: pal ? 0 : Math.floor(p.rng() * 3), beast: herd < 0.3 ? { n: 1 + Math.floor(p.rng() * 3), draw: (x, y) => horse(p, x, y, pick(p, COATS)) } : null,
     house: (q, x, y) => cot(q, x, y, span(q, 4.4, 5.8), span(q, 1.6, 2), MAT.wood, ROOF.thatch, { rh: span(q, 2.6, 3.2), gable: q.rng() < 0.4, chimney: false }),
     main: (q, x, y) => {
       cot(q, x, y, 8.6, 2.4, MAT.wood, ROOF.thatch, { rh: 3.8, gable: q.rng() < 0.5 });
       for (const k of [-1, 1]) line(q, 12, T.GOLD, [[x, y - 6.2], [x + k * 0.8, y - 7.3], [x + k * 1.5, y - 7.2]], 0.32, 0.12); // gekreuzte Pferdeköpfe
     },
   });
-  p.group(); // Koppel mit Pferden
-  const kx = p.rng() < 0.5 ? -11 : 11;
-  for (let i = 0; i < 2; i++) horse(p, kx + i * 3.4 - 1.7, 6.4 + i * 0.5, i ? T.BARK : T.WHITE);
-  fence(p, kx - 5, kx + 5, 7.8, 1.1);
+  if (herd > 0.72) { // Koppel, mal links, mal rechts, mit unterschiedlich vielen Pferden
+    const kx = (p.rng() < 0.5 ? -1 : 1) * span(p, 6, 13), w = span(p, 3.4, 6), n = 1 + Math.floor(p.rng() * 4);
+    for (let i = 0; i < n; i++) horse(p, kx + lerp(-w, w, (i + 0.5) / n) * 0.8, 7 + span(p, -0.6, 0.7), pick(p, COATS));
+    const t = span(p, -0.18, 0.18), end = span(p, -3.4, -1.2);
+    palisade(p, [[kx - w - 1, 8 + end - w * t], [kx - w, 8.5 - w * t], [kx, 8.9], [kx + w, 8.5 + w * t], [kx + w + 1.2, 8 + end + w * t]], 1, 1.7);
+  }
 }
+/** Pfahlreihe entlang eines Linienzugs, dicht als Palisade oder weit als Koppelzaun mit Latten. */
+function palisade(p, pts, h, gap = 0.75) {
+  p.group(); const c = chaikin(pts, 1, false);
+  if (gap > 1) for (const f of [0.4, 0.8]) line(p, 0, T.BARK_L, c.map(([x, y]) => [x, y - h * f]), 0.18);
+  let left = 0;
+  for (let i = 1; i < c.length; i++) {
+    const [a, b] = [c[i - 1], c[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (; left < len; left += gap) { const x = lerp(a[0], b[0], left / len), y = lerp(a[1], b[1], left / len), k = h * span(p, 0.85, 1.12); shape(p, 1, T.BARK_L, [[x - 0.16, y], [x - 0.15, y - k], [x, y - k - 0.25], [x + 0.15, y - k], [x + 0.16, y]], 0.09); }
+    left -= len;
+  }
+}
+const COATS = [T.BARK, T.BARK, T.BARK_L, T.BARK_D, T.WHITE, T.ROCK_L, T.THATCH_D];
 function horse(p, x, y, tone) {
   p.group(); const s = p.rng() < 0.5 ? -1 : 1, q = (a, b) => [x + a * s, y + b];
   for (const a of [-0.85, -0.5, 0.55, 0.85]) p.add(0, T.INK, rect(x + a * s - 0.11, y - 0.95, x + a * s + 0.11, y));
@@ -170,11 +224,10 @@ function palm(p, x, y, h = 6) { nature(p, "tree_jungle_1", x, y, h * 0.75, h); }
 function villageHarad(p) {
   const dome = pick(p, [ROOF.red, ROOF.blue, ROOF.gold, ROOF.red]);
   hamlet(p, {
-    tuft: null, dx: 6.2, trees: 0, extras: ["well"],
+    tuft: null, k: 1.15, trees: Math.floor(p.rng() * 5), extras: ["well", "wood"], plant: (x, y, h) => palm(p, x, y, h),
     house: (q, x, y) => adobe(q, x, y, span(q, 4, 6), span(q, 2.2, 3.8), { dome: q.rng() < 0.22 ? dome : null, awning: q.rng() < 0.3 ? pick(q, [T.ROOF_R, T.ROOF_B, T.GOLD]) : null }),
     main: (q, x, y) => { if (q.rng() < 0.4) tower(q, x + 4.4, y - 0.4, 1.7, 8.4, MAT.sand, { roof: dome, dome: true, roofH: 1.5, win: 2 }); adobe(q, x, y, 7, 4, { dome }); },
   });
-  for (let i = 0; i < 2 + (p.rng() < 0.4 ? 1 : 0); i++) palm(p, [-16, 15.4, -10][i], [1.6, 3, 6][i] + span(p, -1, 1), span(p, 5.6, 8));
 }
 function yurt(p, x, y, w, tone, dark) {
   p.group(); const e = w / 2, h = w * 0.36;
@@ -188,72 +241,10 @@ function yurt(p, x, y, w, tone, dark) {
 function villageRhun(p) {
   const c = pick(p, [[T.ROOF_R, T.ROOF_RD], [T.GOLD, T.GOLD_D], [T.ROOF_B, T.ROOF_BD]]);
   hamlet(p, {
-    tuft: T.THATCH_D, extras: ["wood", "hay"], trees: 0,
+    tuft: T.THATCH_D, extras: ["wood", "hay"], trees: 0, plans: ["green", "heap", "farms", "heap"], beast: { n: Math.floor(p.rng() * 4), draw: (x, y) => horse(p, x, y, pick(p, COATS)) },
     house: (q, x, y) => yurt(q, x, y, span(q, 4.6, 6), ...(q.rng() < 0.7 ? c : [T.THATCH, T.THATCH_D])),
     main: (q, x, y) => { yurt(q, x, y, 8, ...c); q.group(); q.add(0, T.INK, rect(x - 0.08, y - 9.4, x + 0.08, y - 5.6)); shape(q, 0, c[0], [[x, y - 9.4], [x + 2.6, y - 9], [x + 1.7, y - 8.5], [x + 2.6, y - 8], [x, y - 7.8]], 0.12); },
   });
-  horse(p, span(p, -14, -9), 6, T.BARK); if (p.rng() < 0.6) horse(p, span(p, 9, 14), 5.4, T.BARK_D);
-}
-
-// ---------------------------------------------------------------------------------------------- Felder
-const FIELD_FX = fx({ a: 0.62, feather: 0.5 }); // Lasur: Das Gelände scheint durch, der Rand läuft aus
-/** Parzelle als schräges Viereck mit Furchen; f(u, v) liefert Punkte im Feld. */
-function parcel(p, c, tone, rows, crop) {
-  p.group();
-  const at = (u, v) => [lerp(lerp(c[0][0], c[1][0], u), lerp(c[3][0], c[2][0], u), v), lerp(lerp(c[0][1], c[1][1], u), lerp(c[3][1], c[2][1], u), v)];
-  const edge = []; // von Hand gezogen: kein Rand ist ganz gerade
-  c.forEach((a, i) => {
-    const b = c[(i + 1) % 4], n = 4;
-    for (let k = 0; k < n; k++) edge.push([lerp(a[0], b[0], k / n) + (p.rng() - 0.5) * 0.7, lerp(a[1], b[1], k / n) + (p.rng() - 0.5) * 0.6]);
-  });
-  p.add(1, tone, edge, FIELD_FX);
-  for (let r = 0; r < rows; r++) {
-    const v = (r + 0.5) / rows;
-    line(p, 2, T.HATCH, [at(0.03 + p.rng() * 0.06, v), at(0.5, v + 0.02), at(0.97 - p.rng() * 0.06, v)], 0.13, 0.07);
-    if (crop) crop(at, v, r);
-  }
-  return at;
-}
-function fields(p) {
-  const tilt = span(p, -0.2, 0.2), skew = span(p, -0.6, 0.6), n = 2 + Math.floor(p.rng() * 2), w = 30 / n;
-  const rot = ([x, y]) => [x - y * skew, y * 0.8 + x * tilt];
-  let last = -1;
-  for (let i = 0; i < n; i++) for (const row of p.rng() < 0.55 ? [0, 1] : [2]) {
-    const y0 = row === 1 ? 0.5 : -7, y1 = row === 0 ? -0.5 : 7, x0 = -15 + i * w + 0.4, x1 = -15 + (i + 1) * w - 0.4;
-    let k = Math.floor(p.rng() * 4); if (k === last) k = (k + 1) % 4; last = k;
-    const tone = [T.THATCH, T.GRASS, T.EARTH, T.GRASS_L][k];
-    const rows = Math.max(4, Math.round((y1 - y0) / 1.5));
-    parcel(p, [rot([x0, y0]), rot([x1, y0]), rot([x1, y1]), rot([x0, y1])], tone, rows, (at, v) => {
-      const m = Math.round((x1 - x0) * (k === 2 ? 0.7 : 1.1));
-      for (let j = 0; j < m; j++) {
-        const [gx, gy] = at((j + 0.3 + p.rng() * 0.4) / m, v);
-        if (k === 0) p.add(3, j % 3 ? T.THATCH_D : T.GOLD, stroke(gx, gy + 0.2, gx + 0.15, gy - 0.75, 0.16, 0.06));
-        else if (k === 2) p.add(3, T.LEAF_M, oval(gx, gy, 0.26, 0.2, 6));
-        else p.add(3, k === 1 ? T.LEAF_D : T.GRASS, stroke(gx, gy + 0.15, gx + 0.1, gy - 0.5, 0.18, 0.05));
-      }
-    });
-  }
-  // Hecke, Heuhaufen, Vogelscheuche
-  p.group();
-  for (let i = 0; i < 9; i++) { if (p.rng() < 0.45) continue; const [hx, hy] = rot([-15 + i * 3.8, 8]); shape(p, 0, T.LEAF_M, blob(hx, hy, 1.5, 0.9, 9, p.rng, 0.12), 0.18); p.add(2, T.LEAF_L, blob(hx - 0.4, hy - 0.3, 0.6, 0.3, 7, p.rng, 0.15)); }
-  const e = p.rng();
-  if (e < 0.4) { haystack(p, -4, 2, 1); haystack(p, -0.6, 3, 0.85); } else if (e < 0.65) {
-    p.group(); p.add(0, T.BARK_D, rect(4.9, -3.6, 5.1, 1)); p.add(0, T.BARK_D, rect(3.6, -2.7, 6.4, -2.45)); shape(p, 1, T.ROOF_R, [[4.2, -2.9], [5.8, -2.9], [6, -1], [4, -1]], 0.13); shape(p, 1, T.THATCH, oval(5, -3.5, 0.5, 0.55, 9), 0.12); shape(p, 3, T.BARK, [[4.1, -3.8], [5, -5], [5.9, -3.8]], 0.12);
-  }
-}
-function vineyard(p) {
-  const s = span(p, -0.18, 0.18), rows = 5;
-  p.group(); p.add(0, T.EARTH, chaikin([[-13, -5.4], [12, -5.4 + s * 6], [14, 5.4 + s * 6], [-14.5, 5.6]], 1), FIELD_FX);
-  for (let r = 0; r < rows; r++) {
-    p.group(); const y = -4 + r * 2.3;
-    p.add(0, T.SHADOW, ribbon([[-12.6, y + 0.3], [12.8, y + 0.3 + s * 6]], 0.7, 0.7));
-    for (let i = 0; i < 12; i++) {
-      const x = -12 + i * 2.2 + span(p, -0.2, 0.2), yy = y + ((x + 12) / 25) * s * 6;
-      p.add(1, T.BARK_D, rect(x - 0.1, yy - 1.5, x + 0.1, yy + 0.2));
-      const b = blob(x, yy - 1.1, 1.05, 0.72, 8, p.rng, 0.16); p.add(2, T.INK, offset(b, 0.16)); p.add(3, i % 3 ? T.LEAF_M : T.LEAF_Y, b); p.add(4, T.LEAF_L, blob(x - 0.3, yy - 1.4, 0.4, 0.22, 6, p.rng, 0.2));
-      if (p.rng() < 0.55) for (const [a, c] of [[0, 0], [0.26, 0], [0.13, 0.24]]) p.add(5, T.ROOF_RD, oval(x + a, yy - 0.95 + c, 0.16, 0.16, 6));
-    }
-  }
 }
 
 // ---------------------------------------------------------------------------------------------- Sumpf, Sand, Eis
@@ -291,17 +282,32 @@ function marshFallen(p, v) {
   for (const lx of [-8.4, 8.8]) { if (p.rng() < 0.6) continue; p.add(2, T.MIST, oval(lx, -2.6, 1.7, 1.9, 14)); p.add(3, T.GHOST, [[lx - 0.4, -1.8], [lx + 0.1, -3.7], [lx + 0.45, -1.8], [lx, -1.4]]); }
   reeds(p, -11, 1.6, 5, 2.8); reeds(p, 11, 2, 4, 2.4);
 }
-function dune(p) {
-  const n = 1 + Math.floor(p.rng() * 3);
-  for (let i = 0; i < n; i++) {
-    p.group(); const w = span(p, 14, 23) / (i ? 1.6 : 1), h = w * span(p, 0.13, 0.2), x = i ? span(p, -9, 9) : 0, y = i * 2.8 - 1, s = 1, c = x + w * span(p, -0.1, 0.22);
-    const crest = chaikin([[x - w * 0.62, y], [x - w * 0.25, y - h * 0.55], [c, y - h], [x + w * 0.38, y - h * 0.35], [x + w * 0.6, y]], 2, false);
-    p.add(0, T.SAND, crest.concat([[x + w * 0.2, y + h * 0.28], [x - w * 0.3, y + h * 0.3]]));
-    p.add(1, T.SAND_D, chaikin([[c, y - h], [x + w * 0.38, y - h * 0.35], [x + w * 0.6, y], [x + w * 0.3, y + h * 0.2], [c + w * 0.1 * s, y - h * 0.15], [c - w * 0.03, y - h * 0.5]], 1));
-    p.add(2, T.HATCH, ribbon(crest, 0.12, 0.2));
-    for (let k = 0; k < 3; k++) { const f = 0.25 + k * 0.24; line(p, 2, T.SAND_D, chaikin([[x - w * 0.42 + k, y - h * (0.32 - f * 0.4)], [x - w * 0.2, y - h * (0.42 - f * 0.4)], [x, y - h * (0.28 - f * 0.4)]], 1, false), 0.16, 0.05); }
+/** Dünen liegen auf Sand, der in den der Nachbarn übergeht. Der Wind dreht sich langsam übers Land. */
+function dune(p, _, o) {
+  p.bed = true; p.group(); p.add(0, T.SAND, chaikin(blob(0, 0.4, span(p, 17, 27), span(p, 7, 12), 15, p.rng, 0.2), 1), DUNE_BED);
+  const wind = Math.sin(o.x * 0.0061 + o.y * 0.0043) * 0.4 + Math.sin(o.x * 0.013 - o.y * 0.009) * 0.25;
+  const turn = (pts, x, y) => pts.map(([a, b]) => [x + a, y + b + a * wind * 0.55]);
+  const kind = p.rng();
+  const ripples = (x, y, w, n) => { for (let k = 0; k < n; k++) { const l = w * span(p, 0.3, 0.6), u = span(p, -0.4, 0.4) * w, v = (k - n / 2) * 1.5; line(p, 3, T.SAND_D, chaikin(turn([[u - l, v], [u - l * 0.3, v - 0.55], [u + l * 0.3, v + 0.15], [u + l, v - 0.3]], x, y), 1, false), 0.2, 0.06); } };
+  if (kind < 0.3) { ripples(0, 0, span(p, 9, 15), 3 + Math.floor(p.rng() * 4)); return; } // flacher Sand, nur Riffeln
+  if (kind < 0.55) { // langer Kamm in Schlangenlinie
+    p.group(); const w = span(p, 12, 18), h = span(p, 1.6, 3), ph = p.rng() * TAU, f = span(p, 2.4, 4.4);
+    const top = Array.from({ length: 13 }, (_, i) => { const u = i / 12, e = Math.sin(u * Math.PI); return [lerp(-w, w, u), Math.sin(u * f + ph) * 1.7 - h * e * (0.7 + 0.3 * Math.sin(u * 9 + ph))]; });
+    const low = top.map(([x, y], i) => [x, y + (h * 0.95 + Math.sin(i * 1.3 + ph) * 0.35) * Math.sin((i / 12) * Math.PI) + 0.05]).reverse();
+    p.add(1, T.SAND_D, turn(chaikin(top, 1, false).concat(chaikin(low, 1, false)), 0, 0), DUNE_SLIP); p.add(2, T.HATCH, ribbon(turn(chaikin(top, 1, false), 0, 0), 0.14, 0.18));
+    ripples(0, h * 0.5 + 2, w * 0.6, 2); return;
+  }
+  const n = 1 + Math.floor(p.rng() * 4); // Sicheldünen, verschieden groß und locker gestreut
+  for (const [x, y] of plots(p, n, 12, 5, 7, 2.6)) {
+    p.group(); const w = span(p, 3.4, 8.5), h = w * span(p, 0.24, 0.4), c = span(p, -0.25, 0.3) * w;
+    const crest = chaikin([[-w, 0.5], [-w * 0.55, -h * 0.55], [c, -h], [w * 0.55, -h * 0.5], [w, 0.7]], 2, false);
+    p.add(0, T.SAND, turn(crest.concat([[w * 0.4, h * 0.25], [-w * 0.45, h * 0.2]]), x, y), DUNE_SLIP);
+    p.add(1, T.SAND_D, turn(chaikin([[c, -h], [w * 0.55, -h * 0.5], [w, 0.7], [w * 0.5, h * 0.05], [c + w * 0.12, h * 0.12], [c - w * 0.12, -h * 0.3]], 2), x, y), DUNE_SLIP);
+    p.add(2, T.HATCH, ribbon(turn(crest, x, y), 0.1, 0.2)); if (p.rng() < 0.6) ripples(x - w * 0.3, y + h * 0.5 + 0.8, w * 0.5, 2);
   }
 }
+const DUNE_BED = fx({ soft: true, a: 0.6 });
+const DUNE_SLIP = fx({ a: 0.85, feather: 0.4 });
 function iceFloe(p) {
   const n = 2 + Math.floor(p.rng() * 3);
   for (let i = 0; i < n; i++) {
@@ -313,31 +319,51 @@ function iceFloe(p) {
   }
 }
 function oasis(p) {
-  tufts(p, 0, 1, 14, 5); const ring = chaikin(blob(0, 1, 8.4, 2.5, 13, p.rng, 0.12), 2);
-  water(p, ring, 0, 1, 8, 2.3);
-  for (const [x, y, h] of [[-9, 0, 9], [-5.6, -1.2, 7], [7.4, -0.6, 8.4], [10.4, 1.6, 6.6]]) if (p.rng() < 0.85) palm(p, x + span(p, -1, 1), y, h);
+  tufts(p, 0, 1, 14, 5); const rx = span(p, 4.6, 9), ry = rx * span(p, 0.26, 0.42), ring = chaikin(blob(0, 1, rx, ry, 11, p.rng, 0.24), 2);
+  water(p, ring, 0, 1, rx * 0.95, ry * 0.9);
+  const palms = Array.from({ length: 2 + Math.floor(p.rng() * 6) }, () => { const a = span(p, 2.7, 6.7); return [Math.cos(a) * (rx + span(p, 1, 3)), 1 + Math.sin(a) * (ry + span(p, 0.6, 1.6)), span(p, 5.4, 9.4)]; });
+  for (const [x, y, h] of palms.sort((a, b) => a[1] - b[1])) palm(p, x, y, h);
   nature(p, "bush_1", -4, 5, 3.6, 3); if (p.rng() < 0.5) { p.group(); const x = 3; shape(p, 0, pick(p, [T.ROOF_R, T.ROOF_B, T.WHITE]), [[x - 2.6, 6], [x, 2.6], [x + 2.6, 6]], 0.18); p.add(2, T.INK, [[x - 0.6, 6], [x, 3.6], [x + 0.6, 6]]); }
   reeds(p, 7.6, 3.2, 4, 2.2);
 }
 
 // ---------------------------------------------------------------------------------------------- Mordor
+/** Spalte im Boden: läuft in jede Richtung, verzweigt sich, glüht manchmal. */
 function crack(p) {
-  const pts = [[-13, span(p, -2, 2)]]; for (let i = 1; i <= 7; i++) pts.push([-13 + i * 3.7, span(p, -2.6, 2.6)]);
-  const lava = p.rng() < 0.65, rib = (q, w) => {
-    const d = q.map((_, i) => w * Math.sin((i / (q.length - 1)) * Math.PI));
-    return [...q.map(([x, y], i) => [x, y - d[i]]), ...q.map(([x, y], i) => [x, y + d[i]]).reverse()];
+  const lava = p.rng() < 0.6, L = span(p, 9, 19), a0 = p.rng() * TAU, n = 6 + Math.floor(p.rng() * 5);
+  const run = (x, y, a, len, steps) => {
+    const pts = [[x, y]];
+    for (let i = 0; i < steps; i++) { a += (i % 2 ? 1 : -1) * span(p, 0.35, 1.15); x += (Math.cos(a) * len) / steps; y += (Math.sin(a) * len * 0.6) / steps; pts.push([x, y]); }
+    return pts;
   };
-  p.group(); if (lava) p.add(0, T.GLOW, rib(pts, 2.2)); p.add(1, T.ASH, rib(pts, 1.5)); p.add(2, T.INK, rib(pts, 1.05)); if (lava) { p.add(3, T.LAVA, rib(pts, 0.6)); p.add(4, T.LAVA_H, rib(pts, 0.24)); }
-  for (let i = 1; i < 7; i++) if (p.rng() < 0.75) { const [x, y] = pts[i], s = i % 2 ? 1 : -1, q = [[x, y], [x + span(p, 0.4, 1.8), y + s * 1.8], [x + span(p, -0.6, 2.4), y + s * span(p, 2.8, 4.6)]]; line(p, 2, T.INK, q, 0.75, 0.1); if (lava) line(p, 3, T.LAVA, q.slice(0, 2), 0.3, 0.06); }
+  const main = run(-Math.cos(a0) * L * 0.8, -Math.sin(a0) * L * 0.5, a0, L * 1.8, n), arms = [];
+  for (let i = 1; i < n; i++) if (p.rng() < 0.45) arms.push(run(...main[i], a0 + (p.rng() < 0.5 ? -1 : 1) * span(p, 0.7, 1.3), span(p, 3, 7), 3));
+  const rib = (q, w) => {
+    const d = q.map((_, i) => w * (0.25 + 0.75 * Math.sin((i / (q.length - 1)) * Math.PI)));
+    const at = (s) => q.map(([x, y], i) => { const [ax, ay] = q[Math.max(0, i - 1)], [bx, by] = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(bx - ax, by - ay) || 1; return [x - ((by - ay) / l) * d[i] * s, y + ((bx - ax) / l) * d[i] * s]; });
+    return at(1).concat(at(-1).reverse());
+  };
+  p.group(); const w = span(p, 0.4, 0.68);
+  if (lava) p.add(0, T.GLOW, rib(main, 2.6 * w));
+  p.add(1, T.ASH, rib(main, 1.35 * w)); p.add(2, T.INK, rib(main, 0.95 * w));
+  for (const q of arms) line(p, 2, T.INK, q, 0.8 * w, 0.1);
+  if (lava) { p.add(3, T.LAVA, rib(main, 0.52 * w)); p.add(4, T.LAVA_H, rib(main, 0.2 * w)); for (const q of arms) if (p.rng() < 0.6) line(p, 3, T.LAVA, q.slice(0, 3), 0.34 * w, 0.06); }
 }
+/** Grube: unregelmäßiger Krater, mal mit Lava, mal Aschekegel, selten mit Förderkran. */
 function pit(p) {
-  p.group(); const r = chaikin(blob(0, 0, 11, 4.4, 13, p.rng, 0.14), 1), lava = p.rng() < 0.55;
-  p.add(0, T.SHADOW, offset(r, 1)); shape(p, 1, T.ASH, r, 0.3); const at = (k, d) => r.map(([x, y]) => [x * k, y * k + d]);
-  p.add(3, T.MORD_M, at(0.84, 0.3)); p.add(4, T.MORD_D, at(0.7, 0.5)); if (lava) { p.add(5, T.LAVA, at(0.44, 0.7)); p.add(6, T.LAVA_H, at(0.24, 0.7)); } else p.add(5, T.INK, at(0.46, 0.7));
-  for (let i = 0; i < 6; i++) { const a = span(p, 0.2, 2.9); line(p, 5, T.HATCH, [[Math.cos(a) * 9.2, Math.sin(a) * 3.6], [Math.cos(a) * 6.8, Math.sin(a) * 2.6 + 0.4]], 0.28, 0.1); }
-  if (p.rng() < 0.6) { p.group(); for (const [a, b] of [[7.4, -6.8], [7.4, 0.6]]) p.add(0, T.INK, rect(a - 0.25, b, a + 0.25, 0.8)); line(p, 0, T.INK, [[7.8, -6.4], [1.6, -5.2]], 0.45); line(p, 0, T.HATCH, [[1.8, -5.2], [1.8, -0.6]], 0.14); shape(p, 1, T.BARK, rect(1.1, -0.8, 2.5, 0.4), 0.13); } // Förderkran
-  smoke(p, -2, -1.4, 1.2);
+  p.group(); const rx = span(p, 5, 12.5), ry = rx * span(p, 0.34, 0.5), r = chaikin(blob(0, 0, rx, ry, 11, p.rng, 0.24, p.rng()), 1), lava = p.rng() < 0.45;
+  const dx = span(p, -0.12, 0.12) * rx, at = (k, d) => r.map(([x, y]) => [x * k + dx * (1 - k), y * k + d]);
+  p.add(0, T.ASH, offset(r, 1.4), PIT_RIM); shape(p, 1, T.ASH, r, 0.2);
+  p.add(3, T.MORD_M, at(0.84, 0.3)); p.add(4, T.MORD_D, at(0.68, 0.5)); if (lava) { p.add(5, T.LAVA, at(0.42, 0.7)); p.add(6, T.LAVA_H, at(0.2, 0.7)); } else p.add(5, T.INK, at(0.44, 0.7));
+  for (let i = 0; i < 6; i++) { const a = span(p, 0.2, 2.9); line(p, 5, T.HATCH, [[Math.cos(a) * rx * 0.84, Math.sin(a) * ry * 0.82], [Math.cos(a) * rx * 0.62, Math.sin(a) * ry * 0.6 + 0.4]], 0.28, 0.1); }
+  if (p.rng() < 0.5) rubble(p, span(p, -0.6, 0.6) * rx, ry + 0.8, rx * 0.5, 3 + Math.floor(p.rng() * 4), MAT.dark);
+  if (p.rng() < 0.3) { // Förderkran
+    p.group(); const s = p.rng() < 0.5 ? -1 : 1, X = rx * 0.68 * s; p.add(0, T.INK, rect(X - 0.25, -6.8, X + 0.25, 0.8));
+    line(p, 0, T.INK, [[X + 0.4 * s, -6.4], [X - 5.8 * s, -5.2]], 0.45); line(p, 0, T.HATCH, [[X - 5.6 * s, -5.2], [X - 5.6 * s, -0.6]], 0.14); const k = X - 5.6 * s; shape(p, 1, T.BARK, rect(k - 0.7, -0.8, k + 0.7, 0.4), 0.13);
+  }
+  if (lava || p.rng() < 0.3) smoke(p, dx, -1.4, span(p, 0.7, 1.3));
 }
+const PIT_RIM = fx({ a: 0.6, feather: 1.6 });
 function orcCamp(p) {
   soil(p, 0, 0.8, 17, 6, T.ASH);
   p.group(); for (let i = 0; i < 11; i++) { const a = Math.PI + (i / 10) * Math.PI, x = Math.cos(a) * 16, y = Math.sin(a) * 5 + 0.6; shape(p, 0, T.BARK_D, [[x - 0.45, y], [x - 0.3 + span(p, -0.3, 0.3), y - span(p, 2.4, 3.6)], [x + 0.45, y]], 0.14); }
@@ -406,11 +432,30 @@ function angmarSpire(p) {
   rubble(p, 0, 1, 8, 6, MAT.dark);
   for (const [x, h, w] of [[-4.6, 10, 2.6], [4.8, 8.6, 2.4], [0, 17, 3.8]]) { p.group(); const hh = h * span(p, 0.85, 1.1), l = span(p, -0.8, 0.8), r = [[x - w, 1], [x - w * 0.55, -hh * 0.45], [x - w * 0.62, -hh * 0.5], [x + l, -hh], [x + w * 0.42, -hh * 0.52], [x + w * 0.62, -hh * 0.4], [x + w, 1]]; shape(p, 0, T.TOWER_M, r, 0.3); p.add(2, T.TOWER_D, clip(r, x + l, -hh, x + 0.2, 1)); p.add(3, T.SNOW_S, [[x + l, -hh], [x - w * 0.3, -hh * 0.72], [x, -hh * 0.76]]); for (const f of [0.2, 0.36]) p.add(4, T.GHOST, archRing(x - 0.3, -hh * f, 0.5, 1.2, true)); }
 }
+/** Elbenbauten: Turmpaar mit Brücke, Einzelturm, Halle mit Kuppel, kleine Stadt oder Säulenrund. */
 function elvenSpire(p) {
-  tufts(p, 0, 1, 11, 3.4); const h = span(p, 11, 15), s = p.rng() < 0.5 ? -1 : 1;
-  tower(p, -4.6 * s, 0, 2.3, h * 0.62, MAT.white, { roof: ROOF.blue, roofH: 3.4, pointed: true, lit: true, win: 2 }); if (p.rng() < 0.6) tower(p, 4.8 * s, 0.2, 2.1, h * 0.46, MAT.white, { roof: ROOF.blue, roofH: 3, pointed: true, lit: true, win: 1 });
-  tower(p, 0, 0.6, 3.4, h, MAT.white, { taper: 0.76, roof: ROOF.blue, roofH: 5, pointed: true, lit: true, door: true, win: 3 });
-  nature(p, "tree_leaf_1", -8.4, 2, 4.4, 6); nature(p, "tree_pine_1", 8.6, 2, 3.6, 6.8);
+  tufts(p, 0, 1, 11, 3.4); const kind = Math.floor(p.rng() * 5), s = p.rng() < 0.5 ? -1 : 1, roof = p.rng() < 0.75 ? ROOF.blue : ROOF.dark;
+  const spire = (x, y, w, h, o = {}) => tower(p, x, y, w, h, MAT.white, { taper: span(p, 0.7, 0.86), roof, roofH: w * span(p, 1.2, 2), pointed: true, lit: p.rng() < 0.6, win: Math.max(1, Math.round(h / 4.4)), ...o });
+  const hall = (x, y, w, h) => {
+    p.group(); shape(p, 0, T.WHITE, rect(x - w, y - h, x + w, y), 0.24); p.add(2, T.WHITE_D, rect(x + w * 0.4, y - h, x + w, y));
+    for (let i = 0; i < 3; i++) p.add(3, T.INK, archRing(x + (i - 1) * w * 0.58, y, w * 0.3, h * 0.72, true));
+    const d = domeRing(x, y - h, w * 0.8, w * 0.62, 14); shape(p, 4, roof.l, d, 0.22); p.add(6, roof.d, clip(d, x + w * 0.3, y - h * 3, x + w * 0.2, y)); p.add(6, T.GOLD, stroke(x, y - h - w * 0.6, x, y - h - w * 0.6 - 1.6, 0.3, 0.06));
+  };
+  if (kind === 0) {
+    const h = span(p, 8, 12), y = -h * span(p, 0.45, 0.62);
+    p.group(); shape(p, 0, T.WHITE, [[-3.4, y], [3.4, y], [3.4, y + 0.8], [0, y + 0.35], [-3.4, y + 0.8]], 0.2);
+    spire(-3.6 * s, 0, 2.2, h); spire(3.6 * s, 0.6, 2.6, h * span(p, 0.7, 1.25), { door: true });
+  } else if (kind === 1) { spire(0, 0.6, span(p, 3.2, 4.2), span(p, 13, 18), { door: true }); if (p.rng() < 0.5) hall(4.6 * s, 1.6, 2, 2); }
+  else if (kind === 2) { spire(-5 * s, -0.6, 2, span(p, 6, 10)); hall(0.6 * s, 0.8, span(p, 3.4, 4.6), span(p, 3.2, 4.2)); }
+  else if (kind === 3) {
+    for (const [x, y] of plots(p, 4 + Math.floor(p.rng() * 3), 8.5, 3, 3.4, 1.4)) if (p.rng() < 0.65) spire(x, y, span(p, 1.5, 2.6), span(p, 4, 11)); else cot(p, x, y, span(p, 3, 4), span(p, 1.8, 2.4), MAT.white, roof, { rh: 1.8 });
+  } else {
+    const n = 6 + Math.floor(p.rng() * 3);
+    p.group(); shape(p, 0, T.WHITE, oval(0, 0.6, 7, 2.3, 20), 0.22);
+    for (const a of Array.from({ length: n }, (_, i) => (i / n) * TAU + 0.3).sort((a, b) => Math.sin(a) - Math.sin(b))) { p.group(); column(p, Math.cos(a) * 6, 0.6 + Math.sin(a) * 1.7, 0.8, span(p, 4.6, 5.4)); }
+    spire(0, 0.6, 1.8, span(p, 7, 10));
+  }
+  for (let i = 0; i < Math.floor(p.rng() * 4); i++) { const h = span(p, 5, 7.5); nature(p, pick(p, ["tree_pine_1", ...LEAFY.slice(0, 5)]), (i % 2 ? 1 : -1) * span(p, 8, 11), span(p, 0, 3), h * 0.7, h); }
 }
 function spiderweb(p) {
   p.group(); const n = 9, r = 7.6, a0 = p.rng(), at = (i, d) => { const a = a0 + (i / n) * TAU; return [Math.cos(a) * r * d, Math.sin(a) * r * d * 0.92 - 4]; }, len = Array.from({ length: n + 1 }, () => span(p, 0.8, 1.15)); len[n] = len[0];
@@ -488,7 +533,7 @@ export function namedVillage(p, v, props) {
 const SMALL = [
   ["village_shire", villageShire, 0.74, 3], ["village_gondor", villageGondor, 0.74, 3], ["village_rohan", villageRohan, 0.74, 3],
   ["village_harad", villageHarad, 0.7, 3], ["village_rhun", villageRhun, 0.7, 3], ["village_", villageMen, 0.74, 3],
-  ["field_patch", fields, 0.95, 0], ["vineyard", vineyard, 0.8, 0],
+  ["field_patch", drawField, 1, 0], ["vineyard", drawField, 1, 0],
   ["marsh_fallen", marshFallen, 0.55, 0], ["marsh_", marsh, 0.62, 0], ["dune", dune, 1.45, 1], ["ice_floe", iceFloe, 0.9, 0], ["oasis", oasis, 0.6, 1],
   ["mordor_crack", crack, 0.8, 0], ["mordor_pit", pit, 0.62, 0], ["orc_camp", orcCamp, 0.6, 3],
   ["ruin_arnor", ruinArnor, 0.56, 3], ["ruin_elven", ruinElven, 0.58, 3], ["barrow_eriador", barrowEriador, 0.62, 3], ["barrow_rohan", barrowRohan, 0.55, 2],

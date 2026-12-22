@@ -64,7 +64,7 @@ export function shape(p, l, tone, ring, ink = INK) {
   p.add(l + 1, tone, ring);
 }
 
-export const line = (p, l, tone, pts, w0, w1 = w0) => p.add(l, tone, ribbon(pts, w0, w1));
+export const line = (p, l, tone, pts, w0, w1 = w0, f = null) => p.add(l, tone, ribbon(pts, w0, w1), f);
 
 // ---------------------------------------------------------------------------------------------- Baustoffe
 export const MAT = {
