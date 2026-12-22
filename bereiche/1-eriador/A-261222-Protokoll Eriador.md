@@ -6,41 +6,113 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| (ausfüllen) | | | |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | laufend | 100 % |
 
 ## Plan
 
-- Leitidee für den Bereich: (ausfüllen)
-- Vorgehen in Schritten: (ausfüllen)
+- **Leitidee für den Bereich:** Vom Behaglichen ins Verlassene und Ältere. Im Westen (Auenland, Bockland, Lindon) lebendiger, freundlicher Alltag, Gärten, Wege und Häfen. Nach Osten (Hügelgräberhöhen, Wetterberge, Trollhöhen, Eregion, Minhiriath) zunehmend leerer, verwitterter und unheimlicher, voller Spuren des gefallenen Nordkönigreichs Arnor, bis in die eisige Weite von Forochel und die Berge Angmars.
+- **Vorgehen in Schritten:**
+  1. Bestandsaufnahme auf der Karte (1× bis 10×) und im Schaukasten (`/bereich.html?area=eriador`) — erledigt.
+  2. Probe mit 6 Entdeckungen (je Stufe mindestens eine: 1× Stufe 1, 2× Stufe 2, 2× Stufe 3, 1× Stufe 4; inkl. vorhandenem Alten Weidenmann) und 1 überarbeitetem Streu-Element (`eriador-wiesenblumen` mit 8 echten Varianten). Prüfen, verbessern, drei Bilder an den Nutzer, auf Freigabe warten.
+  3. Paket A (Auenland, Bockland, Alter Wald, Hügelgräberhöhen) + Streu-Elemente `alter-wald-farne`, `hecken-und-gemuese`, `huegelgrab-menhire`.
+  4. Paket B (Bree, Mückenwassermoore, Wetterberge, Trollhöhen, Bruchtal) + Streu-Elemente `mueckenwasser-binsen`, `trollhoehen-steine`.
+  5. Paket C (Eregion, Dunland, Minhiriath, Lindon, Blaue Berge, Annúminas, Fornost, Angmar, Forochel) + Streu-Elemente `forochel-eisschollen`, `minhiriath-disteln`.
+  6. Eigene Zeichnungen in `places.js` für 5 Orte mit Standard-Zeichnung (`Forlond`, `Harlond (Lindon)`, `Michel Delving`, `Bywater`, `Bucklebury`).
+  7. Abschlussprüfung (`tools/bereiche.py pruefen eriador`, Schaukasten, Karte in Papier/Farbe/Nacht), Selbstbewertung und Bericht.
+- **Geplante Zusatzinhalte:**
+  - **6-teilige Spur („Flucht des Ringes durch Eriador“):** Bockenburger Fähre → Alter Weidenmann → Offenes Hügelgrab → Lager auf der Wetterspitze → Glorfindels Beryll an der Letzten Brücke → Flut an der Bruinen-Furt. Jeder Info-Text deutet auf die nächste Station.
+  - **3 Geheimnisse (Stufe 4):** `eriador-glorfindels-beryll`, `eriador-gildors-feuerstelle`, `eriador-bullenrasslers-keule`.
+  - **2 angereicherte Orte (`place`):** `Hobbiton` (Festbaum, Sandymans Mühlenrad, Bilbos Gartentor) und `Rivendell` (Ratsrund, Elbenlaternen, Elbenschmiede Andúrils).
+- **Verteilung nach Stufen:** Stufe 1: 5 · Stufe 2: 10 · Stufe 3: 13 · Stufe 4: 12 (gesamt 40). `days`: 6 Einträge. `canon: "frei"`: geplant 1–2 (höchstens 8).
+- **Grenzkontrolle:** Isengart, Furten des Isen und Helms Klamm liegen laut `web/js/areas/list.js` bereits im Bereich Gondor/Rohan und werden nicht angerührt. Bruchtal (3648, 1055) liegt in Eriador.
 
 | Geplante Entdeckung | Stufe | Quelle | gebaut? |
 |---|---|---|---|
-| (ausfüllen) | | | |
+| `eriador-schwanenschiff-lhun` | 1 | buch: HdR, Anhänge / Buch VI, Kap. 9 | nein |
+| `eriador-schiffswrack-forochel` | 1 | buch: HdR, Anhang A, I.iii | Probe |
+| `eriador-lossoth-lager` | 1 | buch: HdR, Anhang A, I.iii | nein |
+| `eriador-bruinen-flut` (`days: [26, 29]`) | 1 | buch/film: HdR, Buch I, Kap. 12 | nein |
+| `eriador-zwergenhallen-blaue-berge` | 1 | buch: HdR, Anhang A, III | nein |
+| `eriador-alter-weidenmann` | 2 | buch: HdR, Buch I, Kap. 6 (Bestand) | Probe |
+| `eriador-tom-bombadils-haus` | 2 | buch: HdR, Buch I, Kap. 7 | nein |
+| `eriador-bockenburger-faehre` | 2 | buch: HdR, Buch I, Kap. 5 | Probe (prüfen/feinjustieren) |
+| `eriador-waldlaufer-lager-gruenweg` | 2 | frei: passend zu Dúnedain-Wachen in HdR Anhang A | nein |
+| `eriador-schwarzer-reiter-hochweg` (`days: [1, 5]`) | 2 | buch/film: HdR, Buch I, Kap. 3 | nein |
+| `eriador-huenengrab-huegelgraeber` | 2 | buch: HdR, Buch I, Kap. 8 | nein |
+| `eriador-elbenschmiede-eregion` | 2 | buch: HdR, Buch II, Kap. 4 / Anhänge | nein |
+| `eriador-dunlaender-weiler` | 2 | buch: HdR, Anhang A / F | nein |
+| `eriador-nenuial-boot` | 2 | buch: HdR, Anhang A, I.iii (Annúminas/Nenuial) | nein |
+| `eriador-zerbrochene-bruecke-tharbad` | 2 | buch: HdR, Nachrichten aus Mittelerde | nein |
+| `eriador-dreiviertelstein` | 3 | buch: HdR, Prolog & Buch I, Kap. 3 | Probe |
+| `eriador-festbaum-hobbingen` (`place: "Hobbiton"`) | 3 | buch: HdR, Buch I, Kap. 1 | Probe |
+| `eriador-gruener-drache` (`place: "Bywater"`) | 3 | buch: HdR, Buch I, Kap. 2 | nein |
+| `eriador-bauernhof-maggot` | 3 | buch: HdR, Buch I, Kap. 4 | nein |
+| `eriador-hoher-hag` | 3 | buch: HdR, Buch I, Kap. 5–6 | nein |
+| `eriador-lichtung-freudenfeuer` | 3 | buch: HdR, Buch I, Kap. 6 | nein |
+| `eriador-pony-schild-bree` (`place: "Bree"`) | 3 | buch: HdR, Buch I, Kap. 9 | nein |
+| `eriador-mueckenwasser-huette` | 3 | buch: HdR, Buch I, Kap. 11 | nein |
+| `eriador-nazgul-lager-wetterspitze` (`days: [12, 16]`) | 3 | buch/film: HdR, Buch I, Kap. 11 | nein |
+| `eriador-ratsrund-bruchtal` (`place: "Rivendell"`) | 3 | buch: HdR, Buch II, Kap. 2 | nein |
+| `eriador-trollhoehle` | 3 | buch: Der Hobbit, Kap. 2 | nein |
+| `eriador-wachturm-amon-sul-vorposten` | 3 | buch: HdR, Anhang A, I.iii | nein |
+| `eriador-koenigsgruft-fornost` | 3 | buch: HdR, Anhang A, I.iii | nein |
+| `eriador-muehlenrad-sandyman` (`place: "Hobbiton"`) | 4 | buch: HdR, Buch I, Kap. 2 / VI, Kap. 8 | nein |
+| `eriador-bilbos-gartentor` (`place: "Hobbiton"`, `days: [0, 30]`) | 4 | buch: HdR, Buch I, Kap. 1–2 | nein |
+| `eriador-elbenlaternen-bruchtal` (`place: "Rivendell"`) | 4 | buch: HdR, Buch II, Kap. 1 | nein |
+| `eriador-elbenschmiede-anduril` (`place: "Rivendell"`, `days: [80, 96]`) | 4 | film/buch: HdR, Buch II, Kap. 3 | nein |
+| `eriador-crebain-schwarm-eregion` (`days: [105, 111]`) | 4 | buch/film: HdR, Buch II, Kap. 3 | nein |
+| `eriador-schwaene-schwanenfleet` | 4 | buch: HdR, Nachrichten aus Mittelerde | nein |
+| `eriador-glorfindels-beryll` (Geheimnis 1) | 4 | buch: HdR, Buch I, Kap. 12 | Probe |
+| `eriador-gildors-feuerstelle` (Geheimnis 2) | 4 | buch: HdR, Buch I, Kap. 3 | nein |
+| `eriador-bullenrasslers-keule` (Geheimnis 3) | 4 | buch: Der Hobbit, Kap. 1 / HdR Anhang B | nein |
+| `eriador-arveduis-eishoehle` | 4 | buch: HdR, Anhang A, I.iii | nein |
+| `eriador-angmar-rune-menhir` | 4 | buch: HdR, Anhang A, I.iii | nein |
+| `eriador-arnor-grenzstein-minhiriath` | 4 | frei: Grenzmarke Cardolans am alten Nordreich-Weg | nein |
 
 ## Verlauf
 
-Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
+### 2026-12-22 21:45 — Bestandsaufnahme und Plan
+- Worktree `LotRSimulation-eriador` (Branch `bereich/eriador`) geprüft, Pflichtdokumente gelesen, Kartenserver auf Port `8771` gestartet.
+- **Browser-Prüfung Ausgangszustand (1×–10×):** Bei 1×–3× sind Nord- und Mittel-Eriador, die Gegend zwischen Turmbergen und Auenland sowie zwischen Bree, Wetterspitze und Letzter Brücke noch sehr leer. Ab 5×–10× sind Hobbingen, Bree, Wetterspitze, die drei Steintrolle und Bruchtal bereits stark gezeichnet; der Alte Weidenmann wirkt in den spärlichen Einzelbäumen des Alten Walds noch etwas einsam. Schaukasten: `0 Fehler`, `0 Hinweise`, Konsole ohne Fehler.
+- Koordinaten aller 40 geplanten Punkte gegen `web/js/areas/list.js` und `.mapcache/web_vectors/ground.bin` geprüft (6 erste Treffer korrigiert, u. a. `lossoth-lager` auf Festland `(3040, 585)` und `arveduis-eishoehle` auf `(2820, 560)`).
 
-(ausfüllen)
+### 2026-12-22 21:55 — Probe gebaut, geprüft und überarbeitet
+- **Erste Fassung der Probe:** 6 Entdeckungen (`eriador-schiffswrack-forochel`, `eriador-alter-weidenmann` verfeinert, `eriador-bockenburger-faehre`, `eriador-dreiviertelstein`, `eriador-festbaum-hobbingen`, `eriador-glorfindels-beryll`) und das überarbeitete Streu-Element `eriador-wiesenblumen` (8 verschiedene Varianten).
+- **Befunde aus erster Browser-Prüfung:**
+  - Schaukasten: `Fehler: 0`, aber `Hinweise: 3` (Überschneidungen von `bockenburger-faehre` mit `Bucklebury`, `dreiviertelstein` mit `Bywater` und `glorfindels-beryll` mit `Last Bridge`).
+  - `glorfindels-beryll` war auf der Karte bei 9,4×/10× praktisch unsichtbar unter Brücke/Straße.
+  - Kontrastschwächen in *Papier* bei Wrack, Festbaum-Wimpeln, Dreiviertelstein und Beryll; Kronen von Weidenmann und Festbaum etwas kantig; `wiesenblumen` mit geraden Stielen; Konsole zeigte beim Stilwechsel *Papier* → *Farbe* einmal `DOMException` in `maplibre-gl.js:42`.
+- **Korrekturen der Probe:**
+  - Positionen nach `ground.bin` verschoben: `bockenburger-faehre` → `(3070, 1080)`, `dreiviertelstein` → `(3025, 1056)`, `glorfindels-beryll` → `(3512, 1045)` (östlich der Letzten Brücke, frei nördlich der Straße).
+  - Zeichnungen überarbeitet: kräftigere Hell-Dunkel-Werte für Sepia (*Papier*) an Wrack (dunkler Eichenrumpf, Schattenkante unter Schollen, weißer Bug), Dreiviertelstein (helle Sonnenseite vs. dunkle Schattenseite), Festbaum (weiche `chaikin`-Krone mit dunklem Unterlaub hinter hell/dunkel wechselnden Wimpeln), Glorfindels Beryll (dunkle Steinfuge hinter größerem Edelstein), Weidenmann (geschwungene Ranken), Bockenburger Fähre (steiniger Uferanschluss links) und alle 8 Varianten von `wiesenblumen` (geschwungene Stiele und Blattbasis).
+- **Zweite Browser-Prüfung:**
+  - Schaukasten: **`Fehler: 0`, `Hinweise: 0`**, Konsole fehlerfrei.
+  - Karte: `Wrack im Eis von Forochel` (4,5×), `Festbaum` und `Dreiviertelstein` (7,9×) sowie `Glorfindels Beryll` (9,4×, anklickbar) sitzen sauber und fügen sich gut ein.
+  - **Eigene Sichtung der Screenshots:** Bei 7,9× berührt die Beschriftung „Bockenburg“ noch leicht den unteren Teil der `Bockenburger Fähre` (`3070, 1080`) — wird im nächsten Schritt leicht flussabwärts nach `(3069, 1084)` gerückt. Im *Nacht*-Stil bleibt der Prahm der Fähre recht dunkel.
+- **Stand:** Drei Probe-Bilder an den Nutzer übergeben; warte auf Freigabe vor dem Ausbau der übrigen 34 Entdeckungen.
 
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
 |---|---|---|
-| (ausfüllen) | | |
+| Isengart / Furten des Isen / Helms Klamm aussparen | Liegen laut `list.js` östlich der Dunland-Grenze in Bereich 3 (Gondor/Rohan). | Dennoch eintragen hätte zu Überschneidungen mit dem Nachbarn geführt. |
+| Spur „Flucht des Ringes durch Eriador“ über 6 Stationen | Verbindet Bockland, Alter Wald, Hügelgräber, Wetterspitze, Letzte Brücke und Bruinen als rote Linie. | Eine reine Fornost/Angmar-Spur wäre für weniger Kenner weniger greifbar. |
+| Probe mit 6 Entdeckungen (5 neu + vorhandener Alter Weidenmann) und überarbeitetem `eriador-wiesenblumen` | So deckt die Probe exakt 6 Entdeckungen in allen 4 Stufen (1, 2, 3, 4) und 1 stark variiertes Streu-Element ab. | Zusätzlich ein zweites Streu-Element schon in der Probe hätte die Vorgabe „1 Streu-Element“ überschritten. |
+| Keine hex- oder rgb-Farbwerte, nur `TONE` und `p.rng()` | Vorgabe der Gemeinsamen Regeln; sorgt für einheitliche Federzeichnung auf Papier. | Feste Sepia- oder Goldwerte für einzelne Effekte. |
 
 ## Fehlschläge und Korrekturen
 
-(ausfüllen)
+- Erster Schnelltest auf `world_data.json` für Schlachten brach mit `KeyError: 'x'` ab — Feld heißt `pos_1x`. Korrigiert und abgefragt.
+- 6 erste Koordinaten lagen auf dem falschen Untergrund (`ground.bin`): `lossoth-lager` (Wasser statt Land), `gruener-drache`, `pony-schild-bree`, `bilbos-gartentor` (Straße statt Land), `bullenrasslers-keule` (Fluss statt Land), `arveduis-eishoehle` (Wasser statt Land). Alle auf passenden Untergrund verschoben bzw. für den nächsten Schritt vorgemerkt.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | (ausfüllen) |
-| `tools/bereiche.py pruefen eriador` | (ausfüllen) |
-| Auf der Karte angesehen: wie viele, welche Stile | (ausfüllen) |
-| Nicht geprüft | (ausfüllen) |
+| Schaukasten: Fehler / Hinweise | Probe: Fehler 0, Hinweise 0 (Abschluss offen: `(ausfüllen)`) |
+| `tools/bereiche.py pruefen eriador` | Probe: 2 eigene Dateien, keine Farb-/Zufallsfehler (Protokoll: 13 offene Endfelder) |
+| Auf der Karte angesehen: wie viele, welche Stile | Probe: alle 6 Entdeckungen + Streu-Element in Papier & Farbe (im Schaukasten auch Nacht) |
+| Nicht geprüft | iPad; übrige 34 Entdeckungen noch nicht gebaut |
 
 ## Selbstbewertung
 
@@ -59,4 +131,7 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 
 ## Wünsche an das Gemeinsame
 
-Was im Baukasten, in den Regeln oder in der Karte fehlt: (ausfüllen)
+Was im Baukasten, in den Regeln oder in der Karte fehlt:
+- Im Schaukasten (`/bereich.html`) wird von einem `SCATTER`-Eintrag nur 1 Variante als Vorschau gezeigt statt aller `variants` nebeneinander.
+- Beim Stilwechsel *Papier* → *Farbe* trat in der Konsole einmal `[object DOMException]` in `maplibre-gl.js:42` auf (Kern, außerhalb des Bereichs).
+- (ausfüllen)
