@@ -41,6 +41,15 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.16.0 (2026-12-22) Übersicht „Wer hat was gebaut?“
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Auf einen Blick sehen, welches Modell was gebaut hat.
+- **Warum:** Die Angaben lagen verteilt im Changelog, in vier Protokollen in verschiedenen Ordnern und in den Commits.
+- **Änderung:** Neue Seite `/modelle.html` auf dem Kartenserver, verlinkt im Schaukasten: Stand je Bereich, Arbeit nach Modell, Versionen der Grundlage, Protokolle zum Lesen. `tools/modelle.py` sammelt die Daten bei jedem Aufruf neu, auch aus den Ordnern der Bereiche. `web/server.py` hat dafür `/api/modelle` und `/api/protokoll/<bereich>`. Regeln und README ergänzt.
+- **Geprüft:** Seite in Desktop- und Handybreite, Angaben mit Commits, Protokollen und Changelog verglichen, unbekannte Bereiche liefern 404. `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+- **Offen:** Die Seite ist so genau wie die Protokolle. Welches Modell eine einzelne Entdeckung gezeichnet hat, zeigt sie nicht.
+
 ## v2.15.0 (2026-12-22) Schaukasten meldet verdeckte Entdeckungen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

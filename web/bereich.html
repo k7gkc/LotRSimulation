@@ -39,6 +39,7 @@ for (const a of AREAS) {
   if (a.id === area) link.setAttribute("aria-current", "page");
   nav.append(link);
 }
+nav.append(Object.assign(document.createElement("a"), { href: "/modelle.html", textContent: "Wer hat was gebaut?" }));
 
 function paint(canvas, parts, box, style, row) {
   const s = canvas.width = canvas.height = 300, c = canvas.getContext("2d");

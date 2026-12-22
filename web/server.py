@@ -352,7 +352,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             return
 
         # 1. Startseite
-        if raw_path in ("/", "/index.html", "/bereich.html"):
+        if raw_path in ("/", "/index.html", "/bereich.html", "/modelle.html"):
             target = _safe_join(_REAL_WEB_DIR, raw_path.lstrip("/") or "index.html")
             if not target:
                 self._send_error_clean(403, "Forbidden")
@@ -378,6 +378,19 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             self._send_response_bytes(
                 200, body, "application/json; charset=utf-8", "no-cache", is_gzip=use_gz, head_only=head_only
             )
+            return
+
+        if raw_path == "/api/modelle" or raw_path.startswith("/api/protokoll/"):
+            from tools import modelle
+
+            if raw_path == "/api/modelle":
+                body, mime = json.dumps(modelle.overview(), ensure_ascii=False), "application/json; charset=utf-8"
+            else:
+                body, mime = modelle.protocol(raw_path.rsplit("/", 1)[1]), "text/plain; charset=utf-8"
+            if body is None:
+                self._send_error_clean(404, "Not found")
+                return
+            self._send_response_bytes(200, body.encode("utf-8"), mime, "no-store", head_only=head_only)
             return
 
         if raw_path == "/api/world":

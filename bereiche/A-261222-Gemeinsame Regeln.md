@@ -80,6 +80,7 @@ Im Protokoll steht, **wer** gearbeitet hat, **wie** und **warum**. Es wird währ
 - Entscheidungen mit Grund und verworfener Alternative. Besonders: Was wurde weggelassen und warum?
 - Fehlschläge und Korrekturen gehören hinein. Sie kosten keine Punkte, verschwiegene schon.
 - Wechselt das Modell, etwa wegen eines Limits, bekommt es eine eigene Zeile mit dem Zeitpunkt der Übernahme.
+- Die Tabelle „Wer“ erscheint auf der Übersichtsseite. In „Anteil“ steht in wenigen Worten, was das Modell gebaut hat, zum Beispiel „Plan und Probe“. Endzeit bei jedem Commit nachtragen.
 - Zeiten und Zahlen nur, wenn sie bekannt sind. Sonst „unbekannt“.
 - Nicht in die Protokolle oder Zeichnungen der anderen Bereiche sehen, bevor die eigene Arbeit fertig ist. Die Beispiele aus dem Start sind ausgenommen.
 
