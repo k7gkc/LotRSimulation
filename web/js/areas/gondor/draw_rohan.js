@@ -46,11 +46,11 @@ export function rauros(p) {
 
 /** Scheiterhaufen der Uruk-hai am Waldrand, daneben der Grabhügel der Reiter mit ihren Speeren. */
 export function urukPyre(p) {
-  soil(p, -3, -0.4, 8.4, 3.2, T.ASH);
+  soil(p, -3, -0.4, 8.4, 3.2, T.EARTH);
   p.group();
   const heap = chaikin([[-8.6, 0.2], [-6.4, -2.8], [-3.6, -4.2], [-1, -2.8], [1.8, 0.2], [-2, 1], [-6, 0.9]], 1);
   shape(p, 0, T.TOWER_M, heap, 0.26);
-  for (let i = 0; i < 18; i++) { const x = -7.4 + p.rng() * 7.6, y = -0.2 - p.rng() * 2.6 * (1 - Math.abs(x + 3.6) / 5.6); line(p, 2, i % 3 ? T.TOWER_D : T.ASH, [[x - 0.9, y + (p.rng() - 0.5)], [x + 0.9, y + (p.rng() - 0.5)]], 0.34, 0.18); }
+  for (let i = 0; i < 18; i++) { const x = -7.4 + p.rng() * 7.6, y = -0.2 - p.rng() * 2.6 * (1 - Math.abs(x + 3.6) / 5.6); line(p, 2, i % 3 ? T.TOWER_D : T.HATCH, [[x - 0.9, y + (p.rng() - 0.5)], [x + 0.9, y + (p.rng() - 0.5)]], 0.34, 0.18); }
   for (let i = 0; i < 5; i++) p.add(3, i % 2 ? T.LAVA : T.GLOW, blob(-6 + p.rng() * 5, -0.6 - p.rng(), 0.28, 0.2, 7, p.rng, 0.3));
   p.group(); // Pfahl mit Helm, gebrochene Waffen
   line(p, 0, T.BARK, [[-3.4, -3.4], [-3, -8.2]], 0.4, 0.26);
@@ -78,9 +78,13 @@ export function elvenBrooch(p) {
   for (let i = 0; i < 30; i++) { // schwere Stiefel in zwei ungleichen Reihen, alle nach Westen
     const x = -11 + i * 0.76 + (p.rng() - 0.5) * 0.7, y = (i % 2 ? 0.9 : -0.8) + (p.rng() - 0.5) * 0.9 + Math.sin(x * 0.3) * 0.5;
     if (Math.abs(x) < 2.1) continue;
-    p.add(0, T.HILL_D, oval(x, y, 0.62, 0.34, 8)); p.add(0, T.HILL_D, oval(x + 0.82, y + 0.03, 0.28, 0.25, 6));
+    p.add(0, T.HATCH, oval(x, y, 0.62, 0.34, 8)); p.add(0, T.HATCH, oval(x + 0.82, y + 0.03, 0.28, 0.25, 6));
   }
   tufts(p, -6, -1.6, 3.4, 0.9); tufts(p, 7, 1.6, 3, 0.8); tufts(p, 0, 0.6, 2.4, 0.9, T.LEAF_M);
+  p.group(); // Weggeworfenes am Rand: ein zerbrochener Orkpfeil, eine leere Flasche
+  line(p, 0, T.INK, [[-9, 2.6], [-6.2, 1.9]], 0.26); line(p, 0, T.INK, [[-5.6, 2.3], [-4.2, 3]], 0.26, 0.12);
+  p.add(1, T.TOWER_D, [[-9.6, 2.8], [-8.8, 2.1], [-8.6, 2.9]]);
+  shape(p, 2, T.BARK, chaikin([[5.2, -2.3], [6.6, -2.9], [7.8, -2.2], [6.4, -1.5]], 2), 0.16); line(p, 4, T.BARK_D, [[5.3, -2.3], [4.4, -2.6]], 0.3);
   p.group(); // Die Spange liegt obenauf, in Tusche gefasst
   const leaf = chaikin([[-1.8, 0.3], [-0.6, -0.95], [0.8, -1.05], [2, -0.2], [0.7, 0.75], [-0.6, 0.75]], 2);
   shape(p, 0, T.WHITE, leaf, 0.45);
@@ -147,7 +151,7 @@ export function fordMound(p) {
 /** Kahlschlag vor Isengart: Stümpfe, Stapel, Sägebock und ein qualmender Meiler. */
 export function lumberYard(p) {
   soil(p, 0, -0.5, 19, 7.4, T.EARTH);
-  soil(p, 3, 0, 11, 4.2, T.ASH);
+  soil(p, 3, 0, 11, 4.2, T.HILL_D);
   for (const [x, y, k] of [[-14, -4, 1], [-9, -6, 0.8], [-2, -6.4, 1.1], [6, -5.6, 0.75], [13, -4.6, 0.95], [-16, 0.6, 0.85], [-11, -1.6, 1.15], [16, 0.4, 0.8], [-4.6, -2.4, 0.7], [9.6, -2.2, 1], [-8, 4.6, 0.9], [2.4, 5.6, 0.75], [13.4, 4, 1.05]]) stump(p, x, y, k);
   p.group(); // Meiler
   shape(p, 0, T.TOWER_M, domeRing(2, -0.6, 3.6, 3.4, 12), 0.24);
@@ -198,7 +202,7 @@ export function ent(p, x, y, s, carry = false) {
 
 /** Totenhügel vor Helms Klamm: aufgetürmte Steine über den Orks, ohne einen Halm. */
 export function deathDown(p) {
-  soil(p, 0, 0.4, 13, 4, T.ASH);
+  soil(p, 0, 0.4, 13, 4, T.HILL_L);
   p.group();
   const hill = chaikin([[-10, 0.6], [-7, -4], [-2.6, -7], [2, -6.6], [6.8, -3.6], [10, 0.6], [0, 2]], 1);
   shape(p, 0, T.ROCK_D, hill, 0.3);

@@ -85,7 +85,7 @@ function wheel(p, x, y, r) {
 
 /** Grond vor der Stadt: der große Rammbock mit Wolfskopf, zwei Belagerungstürme, Brände. */
 export function grond(p) {
-  soil(p, 0, 0.6, 21, 4.6, T.ASH);
+  soil(p, 0, 0.6, 21, 4.6, T.EARTH);
   const tower = (x, y, k) => {
     p.group();
     shape(p, 0, T.TOWER_M, [[x - 3.2 * k, y - 1], [x - 2 * k, y - 15 * k], [x + 2 * k, y - 15 * k], [x + 3.2 * k, y - 1]], 0.26);

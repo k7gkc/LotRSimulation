@@ -126,8 +126,8 @@ export function lorienBoats(p) {
   const hull = (x, y, a) => {
     const c = Math.cos(a), d = Math.sin(a), at = (u, v) => [x + u * c - v * d, y + u * d + v * c];
     p.group();
-    shape(p, 0, T.WHITE_D, chaikin([at(-5.4, -0.9), at(-2.6, -0.2), at(2.6, -0.2), at(5.4, -0.9), at(3, 1.2), at(-3, 1.2)], 1), 0.24);
-    p.add(2, T.STONE, chaikin([at(-4.2, -0.2), at(-2, 0.2), at(2, 0.2), at(4.2, -0.2), at(2.6, 0.5), at(-2.6, 0.5)], 1));
+    shape(p, 0, T.STONE, chaikin([at(-5.4, -0.9), at(-2.6, -0.2), at(2.6, -0.2), at(5.4, -0.9), at(3, 1.2), at(-3, 1.2)], 1), 0.24);
+    p.add(2, T.ROCK_D, chaikin([at(-4.2, -0.2), at(-2, 0.2), at(2, 0.2), at(4.2, -0.2), at(2.6, 0.5), at(-2.6, 0.5)], 1));
     for (const u of [-1.6, 1.4]) line(p, 3, T.BARK_L, [at(u, -0.2), at(u, 0.5)], 0.34);
   };
   hull(-4.4, -2.4, 0.1); hull(-2.6, 0.6, -0.06); hull(3.4, 2, 0.2);
