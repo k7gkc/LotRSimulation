@@ -532,7 +532,7 @@ function handleMapClick(e) {
     }
   }
 
-  if (lid === "sym-barad-dur" || lid === "sym-closeup-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3" || lid === "hires-places-detail") {
+  if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3" || lid === "hires-places-detail") {
     const cityData = matchCityFromSymbol(props, { lng: lngLatArr[0], lat: lngLatArr[1] });
     setCountySelectedState(null);
     bus.emit(EV.SELECT_FEATURE, { kind: "city", data: cityData, lngLat: lngLatArr });
@@ -603,7 +603,7 @@ function handleMapMouseMove(e) {
   } else if (lid === "fundstuecke-points") {
     const item = lookupMaps.fundstuecke.get(props.id);
     bus.emit(EV.HOVER_FEATURE, item ? { kind: "fundstueck", data: item, x: e.point.x, y: e.point.y } : null);
-  } else if (lid === "sym-barad-dur" || lid === "sym-closeup-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3" || lid === "hires-places-detail") {
+  } else if (lid === "sym-barad-dur" || lid === "hires-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3" || lid === "hires-places-detail") {
     bus.emit(EV.HOVER_FEATURE, {
       kind: "city",
       data: matchCityFromSymbol(props, e.lngLat),

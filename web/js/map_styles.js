@@ -73,7 +73,7 @@ export const LAYER_GROUPS = Object.freeze({
     "sym-hero-mountains",
     "sym-landmarks-major",
     "sym-landmarks-minor",
-    "sym-closeup-landmarks",
+    "hires-landmarks",
     BARAD_DUR_LAYER_ID,
   ]),
   moria: Object.freeze([
@@ -98,7 +98,7 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "battles-points",
   "fundstuecke-points",
   "sym-barad-dur",
-  "sym-closeup-landmarks",
+  "hires-landmarks",
   "sym-landmarks-major",
   "sym-landmarks-minor",
   "sym-detail-t3",
@@ -523,17 +523,6 @@ const DETAIL_WORLD_ICON_SIZE = [
   10.50, ["*", ["coalesce", ["get", "scale"], 1], 10.50],
 ];
 
-// Hochauflösende Multi-LOD Close-Up Landmarks (scharf im Nahzoom 4×–13×)
-const CLOSEUP_LANDMARK_ICON_SIZE = [
-  "interpolate",
-  ["exponential", 2],
-  ["zoom"],
-  6.10, ["*", ["coalesce", ["get", "scale"], 1], 0.52],
-  7.52, ["*", ["coalesce", ["get", "scale"], 1], 1.38],
-  9.00, ["*", ["coalesce", ["get", "scale"], 1], 3.20],
-  10.50, ["*", ["coalesce", ["get", "scale"], 1], 6.80],
-];
-
 // Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. Die Vektoren blenden über den
 // noch voll deckenden Sprites ein, erst danach fallen die Sprites weg (kein Durchscheinen).
 export const HIRES_MIN_ZOOM = 7.0;
@@ -551,22 +540,12 @@ const IS_GROUND_SPRITE = [
 // Kategorien, die eigene Ebenen haben und nicht in hires-ground/hires-places gehören
 const OWN_LAYER_CATS = Object.freeze({
   symbols: ["sea_art", "vignette", "hero_mountain", "landmark", "poi", "landmark_barad_dur"],
-  symbols_detail: ["closeup_landmark"],
+  symbols_detail: ["landmark", "closeup_landmark"],
 });
 
-// Übersichts-Symbole, an deren Stelle im Nahzoom ein Nahansichts-Wahrzeichen tritt
-const LANDMARKS_WITH_CLOSEUP = [
-  "landmark_hobbiton", "landmark_bree", "landmark_rivendell", "landmark_lothlorien", "landmark_isengard",
-  "landmark_argonath", "landmark_helms_deep", "landmark_edoras", "landmark_black_gate", "landmark_ghost_pass",
-  "landmark_cirith_ungol", "landmark_minas_morgul", "landmark_osgiliath", "landmark_minas_tirith",
-];
-const landmarkOpacity = (z0, z1, op) => [
-  "interpolate", ["linear"], ["zoom"],
-  z0, 0.0,
-  z1, op,
-  6.3, op,
-  6.6, ["case", ["in", ["get", "sprite"], ["literal", LANDMARKS_WITH_CLOSEUP]], 0.0, op],
-];
+// Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
+export const PLACES_MIN_ZOOM = 6.1;
+const PLACES_FULL_ZOOM = 6.5;
 
 // 2.5D Painter's-Order: nutzt `sort_key` (Nord→Süd & Boden→Hügel→Berge→Landmarks), Fallback auf priority
 const SYMBOL_SORT_KEY = [
@@ -653,6 +632,12 @@ export function buildMapStyle(styleName = "papier", world = null) {
       data: `${origin}/data/symbols_detail.geojson`,
     },
     "hires-art": {
+      type: "geojson",
+      data: EMPTY_GEOJSON,
+      tolerance: 0.05,
+      buffer: 64,
+    },
+    "hires-landmarks": {
       type: "geojson",
       data: EMPTY_GEOJSON,
       tolerance: 0.05,
@@ -1295,7 +1280,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: [
         "all",
         ["==", ["get", "tier"], 3],
-        ["!=", ["get", "cat"], "closeup_landmark"],
+        ["!", ["in", ["get", "cat"], ["literal", OWN_LAYER_CATS.symbols_detail]]],
+        ["!=", ["get", "sprite"], "icon_cave_arch"],
         ["any", safeStyle === "nacht", ["!=", ["get", "sprite"], "icon_beacon_peak"]],
       ],
       layout: {
@@ -1336,6 +1322,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
           ["!", ["in", ["get", "cat"], ["literal", OWN_LAYER_CATS[source]]]],
           ["!", IS_VECTOR_SPRITE],
           ["!=", ["get", "sprite"], "icon_beacon_peak"], // ersetzt durch hires-beacon-peaks
+          ["!=", ["get", "sprite"], "icon_cave_arch"], // Henneth Annûn, ersetzt durch hires-landmarks
           part === "ground" ? IS_GROUND_SPRITE : ["!", IS_GROUND_SPRITE],
         ],
         layout: {
@@ -1389,12 +1376,13 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 17. Wahrzeichen, POIs & 18 handgezeichnete Multi-LOD Close-Up Landmarks
+    // 17. Benannte Orte: Übersichts-Symbole, im Nahzoom Vektor-Zeichnungen
     {
       id: "sym-landmarks-minor",
       type: "symbol",
       source: "symbols",
       minzoom: 5.5,
+      maxzoom: PLACES_FULL_ZOOM,
       filter: [
         "all",
         ["in", ["get", "cat"], ["literal", ["landmark", "poi"]]],
@@ -1408,7 +1396,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": landmarkOpacity(5.5, 5.9, pal.landmarkOpacity),
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 5.5, 0.0, 5.9, pal.landmarkOpacity],
       },
     },
     {
@@ -1416,6 +1404,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols",
       minzoom: 4.4,
+      maxzoom: PLACES_FULL_ZOOM,
       filter: [
         "all",
         ["in", ["get", "cat"], ["literal", ["landmark", "poi"]]],
@@ -1429,24 +1418,19 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": landmarkOpacity(4.4, 4.88, pal.landmarkOpacity),
+        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.88, pal.landmarkOpacity],
       },
     },
     {
-      id: "sym-closeup-landmarks",
-      type: "symbol",
-      source: "symbols_detail",
-      minzoom: 6.1,
-      filter: ["all", ["==", ["get", "cat"], "closeup_landmark"], ["!=", ["get", "sprite"], "closeup_mount_doom_crater"]],
-      layout: {
-        "icon-image": ["get", "sprite"],
-        "icon-size": CLOSEUP_LANDMARK_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
+      id: "hires-landmarks",
+      type: "fill",
+      source: "hires-landmarks",
+      minzoom: PLACES_MIN_ZOOM,
+      layout: { "fill-sort-key": ["get", "sk"] },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.1, 0.0, 6.5, 1.0],
+        "fill-color": buildToneColorExpression(safeStyle),
+        "fill-antialias": false,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], PLACES_MIN_ZOOM, 0.0, PLACES_FULL_ZOOM, 1.0],
       },
     },
     {

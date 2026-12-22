@@ -14,6 +14,7 @@ import {
   cssPxPerDataUnit,
 } from "./proj.js";
 import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
+import { PLACES_MIN_ZOOM } from "./map_styles.js";
 import { bus, appState, EV } from "./bus.js";
 
 // 12 Haupt-Reisestationen in der Übersicht (< 1.35x)
@@ -2213,6 +2214,14 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       dy = 6 + iconPad;
       align = "center";
     }
+    // Im Nahzoom steht dort eine große Zeichnung (hires_places.js): Name darüber oder darunter
+    const art = appState.hiresStats?.placeExtents?.[c.nameDe];
+    if (art && mapRef.getZoom() >= PLACES_MIN_ZOOM) {
+      const px = cssPxPerDataUnit(mapRef.getZoom());
+      dx = 0;
+      align = "center";
+      dy = c.labelPos === "top" ? -(art.up * px + sz) : art.down * px + sz;
+    }
 
     drawLabelText({
       text: txt,
@@ -2364,6 +2373,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       for (const ml of moriaLabels) {
         const minK = ml.prio === 1 ? Math.max(3.0, ml.minZoomK) : Math.max(4.2, ml.minZoomK);
         if (kZoom < minK) continue;
+        if (appState.hiresStats?.placeExtents?.[ml.nameDe]) continue; // Tore sind schon als Ort beschriftet
         const [sx, sy] = projectLngLat(ml.lngLat);
         if (sx < -90 || sx > viewW + 90 || sy < -30 || sy > viewH + 30) continue;
         const txt = lang === "en" ? ml.nameEn : ml.nameDe;

@@ -41,6 +41,29 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.4.0 (2026-12-22) Benannte Orte als Vektor-Zeichnungen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Nach Bergen und Wäldern sollen auch die Hauptorte im Nahzoom scharf und detailreich sein.
+- **Warum:** Die Orte waren kleine Bilder, die im Nahzoom verschwammen und neben den scharfen Bergen auffielen.
+- **Änderung:**
+  - `web/js/hires_places.js` (neu): Baukasten für Türme, Mauern, Häuser, Ruinen, Brücken und Wasser, darauf aufbauend Zeichnungen für 52 benannte Orte. Eigene Entwürfe haben zum Beispiel Minas Tirith mit sieben Ringen, Bruchtal, Hobbingen, Isengart, Edoras, Helms Klamm, Caras Galadhon, die Tore von Moria und die Totensümpfe. Kleine Orte (Städte in Gondor, Häfen in Lindon, Festungen in Mordor) teilen sich eine Vorlage mit Abwandlungen.
+  - `web/js/hires_worker.js`, `web/js/hires_layer.js`: Die Orte werden einmal beim Start im Hintergrund berechnet.
+  - `web/js/map_styles.js`, `web/js/map_engine.js`: neue Ebene `hires-landmarks`, blendet zwischen Kartenzoom 6,1 und 6,5 ein (etwa 2× bis 3×) und ist anklickbar.
+  - `web/js/overlay_fx.js`: Ortsnamen stehen im Nahzoom über oder unter der Zeichnung statt darauf. Die Moria-Tore werden nur noch einmal beschriftet.
+  - `web/js/hires_art.js`: 21 Farbtöne je Stil für Bauwerke.
+- **Entfernt oder reduziert:** Die 17 Nahansichts-Bilder und die Ebene `sym-closeup-landmarks` werden in der Web-Karte nicht mehr verwendet. Das Höhlen-Symbol bei Henneth Annûn entfällt, dort steht jetzt die Zeichnung.
+- **Geprüft:**
+  - Alle 52 Zeichnungen einzeln im Farbe-Stil angesehen, auf der Karte Stichproben in allen drei Stilen zwischen etwa 2× und 45×.
+  - Klick auf Edoras, Trefferabfrage an sieben weiteren Orten, Ebenen-Schalter „Kartensymbole“, keine Fehler in der Browser-Konsole.
+  - Pygame: `tools/pruefen.py --skip-bilder` 4/4 bestanden. Der Bildvergleich lief nicht, weil Pygame nicht berührt wurde.
+  - Nicht geprüft: Bildrate, iPad und die Mondschrift-Effekte über den neuen Zeichnungen.
+- **Offen:**
+  - Dörfer, kleine Ruinen, Felder, Sümpfe und Orklager sind weiter unscharfe Bilder. Brücken und Mühlen im Auenland liegen meist nicht am Fluss.
+  - Gezeichnetes Wasser (etwa bei Osgiliath oder den Argonath) schließt nicht überall sauber an den echten Fluss an.
+  - Die Moria-Hallen sind im Nahzoom von den Bergen verdeckt und nur bei ausgeschalteten Kartensymbolen ganz zu sehen.
+- **Commits:** siehe Commit „Benannte Orte als Vektor-Zeichnungen“
+
 ## v2.3.0 (2026-12-22) Vektor-Kunst im Nahzoom
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code), auf Grundlage eines Entwurfs von Claude Sonnet (Antigravity). Die Zeichenroutinen in `hires_art.js` stammen größtenteils von Sonnet.

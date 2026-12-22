@@ -1,6 +1,7 @@
 /**
  * Bindet die Vektor-Kunst in die Karte ein: fragt beim Hintergrund-Prozess (hires_worker.js) den
- * sichtbaren Ausschnitt plus Rand an und setzt das Ergebnis in die Quelle "hires-art".
+ * sichtbaren Ausschnitt plus Rand an und setzt das Ergebnis in die Quelle "hires-art". Die benannten
+ * Orte (hires_places.js) kommen einmal beim Start in die Quelle "hires-landmarks".
  */
 
 import { lngLatToData } from "./proj.js";
@@ -14,7 +15,8 @@ export function initHiresLayer(map) {
   let requestId = 0;
   let requested = null; // { box, zoom } der letzten Anfrage
   let url = null;
-  const stats = { objects: 0, features: 0, ms: 0, error: null };
+  let placesUrl = null;
+  const stats = { objects: 0, places: 0, features: 0, ms: 0, placeExtents: null, error: null };
 
   function viewBox(pad) {
     const b = map.getBounds();
@@ -39,8 +41,17 @@ export function initHiresLayer(map) {
     if (url) map.getSource("hires-art")?.setData(url);
   }
 
+  function pushPlaces() {
+    if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
+  }
+
   worker.onmessage = ({ data }) => {
-    if (data.type === "ready") {
+    if (data.type === "places") {
+      placesUrl = data.url;
+      stats.places = data.count;
+      stats.placeExtents = data.extents;
+      pushPlaces();
+    } else if (data.type === "ready") {
       stats.objects = data.count;
     } else if (data.type === "built") {
       if (data.id !== requestId) {
@@ -67,6 +78,6 @@ export function initHiresLayer(map) {
   worker.postMessage({ type: "init", origin: window.location.origin });
   map.on("moveend", refresh);
   map.on("load", refresh);
-  map.on("style.load", push); // Stilwechsel legt die Quelle neu an, die Geometrie bleibt gleich
+  map.on("style.load", () => { push(); pushPlaces(); }); // Stilwechsel legt die Quelle neu an, die Geometrie bleibt gleich
   return stats;
 }

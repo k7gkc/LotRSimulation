@@ -4,11 +4,12 @@
  * zurück, die MapLibre in seinem eigenen Worker lädt. Die Oberfläche bleibt so frei.
  *
  * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1] }
- * Ausgang: { type: "ready", count } | { type: "built", id, url, features, ms } | { type: "error", message }
+ * Ausgang: { type: "places", url, count, extents } | { type: "ready", count } | { type: "built", id, url, features, ms } | { type: "error", message }
  */
 
 import { lngLatToData } from "./proj.js";
 import { buildObject, isVectorSprite } from "./hires_art.js";
+import { buildPlaces, isPlaceSprite, placeExtents } from "./hires_places.js";
 
 const CELL = 96;
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
@@ -22,6 +23,10 @@ async function getJSON(url) {
   return res.json();
 }
 
+function toBlobUrl(features) {
+  return URL.createObjectURL(new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/json" }));
+}
+
 async function init(origin) {
   const [dims, ...files] = await Promise.all([
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
@@ -30,12 +35,14 @@ async function init(origin) {
   ]);
   const mordor = [];
   const objects = [];
+  const places = [];
   for (const f of files.flatMap((gj) => gj.features)) {
     const p = f.properties;
     const [x, y] = lngLatToData(...f.geometry.coordinates);
     if (/^(mtn_mordor|mordor_)/.test(p.sprite)) {
       mordor.push([x, y]);
     }
+    if (isPlaceSprite(p.sprite)) places.push({ x, y, props: p });
     const dim = dims[p.sprite];
     if (!dim || !isVectorSprite(p.sprite)) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
@@ -44,6 +51,8 @@ async function init(origin) {
       sort: p.sort_key ?? Math.round(y), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
+  // Benannte Orte gibt es einmal für die ganze Karte
+  postMessage({ type: "places", url: toBlobUrl(buildPlaces(places)), count: places.length, extents: placeExtents(places) });
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
     o.wasteland = /^(hill|bush|grass|rock)/.test(o.sprite)
@@ -70,9 +79,8 @@ function build(id, [x0, y0, x1, y1]) {
   }
   const features = [];
   for (const o of list) buildObject(o, features);
-  const blob = new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/json" });
   postMessage({
-    type: "built", id, url: URL.createObjectURL(blob), features: features.length,
+    type: "built", id, url: toBlobUrl(features), features: features.length,
     ms: Math.round(performance.now() - t0),
   });
 }

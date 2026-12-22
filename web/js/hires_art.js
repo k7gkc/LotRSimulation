@@ -22,6 +22,10 @@ export const TONE = Object.freeze({
   MORD_D: 21, MORD_M: 22, LAVA: 23, LAVA_H: 24, SHADOW: 25, HILL_M: 26, HILL_L: 27, HILL_D: 28,
   ASH: 29, CAIRN: 30, MOSS: 31, STONE: 32, STONE_L: 33, GRASS: 34, GRASS_L: 35,
   TOWER_D: 36, TOWER_M: 37, WINDOW: 38, GLOW: 39, HATCH: 40, BARK_L: 41, MALL_BARK: 42,
+  // Bauwerke (hires_places.js)
+  WHITE: 43, WHITE_D: 44, ROOF_R: 45, ROOF_RD: 46, ROOF_B: 47, ROOF_BD: 48, GOLD: 49, GOLD_D: 50,
+  THATCH: 51, THATCH_D: 52, WATER: 53, WATER_L: 54, FOAM: 55, GHOST: 56, GHOST_D: 57, MIST: 58,
+  SAND: 59, SAND_D: 60, DOOR: 61, EARTH: 62, SMOKE: 63,
 });
 
 const PALETTES = {
@@ -33,6 +37,9 @@ const PALETTES = {
     25: "rgba(48,36,24,0.26)", 26: "#b3a773", 27: "#d0c693", 28: "#8e865a", 29: "#6b6059", 30: "#5b4b3d",
     31: "#7f8d4b", 32: "#a9a191", 33: "#d0c9b5", 34: "#8f9b5c", 35: "#b5bd7d", 36: "#2f2727", 37: "#4b4140",
     38: "#f2c25a", 39: "rgba(232,162,60,0.5)", 40: "rgba(52,37,24,0.42)", 41: "#a58257", 42: "#c9c1ae",
+    43: "#f3ecda", 44: "#cbbfa3", 45: "#a85a3e", 46: "#7d3f2b", 47: "#5d7f92", 48: "#3f5d70", 49: "#d9ae45", 50: "#a87b2b",
+    51: "#ceab60", 52: "#9a7a40", 53: "#7fa5a8", 54: "#aecbc8", 55: "#edf3ea", 56: "#9fd3ae", 57: "#5b9478", 58: "rgba(150,205,170,0.30)",
+    59: "#dcbd88", 60: "#ab8857", 61: "#48763f", 62: "#b09468", 63: "rgba(120,108,92,0.30)",
   },
   farbe: {
     0: "rgba(34,24,16,0.95)", 1: "#766b66", 2: "#a39785", 3: "#d2c9b4", 4: "#fbfdff", 5: "#c3d0e2",
@@ -42,6 +49,9 @@ const PALETTES = {
     25: "rgba(24,30,16,0.30)", 26: "#8aae5f", 27: "#b4d27c", 28: "#5f8844", 29: "#625852", 30: "#574638",
     31: "#6c9a3c", 32: "#9a9486", 33: "#cdc8b8", 34: "#6fa84a", 35: "#9fd062", 36: "#262022", 37: "#473b3c",
     38: "#ffd65c", 39: "rgba(255,170,60,0.5)", 40: "rgba(34,24,16,0.45)", 41: "#b48c5c", 42: "#d6d3c8",
+    43: "#fbf7ec", 44: "#c9c3b6", 45: "#b9502f", 46: "#84341f", 47: "#3f7fae", 48: "#285a82", 49: "#f0be3c", 50: "#b57f1e",
+    51: "#dcb255", 52: "#a27a33", 53: "#4f94bd", 54: "#8fc6df", 55: "#f4fbff", 56: "#8be8ac", 57: "#3f9a6e", 58: "rgba(120,235,165,0.28)",
+    59: "#e6c081", 60: "#b38648", 61: "#3a8a38", 62: "#ad8a58", 63: "rgba(110,104,100,0.32)",
   },
   nacht: {
     0: "rgba(8,10,18,0.96)", 1: "#4a4a60", 2: "#6c6c86", 3: "#9494aa", 4: "#dde6f2", 5: "#9aa8c0",
@@ -51,6 +61,9 @@ const PALETTES = {
     25: "rgba(2,4,10,0.40)", 26: "#4d6a46", 27: "#6b8c5c", 28: "#34502f", 29: "#4a4650", 30: "#46382e",
     31: "#4a7234", 32: "#6e6e7e", 33: "#9a9aaa", 34: "#44703a", 35: "#6f9a52", 36: "#14111a", 37: "#2f2830",
     38: "#ffcf66", 39: "rgba(255,160,60,0.45)", 40: "rgba(4,6,12,0.55)", 41: "#7a5e44", 42: "#a9a8b6",
+    43: "#c9ccdc", 44: "#83869f", 45: "#7c4036", 46: "#542a26", 47: "#40607f", 48: "#293f59", 49: "#cfa23e", 50: "#8a6726",
+    51: "#93773f", 52: "#65502b", 53: "#29475f", 54: "#4a7391", 55: "#b9cfe0", 56: "#7fe0a6", 57: "#357a5b", 58: "rgba(110,230,160,0.24)",
+    59: "#a08a66", 60: "#6d5b42", 61: "#356a3a", 62: "#5a4a3c", 63: "rgba(150,150,175,0.20)",
   },
 };
 
@@ -64,7 +77,7 @@ export function buildToneColorExpression(styleName) {
 }
 
 // ---------------------------------------------------------------------------------------------- Zufall
-function mulberry32(seed) {
+export function mulberry32(seed) {
   let a = seed >>> 0;
   return function rng() {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -89,9 +102,9 @@ export function hashXY(x, y, salt = 0) {
 // ---------------------------------------------------------------------------------------------- Geometrie
 const TAU = Math.PI * 2;
 
-function lerp(a, b, t) { return a + (b - a) * t; }
+export function lerp(a, b, t) { return a + (b - a) * t; }
 
-function blob(cx, cy, rx, ry, n, rng, jit = 0.14, rot = 0) {
+export function blob(cx, cy, rx, ry, n, rng, jit = 0.14, rot = 0) {
   const pts = [];
   for (let i = 0; i < n; i++) {
     const a = rot + (i / n) * TAU;
@@ -116,7 +129,7 @@ function grow(pts, d) {
   });
 }
 
-function chaikin(pts, iters = 1, closed = true) {
+export function chaikin(pts, iters = 1, closed = true) {
   let cur = pts;
   for (let it = 0; it < iters; it++) {
     const out = [];
@@ -135,7 +148,7 @@ function chaikin(pts, iters = 1, closed = true) {
 }
 
 /** Dünner Strich als Viereck (konische Breite w0 -> w1). */
-function stroke(x0, y0, x1, y1, w0, w1 = w0) {
+export function stroke(x0, y0, x1, y1, w0, w1 = w0) {
   const dx = x1 - x0, dy = y1 - y0;
   const l = Math.hypot(dx, dy) || 1;
   const nx = -dy / l, ny = dx / l;
@@ -148,7 +161,7 @@ function stroke(x0, y0, x1, y1, w0, w1 = w0) {
 }
 
 /** Polylinie (Mittellinie) -> Band mit variabler Breite. */
-function ribbon(path, wStart, wEnd) {
+export function ribbon(path, wStart, wEnd) {
   const left = [], right = [];
   const n = path.length;
   for (let i = 0; i < n; i++) {
@@ -229,7 +242,7 @@ function mountainKindFromSprite(sprite) {
   return "sharp";
 }
 
-function buildPeak(acc, subBase, o, rng) {
+export function buildPeak(acc, subBase, o, rng) {
   const K = MTN_KINDS[o.kind];
   const { px, topY, baseY, hw } = o;
   const H = baseY - topY;
@@ -833,8 +846,13 @@ const WASTELAND_TONES = Object.freeze({
 });
 
 export function buildObject(o, out) {
-  const rng = mulberry32(hashXY(o.x, o.y, 0x5bd1e995));
   const acc = new Acc(o.sort, o.wasteland ? WASTELAND_TONES : null);
+  drawObject(acc, o, mulberry32(hashXY(o.x, o.y, 0x5bd1e995)));
+  acc.flush(out);
+}
+
+/** Zeichnet ein Objekt in einen beliebigen Akkumulator (auch von hires_places.js genutzt). */
+export function drawObject(acc, o, rng) {
   const sp = o.sprite;
   if (sp.startsWith("mtn_") || sp === "detail_alpine_crag") buildMountain(acc, o, rng);
   else if (sp.startsWith("hill") || sp === "desert_mesa") buildHill(acc, o, rng);
@@ -851,6 +869,4 @@ export function buildObject(o, out) {
   else if (sp.startsWith("rock")) buildRock(acc, o, rng);
   else if (sp === "detail_fallen_log") buildLog(acc, o, rng);
   else if (sp === "detail_standing_stones") buildStones(acc, o, rng);
-  else return;
-  acc.flush(out);
 }
