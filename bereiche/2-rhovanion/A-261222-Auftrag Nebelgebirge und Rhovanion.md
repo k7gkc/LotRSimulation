@@ -10,7 +10,7 @@ Ziel: Beim Hineinzoomen erscheinen immer mehr eigens gezeichnete Details, die zu
 
 Lies zuerst vollständig:
 1. AGENTS.md
-2. bereiche/A-261222-Gemeinsame Regeln.md
+2. bereiche/A-261222-Gemeinsame Regeln.md und bereiche/A-261222-Stilleitfaden Mittelerde.md
 3. bereiche/2-rhovanion/A-261222-Auftrag Nebelgebirge und Rhovanion.md
 4. web/js/areas/README.md
 

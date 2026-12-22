@@ -81,7 +81,7 @@ function hay(p, x, y, s) {
   const r = domeRing(x, y, 1.2 * s, 1.9 * s, 9); shape(p, 1, T.THATCH, r, 0.16); p.add(3, T.THATCH_D, clip(r, x + 0.4 * s, y - 3, x + 0.3 * s, y));
 }
 function hut(p, x, y) {
-  p.group(); const w = span(p, 1.3, 1.8), tone = p.rng() < 0.5 ? T.ROOF_R : T.THATCH;
+  p.group(); const w = span(p, 1.3, 1.8), tone = p.rng() < 0.6 ? T.THATCH : T.BARK;
   p.add(0, T.SHADOW, [[x - w, y], [x + w + 1, y + 0.4], [x - w + 0.6, y + 0.4]]);
   shape(p, 1, T.WHITE, rect(x - w, y - 1.7, x + w, y), 0.18); p.add(3, T.WHITE_D, rect(x + w * 0.4, y - 1.7, x + w, y)); p.add(3, T.INK, rect(x - w * 0.5, y - 1.1, x - w * 0.05, y));
   shape(p, 4, tone, [[x - w - 0.4, y - 1.6], [x - w * 0.6, y - 3], [x + w * 0.6, y - 3], [x + w + 0.4, y - 1.6]], 0.18);

@@ -18,8 +18,10 @@ import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
 import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
-import { ELVEN_WIDTH, elvenVillage } from "./hires_elves.js";
-import { DETAILS, SCATTER } from "./areas/index.js";
+import { ELVEN_WIDTH, isElven } from "./hires_elves.js";
+import { folkVillage } from "./hires_peoples.js";
+import { DETAILS, SCATTER, SMALL_BY_AREA } from "./areas/index.js";
+import { areaAt } from "./areas/list.js";
 import { clearedBy, detailBox, detailHits, detailObjects, inDays, loadGround, scatterObjects, STAGE_ZOOM } from "./hires_details.js";
 import { visibility } from "./hires_cover.js";
 import { growForest } from "./hires_forest.js";
@@ -80,11 +82,11 @@ async function init(origin, peaks) {
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
-    const elven = /^village_/.test(p.sprite) ? elvenVillage(x, y) : null;
+    const sprite = folkVillage(x, y, p.sprite), elven = isElven(sprite); // wer hier wirklich wohnt
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
     if (cleared({ x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size })) { gone.add(f); continue; }
     objects.push({
-      f, x, y, small, elven, sprite: elven ?? p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: elven ? ELVEN_WIDTH : dim.width * size, h: dim.height * size,
+      f, x, y, small, elven, sprite, own: small ? SMALL_BY_AREA[areaAt(x, y)] : undefined, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: elven ? ELVEN_WIDTH : dim.width * size, h: dim.height * size,
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
