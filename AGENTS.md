@@ -23,6 +23,10 @@ Die Web-Karte ist in vier Bereiche geteilt, an denen mehrere Modelle gleichzeiti
 
 Wer was gebaut hat, zeigt `/modelle.html` auf dem Kartenserver des Hauptordners. Die Seite liest die Tabelle „Wer“ im Protokoll, die Commits und „Gebaut von“ im Changelog. Im Feld „Gebaut von“ stehen im ersten Satz nur die Modelle, die gebaut haben. Plan, Review und Analyse kommen in eigene Sätze dahinter.
 
+## Stil
+
+Für alles, was gezeichnet wird, gilt `bereiche/A-261222-Stilleitfaden Mittelerde.md`: Tolkiens Welt, erwachsen und realistisch, keine niedlichen Figuren.
+
 ## Grenzen
 
 - `.mapcache/`, die Daten des CK3-Mods und Zitate aus Büchern oder Filmen kommen nie ins Repo. Das Repo ist öffentlich.

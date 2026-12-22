@@ -7,13 +7,16 @@ import {
   rubble, path, fence, boat, bridge,
 } from "../../hires_kit.js";
 import { eorlsMound, harlond } from "../../hires_small.js";
+import { buildMassif } from "../../hires_mountains.js";
 import { TOWNS } from "./towns.js";
 
 function minasTirith(p) {
-  // Mindolluin im Rücken der Stadt
-  crag(p, 9, -1, 15, 31, "snow");
-  crag(p, -8, 0, 14, 24, "sharp");
-  tufts(p, 0, 3.4, 23, 5);
+  // Mindolluin im Westen, in der Form des Weißen Gebirges: Ausläufer zur Kette, Gipfel, Sattel zur Stadt
+  for (const [px, baseY, hw, H] of [[-37, 1, 13, 25], [-24, -1, 21, 46], [-9, -2, 14, 29]]) {
+    p.group();
+    buildMassif(p, 0, { form: "chalk" }, { px, baseY, hw, H, rough: 1 }, p.rng);
+  }
+  tufts(p, -6, 3.4, 30, 5);
   const L = 7;
   const lv = (i) => {
     const f = i / (L - 1);
@@ -82,36 +85,50 @@ function osgiliath(p) {
   rubble(p, 13, 4.2, 5, 12); rubble(p, -13.5, 4.4, 5, 10); rubble(p, 0.4, 2.6, 1.8, 5);
 }
 
+/** Ein König der Argonath, verwittert: beide heben, wie im Buch, die linke Hand und halten rechts die Axt. */
+function gondorKing(p, x) {
+  const at = (pts) => pts.map(([dx, y]) => [x + dx, y]);
+  p.group(); // Mantel, hinter den Schultern bis zum Sockel
+  shape(p, 0, T.STONE, at([[-1.8, -20.8], [-3.2, -18.6], [-3.5, -11], [-4.2, -2.8], [4.2, -2.8], [3.4, -11], [3.1, -18.8], [1.8, -20.8]]), 0.24);
+  p.group(); // Gewand
+  shape(p, 0, T.STONE_L, at([[-2.3, -19.8], [-1.9, -14], [-2.2, -10], [-2.7, -2.8], [2.7, -2.8], [2.1, -10], [1.8, -14], [2.3, -19.8], [0.9, -20.8], [-0.9, -20.8]]), 0.2);
+  p.add(2, T.STONE, at([[0.7, -20.4], [2.3, -19.8], [1.8, -14], [2.1, -10], [2.7, -2.8], [1.2, -2.8], [0.6, -12]]));
+  for (const [dx, top] of [[-1.5, -12.6], [-0.5, -12.8], [0.6, -12.4], [1.4, -9]]) line(p, 3, T.HATCH, at([[dx * 0.8, top], [dx * 1.05, -8], [dx * 1.25, -3.2]]), 0.2, 0.07);
+  shape(p, 3, T.STONE, at([[-1.95, -14.4], [1.85, -14.4], [1.8, -13.5], [-1.9, -13.5]]), 0.12); // Gürtel
+  p.group(); // rechter Arm mit der Axt
+  line(p, 0, T.BARK_D, at([[-3.9, -4.4], [-3.5, -19.2]]), 0.42, 0.36);
+  shape(p, 1, T.ROCK_M, at([[-3.5, -19.6], [-5.6, -20.4], [-6, -18.4], [-5.4, -16.8], [-3.5, -17.8]]), 0.18);
+  shape(p, 2, T.STONE_L, at([[-2.2, -19.8], [-3.3, -17.6], [-4.3, -13.6], [-3.6, -12.8], [-2.4, -13.2], [-2.2, -15.8]]), 0.2);
+  p.add(4, T.STONE, at([[-4.1, -13.9], [-3, -14.1], [-2.9, -12.9], [-3.8, -12.7]]));
+  p.group(); // linker Arm, die Hand flach zur Warnung erhoben
+  shape(p, 0, T.STONE_L, at([[2, -20], [3.4, -18.4], [4.6, -16.4], [5.6, -17.2], [5.3, -21.6], [4.2, -21.4], [4.2, -18.6], [3, -20.2]]), 0.2);
+  p.add(1, T.STONE, at([[3.4, -18.4], [4.6, -16.4], [5.6, -17.2], [5, -17.4], [4.6, -17.2]]));
+  shape(p, 2, T.STONE_L, at([[4.2, -21.4], [4, -22.6], [4.4, -23.9], [5.4, -23.9], [5.6, -22.4], [5.3, -21.6]]), 0.16);
+  for (const dx of [4.55, 4.95]) line(p, 3, T.HATCH, at([[dx, -23.8], [dx + 0.05, -22.6]]), 0.1, 0.06);
+  p.group(); // Haupt: Antlitz im Schatten, langer Bart, bröckelnde Helmkrone
+  shape(p, 0, T.STONE_L, at([[-1.15, -23.6], [-1.2, -21.6], [-0.6, -20.8], [0.6, -20.8], [1.2, -21.6], [1.15, -23.6]]), 0.16);
+  p.add(1, T.SHADOW, at([[-0.95, -23.4], [0.95, -23.4], [0.8, -22.3], [0, -22.7], [-0.8, -22.3]]));
+  shape(p, 2, T.STONE_L, at([[-0.9, -21.7], [0, -22.2], [0.9, -21.7], [0.7, -19], [0, -17.2], [-0.7, -19]]), 0.14);
+  for (const dx of [-0.35, 0.1, 0.45]) line(p, 3, T.HATCH, at([[dx, -21.4], [dx * 0.6, -18.4]]), 0.09, 0.04);
+  shape(p, 4, T.STONE, at([[-1.35, -23.3], [-1.25, -24.8], [-0.6, -25.6], [0.6, -25.6], [1.25, -24.8], [1.35, -23.3]]), 0.18);
+  shape(p, 6, T.STONE_L, at([[-1.3, -24.4], [-1.5, -26.6], [-0.7, -25.5], [0, -27.4], [0.6, -25.6], [1.05, -25.9], [1.3, -25.2], [1.3, -24.4]]), 0.14);
+  p.group(); // Risse, Moos und Gesträuch: Jahrhunderte ohne Steinmetz
+  line(p, 0, T.HATCH, at([[1.3, -18.8], [0.6, -16.8], [1.1, -15.4], [0.5, -13.8]]), 0.12, 0.05);
+  line(p, 0, T.HATCH, at([[-1.6, -7.8], [-0.9, -6.4], [-1.4, -4.6]]), 0.12, 0.05);
+  for (const [dx, y, r] of [[-2.4, -19.6, 0.5], [2.6, -8.6, 0.45], [-1.8, -3.4, 0.9], [3.2, -3.2, 0.7]]) p.add(1, T.MOSS, blob(x + dx, y, r, r * 0.6, 8, p.rng, 0.3));
+}
+
 function argonath(p) {
   cliff(p, [[-20, 4], [-19, -9], [-15, -12], [-9, -10], [-6, -4], [-5, 4]], -11);
   cliff(p, [[20, 4], [19, -10], [14, -12], [9, -10], [6, -4], [5, 4]], 13);
   water(p, chaikin([[-3.6, -11], [3.6, -11], [5.6, -3], [8, 6], [-8, 6], [-5.6, -3]], 2), 0, -1, 4.4, 6);
   for (const s of [-1, 1]) {
-    const at = (pts) => mirror(pts, s).map(([x, y]) => [x + s * 0, y]);
-    const lit = s < 0;
-    p.group();
-    // Sockel und Gewand
-    shape(p, 0, T.STONE, at([[5.2, 3], [5.6, -3], [14.6, -3], [15, 3]]));
-    p.add(2, T.ROCK_D, at([[lit ? 5.2 : 11, 3], [lit ? 5.6 : 11, -3], [lit ? 8 : 14.6, -3], [lit ? 8 : 15, 3]]));
-    p.group();
-    shape(p, 0, T.STONE_L, at([[6.4, -3], [7, -13], [7.4, -19.4], [9, -20.8], [11.4, -20.8], [13, -19.2], [13.4, -12], [14, -3]]));
-    p.add(2, T.STONE, at(lit ? [[6.4, -3], [7, -13], [7.4, -19.4], [9, -20.8], [9.2, -12], [8.8, -3]] : [[11.4, -3], [11, -12], [11.4, -20.8], [13, -19.2], [13.4, -12], [14, -3]]));
-    for (const x of [7.6, 9.2, 10.5, 11.8, 12.8]) line(p, 3, T.HATCH, at([[x, -3.2], [x + 0.2, -8], [x - 0.2, -12.5]]), 0.22, 0.08);
-    shape(p, 3, T.STONE, at([[7, -13], [13.4, -12.2], [13.4, -11.3], [7, -12]]), 0.12);
-    // Erhobener Arm zum Fluss, die andere Hand trägt die Axt
-    p.group();
-    shape(p, 0, T.STONE_L, at([[8.4, -19.8], [7.4, -17.4], [4.2, -18.6], [2.9, -21.4], [2.3, -23.6], [3.3, -24], [4.6, -20.8]]), 0.28);
-    for (let i = 0; i < 4; i++) p.add(2, T.INK, stroke(s * (2.3 + i * 0.28), -23.9, s * (2.5 + i * 0.28), -22.9, 0.1, 0.05));
-    shape(p, 2, T.STONE, at([[13, -19], [14.8, -14.6], [13.6, -11.4], [12.4, -12], [13.2, -14.4], [12, -17]]), 0.22);
-    shape(p, 4, T.ROCK_D, at([[13, -16], [13.5, -16], [13.7, -7], [13.2, -7]]), 0.12);
-    shape(p, 4, T.STONE, at([[13.5, -16.4], [15.6, -17.4], [15.8, -14], [13.6, -14.6]]), 0.16);
-    // Kopf mit Helm, Bart und Krone
-    p.group();
-    shape(p, 0, T.STONE_L, at([[8.7, -20.6], [8.5, -24], [9.4, -25.4], [11, -25.4], [11.9, -24], [11.7, -20.8], [10.2, -19]]));
-    p.add(2, T.STONE, at([[10.6, -20], [10.8, -25.4], [11.9, -24], [11.7, -20.8]]));
-    shape(p, 2, T.STONE, at([[8.2, -24.2], [8.5, -27.4], [9.4, -26], [10.2, -28.2], [11, -26], [11.9, -27.4], [12.2, -24.2]]), 0.18);
-    p.add(4, T.SHADOW, at([[8.8, -24.2], [11.7, -24.2], [11.4, -22.6], [10.2, -23], [9, -22.6]])); // Antlitz unter dem Helm
-    for (const x of [9.5, 10.2, 10.9]) line(p, 4, T.HATCH, at([[x, -22], [x, -19.9]]), 0.14, 0.04);
+    const at = (pts) => mirror(pts, s);
+    p.group(); // Sockel, aus dem Fels der Schlucht gehauen
+    shape(p, 0, T.STONE, at([[5.2, 4], [5.6, 0.4], [6.4, 0], [6.6, -2.8], [14.6, -2.8], [14.9, 0], [15.4, 0.4], [15.8, 4]]));
+    p.add(2, T.ROCK_D, at([[5.2, 4], [5.6, 0.4], [6.4, 0], [6.6, -2.8], [8, -2.8], [8, 4]]));
+    for (const y of [-1.4, 0.4, 2.2]) p.add(3, T.HATCH, at([[5.8, y], [15.2, y], [15.2, y + 0.12], [5.8, y + 0.12]]));
+    gondorKing(p, s * 10.4);
   }
   boat(p, 0.4, 3.4, 0.42);
 }

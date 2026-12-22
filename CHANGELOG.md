@@ -41,6 +41,49 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.19.0 (2026-12-23) Jedes Gebirge mit eigener Gestalt
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Gebirge und einzelne Berge wirken zu gleich, vor allem die dunklen waagerechten Streifen in den Blauen Bergen stören. Die Gebirge sollen sich klar unterscheiden, als Aufgabe der gemeinsamen Grundlage. Die Modelle arbeiten weiter an den Elementen ihrer Bereiche.
+- **Warum:** Alle Gebirge nutzten dieselbe Pyramide mit anderen Maßen und Farben.
+- **Änderung:**
+  - Neu `web/js/hires_mountains.js`: 17 Formen mit eigenen Kammlinien, eigenem Schnee und eigener Zeichnung des Gesteins. Blaue Berge: abgetragene Rücken mit Rinnen. Angmar: gekrümmte Klauen. Nebelgebirge Nord: vergletscherte Hörner. Moria: Pfeiler mit Klüften. Nebelgebirge Süd: niedrig und bewaldet. Graue Berge: zerborsten mit Schutt. Eisenberge: stumpfe Kuppen mit Rostfahnen. Weißes Gebirge: helle Grate mit Schneefeldern. Emyn Muil: gekippte Platten. Aschengebirge: Nadeln über Asche. Schattengebirge: schwarze Klingen. Orocarni und der Süden: rote, geriefte Wände.
+  - Caradhras, Gundabad, Dwimorberg und Erebor haben je eine eigene Gestalt.
+  - `web/js/ranges.js`: ordnet nur noch Umriss und Form zu. Neu sind Schattengebirge und die Berge des Düsterwalds. Außerhalb der Umrisse entscheidet die Himmelsrichtung.
+  - `bereiche/A-261222-Gemeinsame Regeln.md`: Berge gehören zur Grundlage.
+- **Entfernt oder reduziert:** die waagerechten Gesteinsstreifen. Im Schattengebirge gibt es viel weniger Lava-Risse.
+- **Geprüft:** alle Formen auf einer Probeseite, auf der Karte in Farbe alle genannten Gebirge, in Papier zwei Ausschnitte, in Nacht einer. `tools/pruefen.py` 4/4. Schaukasten mit den Inhalten der Modelle in einer Testkopie: Eriador unverändert, Rhovanion ein Hinweis weniger und weiter die zwei bekannten Fehler, Gondor ein neuer Hinweis (`gondor-pukel-maenner`, 46 % sichtbar).
+- **Offen:** Mancher Berg am Rand eines Gebirges hat noch die Ersatzform oder die Grundfarbe, etwa im Osten der Eisenberge, weil die Farbumrisse in den Bereichsordnern liegen. Leuchtfeuer-Gipfel, Schicksalsberg und Hügel sind unverändert. Die Bereichsordner haben den Stand noch nicht.
+
+---
+
+## v2.18.0 (2026-12-22) Mehr Mittelerde: Stilleitfaden, Dörfer nach Volk, eigene Handschrift je Modell
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** mehr Tolkien in allen Elementen, erwachsener und realistischer statt kindlich, als Vorgabe für alle Modelle. Dazu soll jedes Modell selbst Elemente zeichnen, damit Vielfalt entsteht und man die Unterschiede sieht.
+- **Warum:** Viele gemeinsame Elemente waren austauschbar: rote Ziegeldächer und Windmühlen überall, Menschendörfer in Lindon, Rohan-Dörfer in Rhovanion. Pferde und Argonath hatten Spielzeug-Proportionen, die Argonath Punktaugen.
+- **Änderung:**
+  - Neu `bereiche/A-261222-Stilleitfaden Mittelerde.md`: Ton, Realismus, Pflicht zur eigenen Handschrift, Formensprache von 16 Völkern und Gegenden, sechs Prüffragen. Verweise in `AGENTS.md`, Gemeinsamen Regeln, allen vier Aufträgen und im Vergleichsbogen, dort zwei neue Kriterien.
+  - `web/js/hires_peoples.js`: eigene Dörfer für Rohirrim, Nordmenschen, Gondor, Zwerge, Dunland und Nurn. `folkVillage()` ordnet sie nach Lage zu.
+  - `web/js/hires_elves.js`: Lindon mit Schiffsrumpf-Dächern und schlanken Türmen, auch in Forlond und Harlond.
+  - `web/js/hires_figures.js`: Pferd, Mensch, Reiter, Hirsch, Vögel und Königsstandbild als Maßstab. Argonath und Weidepferde neu gezeichnet.
+  - Ein Bereich kann Dörfer, Ruinen, Gräber und Lager mit `SMALL` in `places.js` selbst zeichnen. Der Schaukasten zeigt und prüft sie.
+  - `web/js/hires_hamlet.js`: Dorf-Baukasten aus `hires_small.js` herausgelöst.
+- **Entfernt oder reduziert:** rote Hüttendächer auf den Feldern, Dreisteintore in den Steinkreisen, sie erinnerten an Stonehenge.
+- **Geprüft:** Dörfer, Figuren und Argonath auf einer Probeseite und auf der Karte angesehen, in Farbe überall, in Papier und Nacht in Stichproben. `SMALL` mit einer Testzeichnung in Gondor geprüft, falsche Schlüssel meldet der Schaukasten. `tools/pruefen.py` 4/4, beim ersten Lauf lag die Pygame-Leistung unter Last mit 9,7 ms über dem Ziel von 9 ms, im zweiten bei 7,3 ms. Schaukasten von Eriador, Gondor und Mordor: 0 Fehler. Rhovanion nach der Übernahme.
+- **Offen:** Dörfer von Harad und Rhûn, Bäume, Berge und die kleinen Festungen sind unverändert. Die übrigen Menschendörfer in Eriador und im Osten haben noch rote Dächer und Windmühlen. Die Streu-Pferde in Rohan (`areas/gondor/details.js`) stammen noch aus der alten Fassung und gehören dem Bereich. Hirsch, Reiter, Mensch und Vögel sind auf der Karte noch nicht im Einsatz, nur auf einer Probeseite angesehen.
+
+---
+
+## v2.17.0 (2026-12-22) Einsame Stellen freiräumen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Heliums Probe der Ideenrunde ansehen.
+- **Warum:** Auf der verlassenen Felsinsel Himling standen aus der Grundkarte ein Dorf mit Windmühle und ein Schneeberg vor der neuen Entdeckung. Ein Bereich konnte beides nicht entfernen.
+- **Änderung:** Eine Entdeckung kann mit `clear: "all"` auch namenlose Dörfer und Berge wegräumen, benannte Orte bleiben (`web/js/hires_details.js`, beschrieben in `web/js/areas/README.md`). `clear: true` wirkt wie bisher.
+- **Geprüft:** In einer Testkopie mit Heliums Himling in Farbe bei 2× und 10×: Insel frei, Schaukasten meldet Himling nicht mehr als verdeckt. `tools/pruefen.py --skip-bilder`: 4 von 4 bestanden.
+- **Offen:** Noch nutzt kein Bereich den neuen Wert. Weitere Dörfer an unbewohnten Stellen der Grundkarte wurden nicht gesucht.
+
 ## v2.16.2 (2026-12-22) Ideenliste aus der Mod-Karte, Klick auf Zeichen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

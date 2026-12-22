@@ -7,7 +7,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. 23:22 | 22.12. 23:30 | Plan und Probe |
-| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:04 | Ausbau, Stil-Umbau, Prüfung |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:15 | Ausbau, Stil-Umbau, Prüfung |
 
 ## Plan
 
@@ -107,6 +107,8 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 - Verworfen: rundliche Figuren mit Punktaugen, Funkelsterne um Fundstücke, Einzeldinge wie Symbole (erster Schneemähnen-Grabstein, nackter Meilenstein, Schädelreihe).
 - Vermutlich anders als andere: mehr Spuren und Überreste, weniger Figuren in Aktion, ein wiederkehrender Stein statt wiederkehrender Zierformen.
 
+**Übernahme von `ck3-karte` v2.19.0 (23.12., auf Wunsch des Nutzers).** Stilleitfaden, gemeinsame Figuren und die neuen Bergformen übernommen; die eigenen Dörfer (`SMALL`) sind jetzt auf der Karte. Konflikt nur in `places.js` beim Argonath. Meine alte Fassung wirkte neben der neuen Basis klotzig, deshalb neu gezeichnet: schlanke Könige, beide heben wie im Buch die linke Hand. Der Nutzer meldete während der Übernahme, dass Minas Tirith nicht mehr zur Bergkette passt und rechts dahinter ein Berg steht: Mindolluin neu in der Form des Weißen Gebirges gezeichnet, nur noch westlich, mit Ausläufer bis an die Kette. Dafür verschoben: Weißer Baum (vor dem Berg, südwestlich), Roter Pfeil (südlich der Stadt), Púkel-Männer (waren seit den neuen Bergen halb verdeckt, jetzt am Weg unter Edoras).
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -117,6 +119,8 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 | Scheiterhaufen und Grabhügel der Reiter in einer Zeichnung | Beides gehört zum selben Ort der Handlung und erklärt sich gegenseitig | Zwei Entdeckungen nebeneinander |
 | Schiffe mit Hecklichtern | In Nacht waren die schwarzen Segel kaum vom Wasser zu trennen | Helle Segel (widerspricht dem Namen) |
 | Argonath in `places.js` behalten, nur Augen und Mund durch Helmschatten ersetzt | Der Stilleitfaden verbietet Punktaugen; die neue Basis-Fassung liegt nur auf `ck3-karte` | Neu zeichnen |
+| Argonath nach der Übernahme doch neu gezeichnet | Die alte Fassung mit nur geändertem Gesicht bestand die Frage nach den Proportionen nicht | Basis-Fassung übernehmen (besser, aber nicht eigene Handschrift) |
+| Mindolluin mit `buildMassif` aus der Basis | Eigene Zackenberge passten nicht zur neuen Kette daneben | Berg weglassen und nur auf die Kette vertrauen (Lücke westlich der Stadt) |
 | Grenzstein als Leitmotiv | verbindet beide Völker, klein genug zum Wiederholen | Weißer Baum als Ornament (zu herrschaftlich für Rohan) |
 | `ck3-karte` nicht selbst übernommen | Mergen ist laut `AGENTS.md` Sache des Nutzers | Selbst mergen |
 | `days` Schiffe 166 bis 173, Haufen 159 bis 560, Spange 157 bis 161 | Ankunft Aragorns in Pelargir um den 13. März; die Spange wird bald gefunden | Spange dauerhaft |
@@ -141,9 +145,9 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 |---|---|
 | Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
 | `tools/bereiche.py pruefen gondor` | 0 Probleme |
-| `tools/pruefen.py` | 5 von 5 bestanden |
+| `tools/pruefen.py` | 5 von 5 bestanden, auch nach der Übernahme |
 | Auf der Karte angesehen | alle 49 bei 10× in Papier, Farbe und Nacht als Ausschnitte von 240 × 170 Pixeln; alle 49 öffnen die Info-Karte |
-| Nicht geprüft | Info-Karten auf Englisch; Streu-Elemente nur stichprobenartig angesehen; das Erscheinen der Stufen beim Zoomen nicht als Bewegung; Calembel, Ethring, Linhir nur in Papier bei 8×; die eigenen Dörfer nur in der Vorschau (auf der Karte erst nach Übernahme von `ck3-karte`); die Zeichnungen nicht von einer zweiten Person gegen den Stilleitfaden geprüft |
+| Nicht geprüft | Info-Karten auf Englisch; Streu-Elemente nur stichprobenartig angesehen; das Erscheinen der Stufen beim Zoomen nicht als Bewegung; Calembel, Ethring, Linhir nur in Papier bei 8×; nach der Übernahme nur Minas Tirith, Argonath, Edoras mit Umgebung erneut angesehen, die übrigen 49 Fundorte nicht noch einmal mit den neuen Bergen (nur die Sichtbarkeitsprüfung); die eigenen Dörfer nur beiläufig; die Zeichnungen nicht von einer zweiten Person gegen den Stilleitfaden geprüft |
 
 ## Selbstbewertung
 
@@ -171,5 +175,6 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 
 ## Offen
 
-- `ck3-karte` (v2.18.0) ist noch nicht in diesem Branch. Erst danach erscheinen die eigenen Dorf-Sorten (`SMALL`). Bei einem Konflikt in `places.js` die eigene Fassung behalten.
+- Der Mindolluin ragt links über den Kasten hinaus, den `places.js` für Minas Tirith angibt. Der Kasten bleibt wie im Export; wer in der Nähe etwas Neues setzt, sieht das erst an der Sichtbarkeitsprüfung.
+- In den Zoomstufen, in denen noch die Bilder aus dem Export gezeigt werden, kann die alte Stadt mit altem Berg erscheinen. Nicht geprüft.
 - Ideenrunde (bis zu 12 weitere Entdeckungen, 4 Streu-Elemente) nicht gemacht.

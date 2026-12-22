@@ -25,7 +25,7 @@
 <div id="grid"></div>
 <script type="module">
 import { AREAS } from "./js/areas/list.js";
-import { DETAILS, PLACES_BY_AREA, SCATTER } from "./js/areas/index.js";
+import { DETAILS, PLACES_BY_AREA, SCATTER, SMALL_BY_AREA } from "./js/areas/index.js";
 import { checkArea, checkCover } from "./js/areas/check.js";
 import { drawDetail, loadGround, STAGE_ZOOM } from "./js/hires_details.js";
 import { drawPlace, isPlace, placeBox } from "./js/hires_places.js";
@@ -101,6 +101,9 @@ try {
     card(d.name_de || d.id, [d.text_de || "Streu-Element", `ab ${STAGE_ZOOM[d.stage - 1]}×, ${d.source || "ohne Info-Karte"}`], drawDetail(d, seed(d), 1), [-d.half, -d.up, d.half, d.down ?? 0], rowAt(x, y));
   }
   const own = PLACES_BY_AREA[area];
+  for (const [kind, draw] of Object.entries(SMALL_BY_AREA[area])) for (const n of [1, 2, 3]) {
+    card(`${kind}, Beispiel ${n}`, ["Eigene Fassung des Bereichs"], drawDetail({ draw }, n * 7919), [-20, -16, 20, 12], 0);
+  }
   for (const p of all.filter((q) => own[q.props.sprite] || own[q.name])) {
     const spec = own[p.props.sprite] || own[p.name], h = spec.half ?? 20;
     card(p.props.name_de, ["Benannter Ort"], drawPlace(p.props, p.x, p.y).sort((a, b) => a.sk - b.sk), [-h, -spec.up, h, spec.down], rowAt(p.x, p.y));

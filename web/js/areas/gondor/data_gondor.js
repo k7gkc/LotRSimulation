@@ -11,7 +11,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 7", draw: G.crossroadsKing,
   },
   {
-    id: "gondor-pukel-maenner", x: 3691, y: 1722, stage: 3, scale: 0.95, up: 10, down: 3, half: 10, clear: true,
+    id: "gondor-pukel-maenner", x: 3684, y: 1716, stage: 3, scale: 0.95, up: 10, down: 3, half: 10, clear: true, place: "Edoras",
     name_de: "Die Púkel-Männer", name_en: "The Púkel-men",
     text_de: "An den Kehren des Weges nach Dunharg hocken steinerne Gestalten, älter als Rohan. Wer sie gemacht hat, weiß in der Mark niemand mehr.",
     text_en: "Squat stone figures sit at the turns of the road to Dunharrow, older than Rohan itself. No one in the Mark remembers who made them.",
@@ -60,7 +60,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 6", draw: G.forbiddenPool,
   },
   {
-    id: "gondor-weisser-baum", x: 4076, y: 1864, stage: 3, scale: 0.65, up: 13, down: 3, half: 10, clear: true, place: "Minas Tirith",
+    id: "gondor-weisser-baum", x: 4088, y: 1908, stage: 3, scale: 0.65, up: 13, down: 3, half: 10, clear: true, place: "Minas Tirith",
     name_de: "Der Weiße Baum", name_en: "The White Tree",
     text_de: "Am Brunnen der Veste steht der dürre Baum, seit die Könige fehlen. Vier Wächter in Schwarz halten Tag und Nacht bei ihm aus.",
     text_en: "By the fountain of the citadel stands the withered tree, bare since the kings failed. Four guards in black keep watch over it day and night.",
@@ -144,7 +144,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 8", draw: G.herbGarden,
   },
   {
-    id: "gondor-botenreiter", x: 4077, y: 1874, stage: 3, scale: 0.7, up: 8, down: 2, half: 8, clear: true, place: "Minas Tirith", days: [169, 171],
+    id: "gondor-botenreiter", x: 4126, y: 1904, stage: 3, scale: 0.7, up: 8, down: 2, half: 8, clear: true, place: "Minas Tirith", days: [169, 171],
     name_de: "Der Rote Pfeil", name_en: "The Red Arrow",
     text_de: "Ein Bote gürtet sein Pferd. Er trägt einen Pfeil mit rot gefärbter Spitze nach Rohan: Gondors Bitte um Hilfe in höchster Not.",
     text_en: "A messenger girths his horse. He bears an arrow with a red-painted barb to Rohan: Gondor's plea for aid in its darkest hour.",

@@ -37,6 +37,8 @@ Verteilung: Jede Gegend des Bereichs bekommt etwas, nicht nur die bekannten Orte
 
 ## 4. Zeichenstil
 
+**Verbindlich dazu: `A-261222-Stilleitfaden Mittelerde.md`.** Erwachsen und realistisch statt niedlich, jedes Bauwerk in der Formensprache seines Volkes, Szenen statt Symbole. Figuren und mindestens zwei Dorf- oder Ruinensorten zeichnet jedes Modell selbst, damit seine Handschrift erkennbar wird.
+
 1. Eine einheitlich gezeichnete Karte, kein Spiel. Dünne braune Tuschekontur, ruhige Farben.
 2. Nur Töne aus `TONE`. Keine Farbwerte im Code. Leuchtende Töne (`GLOW`, `LAVA`, `GHOST`) sparsam.
 3. Kein Sockel, keine Scheibe, kein Kreis unter einer Zeichnung. Der Fuß löst sich ins Gelände auf: `fx({ foot })`, `tufts`, `rubble`.
@@ -52,14 +54,14 @@ Nur diese beiden Ordner: `web/js/areas/<bereich>/` und `bereiche/<nr>-<bereich>/
 - Keine Exporte starten (`tools/web_export/`): Alle vier Ordner teilen sich denselben Karten-Cache.
 - Fehlt im Baukasten etwas, als Hilfsfunktion in die eigene Datei schreiben und im Protokoll unter „Wünsche an das Gemeinsame“ nennen.
 - `ground` in `regions.json` wirkt erst nach einem Export. `rock`, `leaf` und `grass` wirken sofort.
-- Walddichte (`web/js/hires_forest.js`) und Bergformen (`web/js/ranges.js`) gelten für alle Bereiche. Keine Wälder mit Streu-Elementen auffüllen. Wünsche dazu ins Protokoll.
-- Kleine Elbensiedlungen in Lórien und im nördlichen Düsterwald (`web/js/hires_elves.js`) sind ebenfalls gemeinsam. Benannte Orte zeichnet weiter der Bereich.
+- Walddichte (`web/js/hires_forest.js`) und Berge gelten für alle Bereiche. Jedes Gebirge hat eine eigene Form (`web/js/hires_mountains.js`), die Zuordnung steht in `web/js/ranges.js`. Keine eigenen Gebirge zeichnen, sondern Orte, Wege und Spuren darin. Keine Wälder mit Streu-Elementen auffüllen. Wünsche dazu ins Protokoll.
+- Namenlose Dörfer (`web/js/hires_peoples.js`, `hires_elves.js`) und Figuren (`web/js/hires_figures.js`) haben eine gemeinsame Rückfallfassung. Nicht dort ändern, sondern im eigenen Bereich eigene zeichnen: `SMALL` in `places.js`. Benannte Orte zeichnet weiter der Bereich.
 - Kein Eintrag im `CHANGELOG.md`. Den schreibt der Zusammenführer aus den Protokollen, sonst gibt es vier Konflikte.
 - Committen auf dem eigenen Branch ist erwünscht. Nicht pushen, nicht mergen, keine PRs.
 
 ## 6. Ablauf
 
-1. `AGENTS.md`, dieses Dokument, den Auftrag und `web/js/areas/README.md` lesen. Dann die Beispiele in allen vier `details.js` ansehen.
+1. `AGENTS.md`, dieses Dokument, den Stilleitfaden, den Auftrag und `web/js/areas/README.md` lesen. Dann die Beispiele in allen vier `details.js` ansehen.
 2. Karte starten (Port steht im Auftrag) und den eigenen Bereich bei 1×, 3×, 5×, 7× und 10× ansehen.
 3. **Plan ins Protokoll schreiben**, bevor gezeichnet wird: Idee für den Bereich, Liste der Entdeckungen mit Stufe und Quelle.
 4. **Probe:** 6 Entdeckungen und 1 Streu-Element, je Stufe mindestens eine. Im Schaukasten und auf der Karte ansehen, eigene Schwächen notieren, verbessern. Dem Nutzer drei Bilder zeigen und auf seine Antwort warten.
@@ -71,6 +73,7 @@ Nur diese beiden Ordner: `web/js/areas/<bereich>/` und `bereiche/<nr>-<bereich>/
 - Schaukasten: `/bereich.html?area=<bereich>`. „Fehler“ muss 0 sein. Jeden Hinweis beheben oder im Protokoll begründen. Nach einigen Sekunden meldet er auch, welche Entdeckungen auf der Karte verdeckt sind. Warten, bis dort „Sichtbarkeit auf der Karte: geprüft“ steht.
 - `../.venv/bin/python tools/bereiche.py pruefen <bereich>` muss ohne Probleme durchlaufen.
 - Auf der Karte: jede Entdeckung einmal selbst ansehen und anklicken. Steht gerade ein Zeichen der Gefährten oder eines Heeres darauf, gilt der Klick dem Zeichen. Dann einen anderen Tag wählen. Stufe beim Hineinzoomen beobachten, nichts darf springen.
+- Jede Zeichnung mit den sechs Fragen am Ende des Stilleitfadens prüfen.
 - Browser-Konsole ohne neue Fehler.
 
 Ist kein Browser verfügbar: Das im Protokoll offen sagen und den Nutzer um Bilder bitten. Nicht „geprüft“ schreiben, was nicht angesehen wurde.
