@@ -167,6 +167,56 @@ function framsburg(p) {
   line(p, 2, T.BARK_D, [[-8.2,-2.1],[ -2.2,-2.4]], 0.18);
 }
 
+// Drei kurze Flechtstriche, dasselbe Leitmotiv wie in den Entdeckungen.
+function withy(p, x, y) {
+  line(p, 5, T.BARK_D, [[x, y], [x + 0.08, y - 0.9]], 0.1, 0.06);
+  line(p, 6, T.BARK_L, [[x - 0.3, y - 0.24], [x + 0.34, y - 0.4]], 0.07, 0.04);
+  line(p, 6, T.BARK_L, [[x - 0.26, y - 0.55], [x + 0.32, y - 0.7]], 0.07, 0.04);
+}
+
+// Nordmenschen am Anduin: Hofgruppe, Bohlenbau, Grasdach, schlichtes Giebelkreuz.
+function villageNorth(p) {
+  tufts(p, 0, 1.8, 15.2, 5.6);
+  const houses = [
+    { x: -7.6 + (p.rng() - 0.5) * 0.8, y: -2.0 + (p.rng() - 0.5) * 0.5, long: true, w: 9.0 + p.rng() * 0.8 },
+    { x: 7.0 + (p.rng() - 0.5) * 0.8, y: -1.0 + (p.rng() - 0.5) * 0.5, long: p.rng() < 0.5, w: 7.0 + p.rng() },
+    { x: -1.0 + (p.rng() - 0.5) * 0.7, y: 2.8 + (p.rng() - 0.5) * 0.4, long: true, w: 8.2 + p.rng() * 0.7 },
+  ];
+  if (p.rng() < 0.55) houses.push({ x: 8.8 + (p.rng() - 0.5) * 0.5, y: 3.1, long: false, w: 5.2 + p.rng() * 0.6 });
+  houses.sort((a, b) => a.y - b.y);
+  for (const h of houses) {
+    const wallH = 2.3 + p.rng() * 0.35, rh = 2.6 + p.rng() * 0.45;
+    const wall = p.rng() < 0.5 ? T.BARK : T.BARK_D;
+    p.group();
+    if (h.long) {
+      shape(p, 0, wall, [[h.x - h.w / 2, h.y], [h.x - h.w / 2, h.y - wallH], [h.x + h.w / 2, h.y - wallH], [h.x + h.w / 2, h.y]], 0.15);
+      p.add(2, T.BARK_D, [[h.x + h.w * 0.12, h.y], [h.x + h.w * 0.16, h.y - wallH], [h.x + h.w / 2, h.y - wallH], [h.x + h.w / 2, h.y]]);
+      for (let k = 1; k < 3; k++) line(p, 3, T.BARK_D, [[h.x - h.w / 2 + 0.2, h.y - wallH * k / 3], [h.x + h.w / 2 - 0.2, h.y - wallH * k / 3]], 0.07, 0.04);
+      shape(p, 4, T.THATCH_D, [[h.x - h.w / 2 - 0.5, h.y - wallH + 0.15], [h.x - h.w / 2 + 0.8, h.y - wallH - rh], [h.x + h.w / 2 + 0.3, h.y - wallH - rh + 0.35], [h.x + h.w / 2 + 0.55, h.y - wallH + 0.15]], 0.15);
+      p.add(6, T.LEAF_Y, [[h.x - h.w / 2 + 0.6, h.y - wallH - rh + 0.35], [h.x + h.w / 2 - 0.2, h.y - wallH - rh + 0.55], [h.x + h.w / 2 - 0.6, h.y - wallH - rh + 1.15], [h.x - h.w / 2 + 1.0, h.y - wallH - rh + 0.95]]);
+      p.add(5, T.INK, [[h.x - 0.4, h.y], [h.x - 0.4, h.y - 1.35], [h.x + 0.35, h.y - 1.35], [h.x + 0.35, h.y]]);
+    } else {
+      const w = h.w * 0.72;
+      shape(p, 0, wall, [[h.x - w / 2, h.y], [h.x - w / 2, h.y - wallH], [h.x + w / 2, h.y - wallH], [h.x + w / 2, h.y]], 0.15);
+      p.add(2, T.BARK_D, [[h.x + 0.2, h.y], [h.x + 0.25, h.y - wallH], [h.x + w / 2, h.y - wallH], [h.x + w / 2, h.y]]);
+      shape(p, 4, T.THATCH, [[h.x - w / 2 - 0.45, h.y - wallH + 0.1], [h.x, h.y - wallH - rh], [h.x + w / 2 + 0.45, h.y - wallH + 0.1]], 0.15);
+      p.add(6, T.LEAF_Y, [[h.x - 0.3, h.y - wallH - rh + 0.4], [h.x + w / 2 - 0.2, h.y - wallH + 0.05], [h.x + 0.4, h.y - wallH - 0.3]]);
+      p.add(5, T.INK, [[h.x - 0.35, h.y], [h.x - 0.35, h.y - 1.3], [h.x + 0.3, h.y - 1.3], [h.x + 0.3, h.y]]);
+      if (p.rng() < 0.7) {
+        line(p, 7, T.BARK_L, [[h.x, h.y - wallH - rh + 0.15], [h.x, h.y - wallH - rh - 0.85]], 0.11, 0.06);
+        line(p, 7, T.BARK_L, [[h.x - 0.45, h.y - wallH - rh - 0.32], [h.x + 0.45, h.y - wallH - rh - 0.32]], 0.09, 0.05);
+      }
+    }
+  }
+  fence(p, -12.6, -4.2, 4.6, 1.15);
+  fence(p, 3.4, 12.2, 5.0, 1.15);
+  withy(p, -12.4, 4.6); withy(p, 12.0, 5.0);
+  p.group();
+  for (let i = 0; i < 5; i++) shape(p, 0, i % 2 ? T.BARK : T.BARK_L, rect(-11.4, 2.2 - i * 0.38, -8.2, 2.5 - i * 0.38), 0.08);
+  if (p.rng() < 0.6) boat(p, 11.6, 2.2, 0.42);
+  path(p, [[-1.4, 1.2], [0.6, 3.4], [-0.8, 5.6], [1.8, 7.2]], 0.7, 1.15);
+}
+
 function oldFord(p) {
   for (let i = 0; i < 7; i++) {
     const x = -8.4 + i * 2.8, y = (i % 2) * 0.45;
@@ -190,4 +240,8 @@ export const PLACES = {
   "Ravenhill": { draw: ravenhill, scale: 0.36, up: 17, down: 4 },
   Framsburg: { draw: framsburg, scale: 1.15, up: 11, down: 3 },
   "Old Ford": { draw: oldFord, scale: 1.15, up: 3, down: 3, half: 11 },
+};
+
+export const SMALL = {
+  village_north: villageNorth,
 };

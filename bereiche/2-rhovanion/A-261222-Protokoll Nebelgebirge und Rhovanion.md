@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Korrekturrunde abgeschlossen. 40 Entdeckungen und 8 Streusorten. Schaukasten 0 Fehler, 0 Hinweise.
+Zwischenstand: Stilrunde-Probe 2. Schaukasten 0 Fehler. Rest der Stilrunde wartet auf Rückmeldung.
 
 ## Wer
 
@@ -9,6 +9,7 @@ Zwischenstand: Korrekturrunde abgeschlossen. 40 Entdeckungen und 8 Streusorten. 
 | GPT-6.3 Astra · Denkstufe unbekannt (nicht angezeigt) · Grok Build | 22.12.2026, Uhrzeit unbekannt | 22.12.2026, vor 22:30 | Plan und Probe |
 | Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
 | Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
+| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 00:29 | Stilrunde, Probe und Probe 2 |
 
 ## Plan
 
@@ -269,3 +270,44 @@ Einzige gültige Bewertung nach der Korrekturrunde. Punkte von 1 bis 5. Maßstab
 - Schwächste drei: Elanor jetzt sehr klein, Schneewall geografisch neben dem Pass, Durinsturm unter dem Osttor statt auf dem Silbergipfel.
 
 Kein Push, kein Export.
+
+## Stilrunde
+
+Start: 22.12.2026, 23:54. Grundlage v2.18.0, Stilleitfaden und SMALL. Der Nutzer findet viele Zeichnungen zu kindlich und will Tolkiens Welt, erwachsen und realistisch, mit erkennbarer eigener Handschrift.
+
+Plan, zuerst nur die Probe:
+- Pony neu, eigene Proportionen, kein Punktauge. `hires_figures.js` nur als Maßstab.
+- Steinriesen als Gestalten mit Haltung, Gesicht im Schatten.
+- Biene wird zur Szene: Bienenstände vor Beorns Hof.
+- Ein Dorf: `village_north` in `places.js`.
+- Leitmotiv: drei kurze Flechtstriche an Pfosten und Standbrettern, leise wiederkehrend.
+
+Danach, erst nach der Rückmeldung: Wild, Drossel, Rabe, Adler, Ausfall, die übrigen Symbolmotive, zweites Dorf, verdeckte Punkte und Hinweise.
+
+Verworfen für die Probe: die Maßstabfiguren leicht abgewandelt übernehmen. Die eigene Zeichnung bleibt in der Bereichsdatei.
+
+### Probe, Stand vor der Rückmeldung
+
+- Pony: eigene Silhouette, kein Auge, Widerrist etwa 2,4 Daten-Pixel. Stufe 3, sonst wäre es beim Einblenden zu klein. Auf der Karte neben Beorns Haus sichtbar, in Papier, Farbe und Nacht.
+- Bienenstände: vier Körbe auf einem Brett, Klee, einzelne Tiere. Die Körbe stehen noch recht gleichmäßig.
+- Steinriesen: zwei Gestalten mit Brocken, Gesicht im Schatten. Der Umriss wirkt noch zu sehr wie eine Figur und zu wenig wie Fels.
+- `village_north`: Bohlenhäuser, Grasdach, Giebelkreuz, Flechtstriche. Drei Beispiele unterscheiden sich in Zahl und Lage. Auf der Karte am Anduin bei 3869, 1004.
+- Schaukasten nach der Probe: dieselben 2 Fehler und 9 Hinweise wie nach v2.18.0. Die Probe hat keine neuen Hinweise erzeugt. `tools/bereiche.py pruefen rhovanion`: 0 Probleme.
+- Nicht committet: die Stilrunde ist unfertig, der Nutzer soll zuerst die Probe sehen.
+
+### Probe 2, nach der Rückmeldung
+
+Rückmeldung: Richtung stimmt, Zeichnung noch zu schematisch. Nur die Probe überarbeitet, dazu die drei zu 0 % verdeckten Entdeckungen.
+
+- Steinriesen nach 3836, 1018 ins Gebirge am Hohen Pass versetzt, bei den Höhlen des Goblinkönigs. Aufbau aus kantigen Blöcken, Klüften, Schnee und Geröll. Einer im Wurf, der andere halb hinter einem Hang. Im Schaukasten liest man die Blöcke noch als Figur; auf der Karte gehen sie in den Gipfeln unter. Sichtbar 52 %.
+- Pony grasend: kürzerer Hals, tieferer Bauch, schwerer Kopf, kleine Ohren, buschige Mähne und Schweif, Gelenke, ein Vorderhuf entlastet. Neben Beorns Haus in Papier, Farbe und Nacht bei 10× angesehen.
+- Bienenstände dicht an Beorns Haus, 4002, 1028. Drei rund geflochtene Körbe, verschieden groß, versetzt, gedämpftes Stroh. Die orange Kiste am Waldrand ist weg.
+- `village_north`: Häuser um einen Hof, einige mit der Langseite nach vorn, niedrige Wände, Gras auf dem Dach, Zaun, Holzstapel, manchmal ein Boot, weicher Weg. Auf der Karte bei 3869, 1004 am Fuß des Passes, in allen drei Stilen sichtbar. Die Häuser bleiben auf der Karte klein.
+- Versetzt: Westtor-Bruch nach 3606, 1318 ans Ufer vor dem Tor; Drossel nach 4304, 908 südlich des Erebor; grauer Stollen nach 4192, 792 an den Südrand der Grauen Berge. Dazu Carrock-Stufen neben den Carrock und Honigkuchen an den Hof, weil beide unter 35 % lagen.
+- Schneewall bleibt bei 3650, 1184, sichtbar 29 %. Ein Versuch weiter westlich lag im Fluss, weiter östlich im Berg. Der Wall gehört auf den Rothornpass und erscheint nur an den Januartagen.
+- Übrige Hinweise über 35 %: Kellertor 43 %, Geheimtür 50 %, Steinriesen 52 %, Elbenboote 48 %, weiße Steine 41 %. Nicht Teil dieser Probe.
+- Geprüft: Schaukasten 0 Fehler, 6 Hinweise. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Karte bei 10× in Papier, Farbe und Nacht für Pony, Bienenstände, Steinriesen und Dorf. Schneewall auf der Karte nicht gesehen, weil gerade Sommer ist.
+
+## Eigene Handschrift
+
+Start: 22.12.2026, 23:54. Ende: offen, bis die Rückmeldung zur Probe da ist und der Rest gezeichnet ist.

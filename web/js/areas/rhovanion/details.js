@@ -20,19 +20,49 @@ function eagle(p) {
   p.add(12, T.INK, oval(.9,-9.2,.3,.3));
 }
 
-// Ein Vorderhuf vorgestreckt, die Mähne über dem kurzen Hals.
+// Bein mit wechselnder Breite, eigene Hilfsform für Tiere.
+function limb(pts) {
+  const a = [], b = [];
+  pts.forEach(([x, y, w], i) => {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(pts.length - 1, i + 1)];
+    const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+    const nx = (-(p1[1] - p0[1]) / len) * w * 0.5, ny = ((p1[0] - p0[0]) / len) * w * 0.5;
+    a.push([x + nx, y + ny]); b.push([x - nx, y - ny]);
+  });
+  return a.concat(b.reverse());
+}
+
+// Drei kurze Flechtstriche, Leitmotiv des Bereichs.
+function withy(p, x, y) {
+  line(p, 5, T.BARK_D, [[x, y], [x + 0.08, y - 0.85]], 0.1, 0.06);
+  line(p, 6, T.BARK_L, [[x - 0.28, y - 0.22], [x + 0.32, y - 0.38]], 0.07, 0.04);
+  line(p, 6, T.BARK_L, [[x - 0.24, y - 0.52], [x + 0.3, y - 0.66]], 0.07, 0.04);
+}
+
+// Gedrungenes Pony beim Grasen: kurzer Hals, tiefer Bauch, schwerer Kopf, ein Huf entlastet.
 function pony(p) {
-  tufts(p, 0, 0, 5, .65);
-  for (const [hip, knee, hoof] of [[-3,-3.7,-3.4],[-2,-2.4,-1.4],[1,.8,.6],[2,2.7,3.3]]) {
-    line(p, 1, T.BARK_D, [[hip,-4],[knee,-1.7],[hoof,-.2]], .93,.42);
-    p.add(2, T.INK, rect(hoof-.23,-.42,hoof+.52,0));
-  }
-  line(p, 3, T.BARK_D, [[-3,-5.5],[-4.6,-4.6],[-5,-2.4],[-5.9,-1.5]], 1.15,.3);
-  shape(p, 4, T.THATCH, chaikin([[-4,-4],[-3.7,-6.2],[-1,-5.6],[1.3,-5.8],
-    [2.7,-8.4],[4,-8.3],[5.8,-6],[5,-5.3],[3.4,-6.2],[2.5,-3.2],[-1,-2.6],[-3.5,-3]], 1));
-  p.add(6, T.BARK_D, [[.2,-5.7],[2.5,-8.6],[3.5,-8.3],[3.7,-9.5],[4.2,-8],[3,-7.7],[2.1,-5.8],[2,-6.7]]);
-  p.add(7, T.INK, oval(4,-7.2,.26,.26));
-  p.add(7, T.BARK, oval(5.2,-5.9,.55,.48));
+  tufts(p, 0.1, 0.15, 5.2, 0.7);
+  p.add(0, T.SHADOW, oval(0.1, 0.08, 4.4, 0.48, 12));
+  const far = T.BARK_D, coat = T.BARK, ink = 0.12;
+  // Hinterhand und entlasteter Vorderhuf
+  shape(p, 1, far, limb([[-2.55, -4.15, 1.45], [-2.85, -2.55, 0.78], [-2.55, -1.15, 0.5], [-2.7, -0.35, 0.42], [-2.45, 0, 0.62]]), ink * 0.7);
+  shape(p, 1, far, limb([[2.05, -4.05, 1.25], [2.35, -2.45, 0.68], [2.15, -1.05, 0.46], [2.35, -0.25, 0.4], [2.55, 0, 0.58]]), ink * 0.7);
+  shape(p, 2, T.BARK_D, chaikin([[-3.55, -5.35], [-4.85, -5.55], [-5.7, -4.35], [-6.15, -2.55], [-5.85, -1.15], [-5.15, -2.35], [-4.55, -4.15], [-3.65, -5.05]], 1), ink * 0.55);
+  shape(p, 3, coat, limb([[-2.15, -4.25, 1.55], [-2.05, -2.55, 0.82], [-2.25, -1.15, 0.52], [-2.05, -0.3, 0.44], [-1.85, 0, 0.66]]), ink);
+  shape(p, 3, coat, limb([[1.7, -4.15, 1.35], [1.45, -2.5, 0.72], [1.65, -1.2, 0.48], [1.35, -0.55, 0.4], [1.15, -0.15, 0.52]]), ink);
+  p.add(5, T.BARK_D, limb([[-2.15, -0.85, 0.5], [-1.85, 0, 0.66]]));
+  shape(p, 4, coat, chaikin([
+    [-3.75, -5.45], [-3.25, -6.45], [-1.35, -6.75], [0.55, -6.55], [2.15, -6.15],
+    [2.85, -6.55], [3.15, -6.15], [3.55, -5.15], [4.15, -3.85],
+    [4.85, -2.55], [5.55, -1.55], [5.95, -0.85], [5.55, -0.45],
+    [4.75, -0.75], [4.15, -1.55], [3.45, -2.85], [2.55, -3.85],
+    [1.35, -3.55], [-0.35, -3.35], [-2.15, -3.65], [-3.55, -4.35],
+  ], 1), ink);
+  p.add(6, T.SHADOW, chaikin([[-3.25, -4.15], [-1.35, -3.55], [0.85, -3.5], [2.35, -4.05], [1.85, -4.55], [-0.15, -4.25], [-2.25, -4.45]], 1));
+  p.add(6, T.SHADOW, chaikin([[4.35, -2.35], [5.15, -1.45], [4.85, -0.95], [4.05, -1.75]], 1));
+  shape(p, 7, T.BARK_D, chaikin([[2.55, -6.35], [2.15, -7.05], [2.65, -7.45], [3.25, -6.85], [3.45, -5.85], [2.85, -5.15], [2.15, -5.55]], 1), ink * 0.4);
+  line(p, 8, T.BARK_D, [[3.35, -6.55], [3.45, -7.15]], 0.14, 0.05);
+  line(p, 8, T.BARK_D, [[2.95, -6.7], [2.85, -7.25]], 0.14, 0.05);
 }
 
 // Offene Plattform zwischen den Astgabeln.
@@ -213,15 +243,34 @@ function carrockSteps(p) {
   }
 }
 
-// Große Biene über Klee.
+// Drei geflochtene Körbe vor dem Hof, verschieden groß und versetzt.
 function bigBee(p) {
-  tufts(p, 0, 0.2, 3.2, 0.7);
-  for (const x of [-1.6, 0.2, 1.8]) p.add(1, T.LEAF_M, oval(x, -0.3, 0.7, 0.28, 7));
-  shape(p, 2, T.GOLD, oval(0, -2.1, 1.7, 1.05, 10), 0.22);
-  p.add(4, T.INK, [[-0.7,-2.5],[ -0.35,-1.6],[0.1,-2.5]]);
-  p.add(4, T.INK, [[0.45,-2.55],[0.8,-1.65],[1.15,-2.5]]);
-  shape(p, 5, T.WHITE, oval(-0.2, -3.1, 1.3, 0.45, 8), 0.14);
-  p.add(7, T.INK, oval(1.35, -2.15, 0.22, 0.22, 6));
+  tufts(p, 0, 0.3, 6.4, 1.5, T.LEAF_M);
+  for (const [x, y] of [[-4.6, 0.7], [-1.8, 1.15], [1.4, 0.85], [3.8, 0.45], [-0.2, 1.35]]) {
+    line(p, 1, T.LEAF_D, [[x, y], [x + 0.1, y - 0.65]], 0.09, 0.04);
+    p.add(2, T.LEAF_M, oval(x + 0.1, y - 0.78, 0.34, 0.18, 7));
+  }
+  const skep = (x, y, rx, ry) => {
+    p.group();
+    shape(p, 0, T.THATCH_D, oval(x, y - ry * 0.15, rx, ry, 14), 0.12);
+    p.add(2, T.BARK_D, oval(x + rx * 0.28, y - ry * 0.05, rx * 0.55, ry * 0.72, 12));
+    p.add(3, T.THATCH, oval(x - rx * 0.18, y - ry * 0.35, rx * 0.62, ry * 0.55, 12));
+    for (let i = 1; i < 4; i++) {
+      const yy = y - ry * 0.15 - ry * 0.55 + i * ry * 0.32;
+      line(p, 4, T.BARK, [[x - rx * 0.78, yy], [x + rx * 0.72, yy + 0.04]], 0.06, 0.04);
+    }
+    p.add(5, T.INK, oval(x - rx * 0.08, y + ry * 0.35, rx * 0.16, ry * 0.12, 7));
+  };
+  skep(-2.5, -0.15, 1.55, 1.85);
+  skep(0.35, -0.55, 1.85, 2.15);
+  skep(2.85, -0.05, 1.35, 1.55);
+  withy(p, -4.3, 0.35); withy(p, 4.4, 0.25);
+  const bee = (x, y, s) => {
+    shape(p, 8, T.GOLD_D, oval(x, y, 0.32 * s, 0.16 * s, 8), 0.06);
+    p.add(9, T.BARK_D, oval(x - 0.08 * s, y, 0.06 * s, 0.12 * s, 6));
+    p.add(9, T.WHITE_D, oval(x + 0.03 * s, y - 0.16 * s, 0.22 * s, 0.08 * s, 7));
+  };
+  bee(-1.2, -3.5, 1); bee(1.8, -3.9, 0.85); bee(0.2, -3.15, 0.7);
 }
 
 // Honigkuchen auf einem Brett.
@@ -468,18 +517,32 @@ function dryStalks(p, v) {
 
 
 function stoneGiants(p) {
-  const giant = (x, face) => {
-    line(p, 0, T.ROCK_D, [[x - 0.7, 0], [x - 0.45, -2.4]], 0.7, 0.4);
-    line(p, 0, T.ROCK_D, [[x + 0.7, 0], [x + 0.4, -2.4]], 0.7, 0.4);
-    shape(p, 1, T.ROCK_M, [[x - 1.3, -2.2], [x - 1.1, -5.4], [x + 1.1, -5.4], [x + 1.3, -2.2]], 0.22);
-    p.add(3, T.ROCK_D, [[x + 0.15, -2.2], [x + 0.2, -5.4], [x + 1.1, -5.4], [x + 1.3, -2.2]]);
-    shape(p, 2, T.STONE, oval(x, -6.2, 0.85, 0.8, 9), 0.18);
-    p.add(4, T.INK, oval(x + face * 0.25, -6.3, 0.12, 0.12, 5));
-    line(p, 2, T.ROCK_M, [[x - 1.1, -4.6], [x - 2.3, -3.4]], 0.45, 0.22);
-    line(p, 2, T.ROCK_M, [[x + 1.1, -4.6], [x + 2.2, -5.6]], 0.45, 0.22);
-    shape(p, 4, T.STONE, oval(x + 2.5, -6.1, 0.7, 0.55, 8), 0.14);
-  };
-  giant(-2.6, 1); giant(2.8, -1);
+  rubble(p, -0.2, 0.7, 9.4, 16, MAT.stone);
+  const block = (pts, tone, ink = 0.11) => shape(p, 2, tone, pts, ink);
+  // Rechter Hang: nur ein kantiger Grat schaut heraus.
+  block([[2.0, 0.5], [2.6, -3.6], [4.0, -7.8], [6.8, -10.4], [9.6, -8.2], [10.6, -3.4], [9.8, 0.7], [5.4, 0.9]], T.ROCK_D, 0.13);
+  p.add(4, T.ROCK_M, [[6.4, -9.6], [9.2, -7.8], [9.8, -4.2], [7.0, -5.6]]);
+  p.add(5, T.SNOW_S, [[6.8, -10.0], [8.8, -8.8], [8.2, -8.0], [6.6, -8.8]]);
+  block([[4.2, -8.6], [4.6, -12.2], [5.8, -13.6], [7.4, -12.8], [7.6, -10.2], [6.4, -8.8]], T.ROCK_M, 0.11);
+  p.add(4, T.ROCK_D, [[6.2, -13.2], [7.4, -12.8], [7.6, -10.2], [6.4, -10.4]]);
+  block([[5.0, -13.2], [5.2, -15.0], [6.3, -15.6], [7.3, -14.6], [7.0, -13.2]], T.ROCK_L, 0.1);
+  p.add(6, T.SNOW, [[5.4, -15.1], [6.4, -15.4], [6.9, -14.6], [5.8, -14.5]]);
+  line(p, 5, T.INK, [[5.2, -11.8], [6.6, -11.0]], 0.08, 0.03);
+  // Linker Fels: erst beim Wurf als Riese lesbar.
+  block([[-8.4, 0.1], [-8.8, -3.2], [-7.6, -6.0], [-5.6, -5.6], [-5.2, -2.6], [-5.8, 0.1]], T.ROCK_D, 0.12);
+  block([[-4.8, 0.1], [-4.6, -2.8], [-3.4, -6.2], [-1.4, -5.8], [-1.2, -2.4], [-2.0, 0.1]], T.ROCK_M, 0.12);
+  block([[-8.8, -5.6], [-9.4, -9.8], [-8.0, -13.0], [-5.0, -13.8], [-2.0, -12.6], [-1.4, -8.8], [-2.4, -5.6]], T.ROCK_M, 0.12);
+  p.add(4, T.ROCK_D, [[-4.6, -5.6], [-4.2, -12.8], [-2.0, -12.6], [-1.4, -8.8], [-2.4, -5.6]]);
+  line(p, 5, T.INK, [[-7.6, -10.4], [-5.2, -9.0]], 0.09, 0.03);
+  line(p, 5, T.INK, [[-8.0, -7.6], [-6.0, -6.6]], 0.08, 0.03);
+  block([[-9.0, -12.2], [-10.6, -10.6], [-11.0, -8.2], [-9.8, -7.8], [-9.2, -10.0], [-8.0, -11.6]], T.ROCK_D, 0.1);
+  block([[-2.0, -12.4], [0.4, -14.2], [2.2, -16.0], [3.2, -14.8], [1.6, -13.0], [-0.8, -11.6]], T.ROCK_L, 0.1);
+  block([[2.6, -16.2], [3.8, -16.8], [4.8, -15.8], [4.2, -14.6], [2.8, -14.8]], T.STONE, 0.1);
+  block([[-7.2, -13.4], [-7.6, -15.4], [-6.2, -16.4], [-4.4, -15.6], [-4.2, -13.6], [-5.6, -13.0]], T.ROCK_L, 0.1);
+  p.add(6, T.SNOW, [[-7.0, -15.6], [-6.0, -16.2], [-4.8, -15.5], [-5.8, -15.0]]);
+  p.add(6, T.SHADOW, [[-5.6, -15.4], [-4.6, -15.2], [-4.5, -13.8], [-5.5, -13.7]]);
+  p.add(5, T.SNOW_S, [[-8.2, -12.8], [-6.6, -13.2], [-6.4, -12.4], [-8.0, -12.1]]);
+  p.add(5, T.SNOW_S, [[-3.6, -6.0], [-2.2, -5.8], [-2.4, -5.0], [-3.8, -5.2]]);
 }
 function whiteStones(p) {
   for (const [x,y,r] of [[-2.4,0,0.7],[-0.6,-0.3,0.55],[1.2,0.1,0.65],[2.6,-0.2,0.45]]) {
@@ -496,7 +559,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 6", draw: eagle,
   },
   {
-    id: "rhovanion-pony", x: 4011, y: 1026, stage: 2, scale: .58, up: 10, down: 1, half: 6.5,
+    id: "rhovanion-pony", x: 4004, y: 1024, stage: 3, scale: .38, up: 8, down: 1, half: 7,
     name_de: "Pony bei Beorns Hof", name_en: "Pony by Beorn’s hall",
     text_de: "Beorn lieh Ponys für den Weg zum Düsterwald. Am Waldrand mussten die Tiere umkehren. Dahinter beginnt der Elbenpfad.",
     text_en: "Beorn lent the travellers ponies for the journey to Mirkwood. At the forest edge they had to send the animals home.",
@@ -553,7 +616,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 4", draw: passCave,
   },
   {
-    id: "rhovanion-westtor-bruch", x: 3624, y: 1304, stage: 3, scale: 0.8, up: 8, down: 1.5, half: 6, clear: true, days: [112, 400], place: "West Gate",
+    id: "rhovanion-westtor-bruch", x: 3606, y: 1318, stage: 3, scale: 0.8, up: 8, down: 1.5, half: 6, clear: true, days: [112, 400],
     name_de: "Zertrümmertes Westtor", name_en: "Broken West-gate",
     text_de: "Nach dem Angriff aus dem Wasser schlug der Wächter die Türen zu. Dahinter lagen Felsen und entwurzelte Bäume.",
     text_en: "After the attack from the water the Watcher slammed the doors. Behind them lay rocks and uprooted trees.",
@@ -603,21 +666,21 @@ export const DETAILS = [
   },
 
   {
-    id: "rhovanion-carrock-stufen", x: 3978, y: 1004, stage: 3, scale: 0.8, up: 7, down: 1, half: 5, place: "The Carrock",
+    id: "rhovanion-carrock-stufen", x: 3952, y: 1014, stage: 3, scale: 0.8, up: 7, down: 1, half: 5,
     name_de: "Stufen am Carrock", name_en: "Steps on the Carrock",
     text_de: "In den Felsen sind Stufen gehauen. Die Adler setzten Thorins Schar auf dem Stein ab. Von hier geht der Weg zu Beorns Hof.",
     text_en: "Steps are cut into the rock. The eagles set Thorin’s company down on the stone. From here the way leads to Beorn’s hall.",
     canon: "buch", source: "Der Hobbit, Kapitel 7", draw: carrockSteps,
   },
   {
-    id: "rhovanion-biene", x: 4010, y: 1034, stage: 4, scale: 1.01, up: 4, down: 1, half: 4,
+    id: "rhovanion-biene", x: 4002, y: 1028, stage: 4, scale: 0.78, up: 4.6, down: 1.6, half: 6.2,
     name_de: "Beorns große Bienen", name_en: "Beorn’s great bees",
     text_de: "Über dem Klee bei Beorns Hof fliegen Bienen, größer als Hornissen. Ihr Honig steckt in fast allem, was er auftischt.",
     text_en: "Over the clover by Beorn’s hall fly bees larger than hornets. Their honey is in almost everything he serves.",
     canon: "buch", source: "Der Hobbit, Kapitel 7", draw: bigBee,
   },
   {
-    id: "rhovanion-honigkuchen", x: 4022, y: 1028, stage: 4, scale: 0.9, up: 3, down: 1, half: 4,
+    id: "rhovanion-honigkuchen", x: 4006, y: 1020, stage: 4, scale: 0.9, up: 3, down: 1, half: 4,
     name_de: "Honigkuchen", name_en: "Honey cakes",
     text_de: "Beorn gab den Reisenden haltbare Kuchen mit, in denen Honig war. Ein Brett davon steht noch am Hof.",
     text_en: "Beorn gave the travellers lasting cakes made with honey. A board of them still stands by the hall.",
@@ -708,7 +771,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 11", draw: secretDoor,
   },
   {
-    id: "rhovanion-drossel", x: 4328, y: 884, stage: 4, scale: 0.9, up: 3.5, down: 1, half: 3,
+    id: "rhovanion-drossel", x: 4304, y: 908, stage: 4, scale: 0.9, up: 3.5, down: 1, half: 3,
     name_de: "Drossel auf dem Stein", name_en: "Thrush on the stone",
     text_de: "Eine Drossel klopft eine Schnecke auf den Stein. Daran erinnert sich Bilbo an das Rätsel der Karte.",
     text_en: "A thrush knocks a snail against the stone. That reminds Bilbo of the riddle on the map.",
@@ -743,7 +806,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 14", draw: dragonBones,
   },
   {
-    id: "rhovanion-grauer-stollen", x: 4204, y: 758, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
+    id: "rhovanion-grauer-stollen", x: 4192, y: 792, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
     name_de: "Verlassener Stollen", name_en: "Deserted adit",
     text_de: "In den Grauen Bergen bauten Zwerge. Der offene Stollen hier ist frei ergänzt, die alten Hallen nennt der Anhang.",
     text_en: "Dwarves worked in the Grey Mountains. The open adit here is freely added; the appendix names the old halls.",
@@ -758,7 +821,7 @@ export const DETAILS = [
   },
 
   {
-    id: "rhovanion-steinriesen", x: 3906, y: 1048, stage: 2, scale: 1.01, up: 9, down: 1, half: 7, clear: true,
+    id: "rhovanion-steinriesen", x: 3836, y: 1018, stage: 2, scale: 0.82, up: 17, down: 1, half: 12, clear: true,
     name_de: "Steinriesen am Pass", name_en: "Stone-giants on the pass",
     text_de: "Im Gewitter warfen Steinriesen Felsbrocken über das Tal. Thorins Schar suchte Schutz unter einem Felsdach.",
     text_en: "In the storm stone-giants hurled boulders across the valley. Thorin’s company sought shelter under a rock.",
