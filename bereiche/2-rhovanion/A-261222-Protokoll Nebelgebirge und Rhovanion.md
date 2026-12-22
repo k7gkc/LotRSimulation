@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: 40 Entdeckungen und 8 Streusorten gebaut. Schaukasten 0 Fehler, 0 Hinweise.
+Zwischenstand: Korrekturrunde abgeschlossen. 40 Entdeckungen und 8 Streusorten. Schaukasten 0 Fehler, 0 Hinweise.
 
 ## Wer
 
@@ -8,6 +8,7 @@ Zwischenstand: 40 Entdeckungen und 8 Streusorten gebaut. Schaukasten 0 Fehler, 0
 |---|---|---|---|
 | GPT-6.3 Astra · Denkstufe unbekannt (nicht angezeigt) · Grok Build | 22.12.2026, Uhrzeit unbekannt | 22.12.2026, vor 22:30 | Plan und Probe |
 | Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
+| Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
 
 ## Plan
 
@@ -29,7 +30,8 @@ Zwischenstand: 40 Entdeckungen und 8 Streusorten gebaut. Schaukasten 0 Fehler, 0
 | Zertrümmerte Türen im Westen † | 3 | R II/4 | ja |
 | Krone im Spiegelsee | 4 | R II/6, nur bei Wasser | nein, See fehlt; ersetzt durch Steinriesen und weiße Anlegersteine |
 | Cerin Amroth | 1 | R II/6 | ja |
-| Spiegelbecken | 3 | R II/7 | ja |
+| Spiegelbecken | 3 | R II/7 | nein, Spiegel sitzt schon in Caras Galadhon; ersetzt durch Karren der Eisenberge |
+| Karren der Eisenberge | 4 | frei, A A III | ja |
 | Schwanenschiff † | 2 | R II/8 | ja |
 | Seil über dem Celebrant † | 4 | R II/6 | ja |
 | Gestrandete Elbenboote vor der Abfahrt † | 3 | R II/8 | ja |
@@ -54,7 +56,7 @@ Zwischenstand: 40 Entdeckungen und 8 Streusorten gebaut. Schaukasten 0 Fehler, 0
 | Lastkahn vor Seestadt | 3 | H 10 | ja |
 | Knochen im Langen See | 4 | H 14 | ja |
 | Verlassene Zwergenstollen der Grauen Berge | 2 | A A III, Stollen frei | ja |
-| Eisenbeschlagener Karren der Eisenberge | 4 | frei, A A III | ja |
+| Eisenbeschlagener Karren der Eisenberge | 4 | frei, A A III | ja, steht jetzt in DETAILS |
 | Verwehter Gartenwall der Braunen Lande | 3 | frei, R III/4 | ja |
 
 Streuplan: Elanor und Niphredil (3), Schilf am Anduin (3), Geröllmale am Pass (4), Honigpflanzen am Hof (4), Seidenfäden im Nordwald (4), Treibholz am See (4), Erzhalden im Osten (3), dürre Stängel im Süden (3). Keine Wald- oder Bergänderungen.
@@ -94,7 +96,7 @@ Erster Streuzähler hatte eine undefinierte Gipfelvariable. Korrigiert mit `beac
 | Streu | Nach neuer Walddichte weiter 5 Gruppen: 3830/1292, 3845/1298, 3840/1303, 3853/1296, 3863/1291. Bei 10× auf Papier angesehen. |
 | Nicht geprüft | Durchgehender Zoom auf jedem Gerät, vollständiges Konsolenprotokoll, englische Kartenansicht, exakte Uferlage des Steins, noch nicht gebaute Entdeckungen |
 
-## Selbstbewertung
+## Selbstbewertung (Probe)
 
 Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich der Bereiche.md`.
 
@@ -126,9 +128,9 @@ Streu nach den Filtern: Elanor 5, Schilf 13, Passmale 4, Klee 7, Seide 11, Treib
 
 Schaukasten zuletzt 0 Fehler, 0 Hinweise. `pruefen rhovanion`: 3 geänderte Dateien, 0 Probleme.
 
-Auf der Karte angesehen: Schwanenschiff bei 8× am Tag 146, Schwertlilien bei 7×, Seestadt mit Kahn in Papier, Farbe und Nacht, Spinnennetze nachts im Wald, Pony und Spinne nach der Nachbesserung. Nicht jedes der 40 Motive in allen drei Stilen einzeln abgefahren.
+Auf der Karte angesehen: Schwanenschiff bei 8× am Tag 146, Schwertlilien bei 7×, Seestadt mit Kahn in Papier, Farbe und Nacht, Spinnennetze nachts im Wald, Pony und Spinne nach der Nachbesserung. Damals noch nicht jedes der 40 Motive einzeln abgefahren; das holt die Korrekturrunde nach.
 
-## Selbstbewertung nach dem Weiterbau
+## Selbstbewertung (Weiterbau, überholt)
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
@@ -140,5 +142,130 @@ Auf der Karte angesehen: Schwanenschiff bei 8× am Tag 146, Schwertlilien bei 7�
 
 - Beste drei: Adler, Schwanenschiff, Schwertlilien.
 - Schwächste drei: kleine Bühne-4-Motive, Treibholz nur einmal, Durins Stein ohne See.
+
+Kein Push, kein Export.
+
+## Korrekturrunde
+
+22.12., 22:51. Rückmeldung: keine neuen Motive. Verdeckte Punkte versetzen, Spiegel durch den Karren ersetzen, Zeichnungen und Texte nachziehen, alle 40 Punkte anfahren.
+
+`clear` nimmt nur Bäume, Büsche, Felsen und Hügel weg, keine Bergsprites. Deshalb liegen die zuvor verdeckten Motive jetzt am Bergfuß, im Tal oder in einer sichtbaren Lücke:
+
+| Motiv | vorher | nachher |
+|---|---|---|
+| Schneewall | 3672/1258, hinter Caradhras | 3650/1184, freie Stelle westlich des Rothorns, weiter nur Tag 109–113 |
+| Durinsturm | am Silbergipfel, hinter Bergen | 3709/1344, Hang unter dem Osttor |
+| Passhöhle | im Hochpass, hinter Bergen | 3888/1032, östlich der Goblinhöhlen |
+| Westtor | am Tor, größtenteils verdeckt | 3624/1304, `place: West Gate`, Tag ab 112 |
+| Gundabad-Spur | am Gipfel | 3787/791, Tal östlich des Berges |
+| Cerin Amroth | 3788/1288, hinter Bergen | 3802/1302, Hügel nördlich von Caras Galadhon |
+| Weißes Wild | 4168/1028, Waldlücke zu eng | 4112/1062, Lichtung am Waldweg |
+| Verborgene Tür | Westflanke, größtenteils verdeckt | 4316/876, sichtbarer Westhang des Erebor |
+| Grauer Stollen | 4188/648, im Kamm | 4204/758, Fuß der Grauen Berge |
+| Steinriesen | 3764/978, hinter Bergen | 3906/1048, Tal östlich der Passhöhle |
+| Lastkahn / Knochen | 4362/957 und 4362/945, ragten ans Ufer | 4366/978 und 4368/972, ganz im Langen See |
+| Schwertlilien | 3968/1188, gerade Reihe | 3942/1148, lockere Gruppen am Anduin |
+| Elanor | Maßstab 1,35, große Sterne | Maßstab 0,45, kleine Blüten mit Stiel, Fläche 3824/1322 |
+
+Galadriels Spiegel ist aus DETAILS genommen; die Schale bleibt in der Ortszeichnung von Caras Galadhon. Der gezeichnete, aber nicht eingetragene `ironCart` steht jetzt als `rhovanion-erzkarren` bei 4696/804. Die ungenutzte Funktion `mirrorBasin` ist entfernt.
+
+Zeichnungen: Steinriesen mit Kopf, Armen und Brocken; Schwan mit Hals und Flügeln; Rhosgobel, Wachhütte, Stollen, Kellertor und Tür mit Licht- und Schattenseite; Ausfall aus Dol Guldur mit Gestalten und Banner; Framsburg als größere Holzhalle mit Pfosten; Alte Furt nur noch Trittsteine im Fluss, ohne Haus.
+
+Texte: Tür als Rückblick, Durinstag und spätere Trümmer durch Smaug. Kette an Thráin, Hobbit Kapitel 1. Cerin Amroth: Haldir führt Frodo und Sam auf das Flett. Schwanenschiff kommt den Fluss herab.
+
+## Entscheidungen der Korrekturrunde
+
+| Entscheidung | Warum | Verworfene Alternative |
+|---|---|---|
+| Motive vom Gipfel an den Fuß oder ins Tal | Bergsprites bleiben stehen, `clear` hilft dort nicht | Die Punkte auf dem Grat lassen und nur `clear` setzen |
+| Spiegel streichen, Karren eintragen | Der Spiegel ist in Caras Galadhon schon gezeichnet; der Karren war gezeichnet, fehlte aber in DETAILS | Ein zweites Spiegelmotiv neben der Stadt |
+| Schneewall westlich des Rothorns, nicht auf dem Passkamm | Auf dem Kamm decken die Berge die Zeichnung | Die alte Passlage trotz Unsichtbarkeit behalten |
+| Durinsturm unter dem Osttor | Der Silbergipfel ist auf der Karte von Bergen zugestellt; der Turm bleibt als Trümmer nach dem Kampf lesbar | Unsichtbar auf dem Gipfel |
+| Tür als Rückblick mit Trümmern | 3018 hat Smaug die Flanke schon zerschlagen; das Schlüsselloch zeigte sich nur am Durinstag | Die Tür unversehrt als Gegenwart zeigen |
+| Neun Motive `frei` statt acht | Der Spiegel war `buch`, der Ersatzkarren ist frei ergänzt. Die Kennzeichnung bleibt ehrlich | Den Karren fälschlich als Buchmotiv führen |
+| Elanor auf etwa ein Drittel | Die großen Sterne wirkten wie gelbe Flecken | Die Probe-Größe 1,35 behalten |
+
+## Fehlschläge und Korrekturen der Korrekturrunde
+
+Erste Versetzung des Schneewalls landete bei Lórien, weil die freie Lücke falsch gelesen wurde. Zurück an den Westhang des Rothorns.
+Westtor lag zuerst weiter westlich hinter Bergen; erst 3624/1304 am Torfuß war frei.
+Alte Furt: die ersten Trittsteine waren bei 8× kaum zu sehen; Steine größer, Maßstab 1,15, kein Haus mehr auf der Furt.
+Elanor ist nach der Verkleinerung auf Papier bei 10× nur noch als zarte Punkte zu sehen. Bewusst so gelassen, weil die Rückmeldung die Sterne zu groß fand.
+Der Kartenserver auf 8772 war zwischen den Sitzungen weg; neu gestartet, ohne Export.
+
+## Sichtprüfung aller 40 Entdeckungen
+
+Jeder Punkt auf der Karte angefahren, zeitgebundene am passenden Tag, Info-Karte per Klick geöffnet. `sichtbar: ja` heißt: die Zeichnung lag frei im Ausschnitt, nicht hinter einem Bergsprite.
+
+| Entdeckung | Tag | Zoom | sichtbar |
+|---|---|---|---|
+| Adler im Aufwind | 0 | 8× | sichtbar: ja |
+| Pony bei Beorns Hof | 0 | 10× | sichtbar: ja |
+| Wachtflett | 146 | 9× | sichtbar: ja |
+| Spinne am Seidenfaden | 0 | 9× | sichtbar: ja |
+| Spielzeug aus Thal | 0 | 10× | sichtbar: ja |
+| Durins Stein | 146 | 9× | sichtbar: ja |
+| Schneewall am Rothorn | 110 | 8× | sichtbar: ja |
+| Geborstener Durinsturm | 125 | 8× | sichtbar: ja |
+| Höhle am Pass | 0 | 8× | sichtbar: ja |
+| Zertrümmertes Westtor | 120 | 10× | sichtbar: ja |
+| Spuren bei Gundabad | 0 | 9× | sichtbar: ja |
+| Cerin Amroth | 0 | 8× | sichtbar: ja |
+| Karren der Eisenberge | 0 | 10× | sichtbar: ja |
+| Schwanenschiff | 146 | 10× | sichtbar: ja |
+| Seil über dem Celebrant | 146 | 9× | sichtbar: ja |
+| Graue Elbenboote | 146 | 9× | sichtbar: ja |
+| Stufen am Carrock | 0 | 10× | sichtbar: ja |
+| Beorns große Bienen | 0 | 10× | sichtbar: ja |
+| Honigkuchen | 0 | 10× | sichtbar: ja |
+| Schwertelfelder | 0 | 9× | sichtbar: ja |
+| Hütte an der Alten Furt | 0 | 10× | sichtbar: ja |
+| Haus am Waldrand | 0 | 9× | sichtbar: ja |
+| Eingesponnene Beute | 0 | 9× | sichtbar: ja |
+| Weißes Wild | 0 | 9× | sichtbar: ja |
+| Boot am Waldfluss | 0 | 9× | sichtbar: ja |
+| Feuer der Waldelben | 0 | 9× | sichtbar: ja |
+| Kellertor | 0 | 9× | sichtbar: ja |
+| Fass auf dem Waldfluss | 0 | 9× | sichtbar: ja |
+| Ausfall aus Dol Guldur | 175 | 8× | sichtbar: ja |
+| Gesprengte Kette | 175 | 8× | sichtbar: ja |
+| Verborgene Tür | 0 | 10× | sichtbar: ja |
+| Drossel auf dem Stein | 0 | 10× | sichtbar: ja |
+| Rabe am Berg | 0 | 10× | sichtbar: ja |
+| Schilde am Pfahl | 0 | 10× | sichtbar: ja |
+| Lastkahn vor der Seestadt | 0 | 10× | sichtbar: ja |
+| Knochen im Langen See | 0 | 10× | sichtbar: ja |
+| Verlassener Stollen | 0 | 9× | sichtbar: ja |
+| Verwehter Gartenwall | 0 | 9× | sichtbar: ja |
+| Steinriesen am Pass | 0 | 10× | sichtbar: ja |
+| Weiße Steine am Anleger | 146 | 9× | sichtbar: ja |
+
+Papier: alle 40 Ausschnitte. Farbe: Schwanenschiff, Framsburg, Lórien. Nacht: Steinriesen, Passhöhle, Alte Furt, Seestadt mit Kahn und Knochen. Framsburg und Alte Furt in Papier und Farbe bzw. Nacht angesehen. Geänderte Zeichnungen im Schaukasten in allen drei Stilen.
+
+Streu nach Bodenfilter, ohne Belegung durch andere Objekte: Elanor 3, Schilf 10, Passmale 33, Klee 9, Seide 13, Treibholz 3, Erzhalde 21, dürre Halme 6. Elanor auf der Karte bei 10× in Lórien, klein.
+
+## Prüfung nach der Korrekturrunde
+
+| Prüfung | Ergebnis |
+|---|---|
+| Schaukasten: Fehler / Hinweise | 0 / 0; 40 Entdeckungen, 8 Streu, Stufen 5/11/12/12 |
+| `tools/bereiche.py pruefen rhovanion` | 0 Probleme |
+| Auf der Karte angesehen | 40/40 sichtbar, 40/40 Info-Karten per Klick. Zeitfenster am passenden Tag. |
+| Nicht geprüft | Durchgehender Zoom auf jedem Gerät, englische Kartenansicht, jedes Motiv in allen drei Stilen einzeln |
+
+## Selbstbewertung
+
+Einzige gültige Bewertung nach der Korrekturrunde. Punkte von 1 bis 5. Maßstab: `../A-261222-Vergleich der Bereiche.md`.
+
+| Kriterium | Punkte | Begründung |
+|---|---|---|
+| Zeichnung | 4 | Adler, Flett und Stand bleiben die klarsten; Riesen, Schwan, Häuser und Furt sind nachgezogen, Elanor ist jetzt sehr klein. |
+| Einbindung in die Karte | 4 | Die zuvor verdeckten Motive liegen frei; Kahn und Knochen liegen im See. Schneewall und Durinsturm sitzen nicht mehr auf dem beschriebenen Gipfel. |
+| Tolkien-Treue | 4 | Tür, Kette, Cerin und Schwan sind nach der Rückmeldung berichtigt; freie Ergänzungen bleiben gekennzeichnet. |
+| Entdeckerfreude | 4 | Alle 40 sind auffindbar, die Spur vom Adler zum Berg bleibt, Zeitfenster greifen. |
+| Sauberkeit im Code | 4 | Nur Bereichsdateien; der Karren steht in DETAILS. Neun statt acht Motive sind `frei`. |
+
+- Beste drei: Adler, Schwanenschiff, Cerin Amroth.
+- Schwächste drei: Elanor jetzt sehr klein, Schneewall geografisch neben dem Pass, Durinsturm unter dem Osttor statt auf dem Silbergipfel.
 
 Kein Push, kein Export.

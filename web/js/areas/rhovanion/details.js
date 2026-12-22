@@ -106,19 +106,17 @@ function durinsStone(p) {
   p.add(3, T.MOSS, [[-1.1, 0.4], [-1.1, -2.6], [-0.7, -1.4], [-0.4, 0.4]]);
 }
 
-// Breite Horste aus goldenen Sternen und weißen Kelchen, damit sie bei 10× tragen.
+// Lockere Elanor-Sterne und Niphredil-Kelche auf kurzen Stielen.
 function elanor(p, v) {
-  const count = 7 + v % 3;
+  const count = 4 + v % 3;
   for (let i = 0; i < count; i++) {
-    const x = (i/(count-1)-.5)*11, y = -1.6-p.rng()*.5-(i%2)*2.1;
-    line(p, 0, T.LEAF_D, [[x*.7,0],[x,y]], .38,.18);
-    p.add(1, T.LEAF_M, [[x*.7,0],[x-1.6,-1.1],[x,-.6]]);
-    if ((v+i)%3 === 0) {
-      shape(p, 2, T.WHITE, [[x-1.15,y+.45],[x-.8,y-1.15],[x,y-.45],[x+.9,y-1.25],[x+1.15,y+.4],[x,y+.85]], .22);
-      p.add(4, T.GOLD_D, oval(x, y-.15, .28, .22, 6));
+    const x = (i - (count - 1) / 2) * 1.7 + (p.rng() - 0.5) * 0.4;
+    const y = -1.1 - p.rng() * 0.8;
+    line(p, 0, T.LEAF_D, [[x, 0], [x + 0.1, y]], 0.12, 0.06);
+    if ((v + i) % 3 === 0) {
+      shape(p, 2, T.WHITE, [[x - 0.28, y + 0.1], [x - 0.12, y - 0.28], [x + 0.22, y - 0.22], [x + 0.26, y + 0.12], [x, y + 0.2]], 0.08);
     } else {
-      shape(p, 2, T.GOLD, Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? .85 : 2.15; return [x + Math.sin(k*TAU/10)*r, y - Math.cos(k*TAU/10)*r]; }), .2);
-      p.add(4, T.GOLD_D, oval(x, y, .38, .32, 7));
+      shape(p, 2, T.GOLD, Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 0.16 : 0.42; return [x + Math.sin(k * TAU / 10) * r, y - Math.cos(k * TAU / 10) * r]; }), 0.08);
     }
   }
 }
@@ -182,21 +180,14 @@ function cerinAmroth(p) {
   shape(p, 6, T.WHITE, [[-2.2,-8.2],[2.2,-8.2],[1.6,-7.3],[-1.6,-7.3]], 0.2);
 }
 
-// Flache Silberschale auf einem Sockel, ohne eigenen Teich.
-function mirrorBasin(p) {
-  tufts(p, 0, 0.3, 4, 0.8);
-  shape(p, 0, T.STONE, [[-1.3,0],[-1.1,-2.2],[1.1,-2.2],[1.3,0]], 0.24);
-  shape(p, 2, T.STONE_L, oval(0, -2.5, 3.1, 1.05, 14), 0.22);
-  p.add(4, T.WATER, oval(0, -2.5, 2.3, 0.7, 12));
-  p.add(5, T.FOAM, oval(-0.5, -2.65, 0.7, 0.16, 8));
-}
-
 // Schwanenhals am Bug, schmales Boot auf dem Fluss.
 function swanShip(p) {
-  shape(p, 0, T.WHITE_D, [[-7,0.2],[-5.4,-1.3],[4.6,-1.2],[6.6,0.1],[4.2,1.1],[-5.2,1]], 0.26);
-  shape(p, 2, T.WHITE, [[5.2,-1],[7.4,-3.4],[8.2,-2.6],[6.6,-0.6]], 0.2);
-  p.add(4, T.INK, oval(7.3, -3.1, 0.22, 0.22, 6));
-  line(p, 3, T.GOLD, [[-4,-1.1],[3.6,-1]], 0.22);
+  shape(p, 0, T.WHITE_D, [[-7.2,0.3],[-5.6,-1.2],[4.2,-1.3],[6.2,0.1],[4.4,1.15],[-5.4,1.05]], 0.26);
+  shape(p, 2, T.WHITE, [[-1.2,-1.1],[-3.4,-3.6],[-0.4,-2.2],[2.6,-3.8],[1.2,-1.2]], 0.2);
+  line(p, 3, T.WHITE, [[5.4,-1.1],[6.2,-3.2],[7.6,-4.4],[8.4,-3.6]], 0.7, 0.28);
+  shape(p, 4, T.GOLD, [[8.1,-3.8],[9.2,-3.5],[8.2,-3.15]], 0.12);
+  p.add(5, T.INK, oval(7.7, -4.15, 0.18, 0.18, 6));
+  line(p, 3, T.GOLD, [[-4.2,-1],[3.4,-1.05]], 0.2);
 }
 
 // Gespanntes Seil mit einem hellen Knoten.
@@ -245,29 +236,39 @@ function honeyCakes(p) {
 
 // Hohe gelbe Schwertlilien im Ried.
 function irisBeds(p) {
-  for (let i = 0; i < 7; i++) {
-    const x = -6.2 + i * 2.05, h = 4.4 + (i % 3) * 0.8;
-    line(p, 0, T.LEAF_D, [[x,0.2],[x+0.15,-h]], 0.42, 0.16);
-    shape(p, 2, T.GOLD, [[x-1.15,-h+0.4],[x,-h-1.6],[x+1.2,-h+0.3],[x,-h+0.7]], 0.2);
+  const groups = [[-5.2, 0.2], [-1.4, -0.6], [2.8, 0.4], [5.6, -0.3]];
+  for (const [gx, gy] of groups) {
+    for (let i = 0; i < 3; i++) {
+      const x = gx + (i - 1) * 0.7, h = 2.6 + (i % 2) * 0.5;
+      line(p, 0, T.LEAF_D, [[x, gy], [x + 0.12, gy - h]], 0.22, 0.08);
+      shape(p, 2, T.GOLD, [[x - 0.55, gy - h + 0.2], [x, gy - h - 0.7], [x + 0.55, gy - h + 0.15], [x, gy - h + 0.35]], 0.12);
+    }
   }
 }
 
 // Wachhaus aus dunklem Holz an der Furt.
 function fordWatch(p) {
   tufts(p, 0, 0.3, 4.5, 0.8);
-  shape(p, 0, T.BARK, [[-3.4,0],[-3.4,-3.2],[3.4,-3.2],[3.4,0]], 0.26);
-  shape(p, 2, T.BARK_D, [[-4,-3.1],[0,-5.6],[4,-3.1]], 0.24);
-  p.add(4, T.INK, [[-0.6,0],[-0.6,-1.8],[0.6,-1.8],[0.6,0]]);
-  line(p, 3, T.BARK_L, [[-2.4,-1.6],[-2.4,-2.6]], 0.18);
+  shape(p, 0, T.BARK, [[-3.6,0],[-3.6,-3.4],[3.2,-3.4],[3.6,0]], 0.28);
+  p.add(2, T.BARK_D, [[0.4,0],[0.6,-3.4],[3.2,-3.4],[3.6,0]]);
+  shape(p, 3, T.BARK_D, [[-4.2,-3.2],[0,-6.1],[4.2,-3.2]], 0.24);
+  p.add(5, T.THATCH, [[-3.4,-3.4],[0,-5.6],[0.2,-5.2],[-3.1,-3.2]]);
+  p.add(4, T.INK, [[-0.7,0],[-0.7,-1.9],[0.55,-1.9],[0.55,0]]);
+  p.add(6, T.WINDOW, [[1.5,-1.5],[1.5,-2.4],[2.4,-2.4],[2.4,-1.5]]);
+  line(p, 4, T.BARK_L, [[-2.6,-0.4],[-2.6,-3.1]], 0.16);
 }
 
 // Niedriges Holzhaus mit Strohdach am Waldrand.
 function rhosgobel(p) {
   tufts(p, 0, 0.4, 6, 1);
-  shape(p, 0, T.BARK, [[-4.6,0],[-4.6,-3.1],[4.6,-3.1],[4.6,0]], 0.26);
-  shape(p, 2, T.THATCH, [[-5.4,-2.8],[0,-6.2],[5.4,-2.8]], 0.24);
-  p.add(4, T.INK, [[-0.7,0],[-0.7,-1.9],[0.7,-1.9],[0.7,0]]);
-  line(p, 3, T.THATCH_D, [[-3.4,-4.2],[3.2,-4.2]], 0.2);
+  shape(p, 0, T.BARK, [[-4.8,0],[-4.8,-3.3],[4.4,-3.3],[4.8,0]], 0.28);
+  p.add(2, T.BARK_D, [[0.6,0],[0.8,-3.3],[4.4,-3.3],[4.8,0]]);
+  shape(p, 3, T.THATCH, [[-5.6,-3],[0,-6.6],[5.6,-3]], 0.24);
+  p.add(5, T.THATCH_D, [[0,-6.4],[5.2,-3.1],[4.4,-3],[0,-5.8]]);
+  p.add(4, T.INK, [[-0.75,0],[-0.75,-2],[0.7,-2],[0.7,0]]);
+  p.add(6, T.WINDOW, [[-3.2,-1.3],[-3.2,-2.3],[-2.1,-2.3],[-2.1,-1.3]]);
+  line(p, 4, T.BARK_L, [[-3.6,-0.2],[-3.6,-3]], 0.16);
+  line(p, 4, T.BARK_L, [[2.8,-0.2],[2.8,-3]], 0.16);
 }
 
 // Weißes Bündel an einem Ast.
@@ -307,10 +308,14 @@ function elfFires(p) {
 // Steintor im Hang, davor ein Fass.
 function cellarDoor(p) {
   tufts(p, 0, 0.3, 4, 0.7);
-  shape(p, 0, T.STONE, [[-3.2,0],[-3.2,-4.4],[3.2,-4.4],[3.2,0]], 0.28);
-  shape(p, 2, T.INK, [[-1.3,0],[-1.3,-3.1],[1.3,-3.1],[1.3,0]], 0.2);
-  shape(p, 4, T.BARK, oval(2.6, -0.7, 1.15, 0.7, 9), 0.18);
-  line(p, 6, T.BARK_D, [[1.7,-0.7],[3.5,-0.7]], 0.16);
+  shape(p, 0, T.STONE, [[-3.6,0],[-3.4,-4.6],[3.2,-4.8],[3.6,0]], 0.28);
+  p.add(2, T.ROCK_D, [[0.5,0],[0.6,-4.7],[3.2,-4.8],[3.6,0]]);
+  shape(p, 3, T.STONE_L, [[-3.8,-4.4],[0,-5.6],[3.8,-4.5],[3.2,-4.1],[-3.2,-4]], 0.18);
+  shape(p, 4, T.INK, [[-1.35,0],[-1.35,-3.2],[1.25,-3.2],[1.25,0]], 0.18);
+  line(p, 5, T.BARK, [[-1.2,-1.5],[1.1,-1.5]], 0.16);
+  shape(p, 6, T.BARK, oval(2.7, -0.75, 1.2, 0.72, 10), 0.18);
+  p.add(8, T.BARK_D, oval(3.05, -0.7, 0.45, 0.55, 8));
+  line(p, 7, T.BARK_L, [[1.7,-0.75],[3.6,-0.75]], 0.14);
 }
 
 // Fass im Fluss.
@@ -323,12 +328,18 @@ function floatingBarrel(p) {
 
 // Rauch und dunkle Speere vor der Feste.
 function dolSally(p) {
-  for (const x of [-3.2, -1, 1.3, 3.4]) {
-    line(p, 0, T.INK, [[x,0],[x+0.3,-3.4]], 0.28, 0.12);
-    shape(p, 1, T.TOWER_D, [[x-0.45,-3.2],[x+0.15,-4.3],[x+0.7,-3.2]], 0.14);
-  }
-  p.add(3, T.SMOKE, oval(0.2, -4.6, 2.4, 1.1, 10));
-  p.add(4, T.MIST, oval(1.4, -5.4, 1.6, 0.8, 8));
+  const figure = (x, banner) => {
+    line(p, 0, T.INK, [[x - 0.35, 0], [x - 0.2, -1.5]], 0.28, 0.16);
+    line(p, 0, T.INK, [[x + 0.35, 0], [x + 0.15, -1.5]], 0.28, 0.16);
+    shape(p, 1, T.TOWER_D, [[x - 0.7, -1.4], [x - 0.55, -3.1], [x + 0.55, -3.1], [x + 0.7, -1.4]], 0.16);
+    p.add(3, T.INK, oval(x, -3.45, 0.38, 0.38, 8));
+    if (banner) {
+      line(p, 2, T.BARK_D, [[x + 0.7, -1.2], [x + 0.7, -4.6]], 0.16);
+      shape(p, 4, T.TOWER_M, [[x + 0.7, -4.5], [x + 2.3, -4.1], [x + 0.7, -3.5]], 0.12);
+    }
+  };
+  figure(-3.2, false); figure(-0.6, true); figure(2.2, false);
+  p.add(5, T.SMOKE, oval(0.4, -5.2, 2.2, 1, 10));
 }
 
 // Gesprengte Kette am Boden.
@@ -342,10 +353,12 @@ function brokenChain(p) {
 
 // Schmale Tür in der Felswand, Schlüsselstein darüber.
 function secretDoor(p) {
-  shape(p, 0, T.ROCK_M, [[-4.2,0],[-3.8,-5.6],[3.6,-5.8],[4.2,0]], 0.26);
-  shape(p, 2, T.STONE, [[-1.5,0],[-1.5,-4.2],[1.5,-4.2],[1.5,0]], 0.22);
-  p.add(4, T.INK, oval(0.7, -2.1, 0.22, 0.22, 6));
-  p.add(4, T.STONE_L, [[-0.3,-4.2],[0.3,-4.2],[0.15,-4.8],[-0.15,-4.8]]);
+  rubble(p, 0, 0.4, 5.5, 10, MAT.stone);
+  shape(p, 1, T.ROCK_M, [[-4.6,0.2],[-3.2,-3.4],[-0.4,-4.6],[2.8,-3.2],[4.6,0.3]], 0.26);
+  p.add(3, T.ROCK_D, [[0.4,0],[1.2,-3.4],[2.8,-3.2],[4.6,0.3]]);
+  shape(p, 4, T.STONE, [[-1.6,-0.2],[-1.2,-2.2],[1.4,-2],[1.7,-0.1]], 0.18);
+  p.add(6, T.INK, oval(0.2, -1.1, 0.2, 0.2, 6));
+  shape(p, 5, T.STONE_L, [[-2.4,-0.4],[-1.6,-1.5],[-0.6,-0.6]], 0.14);
 }
 
 // Drossel auf einem Stein, Schnecke daneben.
@@ -391,9 +404,12 @@ function dragonBones(p) {
 // Verlassener Stollenmund mit Geröll.
 function greyAdit(p) {
   rubble(p, 0, 0.4, 4.5, 7, MAT.stone);
-  shape(p, 1, T.ROCK_M, [[-4,0.2],[-3.4,-3.6],[3.2,-3.8],[4,0.3]], 0.26);
-  shape(p, 3, T.INK, [[-1.4,0],[-1.3,-2.5],[1.3,-2.5],[1.4,0]], 0.18);
-  line(p, 5, T.BARK_D, [[-2.2,-0.2],[-2.2,-2.2]], 0.22);
+  shape(p, 1, T.ROCK_M, [[-4.4,0.3],[-3.6,-3.8],[3.4,-4],[4.4,0.3]], 0.28);
+  p.add(3, T.ROCK_D, [[0.6,0.2],[0.8,-3.9],[3.4,-4],[4.4,0.3]]);
+  shape(p, 4, T.BARK_D, [[-2.3,0],[-2.3,-2.8],[2.2,-2.8],[2.2,0]], 0.2);
+  shape(p, 5, T.INK, [[-1.5,0],[-1.5,-2.3],[1.4,-2.3],[1.4,0]], 0.16);
+  line(p, 6, T.BARK, [[-2.1,-1.3],[2,-1.3]], 0.16);
+  line(p, 6, T.BARK_L, [[-2.3,-2.8],[2.2,-2.8]], 0.18);
 }
 
 // Karren mit Eisenbeschlag.
@@ -452,9 +468,18 @@ function dryStalks(p, v) {
 
 
 function stoneGiants(p) {
-  shape(p, 0, T.ROCK_M, [[-6,0],[-5,-6],[-2,-8],[0,-5],[2,-8.4],[5,-5.5],[6,0]], 0.28);
-  p.add(2, T.ROCK_D, [[1,-1],[2,-6],[4.4,-4.6],[3.6,-0.4]]);
-  shape(p, 3, T.STONE, oval(3.4, -3.2, 1.1, 0.8, 8), 0.16);
+  const giant = (x, face) => {
+    line(p, 0, T.ROCK_D, [[x - 0.7, 0], [x - 0.45, -2.4]], 0.7, 0.4);
+    line(p, 0, T.ROCK_D, [[x + 0.7, 0], [x + 0.4, -2.4]], 0.7, 0.4);
+    shape(p, 1, T.ROCK_M, [[x - 1.3, -2.2], [x - 1.1, -5.4], [x + 1.1, -5.4], [x + 1.3, -2.2]], 0.22);
+    p.add(3, T.ROCK_D, [[x + 0.15, -2.2], [x + 0.2, -5.4], [x + 1.1, -5.4], [x + 1.3, -2.2]]);
+    shape(p, 2, T.STONE, oval(x, -6.2, 0.85, 0.8, 9), 0.18);
+    p.add(4, T.INK, oval(x + face * 0.25, -6.3, 0.12, 0.12, 5));
+    line(p, 2, T.ROCK_M, [[x - 1.1, -4.6], [x - 2.3, -3.4]], 0.45, 0.22);
+    line(p, 2, T.ROCK_M, [[x + 1.1, -4.6], [x + 2.2, -5.6]], 0.45, 0.22);
+    shape(p, 4, T.STONE, oval(x + 2.5, -6.1, 0.7, 0.55, 8), 0.14);
+  };
+  giant(-2.6, 1); giant(2.8, -1);
 }
 function whiteStones(p) {
   for (const [x,y,r] of [[-2.4,0,0.7],[-0.6,-0.3,0.55],[1.2,0.1,0.65],[2.6,-0.2,0.45]]) {
@@ -507,59 +532,59 @@ export const DETAILS = [
   },
 
   {
-    id: "rhovanion-schneewall", x: 3672, y: 1258, stage: 1, scale: 1.04, up: 6, down: 1, half: 10, days: [109, 113],
+    id: "rhovanion-schneewall", x: 3650, y: 1184, stage: 1, scale: 1.35, up: 6, down: 1, half: 10, clear: true, days: [109, 113],
     name_de: "Schneewall am Rothorn", name_en: "Snow wall on the Redhorn",
     text_de: "Im Januar liegt tiefer Schnee auf dem Pass. Die Gefährten kommen nicht hinüber und kehren um.",
     text_en: "In January deep snow lies on the pass. The Company cannot cross and turns back.",
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: snowWall,
   },
   {
-    id: "rhovanion-durinsturm", x: 3686, y: 1272, stage: 2, scale: 0.9, up: 10, down: 1.5, half: 6, clear: true, days: [124, 400],
+    id: "rhovanion-durinsturm", x: 3709, y: 1344, stage: 2, scale: 0.9, up: 10, down: 1.5, half: 6, clear: true, days: [124, 400],
     name_de: "Geborstener Durinsturm", name_en: "Broken tower of Durin",
     text_de: "Auf dem Silbergipfel stand Durins Turm. Nach dem Kampf mit dem Balrog ist der Turm zerbrochen und die Treppe verschüttet.",
     text_en: "Durin’s Tower stood on the Silvertine. After the fight with the Balrog the tower is broken and the stair is choked.",
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 5", draw: brokenTower,
   },
   {
-    id: "rhovanion-passhoehle", x: 3786, y: 1006, stage: 2, scale: 1.01, up: 7, down: 1, half: 7, clear: true,
+    id: "rhovanion-passhoehle", x: 3888, y: 1032, stage: 2, scale: 1.01, up: 7, down: 1, half: 7, clear: true,
     name_de: "Höhle am Pass", name_en: "Cave on the pass",
     text_de: "In einer trockenen Höhle suchte Thorins Schar Schutz vor dem Gewitter. In der Nacht öffnete sich ein Spalt, und Orks drangen ein.",
     text_en: "Thorin’s company sheltered from the storm in a dry cave. In the night a crack opened and goblins came in.",
     canon: "buch", source: "Der Hobbit, Kapitel 4", draw: passCave,
   },
   {
-    id: "rhovanion-westtor-bruch", x: 3638, y: 1314, stage: 3, scale: 0.8, up: 8, down: 1.5, half: 6, clear: true, days: [112, 400], place: "West Gate",
+    id: "rhovanion-westtor-bruch", x: 3624, y: 1304, stage: 3, scale: 0.8, up: 8, down: 1.5, half: 6, clear: true, days: [112, 400], place: "West Gate",
     name_de: "Zertrümmertes Westtor", name_en: "Broken West-gate",
     text_de: "Nach dem Angriff aus dem Wasser schlug der Wächter die Türen zu. Dahinter lagen Felsen und entwurzelte Bäume.",
     text_en: "After the attack from the water the Watcher slammed the doors. Behind them lay rocks and uprooted trees.",
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: brokenDoors,
   },
   {
-    id: "rhovanion-gundabad-spur", x: 3746, y: 792, stage: 3, scale: 0.9, up: 4, down: 1, half: 6,
+    id: "rhovanion-gundabad-spur", x: 3787, y: 791, stage: 3, scale: 1.15, up: 4, down: 1, half: 6, clear: true,
     name_de: "Spuren bei Gundabad", name_en: "Tracks near Gundabad",
     text_de: "Am Fuß des Gundabad liegen Wolfsspuren und ein zerbrochener Speer. Die genaue Stelle der Spur ist frei gewählt.",
     text_en: "Wolf tracks and a broken spear lie below Gundabad. The exact spot of the trace is freely chosen.",
     canon: "frei", source: "Frei ergänzt: Spuren; Gundabad und der Krieg: Der Hobbit, Kapitel 17", draw: wolfTracks,
   },
   {
-    id: "rhovanion-cerin-amroth", x: 3788, y: 1288, stage: 1, scale: 1.01, up: 10, down: 1.5, half: 9, clear: true,
+    id: "rhovanion-cerin-amroth", x: 3802, y: 1302, stage: 1, scale: 1.01, up: 10, down: 1.5, half: 9, clear: true,
     name_de: "Cerin Amroth", name_en: "Cerin Amroth",
-    text_de: "Auf dem Hügel stehen zwei Baumringe. Von dem hellen Flett aus sahen Frodo und Sam weit über Lórien.",
-    text_en: "Two rings of trees stand on the hill. From the pale flet Frodo and Sam looked out across Lórien.",
+    text_de: "Auf dem Hügel stehen zwei Baumringe. Haldir führte Frodo und Sam auf das hohe Flett, von dem sie weit über Lórien sahen.",
+    text_en: "Two rings of trees stand on the hill. Haldir led Frodo and Sam onto the high flet, from which they looked out across Lórien.",
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: cerinAmroth,
   },
   {
-    id: "rhovanion-spiegelbecken", x: 3830, y: 1356, stage: 3, scale: 0.84, up: 4, down: 1, half: 4, place: "Caras Galadhon",
-    name_de: "Galadriels Spiegel", name_en: "Galadriel’s Mirror",
-    text_de: "In einer silbernen Schale zeigt Galadriel Bilder ferner Orte und Zeiten. Wer hineinsieht, deutet sie auf eigene Gefahr.",
-    text_en: "In a silver basin Galadriel shows images of distant places and times. Whoever looks interprets them at their own peril.",
-    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 7", draw: mirrorBasin,
+    id: "rhovanion-erzkarren", x: 4696, y: 804, stage: 4, scale: 0.9, up: 4, down: 1, half: 5,
+    name_de: "Karren der Eisenberge", name_en: "Cart of the Iron Hills",
+    text_de: "Ein Karren mit Eisenbeschlag steht am Weg. Dass er den Zwergen der Eisenberge gehört, ist frei ergänzt.",
+    text_en: "A cart with iron fittings stands by the road. That it belongs to the Dwarves of the Iron Hills is freely added.",
+    canon: "frei", source: "Frei ergänzt: Karren; Eisenberge: Der Herr der Ringe, Anhang A", draw: ironCart,
   },
   {
     id: "rhovanion-schwanenschiff", x: 3864, y: 1388, stage: 2, scale: 1.01, up: 5, down: 1.5, half: 9, on: "water", days: [145, 148],
     name_de: "Schwanenschiff", name_en: "Swan ship",
-    text_de: "Zum Abschied fährt ein Schiff mit Schwanenbug den Fluss herauf. Celeborn und Galadriel bringen den Gefährten Geschenke.",
-    text_en: "At the farewell a ship with a swan prow comes up the river. Celeborn and Galadriel bring gifts to the Company.",
+    text_de: "Zum Abschied kommt ein Schiff mit Schwanenhals den Fluss herab. Celeborn und Galadriel bringen den Gefährten Geschenke.",
+    text_en: "At the farewell a ship with a swan neck comes down the river. Celeborn and Galadriel bring gifts to the Company.",
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 8", draw: swanShip,
   },
   {
@@ -599,14 +624,14 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 7", draw: honeyCakes,
   },
   {
-    id: "rhovanion-schwertel", x: 3968, y: 1188, stage: 1, scale: 1.01, up: 8, down: 1, half: 8,
+    id: "rhovanion-schwertel", x: 3942, y: 1148, stage: 1, scale: 1.01, up: 8, down: 1, half: 8,
     name_de: "Schwertelfelder", name_en: "Gladden Fields",
     text_de: "Hohe gelbe Schwertlilien stehen im Ried am Anduin. Hier verlor Isildur den Ring, als Orks ihn und seine Leute überfielen.",
     text_en: "Tall yellow irises stand in the reeds by the Anduin. Here Isildur lost the Ring when Orcs attacked him and his men.",
     canon: "buch", source: "Nachrichten aus Mittelerde, Das Verhängnis der Schwertelfelder", draw: irisBeds,
   },
   {
-    id: "rhovanion-furtwache", x: 3968, y: 1096, stage: 2, scale: 0.9, up: 7, down: 1, half: 5,
+    id: "rhovanion-furtwache", x: 3978, y: 1102, stage: 2, scale: 0.9, up: 7, down: 1, half: 5,
     name_de: "Hütte an der Alten Furt", name_en: "Hut by the Old Ford",
     text_de: "An der Alten Furt steht eine kleine Holzhütte. Dass hier eine Wache sitzt, ist frei ergänzt.",
     text_en: "A small wooden hut stands by the Old Ford. That a watch is kept here is freely added.",
@@ -627,7 +652,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: silkBundle,
   },
   {
-    id: "rhovanion-weisser-hirsch", x: 4168, y: 1028, stage: 2, scale: 0.99, up: 7, down: 1, half: 6, clear: true,
+    id: "rhovanion-weisser-hirsch", x: 4112, y: 1062, stage: 2, scale: 0.99, up: 7, down: 1, half: 6, clear: true,
     name_de: "Weißes Wild", name_en: "White deer",
     text_de: "Im Düsterwald zog weißes Wild an den hungrigen Zwergen vorbei. Sie schossen und trafen nichts.",
     text_en: "In Mirkwood white deer passed the hungry dwarves. They shot and hit nothing.",
@@ -669,17 +694,17 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: dolSally,
   },
   {
-    id: "rhovanion-kette", x: 4050, y: 1338, stage: 4, scale: 0.87, up: 2.5, down: 1, half: 4,
+    id: "rhovanion-kette", x: 4050, y: 1338, stage: 4, scale: 1.15, up: 2.5, down: 1, half: 4, clear: true,
     name_de: "Gesprengte Kette", name_en: "Broken chain",
-    text_de: "Eine gesprengte Kette liegt im Gras bei Dol Guldur. Dass sie von Gefangenen stammt, ist frei ergänzt.",
-    text_en: "A broken chain lies in the grass by Dol Guldur. That it came from captives is freely added.",
-    canon: "frei", source: "Frei ergänzt: Kette; die Gefangenschaft der Zwerge: Der Hobbit, Kapitel 9", draw: brokenChain,
+    text_de: "Eine gesprengte Kette liegt bei Dol Guldur. Gandalf fand dort Thráin als Gefangenen. Die Kette selbst ist frei ergänzt.",
+    text_en: "A broken chain lies by Dol Guldur. Gandalf found Thráin held captive there. The chain itself is freely added.",
+    canon: "frei", source: "Frei ergänzt: Kette; Thráin in Dol Guldur: Der Hobbit, Kapitel 1", draw: brokenChain,
   },
   {
     id: "rhovanion-geheimtuer", x: 4316, y: 876, stage: 3, scale: 0.8, up: 7, down: 1, half: 5, clear: true,
     name_de: "Verborgene Tür", name_en: "Hidden door",
-    text_de: "An der Westseite des Erebor liegt eine glatte Stelle im Fels. Bei Sonnenuntergang zeigt sich die Tür.",
-    text_en: "On the west side of Erebor a smooth patch lies in the rock. At sunset the door appears.",
+    text_de: "Rückblick: Am Durinstag zeigte der letzte Sonnenstrahl das Schlüsselloch. Später zerschlug Smaug diese Flanke; heute liegen hier Trümmer.",
+    text_en: "Looking back: on Durin’s Day the last sunlight showed the keyhole. Later Smaug broke this flank; rubble lies here now.",
     canon: "buch", source: "Der Hobbit, Kapitel 11", draw: secretDoor,
   },
   {
@@ -704,21 +729,21 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Pfahl und Schilde; Schlacht der Fünf Heere: Der Hobbit, Kapitel 17", draw: shieldPost,
   },
   {
-    id: "rhovanion-lastkahn", x: 4362, y: 957, stage: 3, scale: 0.84, up: 5, down: 1.2, half: 6, on: "water",
+    id: "rhovanion-lastkahn", x: 4366, y: 978, stage: 3, scale: 0.84, up: 5, down: 1.2, half: 6, on: "water",
     name_de: "Lastkahn vor der Seestadt", name_en: "Barge off Lake-town",
     text_de: "Ein Kahn liegt vor der Pfahlstadt. Von hier geht der Weg den Fluss hinauf zum Berg.",
     text_en: "A barge lies off the lake town. From here the way goes up the river to the mountain.",
     canon: "buch", source: "Der Hobbit, Kapitel 10", draw: barge,
   },
   {
-    id: "rhovanion-drachenknochen", x: 4362, y: 945, stage: 4, scale: 0.9, up: 3, down: 1, half: 6, on: "water",
+    id: "rhovanion-drachenknochen", x: 4368, y: 972, stage: 4, scale: 0.9, up: 3, down: 1, half: 6, on: "water",
     name_de: "Knochen im Langen See", name_en: "Bones in the Long Lake",
     text_de: "Wo der Drache in den See stürzte, liegen helle Knochen im Wasser.",
     text_en: "Where the dragon crashed into the lake, pale bones lie in the water.",
     canon: "buch", source: "Der Hobbit, Kapitel 14", draw: dragonBones,
   },
   {
-    id: "rhovanion-grauer-stollen", x: 4188, y: 648, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
+    id: "rhovanion-grauer-stollen", x: 4204, y: 758, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
     name_de: "Verlassener Stollen", name_en: "Deserted adit",
     text_de: "In den Grauen Bergen bauten Zwerge. Der offene Stollen hier ist frei ergänzt, die alten Hallen nennt der Anhang.",
     text_en: "Dwarves worked in the Grey Mountains. The open adit here is freely added; the appendix names the old halls.",
@@ -733,7 +758,7 @@ export const DETAILS = [
   },
 
   {
-    id: "rhovanion-steinriesen", x: 3764, y: 978, stage: 2, scale: 1.01, up: 9, down: 1, half: 7, clear: true,
+    id: "rhovanion-steinriesen", x: 3906, y: 1048, stage: 2, scale: 1.01, up: 9, down: 1, half: 7, clear: true,
     name_de: "Steinriesen am Pass", name_en: "Stone-giants on the pass",
     text_de: "Im Gewitter warfen Steinriesen Felsbrocken über das Tal. Thorins Schar suchte Schutz unter einem Felsdach.",
     text_en: "In the storm stone-giants hurled boulders across the valley. Thorin’s company sought shelter under a rock.",
@@ -749,7 +774,7 @@ export const DETAILS = [
 ];
 
 export const SCATTER = [
-  { id: "rhovanion-elanor", stage: 3, every: 13, scale: 1.35, up: 7.4, half: 8.4, shapes: [[3836, 1298, 36, 22]], variants: 6, draw: elanor },
+  { id: "rhovanion-elanor", stage: 3, every: 13, scale: 0.45, up: 2.2, half: 3.2, shapes: [[3824, 1322, 26, 18]], variants: 6, draw: elanor },
 
   { id: "rhovanion-schilf", stage: 3, every: 14, scale: 0.7, up: 3.2, half: 2.4, shapes: [[3972, 1120, 28, 40]], variants: 6, draw: reeds },
   { id: "rhovanion-passmale", stage: 4, every: 10, scale: 0.55, up: 1.6, half: 2.4, shapes: [[3840, 1040, 48, 32]], variants: 5, draw: screeMark },

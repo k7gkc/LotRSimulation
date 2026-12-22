@@ -153,18 +153,27 @@ function beornsHouse(p) {
 
 
 function framsburg(p) {
-  tufts(p, 0, 1.2, 12, 3.4);
-  shape(p, 0, T.BARK, [[-7,0],[-7,-3.4],[-2,-3.4],[-2,0]], 0.26);
-  shape(p, 2, T.THATCH, [[-8,-3.1],[-4.5,-6.2],[-1,-3.1]], 0.22);
-  shape(p, 0, T.BARK_D, [[1,0],[1,-2.2],[6.4,-2.2],[6.4,0]], 0.22);
-  line(p, 3, T.BARK_L, [[1.4,-2.2],[5.8,-2.2]], 0.2);
-  p.add(4, T.INK, [[-5.2,0],[-5.2,-1.8],[-3.8,-1.8],[-3.8,0]]);
+  tufts(p, 0, 1.6, 16, 4.4);
+  shape(p, 0, T.BARK, [[-9.2,0],[-8.6,-5.6],[-2.4,-7.2],[3.8,-6.2],[8.8,-4.4],[9.2,0]], 0.32);
+  p.add(2, T.BARK_D, [[1.4,0],[1.8,-6],[3.8,-6.2],[8.8,-4.4],[9.2,0]]);
+  shape(p, 3, T.THATCH_D, [[-7.2,-5.8],[-2.2,-9],[2.8,-6.2],[-1.8,-5]], 0.24);
+  p.add(5, T.THATCH, [[-6.4,-5.9],[-2.4,-8.4],[-1.6,-7.8],[-5.6,-5.6]]);
+  shape(p, 4, T.BARK, [[-10.6,0.3],[-10.6,-3.2],[-8.4,-3.2],[-8.4,0.3]], 0.2);
+  shape(p, 4, T.BARK_D, [[8.2,-0.2],[8.4,-4.2],[10.8,-3.4],[10.6,0.3]], 0.2);
+  p.add(6, T.INK, [[-1.4,0],[-1.4,-2.8],[1,-2.8],[1,0]]);
+  line(p, 5, T.BARK_L, [[-7.2,-1.2],[-7.2,-5.2]], 0.22);
+  line(p, 5, T.BARK_L, [[5.2,-0.8],[5.2,-4.8]], 0.22);
+  for (const x of [-7.4, -4.6, -1.8, 6.6, 8.8]) line(p, 1, T.BARK_D, [[x, 0.6], [x + 0.2, -2.2]], 0.32, 0.14);
+  line(p, 2, T.BARK_D, [[-8.2,-2.1],[ -2.2,-2.4]], 0.18);
 }
 
 function oldFord(p) {
-  for (let i = 0; i < 5; i++) shape(p, 0, i % 2 ? T.STONE : T.STONE_L, oval(-4 + i * 2, 0.2, 0.9, 0.4, 8), 0.14);
-  shape(p, 2, T.BARK, [[-2.2,-0.4],[-2.2,-2.6],[2.4,-2.6],[2.4,-0.4]], 0.2);
-  shape(p, 4, T.THATCH, [[-2.8,-2.4],[0.1,-4.4],[3,-2.4]], 0.18);
+  for (let i = 0; i < 7; i++) {
+    const x = -8.4 + i * 2.8, y = (i % 2) * 0.45;
+    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, oval(x, y, 1.55, 0.78, 9), 0.2);
+    p.add(2, T.ROCK_D, oval(x + 0.35, y + 0.12, 0.62, 0.3, 7));
+    p.add(3, T.FOAM, oval(x - 0.7, y + 0.35, 0.7, 0.16, 7));
+  }
 }
 
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
@@ -179,6 +188,6 @@ export const PLACES = {
   landmark_carrock: { draw: carrock, scale: 0.55, up: 19, down: 8 },
   landmark_beorns_house: { draw: beornsHouse, scale: 0.55, up: 13, down: 8 },
   "Ravenhill": { draw: ravenhill, scale: 0.36, up: 17, down: 4 },
-  Framsburg: { draw: framsburg, scale: 0.55, up: 7, down: 3 },
-  "Old Ford": { draw: oldFord, scale: 0.5, up: 5, down: 2 },
+  Framsburg: { draw: framsburg, scale: 1.15, up: 11, down: 3 },
+  "Old Ford": { draw: oldFord, scale: 1.15, up: 3, down: 3, half: 11 },
 };
