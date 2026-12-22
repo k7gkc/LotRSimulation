@@ -31,7 +31,7 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 | `eriador-schwanenschiff-lhun` | 1 | buch: HdR, Anhänge / Buch VI, Kap. 9 | nein |
 | `eriador-schiffswrack-forochel` | 1 | buch: HdR, Anhang A, I.iii | Probe |
 | `eriador-lossoth-lager` | 1 | buch: HdR, Anhang A, I.iii | nein |
-| `eriador-bruinen-flut` (`days: [26, 29]`) | 1 | buch/film: HdR, Buch I, Kap. 12 | nein |
+| `eriador-bruinen-flut` (`days: [26, 29]`, `place: "Ford of Bruinen"`) | 1 | buch: HdR, Buch I, Kap. 12 | ja |
 | `eriador-zwergenhallen-blaue-berge` | 1 | buch: HdR, Anhang A, III | nein |
 | `eriador-alter-weidenmann` | 2 | buch: HdR, Buch I, Kap. 6 (Bestand) | Probe |
 | `eriador-bockenburger-faehre` | 2 | buch: HdR, Buch I, Kap. 5 | ja (3069, 1084) |
@@ -45,26 +45,26 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 | `eriador-muehlenrad-sandyman` (`place: "Hobbiton"`) | 4 | buch: HdR, Buch I, Kap. 2 | ja |
 | `eriador-bilbos-gartentor` (`place: "Hobbiton"`, `days: [0, 30]`) | 4 | buch: HdR, Buch I, Kap. 1–2 | ja |
 | `eriador-gildors-feuerstelle` (Geheimnis 2) | 4 | buch: HdR, Buch I, Kap. 3 | ja |
-| `eriador-waldlaufer-lager-gruenweg` | 2 | frei: passend zu Dúnedain-Wachen in HdR Anhang A | nein |
+| `eriador-waldlaufer-lager-gruenweg` | 2 | frei: passend zu Dúnedain-Wachen in HdR Anhang A | ja |
 | `eriador-elbenschmiede-eregion` | 2 | buch: HdR, Buch II, Kap. 4 / Anhänge | nein |
 | `eriador-dunlaender-weiler` | 2 | buch: HdR, Anhang A / F | nein |
 | `eriador-nenuial-boot` | 2 | buch: HdR, Anhang A, I.iii (Annúminas/Nenuial) | nein |
 | `eriador-zerbrochene-bruecke-tharbad` | 2 | buch: HdR, Nachrichten aus Mittelerde | nein |
 | `eriador-dreiviertelstein` | 3 | buch: HdR, Prolog & Buch I, Kap. 3 | Probe |
 | `eriador-festbaum-hobbingen` (`place: "Hobbiton"`) | 3 | buch: HdR, Buch I, Kap. 1 | Probe |
-| `eriador-pony-schild-bree` (`place: "Bree"`) | 3 | buch: HdR, Buch I, Kap. 9 | nein |
-| `eriador-mueckenwasser-huette` | 3 | buch: HdR, Buch I, Kap. 11 | nein |
-| `eriador-nazgul-lager-wetterspitze` (`days: [12, 16]`) | 3 | buch/film: HdR, Buch I, Kap. 11 | nein |
-| `eriador-ratsrund-bruchtal` (`place: "Rivendell"`) | 3 | buch: HdR, Buch II, Kap. 2 | nein |
-| `eriador-trollhoehle` | 3 | buch: Der Hobbit, Kap. 2 | nein |
-| `eriador-wachturm-amon-sul-vorposten` | 3 | buch: HdR, Anhang A, I.iii | nein |
-| `eriador-koenigsgruft-fornost` | 3 | buch: HdR, Anhang A, I.iii | nein |
-| `eriador-elbenlaternen-bruchtal` (`place: "Rivendell"`) | 4 | buch: HdR, Buch II, Kap. 1 | nein |
-| `eriador-elbenschmiede-anduril` (`place: "Rivendell"`, `days: [80, 96]`) | 4 | film/buch: HdR, Buch II, Kap. 3 | nein |
+| `eriador-pony-schild-bree` (`place: "Bree"`) | 3 | buch: HdR, Buch I, Kap. 9 | ja |
+| `eriador-mueckenwasser-huette` | 3 | buch: HdR, Buch I, Kap. 11 | ja |
+| `eriador-nazgul-lager-wetterspitze` (`days: [12, 16]`) | 3 | buch: HdR, Buch I, Kap. 11 | ja |
+| `eriador-ratsrund-bruchtal` (`place: "Rivendell"`) | 3 | buch: HdR, Buch II, Kap. 2 | ja |
+| `eriador-trollhoehle` | 3 | buch: Der Hobbit, Kap. 2 | ja |
+| `eriador-wachturm-amon-sul-vorposten` | 3 | buch: HdR, Anhang A, I.iii | ja |
+| `eriador-koenigsgruft-fornost` | 3 | buch: HdR, Anhang A, I.iii | ja |
+| `eriador-elbenlaternen-bruchtal` (`place: "Rivendell"`) | 4 | buch: HdR, Buch II, Kap. 1 | ja |
+| `eriador-elbenschmiede-anduril` (`place: "Rivendell"`, `days: [80, 96]`) | 4 | buch: HdR, Buch II, Kap. 3 | ja |
 | `eriador-crebain-schwarm-eregion` (`days: [105, 111]`) | 4 | buch/film: HdR, Buch II, Kap. 3 | nein |
 | `eriador-schwaene-schwanenfleet` | 4 | buch: HdR, Nachrichten aus Mittelerde | nein |
 | `eriador-glorfindels-beryll` (Geheimnis 1) | 4 | buch: HdR, Buch I, Kap. 12 | Probe |
-| `eriador-bullenrasslers-keule` (Geheimnis 3) | 4 | buch: Der Hobbit, Kap. 1 / HdR Anhang B | nein |
+| `eriador-bullenrasslers-keule` (Geheimnis 3) | 4 | buch: Der Hobbit, Kap. 1 | ja |
 | `eriador-arveduis-eishoehle` | 4 | buch: HdR, Anhang A, I.iii | nein |
 | `eriador-angmar-rune-menhir` | 4 | buch: HdR, Anhang A, I.iii | nein |
 | `eriador-arnor-grenzstein-minhiriath` | 4 | frei: Grenzmarke Cardolans am alten Nordreich-Weg | nein |
@@ -97,6 +97,11 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
   - 10 neue Entdeckungen ergänzt: Tom Bombadils Haus, Offenes Hügelgrab (Spur Station 3), Schwarzer Reiter (`days: [1, 5]`, `on: "road"`), Zum Grünen Drachen (`place: "Bywater"`), Bauer Maggots Hof, Der Hohe Hag, Lichtung des Freudenfeuers, Sandymans Mühlenrad (`place: "Hobbiton"`), Bilbos Gartentor (`place: "Hobbiton"`, `days: [0, 30]`), Gildors Lagerplatz (Geheimnis 2).
   - 2 neue Streu-Elemente mit je 8 Varianten: `eriador-alter-wald-hain` (dichte knorrige Eichen, Farne, Moosstümpfe, Fliegenpilze im Alten Wald) und `eriador-huegelgrab-menhire` (Menhire, Grabhügel, Dolmen, Cairns auf den Hügelgräberhöhen und Wetterbergen).
 - Zwischenstand: 16 Entdeckungen, 3 Streu-Elemente.
+
+### 2026-12-22 22:12 — Paket B (Bree, Mückenwasser, Wetterberge, Trollhöhen, Bruchtal)
+- 12 neue Entdeckungen ergänzt: Flut an der Bruinen-Furt (`days: [26, 29]`, Spur Station 6), Waldläuferlager (`frei`), Pony-Schild in Bree, Torfhütte im Mückenwasser, Lager unter der Wetterspitze (`days: [12, 16]`, Spur Station 4), Elronds Ratsrund (`place: "Rivendell"`), Trollhöhle, Wachturm der Wetterberge, Königsgruft von Fornost, Elbenlaternen am Wasserfall (`place: "Rivendell"`), Schmieden von Andúril (`place: "Rivendell"`, `days: [80, 96]`), Bullenrasslers Gedenkstein (Geheimnis 3).
+- 2 neue Streu-Elemente mit je 8 Varianten: `eriador-bruchtal-hain` (dichte Herbstbuchen in Gold/Kupfer/Rotbraun, Kiefern mit roter Rinde, Birken direkt vor Bruchtal, in den Trollhöhen, im Chetwald und in Eryn Vorn) sowie `eriador-mueckenwasser-binsen` (Rohrkolben, Moorpfützen, Wollgras).
+- Zwischenstand: 28 Entdeckungen, 5 Streu-Elemente.
 
 ## Entscheidungen
 
