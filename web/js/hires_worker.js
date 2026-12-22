@@ -11,12 +11,12 @@
  *        | { type: "built", id, box, verts, index, features, ms } | { type: "error", message }
  */
 
-import { lngLatToData } from "./proj.js";
+import { dataToLngLat, lngLatToData } from "./proj.js";
 import { BARAD_DUR_POS, buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, TONE } from "./hires_art.js";
-import { loadRegions, paletteRow, rowAt, SHADES } from "./regions.js";
+import { loadRegions, paletteRow, regionOf, rowAt } from "./regions.js";
 import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
-import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
+import { buildPlace, isPlace, placeBox, placeExtents, placeHits } from "./hires_places.js";
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
 import { ELVEN_WIDTH, isElven } from "./hires_elves.js";
 import { folkVillage } from "./hires_peoples.js";
@@ -78,6 +78,7 @@ async function init(origin, peaks) {
     }
     if (/^dune/.test(p.sprite)) dunes.push([x, y]);
     if (isPlace(p)) places.push({ f, x, y, scale: p.scale, props: p });
+    if (p.sprite === "mtn_volcano" && p.name_de) heroes[p.name_de] = { up: y - MOUNT_DOOM_CRATER[1] + 3, down: -4 };
     const dim = dims[p.sprite];
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
@@ -96,6 +97,7 @@ async function init(origin, peaks) {
   objects.push({ x: vx, y: vy, sprite: "mtn_volcano", tier: 0, draw: buildHero, volcano: true });
   objects.push({ x: BARAD_DUR_POS[0], y: BARAD_DUR_POS[1], sprite: "landmark_barad_dur", tier: 0, draw: buildHero, tower: true });
   postMessage({ type: "places", url: toBlobUrl([...placeHits(places), ...detailHits(DETAILS)]), count: places.length, details: DETAILS.length, dayEdges: DETAILS.flatMap((d) => d.days ?? []), extents: { ...placeExtents(places), ...heroes } });
+  settleMountains(objects.filter((o) => /^(mtn_|detail_alpine)/.test(o.sprite)), places);
   const close = (list, o, r) => list.some(([x, y]) => Math.abs(x - o.x) < r && Math.hypot(x - o.x, y - o.y) < r);
   if (ground) {
     const taken = occupied(objects, places), streu = scatterObjects(SCATTER, ground, taken);
@@ -123,9 +125,38 @@ async function init(origin, peaks) {
   const drawn = new Map(objects.filter((o) => o.look).map((o) => [o.f, o]));
   overviewUrl = toBlobUrl(overview.map((f) => {
     const o = drawn.get(f);
-    return o ? { ...f, properties: { ...f.properties, sprite: o.look.lookId, scale: o.scale / o.look.scale, sort_key: o.sort } } : f;
+    return o ? { ...f, geometry: o.moved ? { type: "Point", coordinates: dataToLngLat(o.x, o.y) } : f.geometry, properties: { ...f.properties, sprite: o.look.lookId, scale: o.scale / o.look.scale, sort_key: o.sort } } : f;
   }));
   postMessage({ type: "ready", count: objects.length });
+}
+
+/** Dichte Berge wachsen zusammen. Wer vor einem Ort steht, wird so niedrig, dass der Ort frei über ihm liegt. */
+function settleMountains(mountains, places) {
+  const boxes = places.map(({ x, y, props }) => placeBox(props, x, y));
+  const cells = new Map();
+  for (const o of mountains) {
+    const k = cellKey(Math.floor(o.x / CELL), Math.floor(o.y / CELL));
+    if (!cells.has(k)) cells.set(k, []);
+    cells.get(k).push(o);
+  }
+  const neighbours = (o) => {
+    const cx = Math.floor(o.x / CELL), cy = Math.floor(o.y / CELL);
+    let n = 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of cells.get(cellKey(cx + i, cy + j)) || []) if (q !== o && Math.abs(q.x - o.x) < o.w * 0.8 && Math.abs(q.y - o.y) < o.h * 0.5) n++;
+    return n;
+  };
+  for (const o of mountains) o.joined = !o.big && neighbours(o) > 2;
+  for (const o of mountains) {
+    if (o.big || !o.w) continue; // Schicksalsberg und Leuchtfeuer haben eigene Maße und bleiben stehen
+    const foot = o.y + o.h * MTN_FOOT, hw = o.w * 0.4;
+    for (const [x0, , x1, y1] of boxes) {
+      const free = foot - y1; // Platz zwischen dem Fuß des Ortes und dem des Berges
+      if (free <= 0 || free > o.h * 0.9 || o.x + hw < x0 || o.x - hw > x1) continue;
+      const k = Math.max(0.35, (free + o.h * 0.12) / (o.h * 0.9));
+      if (k >= 1) continue;
+      Object.assign(o, { scale: o.scale * k, w: o.w * k, h: o.h * k, y: foot - o.h * k * MTN_FOOT, moved: true });
+    }
+  }
 }
 
 /** Steht an einer Stelle schon ein Berg, ein Haus, ein Baum, ein Ort oder eine Entdeckung? */
@@ -157,7 +188,7 @@ function lookGroup(o) {
   const kind = o.sprite.replace(/_?\d+$/, "");
   const wind = kind === "dune" ? Math.round(duneWind(o.x, o.y) * 4) : 0;
   const range = /^mtn_/.test(kind) ? rangeAt(o.x, o.y, kind).name : "";
-  return [kind, range, o.wasteland ? "m" : o.arid ? "a" : "", Math.floor(o.row / SHADES), wind].join("|");
+  return [kind, range, o.wasteland ? "m" : o.arid ? "a" : "", regionOf(o.row), o.joined ? "v" : "", wind].join("|");
 }
 
 const drawInto = (o, out) => (o.draw ?? (o.small ? buildSmall : buildObject))(o, out);

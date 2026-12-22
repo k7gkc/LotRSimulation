@@ -41,6 +41,24 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.20.0 (2026-12-23) Bergorte passen zu ihren Gebirgen, Gebirge greifen ineinander
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Orte in den Bergen sollen zu den neuen Formen passen und trotzdem herausstechen, etwa die Pfade der Toten. Der Schicksalsberg ist viel zu groß. Die Übergänge zwischen den Gebirgen sollen natürlicher ineinandergreifen.
+- **Warum:** Felsen an Orten nutzten noch die alten Pyramiden. Zwischen zwei Gebirgen wechselten Form und Farbe an einer glatten Linie.
+- **Änderung:**
+  - Neu `web/js/hires_doom.js`: Schicksalsberg rund ein Drittel kleiner, als Aschekegel mit zerbrochenem Rand, Rinnen, Straße, Tür und dünner Lava. Barad-dûr ist passend dazu kleiner.
+  - `web/js/hires_kit.js`, `web/js/hires_places.js`: `crag()` und `cliff()` übernehmen Form und Gestein des Gebirges, in dem der Ort liegt.
+  - `web/js/ranges.js`, `web/js/regions.js`: Grenzen zwischen Gebirgen und Gegenden verlaufen unregelmäßig, dazwischen mischen sich Formen und Farben. Angmar reicht bis Carn Dûm, das Weiße Gebirge bis Helms Klamm.
+  - `web/js/hires_worker.js`: Berge vor einem Ort werden niedriger, dicht stehende Berge bekommen einen gemeinsamen Sockel.
+  - `web/js/hires_mountains.js`: neue Formen für Leuchtfeuer-Gipfel und Ausläufer.
+  - `web/js/areas/gondor/places.js`: Pfade der Toten neu gezeichnet (Schlucht, Tor, Schatten ohne Gesicht, schiefe Steine). Minas Tirith und Helms Klamm haben höhere Gipfel im Rücken. Der Ordner gehört zum Bereich Gondor, die Änderung kam auf Wunsch des Nutzers von der Grundlage.
+- **Entfernt oder reduziert:** der alte Bergzeichner und der alte Vulkan in `web/js/hires_art.js`.
+- **Geprüft:** auf der Karte in Farbe rund 20 Ausschnitte von 1× bis 10×, in Papier und Nacht je zwei. Zwischendurch war der Schicksalsberg ab 3,5× verschwunden, der Fehler ist behoben und nachgeprüft. `tools/pruefen.py` 4/4 ohne Bildvergleich. Kartenstart rund 1,6 s, wie zuvor. Schaukasten mit den Inhalten der Modelle in einer Testkopie: Eriador unverändert, Gondor zwei Hinweise (`gondor-pukel-maenner`, `gondor-setzling`), Rhovanion drei Fehler: die zwei bekannten und neu `rhovanion-grauer-stollen`, von einem Berg verdeckt.
+- **Offen:** `rhovanion-grauer-stollen` muss versetzt werden. Einzelne Berge weit außerhalb der Gebirge haben weiter die Ersatzform. Carn Dûm hat noch blaue Turmdächer.
+
+---
+
 ## v2.19.0 (2026-12-23) Jedes Gebirge mit eigener Gestalt
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

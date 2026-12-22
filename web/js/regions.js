@@ -6,9 +6,11 @@
 
 import { hashXY, PALETTES, sepia, TONE } from "./hires_art.js";
 import { AREAS } from "./areas/list.js";
+import { nearest, wander } from "./ranges.js";
 
-export const SHADES = 4;
-const WANDER = 62; // Grenzen zwischen Gegenden verlaufen, so weit streuen die Objekte (Daten-Pixel)
+const REACH = 1.3; // so weit über den Umriss hinaus reicht eine Gegend, danach gilt die Grundfarbe
+const BLEND = 0.24; // so nah beieinander mischen sich zwei Gegenden
+const MAX_ROWS = 252; // die Zeile steht in einem Byte
 /** Anteil der Regionsfarbe je Stil. */
 const STRENGTH = { papier: 0.4, farbe: 0.6, nacht: 0.36 };
 const PART = { rock: 1, leaf: 0.85, pine: 0.6, grass: 1, sand: 0.45, snow: 0.14, mord: 0.25 };
@@ -25,6 +27,9 @@ put("sand", "grass", ["SAND", "SAND_D"]);
 put("mord", "rock", ["MORD_D", "MORD_M", "ASH"]);
 
 let regions = [];
+let placed = []; // Gegenden mit Umriss, ohne Mischungen
+let rows = []; // [Gegend, Abstufung], hinten die Mischungen benachbarter Gegenden
+let mixed = new Map();
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const lum = ([r, g, b]) => r * 0.3 + g * 0.59 + b * 0.11;
 
@@ -40,32 +45,44 @@ export async function loadRegions() {
 }
 
 export function setRegions(list) {
-  regions = list.map((r) => ({ ...r, rock: rgb(r.rock), leaf: rgb(r.leaf), grass: rgb(r.grass) }));
+  const own = list.map((r) => ({ ...r, rock: rgb(r.rock), leaf: rgb(r.leaf), grass: rgb(r.grass) }));
+  regions = own.slice();
+  placed = own;
+  rows = own.flatMap((_, i) => SHADE.map((_s, k) => [i, k]));
+  mixed = new Map();
+  const mix = (a, b) => {
+    if (rows.length + 2 > MAX_ROWS) return;
+    const half = (k) => own[a][k].map((v, i) => (v + own[b][k][i]) / 2);
+    mixed.set(`${a} ${b}`, rows.length);
+    rows.push([regions.length, 0], [regions.length, 2]);
+    regions.push({ name: `${own[a].name} / ${own[b].name}`, rock: half("rock"), leaf: half("leaf"), grass: half("grass") });
+  };
+  const touch = (r, q) => r.shapes.some(([ax, ay, arx, ary]) => q.shapes.some(([bx, by, brx, bry]) => Math.hypot((ax - bx) / (arx + brx), (ay - by) / (ary + bry)) < 1.1));
+  for (let a = 0; a < own.length; a++) for (let b = a + 1; b < own.length; b++) if (touch(own[a], own[b])) mix(a, b);
 }
 
-export const rowCount = () => regions.length * SHADES;
+export const rowCount = () => rows.length;
+/** Gegend einer Farbzeile, ohne Abstufung. */
+export const regionOf = (row) => rows[row]?.[0] ?? 0;
 
 /** Farbzeile eines Objekts: Gegend und Abstufung, fest an den Ort gebunden. */
 export function rowAt(x, y) {
   const h = hashXY(x, y, 0x3f1d);
-  const wide = WANDER * ((h >>> 24) / 255); // meist wenig, selten weit
-  const px = x + ((h & 255) / 127.5 - 1) * wide, py = y + (((h >>> 8) & 255) / 127.5 - 1) * wide;
-  let best = 0, near = 1.3;
-  regions.forEach(({ shapes }, i) => {
-    for (const [cx, cy, rx, ry] of shapes) {
-      const d = Math.hypot((px - cx) / rx, (py - cy) / ry);
-      if (d < near) { near = d; best = i; }
-    }
-  });
-  return best * SHADES + ((h >>> 16) % SHADES);
+  const [first, second] = nearest(placed, ...wander(x, y), REACH);
+  const a = first ? regions.indexOf(first[1]) : 0;
+  if (second && second[0] - first[0] < BLEND) {
+    const b = regions.indexOf(second[1]), m = mixed.get(a < b ? `${a} ${b}` : `${b} ${a}`);
+    if (m !== undefined) return m + ((h >>> 16) & 1);
+  }
+  return a * SHADE.length + ((h >>> 16) % SHADE.length);
 }
 
 /** Farbtafel { Ton: CSS } einer Zeile. */
 export function paletteRow(style, row) {
   const base = PALETTES[style] || PALETTES.papier;
-  const region = regions[Math.floor(row / SHADES)];
+  const region = regions[regionOf(row)];
   if (!region) return base;
-  const [light, warm] = SHADE[row % SHADES];
+  const [light, warm] = SHADE[rows[row][1]];
   const out = { ...base };
   for (const [tone, [kind, source]] of Object.entries(KIND)) {
     const c = rgb(base[tone]), to = region[source];

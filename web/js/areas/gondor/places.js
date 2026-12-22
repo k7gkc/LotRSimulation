@@ -1,10 +1,10 @@
 /** Benannte Orte, Bereich Rohan und Gondor. Aufbau und Koordinaten: siehe hires_places.js. */
 
-import { TONE as T, blob, chaikin, stroke, ribbon, lerp } from "../../hires_art.js";
+import { TONE as T, fx, blob, chaikin, stroke, ribbon, lerp } from "../../hires_art.js";
 import {
   TAU, rect, oval, mirror, shape, line, MAT, ROOF, archRing, opening, flag, domeRing, tower, wall,
   ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall,
-  rubble, path, fence, boat, bridge,
+  rubble, path, fence, boat, bridge, ROCK_OF,
 } from "../../hires_kit.js";
 import { eorlsMound, harlond } from "../../hires_small.js";
 import { buildMassif } from "../../hires_mountains.js";
@@ -217,7 +217,7 @@ function edoras(p) {
 }
 
 function helmsDeep(p) {
-  crag(p, 0, -5, 15, 24, "snow");
+  crag(p, -13, -6, 12, 24, "snow"); crag(p, 14, -6, 12, 25, "snow"); crag(p, 1, -5, 15, 31, "snow"); // die drei Gipfel über der Klamm
   cliff(p, [[-21, 4], [-21, -14], [-17, -19], [-13, -15], [-10, -8], [-8.6, 0], [-9, 4]], -14);
   cliff(p, [[21, 4], [21, -16], [16, -20], [12, -14], [9.6, -7], [11, 4]], 14);
   p.group(); // Klamm und Eingang der Höhlen
@@ -336,20 +336,31 @@ function dunharrow(p) {
   p.group(); for (const [x, y] of [[11.6, 2], [-9.8, -0.6], [9.8, -3], [-6.8, -5]]) { shape(p, 0, T.STONE, chaikin([[x - 0.7, y], [x - 0.6, y - 1.6], [x - 0.3, y - 2.5], [x + 0.3, y - 2.5], [x + 0.6, y - 1.6], [x + 0.7, y]], 1), 0.18); }
 }
 
+/** Das Dunkle Tor: eine Schlucht im Fuß des Dwimorbergs, davor die Reihe der Steine. */
 function ghostGate(p) {
-  crag(p, -9, 0, 12, 20, "crag"); crag(p, 10, 0, 12, 22, "crag");
-  cliff(p, [[-12, 3], [-10, -8], [-6, -14], [0, -16.6], [6, -14.6], [10, -8], [12, 3]], 3);
-  p.group(); for (let i = 0; i < 4; i++) p.add(i, T.MIST, oval(0, -2, 8.4 - i * 1.5, 8 - i * 1.5, 24));
-  p.group(); // Dunkles Tor mit Runen und Schädeln
-  shape(p, 0, T.STONE, [[-4.6, 2.6], [-4, -7], [-2.4, -9.6], [2.4, -9.6], [4, -7], [4.6, 2.6]]); p.add(2, T.ROCK_D, [[1.4, -9.6], [2.4, -9.6], [4, -7], [4.6, 2.6], [2.6, 2.6]]);
-  opening(p, 3, 0, 2.6, 4.6, 8.6, T.INK, true, T.GHOST_D); p.add(5, T.MIST, archRing(0, 2.6, 3.6, 5.4, true)); p.add(6, T.MIST, archRing(0, 2.6, 2.2, 3.4, true));
-  for (let i = 0; i < 9; i++) p.add(5, T.GHOST, stroke(-3.3 + Math.abs(i - 4) * 0 + i * 0.82, -7.4 - (4 - Math.abs(i - 4)) * 0.32, -3 + i * 0.82, -8.1 - (4 - Math.abs(i - 4)) * 0.32, 0.13));
-  for (const x of [-6, -7.6, 6, 7.6]) { p.add(5, T.INK, oval(x, 2.2, 0.72, 0.68, 10)); p.add(6, T.STONE_L, oval(x, 2.1, 0.56, 0.54, 10)); for (const s of [-1, 1]) p.add(7, T.INK, oval(x + s * 0.2, 2.1, 0.13, 0.15, 6)); }
-  p.group(); // Heer der Toten
-  for (const [x, y, s] of [[-2.6, 3.8, 1], [0, 4.6, 1.15], [2.6, 3.9, 1]]) {
-    p.add(0, T.MIST, chaikin([[x - 1 * s, y], [x - 0.75 * s, y - 2.6 * s], [x, y - 3.6 * s], [x + 0.75 * s, y - 2.6 * s], [x + 1 * s, y], [x, y - 0.5]], 2)); p.add(1, T.GHOST, chaikin([[x - 0.55 * s, y - 0.4], [x - 0.5 * s, y - 2.3 * s], [x + 0.5 * s, y - 2.3 * s], [x + 0.55 * s, y - 0.4], [x, y - 1]], 1)); p.add(1, T.GHOST, oval(x, y - 2.9 * s, 0.36 * s, 0.42 * s, 10)); p.add(2, T.INK, oval(x - 0.12 * s, y - 2.9 * s, 0.07, 0.1, 5)); p.add(2, T.INK, oval(x + 0.12 * s, y - 2.9 * s, 0.07, 0.1, 5)); line(p, 2, T.GHOST, [[x + 0.9 * s, y], [x + 0.9 * s, y - 4.6 * s]], 0.13);
+  const dim = (tone, ring, a) => p.add(1, tone, ring, fx({ soft: true, a }));
+  p.group(); p.add(0, T.INK, [[-6.4, 3], [-5.4, -6], [-3, -15], [-0.6, -24], [1.4, -17], [4.6, -8], [6, 3]]);
+  cliff(p, [[-17, 3.6], [-15.4, -4], [-12, -10], [-9.4, -17], [-6, -22], [-3.4, -19], [-2.6, -12], [-4.2, -5], [-4.8, 3.2]], -8.6, ROCK_OF.grim);
+  cliff(p, [[17, 3.6], [15, -5], [12.6, -12], [9.4, -16], [6.4, -24], [3, -18], [2.6, -11], [4.4, -4], [4.8, 3.2]], 6, ROCK_OF.grim);
+  p.group(); // Tor aus drei Blöcken, dahinter nur fahler Schein
+  shape(p, 0, T.ROCK_D, [[-3.9, 2.4], [-3.5, -7.4], [-2, -7.4], [-2.2, 2.4]], 0.24); shape(p, 0, T.MORD_M, [[2.2, 2.4], [2, -7.4], [3.5, -7.4], [3.9, 2.4]], 0.24);
+  shape(p, 2, T.ROCK_D, [[-4.5, -7], [-4.2, -9.4], [0.2, -10.2], [4.3, -9.2], [4.5, -7]], 0.24); p.add(4, T.ROCK_M, [[-4.1, -8.8], [0.2, -9.8], [4, -8.8], [0.2, -9.2]]);
+  p.add(4, T.INK, [[-2.2, 2.4], [-2, -7], [2, -7], [2.2, 2.4]]);
+  for (let i = 0; i < 6; i++) p.add(5, T.GHOST_D, stroke(-2.9 + i * 1.16, -8.7, -2.6 + i * 1.16, -7.7, 0.16, 0.08));
+  p.group(); dim(T.GHOST, oval(0, -1.4, 2.8, 4.4, 18), 0.6); dim(T.GHOST_D, oval(0, 2.8, 9, 1.9, 20), 0.6);
+  p.group(); // Schatten, die aus dem Tor treten: ohne Gesicht, nach unten vergehend
+  const fade = fx({ a: 0.72, foot: { y: 3.6, len: 4 } });
+  for (const [x, y, s] of [[-1.1, 1.8, 0.8], [1, 2, 0.84], [0, 3.4, 1.05]]) {
+    p.add(0, T.GHOST, chaikin([[x - 1.05 * s, y], [x - 0.8 * s, y - 2.4 * s], [x - 0.42 * s, y - 3.4 * s], [x, y - 3.9 * s], [x + 0.42 * s, y - 3.4 * s], [x + 0.8 * s, y - 2.4 * s], [x + 1.05 * s, y]], 1), fade);
+    line(p, 1, T.GHOST, [[x + 0.95 * s, y], [x + 1.05 * s, y - 5.4 * s]], 0.14);
   }
-  nature(p, "dead_tree_1", -12.6, 3.6, 4.4, 6.4); nature(p, "dead_tree_2", 12.8, 3.8, 4, 6);
+  p.group(); // die Steine am Weg, alt und schief
+  for (const [i, k] of [0, 0.3, 0.62, 1].entries()) for (const s of [-1, 1]) {
+    const x = s * lerp(3.6, 9.6, k), y = lerp(2.8, 6, k), h = lerp(1.8, 3.4, k) * (0.8 + p.rng() * 0.4), w = h * 0.3, t = (p.rng() - 0.5) * 0.8;
+    shape(p, i * 3, s < 0 ? T.STONE : T.ROCK_M, [[x - w, y], [x - w * 0.9 + t, y - h * 0.8], [x - w * 0.1 + t, y - h], [x + w * 0.8 + t, y - h * 0.86], [x + w, y]], 0.2);
+    p.add(i * 3 + 2, T.ROCK_D, [[x + w * 0.2, y], [x + w * 0.2 + t, y - h * 0.9], [x + w * 0.8 + t, y - h * 0.86], [x + w, y]]);
+  }
+  nature(p, "dead_tree_1", -14, 4.4, 4.2, 6.2); nature(p, "dead_tree_2", 14, 4.6, 3.8, 5.6);
 }
 
 function hennethAnnun(p) {
@@ -373,15 +384,15 @@ function cairAndros(p) {
 
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
 export const PLACES = {
-  landmark_minas_tirith: { draw: minasTirith, scale: 0.85, up: 38, down: 9 },
+  landmark_minas_tirith: { draw: minasTirith, scale: 0.85, up: 49, down: 9 },
   landmark_osgiliath: { draw: osgiliath, scale: 0.58, up: 14, down: 7 },
   landmark_argonath: { draw: argonath, scale: 0.8, up: 29, down: 7 },
   landmark_dol_amroth: { draw: dolAmroth, scale: 0.85, up: 32, down: 10 },
   landmark_pelargir: { draw: pelargir, scale: 0.85, up: 21, down: 10 },
   landmark_edoras: { draw: edoras, scale: 0.95, up: 21, down: 9 },
-  landmark_helms_deep: { draw: helmsDeep, scale: 0.95, up: 30, down: 8 },
+  landmark_helms_deep: { draw: helmsDeep, scale: 0.95, up: 36, down: 8 },
   landmark_isengard: { draw: isengard, scale: 0.9, up: 27, down: 9 },
-  landmark_ghost_pass: { draw: ghostGate, scale: 0.6, up: 22, down: 6 },
+  landmark_ghost_pass: { draw: ghostGate, scale: 0.7, up: 25, down: 7 },
   closeup_entmoot: { draw: entmoot, scale: 0.8, up: 22, down: 8 },
   icon_ruin: { draw: eorlsMound, scale: 0.6, up: 15, down: 5 },
   icon_harbor_ship: { draw: harlond, scale: 0.55, up: 9, down: 9 },
