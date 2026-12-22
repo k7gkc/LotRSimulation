@@ -69,16 +69,29 @@ function rivendell(p) {
   waterfall(p, -15.8, -15.6, -6, 1); waterfall(p, 16, -16, -5, 1.1);
   cliff(p, [[-10, 3], [-9.6, -5], [-6, -7], [6, -7], [9.8, -5], [10, 3]], 3);
   nature(p, "tree_pine_1", -8.4, -5, 2.6, 6); nature(p, "tree_pine_2", 8.6, -5, 2.6, 6);
-  // Elronds Haus: gestaffelte Hallen mit Bogenreihen
-  tower(p, -4.8, -6, 2.4, 7.6, MAT.white, { roof: ROOF.red, roofH: 3.6, pointed: true, lit: true });
-  tower(p, 5, -6, 2.4, 6.6, MAT.white, { roof: ROOF.red, roofH: 3.4, pointed: true, lit: true });
-  tower(p, 0.4, -7, 3.4, 10, MAT.white, { roof: ROOF.gold, roofH: 4.6, pointed: true, lit: true });
+  // Elronds Haus: geschwungene elbische Hallen in Silberweiß, Schieferblau und Gold (klar anders als Bree)
+  tower(p, -5.0, -6.2, 2.2, 8.2, MAT.white, { roof: ROOF.blue, roofH: 4.2, pointed: true, lit: true });
+  tower(p, 5.2, -6.2, 2.2, 7.2, MAT.white, { roof: ROOF.blue, roofH: 3.8, pointed: true, lit: true });
+  tower(p, 0.3, -7.2, 3.0, 10.6, MAT.white, { roof: ROOF.blue, roofH: 5.2, pointed: true, lit: true });
+  // Feine goldene Elben-Firste & schlanke Kreuzbögen auf den Türmen
+  p.group();
+  for (const [sx, sy] of [[-5.0, -18.6], [5.2, -17.2], [0.3, -23.0]]) {
+    line(p, 0, T.GOLD, [[sx, sy], [sx, sy - 1.5]], 0.22, 0.08);
+    p.add(1, T.WHITE, oval(sx, sy - 1.6, 0.26, 0.26, 6));
+  }
   const hall = (x, y, w, h, n, roof) => {
-    house(p, x, y, w, h, MAT.white, roof, { rh: h * 0.62, win: 0, door: false });
     p.group();
-    for (let i = 0; i < n; i++) opening(p, 0, x - w / 2 + ((i + 0.5) * w) / n, y - 0.15, (w / n) * 0.6, h * 0.78, i % 3 === 1 ? T.WINDOW : T.ROCK_D, true, T.WHITE_D);
+    // Helle Halle mit hohen schlanken Spitzbögen
+    shape(p, 0, T.WHITE, rect(x - w / 2, y - h, x + w / 2, y), 0.16);
+    p.add(2, T.WHITE_D, rect(x + w * 0.22, y - h, x + w / 2, y));
+    for (let i = 0; i < n; i++) opening(p, 2, x - w / 2 + ((i + 0.5) * w) / n, y - 0.12, (w / n) * 0.58, h * 0.82, i % 3 === 1 ? T.WINDOW : T.ROOF_BD, true, T.WHITE_D);
+    // Geschwungenes, auskragendes Elbendach mit Goldsaum
+    const rh = h * 0.72, e = w / 2 + 0.9;
+    shape(p, 3, roof.l, chaikin([[x - e, y - h + 0.25], [x - w * 0.34, y - h - rh * 0.52], [x, y - h - rh], [x + w * 0.34, y - h - rh * 0.52], [x + e, y - h + 0.25]], 1), 0.18);
+    p.add(5, roof.d, [[x, y - h - rh], [x + w * 0.34, y - h - rh * 0.52], [x + e, y - h + 0.25], [x + 0.4, y - h + 0.18]]);
+    line(p, 5, T.GOLD, [[x - e, y - h + 0.22], [x, y - h - rh + 0.08], [x + e, y - h + 0.22]], 0.14, 0.14);
   };
-  hall(-5.6, -3, 6.4, 3, 5, ROOF.red); hall(5.6, -2.8, 6.4, 3, 5, ROOF.gold); hall(0, -1.6, 7.4, 3.8, 5, ROOF.red);
+  hall(-5.6, -3, 6.4, 3.1, 5, ROOF.blue); hall(5.6, -2.8, 6.4, 3.1, 5, ROOF.blue); hall(0, -1.6, 7.6, 3.9, 5, ROOF.gold);
   // Terrasse mit Rat, Ring aus Sitzen und warmen Elbenlaternen
   p.group(); shape(p, 0, T.WHITE_D, chaikin([[-6.4, -1.4], [6.4, -1.4], [5, 0.8], [-5, 0.8]], 1)); p.add(2, T.WHITE, oval(0, -0.4, 3.6, 0.7)); for (let i = 0; i < 9; i++) p.add(3, T.BARK, oval(-Math.cos((i / 8) * Math.PI) * 3, -0.6 + Math.sin((i / 8) * Math.PI) * 0.7, 0.2, 0.2, 6));
   for (const [lx, ly] of [[-7.2, -1.6], [7.2, -1.6], [-2.8, 0.9], [2.8, 0.9]]) { p.add(3, T.GLOW, oval(lx, ly, 0.75, 0.75, 8)); p.add(4, T.WINDOW, oval(lx, ly, 0.28, 0.34, 8)); }
