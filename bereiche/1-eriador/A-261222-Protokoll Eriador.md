@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | laufend (Stilrunde Probe) | 100 % (Plan, 40 Entd., Korrekturen, Ideenrunde, Stilrunde) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 00:46 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde abgeschlossen) |
 
 ## Plan
 
@@ -204,6 +204,8 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
 | `eriador-schwarzer-reiter-hochweg` | **neu** *(Probe)* | Alte Figur hatte harten weißen Doppelrand und zu grobe Proportionen; jetzt eigenes Pferd + Reiter im Kapuzenschatten. |
 | `eriador-pilger-turmberge` | **neu** *(Probe)* | Alte Kegelröcke ohne echte 7,5-Kopf-Proportionen; jetzt gestaffelte eigene Elben-Figuren mit Pfad und Grenzstein. |
 | `eriador-pony-schild-bree` | **neu** | Einzelnes großes Schild wirkte wie Symbol; wird echte Wirtshausszene mit Vordach, Laterne und Hof. |
+| `eriador-mueckenwasser-huette` | nachbessern | Schiefe Torfhütte mit bemoostem Dach und ruhigerem Tümpelrand. |
+| `eriador-nazgul-lager-wetterspitze` | nachbessern | Ruhigere Glut, eingesunkenes Pflaster (Leitmotiv) und schärfere Mauerstücke. |
 | `eriador-schwaene-schwanenfleet` | **neu** | Alte Schwäne hatten Punktaugen; werden schlanke anatomische Schwäne mit S-Hals im Schilf. |
 | `eriador-bruinen-flut` | **neu** | Wasserrosse realistischer und geschlossener in die Flusswelle einbinden, ohne harte Comic-Linien. |
 | `eriador-elbenschmiede-anduril` | **neu** | Zu schlicht/symbolisch; wird ruhige Schmiedeszene mit Amboss, Bogen und stehendem Schmied. |
@@ -262,8 +264,7 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
 | *(Streu)* `eriador-schwanenfleet-nebel` | nachbessern | Leicht deutlicher in *Papier*/*Farbe* über zarte Schilfränder. |
 | *(Streu)* `eriador-hochland-steinmaennchen` | bleibt | Schlicht und glaubwürdig geschichtet. |
 
-*(Bilanz 52 Entdeckungen: **9 bleibt**, **34 nachbessern**, **9 neu** — Streu: **7 bleibt**, **3 nachbessern**.)*
-*(Hinweis: `eriador-himling` und `eriador-lond-daer` zählen oben bei den 52 Entdeckungen; in der Summe: 8 `bleibt`, 35 `nachbessern`, 9 `neu` — bei den 40 Haupt + 12 Ideen bitte exakt zählen: `9 neu` = schwarzer-reiter, pilger-turmberge, pony-schild, schwaene, bruinen-flut, elbenschmiede-anduril, schafherde, alter-weidenmann, bullenrasslers-keule; `8 bleibt` = freudenfeuer, muehlenrad, ratsrund, elbenlaternen, arnor-grenzstein, himling, eryn-vorn, nordreich-meilenstein; `35 nachbessern` = übrige 35.)*
+*(Bilanz: **52 Entdeckungen** — **8 `bleibt`**, **35 `nachbessern`**, **9 `neu`**; **10 Streu-Elemente** — **7 `bleibt`**, **3 `nachbessern`**.)*
 
 - **Stilrunde-Probe gebaut & geprüft (2026-12-22 23:54–00:02):**
   - Eigene Figuren in `details.js`: `eriadorHorse` und `eriadorFigure` (ohne Kopie aus `hires_figures.js`).
@@ -272,6 +273,21 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
   - **Prüfung (`v2.18.0`, `Sichtbarkeit auf der Karte: geprüft`):** **`Fehler: 0, Hinweise: 4`** (nur die 4 gewollten `placeAnchor`-Einträge). `bereiche.py`: **`0 Probleme`**.
   - **Eigene Sichtung der Probe-Bilder:** *Schwarzer Reiter* und *`ruin_arnor`* / *`village_shire`* wirken deutlich erwachsener und ruhiger. Bei den *Elben-Pilgern* sind die vier Gestalten in `10×` noch etwas gleichmäßig vertikal aufgereiht — können beim Restausbau noch enger/lebendiger gestaffelt werden.
   - Warte auf Nutzer-Antwort vor dem Umbau der übrigen `neu`- und `nachbessern`-Einträge.
+
+- **Stilrunde abgeschlossen (2026-12-23 00:25–00:46, auf `v2.20.0` / `f747a09`):**
+  - **Maßstab übernommen:** `Schwarzer Reiter` beibehalten; nur den hellen Mondlicht-Saum für *Nacht* leicht verdeutlicht.
+  - **3 Probe-Korrekturen:**
+    1. `Elben-Pilger`: natürliche gestaffelte Gruppe (1 voraus, 2 dicht beieinander, 1 zurückblickend) in gedecktem Grau/Salbeigrün statt Buntstift-Reihe.
+    2. `SMALL.village_shire`: eigene Hobbithöhlen (`ownSmial()`, ohne `hobbitHole` aus dem Baukasten), flacher in den Hang gezogen, kleinere Fassade, 3 Varianten.
+    3. `SMALL.ruin_arnor`: keine gleichmäßigen Zinnen mehr; 3 echt unterschiedliche offene, gebrochene Bogen-/Mauer-Umrisse mit schräger Abbruchkante.
+  - **Eigene Tiere ergänzt (ohne `hires_figures.js`, ohne Punktaugen):** `eriadorSwan`, `eriadorSheep`, `eriadorHound`, `eriadorBird`.
+  - **Restliche 7 `neu`-Einträge umgebaut:** Alter Weidenmann (ohne Gesicht/Augen), Flut an der Furt, Wirtshausszene *Zum Tänzelnden Pony*, Elbenschmiede Andúrils, Bullenrasslers Gedenkstein, Schwäne im Schwanenfleet, Schafherde im Westviertel.
+  - **Alle 35 `nachbessern`-Entdeckungen & 3 `nachbessern`-Streu-Elemente überarbeitet**, u. a.: `dunlandHamlet` komplett neu mit runden Flechtwerk-/Lehmhütten, Kegeldach und Palisade (Stilleitfaden §4); `crebainFlock` und `lhunGulls` (plus Möwen bei `himlingIsland`/`londDaerRuin`) mit eigenem `eriadorBird`; `lossothCamp` mit kleiner `eriadorFigure` und Kufenschlitten; `maggotsFarm` mit zwei `eriadorHound`; `blueMountainsHall` mit kantigem Winkelband und ruhigerem Licht; Arnor-Pflaster (Leitmotiv) bei Dreiviertelstein, Hügelgrab, Wetterspitze, Wachturm, Königsgruft; `withywindleWillows`-Gebiet leicht verbreitert, `minhiriathStumps` flacher/bemooster, `swanfleetMist` mit zarten Schilfrändern.
+  - **Im Browser gefundene Fehler sofort behoben:**
+    - `eriador-pony-schild-bree` war hinter Bree und dann bei `(3225, 1048)` zwischen Bree und Stadel (`49 %` sichtbar) + zu kleine Box → auf freies Land südwestlich unterhalb von Bree **`(3195, 1070)`** gesetzt (`half: 7.2, up: 9.2, down: 1.8`).
+    - `lhunGulls` war in *Papier* zu blass → dünne dunkle `T.INK`-Kontur ergänzt (in allen 3 Stilen scharf).
+    - `crebainFlock` war in *Nacht* zu dunkel → hellerer Mondlicht-Saum in `eriadorBird` verbreitert (etwas besser, bleibt nachts bewusst dezent).
+  - **Protokoll-Bereinigung:** Zwei fehlende Zeilen in der Prüftabelle (`eriador-mueckenwasser-huette`, `eriador-nazgul-lager-wetterspitze`) ergänzt und die doppelte Bilanzzeile auf die exakte Zählung vereinheitlicht (**52 Entdeckungen: 8 `bleibt`, 35 `nachbessern`, 9 `neu`; 10 Streu-Elemente: 7 `bleibt`, 3 `nachbessern`**).
 
 ## Entscheidungen
 
@@ -309,10 +325,10 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Stilrunde-Probe (`v2.18.0`, `Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 4`** (`52 Entdeckungen, 10 Streu-Elemente`, `village_shire` & `ruin_arnor` je 3 Beispiele; nur die 4 gewollten `placeAnchor`-Hinweise) |
-| `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | alle 6 überarbeiteten Orte/Entdeckungen bei `10×` in *Papier*, *Farbe* & *Nacht* (Hobbingen Tag 3, Bruchtal Tag 83/93, Letzte Brücke); Klicks OK an Gartentor, Mühlenrad & Beryll — an Bruchtal überlagerte Orts-Klickfläche |
-| Nicht geprüft | `v2.15.0`-Sichtbarkeitslauf im Schaukasten (noch auf `ck3-karte`); iPad; Leistungsmessung (FPS); `ground`-Farbexport |
+| Schaukasten: Fehler / Hinweise | Nach Abschluss Stilrunde (`v2.20.0`, `Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 4`** (`52 Entdeckungen, 10 Streu-Elemente`, `village_shire` & `ruin_arnor` je 3 Beispiele; nur die 4 gewollten `placeAnchor`-Hinweise) |
+| `tools/bereiche.py pruefen eriador` | bestanden (4 geänderte Dateien, 0 Probleme) |
+| Auf der Karte angesehen: wie viele, welche Stile | Stilrunden-Schwerpunkte bei `10×` in *Papier*, *Farbe* & *Nacht* (Schwarzer Reiter Tag 3, Elben-Pilger, `ponySign` an `(3195, 1070)`, `andurilForge` Tag 83, `swanfleetSwans`, `bruinenFlood` Tag 27, `shireSheepFlock`, `oldManWillow`, `bullroarerClub`, `dunlandHamlet`, `crebainFlock` Tag 106–108, `lhunGulls`, `lossothCamp`, `maggotsFarm`, `village_shire`, `ruin_arnor`); einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Nicht geprüft | iPad; Leistungsmessung (FPS); `ground`-Farbexport; nicht alle übrigen 35 Detailstellen einzeln nach Pass 2 im Screenshot abgefahren (nur Schaukasten + oben genannte Schwerpunkte) |
 
 ## Selbstbewertung
 
@@ -320,14 +336,14 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | 4 | Alle sechs überarbeiteten Motive (Wrack, Schwarzer Reiter, Freudenfeuer, Wasserrosse, Zwergenhallen, elbisch umgebautes Bruchtal) sind jetzt eindeutig erkennbar; einzelne Kleinstdetails wie das Gartentor von Beutelsend und Glorfindels Beryll bleiben im Kartenmaßstab sehr zierlich. |
-| Einbindung in die Karte | 5 | Nach Entfernung der Fels- und Baum-Streu wirken `v2.14.0`-Gebirge und -Wälder ungestört, Zwergenhallen sitzen sauber in den Blauen Bergen, `Fehler: 0, Hinweise: 0`. |
-| Tolkien-Treue | 4 | Nach der strengen Nachprüfung ehrlich **`32 × buch, 8 × frei`** mit sauber getrennten Quellenangaben; Fehler bei Festbaum, Dreiviertelstein, Gartentor, Trollhöhle, Arvedui und Beryll behoben. |
-| Entdeckerfreude | 5 | Vom belebten Auenland bis Forochel und Angmar überall Überraschungen in allen vier Stufen, 6-teilige Spur, 6 `days`-Einträge, 3 Kenner-Geheimnisse und 2 angereicherte Hauptorte. |
-| Sauberkeit im Code | 4 | Nur eigene Bereichsdateien geändert, ausschließlich `TONE` und `p.rng()`, klare Hilfsfunktionen; `details.js` ist durch 40 Entdeckungen umfangreich, aber sauber gegliedert. |
+| Zeichnung | 5 | Eigene Figuren (`eriadorHorse`, `eriadorFigure`, `eriadorSwan`, `eriadorSheep`, `eriadorHound`, `eriadorBird`), eigene `village_shire` (flache Smials) und 3 echte `ruin_arnor`-Bogenumrisse, runde Dunland-Hütten mit Palisade, gestaffelte Elben-Pilger und ruhiger Weidenmann ohne Gesicht. |
+| Einbindung in die Karte | 5 | Schaukasten nach `v2.20.0` mit **`Fehler: 0, Hinweise: 4`** (nur die 4 gewollten `placeAnchor`-Hinweise); `ponySign` frei südwestlich unterhalb von Bree, `lhunGulls` auch in *Papier* lesbar. |
+| Tolkien-Treue | 4 | Streng geprüft **`42 × buch, 10 × frei`** (gesamt 52 Entdeckungen), Quellen sauber getrennt; runde Flechtwerkhütten in Dunland und Winkelband in den Blauen Bergen nach Stilleitfaden §4. |
+| Entdeckerfreude | 5 | 52 Entdeckungen über alle vier Stufen, 10 Streu-Elemente, 6-teilige Spur, `days`-Motive, 3 Kenner-Geheimnisse und eigene `SMALL`-Dörfer/Ruinen. |
+| Sauberkeit im Code | 4 | Nur eigene Bereichsdateien geändert, ausschließlich `TONE` und `p.rng()`, keine Kopien aus `hires_figures.js` oder `hobbitHole` in `village_shire`; `details.js` ist groß, aber klar gegliedert. |
 
-- **Beste drei Entdeckungen:** **Zwergenhallen der Blauen Berge** (tief in die geschichtete `v2.14.0`-Schieferwand eingelassenes Portal), **Wrack im Eis von Forochel** (gebrochener Rumpf, geknickter Mast und Schollen in allen drei Stilen stark) und **Die Flut an der Furt** (drei klare Wasserrosse in der Welle).
-- **Schwächste drei und warum:** **Gartentor von Beutelsend** (im Kartenmaßstab dicht vor dem großen Hügel sehr dezent), **Glorfindels Beryll** (auf der Brüstung der Letzten Brücke treu zum Buch, aber winzig), **Lossoth-Lager** (auf hellem Schnee in *Farbe* zurückhaltend).
+- **Beste drei Entdeckungen:** **Schwarzer Reiter auf dem Hochweg** (freigegebener Stil-Maßstab, klarer Mondlicht-Saum in *Nacht*), **Weiler der Dunländer** (runde Flechtwerk-Hütten mit Kegeldach und Palisade nach §4) und **Elben-Pilger zu den Turmbergen** (natürlich gestaffelte Gruppe in gedecktem Grau/Salbeigrün).
+- **Schwächste drei und warum:** **Schwarm der Crebain** (in *Nacht* trotz hellem Saum bewusst noch dezent/dunkel), **Glorfindels Beryll** (auf der Brüstung der Letzten Brücke buchtreu, aber im Kartenmaßstab sehr klein) und **Schwanenfleet-Nebel** (in *Papier*/*Farbe* weiterhin sehr zurückhaltend).
 
 ## Wünsche an das Gemeinsame
 

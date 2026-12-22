@@ -1,6 +1,6 @@
 /** Benannte Orte, Bereich Eriador. Aufbau und Koordinaten: siehe hires_places.js. */
 
-import { TONE as T, blob, chaikin, ribbon, stroke } from "../../hires_art.js";
+import { TONE as T, blob, chaikin, fx, ribbon, stroke } from "../../hires_art.js";
 import {
   TAU, rect, oval, shape, line, MAT, ROOF, archRing, opening, tower, wall, house, smoke, tufts,
   water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall, rubble, path, fence, boat, bridge,
@@ -284,69 +284,129 @@ function brandywineBridge(p) {
   }
 }
 
-/** Letzte Brücke: Steinbrücke mit dem funkelnden blaugrünen Beryll Glorfindels mittig auf der Brüstung. */
+/** Letzte Brücke: Steinbrücke mit kleinem, fein gefasstem blaugrünem Beryll Glorfindels auf der Brüstung. */
 function lastBridge(p) {
   stoneBridge(p, 0, 22, 4, 3);
   p.group();
-  p.add(0, T.TOWER_D, oval(0, -2.5, 1.5, 1.5, 10));
-  p.add(1, T.GLOW, oval(0, -2.5, 2.2, 2.2, 12));
-  shape(p, 2, T.GHOST_D, [[0, -4.6], [1.45, -2.5], [0, -0.6], [-1.45, -2.5]], 0.24);
-  p.add(4, T.GHOST, [[0, -4.3], [-1.15, -2.5], [0, -1.3]]);
-  p.add(5, T.WHITE, [[0, -3.9], [-0.5, -2.5], [0, -2.2]]);
+  p.add(0, T.TOWER_D, oval(0, -2.0, 0.9, 0.8, 8));
+  p.add(1, T.GLOW, oval(0, -2.0, 1.35, 1.25, 10));
+  shape(p, 2, T.GHOST_D, [[0, -3.2], [0.85, -2.0], [0, -0.95], [-0.85, -2.0]], 0.16);
+  p.add(4, T.GHOST, [[0, -2.95], [-0.62, -2.0], [0, -1.4]]);
+  p.add(5, T.WHITE, [[0, -2.65], [-0.28, -2.05], [0, -1.85]]);
 }
 
 // ---------------------------------------------------------------------------------------------- Eigene Dörfer & Ruinen (SMALL)
-/** Eigenes Auenland-Dorf: niedrige Smials asymmetrisch im Hang, Trockenmauer, Nutzgarten, schmaler Weg. */
-function smallShireVillage(p) {
-  const s = p.rng() < 0.5 ? 1 : -1;
-  tufts(p, 0, 1.0, 12.6, 3.6);
-  // Geschwungener Feldweg ohne harte Ränder
-  path(p, [[-11 * s, 3.4], [-3 * s, 1.8], [4 * s, 2.2], [11 * s, 3.6]], 0.9, 1.2);
-  // Zwei bis drei unregelmäßig gesetzte Hobbithöhlen im flachen Rasenhügel
-  const dx = (p.rng() - 0.5) * 2.2;
-  const doors = [T.DOOR, T.ROOF_B, T.GOLD_D, T.ROOF_RD];
-  const d1 = doors[Math.floor(p.rng() * doors.length)];
-  const d2 = doors[(doors.indexOf(d1) + 1 + Math.floor(p.rng() * 2)) % doors.length];
-  hobbitHole(p, (-5.6 + dx) * s, -0.4, 8.8 + p.rng() * 1.4, 4.2 + p.rng() * 0.7, { door: d1, chimney: true, wins: [-1, 1] });
-  hobbitHole(p, (5.8 + dx * 0.6) * s, 0.9, 7.6 + p.rng() * 1.2, 3.6 + p.rng() * 0.6, { door: d2, chimney: p.rng() < 0.6, wins: [-1] });
-  if (p.rng() < 0.65) hobbitHole(p, (0.4 - dx * 0.5) * s, 2.9, 6.2, 2.9, { door: T.DOOR, wins: [1] });
-  // Kleines abgezäuntes Gemüsebeet & niedrige Trockenmauer (Auenland-Alltag)
+/** Eigene Hobbithöhle (NICHT aus hires_kit.js!): flach in den Hang gezogen, kleine Fassade, gedämpfte Töne. */
+function ownSmial(p, x, y, w, h, doorTone, o = {}) {
+  const foot = fx({ foot: { y, len: h * 0.55 } });
+  const mound = chaikin([
+    [x - w * 0.55, y + 0.3], [x - w * 0.42, y - h * 0.52], [x - w * 0.12, y - h * 0.96],
+    [x + w * 0.22, y - h * 0.88], [x + w * 0.44, y - h * 0.42], [x + w * 0.56, y + 0.3],
+  ], 2);
   p.group();
-  const gx = -9.4 * s;
-  for (let r = 0; r < 3; r++) {
-    p.add(0, T.EARTH, rect(gx - 2.2, 1.8 + r * 0.65, gx + 2.2, 2.15 + r * 0.65));
-    for (let i = 0; i < 4; i++) p.add(1, T.LEAF_D, oval(gx - 1.6 + i * 1.05, 1.9 + r * 0.65, 0.24, 0.18, 6));
+  p.add(0, T.INK, mound.map(([a, b]) => [a, b - 0.08]), foot);
+  p.add(1, o.hillTone ?? T.HILL_M, mound, foot);
+  p.add(2, T.HILL_D, clip(mound, x + w * 0.18, y - h, x + w * 0.1, y), foot);
+  p.add(2, T.GRASS_L, chaikin([[x - w * 0.36, y - h * 0.42], [x - w * 0.14, y - h * 0.82], [x + w * 0.08, y - h * 0.78], [x - w * 0.12, y - h * 0.45]], 1), foot);
+  // Dezenter Rauchfang aus dunklem Ziegel/Stein, leicht schief
+  if (o.chimney) {
+    const cx = x + w * 0.16;
+    shape(p, 2, T.BARK_D, [[cx, y - h * 0.82], [cx + 0.08, y - h - 0.95], [cx + 0.68, y - h - 0.9], [cx + 0.62, y - h * 0.78]], 0.11);
+    p.add(3, T.STONE_L, rect(cx - 0.04, y - h - 1.12, cx + 0.78, y - h - 0.9));
+    if (o.smoke) smoke(p, cx + 0.38, y - h - 1.35, 0.62);
   }
-  fence(p, Math.min(gx - 2.4, gx + 2.4), Math.max(gx - 2.4, gx + 2.4), 1.6, 0.95);
-  nature(p, p.rng() < 0.5 ? "tree_leaf_1" : "tree_leaf_2", 10.6 * s, -1.2, 4.0, 5.4);
+  // Kleine geduckte Fassade (deutlich schmaler als der Rasenhügel!)
+  const fw = w * 0.28, fh = h * 0.42;
+  const fx0 = x + (o.shift ?? 0) * w * 0.08;
+  shape(p, 3, T.THATCH_D, [[fx0 - fw * 0.65, y], [fx0 - fw * 0.56, y - fh * 0.8], [fx0, y - fh * 1.12], [fx0 + fw * 0.56, y - fh * 0.8], [fx0 + fw * 0.65, y]], 0.11);
+  // Niedrige runde Holztür
+  const r = Math.min(fh * 0.52, 0.92), dy = y - r;
+  p.add(4, T.BARK_D, oval(fx0, dy, r * 1.15, r * 1.15, 14));
+  p.add(5, doorTone, oval(fx0, dy, r * 0.92, r * 0.92, 14));
+  p.add(6, T.GOLD_D, oval(fx0 + r * 0.28, dy, 0.14, 0.14, 6));
+  // Kleine seitliche Rundfenster tief im Hang
+  for (const s of o.wins ?? [-1, 1]) {
+    const wx = fx0 + s * (fw * 0.98), wy = y - r * 0.95, wr = r * 0.48;
+    p.add(4, T.BARK_D, oval(wx, wy, wr * 1.25, wr * 1.25, 10));
+    p.add(5, o.lit ? T.WINDOW : T.STONE_L, oval(wx, wy, wr * 0.88, wr * 0.88, 10));
+    p.add(6, T.INK, rect(wx - 0.04, wy - wr * 0.88, wx + 0.04, wy + wr * 0.88));
+  }
 }
 
-/** Eigene Arnor-Ruine (Leitmotiv): zerbrochener Spitzbogen, eingesunkene Pflasterstufen, gestürzte Säulentrommel, Moos. */
-function smallArnorRuin(p) {
-  const s = p.rng() < 0.5 ? 1 : -1;
-  const shift = (p.rng() - 0.5) * 2.0;
-  tufts(p, 0, 1.0, 12.2, 3.0);
-  // Eingesunkenes Pflaster & zerbrochene Stufen (Leitmotiv des alten Nordreichs)
-  p.group();
-  for (let i = 0; i < 6; i++) {
-    const px = -7.5 + i * 2.9 + (p.rng() - 0.5) * 0.9, py = 0.8 + (p.rng() - 0.5) * 1.2;
-    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, oval(px, py, 0.95, 0.34, 6), 0.12);
+/** Eigenes Auenland-Dorf: 3 deutlich verschiedene Hang-Siedlungen mit eigenen Smials, Trockenmauer & Nutzgarten. */
+function smallShireVillage(p, v) {
+  const mode = (v ?? Math.floor(p.rng() * 3)) % 3;
+  const muted = [T.DOOR, T.BARK_D, T.GOLD_D, T.ROOF_RD];
+  const d1 = muted[Math.floor(p.rng() * muted.length)], d2 = muted[(Math.floor(p.rng() * 3) + 1) % muted.length];
+  tufts(p, 0, 1.4, 12.6, 3.2, T.LEAF_D);
+  if (mode === 0) { // Zwei geduckte Smials am sanften Hohlweg + Bohnengarten
+    path(p, [[-12, 2.8], [-2.5, 1.2], [5.5, 1.6], [12.5, 3.2]], 0.8, 1.0, T.EARTH);
+    ownSmial(p, -5.8, 0.2, 11.4, 4.3, d1, { chimney: true, smoke: true, wins: [1], lit: true });
+    ownSmial(p, 6.2, 1.1, 9.8, 3.6, d2, { chimney: true, wins: [-1] });
+    for (let r = 0; r < 3; r++) {
+      p.add(1, T.EARTH, rect(-9.8, 1.9 + r * 0.62, -5.4, 2.2 + r * 0.62));
+      for (let i = 0; i < 4; i++) p.add(2, T.LEAF_D, oval(-9.2 + i * 1.1, 1.95 + r * 0.62, 0.22, 0.16, 6));
+    }
+    fence(p, -10.2, -5.0, 1.65, 0.85);
+    nature(p, "tree_leaf_1", 11.0, -0.8, 3.8, 5.2);
+  } else if (mode === 1) { // Großer gestaffelter Hang-Bau mit kleinem Schuppen & Trockenmauer
+    ownSmial(p, -1.6, -0.2, 13.8, 4.9, d1, { chimney: true, smoke: true, wins: [-1, 1], lit: true, hillTone: T.GRASS });
+    ownSmial(p, 8.2, 1.8, 8.0, 3.1, d2, { chimney: false, wins: [-1], shift: -1 });
+    for (let i = 0; i < 6; i++) shape(p, 2, i % 2 ? T.STONE : T.STONE_L, oval(-10.2 + i * 1.35, 1.8 + Math.sin(i * 0.6) * 0.35, 0.72, 0.4, 6), 0.1);
+    nature(p, "tree_leaf_2", -10.4, -0.2, 3.8, 5.0);
+  } else { // Drei kleine versetzte Erdhöhlen um einen schmalen Hofplatz
+    path(p, [[-11, 2.6], [-2, 1.9], [4, 2.5], [11.5, 1.4]], 0.7, 0.9, T.EARTH);
+    ownSmial(p, -6.8, -0.1, 9.2, 3.6, d2, { chimney: true, wins: [1], lit: true });
+    ownSmial(p, 1.8, -0.6, 8.6, 3.4, d1, { chimney: true, smoke: true, wins: [-1] });
+    ownSmial(p, 7.6, 2.0, 7.4, 2.8, T.DOOR, { wins: [-1], lit: true });
+    fence(p, -4.2, 1.0, 2.4, 0.8);
+    nature(p, "bush_1", -11.4, 1.2, 2.6, 2.1);
   }
-  // Schmale verwitterte Mauer mit halbem Spitzbogen & Quaderfugen
-  p.group();
-  const ax = (-3.2 + shift) * s;
-  ruinWall(p, ax - 5.2, ax + 5.0, -0.2, 5.4 + p.rng() * 1.6, MAT.stone, { arches: 1, pointed: true, ivy: true, fall: s > 0 });
-  // Zweiter kleiner Pfeilerstumpf gegenüber
-  const px = (6.6 + shift * 0.4) * s, ph = 5.2 + p.rng() * 3.0;
-  shape(p, 1, T.STONE_L, [[px - 1.5, 0.4], [px - 1.35, -ph], [px + 0.1, -ph - 0.9], [px + 1.25, -ph + 0.5], [px + 1.5, 0.4]], 0.2);
-  p.add(3, T.ROCK_D, [[px + 0.1, -ph - 0.7], [px + 1.25, -ph + 0.5], [px + 1.5, 0.4], [px + 0.15, 0.4]]);
-  p.add(3, T.MOSS, oval(px - 0.8, -0.6, 0.65, 0.9, 6));
-  // Gestürzte Säulentrommel & sparsames Geröll
-  p.group();
-  shape(p, 0, T.STONE, [[1.4 * s, 1.4], [3.6 * s, 1.0], [3.8 * s, 2.2], [1.6 * s, 2.5]], 0.16);
-  p.add(2, T.STONE_L, oval(1.5 * s, 1.95, 0.34, 0.55, 8));
-  rubble(p, 0, 1.6, 8.6, 7, MAT.stone);
-  nature(p, "bush_1", -9.2 * s, 1.6, 2.8, 2.3);
+}
+
+/** Eigene Arnor-Ruine (3 echte Umrisse, KEINE Zinnen!): großer offener gebrochener Spitzbogen + schräge Abbruchkante. */
+function smallArnorRuin(p, v) {
+  const mode = (v ?? Math.floor(p.rng() * 3)) % 3;
+  tufts(p, 0, 1.4, 12.2, 2.8, T.LEAF_D);
+  // Eingesunkenes Nordreich-Pflaster (Leitmotiv)
+  for (let i = 0; i < 6; i++) {
+    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, oval(-7.2 + i * 2.8 + (p.rng() - 0.5) * 0.9, 1.2 + (p.rng() - 0.5) * 0.8, 0.92, 0.3, 6), 0.1);
+  }
+  if (mode === 0) { // Großer, offener, gebrochener Spitzbogen mit schräg abfallender Mauer
+    p.group();
+    // Linker Pfeiler & schräg wegbrechender Mauerflügel
+    shape(p, 0, T.STONE_L, [[-10.2, 1.0], [-9.4, -2.4], [-6.8, -4.6], [-4.8, -8.2], [-2.6, -9.2], [-2.8, -4.4], [-4.2, -1.8], [-4.4, 1.0]], 0.2);
+    p.add(2, T.ROCK_D, [[-4.8, -8.2], [-2.6, -9.2], [-2.8, -4.4], [-4.2, -1.8], [-4.4, 1.0], [-5.3, 1.0]]);
+    // Rechter Pfeiler mit offener Spitze (Landschaft scheint durch den Bogen!)
+    shape(p, 0, T.STONE, [[3.6, 1.0], [3.4, -2.6], [1.8, -5.8], [0.4, -8.0], [2.4, -8.6], [4.8, -5.2], [6.4, -2.8], [8.8, -1.2], [9.2, 1.0]], 0.2);
+    p.add(2, T.ROCK_D, [[2.4, -8.6], [4.8, -5.2], [6.4, -2.8], [8.8, -1.2], [9.2, 1.0], [4.6, 1.0]]);
+    // Oberer Bogenansatz links (gerissen, nicht geschlossen — zeigt echte Ruine)
+    shape(p, 1, T.STONE_L, [[-2.8, -9.2], [-0.8, -10.8], [0.3, -9.6], [-1.0, -8.4], [-2.8, -7.8]], 0.16);
+    p.add(3, T.MOSS, oval(-5.4, -2.6, 1.0, 0.55, 6));
+    p.add(3, T.MOSS, oval(5.4, -1.2, 0.9, 0.45, 6));
+    for (const [ax, ay] of [[-7.2, -1.8], [-5.2, -5.4], [3.9, -4.0]]) line(p, 3, T.HATCH, [[ax, ay], [ax + 0.9, ay + 0.2]], 0.12);
+    rubble(p, 0.4, 1.3, 4.2, 6, MAT.stone);
+  } else if (mode === 1) { // Zwei verwitterte Torpfeiler mit fehlendem Sturz & schrägem Mauerstumpf
+    p.group();
+    shape(p, 0, T.STONE_L, [[-6.8, 1.0], [-6.6, -7.6], [-5.2, -9.4], [-3.8, -7.4], [-3.6, 1.0]], 0.2);
+    p.add(2, T.ROCK_D, [[-5.0, -9.0], [-3.8, -7.4], [-3.6, 1.0], [-4.8, 1.0]]);
+    shape(p, 0, T.STONE, [[3.8, 1.0], [4.0, -5.8], [5.4, -6.8], [6.6, -4.8], [8.6, -2.2], [9.2, 1.0]], 0.2);
+    p.add(2, T.ROCK_D, [[5.4, -6.8], [6.6, -4.8], [8.6, -2.2], [9.2, 1.0], [5.4, 1.0]]);
+    // Gestürzte Säulentrommel schräg im Gras zwischen den Pfeilern
+    shape(p, 1, T.STONE_L, [[-1.6, 1.0], [1.6, 0.3], [1.9, 1.5], [-1.3, 2.1]], 0.16);
+    p.add(2, T.STONE, oval(-1.45, 1.55, 0.34, 0.56, 8));
+    p.add(3, T.MOSS, oval(-5.8, -1.6, 0.85, 0.5, 6));
+    rubble(p, -0.5, 1.4, 6.2, 6, MAT.stone);
+  } else { // Hang-Apsis mit offenem rundem Restbogen & gestürztem Schlussstein
+    p.group();
+    shape(p, 0, T.STONE_L, [[-9.6, 1.0], [-8.8, -5.4], [-5.4, -8.8], [-2.2, -7.4], [-0.4, -4.2], [-2.4, -4.0], [-3.8, -6.4], [-5.6, -6.6], [-6.6, -3.6], [-6.8, 1.0]], 0.2);
+    p.add(2, T.ROCK_D, [[-5.4, -8.8], [-2.2, -7.4], [-0.4, -4.2], [-2.4, -4.0], [-3.8, -6.4]]);
+    shape(p, 0, T.STONE, [[3.0, 1.0], [3.6, -2.8], [6.2, -4.2], [8.8, -2.0], [9.6, 1.0]], 0.18);
+    p.add(3, T.MOSS, oval(-7.6, -2.0, 0.9, 0.6, 6));
+    p.add(3, T.MOSS, oval(6.2, -1.6, 0.9, 0.48, 6));
+    rubble(p, 0.8, 1.4, 5.4, 7, MAT.stone);
+  }
+  nature(p, "bush_1", -9.8, 1.2, 2.5, 2.0);
 }
 
 /** Eigene Fassungen namenloser Dörfer und Ruinen im Bereich Eriador (Stilrunde). */
