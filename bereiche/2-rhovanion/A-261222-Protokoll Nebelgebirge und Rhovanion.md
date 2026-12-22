@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Stilrunde-Probe 2. Schaukasten 0 Fehler. Rest der Stilrunde wartet auf Rückmeldung.
+Zwischenstand: Rückmeldung zu Probe 2 eingearbeitet. Dorf und Pony freigegeben. Bienenstände, Steinriesen, Carrock-Stufen, Westtor, Drossel und Geheimtür korrigiert. Schaukasten 0 Fehler. Rest der Stilrunde folgt.
 
 ## Wer
 
@@ -9,7 +9,7 @@ Zwischenstand: Stilrunde-Probe 2. Schaukasten 0 Fehler. Rest der Stilrunde warte
 | GPT-6.3 Astra · Denkstufe unbekannt (nicht angezeigt) · Grok Build | 22.12.2026, Uhrzeit unbekannt | 22.12.2026, vor 22:30 | Plan und Probe |
 | Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
 | Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
-| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 00:29 | Stilrunde, Probe und Probe 2 |
+| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 00:56 | Stilrunde, Probe, Probe 2, Ortsbindung, Korrektur nach Probe 2 |
 
 ## Plan
 
@@ -307,6 +307,26 @@ Rückmeldung: Richtung stimmt, Zeichnung noch zu schematisch. Nur die Probe übe
 - Schneewall bleibt bei 3650, 1184, sichtbar 29 %. Ein Versuch weiter westlich lag im Fluss, weiter östlich im Berg. Der Wall gehört auf den Rothornpass und erscheint nur an den Januartagen.
 - Übrige Hinweise über 35 %: Kellertor 43 %, Geheimtür 50 %, Steinriesen 52 %, Elbenboote 48 %, weiße Steine 41 %. Nicht Teil dieser Probe.
 - Geprüft: Schaukasten 0 Fehler, 6 Hinweise. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Karte bei 10× in Papier, Farbe und Nacht für Pony, Bienenstände, Steinriesen und Dorf. Schneewall auf der Karte nicht gesehen, weil gerade Sommer ist.
+
+### Nachtrag: Orte ohne eigenen Anker
+
+`placeAnchor` gibt es nicht. Für Motive, die auf einem benannten Ort liegen, gilt: Motiv in die Ortszeichnung, Entdeckung mit `place` an dieselbe Stelle, `draw` nur ein Steinoval 0,3 × 0,2, Klickfläche so groß wie das Motiv.
+
+- Carrock-Stufen: Die Stufen stehen schon in `carrock()` in `places.js`. Die Entdeckung liegt bei 3970, 994 auf dem Carrock, `place: "The Carrock"`, `on: "any"`. Der Schaukasten meldet 0 % Sichtbarkeit, verdeckt durch den Carrock. Das ist gewollt: der Ort liegt immer oben, die winzige Fläche bleibt unsichtbar. Ein Klick auf die Stufen bei 10× öffnet die Karte „Stufen am Carrock“, nicht die Ortskarte.
+- Westtor-Bruch: `places.js` kennt keine `days`. Der Bruch bleibt deshalb eine Entdeckung, jetzt bei 3612, 1314 direkt vor dem Tor, `place: "West Gate"`, weiter nur an den Tagen 112 bis 400. Am 22. Januar 3019 liegen die gesplitterten Flügel am Ufer vor dem Tor; im Sommer 3018 fehlen sie. Ein Klick auf die Flügel öffnet „Zertrümmertes Westtor“. Sichtbar 58 %, Hinweis weil der Ort darüberliegt.
+- Geheimtür: nicht nötig. Sie liegt an der Flanke des Erebor, sichtbar 50 %, und der Klick öffnet „Verborgene Tür“. Der Erebor hat keine eigene Zeichnung in `places.js`.
+- Geprüft: Schaukasten 0 Fehler, 8 Hinweise. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Klicks auf Carrock, Westtor-Bruch und Geheimtür. Westtor am Tag 0 und am 22. Januar 3019 angesehen. Konsole nicht gesondert ausgelesen.
+
+### Korrektur nach Probe 2
+
+Freigegeben: `village_north` und das Pony. Das Dorf ist der Maßstab für Aufbau und Ruhe. Am Pony nur der Kopf gekürzt und das Maul stumpfer, damit es nicht wie ein Rüssel wirkt.
+
+- Bienenstände: drei Strohkörbe, unten flach, oben gewölbt, waagerechte Ringe, kleines Flugloch unten, Abstand dazwischen. Keine hellen Kreise. Auf der Karte bei 10× in Papier, Farbe und Nacht als Körbe lesbar, klein.
+- Steinriesen: kein Körper aus Blöcken, sondern ein dunkler Gipfel, dessen Umriss Schulter und erhobenen Arm andeutet, ein Brocken in der Luft, Steinschlag darunter. Steht bei 3862, 1046 am Ostrand des Hohen Passes, dunkler als die Schneeberge. Sichtbar 86 %.
+- Carrock-Stufen: die Stufen sind in `carrock()` in den Fels gezeichnet. Die Entdeckung bleibt die Klickfläche bei 3970, 994, `place: "The Carrock"`. `placeAnchor` gibt es weiter nicht; die README nennt es nicht. Klick bei 10× öffnet „Stufen am Carrock“.
+- Westtor-Bruch: die gesplitterten Flügel und das Geröll liegen in `dwarvenGate()` am Westtor. Die Entdeckung ist die Klickfläche, `place: "West Gate"`, weiter nur an den Tagen 112 bis 400. `places.js` kennt keine Tage, deshalb sieht man den Bruch am Tor auch im Sommer. Die Karte öffnet sich erst ab Tag 112. Am 22. Januar 3019 öffnet ein Klick auf das Tor „Zertrümmertes Westtor“.
+- Drossel nach 4300, 884 an die verborgene Tür. Geheimtür nach 4308, 882 auf die sichtbare linke Flanke des Erebor. Sichtbar 100 % und 90 %. Beide Klicks öffnen die jeweilige Karte.
+- Geprüft: Schaukasten 0 Fehler, 6 Hinweise. Die 0 % bei Carrock-Stufen und Westtor-Bruch sind die Klickflächen unter dem Ort. Übrig: Kellertor 43 %, Schneewall 29 %, Elbenboote 48 %, weiße Steine 41 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. Pony, Bienenstände, Carrock, Steinriesen und Westtor bei 10× in Papier, Farbe und Nacht angesehen. Schneewall auf der Karte nicht gesehen, weil die Prüfung im Sommer lief und der Tag danach auf den 22. Januar gestellt wurde, ohne den Wall erneut aufzusuchen. `tools/pruefen.py` 5/5. Konsole nicht gesondert ausgelesen.
 
 ## Eigene Handschrift
 

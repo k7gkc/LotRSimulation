@@ -89,6 +89,13 @@ function dwarvenGate(p, west) {
     for (let i = 0; i < 7; i++) p.add(3, T.FOAM, star(-1.5 + i * 0.5, -6.6 - Math.sin((i / 6) * Math.PI) * 0.8, 0.18)); p.add(4, T.FOAM, star(0, -2.6, 0.72, 8)); // sieben Sterne und Stern Feanors
     nature(p, "tree_pine_1", -6.4, 3.4, 4.6, 9.6); nature(p, "tree_pine_2", 6.4, 3.4, 4.6, 9.6);
     pond(p, 0, 6, 15, 2.7); p.group(); for (const x of [-8, 5.6, 9.6]) { line(p, 0, T.INK, [[x, 6.4], [x + 0.7, 4.4], [x - 0.2, 3.2], [x + 0.6, 2.4]], 0.75, 0.3); line(p, 1, T.GHOST_D, [[x, 6.4], [x + 0.7, 4.4], [x - 0.2, 3.2], [x + 0.6, 2.5]], 0.45, 0.12); } // Wächter im Wasser
+    p.group(); // gesplitterte Torflügel und Geröll vor der Schwelle
+    shape(p, 0, T.STONE_L, [[-6.2, 5.4], [-5.6, -0.4], [-2.4, -1.6], [-1.2, 5.0]], 0.2);
+    shape(p, 0, T.STONE, [[1.4, 5.6], [1.0, 0.2], [5.2, -1.2], [6.0, 5.2]], 0.2);
+    line(p, 2, T.INK, [[-5.0, 4.2], [-3.2, -0.2]], 0.18);
+    line(p, 2, T.INK, [[2.6, 4.4], [4.6, 0.2]], 0.18);
+    p.add(3, T.ROCK_D, [[-5.4, 4.8], [-4.2, 1.2], [-2.6, 1.6], [-3.4, 5.0]]);
+    for (const [x, y, r] of [[-2.6, 5.8, 1.05], [0.3, 6.2, 0.9], [3.0, 5.7, 1.0], [-0.8, 5.4, 0.65], [1.6, 5.5, 0.55]]) shape(p, 4, T.ROCK_M, oval(x, y, r, r * 0.55, 7), 0.1);
     return;
   }
   p.group(); // Osttor: Pfeilerhalle mit Treppe
@@ -138,7 +145,12 @@ function laketown(p) {
 function carrock(p) {
   water(p, chaikin([[-19, -3], [-6, -6], [8, -5.4], [19, -2], [18, 5], [5, 7.6], [-9, 7.4], [-19, 4]], 2), 0, 1, 15, 5);
   cliff(p, [[-9, 4], [-9.6, -2], [-7, -8], [-6.4, -14], [-2, -17.4], [4, -17], [6.6, -12], [8, -5], [9.6, 0], [8.4, 4.4], [0, 6]], 1.4);
-  p.group(); for (let i = 0; i < 20; i++) { const f = i / 19, x = -6.4 + f * 9 + Math.sin(f * 6) * 1.2, y = 3.4 - f * 20; shape(p, 0, i % 2 ? T.STONE : T.STONE_L, rect(x, y, x + 1.7 - f * 0.6, y + 0.55), 0.1); }
+  p.group(); // Stufen in den Fels gehauen, dem Hang folgend
+  for (let i = 0; i < 14; i++) {
+    const f = i / 13, x = -5.6 + f * 7.2, y = 2.6 - f * 16.4;
+    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, [[x, y], [x + 1.55, y + 0.15], [x + 1.35, y + 0.7], [x - 0.15, y + 0.55]], 0.1);
+    p.add(2, T.ROCK_D, [[x + 0.9, y + 0.2], [x + 1.45, y + 0.25], [x + 1.3, y + 0.62], [x + 0.8, y + 0.55]]);
+  }
   p.group(); p.add(0, T.GRASS, chaikin(blob(0.8, -17.2, 4.6, 0.8, 14, p.rng, 0.12), 1)); nature(p, "bush_1", 3, -16.6, 2.6, 2.2); p.group(); for (let i = 0; i < 16; i++) p.add(0, T.FOAM, blob(-10 + p.rng() * 20, 4.6 + p.rng() * 1.8, 0.8, 0.25, 8, p.rng, 0.15)); nature(p, "rock_1", -13.6, 4, 3, 2.4); nature(p, "rock_2", 13.4, 4.4, 3.4, 2.6);
 }
 
