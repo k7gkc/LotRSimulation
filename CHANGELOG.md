@@ -41,6 +41,18 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.14.1 (2026-12-22) Elbensiedlungen statt Bauernhäuser in Lórien und im Düsterwald
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Menschenhütten in Lórien und im Düsterwald ersetzen. Elbendörfer sollen sich klar von Menschendörfern unterscheiden.
+- **Warum:** Der Export setzt in beiden Wäldern allgemeine Dörfer mit Bauernhäusern, teils mit roten Dächern.
+- **Änderung:**
+  - `web/js/hires_elves.js` (neu): Fletts mit Pavillons in Mallornbäumen für zwei Siedlungen in Lórien, Holzhütten mit grünen Dächern und Ausgucken im Geäst für fünf im nördlichen Düsterwald. Die Wohngebiete stehen dort als Ellipsen.
+  - `hires_worker.js` tauscht die Dörfer beim Laden aus und hält den Platz davor frei von nachwachsenden Bäumen. Kein neuer Export nötig.
+- **Quellen:** Fletts der Galadhrim: Der Herr der Ringe, Buch II. Hütten der Waldelben am Boden und im Geäst: Der Hobbit. Lage und Form der Siedlungen sind frei.
+- **Geprüft:** Alle Stellen bei 10× in Farbe und Nacht, Lórien auch in Papier, drei der Waldsiedlungen und eine in Lórien stark vergrößert. `tools/pruefen.py --skip-bilder --no-record`: 4 von 4 bestanden. Nicht geprüft: iPad, Düsterwald in Papier.
+- **Offen:** In Lindon stehen weiterhin Bauernhäuser mit roten Dächern. An einer Stelle ragt ein Baum aus dem Export vor einen Ausguck.
+
 ## v2.14.0 (2026-12-22) Dichte Wälder in der Nähe, eigene Formen je Gebirge
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

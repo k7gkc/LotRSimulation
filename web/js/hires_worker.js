@@ -17,6 +17,7 @@ import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
 import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
+import { ELVEN_WIDTH, elvenVillage } from "./hires_elves.js";
 import { DETAILS, SCATTER } from "./areas/index.js";
 import { clearedBy, detailBox, detailHits, detailObjects, inDays, loadGround, scatterObjects, STAGE_ZOOM } from "./hires_details.js";
 import { growForest } from "./hires_forest.js";
@@ -77,10 +78,11 @@ async function init(origin, peaks) {
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
+    const elven = /^village_/.test(p.sprite) ? elvenVillage(x, y) : null;
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
     if (cleared({ x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size })) { gone.add(f); continue; }
     objects.push({
-      f, x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: dim.width * size, h: dim.height * size,
+      f, x, y, small, elven, sprite: elven ?? p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: elven ? ELVEN_WIDTH : dim.width * size, h: dim.height * size,
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
@@ -137,7 +139,7 @@ function occupied(objects, places) {
   for (const o of objects) {
     if (!o.w || /^(grass|marsh|dune|ice_floe)/.test(o.sprite)) continue;
     const foot = o.y + footDy(o.sprite, o.h), hw = o.w * (/tree/.test(o.sprite) ? 0.22 : 0.42);
-    put(o.x - hw, foot - o.h * (/tree/.test(o.sprite) ? 0.45 : 0.85), o.x + hw, foot + 1);
+    put(o.x - hw, foot - o.h * (/tree/.test(o.sprite) ? 0.45 : 0.85), o.x + hw, foot + (o.elven ? 10 : 1)); // davor bleibt frei, sonst verdeckt der Wald die Hütten
   }
   const size = placeExtents(places);
   for (const { x, y, props } of places) { const s = size[props.name_de]; put(x - s.up * 0.9, y + 8 - s.up, x + s.up * 0.9, y + 8 + s.down); }
@@ -147,7 +149,7 @@ function occupied(objects, places) {
 
 /** Was in der Übersicht verschieden aussieht, bekommt eigene Vertreter: Sorte, Gegend, Boden, Windrichtung. */
 function lookGroup(o) {
-  if (o.big || o.draw) return `einzeln ${o.x} ${o.y}`;
+  if (o.big || o.draw || o.elven) return `einzeln ${o.x} ${o.y}`;
   const kind = o.sprite.replace(/_?\d+$/, "");
   const wind = kind === "dune" ? Math.round(duneWind(o.x, o.y) * 4) : 0;
   const range = /^mtn_/.test(kind) ? rangeAt(o.x, o.y)?.name : "";

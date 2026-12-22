@@ -13,6 +13,7 @@ import {
   smoke, tufts, soil, water, clip, nature, column, path, fence, crag, hobbitHole, boat,
 } from "./hires_kit.js";
 import { drawField } from "./hires_fields.js";
+import { villageGaladhrim, villageSilvan } from "./hires_elves.js";
 
 const pick = (p, list) => list[Math.floor(p.rng() * list.length) % list.length];
 const span = (p, a, b) => a + p.rng() * (b - a);
@@ -534,6 +535,7 @@ export function namedVillage(p, v, props) {
 // ---------------------------------------------------------------------------------------------- Tabelle
 /** Sprite-Anfang -> Zeichnung. scale: Daten-Pixel je Einheit, dy: Grundlinie unter der Bildmitte. */
 const SMALL = [
+  ["village_galadhrim", villageGaladhrim, 0.74, 3], ["village_silvan", villageSilvan, 0.74, 3], // Reihenfolge zählt: vor "village_"
   ["village_shire", villageShire, 0.74, 3], ["village_gondor", villageGondor, 0.74, 3], ["village_rohan", villageRohan, 0.74, 3],
   ["village_harad", villageHarad, 0.7, 3], ["village_rhun", villageRhun, 0.7, 3], ["village_", villageMen, 0.74, 3],
   ["field_patch", drawField, 1, 0], ["vineyard", drawField, 1, 0],
