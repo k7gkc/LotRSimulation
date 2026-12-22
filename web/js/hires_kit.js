@@ -5,7 +5,8 @@
  * Lokale Koordinaten: (0, 0) = Mitte der Grundlinie, x nach rechts, y nach unten. Licht von links oben.
  */
 
-import { TONE as T, fx, itemKey, mulberry32, blob, chaikin, stroke, ribbon, lerp, buildPeak, drawObject } from "./hires_art.js";
+import { TONE as T, fx, itemKey, mulberry32, blob, chaikin, stroke, ribbon, lerp, drawObject } from "./hires_art.js";
+import { buildMassif } from "./hires_mountains.js";
 
 export const TAU = Math.PI * 2;
 
@@ -17,6 +18,7 @@ export class Pen {
     this.base = 0;
     this.top = -1;
     this.items = new Map();
+    this.range = null; // Bergform der Gegend, siehe crag() und cliff()
   }
   group() { this.base = this.top + 1; return this; }
   add(l, tone, ring, f = null) {
@@ -346,34 +348,32 @@ export function waterfall(p, x, y0, y1, w) {
   for (let i = 0; i < w * 3; i++) p.add(3, T.FOAM, blob(x + (p.rng() - 0.5) * w * 1.6, y1 + (p.rng() - 0.5) * 0.8, 0.3 + p.rng() * 0.5, 0.25 + p.rng() * 0.25, 9, p.rng, 0.1));
 }
 
-/** Felsmasse aus grobem Umriss: Kanten brechen aus, rechte Seite dunkel, der Fuß läuft ins Gelände. split = x-Lage der Lichtkante. */
-export function cliff(p, outline, split, m = { l: T.ROCK_M, d: T.ROCK_D, hi: T.ROCK_L }) {
+/** Felsmasse aus grobem Umriss, gezeichnet wie die Berge ringsum: gebrochener Grat, Klüfte, helle Platten. split = x-Lage der Lichtkante. */
+export function cliff(p, outline, split, m = ROCK_OF[p.range?.tones] ?? ROCK_OF.rock) {
   p.group();
   const ring = outline.flatMap((a, i) => {
-    const b = outline[(i + 1) % outline.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.4));
-    return Array.from({ length: n }, (_, k) => [lerp(a[0], b[0], k / n) + (k ? (p.rng() - 0.5) * 1.1 : 0), lerp(a[1], b[1], k / n) + (k ? (p.rng() - 0.5) * 0.8 : 0)]);
+    const b = outline[(i + 1) % outline.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.8));
+    return Array.from({ length: n }, (_, k) => [lerp(a[0], b[0], k / n) + (k ? (p.rng() - 0.5) * 1.1 : 0), lerp(a[1], b[1], k / n) + (k ? (p.rng() - 0.6) * 1.3 : 0)]);
   });
   const xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const f = y1 > 0 ? fx({ foot: { y: y1, len: Math.min(6, (y1 - y0) * 0.3) } }) : null;
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = x1 - x0, H = y1 - y0;
+  const f = y1 > 0 ? fx({ foot: { y: y1, len: Math.min(6, H * 0.3) } }) : null;
+  const span = (x) => { // oberer und unterer Rand an der Stelle x
+    const cut = [];
+    ring.forEach(([ax, ay], i) => { const [bx, by] = ring[(i + 1) % ring.length]; if (ax > x !== bx > x) cut.push(ay + ((x - ax) / (bx - ax)) * (by - ay)); });
+    return cut.length > 1 ? [Math.min(...cut), Math.max(...cut)] : null;
+  };
   p.add(0, T.INK, offset(ring, 0.4 * NIB), f);
   p.add(1, m.l, ring, f);
-  p.add(2, m.d, clip(ring, split + (y1 - y0) * 0.08, y0, split - (y1 - y0) * 0.08, y1), f);
-  // Facetten und Risse, auf den Umriss begrenzt
-  const inside = (x, y) => {
-    let c = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [ax, ay] = ring[i], [bx, by] = ring[j];
-      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c;
-    }
-    return c;
-  };
-  const n = Math.round(((x1 - x0) * (y1 - y0)) / 9);
+  p.add(2, m.d, clip(ring, split + H * 0.08, y0, split - H * 0.08, y1), f);
+  const n = Math.max(3, Math.round(W / 2.1));
   for (let i = 0; i < n; i++) {
-    const x = lerp(x0, x1, p.rng()), y = lerp(y0, y1, p.rng()), h = 0.9 + p.rng() * 2.4;
-    if (!inside(x - 0.7, y) || !inside(x + 0.7, y) || !inside(x - 0.5, y + h) || !inside(x + 0.6, y + h)) continue;
-    if (x < split && p.rng() < 0.45) p.add(3, m.hi, [[x, y], [x + 0.6, y + h * 0.4], [x + 0.2, y + h], [x - 0.5, y + h * 0.6]], f);
-    else p.add(4, T.HATCH, ribbon([[x, y], [x - 0.25, y + h * 0.5], [x + 0.1, y + h]], 0.2, 0.05), f);
+    const x = x0 + (W * (i + 0.2 + p.rng() * 0.6)) / n, s = span(x);
+    if (!s || s[1] - s[0] < 2.4) continue;
+    const [top, bottom] = s, h = bottom - top, len = h * (0.32 + p.rng() * 0.4), w = Math.min(0.9, 0.3 + W * 0.018), from = top + h * 0.06, bend = (p.rng() - 0.5) * w;
+    const lit = x < split, near = span(x - w * 2.2);
+    if (lit && near && i % 2) p.add(3, m.hi, [[x - w * 2, Math.max(near[0], top) + h * 0.05], [x - w * 0.2, from], [x - w * 0.3, from + len * 0.55], [x - w * 1.5, from + len * 0.8]], f); // Platte im Licht
+    p.add(4, lit ? m.d : T.HATCH, [[x, from], [x + w * 0.7, from + len * 0.3], [x + bend, from + len], [x - w * 0.4, from + len * 0.45]], f); // Kluft
   }
 }
 
@@ -393,10 +393,14 @@ export function clip(ring, ax, ay, bx, by) {
 }
 
 export const DARK_ROCK = { l: T.MORD_M, d: T.MORD_D, hi: T.ASH };
+export const ROCK_OF = { rock: { l: T.ROCK_M, d: T.ROCK_D, hi: T.ROCK_L }, grim: { l: T.ROCK_D, d: T.MORD_M, hi: T.ROCK_M }, mordor: DARK_ROCK, ash: DARK_ROCK };
+const CRAG_FORM = { snow: "chalk", sharp: "horn", crag: "alp", mordor: "blade" };
 
+/** Berg als Teil eines Ortes. Er nimmt die Form des Gebirges an, in dem der Ort liegt, kind gilt nur abseits davon. */
 export function crag(p, x, y, hw, h, kind = "crag") {
   p.group();
-  buildPeak(p, 0, { kind, px: x, topY: y - h, baseY: y, hw, rough: 1 }, p.rng);
+  const style = kind === "mordor" ? { form: "blade", tones: "mordor" } : p.range ? { form: p.range.form, tones: p.range.tones } : { form: CRAG_FORM[kind] ?? "alp" };
+  buildMassif(p, 0, style, { px: x, baseY: y, hw: hw * 1.1, H: h }, p.rng);
 }
 
 export function nature(p, sprite, x, y, w, h) {
