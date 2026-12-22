@@ -13,6 +13,7 @@ import { Pen } from "./hires_kit.js";
 import { stoneBridge, ford, namedVillage } from "./hires_small.js";
 import { smallTown, smallHarbor, smallRuin, darkFort } from "./hires_commons.js";
 import { AREA_PLACES } from "./areas/index.js";
+import { rangeNear } from "./ranges.js";
 
 /** Für Orte ohne eigene Zeichnung. Ein Bereich kann jeden davon über den englischen Namen ersetzen. */
 const STANDARD = {
@@ -58,6 +59,7 @@ export function drawPlace(props, x, y) {
   let seed = hashXY(x, y, 0x2f6e2b1);
   if (props.sprite.startsWith("icon_")) seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) >>> 0; // sonst gleichen sich Nachbardörfer
   const pen = new Pen(seed);
+  pen.range = rangeNear(x, y)?.style ?? null;
   specOf(props).draw(pen, seed % 97, props);
   return [...pen.items.values()];
 }

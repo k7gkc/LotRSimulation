@@ -13,7 +13,9 @@
  */
 
 import { dataToLngLat } from "./proj.js";
-import { rangeAt } from "./ranges.js";
+import { HEROES, rangeAt } from "./ranges.js";
+import { FORMS, buildMassif } from "./hires_mountains.js";
+import { buildVolcano } from "./hires_doom.js";
 
 // ---------------------------------------------------------------------------------------------- Töne
 export const TONE = Object.freeze({
@@ -159,7 +161,7 @@ function centroid(pts) {
 const NIB = 0.6; // Federbreite: Anteil der in den Zeichnungen angegebenen Konturstärke
 
 /** Umriss um eine Federbreite nach außen. */
-function grow(pts, width) {
+export function grow(pts, width) {
   const d = width * NIB;
   const [cx, cy] = centroid(pts);
   return pts.map(([x, y]) => {
@@ -250,7 +252,7 @@ export function placeFx(f, y, scale) {
 export const itemKey = (sub, tone, f) => (f ? f.id : 0) * 1e7 + sub * 64 + tone;
 
 /** Stift, dessen Striche alle unten auslaufen: So wachsen Berge und Hügel aus dem Gelände. */
-const footed = (acc, y, len) => {
+export const footed = (acc, y, len) => {
   const f = fx({ foot: { y, len } });
   return { add: (sub, tone, ring) => acc.add(sub, tone, ring, f) };
 };
@@ -290,217 +292,22 @@ class Acc {
 }
 
 // ---------------------------------------------------------------------------------------------- Berge
-const MTN_KINDS = {
-  snow: { rough: 0.10, exp: 0.95, snow: true, tones: "rock", round: false, meadow: true },
-  sharp: { rough: 0.16, exp: 1.0, snow: true, tones: "rock", round: false, meadow: false },
-  crag: { rough: 0.22, exp: 1.05, snow: false, tones: "rock", round: false, meadow: false, ledges: true },
-  round: { rough: 0.06, exp: 0.62, snow: false, tones: "rock", round: true, meadow: true },
-  mordor: { rough: 0.24, exp: 1.0, snow: false, tones: "mordor", round: false, meadow: false, ledges: true, lava: true },
-  // Berge mit schlechtem Ruf: dunkler Fels, aber ohne Glut (Gundabad, Dwimorberg)
-  grim: { rough: 0.2, exp: 1.0, snow: true, tones: "grim", round: false, meadow: false, ledges: true },
-};
-
-function mountainKindFromSprite(sprite) {
-  if (sprite.startsWith("mtn_snow") || sprite === "mtn_caradhras" || sprite === "mtn_erebor") return "snow";
-  if (sprite.startsWith("mtn_sharp")) return "sharp";
-  if (sprite.startsWith("mtn_crag") || sprite === "detail_alpine_crag") return "crag";
-  if (sprite.startsWith("mtn_round")) return "round";
-  if (sprite === "mtn_gundabad") return "grim";
-  if (sprite.startsWith("mtn_mordor")) return "mordor";
-  return "sharp";
-}
-
-export function buildPeak(sink, subBase, o, rng) {
-  const K = { ...MTN_KINDS[o.kind], ...o.style };
-  const { px, baseY } = o;
-  const hw = o.hw * (K.slim ?? 1), H = (baseY - o.topY) * (K.tall ?? 1), topY = baseY - H;
-  const acc = footed(sink, baseY + hw * 0.16, hw * 0.16 + H * 0.2);
-  const rough = K.rough * (o.rough || 1);
-  const mord = K.tones === "mordor";
-  const [tLight, tDark, tFacet] = {
-    rock: [TONE.ROCK_M, TONE.ROCK_D, TONE.ROCK_L],
-    grim: [TONE.ROCK_D, TONE.MORD_M, TONE.ROCK_M],
-    mordor: [TONE.MORD_M, TONE.MORD_D, TONE.MORD_M],
-    ash: [TONE.ASH, TONE.MORD_M, TONE.STONE],
-  }[K.tones];
-
-  // Flanken
-  const nL = 3 + ((rng() * 3) | 0), nR = 3 + ((rng() * 3) | 0);
-  const hwR = hw * (0.88 + rng() * 0.26);
-  let L = [[px - hw, baseY]];
-  for (let i = 1; i <= nL; i++) {
-    const t = i / (nL + 1);
-    let x = lerp(px - hw, px, Math.pow(t, 0.92));
-    let y = lerp(baseY, topY, Math.pow(t, K.exp));
-    x += (rng() - 0.5) * hw * rough;
-    if (K.ledges && i % 2 === 0) y += H * 0.05 * (rng() - 0.2);
-    L.push([x, y]);
-  }
-  const peak = [px + (rng() - 0.5) * hw * 0.12 + hw * (K.lean ?? 0), topY];
-  L.push(peak);
-  let R = [];
-  for (let i = nR; i >= 1; i--) {
-    const t = i / (nR + 1);
-    let x = lerp(px + hwR, px, Math.pow(t, 0.92));
-    let y = lerp(baseY, topY, Math.pow(t, K.exp));
-    x += (rng() - 0.5) * hw * rough;
-    if (K.ledges && i % 2 === 1) y += H * 0.05 * (rng() - 0.2);
-    R.push([x, y]);
-  }
-  const footR = [px + hwR, baseY];
-  if (K.round) {
-    if (K.dome) L.splice(-1, 1, [peak[0] - hw * K.dome, topY + H * 0.07], [peak[0] - hw * K.dome * 0.2, topY], [peak[0] + hw * K.dome * 0.8, topY + H * 0.05]);
-    const line = chaikin(L.concat(R, [footR]), 2, false).slice(0, -1);
-    let top = 0;
-    line.forEach((p, i) => { if (p[1] < line[top][1]) top = i; });
-    peak[0] = line[top][0]; peak[1] = line[top][1];
-    L = line.slice(0, top).concat([peak]);
-    R = line.slice(top + 1);
-  }
-  // Fuß: Bergrippen laufen verschieden weit ins Tal aus, dazwischen greifen Kerben hinein. Keine gerade Kante.
-  const bottom = [], ribs = [];
-  const nRib = 3 + ((rng() * 3) | 0);
-  for (let i = nRib * 2 - 1; i >= 1; i--) {
-    const f = (i + (rng() - 0.5) * 0.6) / (nRib * 2);
-    const rib = i % 2 === 1;
-    const p = [lerp(px - hw, px + hwR, f), baseY + hw * (rib ? 0.10 + rng() * 0.13 : -0.05 + rng() * 0.07)];
-    bottom.push(p);
-    if (rib) ribs.push(p);
-  }
-  const ring = L.concat(R, [footR], bottom);
-
-  // Kontur nur an den Flanken, zum Fuß hin auslaufend: unten stünde sie als Strich vor dem Berg dahinter
-  const inkW = Math.max(0.28, hw * 0.045);
-  const flank = L.concat(R, [footR]);
-  const nF = flank.length - 1;
-  const outer = grow(ring, inkW).slice(0, nF + 1).map((p, i) => {
-    const k = Math.min(1, Math.min(i, nF - i) / Math.max(1, nF * 0.18));
-    return [lerp(flank[i][0], p[0], k), lerp(flank[i][1], p[1], k)];
-  });
-  acc.add(subBase, TONE.INK, outer.concat(bottom));
-  acc.add(subBase + 1, tLight, ring);
-
-  // Terminator (Licht von links oben)
-  const term = [peak.slice()];
-  const m = 4 + ((rng() * 3) | 0);
-  const tEndX = px - hw * 0.12 + (rng() - 0.5) * hw * 0.3;
-  for (let j = 1; j <= m; j++) {
-    const t = j / m;
-    const zig = (j % 2 ? 1 : -1) * hw * (K.round ? 0.02 : 0.07) * (j === m ? 0 : 1);
-    term.push([lerp(peak[0], tEndX, t) + zig, lerp(peak[1], baseY, t)]);
-  }
-  const rightRev = [footR].concat(R.slice().reverse());
-  const shadowPoly = term.concat(bottom.filter((p) => p[0] > tEndX).reverse(), rightRev);
-  // Lichtfacette links
-  const lf = [peak.slice()];
-  for (let i = L.length - 2; i >= Math.max(1, Math.floor(L.length * 0.35)); i--) lf.push(L[i].slice());
-  lf.push([px - hw * 0.30, lerp(topY, baseY, 0.68)]);
-  lf.push([px - hw * 0.12, lerp(topY, baseY, 0.38)]);
-  acc.add(subBase + 2, tFacet, lf);
-
-  // Wiesengürtel (alpine Matten) unten
-  if (K.meadow) {
-    const yb = baseY - H * (0.08 + rng() * 0.06);
-    const xl = xAtY(L, yb), xr = xAtY([peak].concat(R, [footR]), yb);
-    const band = [[xl, yb]];
-    const segs = 8;
-    for (let s = 1; s < segs; s++) band.push([lerp(xl, xr, (s + (rng() - 0.5) * 0.5) / segs), yb + H * (s % 2 ? -0.03 - rng() * 0.07 : 0.05)]);
-    band.push([xr, yb], footR, ...bottom, L[0]);
-    for (let i = 1; i < L.length && L[i][1] > yb; i++) band.push(L[i]);
-    acc.add(subBase + 2, TONE.HILL_M, band);
-  }
-
-  acc.add(subBase + 3, tDark, shadowPoly);
-
-  // Runsen zwischen den Rippen: auf der Lichtseite dunkel, auf der Schattenseite hell abgesetzt
-  for (const [rx, ry] of ribs) {
-    const up = 0.22 + rng() * 0.22;
-    const head = [lerp(rx, peak[0], up * 0.75), baseY - H * up];
-    const lit = rx < tEndX;
-    const side = hw * (0.07 + rng() * 0.07) * (lit ? 1 : -1);
-    acc.add(subBase + 3, lit ? tDark : tLight, [head, [rx + side, baseY - hw * 0.01], [rx, ry], [lerp(rx, head[0], 0.5) - side * 0.12, lerp(ry, head[1], 0.5)]]);
-  }
-
-  // Schneekappe
-  if (K.snow) {
-    const yS = topY + H * ((K.snowLine ?? 0.30) + rng() * 0.14);
-    const xl = xAtY(L, yS), xr = xAtY([peak].concat(R), yS);
-    const teeth = [];
-    const nT = 4 + ((rng() * 3) | 0);
-    for (let s = nT; s >= 0; s--) {
-      const f = s / nT;
-      const dy = s === 0 || s === nT ? 0 : (s % 2 ? 1 : -0.4) * H * (0.05 + rng() * 0.05);
-      teeth.push([lerp(xl, xr, f), yS + dy]);
-    }
-    const leftAbove = L.filter((p) => p[1] < yS && p !== peak);
-    const rightAbove = R.filter((p) => p[1] < yS);
-    const ringS = [peak.slice()].concat(rightAbove.slice().reverse().length ? rightAbove : [], [[xr, yS]], teeth.slice().reverse().slice(1, -1), [[xl, yS]], leftAbove.slice().reverse());
-    acc.add(subBase + 4, TONE.SNOW, ringS);
-    // Schatten-Schnee rechts der Terminatorlinie
-    const xt = xAtY(term, yS);
-    const sRing = [peak.slice()].concat(rightAbove, [[xr, yS]]);
-    const back = teeth.slice().reverse().slice(1, -1).filter((p) => p[0] > xt);
-    sRing.push(...back, [xt, yS]);
-    const termAbove = term.filter((p) => p[1] < yS).reverse();
-    sRing.push(...termAbove);
-    acc.add(subBase + 5, TONE.SNOW_S, sRing);
-  }
-
-  // Gesteinsschichten: leicht geneigte Bänder von Flanke zu Flanke, in der Mitte unterbrochen
-  for (let i = 0; i < (K.bands ?? 0); i++) {
-    const yb = topY + H * (0.3 + (0.52 * (i + 0.5)) / K.bands + (rng() - 0.5) * 0.05), tilt = H * 0.05;
-    const xl = xAtY(L, yb), xr = xAtY([peak].concat(R, [footR]), yb), gap = 0.3 + rng() * 0.4;
-    for (const [a, b] of [[0.05, gap - 0.06], [gap + 0.06, 0.95]]) {
-      const at = (f, d = 0) => [lerp(xl, xr, f), yb + tilt * (f - 0.5) + d];
-      acc.add(subBase + 6, TONE.HATCH, ribbon([at(a), at((a + b) / 2, H * 0.012), at(b)], hw * 0.03, hw * 0.05));
-    }
-  }
-
-  // Lava-Risse für Mordor-Gebirge
-  if (K.lava && rng() < 0.55) {
-    let cx = px + (rng() - 0.5) * hw * 0.3, cy = topY + H * 0.25;
-    const path = [[cx, cy]];
-    for (let i = 0; i < 4; i++) { cx += (rng() - 0.5) * hw * 0.3; cy += H * 0.16; path.push([cx, cy]); }
-    acc.add(subBase + 6, TONE.LAVA, ribbon(path, hw * 0.05, hw * 0.015));
-  }
-
-  // Schraffur im Schatten
-  const nH = 3 + ((rng() * 5) | 0);
-  for (let s = 0; s < nH; s++) {
-    const y0 = topY + H * (0.22 + rng() * 0.6);
-    const xt = xAtY(term, y0), xr = xAtY([peak].concat(R, [footR]), y0);
-    if (xr - xt < hw * 0.12) continue;
-    const xs = lerp(xt, xr, 0.12 + rng() * 0.7);
-    const len = H * (0.09 + rng() * 0.12);
-    acc.add(subBase + 6, TONE.HATCH, stroke(xs, y0, xs - len * 0.28, y0 + len, Math.max(0.2, hw * 0.022), Math.max(0.1, hw * 0.006)));
-  }
-  // Grat-Linie (Lichtkante)
-  const ridge = L.slice(Math.max(1, L.length - 4));
-  for (let i = 0; i < ridge.length - 1; i++) {
-    acc.add(subBase + 7, TONE.ROCK_L, stroke(ridge[i][0], ridge[i][1], ridge[i + 1][0], ridge[i + 1][1], Math.max(0.2, hw * 0.02)));
-  }
-}
-
 export const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
 function buildMountain(acc, obj, rng) {
-  const kind = obj.big && obj.sprite.startsWith("mtn_crag") ? "grim" : mountainKindFromSprite(obj.sprite); // Dwimorberg
-  const { x: cx, y: cy, w, h } = obj;
-  const style = obj.big ? undefined : rangeAt(cx, cy)?.style;
-  const baseY = cy + h * MTN_FOOT;
-  const H = h * 0.9;
-  const nPk = obj.big ? 3 : 1 + (rng() < 0.55 ? 1 : 0) + (rng() < 0.22 ? 1 : 0);
-  const main = { kind, style, px: cx + (rng() - 0.5) * w * 0.14, topY: baseY - H * (0.92 + rng() * 0.08), baseY, hw: w * (0.34 + rng() * 0.08), rough: 1 };
-  const side = [];
-  for (let i = 1; i < nPk; i++) {
-    const dir = i % 2 ? -1 : 1;
-    side.push({
-      kind, style, px: main.px + dir * w * (0.22 + rng() * 0.14), topY: baseY - H * (0.46 + rng() * 0.26),
-      baseY: baseY - h * 0.03, hw: main.hw * (0.6 + rng() * 0.2), rough: 1.1,
-    });
-  }
+  const { x: cx, y: cy, w, h, sprite } = obj, range = rangeAt(cx, cy, sprite).style, hero = obj.big ? HEROES[sprite] : null;
+  const style = hero ?? range, neighbour = FORMS[range.form].side;
+  const baseY = cy + h * MTN_FOOT + (hero?.dy ?? 0), H = h * 0.9, px = cx + (rng() - 0.5) * w * 0.14, hw = w * (0.38 + rng() * 0.08);
   let sub = 0;
-  for (const s of side) { buildPeak(acc, sub, s, rng); sub += 8; }
-  buildPeak(acc, sub, main, rng);
+  if (obj.joined && !hero) { // breite Schulter dahinter, die den Berg mit seinen Nachbarn verbindet
+    buildMassif(acc, 0, { ...range, bare: true }, { px: px + (rng() - 0.5) * w * 0.3, baseY: baseY - h * 0.06, hw: hw * 1.55, H: H * (0.4 + rng() * 0.12) }, rng);
+    sub = 8;
+  }
+  const nSide = hero ? 2 : (rng() < neighbour ? 1 : 0) + (rng() < neighbour * 0.3 ? 1 : 0);
+  for (let i = 0; i < nSide; i++) { // Nebengipfel in der Form des Gebirges
+    const dir = i % 2 ? 1 : -1;
+    buildMassif(acc, sub + i * 8, range, { px: px + dir * w * (0.24 + rng() * 0.14), baseY: baseY - h * 0.03, hw: hw * (0.56 + rng() * 0.2), H: H * (0.44 + rng() * 0.24) }, rng);
+  }
+  buildMassif(acc, sub + nSide * 8, style, { px, baseY, hw, H: H * (0.92 + rng() * 0.08) }, rng);
 }
 
 // ---------------------------------------------------------------------------------------------- Hügel
@@ -855,10 +662,9 @@ function buildLog(acc, obj, rng) {
 // ---------------------------------------------------------------------------------------------- Helden
 export const MOUNT_DOOM_CRATER = Object.freeze([4309.0, 1781.5]);
 export const BARAD_DUR_POS = Object.freeze([4380.0, 1802.0]);
-/** Der Turm bleibt deutlich unter dem Schicksalsberg: rund 43 gegen 65 Daten-Pixel. */
-const BARAD_DUR_SCALE = 0.6;
+/** Der Turm bleibt unter dem Schicksalsberg (hires_doom.js): rund 32 gegen 42 Daten-Pixel. */
+const BARAD_DUR_SCALE = 0.45;
 const BARAD_DUR_FOOT_DY = 10; // Fuß knapp unter dem Ortspunkt, dahinter der Ausläufer der Ered Lithui
-const MOUNT_DOOM_SCALE = 1.15;
 /** Abstand Kronen-Auge von Barad-dûr zum Zentrum (Daten-Pixel, weltgekoppelt). */
 export const BARAD_DUR_CROWN_DY = 64.5 * BARAD_DUR_SCALE - BARAD_DUR_FOOT_DY;
 
@@ -866,44 +672,6 @@ export const BARAD_DUR_CROWN_DY = 64.5 * BARAD_DUR_SCALE - BARAD_DUR_FOOT_DY;
 const scaled = (acc, cx, cy, k) => ({
   add: (l, tone, ring, f) => acc.add(l, tone, ring.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]), f),
 });
-
-function buildVolcano(sink, rng) {
-  const [cx, cy] = MOUNT_DOOM_CRATER;
-  const baseY = cy + 52;
-  const acc = scaled(footed(sink, cy + 58 * MOUNT_DOOM_SCALE, 18), cx, cy, MOUNT_DOOM_SCALE); // der Krater bleibt am Ort
-  const hwBase = 46;
-  const rimL = [cx - 9.5, cy + 1.2], rimR = [cx + 9.5, cy + 1.2];
-  const left = [[cx - hwBase, baseY], [cx - 36, baseY - 7], [cx - 31, baseY - 16], [cx - 25, baseY - 30], [cx - 19, baseY - 40], [cx - 15, cy + 12], rimL];
-  const right = [rimR, [cx + 14, cy + 11], [cx + 19, baseY - 38], [cx + 26, baseY - 28], [cx + 32, baseY - 15], [cx + 38, baseY - 6], [cx + hwBase, baseY]];
-  const bottom = [[cx + 34, baseY + 5], [cx + 25, baseY + 1.5], [cx + 14, baseY + 6], [cx + 4, baseY + 2], [cx - 8, baseY + 6.5], [cx - 20, baseY + 1.5], [cx - 31, baseY + 5]];
-  const sil = left.concat([[cx - 5, cy - 1.2], [cx + 5, cy - 1.2]], right, bottom);
-  acc.add(1, TONE.INK, grow(sil, 1.5));
-  acc.add(2, TONE.MORD_M, sil);
-  // dunkle Schattenseite
-  acc.add(3, TONE.MORD_D, [[cx + 2, cy - 1], [cx + 5, cy - 1.2], ...right, ...bottom.slice(0, 4), [cx - 2, baseY - 14], [cx + 1, cy + 14]]);
-  // Aschegrate
-  const ridges = [[-1, 0.30], [-1, 0.62], [1, 0.26], [1, 0.58], [0, 0.1]];
-  ridges.forEach(([d, f], i) => {
-    const ex = cx + d * (hwBase * (0.55 + f * 0.5)) + (rng() - 0.5) * 6;
-    const ey = baseY - 4 + (rng() - 0.5) * 3;
-    acc.add(4, TONE.ASH, [[cx + d * 8, cy + 5], [ex - 4, ey], [ex + 4, ey + 1.5], [cx + d * 11 + 3, cy + 6]]);
-    acc.add(5, TONE.HATCH, stroke(cx + d * 8, cy + 8, ex, ey - 6, 1.1, 0.4));
-  });
-  // Lavaströme
-  const flows = [[-0.7, 20], [0.15, 26], [0.9, 18]];
-  flows.forEach(([dx, len], i) => {
-    const path = [[cx + dx * 6, cy + 3]];
-    let px = cx + dx * 6, py = cy + 3;
-    for (let k = 0; k < 4; k++) { px += dx * 3.2 + (rng() - 0.5) * 3; py += len / 4; path.push([px, py]); }
-    acc.add(6, TONE.LAVA, ribbon(path, 3.0, 1.1));
-    acc.add(7, TONE.LAVA_H, ribbon(path.slice(0, 4), 1.1, 0.4));
-  });
-  // Krater
-  acc.add(8, TONE.INK, blob(cx, cy, 10.8, 4.4, 20, rng, 0.0));
-  acc.add(9, TONE.ASH, blob(cx, cy, 9.6, 3.7, 20, rng, 0.04));
-  acc.add(10, TONE.LAVA, blob(cx, cy + 0.2, 7.0, 2.6, 20, rng, 0.0));
-  acc.add(11, TONE.LAVA_H, blob(cx, cy + 0.4, 3.6, 1.3, 14, rng, 0.0));
-}
 
 function buildBaradDur(sink, rng) {
   const [cx, cy] = BARAD_DUR_POS;
@@ -948,9 +716,7 @@ function buildBaradDur(sink, rng) {
 }
 
 function buildBeaconPeak(acc, px, py, rng) {
-  const hw = 15, H = 26;
-  const peak = { kind: "sharp", px, topY: py + 1.5, baseY: py + H, hw, rough: 0.9 };
-  buildPeak(acc, 0, peak, rng);
+  buildMassif(acc, 0, { form: "beacon" }, { px, baseY: py + 26, hw: 16, H: 24.5 }, rng);
   acc.add(20, TONE.INK, grow([[px - 3.2, py + 2.4], [px - 1.6, py - 1.2], [px + 1.6, py - 1.2], [px + 3.2, py + 2.4]], 0.5));
   acc.add(21, TONE.CAIRN, [[px - 3.2, py + 2.4], [px - 1.6, py - 1.2], [px + 1.6, py - 1.2], [px + 3.2, py + 2.4]]);
   acc.add(21, TONE.ROCK_D, [[px + 0.2, py - 1.2], [px + 1.6, py - 1.2], [px + 3.2, py + 2.4], [px + 0.2, py + 2.4]]);
@@ -970,7 +736,7 @@ export const beaconPeaks = (world) => (world?.atmosphere?.beacons?.peaks || []).
 
 /** Der Schicksalsberg, Barad-dûr oder ein Leuchtfeuer-Gipfel bei (x, y). */
 export function buildHero({ volcano, tower, x, y }, out) {
-  const acc = new Acc(volcano ? 21842 : tower ? 21812 : Math.round(y) + 20026);
+  const acc = new Acc(volcano ? 21820 : tower ? 21812 : Math.round(y) + 20026);
   if (volcano) buildVolcano(acc, mulberry32(4309));
   else if (tower) buildBaradDur(acc, mulberry32(7));
   else buildBeaconPeak(acc, x, y, mulberry32(hashXY(x, y, 77)));
@@ -1024,12 +790,12 @@ function buildErebor(acc, o, rng) {
   const { x, w, h } = o;
   const f = o.y + h * MTN_FOOT;
   const u = w / 58;
-  const peak = (sub, dx, dy, hw, H, kind = "snow") => buildPeak(acc, sub, { kind, px: x + dx * u, topY: f + (dy - H) * u, baseY: f + dy * u, hw: hw * u, rough: 0.9 }, rng);
-  peak(0, -14, -3, 11, 17, "sharp");
-  peak(8, 14, -3, 11, 16, "sharp");
-  peak(16, 0, -1, 17, 35);
-  peak(24, -9.5, 1.5, 6.5, 13, "crag");
-  peak(32, 10, 1.5, 6.5, 12, "crag");
+  const peak = (sub, dx, dy, hw, H, form) => buildMassif(acc, sub, { form }, { px: x + dx * u, baseY: f + dy * u, hw: hw * u, H: H * u }, rng);
+  peak(0, -14, -3, 12, 17, "lone");
+  peak(8, 14, -3, 12, 16, "lone");
+  peak(16, 0, -1, 19, 35, "lone");
+  peak(24, -9.5, 1.5, 6.5, 12, "spur");
+  peak(32, 10, 1.5, 6.5, 11, "spur");
   const g = (pts) => pts.map(([a, b]) => [x + a * u, f + b * u]);
   acc.add(40, TONE.WATER, ribbon(g([[0, -0.2], [0.8, 2.5], [3, 5], [5, 8]]), 1.5 * u, 1.1 * u));
   acc.add(41, TONE.INK, g([[-3.4, 0.3], [-3.4, -5], [0, -7.6], [3.4, -5], [3.4, 0.3]]));
