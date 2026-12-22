@@ -7,6 +7,7 @@ import {
   hobbitHole,
 } from "../../hires_kit.js";
 import { ruinedCity } from "../../hires_commons.js";
+import { stoneBridge } from "../../hires_small.js";
 
 function hobbiton(p) {
   tufts(p, 0, 2, 21, 7.4);
@@ -92,8 +93,10 @@ function rivendell(p) {
     line(p, 5, T.GOLD, [[x - e, y - h + 0.22], [x, y - h - rh + 0.08], [x + e, y - h + 0.22]], 0.14, 0.14);
   };
   hall(-5.6, -3, 6.4, 3.1, 5, ROOF.blue); hall(5.6, -2.8, 6.4, 3.1, 5, ROOF.blue); hall(0, -1.6, 7.6, 3.9, 5, ROOF.gold);
-  // Terrasse mit Rat, Ring aus Sitzen und warmen Elbenlaternen
+  // Terrasse mit Rat, Ring aus Sitzen und warmen Elbenlaternen (inkl. Bogen an der Westlaterne)
   p.group(); shape(p, 0, T.WHITE_D, chaikin([[-6.4, -1.4], [6.4, -1.4], [5, 0.8], [-5, 0.8]], 1)); p.add(2, T.WHITE, oval(0, -0.4, 3.6, 0.7)); for (let i = 0; i < 9; i++) p.add(3, T.BARK, oval(-Math.cos((i / 8) * Math.PI) * 3, -0.6 + Math.sin((i / 8) * Math.PI) * 0.7, 0.2, 0.2, 6));
+  line(p, 2, T.WHITE, [[-8.6, 0.6], [-8.2, -2.5], [-7.2, -3.5], [-6.2, -2.5], [-5.8, 0.6]], 0.34, 0.26);
+  line(p, 3, T.GOLD, [[-8.2, -2.5], [-7.2, -3.5], [-6.2, -2.5]], 0.12, 0.12);
   for (const [lx, ly] of [[-7.2, -1.6], [7.2, -1.6], [-2.8, 0.9], [2.8, 0.9]]) { p.add(3, T.GLOW, oval(lx, ly, 0.75, 0.75, 8)); p.add(4, T.WINDOW, oval(lx, ly, 0.28, 0.34, 8)); }
   // Goldene & kupferfarbene Herbstkronen in den Schluchten von Imladris
   p.group();
@@ -281,6 +284,17 @@ function brandywineBridge(p) {
   }
 }
 
+/** Letzte Brücke: Steinbrücke mit dem funkelnden blaugrünen Beryll Glorfindels mittig auf der Brüstung. */
+function lastBridge(p) {
+  stoneBridge(p, 0, 22, 4, 3);
+  p.group();
+  p.add(0, T.TOWER_D, oval(0, -2.5, 1.5, 1.5, 10));
+  p.add(1, T.GLOW, oval(0, -2.5, 2.2, 2.2, 12));
+  shape(p, 2, T.GHOST_D, [[0, -4.6], [1.45, -2.5], [0, -0.6], [-1.45, -2.5]], 0.24);
+  p.add(4, T.GHOST, [[0, -4.3], [-1.15, -2.5], [0, -1.3]]);
+  p.add(5, T.WHITE, [[0, -3.9], [-0.5, -2.5], [0, -2.2]]);
+}
+
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
 export const PLACES = {
   landmark_hobbiton: { draw: hobbiton, scale: 1.1, up: 18, down: 9 },
@@ -302,4 +316,5 @@ export const PLACES = {
   Bywater: { draw: bywater, scale: 0.6, up: 10, down: 7 },
   Bucklebury: { draw: bucklebury, scale: 0.62, up: 11, down: 6 },
   "Brandywine Bridge": { draw: brandywineBridge, scale: 0.66, up: 9, down: 7 },
+  "Last Bridge": { draw: lastBridge, scale: 0.6, up: 8, down: 6 },
 };

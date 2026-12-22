@@ -203,22 +203,8 @@ function partyTree(p) {
 }
 
 // ---------------------------------------------------------------------------------------------- Probe: Stufe 4 (Geheimnis 1)
-/** Glorfindels Beryll: leuchtendes Elbenzeichen direkt auf der hellen Brüstung der Letzten Brücke. */
-function glorfindelsBeryl(p) {
-  // Brückengeländer / helle behauene Quadern der Letzten Brücke
-  p.group();
-  shape(p, 0, T.STONE, [[-4.8, 1.6], [-4.6, -1.6], [4.6, -1.6], [4.8, 1.6]], 0.22);
-  p.add(2, T.STONE_L, [[-4.8, -1.6], [4.6, -1.6], [4.6, -0.7], [-4.8, -0.7]]);
-  p.add(2, T.ROCK_D, [[-4.6, 0.4], [4.8, 0.4], [4.8, 1.6], [-4.6, 1.6]]);
-  for (const fx0 of [-1.6, 1.6]) line(p, 3, T.HATCH, [[fx0, -1.5], [fx0, 1.5]], 0.14);
-  // Dunkle Schattenmulde hinter dem funkelnden Elben-Beryll
-  p.group();
-  shape(p, 0, T.TOWER_D, chaikin([[-1.3, -1.5], [-1.1, -4.2], [0.0, -5.0], [1.2, -4.1], [1.3, -1.5]], 1), 0.14);
-  p.add(1, T.GLOW, oval(0.0, -3.2, 1.6, 1.5, 12));
-  shape(p, 2, T.GHOST_D, [[0.0, -5.3], [1.35, -3.4], [0.0, -1.5], [-1.35, -3.4]], 0.22);
-  p.add(4, T.GHOST, [[0.0, -5.0], [-1.05, -3.4], [0.0, -2.3]]);
-  p.add(5, T.WHITE, [[0.0, -4.5], [-0.45, -3.4], [0.0, -3.1]]);
-}
+/** Winziger Klickflächen-Anker für Motive, die bereits fest in places.js gezeichnet sind (keine Doppelzeichnung). */
+const placeAnchor = (p) => p.add(0, T.STONE_L, oval(0, 0, 0.3, 0.2, 6));
 
 // ---------------------------------------------------------------------------------------------- Paket A: Auenland, Alter Wald, Hügelgräberhöhen
 /** Tom Bombadils Haus am Fuße der Hügelgräberhöhen mit blauem Tor, Rauch und Seerosen. */
@@ -393,31 +379,6 @@ function bonfireGlade(p) {
   }
 }
 
-/** Sandymans Mühlenrad am Wasser mit Spritzwasser und Mehlsäcken. */
-function sandymanWheel(p) {
-  tufts(p, 0, 1.0, 6.2, 1.6);
-  // Kleine Mühlen-Seitenwand
-  p.group();
-  shape(p, 0, T.STONE, rect(-4.4, -5.6, 0.4, 0.6), 0.22);
-  p.add(2, T.ROCK_D, rect(-1.1, -5.6, 0.4, 0.6));
-  shape(p, 2, T.ROOF_R, [[-4.8, -5.2], [-2.0, -7.8], [0.9, -5.2]], 0.2);
-  p.add(3, T.WINDOW, rect(-3.5, -4.2, -2.1, -2.8));
-  // Großes hölzernes Wasserrad mit Speichen
-  p.group();
-  p.add(0, T.INK, oval(2.2, -1.6, 3.0, 3.0, 22));
-  p.add(1, T.BARK_D, oval(2.2, -1.6, 2.7, 2.7, 22));
-  p.add(2, T.INK, oval(2.2, -1.6, 2.0, 2.0, 20));
-  p.add(3, T.BARK_L, oval(2.2, -1.6, 0.55, 0.55, 10));
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * TAU;
-    line(p, 3, T.BARK_L, [[2.2, -1.6], [2.2 + Math.cos(a) * 2.85, -1.6 + Math.sin(a) * 2.85]], 0.22, 0.16);
-  }
-  // Weißer Schaum am Radfuß & zwei Mehlsäcke links
-  line(p, 4, T.FOAM, [[0.1, 1.1], [2.3, 1.5], [4.7, 0.9]], 0.34, 0.12);
-  shape(p, 4, T.WHITE, oval(-4.2, 0.2, 0.72, 0.85, 8), 0.14);
-  shape(p, 4, T.WHITE_D, oval(-2.9, 0.4, 0.65, 0.76, 8), 0.14);
-}
-
 /** Beutelsends Gartentor bei Frodos Aufbruch im Herbst 3018 (Tage 0–30). */
 function bilbosGate(p) {
   tufts(p, 0, 0.8, 6.0, 1.5);
@@ -554,31 +515,6 @@ function weathertopCamp(p) {
   shape(p, 3, T.TOWER_D, chaikin([[1.6, -2.0], [3.2, -3.0], [2.8, -0.6], [1.4, -0.8]], 1), 0.12);
 }
 
-/** Elronds Ratsrund in Bruchtal: lichte Marmorterrasse mit Bogenbrüstung und Herbstlaub. */
-function rivendellCouncil(p) {
-  // Weiches Herbstblatt-Polster statt hartem Sockel
-  for (let i = 0; i < 6; i++) p.add(0, i % 2 ? T.GOLD : T.MALL_L, oval(-6.6 + i * 2.6, 1.2 + (p.rng() - 0.5) * 0.6, 0.7, 0.3, 6));
-  // Helle geschwungene Elbenterrasse
-  p.group();
-  const base = chaikin([[-7.8, 0.9], [-6.6, -1.0], [6.6, -1.0], [7.8, 0.9], [0, 1.8]], 2);
-  shape(p, 0, T.WHITE, base, 0.22);
-  p.add(2, T.WHITE_D, chaikin([[-7.2, 0.6], [0, 1.5], [7.2, 0.6], [5.8, 1.4], [-5.8, 1.4]], 1));
-  // Ring aus elf geschnitzten Holzstühlen um einen flachen Tisch
-  shape(p, 3, T.STONE_L, oval(0, -0.5, 2.5, 0.85, 16), 0.16);
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 8) * Math.PI, sx = -Math.cos(a) * 4.8, sy = -0.3 - Math.sin(a) * 1.4;
-    shape(p, 2 + (i > 4 ? 1 : 0), T.BARK_L, rect(sx - 0.34, sy - 1.5, sx + 0.34, sy), 0.12);
-  }
-  // Schlanke Elbenbögen im Hintergrund
-  p.group();
-  for (const ax of [-6.0, 0.0, 6.0]) shape(p, 0, T.WHITE, rect(ax - 0.42, -5.8, ax + 0.42, -1.0), 0.18);
-  line(p, 1, T.WHITE, [[-6.0, -5.6], [-3.0, -7.8], [0.0, -5.6], [3.0, -7.8], [6.0, -5.6]], 0.72, 0.62);
-  line(p, 2, T.GOLD, [[-6.0, -5.6], [-3.0, -7.8], [0.0, -5.6], [3.0, -7.8], [6.0, -5.6]], 0.18, 0.18);
-  // Goldene Herbstkrone seitlich
-  p.add(3, T.GOLD_D, chaikin(blob(-6.8, -5.8, 2.6, 2.0, 8, p.rng, 0.18), 1));
-  p.add(4, T.GOLD, chaikin(blob(-7.4, -6.5, 1.7, 1.3, 7, p.rng, 0.16), 1));
-}
-
 /** Verborgene Trollhöhle in den Trollhöhen mit Kessel, angelehnter Holztür und Goldglanz. */
 function trollCave(p) {
   tufts(p, 0, 1.0, 8.6, 2.0);
@@ -617,20 +553,6 @@ function fornostTomb(p) {
   // Kleiner Steinsarkophag im Bogen
   shape(p, 2, T.STONE_L, [[-2.0, 0.8], [-1.8, -1.6], [1.8, -1.6], [2.0, 0.8]], 0.2);
   line(p, 3, T.GOLD_D, [[-1.0, -1.0], [0.0, -1.9], [1.0, -1.0]], 0.22, 0.16); // verblichene Krone
-}
-
-/** Elbenlaternen am Wasserfallweg von Bruchtal. */
-function elvenLanterns(p) {
-  tufts(p, 0, 0.8, 5.2, 1.4);
-  // Geschwungener weißer Astbogen mit zwei leuchtenden Sternenlaternen
-  line(p, 0, T.WHITE, [[-3.6, 0.8], [-2.8, -5.0], [0.0, -7.2], [2.8, -5.0], [3.6, 0.8]], 0.56, 0.42);
-  line(p, 1, T.GOLD, [[-2.8, -5.0], [0.0, -7.2], [2.8, -5.0]], 0.16, 0.16);
-  for (const [lx, ly] of [[-2.2, -3.5], [2.2, -3.5]]) {
-    line(p, 2, T.INK, [[lx, -5.2], [lx, ly - 0.6]], 0.12);
-    p.add(2, T.GLOW, oval(lx, ly, 1.25, 1.25, 10));
-    shape(p, 3, T.WINDOW, [[lx, ly - 0.85], [lx + 0.52, ly], [lx, ly + 0.85], [lx - 0.52, ly]], 0.16);
-  }
-  p.add(4, T.GOLD, chaikin(blob(0.0, -7.2, 1.8, 1.0, 7, p.rng, 0.2), 1));
 }
 
 /** Elbenschmiede in Bruchtal: das Neuschmieden von Andúril (Tage 80–96). */
@@ -1106,14 +1028,14 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 6", draw: bonfireGlade,
   },
   {
-    id: "eriador-muehlenrad-sandyman", x: 2997, y: 1028, stage: 4, scale: 0.54, up: 9, down: 2.2, half: 6.5, clear: true, place: "Hobbiton",
+    id: "eriador-muehlenrad-sandyman", x: 2998, y: 1037, stage: 4, scale: 0.54, up: 4.5, down: 4.5, half: 4.5, on: "any", place: "Hobbiton",
     name_de: "Sandymans Mühlenrad", name_en: "Sandyman's Millwheel",
     text_de: "Das schwere Holzrad der alten Mühle am Wasser dreht sich seit Generationen und treibt die Mühlsteine des Auenlands an.",
     text_en: "The heavy wooden wheel of the old mill by the Water has turned for generations, grinding grain for the Shire.",
-    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 2", draw: sandymanWheel,
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 2", draw: placeAnchor,
   },
   {
-    id: "eriador-bilbos-gartentor", x: 2985, y: 1029, stage: 4, scale: 0.54, up: 6.5, down: 2, half: 6, clear: true, place: "Hobbiton", days: [0, 30],
+    id: "eriador-bilbos-gartentor", x: 2990, y: 1046, stage: 4, scale: 0.54, up: 6.5, down: 2, half: 6, clear: true, days: [0, 30],
     name_de: "Gartentor von Beutelsend", name_en: "Garden Gate of Bag End",
     text_de: "Im Herbst 3018 steht das weiße Gartentor von Beutelsend offen — ein zurückgelassenes Reisebündel und der Wanderstab künden von Frodos stillem Aufbruch.",
     text_en: "In the autumn of 3018 the white garden gate of Bag End stands ajar — a resting pack and walking-stick mark Frodo's quiet departure.",
@@ -1127,11 +1049,11 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 3 (belegt: Gildors Rastplatz; ergänzt: Laterne und Stab)", draw: gildorsCamp,
   },
   {
-    id: "eriador-glorfindels-beryll", x: 3494, y: 1046, stage: 4, scale: 0.62, up: 6.5, down: 2.2, half: 5.5, on: "any", place: "Last Bridge",
+    id: "eriador-glorfindels-beryll", x: 3494, y: 1046, stage: 4, scale: 0.62, up: 5, down: 3, half: 5, on: "any", place: "Last Bridge",
     name_de: "Glorfindels Beryll", name_en: "Glorfindel's Beryl",
     text_de: "Ein unscheinbarer blaugrüner Stein liegt mitten auf der Letzten Brücke — ein Elbenzeichen, dass die Furt des Bruinen im Osten frei ist.",
     text_en: "An unassuming blue-green stone lies right upon the Last Bridge — an Elven token marking that the Ford of Bruinen to the east is clear.",
-    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 12", draw: glorfindelsBeryl,
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 12", draw: placeAnchor,
   },
   // --- Paket B ---
   {
@@ -1170,11 +1092,11 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 11", draw: weathertopCamp,
   },
   {
-    id: "eriador-ratsrund-bruchtal", x: 3648, y: 1060, stage: 3, scale: 0.52, up: 9, down: 2.5, half: 9.5, clear: true, place: "Rivendell",
+    id: "eriador-ratsrund-bruchtal", x: 3649, y: 1063, stage: 3, scale: 0.52, up: 6, down: 4, half: 8, on: "any", place: "Rivendell",
     name_de: "Elronds Ratsrund", name_en: "Elrond's Council Terrace",
     text_de: "Auf einer lichten Marmorterrasse zwischen herbstlichen Bäumen versammeln sich Elben, Zwerge, Menschen und Hobbits, um über das Schicksal des Rings zu beraten.",
     text_en: "On a bright marble terrace amid autumn trees, Elves, Dwarves, Men and Hobbits gather to debate the fate of the Ring.",
-    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 2", draw: rivendellCouncil,
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 2", draw: placeAnchor,
   },
   {
     id: "eriador-trollhoehle", x: 3558, y: 1022, stage: 3, scale: 0.54, up: 9, down: 2.5, half: 9.5, clear: true,
@@ -1198,14 +1120,14 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt (belegt: Ruinenstadt Fornost in HdR Anhang A, I.iii; erfunden: dieses einzelne Grabmal)", draw: fornostTomb,
   },
   {
-    id: "eriador-elbenlaternen-bruchtal", x: 3642, y: 1046, stage: 4, scale: 0.54, up: 9, down: 2, half: 5.5, clear: true, place: "Rivendell",
+    id: "eriador-elbenlaternen-bruchtal", x: 3641, y: 1062, stage: 4, scale: 0.54, up: 5, down: 3, half: 5, on: "any", place: "Rivendell",
     name_de: "Elbenlaternen am Wasserfall", name_en: "Elven Lanterns by the Falls",
     text_de: "Zarte Sternenlaternen hängen an einem weißen Bogen über dem Pfad und weisen in der Dämmerung den Weg hinab ins Tal von Imladris.",
     text_en: "Delicate star-lanterns hang from a white arch above the path, guiding twilight visitors down into the valley of Imladris.",
-    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 1", draw: elvenLanterns,
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 1", draw: placeAnchor,
   },
   {
-    id: "eriador-elbenschmiede-anduril", x: 3656, y: 1054, stage: 4, scale: 0.54, up: 7, down: 2, half: 5.5, clear: true, place: "Rivendell", days: [80, 96],
+    id: "eriador-elbenschmiede-anduril", x: 3654, y: 1082, stage: 4, scale: 0.58, up: 7, down: 2, half: 5.5, clear: true, days: [80, 96],
     name_de: "Schmieden von Andúril", name_en: "Reforging of Andúril",
     text_de: "Vor dem Aufbruch der Gefährten fügen Elbenschmiede im hellen Feuer die zerbrochenen Bruchstücke von Narsil zu einer neuen Klinge zusammen.",
     text_en: "Before the Fellowship departs, Elven smiths reforge the broken shards of Narsil into a bright new blade beside the hearth.",

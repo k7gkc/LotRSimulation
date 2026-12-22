@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 22:52 | 100 % |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 23:10 | 100 % |
 
 ## Plan
 
@@ -124,8 +124,20 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   2. **Lichtung des Freudenfeuers:** Stümpfe aus der geraden Reihe gelöst und unregelmäßig im Bogen/Kreis um einen abgestuften hell-aschgrauen Fleck angeordnet (6 verschieden hohe, angeschrägte Stümpfe, 2 schräg umgestürzte Stämme, hellere Schnittkanten für *Nacht*).
   3. **Nacht-Stil:** `Schwarzer Reiter` und `Lichtung des Freudenfeuers` mit feinen hellen Mondlicht-/Aschekanten versehen, ohne *Papier* oder *Farbe* zu verschlechtern.
   - **10×-Prüfung (alle drei Stile, Reiter an Tag 3):** Alle drei Stellen in *Papier*, *Farbe* und *Nacht* angesehen und bestätigt. Schaukasten: `Fehler: 0, Hinweise: 1` (`eriador-lichtung-freudenfeuer` Box `half: 9.7, down: 2.4` → direkt danach auf `half: 10, down: 2.5` gesetzt; erneuter Browser-Re-Check dafür nicht erneut ausgeführt).
+- **Sichtbarkeit hinter benannten Orten (2026-12-22 23:00–23:10):**
+  - **Frei sichtbar neben den Ort gestellt:**
+    - `eriador-elbenschmiede-anduril` (`days: [80, 96]`) → **`(3654, 1082)`**, frei im Gelände südlich unterhalb von Bruchtal (`y > 1073`).
+    - `eriador-bilbos-gartentor` (`days: [0, 30]`) → **`(2990, 1046)`**, frei südlich unterhalb von Hobbingen (`y > 1041.4`), klar getrennt von Festbaum und Wasserau.
+  - **In `places.js` eingebaut / per `placeAnchor` exakt ausgerichtet (keine Doppelzeichnung, Begründung für bleibende `Sichtbarkeit`-Hinweise in `v2.15.0`):**
+    - `eriador-ratsrund-bruchtal` → `(3649, 1063)`: Ratsrunde ist bereits zentral in `landmark_rivendell` gezeichnet (`(0, -0.4)`). Hier liegt nur die Klickfläche (`placeAnchor`), damit nichts doppelt gezeichnet wird.
+    - `eriador-elbenlaternen-bruchtal` → `(3641, 1062)`: Laternen sind bereits in `landmark_rivendell` gezeichnet; Westlaterne zusätzlich mit einem feinen weißen Elbenbogen ergänzt. Hier liegt nur die Klickfläche (`placeAnchor`).
+    - `eriador-muehlenrad-sandyman` → `(2998, 1037)`: Mühlrad ist bereits in `landmark_hobbiton` gezeichnet (`(10.8, 5.2)`). Hier liegt nur die Klickfläche (`placeAnchor`).
+    - `eriador-glorfindels-beryll` → `(3494, 1046)`: Beryll jetzt direkt in die eigene Ortszeichnung `"Last Bridge"` in `places.js` mittig auf der Steinbrüstung eingebaut (buchtreu und in allen Stilen klar sichtbar). Hier liegt nur die Klickfläche (`placeAnchor`).
+  - Ungenutzte Zeichenfunktionen (`sandymanWheel`, `rivendellCouncil`, `elvenLanterns`) aus `details.js` entfernt.
+  - **Browser-Prüfung (Hard Reload, 10×, Papier/Farbe/Nacht):** Schaukasten `Fehler: 0, Hinweise: 0`. Auf der Karte: `Gartentor` (Tag 3), `Mühlenrad` und `Glorfindels Beryll` sind in allen drei Stilen klar sichtbar und öffnen beim Klick die richtige Entdeckungs-Info-Karte. `Schmieden von Andúril` (Tag 83/93) und der neue Elbenbogen an Bruchtal sind in allen drei Stilen klar sichtbar — Klicks bei Bruchtal wurden jedoch von der Orts-Klickfläche `Bruchtal` abgefangen (Kern-Priorität, siehe Wünsche).
+  - *Hinweis zur `v2.15.0`-Prüfung:* Commit `4e30a7b` (`v2.15.0`, „Sichtbarkeit auf der Karte: geprüft“) liegt aktuell auf `ck3-karte` und wurde gemäß Regel („nicht mergen“) nicht nach `bereich/eriador` übernommen.
 - **Geheimnisse (Stufe 4) — Lage:**
-  1. `eriador-glorfindels-beryll` — `(3494, 1046)` (mitten auf der Letzten Brücke, `place: "Last Bridge"`)
+  1. `eriador-glorfindels-beryll` — `(3494, 1046)` (mitten auf der Letzten Brücke, direkt in `"Last Bridge"` in `places.js` gezeichnet)
   2. `eriador-gildors-feuerstelle` — `(3032, 1086)` (Grüne Hügel im Südosten des Auenlands)
   3. `eriador-bullenrasslers-keule` — `(3026, 967)` (Nordviertel bei Grünfeld)
 
@@ -165,10 +177,10 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | vor 1-Zahlen-Boxfix an `freudenfeuer`: **`Fehler: 0, Hinweise: 1`** (`half: 10, down: 2.5` danach korrigiert) |
+| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`40 Entdeckungen, 6 Streu-Elemente, Stufe 1–4: 5 / 10 / 13 / 12`); Hinweis: Zeile „Sichtbarkeit auf der Karte: geprüft“ aus `v2.15.0` liegt noch auf `ck3-karte` (`4e30a7b`, nicht gemergt) |
 | `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | Schaukasten: alle 40 Entdeckungen, 6 Streu-Elemente & 18 Orte in Papier, Farbe & Nacht; finale 10×-Prüfung von Festbaum, Freudenfeuer und Schwarzer Reiter (Tag 3) in *Papier*, *Farbe* & *Nacht* |
-| Nicht geprüft | iPad; Leistungsmessung (FPS); erneuter Schaukasten-Klicklauf nach `half: 10, down: 2.5` bei `freudenfeuer`; `ground`-Farbexport (per Regel untersagt) |
+| Auf der Karte angesehen: wie viele, welche Stile | alle 6 überarbeiteten Orte/Entdeckungen bei `10×` in *Papier*, *Farbe* & *Nacht* (Hobbingen Tag 3, Bruchtal Tag 83/93, Letzte Brücke); Klicks OK an Gartentor, Mühlenrad & Beryll — an Bruchtal überlagerte Orts-Klickfläche |
+| Nicht geprüft | `v2.15.0`-Sichtbarkeitslauf im Schaukasten (noch auf `ck3-karte`); iPad; Leistungsmessung (FPS); `ground`-Farbexport |
 
 ## Selbstbewertung
 
@@ -191,4 +203,5 @@ Was im Baukasten, in den Regeln oder in der Karte fehlt:
 - Im Schaukasten (`/bereich.html`) wird von einem `SCATTER`-Eintrag nur 1 Variante als Vorschau gezeigt statt aller `variants` nebeneinander.
 - Die Boden-Akzente im Alten Wald und um Bruchtal funktionieren gut neben `v2.14.0`; ein paar mehr `hires_forest.js`-Laubbäume direkt im südöstlichen Alten Wald um den Alten Weidenmann und im Tal zwischen Bruinen-Furt und Bruchtal wären als gemeinsamer Ausbau noch stimmiger.
 - Beim Stilwechsel *Papier* → *Farbe* → *Nacht* trat in der Konsole einmal `[object DOMException]` in `maplibre-gl.js:42` auf (Kern, außerhalb des Bereichs).
+- **Klick-Priorität für Entdeckungen:** Beim Klicken auf `Elronds Ratsrund`, `Elbenlaternen` und sogar das frei südlich liegende `Schmieden von Andúril` öffnete sich `Siedlung · Bruchtal` statt der Entdeckungs-Info-Karte. Entdeckungen sollten beim Klick Vorrang vor großen Orts-Klickflächen erhalten.
 - Die `ground`-Farbwerte in `regions.json` greifen erst nach einem gemeinsamen Export beim Zusammenführen.
