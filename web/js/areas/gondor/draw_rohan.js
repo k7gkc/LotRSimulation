@@ -2,7 +2,7 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { cliff, domeRing, line, oval, rect, rubble, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
-import { blossoms, cart, folk, log, mound, rider, steed, stump } from "./figures.js";
+import { blossoms, cart, folk, log, mound, rider, steed, stump, oldStone } from "./figures.js";
 
 const VEIL = fx({ a: 0.55, soft: true });
 
@@ -87,9 +87,6 @@ export function elvenBrooch(p) {
   p.add(2, T.LEAF_D, leaf.map(([x, y]) => [x * 0.74, y * 0.68 - 0.02]));
   line(p, 3, T.WHITE, [[-1.7, 0.25], [0, -0.05], [1.8, -0.2]], 0.18, 0.09);
   for (const x of [-0.4, 0.45]) for (const d of [-0.5, 0.45]) line(p, 3, T.WHITE, [[x - 0.25, -0.05], [x + 0.25, d - 0.05]], 0.12, 0.05);
-  p.group(); // ein Funkeln
-  const star = [[0, -1.5], [0.26, -0.26], [1.5, 0], [0.26, 0.26], [0, 1.5], [-0.26, 0.26], [-1.5, 0], [-0.26, -0.26]].map(([x, y]) => [x + 1.2, y - 1.3]);
-  shape(p, 0, T.SNOW, star, 0.16);
 }
 
 /** Isengarts Raubbau: Stümpfe, gefällte Stämme, liegengebliebenes Werkzeug. */
@@ -122,6 +119,7 @@ export function refugees(p) {
       folk(p, x + jx + 1.4, y + jy + 1.1, p.rng() < 0.5 ? 0.6 : 0.85, cloaks[(i + 2) % 6], { lean: -1 });
     }
   });
+  oldStone(p, -19, -4.6, 1.3, 0.3);
 }
 
 /** Gräber der Reiter an den Furten: Hügel im Ring weißer Steine, darauf Speere und das Banner der Mark. */
@@ -143,6 +141,7 @@ export function fordMound(p) {
     const a = Math.PI * (0.02 + (0.96 * i) / 14), x = -Math.cos(a) * 9, y = 0.1 + Math.sin(a) * 2.2;
     shape(p, 0, T.WHITE_D, blob(x, y, 0.62, 0.5, 6, p.rng, 0.2), 0.14);
   }
+  oldStone(p, 10.4, 1.6, 1, 0.3);
 }
 
 /** Kahlschlag vor Isengart: Stümpfe, Stapel, Sägebock und ein qualmender Meiler. */
@@ -176,7 +175,7 @@ export function entDam(p) {
     const x = -9 + i * 1.15, y = -2.4 + Math.sin(i * 0.5) * 0.9 + (i % 2) * 0.9;
     shape(p, i % 2 ? 2 : 0, i % 3 ? T.STONE : T.STONE_L, blob(x, y, 1.25 + p.rng() * 0.5, 0.95 + p.rng() * 0.4, 7, p.rng, 0.22), 0.2);
   }
-  ent(p, 9.4, 3.6, 1.25, true);
+  ent(p, 9.4, 3.6, 0.95, true);
   p.group(); line(p, 0, T.WATER_L, chaikin([[-3, -0.6], [-4, 2], [-2.4, 4.4]], 2, false), 1.2, 0.5);
   rubble(p, -7, 2, 2.6, 5); tufts(p, 2, 3, 10, 2);
 }
@@ -190,7 +189,7 @@ export function ent(p, x, y, s, carry = false) {
   for (const a of arm) { line(p, 0, T.INK, a.map(([dx, dy]) => q(dx, dy)), 1.05 * s, 0.6 * s); line(p, 1, T.BARK, a.map(([dx, dy]) => q(dx, dy)), 0.7 * s, 0.3 * s); }
   shape(p, 2, T.BARK, [q(-1.8, 0.1), q(-0.6, -1.2), q(-1.1, -4.4), q(-0.9, -7.6), q(0.9, -7.6), q(1.15, -4.4), q(0.6, -1.2), q(1.9, 0.1), q(0.6, -0.2), q(0, -2), q(-0.6, -0.2)], 0.24);
   p.add(4, T.BARK_D, [q(0.25, -7.6), q(0.9, -7.6), q(1.15, -4.4), q(0.6, -1.2), q(1.9, 0.1), q(0.6, -0.2), q(0.25, -2.2)]);
-  for (const dx of [-0.38, 0.38]) p.add(5, T.WINDOW, oval(...q(dx, -6.7), 0.2 * s, 0.22 * s, 7));
+  p.add(5, T.SHADOW, [q(-0.65, -7.2), q(0.65, -7.2), q(0.5, -6.4), q(-0.5, -6.4)]); // Augen im Schatten der Borke
   p.add(5, T.MOSS, [q(-0.7, -5.9), q(0.7, -5.9), q(0.4, -4.2), q(0, -3.2), q(-0.4, -4.2)]);
   p.group();
   for (let i = 0; i < 6; i++) shape(p, 0, i % 2 ? T.LEAF_M : T.LEAF_D, blob(...q(-1.5 + i * 0.6, -8.2 - (i % 2) * 0.8), 1.05 * s, 0.85 * s, 8, p.rng, 0.15), 0.16);
@@ -227,6 +226,7 @@ export function freshBarrow(p) {
   p.add(2, T.GOLD, [[3.6, -2.1], [3.9, -2.6], [4.2, -2.2], [4.5, -2.6], [4.7, -2]]); // Stirnreif
   folk(p, 7.4, 2, 1.25, T.WHITE, { spear: 4.6, skin: T.SAND });
   blossoms(p, 3, 2, 3, 0.8, 8);
+  oldStone(p, -9.4, 1.2, 1, 0.3);
 }
 
 /** Quellhall: zwei Reihen alter Stämme, deren Kronen sich zum Dach schließen, darin die leuchtenden Krüge. */
@@ -252,7 +252,7 @@ export function wellingHall(p) {
   const crown = [[-10.4, -8], [-8, -10.6], [-5, -11.8], [-1.8, -12.8], [1.8, -12.8], [5, -11.8], [8, -10.6], [10.4, -8], [-6.6, -8.8], [6.6, -8.8], [-3, -10.4], [3, -10.4], [0, -11]];
   crown.forEach(([x, y], i) => shape(p, i < 8 ? 0 : 2, [T.LEAF_D, T.LEAF_M, T.MOSS][i % 3], blob(x, y, 2.5, 1.9, 10, p.rng, 0.18), 0.22));
   for (const [x, y] of [[-8, -11], [-2, -13.4], [4, -12.2]]) p.add(4, T.LEAF_L, blob(x, y, 1.2, 0.8, 9, p.rng, 0.2));
-  ent(p, -12.6, 3.4, 0.85);
+  ent(p, -12.6, 3.4, 0.7);
 }
 
 /** Treibgut vor dem zerbrochenen Tor, obenauf zwei Hobbits beim Rauchen. */
@@ -270,22 +270,20 @@ export function flotsam(p) {
   p.group(); // Blöcke vom Tor
   shape(p, 0, T.ROCK_M, [[-4, 0.6], [-3.6, -2.6], [-0.4, -3.2], [3.6, -2.8], [4.4, 0.4], [0, 1.2]], 0.24);
   p.add(2, T.ROCK_D, [[1.6, -3], [3.6, -2.8], [4.4, 0.4], [1.8, 0.9]]);
-  folk(p, -1.8, -3.2, 0.95, T.LEAF_D, { sit: true, hood: T.BARK });
-  folk(p, 1.4, -3, 0.95, T.THATCH_D, { sit: true, hood: T.BARK_D, lean: -1 });
-  p.group(); line(p, 0, T.BARK_D, [[-1.2, -5.1], [-0.2, -5.3]], 0.2); smoke(p, -0.1, -5.7, 0.42);
+  folk(p, -1.8, -3.1, 0.66, T.LEAF_D, { sit: true, hair: T.BARK });
+  folk(p, 1.4, -2.9, 0.66, T.THATCH_D, { sit: true, hair: T.THATCH_D, lean: -1 });
+  p.group(); line(p, 0, T.BARK_D, [[-1.6, -4.2], [-0.8, -4.3]], 0.14); smoke(p, -0.7, -4.7, 0.34);
   barrel(-2.4, 3, 1, 0);
 }
 
 /** Schattenfell: der weiße Fürst der Rösser, Mähne und Schweif im Wind. */
 export function shadowfax(p) {
   tufts(p, 0, 0.6, 7, 1.6);
-  steed(p, 0, 0, 1.45, -1, T.WHITE, { mane: T.STONE_L, leg: T.STONE, run: true });
+  steed(p, 0, 0, 1.45, -1, T.WHITE, { mane: T.STONE, leg: T.WHITE_D, run: true });
   p.group();
-  for (const [x, y, len] of [[-2.6, -7.4, 3.6], [-1.8, -6.2, 4.2], [3.6, -4.6, 3.4]]) {
-    const hair = chaikin([[x, y], [x + len * 0.5, y - 0.7], [x + len, y + 0.3]], 2, false);
-    line(p, 0, T.INK, hair, 0.75, 0.1);
-    line(p, 1, T.WHITE, hair, 0.45, 0.05);
-  }
+  line(p, 0, T.STONE, chaikin([[-2.6, -6.8], [-1.2, -6.2], [0.6, -5.4]], 2, false), 0.5, 0.06);
+  line(p, 0, T.STONE, chaikin([[-3.6, -6.9], [-2, -7], [-0.4, -6.4]], 2, false), 0.34, 0.05);
+  oldStone(p, 7.6, 0.6, 0.9, -0.4);
 }
 
 /** Zerschnittene Fesseln, ein Blatt von Mallorn, Krumen und zwei kleine Fußspuren zum Wald. */
@@ -307,6 +305,7 @@ export function cutCords(p) {
     p.add(0, T.HATCH, oval(x, y, 0.34, 0.22, 7));
     for (const d of [-0.18, 0.02, 0.22]) p.add(0, T.HATCH, oval(x - 0.42, y - 0.12 + d, 0.09, 0.08, 5));
   }
+  oldStone(p, 5.6, -0.4, 0.7, 0.5);
 }
 
 /** An der Tür der Halle abgelegt: Speere, Schild, Axt, Bogen und ein langes Schwert. */
@@ -348,6 +347,7 @@ export function foalPen(p) {
   folk(p, 7.4, 0.2, 0.75, T.THATCH_D, {});
   shape(p, 8, T.THATCH, blob(6, 0.4, 1.3, 0.7, 9, p.rng, 0.3), 0.14);
   p.group(); for (let i = 0; i < 3; i++) rail([-10 + i * 6.6, 2.2], [-3.4 + i * 6.6, 2.2]);
+  oldStone(p, 11, 2.4, 0.9, 0.3);
 }
 
 /** Glitzernde Grotten: ein Spalt im Fels, darin Kristalle und eine Lampe. */
@@ -359,6 +359,5 @@ export function glitterCaves(p) {
   for (const [x, y, h, w, t] of [[-3.2, 0.6, 3, 0.55, T.GHOST], [-2.2, 0.8, 2, 0.45, T.WATER_L], [2.6, 0.6, 3.4, 0.6, T.WATER_L], [3.6, 0.8, 2, 0.45, T.GHOST], [1.6, 0.8, 1.6, 0.4, T.WHITE], [-0.8, -4.8, -1.6, 0.35, T.WATER_L], [1, -4.9, -2.2, 0.4, T.GHOST]]) crystal(x, y, h, w, t);
   folk(p, -0.4, 0.8, 0.8, T.ROOF_RD, { hood: T.STONE });
   p.add(6, T.LAVA_H, oval(0.6, -0.8, 0.35, 0.42, 7));
-  p.group(); for (const [x, y] of [[-2.4, -3], [2.4, -3.4], [0.6, -5], [3, -1.6]]) { line(p, 0, T.WHITE, [[x - 0.45, y], [x + 0.45, y]], 0.14); line(p, 0, T.WHITE, [[x, y - 0.45], [x, y + 0.45]], 0.14); }
   rubble(p, -6, 1.6, 1.8, 3); rubble(p, 6, 1.6, 1.8, 3);
 }

@@ -7,6 +7,7 @@ import {
   rubble, path, fence, boat, bridge,
 } from "../../hires_kit.js";
 import { eorlsMound, harlond } from "../../hires_small.js";
+import { TOWNS } from "./towns.js";
 
 function minasTirith(p) {
   // Mindolluin im Rücken der Stadt
@@ -109,8 +110,8 @@ function argonath(p) {
     shape(p, 0, T.STONE_L, at([[8.7, -20.6], [8.5, -24], [9.4, -25.4], [11, -25.4], [11.9, -24], [11.7, -20.8], [10.2, -19]]));
     p.add(2, T.STONE, at([[10.6, -20], [10.8, -25.4], [11.9, -24], [11.7, -20.8]]));
     shape(p, 2, T.STONE, at([[8.2, -24.2], [8.5, -27.4], [9.4, -26], [10.2, -28.2], [11, -26], [11.9, -27.4], [12.2, -24.2]]), 0.18);
-    p.add(4, T.INK, rect(s * 9.5 - 0.3, -23.4, s * 9.5 + 0.3, -23.1)); p.add(4, T.INK, rect(s * 10.9 - 0.3, -23.4, s * 10.9 + 0.3, -23.1));
-    for (const x of [9.4, 10.2, 11]) line(p, 4, T.HATCH, at([[x, -21.8], [x, -19.9]]), 0.16, 0.05);
+    p.add(4, T.SHADOW, at([[8.8, -24.2], [11.7, -24.2], [11.4, -22.6], [10.2, -23], [9, -22.6]])); // Antlitz unter dem Helm
+    for (const x of [9.5, 10.2, 10.9]) line(p, 4, T.HATCH, at([[x, -22], [x, -19.9]]), 0.14, 0.04);
   }
   boat(p, 0.4, 3.4, 0.42);
 }
@@ -373,4 +374,7 @@ export const PLACES = {
   "Erech": { draw: erech, scale: 0.62, up: 13, down: 6 },
   "Amon Hen": { draw: amonHen, scale: 0.62, up: 13, down: 6 },
   "Cair Andros": { draw: cairAndros, scale: 0.55, up: 15, down: 6 },
+  ...TOWNS,
 };
+
+export { SMALL } from "./villages.js";

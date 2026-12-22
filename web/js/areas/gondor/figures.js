@@ -4,46 +4,84 @@ import { TONE as T, blob, chaikin } from "../../hires_art.js";
 import { domeRing, line, oval, rect, shape } from "../../hires_kit.js";
 
 /**
- * Gestalt im Mantel, etwa 3,4 Einheiten mal k hoch. o: spear (Länge), shield (Ton), hood (Ton),
- * sit (sitzt auf Höhe y), lean (Neigung), skin
+ * Mensch im Mantel, gut sieben Köpfe hoch (etwa 4 Einheiten mal k). Das Gesicht liegt im Schatten.
+ * o: spear (Länge), shield (Ton), hood (Ton), helm (Ton), hair (Ton), sit (sitzt auf Höhe y), lean
  */
 export function folk(p, x, y, k, cloak, o = {}) {
-  const q = (dx, dy) => [x + (dx - (o.lean ?? 0) * dy * 0.12) * k, y + dy * k];
+  const q = (dx, dy) => [x + (dx - (o.lean ?? 0) * dy * 0.1) * k, y + dy * k];
   const w = (pts) => pts.map(([a, b]) => q(a, b));
-  const low = o.sit ? 0.5 : 0;
+  const up = o.sit ? 1.75 : 0; // im Sitzen rückt der Oberkörper um die Beinlänge herunter
+  const s = (pts) => w(pts.map(([a, b]) => [a, b + up]));
   p.group();
-  if (!o.sit) for (const d of [-0.3, 0.3]) line(p, 0, T.BARK_D, [q(d, -0.9), q(d * 1.3, 0)], 0.3 * k);
-  else line(p, 0, T.BARK_D, [q(0.1, -0.3), q(1.1, -0.2), q(1.2, 0.6)], 0.34 * k);
-  shape(p, 1, cloak, w([[-0.75, -0.6 + low], [-0.45, -2.3 + low], [0.45, -2.3 + low], [0.78, -0.6 + low]]), 0.18);
-  p.add(3, T.SHADOW, w([[0.1, -2.3 + low], [0.45, -2.3 + low], [0.78, -0.6 + low], [0.2, -0.6 + low]]));
-  p.group();
-  shape(p, 0, o.skin ?? T.SAND, oval(...q(0, -2.75 + low), 0.46 * k, 0.48 * k, 9), 0.16);
-  if (o.hood !== undefined) p.add(2, o.hood, domeRing(...q(0, -2.8 + low), 0.56 * k, 0.6 * k, 8));
-  if (o.spear) {
-    line(p, 3, T.BARK_D, [q(0.85, 0), q(0.85, -o.spear)], 0.18);
-    p.add(4, T.STONE_L, w([[0.62, -o.spear + 0.1], [0.85, -o.spear - 0.8], [1.08, -o.spear + 0.1]]));
+  if (o.sit) { for (const d of [0, 0.3]) line(p, 0, T.BARK_D, w([[0.1 - d, -0.1], [0.95 - d, -0.15], [1.05 - d, 1.25]]), 0.26 * k, 0.17 * k); }
+  else {
+    line(p, 0, T.BARK_D, w([[-0.16, -1.8], [-0.26, -0.9], [-0.36, 0]]), 0.28 * k, 0.17 * k);
+    line(p, 0, T.BARK_D, w([[0.16, -1.8], [0.24, -0.9], [0.42, 0]]), 0.28 * k, 0.17 * k);
   }
-  if (o.shield !== undefined) { shape(p, 5, o.shield, oval(...q(-0.55, -1.5 + low), 0.6 * k, 0.66 * k, 10), 0.16); p.add(7, T.GOLD, oval(...q(-0.55, -1.5 + low), 0.18 * k, 0.2 * k, 6)); }
+  const hem = o.sit ? -1.7 : -0.85;
+  shape(p, 1, cloak, s([[-0.3, -3.3], [0.32, -3.3], [0.44, -2.6], [0.38, -1.9], [0.58, hem], [0.2, hem - 0.12], [-0.14, hem + 0.1], [-0.56, hem - 0.05], [-0.36, -1.9], [-0.46, -2.7]]), 0.1);
+  p.add(3, T.SHADOW, s([[0.04, -3.28], [0.32, -3.3], [0.44, -2.6], [0.38, -1.9], [0.58, hem], [0.14, hem - 0.1]]));
+  p.group();
+  shape(p, 0, o.skin ?? T.SAND, s([[-0.2, -3.82], [0.02, -3.94], [0.24, -3.78], [0.22, -3.46], [0.02, -3.32], [-0.18, -3.48]]), 0.08);
+  p.add(1, T.SHADOW, s([[-0.04, -3.8], [0.24, -3.78], [0.22, -3.46], [0.02, -3.32], [-0.04, -3.44]]));
+  if (o.hood !== undefined) p.add(2, o.hood, s([[-0.34, -3.3], [-0.3, -3.84], [-0.04, -4.06], [0.3, -3.92], [0.36, -3.5], [0.2, -3.7], [-0.04, -3.82], [-0.2, -3.62]]));
+  else if (o.helm !== undefined) { p.add(2, o.helm, s([[-0.28, -3.68], [-0.2, -3.94], [0.02, -4.26], [0.24, -3.94], [0.3, -3.68]])); line(p, 3, o.helm, s([[0.02, -3.72], [0.02, -3.5]]), 0.08 * k); }
+  else p.add(2, o.hair ?? T.BARK, s([[-0.3, -3.46], [-0.28, -3.86], [0, -4.02], [0.28, -3.88], [0.28, -3.6], [0.1, -3.78], [-0.14, -3.72]]));
+  if (o.spear) {
+    line(p, 3, T.BARK_D, w([[0.66, o.sit ? 0.4 : 0], [0.66, -o.spear]]), 0.11 * k);
+    p.add(4, T.STONE_L, w([[0.52, -o.spear + 0.05], [0.66, -o.spear - 0.7], [0.8, -o.spear + 0.05]]));
+  }
+  if (o.shield !== undefined) { shape(p, 5, o.shield, oval(...q(-0.4, -2.35 + up), 0.5 * k, 0.58 * k, 12), 0.1); p.add(7, T.GOLD, oval(...q(-0.4, -2.35 + up), 0.12 * k, 0.14 * k, 6)); }
 }
 
-/** Pferd von der Seite, Blick nach s (1 rechts, -1 links). k = 1 entspricht den Pferden auf der Weide. */
+/**
+ * Pferd von der Seite, Blick nach s (1 rechts, -1 links). Widerrist bei 3,3 Einheiten mal k,
+ * Kopf etwa zwei Fünftel davon, Beine mit Gelenken. o: graze, run, mane, leg
+ */
 export function steed(p, x, y, k, s, coat, o = {}) {
   const at = (pts) => pts.map(([a, b]) => [x + a * s * k, y + b * k]);
-  const mane = o.mane ?? T.INK, run = o.run ? 0.8 : 0;
+  const mane = o.mane ?? T.INK, r = o.run ? 1 : 0;
+  const leg = (tone, a, knee, hoof, lift = 0) => {
+    const pts = at([[a, -2.3], [a + knee, -1.15 - lift * 0.4], [a + hoof, -lift]]);
+    line(p, 0, T.BARK_D, pts, 0.42 * k, 0.2 * k); // dünne dunkle Kontur, damit helle Beine tragen
+    line(p, 1, tone, pts, 0.26 * k, 0.1 * k);
+  };
+  p.group(); // abgewandte Beine
+  leg(o.leg ?? T.BARK_D, -1.5, -0.3 + r * 0.5, 0.05 + r * 1.1); leg(o.leg ?? T.BARK_D, 1.35, 0.1 - r * 0.2, -0.05 - r * 1);
   p.group();
-  [-1.9, -1.2, 1.3, 2].forEach((a, i) => line(p, 0, o.leg ?? T.BARK_D, at([[a, -1.8], [a + 0.1 + (i % 2 ? run : -run) * 0.4, -0.9], [a + (i % 2 ? run : -run), 0]]), 0.42 * k, 0.26 * k));
-  p.group();
-  shape(p, 0, coat, chaikin(at([[-2.6, -3], [-1, -3.4], [1, -3.2], [2.4, -3.3], [2.5, -1.9], [0.6, -1.5], [-1.4, -1.5], [-2.6, -2]]), 2), 0.2);
-  const neck = o.graze ? [[1.8, -3.1], [3.4, -2], [4.2, -0.5], [3.7, -0.1], [3.1, -0.8], [1.9, -1.9]] : [[1.6, -3], [2.6, -5], [3.4, -5.4], [4.5, -4.4], [4.2, -4], [3.2, -4.2], [2.5, -2]];
-  shape(p, 0, coat, chaikin(at(neck), 1), 0.2);
-  line(p, 2, mane, at(o.graze ? [[1.9, -3.2], [3.4, -2.2], [4, -1]] : [[1.4, -3.3], [2.4, -5], [3.2, -5.5]]), 0.5 * k, 0.2 * k);
-  line(p, 2, mane, at([[-2.5, -3], [-3.3, -2.4 - run], [-3.4 - run, -1]]), 0.6 * k, 0.12 * k);
+  leg(o.leg ?? coat, -2, -0.42 - r * 0.5, -0.1 - r * 1.2); leg(o.leg ?? coat, 1.8, 0.12 + r * 0.8, 0.02 + r * 1.3, r * 0.5);
+  shape(p, 2, coat, chaikin(at([[-2.4, -3.05], [-1.6, -3.35], [-0.3, -3.02], [1, -3.34], [2, -3], [2.3, -2.4], [1.7, -1.95], [0.4, -1.9], [-1, -2.05], [-2, -2], [-2.5, -2.5]]), 2), 0.12);
+  p.add(4, T.SHADOW, chaikin(at([[-2.1, -2.2], [-0.6, -2.35], [1.4, -2.25], [2.2, -2.45], [1.7, -1.95], [0.4, -1.9], [-1, -2.05], [-2, -2]]), 1));
+  const neck = o.graze
+    ? [[1.1, -3.3], [2.4, -2.85], [3.15, -1.7], [2.85, -1.35], [2.3, -2], [1.5, -2.3]]
+    : [[0.9, -3.3], [1.9, -4.15], [2.75, -4.72], [3.1, -4.5], [2.75, -3.75], [2.35, -2.6]];
+  shape(p, 3, coat, chaikin(at(neck), 1), 0.12);
+  const head = o.graze
+    ? [[2.75, -1.8], [3.2, -1.75], [3.55, -0.75], [3.5, -0.2], [3.15, -0.15], [2.8, -1]]
+    : [[2.65, -4.68], [3.1, -4.76], [3.55, -4.3], [4.05, -3.72], [3.88, -3.44], [3.55, -3.56], [2.95, -4.1]];
+  shape(p, 5, coat, chaikin(at(head), 1), 0.1);
+  const ear = o.graze ? [[2.8, -1.75], [2.62, -2.2], [3.05, -1.85]] : [[2.68, -4.65], [2.72, -5.14], [2.98, -4.74]];
+  shape(p, 6, coat, at(ear), 0.08);
+  line(p, 7, mane, at(o.graze ? [[1.3, -3.35], [2.45, -2.95], [3.1, -1.85]] : [[1.05, -3.36], [1.9, -4.24 - r * 0.15], [2.72, -4.82]]), 0.34 * k, 0.12 * k);
+  line(p, 0, mane, at([[-2.3, -3], [-2.95 - r * 0.6, -2.55], [-3.05 - r * 1.1, -1.15 - r * 1.2]]), 0.52 * k, 0.08 * k);
 }
 
-/** Reiter mit Speer und Mantel. */
+/** Reiter mit Speer und Helm oder Kapuze, der Mantel liegt auf der Kruppe. */
 export function rider(p, x, y, k, s, coat, cloak, o = {}) {
   steed(p, x, y, k, s, coat, o);
-  folk(p, x - 0.2 * s * k, y - 2.7 * k, k * 0.95, cloak, { sit: true, spear: o.spear, hood: o.hood });
+  p.group();
+  shape(p, 0, cloak, [[x - 0.1 * s * k, y - 4.4 * k], [x - 1.7 * s * k, y - 3.4 * k], [x - 2.2 * s * k, y - 2.5 * k], [x - 0.9 * s * k, y - 2.9 * k]], 0.08);
+  folk(p, x - 0.1 * s * k, y - 3.1 * k, k * 0.95, cloak, { sit: true, spear: o.spear, hood: o.hood, helm: o.helm ?? (o.hood === undefined ? T.STONE_L : undefined) });
+}
+
+/** Der alte Grenzstein Gondors mit drei Kerben, schief und halb versunken: das Leitmotiv des Bereichs. */
+export function oldStone(p, x, y, k = 1, lean = 0.3) {
+  const q = (dx, dy) => [x + (dx - dy * lean * 0.3) * k, y + dy * k];
+  p.group();
+  shape(p, 0, T.STONE_L, [q(-0.55, 0.1), q(-0.5, -1.7), q(-0.2, -2.15), q(0.25, -2.05), q(0.5, -1.55), q(0.55, 0.1)], 0.12);
+  p.add(2, T.ROCK_D, [q(0.14, -2.06), q(0.25, -2.05), q(0.5, -1.55), q(0.55, 0.1), q(0.16, 0.1)]);
+  for (const h of [-1.55, -1.15, -0.75]) line(p, 3, T.INK, [q(-0.34, h), q(0.08, h - 0.06)], 0.1 * k);
+  p.add(4, T.MOSS, [q(-0.7, 0.2), q(-0.5, -0.5), q(-0.1, -0.2), q(0.3, -0.4), q(0.6, 0.2)]);
 }
 
 /** Planwagen oder offener Karren, Deichsel nach s. */

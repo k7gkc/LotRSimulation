@@ -32,7 +32,7 @@ export const ROHAN = [
     canon: "film", source: "Film „Die zwei Türme“", draw: R.refugees,
   },
   {
-    id: "gondor-furten-grab", x: 3556, y: 1600, stage: 2, scale: 0.8, up: 12, down: 3, half: 10, clear: true, days: [164, 100000],
+    id: "gondor-furten-grab", x: 3556, y: 1600, stage: 2, scale: 0.8, up: 11.5, down: 3.5, half: 11.5, clear: true, days: [164, 100000],
     name_de: "Das Grab an den Furten", name_en: "The Mound at the Fords",
     text_de: "Hier liegen die Reiter, die die Furten des Isen hielten. Gandalf ließ sie bestatten: ein Hügel im Ring weißer Steine, bestückt mit Speeren.",
     text_en: "Here lie the riders who held the Fords of Isen. Gandalf had them buried under a mound ringed with white stones and set with spears.",
@@ -60,7 +60,7 @@ export const ROHAN = [
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 8", draw: R.deathDown,
   },
   {
-    id: "gondor-simbelmyne", x: 3720, y: 1686, stage: 3, scale: 0.75, up: 8, down: 3, half: 10, clear: true, days: [162, 100000],
+    id: "gondor-neues-grab", x: 3720, y: 1686, stage: 3, scale: 0.75, up: 8, down: 3, half: 10, clear: true, days: [162, 100000],
     name_de: "Ein frisches Grab", name_en: "A New Barrow",
     text_de: "Simbelmynë blüht schon am Hügel des Königssohns. Théoden steht davor, Gandalf wartet schweigend neben ihm. Diese Szene stammt aus dem Film.",
     text_en: "Simbelmynë already blooms on the mound of the king's son. Théoden stands before it while Gandalf waits in silence. This scene comes from the film.",
@@ -69,8 +69,8 @@ export const ROHAN = [
   {
     id: "gondor-quellhall", x: 3644, y: 1568, stage: 3, scale: 0.75, up: 15, down: 4, half: 16, clear: true,
     name_de: "Quellhall", name_en: "Wellinghall",
-    text_de: "Baumbarts Haus: Stämme als Pfosten, Kronen als Dach, eine Quelle und große Krüge, die im Dunkeln leuchten. Von hier ziehen die Ents aus, um den Isen zu stauen.",
-    text_en: "Treebeard's house: trunks for posts, boughs for a roof, a spring and great jars that glow in the dark. From here the Ents march out to dam the Isen.",
+    text_de: "Baumbarts Haus: Stämme als Pfosten, Kronen als Dach, eine Quelle und große Krüge, die im Dunkeln leuchten. Von hier ziehen die Ents zum Isen und stauen ihn.",
+    text_en: "Treebeard's house: trunks for posts, boughs for a roof, a spring and great jars that glow in the dark. From here the Ents march to dam the Isen.",
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 4", draw: R.wellingHall,
   },
   {
@@ -100,5 +100,26 @@ export const ROHAN = [
     text_de: "Hinter der Klamm öffnen sich Hallen voller Kristalle und stiller Seen. Ein Zwerg schwärmt davon und will einen Elben überreden, sie anzusehen.",
     text_en: "Behind the Deep lie halls full of crystals and silent pools. A Dwarf speaks of them with longing and means to persuade an Elf to see them.",
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 8", draw: R.glitterCaves,
+  },
+  {
+    id: "gondor-waffen", x: 3652, y: 1686, stage: 4, scale: 0.65, up: 9, down: 2, half: 8, clear: true, place: "Edoras", days: [161, 163],
+    name_de: "Waffen vor der Tür", name_en: "Arms at the Door",
+    text_de: "Wer die Goldene Halle betritt, lässt die Waffen draußen. Auch ein Schwert, das einst zerbrochen war, muss hier warten.",
+    text_en: "Whoever enters the Golden Hall leaves his weapons outside. Even a sword that was once broken must wait here.",
+    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 6", draw: R.weaponRack,
+  },
+  {
+    id: "gondor-eowyn", x: 3686, y: 1680, stage: 3, scale: 0.7, up: 11, down: 2, half: 9, clear: true, place: "Edoras", days: [162, 166],
+    name_de: "Die Herrin vor der Halle", name_en: "The Lady before the Hall",
+    text_de: "In Weiß steht Éowyn neben dem Banner und sieht den Reitern nach. Ihr ist aufgetragen, das Volk zu hüten, während andere in den Kampf ziehen.",
+    text_en: "Éowyn stands in white beside the banner and watches the riders go. Hers is the charge to guard the people while others ride to war.",
+    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 6", draw: R.shieldmaiden,
+  },
+  {
+    id: "gondor-koppel", x: 3655, y: 1678, stage: 3, scale: 0.6, up: 8, down: 3, half: 11, clear: true, place: "Edoras",
+    name_de: "Die Fohlenkoppel", name_en: "The Foaling Paddock",
+    text_de: "Unter der Stadt grasen die Stuten mit ihren Fohlen. Hier lernt ein Kind der Mark früher reiten als schreiben.",
+    text_en: "Below the town the mares graze with their foals. Here a child of the Mark learns to ride long before anything else.",
+    canon: "frei", source: "Frei ergänzt: Pferdezucht der Rohirrim", draw: R.foalPen,
   },
 ];

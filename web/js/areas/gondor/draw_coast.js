@@ -2,7 +2,7 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { boat, cliff, domeRing, line, oval, rect, rubble, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
-import { blossoms, folk, mound } from "./figures.js";
+import { blossoms, folk, mound, oldStone } from "./figures.js";
 
 /** Galeere der Korsaren von der Seite, Bug nach links (s = -1) oder rechts. */
 function galley(p, x, y, k, s) {
@@ -15,7 +15,7 @@ function galley(p, x, y, k, s) {
   p.add(2, T.TOWER_D, w([[-5.4, -0.6], [4.8, -0.6], [4, 0.5], [-3.8, 0.5]]));
   p.add(3, T.ROOF_R, w([[-5, -1.5], [4.6, -1.4], [4.5, -1], [-4.9, -1.1]]));
   shape(p, 2, T.TOWER_M, w([[-6.4, -3.4], [-6.8, -4.6], [-4.4, -4.4], [-4.2, -1.8]]), 0.18); // Heckaufbau
-  for (const d of [-6, -5]) p.add(4, T.WINDOW, oval(...q(d, -3.3), 0.3 * k, 0.34 * k, 7)); // Hecklichter, nachts zu sehen
+  p.add(4, T.WINDOW, rect(...q(-5.9, -3.7), ...q(-5.3, -3))); // Hecklicht, nachts zu sehen
   p.group();
   line(p, 0, T.BARK_D, w([[0, -1.6], [0, -11.4]]), 0.45 * k);
   line(p, 1, T.BARK_D, w([[-4, -9.8], [4.2, -10.2]]), 0.3 * k);
@@ -70,6 +70,7 @@ export function seaTower(p) {
   line(p, 4, T.INK, [[0, -22.6], [0, -24.2]], 0.16); p.add(5, T.ROOF_B, [[0, -24.2], [2.6, -23.6], [0, -23]]);
   p.group(); for (let i = 0; i < 9; i++) p.add(0, T.FOAM, blob(-6.6 + i * 1.6, 1.8 + p.rng() * 0.8, 1, 0.34, 8, p.rng, 0.2));
   for (const [x, y] of [[-6, -13], [5, -17], [7, -11]]) line(p, 1, T.WHITE, [[x - 1, y - 0.3], [x, y + 0.2], [x + 1, y - 0.3]], 0.26, 0.1);
+  oldStone(p, -9, 2, 0.8, 0.3);
 }
 
 /** Pfahlhütten der Fischer im Mündungsgebiet, mit Netzen zum Trocknen und einem Kahn. */
@@ -91,6 +92,7 @@ export function stiltHuts(p) {
   for (let i = 1; i < 7; i++) line(p, 1, T.HATCH, [[-3 + i * 0.49, -3.3], [-3 + i * 0.49, -0.6]], 0.08);
   boat(p, 9, 1.6, 0.5);
   p.group(); for (let i = 0; i < 26; i++) { const x = (i < 13 ? -12.6 : 9.6) + (i % 13) * 0.25, y = 0.6 + p.rng() * 1.6; line(p, 0, i % 3 ? T.MOSS : T.THATCH, [[x, y], [x + p.rng() - 0.5, y - 1.6 - p.rng()]], 0.2, 0.06); }
+  oldStone(p, -12, 3, 0.9, 0.3);
 }
 
 /** Ganggrab der Drúedain: niedrige Steinplatten, davor ein hockender Steinwächter. */
@@ -132,6 +134,7 @@ export function lorienBoats(p) {
   p.group(); line(p, 0, T.BARK_L, [[-8, 2], [-3.4, 2.6]], 0.3); shape(p, 1, T.BARK_L, oval(-8.4, 1.95, 0.9, 0.34, 9), 0.12);
   for (const x of [-9, -7.6]) { p.group(); shape(p, 0, T.LEAF_D, blob(x, -1, 0.9, 1.1, 8, p.rng, 0.2), 0.16); }
   tufts(p, -3, 2.6, 8, 1.6);
+  oldStone(p, -11, 1.6, 1, 0.3);
 }
 
 /** Boromirs Boot treibt still auf dem Strom, ein blasses Licht liegt darauf. */
@@ -167,7 +170,7 @@ export function shadowHost(p) {
     p.group();
     p.add(0, T.GHOST, chaikin([[x - 1.1 * k, y], [x - 0.7 * k, y - 2.6 * k], [x, y - 3.3 * k], [x + 0.7 * k, y - 2.6 * k], [x + 1.1 * k, y], [x + 0.3 * k, y - 0.6 * k], [x - 0.4 * k, y + 0.2]], 1), fx({ a: 0.7, soft: true }));
     p.add(1, T.GHOST, oval(x, y - 3.5 * k, 0.46 * k, 0.52 * k, 8));
-    for (const d of [-0.16, 0.16]) p.add(2, T.INK, oval(x + d * k, y - 3.5 * k, 0.09, 0.11, 5));
+    p.add(2, T.SHADOW, [[x - 0.32 * k, y - 3.72 * k], [x + 0.34 * k, y - 3.72 * k], [x + 0.2 * k, y - 3.2 * k], [x - 0.2 * k, y - 3.2 * k]]);
     line(p, 2, T.GHOST_D, [[x + 0.9 * k, y - 0.2], [x + 0.9 * k, y - 5 * k]], 0.2);
   };
   for (const [x, y, k] of [[-7.6, -2.6, 0.75], [-4.4, -4, 0.7], [4.6, -3.8, 0.72], [7.8, -2.4, 0.76], [-10, 0.4, 0.95], [-5.6, 1.6, 1.05], [5.2, 1.8, 1], [9.8, 0.2, 0.9]]) shade(x, y, k);
