@@ -13,6 +13,7 @@
  */
 
 import { dataToLngLat } from "./proj.js";
+import { rangeAt } from "./ranges.js";
 
 // ---------------------------------------------------------------------------------------------- Töne
 export const TONE = Object.freeze({
@@ -310,9 +311,9 @@ function mountainKindFromSprite(sprite) {
 }
 
 export function buildPeak(sink, subBase, o, rng) {
-  const K = MTN_KINDS[o.kind];
-  const { px, topY, baseY, hw } = o;
-  const H = baseY - topY;
+  const K = { ...MTN_KINDS[o.kind], ...o.style };
+  const { px, baseY } = o;
+  const hw = o.hw * (K.slim ?? 1), H = (baseY - o.topY) * (K.tall ?? 1), topY = baseY - H;
   const acc = footed(sink, baseY + hw * 0.16, hw * 0.16 + H * 0.2);
   const rough = K.rough * (o.rough || 1);
   const mord = K.tones === "mordor";
@@ -320,6 +321,7 @@ export function buildPeak(sink, subBase, o, rng) {
     rock: [TONE.ROCK_M, TONE.ROCK_D, TONE.ROCK_L],
     grim: [TONE.ROCK_D, TONE.MORD_M, TONE.ROCK_M],
     mordor: [TONE.MORD_M, TONE.MORD_D, TONE.MORD_M],
+    ash: [TONE.ASH, TONE.MORD_M, TONE.STONE],
   }[K.tones];
 
   // Flanken
@@ -334,7 +336,7 @@ export function buildPeak(sink, subBase, o, rng) {
     if (K.ledges && i % 2 === 0) y += H * 0.05 * (rng() - 0.2);
     L.push([x, y]);
   }
-  const peak = [px + (rng() - 0.5) * hw * 0.12, topY];
+  const peak = [px + (rng() - 0.5) * hw * 0.12 + hw * (K.lean ?? 0), topY];
   L.push(peak);
   let R = [];
   for (let i = nR; i >= 1; i--) {
@@ -347,6 +349,7 @@ export function buildPeak(sink, subBase, o, rng) {
   }
   const footR = [px + hwR, baseY];
   if (K.round) {
+    if (K.dome) L.splice(-1, 1, [peak[0] - hw * K.dome, topY + H * 0.07], [peak[0] - hw * K.dome * 0.2, topY], [peak[0] + hw * K.dome * 0.8, topY + H * 0.05]);
     const line = chaikin(L.concat(R, [footR]), 2, false).slice(0, -1);
     let top = 0;
     line.forEach((p, i) => { if (p[1] < line[top][1]) top = i; });
@@ -420,7 +423,7 @@ export function buildPeak(sink, subBase, o, rng) {
 
   // Schneekappe
   if (K.snow) {
-    const yS = topY + H * (0.30 + rng() * 0.14);
+    const yS = topY + H * ((K.snowLine ?? 0.30) + rng() * 0.14);
     const xl = xAtY(L, yS), xr = xAtY([peak].concat(R), yS);
     const teeth = [];
     const nT = 4 + ((rng() * 3) | 0);
@@ -441,6 +444,16 @@ export function buildPeak(sink, subBase, o, rng) {
     const termAbove = term.filter((p) => p[1] < yS).reverse();
     sRing.push(...termAbove);
     acc.add(subBase + 5, TONE.SNOW_S, sRing);
+  }
+
+  // Gesteinsschichten: leicht geneigte Bänder von Flanke zu Flanke, in der Mitte unterbrochen
+  for (let i = 0; i < (K.bands ?? 0); i++) {
+    const yb = topY + H * (0.3 + (0.52 * (i + 0.5)) / K.bands + (rng() - 0.5) * 0.05), tilt = H * 0.05;
+    const xl = xAtY(L, yb), xr = xAtY([peak].concat(R, [footR]), yb), gap = 0.3 + rng() * 0.4;
+    for (const [a, b] of [[0.05, gap - 0.06], [gap + 0.06, 0.95]]) {
+      const at = (f, d = 0) => [lerp(xl, xr, f), yb + tilt * (f - 0.5) + d];
+      acc.add(subBase + 6, TONE.HATCH, ribbon([at(a), at((a + b) / 2, H * 0.012), at(b)], hw * 0.03, hw * 0.05));
+    }
   }
 
   // Lava-Risse für Mordor-Gebirge
@@ -472,15 +485,16 @@ export const MTN_FOOT = 0.44; // Abstand Mitte bis Fuß, Anteil der Höhe
 function buildMountain(acc, obj, rng) {
   const kind = obj.big && obj.sprite.startsWith("mtn_crag") ? "grim" : mountainKindFromSprite(obj.sprite); // Dwimorberg
   const { x: cx, y: cy, w, h } = obj;
+  const style = obj.big ? undefined : rangeAt(cx, cy)?.style;
   const baseY = cy + h * MTN_FOOT;
   const H = h * 0.9;
   const nPk = obj.big ? 3 : 1 + (rng() < 0.55 ? 1 : 0) + (rng() < 0.22 ? 1 : 0);
-  const main = { kind, px: cx + (rng() - 0.5) * w * 0.14, topY: baseY - H * (0.92 + rng() * 0.08), baseY, hw: w * (0.34 + rng() * 0.08), rough: 1 };
+  const main = { kind, style, px: cx + (rng() - 0.5) * w * 0.14, topY: baseY - H * (0.92 + rng() * 0.08), baseY, hw: w * (0.34 + rng() * 0.08), rough: 1 };
   const side = [];
   for (let i = 1; i < nPk; i++) {
     const dir = i % 2 ? -1 : 1;
     side.push({
-      kind, px: main.px + dir * w * (0.22 + rng() * 0.14), topY: baseY - H * (0.46 + rng() * 0.26),
+      kind, style, px: main.px + dir * w * (0.22 + rng() * 0.14), topY: baseY - H * (0.46 + rng() * 0.26),
       baseY: baseY - h * 0.03, hw: main.hw * (0.6 + rng() * 0.2), rough: 1.1,
     });
   }

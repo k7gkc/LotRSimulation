@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.14.0 (2026-12-22) Dichte Wälder in der Nähe, eigene Formen je Gebirge
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** In hohen Zoomstufen stehen in Waldgegenden zu wenige Bäume, zum Beispiel vor Bruchtal. Gebirge sollen je Region eigene Merkmale haben, angelehnt an Tolkien.
+- **Warum:** Der Export setzt Bäume weit auseinander, damit die Übersicht ruhig bleibt. Alle Gebirge nutzten dieselben Grundformen. Beides betrifft alle Bereiche und wird deshalb gemeinsam gelöst.
+- **Änderung:**
+  - `web/js/hires_forest.js` (neu): Ab 4,5× und ab 6,5× wachsen Bäume nach, aber nur wo schon Wald steht. Sie weichen Wasser, Straßen, Orten, Entdeckungen und Streu-Elementen aus. Kein neuer Export nötig.
+  - `web/js/ranges.js` (neu): elf Gebirge mit eigenem Stil, zum Beispiel breite geschichtete Kuppen in den Blauen Bergen, schiefe dunkle Zähne in Angmar, steile Türme über Moria, geneigte Bruchkanten in den Grauen Bergen, helle Schneeflächen im Weißen Gebirge. `buildPeak` in `hires_art.js` kennt dafür Neigung, Schneegrenze und Gesteinsschichten.
+  - Regeln für die Bereiche: Walddichte und Bergformen sind gemeinsam.
+- **Quellen:** Farbe und Charakter sind an Tolkien angelehnt (Zwerge in den Blauen Bergen, Drachen in den Grauen Bergen, roter Caradhras, weiße Gipfel in Gondor). Die genauen Formen sind frei gestaltet.
+- **Geprüft:** Karte in Farbe an zwölf Stellen, je eine in Papier und Nacht. `tools/pruefen.py --skip-bilder --no-record`: 4 von 4 bestanden. Nicht geprüft: iPad.
+- **Leistung:** Die Karte ist beim Start etwa 0,5 s später bereit (3,4 statt 2,9 s). Ein neuer Ausschnitt braucht im Hintergrund etwa anderthalb- bis zweimal so lange, meist unter 0,25 s, einmal 0,33 s.
+- **Offen:** Leistung auf schwächeren Geräten.
+
 ## v2.13.0 (2026-12-22) Karte in vier Bereiche geteilt, Entdeckungen beim Hineinzoomen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
