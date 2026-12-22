@@ -26,7 +26,7 @@
 <script type="module">
 import { AREAS } from "./js/areas/list.js";
 import { DETAILS, PLACES_BY_AREA, SCATTER } from "./js/areas/index.js";
-import { checkArea } from "./js/areas/check.js";
+import { checkArea, checkCover } from "./js/areas/check.js";
 import { drawDetail, loadGround, STAGE_ZOOM } from "./js/hires_details.js";
 import { drawPlace, isPlace, placeBox } from "./js/hires_places.js";
 import { lngLatToData } from "./js/proj.js";
@@ -53,6 +53,22 @@ function paint(canvas, parts, box, style, row) {
   }
 }
 
+/** Fragt den Zeichen-Prozess der Karte, was die Entdeckungen verdeckt. */
+function askCover() {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker("./js/hires_worker.js", { type: "module" });
+    worker.onerror = (e) => reject(new Error(e.message || "Zeichen-Prozess startet nicht"));
+    worker.onmessage = ({ data }) => {
+      if (data.type === "error") reject(new Error(data.message));
+      if (data.type !== "cover") return;
+      worker.terminate();
+      resolve(data.rows);
+    };
+    worker.postMessage({ type: "init", origin: location.origin });
+    worker.postMessage({ type: "cover" });
+  });
+}
+
 function card(title, lines, parts, box, row) {
   const el = document.createElement("article"), strip = document.createElement("div");
   strip.className = "row";
@@ -71,8 +87,14 @@ try {
   });
   const { errors, warnings, count, seed } = checkArea(area, all, ground);
   if (rowCount() > 255) errors.push(`zu viele Gegenden: ${rowCount() / 4}, höchstens 63`);
-  report.textContent = [`Bereich: ${area}`, Object.entries(count).map(([k, v]) => `${k}: ${v}`).join(", "), `Fehler: ${errors.length}`, ...errors.map((e) => `  ${e}`),
-    `Hinweise: ${warnings.length}`, ...warnings.map((e) => `  ${e}`), ground ? "" : "ground.bin fehlt: Lage auf Land oder Wasser nicht geprüft"].join("\n").trim();
+  const show = (note) => { report.textContent = [`Bereich: ${area}`, Object.entries(count).map(([k, v]) => `${k}: ${v}`).join(", "), `Fehler: ${errors.length}`, ...errors.map((e) => `  ${e}`),
+    `Hinweise: ${warnings.length}`, ...warnings.map((e) => `  ${e}`), ground ? "" : "ground.bin fehlt: Lage auf Land oder Wasser nicht geprüft", note].join("\n").trim(); };
+  show("Sichtbarkeit auf der Karte: läuft …");
+  askCover().then((rows) => {
+    const c = checkCover(area, rows);
+    errors.push(...c.errors); warnings.push(...c.warnings);
+    show("Sichtbarkeit auf der Karte: geprüft");
+  }).catch((err) => { errors.push(`Sichtbarkeit nicht geprüft: ${err.message}`); show(""); });
   for (const d of [...DETAILS, ...SCATTER].filter((q) => q.area === area)) {
     const [x, y] = d.shapes ? d.shapes[0] : [d.x, d.y];
     card(d.name_de || d.id, [d.text_de || "Streu-Element", `ab ${STAGE_ZOOM[d.stage - 1]}×, ${d.source || "ohne Info-Karte"}`], drawDetail(d, seed(d), 1), [-d.half, -d.up, d.half, d.down ?? 0], rowAt(x, y));

@@ -66,7 +66,7 @@ Nur diese beiden Ordner: `web/js/areas/<bereich>/` und `bereiche/<nr>-<bereich>/
 
 ## 7. Prüfen
 
-- Schaukasten: `/bereich.html?area=<bereich>`. „Fehler“ muss 0 sein. Jeden Hinweis beheben oder im Protokoll begründen.
+- Schaukasten: `/bereich.html?area=<bereich>`. „Fehler“ muss 0 sein. Jeden Hinweis beheben oder im Protokoll begründen. Nach einigen Sekunden meldet er auch, welche Entdeckungen auf der Karte verdeckt sind. Warten, bis dort „Sichtbarkeit auf der Karte: geprüft“ steht.
 - `../.venv/bin/python tools/bereiche.py pruefen <bereich>` muss ohne Probleme durchlaufen.
 - Auf der Karte: jede Entdeckung einmal selbst ansehen und anklicken. Stufe beim Hineinzoomen beobachten, nichts darf springen.
 - Browser-Konsole ohne neue Fehler.

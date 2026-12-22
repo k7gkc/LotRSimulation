@@ -41,6 +41,16 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.15.0 (2026-12-22) Schaukasten meldet verdeckte Entdeckungen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Der Schaukasten soll melden, wenn eine Entdeckung auf der Karte verdeckt ist.
+- **Warum:** Im Bereich Rhovanion waren mehrere Entdeckungen hinter Bergen verschwunden, der Schaukasten meldete trotzdem 0 Fehler.
+- **Änderung:** Neu ist `web/js/hires_cover.js`. Es rechnet mit den gezeichneten Flächen aus, welcher Anteil einer Entdeckung zu sehen ist und was sie verdeckt. `hires_worker.js` beantwortet die Anfrage, `areas/check.js` bewertet: unter 25 % Fehler, unter 60 % Hinweis. Liegt die Entdeckung mit `place` absichtlich in einem Ort, bleibt es ein Hinweis. Die normale Karte rechnet nichts zusätzlich. Regeln und `web/js/areas/README.md` ergänzt.
+- **Geprüft:** In einer Kopie mit den Daten der Bereiche 1 und 2. Rhovanion (Stand d8a1860): 9 Fehler, 7 Hinweise, die von Hand gefundenen verdeckten Motive sind alle dabei. Eriador (Stand bf85e54): 0 Fehler, 6 Hinweise. Bereiche 3 und 4 ohne Befund. Karte an vier Stellen ohne Fehler, `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+- **Verworfen:** Entdeckungen mit `place` über den Ort zu zeichnen. Dann schwebten Motive in der Luft oder standen doppelt da.
+- **Offen:** Beschriftungen, Figuren, Lagersymbole und Wege zählen nicht als verdeckend. Gerechnet wird für ganz hineingezoomt. Die Bereichs-Ordner haben die Prüfung noch nicht.
+
 ## v2.14.1 (2026-12-22) Elbensiedlungen statt Bauernhäuser in Lórien und im Düsterwald
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

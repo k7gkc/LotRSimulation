@@ -20,6 +20,20 @@ function measure(d, v) {
   return { parts, points: pts.length, bad: pts.some((q) => !Number.isFinite(q[0] + q[1])), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
 }
 
+const HIDDEN = 0.25, PARTLY = 0.6; // sichtbarer Anteil: darunter Fehler, darunter Hinweis
+
+/** rows: Ergebnis der Karte ({ id, seen, by, place }), siehe hires_cover.js. */
+export function checkCover(area, rows) {
+  const errors = [], warnings = [], mine = new Map(DETAILS.filter((d) => d.area === area).map((d) => [d.id, d]));
+  for (const { id, seen, by, place } of rows) {
+    if (!mine.has(id) || seen >= PARTLY) continue;
+    const text = `${id}: nur zu ${Math.round(seen * 100)} % zu sehen, verdeckt vor allem durch ${by}. `;
+    if (place && place === mine.get(id).place) warnings.push(`${text}Neben den Ort stellen oder in places.js in den Ort zeichnen`); // Orte liegen immer oben
+    else (seen < HIDDEN ? errors : warnings).push(`${text}Verschieben`);
+  }
+  return { errors, warnings };
+}
+
 /** places: [{ name, box }] der benannten Orte, ground(x, y) aus loadGround. Rückgabe: { errors, warnings, count }. */
 export function checkArea(area, places, ground) {
   const errors = [], warnings = [];
