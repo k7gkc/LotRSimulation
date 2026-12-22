@@ -32,7 +32,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 4", draw: G.grond,
   },
   {
-    id: "gondor-rammas", x: 4102, y: 1848, stage: 2, scale: 0.55, up: 11, down: 3, half: 18, on: "any", clear: true,
+    id: "gondor-rammas", x: 4102, y: 1840, stage: 2, scale: 0.55, up: 11, down: 3, half: 18, on: "any", clear: true,
     name_de: "Die Mauer Rammas Echor", name_en: "The Rammas Echor",
     text_de: "Eine lange Mauer umschließt die Felder des Pelennor. Gondors Männer haben sie ausgebessert, doch gegen ein Heer aus Mordor wird sie nicht halten.",
     text_en: "A long wall encircles the fields of the Pelennor. The men of Gondor have repaired it, but it will not hold against a host from Mordor.",
@@ -116,7 +116,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 2", draw: G.baldor,
   },
   {
-    id: "gondor-setzling", x: 4072, y: 1898, stage: 4, scale: 0.75, up: 7, down: 2, half: 5, clear: true, place: "Minas Tirith",
+    id: "gondor-setzling", x: 4080, y: 1896, stage: 4, scale: 0.75, up: 7, down: 2, half: 5, clear: true, place: "Minas Tirith",
     name_de: "Ein Reis im Schnee", name_en: "A Sapling in the Snow",
     text_de: "Hoch am Hang, wo niemand sucht, wächst ein junges Bäumchen mit weißer Blüte. Sein Ahn steht verdorrt am Brunnen der Veste.",
     text_en: "High on the slope where no one looks, a young tree bears a white blossom. Its forebear stands withered by the citadel fountain.",

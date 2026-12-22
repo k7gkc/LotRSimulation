@@ -7,7 +7,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. 23:22 | 22.12. 23:30 | Plan und Probe |
-| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:15 | Ausbau, Stil-Umbau, Prüfung |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:19 | Ausbau, Stil-Umbau, Prüfung |
 
 ## Plan
 
@@ -95,7 +95,7 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 
 | Geheimnis | Ort (Daten-Pixel) | Versteck |
 |---|---|---|
-| Reis des Weißen Baums im Schnee | 4072, 1898 | am Hang über Minas Tirith |
+| Reis des Weißen Baums im Schnee | 4080, 1896 | am Hang über Minas Tirith |
 | Ein Drúedain sieht zu | 4058, 1836 | zwischen Bäumen im Drúadan-Wald |
 | Gollum mit Fisch (Tag 167 bis 169) | 4177, 1816 | in Ithilien, nur im Zeitfenster |
 
@@ -108,6 +108,8 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 - Vermutlich anders als andere: mehr Spuren und Überreste, weniger Figuren in Aktion, ein wiederkehrender Stein statt wiederkehrender Zierformen.
 
 **Übernahme von `ck3-karte` v2.19.0 (23.12., auf Wunsch des Nutzers).** Stilleitfaden, gemeinsame Figuren und die neuen Bergformen übernommen; die eigenen Dörfer (`SMALL`) sind jetzt auf der Karte. Konflikt nur in `places.js` beim Argonath. Meine alte Fassung wirkte neben der neuen Basis klotzig, deshalb neu gezeichnet: schlanke Könige, beide heben wie im Buch die linke Hand. Der Nutzer meldete während der Übernahme, dass Minas Tirith nicht mehr zur Bergkette passt und rechts dahinter ein Berg steht: Mindolluin neu in der Form des Weißen Gebirges gezeichnet, nur noch westlich, mit Ausläufer bis an die Kette. Dafür verschoben: Weißer Baum (vor dem Berg, südwestlich), Roter Pfeil (südlich der Stadt), Púkel-Männer (waren seit den neuen Bergen halb verdeckt, jetzt am Weg unter Edoras).
+
+**Übernahme von `ck3-karte` v2.20.0 (23.12., auf Wunsch des Nutzers).** Den Merge (`beb2326`) hat die Zusammenführer-Sitzung (Claude Opus 5.6) selbst in diesem Arbeitsordner gemacht, während ich ihn gerade beginnen wollte; er entsprach der angekündigten Auflösung. **Nicht meine Handschrift:** die Pfade der Toten (`ghostGate`) und die Gipfel von Helms Klamm stammen aus der Grundlage. Von mir danach: Schaukasten, Rammas Echor etwas nach Norden, Reis des Weißen Baums auf 4080, 1896 (war zu 59 % verdeckt); Minas Tirith, Pfade der Toten, Helms Klamm und Argonath in Papier angesehen.
 
 ## Entscheidungen
 
@@ -145,7 +147,7 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 |---|---|
 | Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
 | `tools/bereiche.py pruefen gondor` | 0 Probleme |
-| `tools/pruefen.py` | 5 von 5 bestanden, auch nach der Übernahme |
+| `tools/pruefen.py` | 5 von 5 bestanden, auch nach v2.19.0; nach v2.20.0 einmal 4 von 5 (ein Zoom-Bild 71 ms statt höchstens 50), zwei Wiederholungen ohne Prüfbilder 4 von 4 (Höchstwert 18 ms) |
 | Auf der Karte angesehen | alle 49 bei 10× in Papier, Farbe und Nacht als Ausschnitte von 240 × 170 Pixeln; alle 49 öffnen die Info-Karte |
 | Nicht geprüft | Info-Karten auf Englisch; Streu-Elemente nur stichprobenartig angesehen; das Erscheinen der Stufen beim Zoomen nicht als Bewegung; Calembel, Ethring, Linhir nur in Papier bei 8×; nach der Übernahme nur Minas Tirith, Argonath, Edoras mit Umgebung erneut angesehen, die übrigen 49 Fundorte nicht noch einmal mit den neuen Bergen (nur die Sichtbarkeitsprüfung); die eigenen Dörfer nur beiläufig; die Zeichnungen nicht von einer zweiten Person gegen den Stilleitfaden geprüft |
 
