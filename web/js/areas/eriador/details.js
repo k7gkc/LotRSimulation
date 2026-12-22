@@ -820,7 +820,117 @@ function forochelIceFloes(p, v) {
   }
 }
 
-// ---------------------------------------------------------------------------------------------- Streu-Elemente: 8 Sorten
+// ---------------------------------------------------------------------------------------------- Ideenrunde (Probe: 4 Entdeckungen)
+/** Felsinsel Himling: letzter steiler Gipfel Beleriands mit verwitterter Mauerkrone und Brandung. */
+function himlingIsland(p) {
+  const foot = fx({ foot: { y: 1.4, len: 2.6 } });
+  // Weiße Brandungslinien am Fuß (ohne eigenen Teich)
+  for (let i = 0; i < 6; i++) {
+    const wx = -10.5 + i * 4.2, wy = 1.6 + (p.rng() - 0.5) * 0.9;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.5, wy], [wx, wy - 0.25], [wx + 1.5, wy + 0.1]], 0.28, 0.08);
+  }
+  // Schroffer, abgestufter Küstenfelsen
+  p.group();
+  const rock = [[-11.2, 1.4], [-9.2, -4.6], [-5.2, -10.6], [-1.0, -13.2], [3.4, -11.4], [8.2, -6.2], [11.0, 1.4]];
+  p.add(0, T.INK, [[-11.4, 1.4], [-9.4, -4.7], [-5.3, -10.8], [-1.0, -13.4], [3.5, -11.6], [8.4, -6.3], [11.2, 1.4]], foot);
+  p.add(1, T.STONE, rock, foot);
+  p.add(2, T.ROCK_D, [[0.8, -12.6], [3.4, -11.4], [8.2, -6.2], [11.0, 1.4], [1.4, 1.4]], foot);
+  p.add(2, T.STONE_L, [[-9.0, -4.5], [-5.2, -10.6], [-1.2, -12.8], [-3.2, -4.8]], foot);
+  // Verfallene Mauerreste obenauf (Spur der alten Burg Maedhros')
+  p.group();
+  shape(p, 0, T.WHITE_D, [[-4.2, -11.2], [-4.0, -14.8], [-2.2, -15.4], [-1.6, -13.4], [-0.4, -13.8], [0.2, -11.8]], 0.22);
+  shape(p, 0, T.STONE_L, [[1.4, -11.4], [1.8, -14.0], [3.0, -13.6], [3.2, -11.0]], 0.2);
+  p.add(2, T.ROCK_D, [[-2.6, -14.6], [-1.6, -13.4], [-0.4, -13.8], [0.2, -11.8], [-2.2, -11.8]]);
+  // Windschiefe Grasbüschel & zwei kleine Möwen
+  tufts(p, -4.0, -3.5, 3.2, 0.9, T.LEAF_D);
+  for (const [bx, by] of [[-7.6, -14.2], [6.4, -13.4]]) {
+    line(p, 3, T.WHITE, [[bx - 1.2, by + 0.3], [bx - 0.3, by - 0.5], [bx, by], [bx + 0.35, by - 0.5], [bx + 1.2, by + 0.3]], 0.26, 0.08);
+    line(p, 4, T.INK, [[bx - 1.1, by + 0.32], [bx, by + 0.02], [bx + 1.1, by + 0.32]], 0.14, 0.05);
+  }
+}
+
+/** Hafenruine Lond Daer: eingestürzte númenorische Kaimauer, schiefe Slipanlage und Möwen. */
+function londDaerRuin(p) {
+  tufts(p, 0, 1.0, 10.6, 2.0, T.LEAF_Y);
+  // Wellenstriche an der alten Kaimauer
+  for (let i = 0; i < 6; i++) {
+    const wx = -9.5 + i * 3.9, wy = 2.0 + (p.rng() - 0.5) * 0.6;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.4, wy], [wx, wy - 0.2], [wx + 1.3, wy + 0.08]], 0.24, 0.06);
+  }
+  // Eingestürzte helle Kaimauer links & alter Wachtturmstumpf
+  p.group();
+  shape(p, 0, T.STONE_L, [[-11.0, 1.2], [-10.8, -4.8], [-5.2, -5.2], [-3.8, -2.2], [-4.6, 1.2]], 0.24);
+  p.add(2, T.ROCK_D, [[-6.8, -5.0], [-5.2, -5.2], [-3.8, -2.2], [-4.6, 1.2], [-6.6, 1.2]]);
+  shape(p, 0, T.WHITE_D, [[-10.4, -4.8], [-10.0, -9.8], [-7.8, -10.8], [-6.8, -8.4], [-6.6, -4.9]], 0.24);
+  p.add(2, T.ROCK_D, [[-8.2, -10.4], [-6.8, -8.4], [-6.6, -4.9], [-8.0, -4.9]]);
+  // Zerbrochene, schräg ins Wasser fallende hölzerne Slipanlage rechts
+  p.group();
+  for (const x of [-1.2, 2.2, 5.6, 8.8]) shape(p, 0, T.BARK_D, rect(x - 0.28, -2.6 + (x + 1.2) * 0.16, x + 0.28, 1.5), 0.14);
+  shape(p, 1, T.BARK_L, [[-2.0, -2.6], [9.6, -0.4], [9.4, 0.7], [-2.2, -1.5]], 0.2);
+  for (let i = 0; i < 6; i++) line(p, 2, T.HATCH, [[-1.2 + i * 1.8, -2.3 + i * 0.34], [-1.2 + i * 1.8, -1.3 + i * 0.34]], 0.12);
+  // Geröll & alter Poller
+  rubble(p, -2.6, 1.2, 2.6, 5, MAT.stone);
+  shape(p, 2, T.STONE, rect(-6.0, -6.6, -5.2, -4.8), 0.14);
+  for (const [bx, by] of [[2.8, -7.8], [6.6, -6.2]]) {
+    line(p, 3, T.WHITE, [[bx - 1.2, by + 0.25], [bx - 0.3, by - 0.5], [bx, by], [bx + 0.3, by - 0.5], [bx + 1.2, by + 0.25]], 0.26, 0.08);
+    line(p, 4, T.INK, [[bx - 1.1, by + 0.28], [bx, by + 0.02], [bx + 1.1, by + 0.28]], 0.14, 0.05);
+  }
+}
+
+/** Elben-Pilger auf dem Weg nach Westen zu den Turmbergen mit Laternen und Stäben. */
+function elvenPilgrims(p) {
+  tufts(p, 0, 0.8, 7.6, 1.6);
+  // Schwacher staubiger Pfad unter den Wanderern
+  p.add(0, T.EARTH, chaikin([[-8.0, 0.9], [0, 0.4], [8.2, 0.8]], 1), fx({ soft: true, a: 0.6 }));
+  // Drei schlanke Elbengestalten nach links (Westen) gehend
+  const elf = (x, h, cloak, trim, lantern = false) => {
+    p.group();
+    // Umhang / Gewand mit klarer heller/dunkler Trennung für Sepia & Nacht
+    shape(p, 0, cloak, [[x - 1.35, 0.6], [x - 0.75, -h * 0.68], [x - 0.15, -h * 0.82], [x + 0.75, -h * 0.65], [x + 1.35, 0.6]], 0.2);
+    p.add(2, trim, [[x - 1.15, 0.55], [x - 0.68, -h * 0.66], [x - 0.1, -h * 0.78], [x - 0.2, 0.55]]);
+    // Kopf mit Kapuze/Haar
+    shape(p, 2, T.WHITE, oval(x - 0.1, -h * 0.92, 0.62, 0.68, 9), 0.16);
+    p.add(3, T.GOLD_D, oval(x + 0.15, -h * 0.98, 0.42, 0.5, 8));
+    // Langer Wanderstab
+    line(p, 3, T.BARK_L, [[x - 1.1, 0.6], [x - 1.5, -h * 1.15]], 0.22, 0.14);
+    if (lantern) {
+      p.add(3, T.GLOW, oval(x - 1.55, -h * 1.12, 1.35, 1.35, 10));
+      shape(p, 4, T.WINDOW, [[x - 1.55, -h * 1.12 - 0.65], [x - 1.15, -h * 1.12], [x - 1.55, -h * 1.12 + 0.65], [x - 1.95, -h * 1.12]], 0.14);
+    }
+  };
+  elf(-4.6, 6.2, T.ROOF_B, T.WHITE, true);
+  elf(0.2, 6.8, T.WHITE_D, T.WHITE, false);
+  elf(4.8, 5.9, T.ROOF_BD, T.STONE_L, true);
+}
+
+/** Kleine Schafherde im Westviertel mit Trockenmauer, Schäferhund und Hirtenstab. */
+function shireSheepFlock(p) {
+  tufts(p, 0, 1.0, 9.2, 2.0);
+  // Niedrige geschwungene Trockenmauer im Hintergrund
+  p.group();
+  for (let i = 0; i < 9; i++) {
+    const sx = -8.4 + i * 2.1, sy = -1.6 - Math.sin((i / 8) * Math.PI) * 0.6;
+    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, blob(sx, sy, 1.25, 0.72, 6, p.rng, 0.18), 0.16);
+  }
+  p.add(2, T.MOSS, oval(-5.0, -2.0, 1.1, 0.4, 6));
+  p.add(2, T.MOSS, oval(4.4, -1.9, 1.0, 0.36, 6));
+  // Vier wollige Schafe (zwei grasend, zwei schauend)
+  const sheep = (x, y, dir, graze) => {
+    for (const lx of [-0.7, -0.25, 0.35, 0.75]) line(p, 1, T.INK, [[x + lx * dir, y + 0.2], [x + lx * dir, y + 1.15]], 0.24, 0.16);
+    shape(p, 2, T.WHITE, chaikin(blob(x, y - 0.35, 1.45, 0.95, 9, p.rng, 0.14), 1), 0.18);
+    p.add(3, T.WHITE_D, oval(x - 0.3 * dir, y + 0.1, 0.9, 0.38, 7));
+    const hx = x + 1.35 * dir, hy = graze ? y + 0.4 : y - 0.7;
+    shape(p, 3, T.TOWER_D, oval(hx, hy, 0.56, 0.42, 7), 0.14);
+  };
+  sheep(-5.8, 0.6, 1, true);
+  sheep(-2.0, 0.9, 1, false);
+  sheep(1.8, 0.5, -1, true);
+  sheep(5.2, 1.0, -1, false);
+  // Kleiner wachsamer Schäferhund rechts + angelehnter Hirtenstab
+  shape(p, 3, T.BARK_D, chaikin([[6.8, 1.4], [7.2, 0.3], [8.5, 0.4], [9.0, -0.3], [9.4, 0.3], [8.7, 1.4]], 1), 0.14);
+  line(p, 3, T.BARK_L, [[-8.6, 1.2], [-7.6, -4.4]], 0.26, 0.16);
+  line(p, 4, T.BARK_L, [[-7.6, -4.4], [-7.0, -4.9], [-6.6, -4.2]], 0.22, 0.14);
+}
 /** Alter Wald: reine Boden-Akzente (Farne, Mooswurzeln, Stümpfe, Pilze — keine doppelten Waldbäume neben v2.14.0!). */
 function oldForestFloor(p, v) {
   const kind = v % 6;
@@ -1224,6 +1334,35 @@ export const DETAILS = [
     text_de: "Abseits aller Wege ragt in den weiten Ebenen von Minhiriath ein letzter bemooster Stein aus den Tagen des alten Nordreichs.",
     text_en: "Far from any road on the wide plains of Minhiriath stands a lone mossy pillar from the days of the old North-kingdom.",
     canon: "frei", source: "Frei ergänzt als Grenzspur des zerfallenen Teilreichs Cardolan", draw: cardolanMarker,
+  },
+  // --- Ideenrunde (Probe: 4 Entdeckungen) ---
+  {
+    id: "eriador-himling", x: 2370, y: 692, stage: 1, scale: 0.92, up: 16, down: 3, half: 12, clear: true,
+    name_de: "Felsinsel Himling", name_en: "Isle of Himling",
+    text_de: "Einsam ragt die graue Klippeninsel weit draußen im Meer empor — der letzte Gipfel eines versunkenen Landes, gekrönt von verwitterten Mauerresten aus der Ersten Zeit.",
+    text_en: "Far out at sea this grey crag island rises alone — the last peak of a drowned realm, crowned by weathered walls from the Elder Days.",
+    canon: "buch", source: "Nachrichten aus Mittelerde / Das Silmarillion (belegt: Insel Himling mit Festungsrest)", draw: himlingIsland,
+  },
+  {
+    id: "eriador-lond-daer", x: 3055, y: 1552, stage: 1, scale: 0.88, up: 12, down: 3, half: 12, clear: true,
+    name_de: "Hafenruine Lond Daer", name_en: "Ruins of Lond Daer",
+    text_de: "An der Mündung des Gwathló zeugen eingestürzte Quader und eine morsche Slipanlage von den großen númenorischen Holzschiffen, für die einst die Wälder von Minhiriath fielen.",
+    text_en: "At the mouth of the Gwathló, tumbled blocks and a rotting slipway recall the great Númenórean ships for which the woods of Minhiriath were felled.",
+    canon: "buch", source: "Nachrichten aus Mittelerde (belegt: Hafenruine Lond Daer an der Gwathló-Mündung)", draw: londDaerRuin,
+  },
+  {
+    id: "eriador-pilger-turmberge", x: 2850, y: 1085, stage: 2, scale: 0.68, up: 9, down: 2.2, half: 9, clear: true,
+    name_de: "Elben-Pilger zu den Turmbergen", name_en: "Elven Pilgrims to the Towers",
+    text_de: "Im Herbst ziehen stille Gruppen von Elben mit Sternenlaternen und schlanken Stäben westwärts auf die weißen Türme und die Grauen Anfurten zu.",
+    text_en: "In autumn quiet companies of Elves walk westward with star-lanterns and slender staffs toward the white towers and the Grey Havens.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 2–3", draw: elvenPilgrims,
+  },
+  {
+    id: "eriador-schafherde-auenland", x: 2955, y: 1004, stage: 3, scale: 0.56, up: 6.5, down: 2.5, half: 10.5, clear: true,
+    name_de: "Schafherde im Westviertel", name_en: "Flock in the Westfarthing",
+    text_de: "Hinter einer niedrigen bemoosten Trockenmauer grasen friedliche Schafe des Auenlands, bewacht von einem kleinen Hund und einem Hirtenstab.",
+    text_en: "Behind a low mossy drystone wall peaceful Shire sheep graze, watched over by a small dog and a shepherd's crook.",
+    canon: "buch", source: "Der Herr der Ringe, Prolog (belegt: ländliche Landwirtschaft im Auenland; ergänzt: konkrete Herde)", draw: shireSheepFlock,
   },
 ];
 

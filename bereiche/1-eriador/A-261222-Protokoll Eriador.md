@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 23:10 | 100 % |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | laufend (Ideenrunde Probe) | 100 % (Plan, 40 Entd., Korrekturen, Ideenrunde) |
 
 ## Plan
 
@@ -141,6 +141,49 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   2. `eriador-gildors-feuerstelle` — `(3032, 1086)` (Grüne Hügel im Südosten des Auenlands)
   3. `eriador-bullenrasslers-keule` — `(3026, 967)` (Nordviertel bei Grünfeld)
 
+## Ideenrunde (aus `A-261222-Ideen aus der Mod-Karte.md`)
+
+**Auswahl: 12 neue Entdeckungen (höchstens 2 je Art, `2 × frei`) und 4 neue Streu-Elemente:**
+
+| Geplante Entdeckung | Art | Stufe | `canon` | Lage | Begründung |
+|---|---|---|---|---|---|
+| `eriador-pilger-turmberge` | Alltag (1) | 2 | `buch` | `(2850, 1085)` | Belebt das leere Stück zwischen Auenland und Turmbergen; passt zum Abschied der Elben im Herbst 3018 (HdR Buch I, Kap. 2–3). |
+| `eriador-vorwerke-carn-dum` | Bauwerk (1) | 1 | `frei` (1) | `(3412, 690)` | Gibt Carn Dûm ein düsteres Vorfeld (Anhang A, I.iii: Reich Angmar; Torhaus frei ergänzt). |
+| `eriador-gram-berg` | Gestein (1) | 2 | `buch` | `(3545, 823)` | Verbindet den Norden mit der Schlacht von Grünfeld (Der Hobbit, Kap. 1 / Anhang A, I.iii). |
+| `eriador-ettentoeden-keule` | Spur (1) | 2 | `buch` | `(3560, 896)` | Troll-Land im Norden Eriadors (HdR Buch I, Kap. 12 / Anhänge). |
+| `eriador-lond-daer` | Ruine (1) | 1 | `buch` | `(3055, 1552)` | Erzählt vom Verlust der Wälder Minhiriaths und dem númenorischen Hafenbau (Nachrichten aus Mittelerde). |
+| `eriador-eryn-vorn-steilkueste` | Gestein (2) | 2 | `buch` | `(2850, 1475)` | Markante Küstenlandschaft im dünn besiedelten Südwesten (Nachrichten aus Mittelerde). |
+| `eriador-himling` | Ruine (2) | 1 | `buch` | `(2370, 692)` | Echtes Kenner-Geheimnis auf der echten Karteninsel Himling — letzter Gipfel Beleriands (Nachrichten aus Mittelerde / Silmarillion). |
+| `eriador-blaue-berge-wasserfall` | Wasser (1) | 2 | `frei` (2) | `(2645, 1232)` | Bringt Wasserbewegung an die südlichen Blauen Berge (`frei` ergänzt). |
+| `eriador-pfeifenkraut-langgrund` | Pflanze (1) | 3 | `buch` | `(3022, 1126)` | Eigene Idee passend zum Südviertel (HdR Prolog, Kap. 2: Über Pfeifenkraut). |
+| `eriador-schafherde-auenland` | Tier (1) | 3 | `buch` | `(2955, 1004)` | Ländlicher Auenland-Alltag als lebendige Einzel-Szene statt sich wiederholender Streu (HdR Prolog). |
+| `eriador-kuestenmoewen-lhun` | Tier (2) | 3 | `buch` | `(2505, 1072)` | Meerestiere und Abschiedsstimmung im Golf von Lhûn (HdR Buch VI, Kap. 9). |
+| `eriador-nordreich-meilenstein` | Spur (2) | 4 | `buch` | `(3198, 1192)` | Spur des verfallenen Nordkönigreichs Arnor am alten Grünweg (HdR Anhang A, I.iii). |
+
+**4 neue Streu-Elemente:**
+- `eriador-weidenwinde-weiden` (St. 3, Weidenwinde-Ufer): krumme kleine Uferweiden mit hängenden Zweigen.
+- `eriador-minhiriath-stümpfe` (St. 2, Minhiriath): überwucherte Baumstümpfe als stille Landschaft des Verlusts (freie Aufgabe).
+- `eriador-schwanenfleet-nebel` (St. 3, Schwanenfleet, `flat: true`): feine durchscheinende Nebelbänke und Schilfinseln.
+- `eriador-hochland-steinmaennchen` (St. 4, Ettenöden / Vorland): verschieden geschichtete Wegzeichen.
+
+**Verworfene Ideen (und warum):**
+- `Drei weiße Türme` (`Elostirion`): Bereits mit drei weißen Türmen in `places.js` gezeichnet.
+- `Große Smials und Brandyschloss`: `Bucklebury` ist in `places.js` bereits als Brandyhall-Hügel mit mehreren Türen umgesetzt; kein Doppelbau.
+- `Versunkenes Beleriand` (`2490/1240`): Geographisch unsicher (Beleriand liegt weit westlich) und das `frei`-Kontingent (2 von 12) wird sinnvoller für `vorwerke-carn-dum` und `blaue-berge-wasserfall` genutzt.
+- `Kiesbänke der Weißquell`: Weniger prägnant als die gewählten vier Streu-Elemente (Weidenwinde, Minhiriath-Stümpfe, Schwanenfleet-Nebel, Steinmännchen).
+- `Schafe als Streu`: Als einzelne, liebevoll komponierte Herde mit Trockenmauer und Schäferhund (`eriador-schafherde-auenland`) stärker und ohne Kopien-Eindruck.
+
+**Probe (4 Entdeckungen, dann 3 Bilder an Nutzer):** `eriador-himling`, `eriador-lond-daer`, `eriador-pilger-turmberge`, `eriador-schafherde-auenland`.
+
+- **Ideenrunde-Probe gebaut & geprüft (2026-12-22 23:20–23:30):**
+  - 4 neue Entdeckungen eingebaut: `eriador-himling` (Stufe 1, `buch`, `(2370, 692)`), `eriador-lond-daer` (Stufe 1, `buch`, `(3055, 1552)`), `eriador-pilger-turmberge` (Stufe 2, `buch`, `(2850, 1085)`), `eriador-schafherde-auenland` (Stufe 3, `buch`, `(2955, 1004)`).
+  - **Schaukasten nach `Sichtbarkeit auf der Karte: geprüft` (`v2.16.2`):** **`Fehler: 0, Hinweise: 5`** (`Entdeckungen: 44, Streu-Elemente: 6, Stufe 1–4: 7 / 11 / 14 / 12`).
+    - 4 Hinweise sind die gewollten, oben begründeten `placeAnchor`-Einträge (`glorfindels-beryll`, `ratsrund-bruchtal`, `muehlenrad-sandyman`, `elbenlaternen-bruchtal`).
+    - **1 echter Fund:** `eriador-himling` ist nur zu **32 %** sichtbar (`mtn_snow_5` verdeckt den rechten/unteren Teil) — wird nach Freigabe der Probe verschoben/freigerückt.
+  - **Karte:** `Lond Daer`, `Elben-Pilger` und `Schafherde` sitzen frei und öffnen sauber ihre Info-Karten. **Klickfix `v2.16.2` bestätigt:** `Schmieden von Andúril` (Tag 83, `9.5×`) öffnet jetzt korrekt `Entdeckung · Schmieden von Andúril` statt `Siedlung · Bruchtal`.
+  - **Kleine Schwäche:** Der braune Schäferhund an der `Schafherde` ist im *Nacht*-Stil recht dunkel — bekommt nach Freigabe eine hellere Kante.
+  - Warte auf Nutzer-Antwort vor dem Bau der übrigen 8 Entdeckungen und 4 Streu-Elemente.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -177,7 +220,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`40 Entdeckungen, 6 Streu-Elemente, Stufe 1–4: 5 / 10 / 13 / 12`); Hinweis: Zeile „Sichtbarkeit auf der Karte: geprüft“ aus `v2.15.0` liegt noch auf `ck3-karte` (`4e30a7b`, nicht gemergt) |
+| Schaukasten: Fehler / Hinweise | Nach `Sichtbarkeit auf der Karte: geprüft` (`v2.16.2`): **`Fehler: 0, Hinweise: 5`** (4 gewollte `placeAnchor` + `eriador-himling` 32 % durch `mtn_snow_5`) |
 | `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
 | Auf der Karte angesehen: wie viele, welche Stile | alle 6 überarbeiteten Orte/Entdeckungen bei `10×` in *Papier*, *Farbe* & *Nacht* (Hobbingen Tag 3, Bruchtal Tag 83/93, Letzte Brücke); Klicks OK an Gartentor, Mühlenrad & Beryll — an Bruchtal überlagerte Orts-Klickfläche |
 | Nicht geprüft | `v2.15.0`-Sichtbarkeitslauf im Schaukasten (noch auf `ck3-karte`); iPad; Leistungsmessung (FPS); `ground`-Farbexport |
