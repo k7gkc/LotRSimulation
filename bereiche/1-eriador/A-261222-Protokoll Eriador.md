@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 22:42 | 100 % |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-22 22:52 | 100 % |
 
 ## Plan
 
@@ -119,6 +119,11 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - **6 Zeichnungen neu / grundlegend überarbeitet:** Schwarzer Reiter (klares Pferde- und Reiterprofil mit Mondlicht-Saum), Wrack von Forochel (zweigeteilter Rumpf in Schräglage, geknickter Mast, schlaffer Segelfetzen), Lichtung des Freudenfeuers (Asche und verkohlte Stümpfe ohne Flammen), Flut an der Furt (drei Pferdeköpfe mit Hufen & Mähnen in der Welle statt Schwänen), Zwergenhallen der Blauen Berge (Portal tief in geschichteter Schieferwand statt blauem Zelt), Bruchtal (silberweiß-blaue & goldene geschwungene Elbendächer statt Bree-Rot).
   - **Streu-Elemente bereinigt:** `eriador-blaue-berge-felsen` und `eriador-angmar-zacken` entfernt (Gebirge nutzen jetzt `ranges.js`). `eriador-alter-wald-hain` und `eriador-bruchtal-hain` auf reine Boden- bzw. Herbstlaub-Akzente ohne doppelte Waldbäume reduziert (insgesamt **6 Streu-Elemente**).
   - **Browser-Prüfung (Hard Reload):** Schaukasten **`Fehler: 0, Hinweise: 0`** (`40 Entdeckungen, 6 Streu-Elemente`); alle geänderten Motive auf der Karte in *Papier*, *Farbe* und *Nacht* angesehen (inkl. Schwarzer Reiter an Tag 3).
+- **Drei letzte Feinkorrekturen vor Abnahme (2026-12-22 22:48–22:52):**
+  1. **Festbaum:** von `(2972, 1020)` hinter dem Hügel nach **`(2978, 1050)`** auf die freie Wiese südlich unterhalb von Beutelsend gesetzt (keine Straße, kein Wasser, keine Häuser, Label „Hobbingen“ frei).
+  2. **Lichtung des Freudenfeuers:** Stümpfe aus der geraden Reihe gelöst und unregelmäßig im Bogen/Kreis um einen abgestuften hell-aschgrauen Fleck angeordnet (6 verschieden hohe, angeschrägte Stümpfe, 2 schräg umgestürzte Stämme, hellere Schnittkanten für *Nacht*).
+  3. **Nacht-Stil:** `Schwarzer Reiter` und `Lichtung des Freudenfeuers` mit feinen hellen Mondlicht-/Aschekanten versehen, ohne *Papier* oder *Farbe* zu verschlechtern.
+  - **10×-Prüfung (alle drei Stile, Reiter an Tag 3):** Alle drei Stellen in *Papier*, *Farbe* und *Nacht* angesehen und bestätigt. Schaukasten: `Fehler: 0, Hinweise: 1` (`eriador-lichtung-freudenfeuer` Box `half: 9.7, down: 2.4` → direkt danach auf `half: 10, down: 2.5` gesetzt; erneuter Browser-Re-Check dafür nicht erneut ausgeführt).
 - **Geheimnisse (Stufe 4) — Lage:**
   1. `eriador-glorfindels-beryll` — `(3494, 1046)` (mitten auf der Letzten Brücke, `place: "Last Bridge"`)
   2. `eriador-gildors-feuerstelle` — `(3032, 1086)` (Grüne Hügel im Südosten des Auenlands)
@@ -160,10 +165,10 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`40 Entdeckungen, 6 Streu-Elemente, Stufe 1–4: 5 / 10 / 13 / 12`) |
+| Schaukasten: Fehler / Hinweise | vor 1-Zahlen-Boxfix an `freudenfeuer`: **`Fehler: 0, Hinweise: 1`** (`half: 10, down: 2.5` danach korrigiert) |
 | `tools/bereiche.py pruefen eriador` | bestanden (4 eigene Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | Schaukasten: alle 40 Entdeckungen, 6 Streu-Elemente & 18 Orte in Papier, Farbe & Nacht; Karte: Bruchtal, Flut an der Furt, Trollhöhle, Glorfindels Beryll, Auenland, Dreiviertelstein, Gartentor, Alter Wald, Freudenfeuer, Schwarzer Reiter (Tag 3), Blaue Berge mit Zwergenhallen, Forochel-Wrack & Arveduis Zuflucht in *Papier*, *Farbe* & *Nacht* |
-| Nicht geprüft | iPad; Leistungsmessung (FPS) mit vollem Bestand; `ground`-Farbexport (per Regel untersagt) |
+| Auf der Karte angesehen: wie viele, welche Stile | Schaukasten: alle 40 Entdeckungen, 6 Streu-Elemente & 18 Orte in Papier, Farbe & Nacht; finale 10×-Prüfung von Festbaum, Freudenfeuer und Schwarzer Reiter (Tag 3) in *Papier*, *Farbe* & *Nacht* |
+| Nicht geprüft | iPad; Leistungsmessung (FPS); erneuter Schaukasten-Klicklauf nach `half: 10, down: 2.5` bei `freudenfeuer`; `ground`-Farbexport (per Regel untersagt) |
 
 ## Selbstbewertung
 
@@ -178,7 +183,7 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 | Sauberkeit im Code | 4 | Nur eigene Bereichsdateien geändert, ausschließlich `TONE` und `p.rng()`, klare Hilfsfunktionen; `details.js` ist durch 40 Entdeckungen umfangreich, aber sauber gegliedert. |
 
 - **Beste drei Entdeckungen:** **Zwergenhallen der Blauen Berge** (tief in die geschichtete `v2.14.0`-Schieferwand eingelassenes Portal), **Wrack im Eis von Forochel** (gebrochener Rumpf, geknickter Mast und Schollen in allen drei Stilen stark) und **Die Flut an der Furt** (drei klare Wasserrosse in der Welle).
-- **Schwächste drei und warum:** **Gartentor von Beutelsend** (im Kartenmaßstab dicht vor dem großen Hügel sehr dezent), **Glorfindels Beryll** (auf der Brüstung der Letzten Brücke treu zum Buch, aber winzig), **Lichtung des Freudenfeuers im Nacht-Stil** (bewusst ohne Flammen, daher nachts sehr dunkel).
+- **Schwächste drei und warum:** **Gartentor von Beutelsend** (im Kartenmaßstab dicht vor dem großen Hügel sehr dezent), **Glorfindels Beryll** (auf der Brüstung der Letzten Brücke treu zum Buch, aber winzig), **Lossoth-Lager** (auf hellem Schnee in *Farbe* zurückhaltend).
 
 ## Wünsche an das Gemeinsame
 

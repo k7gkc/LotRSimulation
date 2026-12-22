@@ -272,31 +272,40 @@ function openBarrow(p) {
   shape(p, 0, T.STONE, [[-0.6, -5.8], [-0.5, -9.2], [0.2, -9.9], [0.8, -9.0], [0.7, -5.8]], 0.2);
 }
 
-/** Schwarzer Reiter: klares Seitenprofil mit trabendem Rappen, Pferdekopf, Sattel und Kapuzen-Nazgûl. */
+/** Schwarzer Reiter: klares Seitenprofil mit trabendem Rappen, helle Mondlicht-Kanten für Nacht ohne Papier/Farbe zu stören. */
 function blackRider(p) {
   tufts(p, 0, 0.9, 5.8, 1.2);
-  // Hintere Pferdebeine (leicht versetzt für klaren Schritt)
+  // Hintere Pferdebeine (mit feiner heller Kante für Nacht)
   p.group();
-  line(p, 0, T.INK, [[-3.1, -2.8], [-3.8, -1.2], [-4.5, 0.5]], 0.58, 0.28);
-  line(p, 0, T.INK, [[1.8, -2.6], [2.6, -1.0], [3.6, 0.4]], 0.58, 0.28);
+  line(p, 0, T.STONE_L, [[-3.15, -2.8], [-3.95, -1.2], [-4.65, 0.5]], 0.72, 0.36);
+  line(p, 1, T.INK, [[-3.1, -2.8], [-3.8, -1.2], [-4.5, 0.5]], 0.54, 0.26);
+  line(p, 0, T.STONE_L, [[1.85, -2.6], [2.75, -1.0], [3.75, 0.4]], 0.72, 0.36);
+  line(p, 1, T.INK, [[1.8, -2.6], [2.6, -1.0], [3.6, 0.4]], 0.54, 0.26);
   // Schweif
-  line(p, 1, T.TOWER_M, [[-3.9, -4.2], [-5.6, -3.4], [-6.1, -1.0]], 0.72, 0.16);
-  // Pferdekörper mit hellem Mondlicht-Rand
-  shape(p, 1, T.TOWER_D, chaikin([[-4.0, -4.4], [-2.0, -4.8], [0.9, -4.6], [2.8, -4.8], [3.3, -2.9], [1.4, -2.1], [-1.8, -2.1], [-3.9, -2.9]], 2), 0.2);
-  // Vordere Pferdebeine
-  line(p, 2, T.INK, [[-2.0, -2.6], [-1.7, -0.8], [-2.1, 0.6]], 0.62, 0.3);
-  line(p, 2, T.INK, [[2.6, -2.8], [3.8, -1.5], [4.9, -2.3]], 0.56, 0.28); // angehobener Huf
-  // Deutlicher langer Pferdehals + Pferdekopf + spitze Ohren
-  shape(p, 2, T.TOWER_D, chaikin([[2.1, -4.6], [3.3, -7.2], [4.5, -7.9], [5.8, -6.9], [6.4, -5.8], [5.7, -5.3], [4.2, -6.0], [3.2, -3.5]], 1), 0.2);
-  shape(p, 3, T.INK, [[3.8, -7.5], [4.1, -8.8], [4.6, -7.6]], 0.1); // Ohren
-  line(p, 3, T.STONE_L, [[-3.6, -4.5], [-0.4, -4.9], [2.5, -4.9], [4.4, -7.8], [6.1, -6.0]], 0.18, 0.08);
-  line(p, 4, T.WHITE_D, [[5.4, -5.7], [1.5, -6.4]], 0.12, 0.1); // Zügel
-  // Aufrecht sitzender Reiter in dunklem Mantel mit spitzer Kapuze
+  line(p, 0, T.STONE_L, [[-3.95, -4.3], [-5.75, -3.5], [-6.2, -1.0]], 0.84, 0.22);
+  line(p, 1, T.TOWER_D, [[-3.9, -4.2], [-5.6, -3.4], [-6.1, -1.0]], 0.64, 0.14);
+  // Pferdekörper: dunkles Rappenfell mit hellem Rücken-/Brustsaum
+  shape(p, 1, T.STONE_L, chaikin([[-4.2, -4.6], [-2.0, -5.05], [0.9, -4.85], [3.0, -5.05], [3.55, -2.9], [1.4, -2.0], [-1.8, -2.0], [-4.1, -2.9]], 2), 0.14);
+  shape(p, 2, T.TOWER_D, chaikin([[-4.0, -4.4], [-2.0, -4.8], [0.9, -4.6], [2.8, -4.8], [3.3, -2.9], [1.4, -2.1], [-1.8, -2.1], [-3.9, -2.9]], 2), 0.16);
+  p.add(3, T.TOWER_M, chaikin([[-3.5, -4.2], [-1.4, -4.6], [1.6, -4.5], [2.3, -3.6], [-1.8, -3.5]], 1));
+  // Vordere Pferdebeine (angehobener Huf klar getrennt)
+  line(p, 2, T.STONE_L, [[-2.05, -2.6], [-1.8, -0.8], [-2.25, 0.6]], 0.76, 0.36);
+  line(p, 3, T.INK, [[-2.0, -2.6], [-1.7, -0.8], [-2.1, 0.6]], 0.56, 0.26);
+  line(p, 2, T.STONE_L, [[2.65, -2.85], [3.9, -1.4], [5.05, -2.25]], 0.7, 0.36);
+  line(p, 3, T.INK, [[2.6, -2.8], [3.8, -1.5], [4.9, -2.3]], 0.5, 0.24);
+  // Deutlicher langer Pferdehals + Pferdekopf + spitze Ohren mit heller Kontur
+  shape(p, 2, T.STONE_L, chaikin([[2.0, -4.7], [3.3, -7.45], [4.6, -8.15], [6.05, -7.05], [6.65, -5.8], [5.75, -5.15], [4.2, -5.9], [3.2, -3.4]], 1), 0.12);
+  shape(p, 3, T.TOWER_D, chaikin([[2.1, -4.6], [3.3, -7.2], [4.5, -7.9], [5.8, -6.9], [6.4, -5.8], [5.7, -5.3], [4.2, -6.0], [3.2, -3.5]], 1), 0.14);
+  shape(p, 4, T.STONE_L, [[3.7, -7.5], [4.1, -9.0], [4.75, -7.6]], 0.08);
+  shape(p, 5, T.INK, [[3.82, -7.55], [4.1, -8.75], [4.58, -7.62]], 0.06);
+  line(p, 5, T.WHITE, [[5.45, -5.7], [1.5, -6.4]], 0.16, 0.12); // Zügel
+  // Aufrecht sitzender Nazgûl mit klar abgesetzter Kapuze & hellem Mondsaum
   p.group();
-  shape(p, 0, T.INK, chaikin([[-4.6, -5.3], [-1.6, -7.2], [-1.0, -9.8], [0.4, -10.8], [1.6, -9.6], [1.4, -7.2], [1.8, -5.6], [-0.6, -4.3], [-3.2, -4.4]], 1), 0.18);
-  shape(p, 2, T.TOWER_M, [[-1.1, -9.6], [0.3, -11.4], [1.8, -9.7], [0.9, -9.1], [-0.2, -9.1]], 0.16); // spitze Kapuze
-  line(p, 3, T.WHITE, [[-4.3, -5.4], [-1.6, -7.2], [-0.9, -9.9], [0.3, -11.2]], 0.24, 0.08); // Mondlicht-Kontur
-  p.add(3, T.LAVA, oval(1.05, -9.95, 0.14, 0.14, 6)); // winziger Glutpunkt in der Kapuze
+  shape(p, 0, T.WHITE_D, chaikin([[-4.85, -5.35], [-1.75, -7.35], [-1.15, -10.0], [0.4, -11.15], [1.85, -9.75], [1.55, -7.2], [1.95, -5.55], [-0.6, -4.2], [-3.35, -4.3]], 1), 0.14);
+  shape(p, 1, T.INK, chaikin([[-4.6, -5.3], [-1.6, -7.2], [-1.0, -9.8], [0.4, -10.8], [1.6, -9.6], [1.4, -7.2], [1.8, -5.6], [-0.6, -4.3], [-3.2, -4.4]], 1), 0.14);
+  shape(p, 2, T.TOWER_M, [[-1.1, -9.6], [0.3, -11.4], [1.8, -9.7], [0.9, -9.1], [-0.2, -9.1]], 0.12);
+  line(p, 3, T.WHITE, [[-4.55, -5.4], [-1.75, -7.35], [-1.05, -10.0], [0.3, -11.45]], 0.28, 0.1);
+  p.add(3, T.LAVA, oval(1.05, -9.95, 0.16, 0.15, 6));
 }
 
 /** Gasthaus Zum Grünen Drachen in Wasserau mit Reetdach und Drachenschild. */
@@ -352,22 +361,36 @@ function highHay(p) {
   shape(p, 3, T.WINDOW, oval(0, -5.3, 0.34, 0.4, 8), 0.12);
 }
 
-/** Lichtung des Freudenfeuers: verkohlte Baumstümpfe und kalte Asche (kein brennendes Feuer!). */
+/** Lichtung des Freudenfeuers: unregelmäßiger Ring verkohlter Stümpfe & umgestürzter Stämme um kalte Asche. */
 function bonfireGlade(p) {
-  tufts(p, 0, 1.0, 8.6, 2.2);
-  // Breiter kalter Aschenfleck, weich ins Gras übergehend
-  p.add(0, T.ASH, chaikin(blob(0, 0.2, 5.4, 1.65, 14, p.rng, 0.14), 1), fx({ soft: true, a: 0.78 }));
-  p.add(1, T.TOWER_M, chaikin(blob(0, 0.1, 2.8, 0.95, 10, p.rng, 0.18), 1), fx({ soft: true, a: 0.65 }));
-  // Verkohlte, liegende Stämme in der Mitte
-  line(p, 2, T.INK, [[-2.6, 0.6], [2.2, -0.4]], 0.62, 0.42);
-  line(p, 2, T.TOWER_D, [[-2.0, -0.4], [2.4, 0.7]], 0.56, 0.4);
-  // Ring aus geschwärzten Baumstümpfen rund um die Lichtung
-  for (const [sx, sy, h, w] of [[-6.2, 0.4, 3.2, 1.2], [-3.8, -0.8, 2.4, 1.0], [3.6, -0.9, 2.9, 1.15], [6.0, 0.5, 2.1, 1.05], [-0.4, -1.2, 1.8, 0.9]]) {
-    shape(p, 2, T.TOWER_D, [[sx - w, sy + 0.6], [sx - w * 0.75, sy - h], [sx + w * 0.7, sy - h + 0.3], [sx + w, sy + 0.6]], 0.18);
-    p.add(4, T.ASH, oval(sx, sy - h + 0.15, w * 0.72, 0.3, 8));
+  tufts(p, 0, 1.0, 8.8, 2.5);
+  // Heller abgestufter Aschefleck (im Nacht-Stil klar lesbar, in Papier & Farbe ruhig aschgrau)
+  p.add(0, T.STONE, chaikin(blob(0, 0.35, 5.2, 1.9, 14, p.rng, 0.16), 1), fx({ soft: true, a: 0.72 }));
+  p.add(1, T.ASH, chaikin(blob(0.2, 0.25, 3.8, 1.3, 12, p.rng, 0.18), 1), fx({ soft: true, a: 0.85 }));
+  p.add(2, T.TOWER_D, chaikin(blob(-0.1, 0.15, 2.0, 0.7, 9, p.rng, 0.2), 1), fx({ soft: true, a: 0.7 }));
+  // Zwei umgestürzte verkohlte Stämme in schrägem Winkel am Aschefleck
+  line(p, 3, T.STONE_L, [[-3.1, 0.8], [-0.4, -0.35]], 0.68, 0.48);
+  line(p, 4, T.TOWER_D, [[-3.0, 0.82], [-0.45, -0.3]], 0.5, 0.34);
+  line(p, 3, T.STONE_L, [[1.4, 1.15], [4.3, -0.15]], 0.64, 0.42);
+  line(p, 4, T.TOWER_D, [[1.45, 1.15], [4.2, -0.1]], 0.46, 0.3);
+  // Unregelmäßig im Kreis verteilte, unterschiedlich hohe verkohlte Stümpfe (helle Schnittflächen für Nacht!)
+  const stump = (sx, sy, h, w, lean) => {
+    shape(p, 2, T.TOWER_D, [[sx - w, sy + 0.55], [sx - w * 0.78 + lean, sy - h], [sx + w * 0.15 + lean, sy - h - 0.55], [sx + w * 0.72 + lean, sy - h + 0.25], [sx + w, sy + 0.55]], 0.18);
+    p.add(4, T.STONE_L, [[sx - w * 0.78 + lean, sy - h], [sx + w * 0.15 + lean, sy - h - 0.55], [sx + w * 0.72 + lean, sy - h + 0.25], [sx - w * 0.15 + lean, sy - h + 0.38]]); // helle Schnitt-/Aschekante
+    line(p, 4, T.WHITE_D, [[sx - w * 0.88, sy + 0.4], [sx - w * 0.72 + lean, sy - h + 0.1]], 0.16, 0.09); // Lichtsaum links
+  };
+  // Hinterer Bogen, weiter hinten & höher/tiefer gemischt
+  stump(-4.8, -0.95, 2.5, 0.95, -0.25);
+  stump(-1.4, -1.6, 3.6, 1.1, 0.18);
+  stump(2.6, -1.45, 1.75, 0.88, 0.22);
+  // Seitlicher & vorderer Bogen (deutlich rund angeordnet, nicht als Reihe!)
+  stump(-6.5, 0.85, 1.4, 0.85, -0.35);
+  stump(6.0, 0.7, 2.9, 1.05, 0.3);
+  stump(-0.9, 1.75, 1.15, 0.75, -0.15);
+  // Vereinzeltes junges Grün aus der kalten Asche
+  for (const [gx, gy] of [[-4.0, 0.9], [0.8, 0.5], [4.9, 1.1], [-2.5, -0.9]]) {
+    line(p, 5, T.LEAF_L, [[gx, gy], [gx + 0.35, gy - 1.15]], 0.18, 0.05);
   }
-  // Vereinzeltes junges Gras/Farn, das aus der kalten Asche nachwächst
-  for (const gx of [-4.6, 1.8, 4.4]) line(p, 4, T.LEAF_M, [[gx, 0.9], [gx + 0.4, -0.6]], 0.2, 0.06);
 }
 
 /** Sandymans Mühlenrad am Wasser mit Spritzwasser und Mehlsäcken. */
@@ -1048,7 +1071,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 8", draw: threeFarthingStone,
   },
   {
-    id: "eriador-festbaum-hobbingen", x: 2972, y: 1020, stage: 3, scale: 0.58, up: 18, down: 3, half: 11, clear: true, place: "Hobbiton",
+    id: "eriador-festbaum-hobbingen", x: 2978, y: 1050, stage: 3, scale: 0.58, up: 18, down: 3, half: 11, clear: true, place: "Hobbiton",
     name_de: "Der Festbaum", name_en: "The Party Tree",
     text_de: "Unter dem großen Baum auf der Festwiese unterhalb von Beutelsend feiern die Hobbits ihre großen Feste mit Wimpeln, Laternen und langen Tischen voller Speisen.",
     text_en: "Beneath the great tree on the Party Field below Bag End, Hobbits hold their grand feasts with pennants, lanterns and long laden tables.",
@@ -1076,7 +1099,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 5–6", draw: highHay,
   },
   {
-    id: "eriador-lichtung-freudenfeuer", x: 3098, y: 1052, stage: 3, scale: 0.54, up: 6, down: 2.2, half: 8.5, clear: true,
+    id: "eriador-lichtung-freudenfeuer", x: 3098, y: 1052, stage: 3, scale: 0.54, up: 6, down: 2.5, half: 10, clear: true,
     name_de: "Lichtung des Freudenfeuers", name_en: "Bonfire Glade",
     text_de: "Mitten im Alten Wald erinnert eine verkohlte Lichtung mit schwarzen Stümpfen an die alte Abwehr der Bockländer, die hier einst die Bäume mit Feuer zurückdrängten.",
     text_en: "Deep in the Old Forest a charred clearing ringed by blackened stumps recalls how the Bucklanders once drove back encroaching trees with fire.",
