@@ -154,11 +154,11 @@ const STYLE_PALETTES = Object.freeze({
     coastLandShadow: "rgba(52, 74, 52, 0.22)",
     coastLineOuter: "rgba(214, 234, 244, 0.42)",
     coastLineInner: "#26363e",
-    lakeFill: "#5c94b8",
-    lakeLine: "rgba(34, 62, 82, 0.58)",
-    riverGlow: "rgba(38, 76, 102, 0.34)",
-    riverCasing: "#2d5876",
-    riverCore: "#7bb8d8",
+    lakeFill: "#6f9aa6",
+    lakeLine: "rgba(56, 76, 82, 0.50)",
+    riverGlow: "rgba(62, 88, 96, 0.26)",
+    riverCasing: "#48707c",
+    riverCore: "#8db8c0",
     countyOutline: "rgba(74, 56, 36, 0.11)",
     duchyOutline: "rgba(62, 46, 30, 0.14)",
     warFillOpacity: 0.30,
@@ -530,6 +530,12 @@ const RIVER_TIERS = [
   { tier: 1, minzoom: 6.1, fadeEnd: 6.6, glow: [0.95, 1.65, 2.8, 4.4], casing: [0.62, 1.05, 1.85, 2.9], core: [0.38, 0.68, 1.25, 2.0] },
 ];
 
+/** Deckkraft der Reichsfarben. Nah dran zählt das Gelände, die Farbe bleibt dann nur als Saum an der Grenze. */
+export function warFillOpacity(styleName) {
+  const full = getPalette(styleName).warFillOpacity;
+  return ["interpolate", ["linear"], ["zoom"], 5.4, full, 7.0, full * 0.18];
+}
+
 /**
  * Erstellt das vollständige MapLibre-Style-Objekt für 'papier' | 'farbe' | 'nacht'.
  */
@@ -694,6 +700,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "relief-base",
       paint: {
         "raster-opacity": 1.0,
+        "raster-saturation": safeStyle === "farbe" ? -0.24 : 0, // gleiche Sättigung wie die Lasurfarben in hires_art.js
         "raster-resampling": "linear",
         "raster-fade-duration": 180,
       },
@@ -734,7 +741,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "counties",
       paint: {
         "fill-color": warFillExpr,
-        "fill-opacity": pal.warFillOpacity,
+        "fill-opacity": warFillOpacity(safeStyle),
         "fill-antialias": false,
       },
     },
@@ -759,9 +766,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": warBorderColorExpr,
-        "line-blur": 3.5,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 4.5, 5.4, 7.0, 8.2, 10.5, 10.5, 12.5],
-        "line-opacity": pal.warBorderGlowOpacity,
+        "line-blur": ["interpolate", ["linear"], ["zoom"], 5.4, 3.5, 7.0, 12.0],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 4.5, 5.4, 7.0, 7.0, 18.0, 8.4, 26.0],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.4, pal.warBorderGlowOpacity, 7.0, pal.warBorderGlowOpacity * 0.55],
       },
     },
     {
@@ -773,7 +780,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       paint: {
         "line-color": warBorderColorExpr,
         "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.3, 5.4, 1.85, 8.2, 2.35, 10.5, 2.6],
-        "line-opacity": pal.warBorderLineOpacity,
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.4, pal.warBorderLineOpacity, 7.0, pal.warBorderLineOpacity * 0.32],
       },
     },
 
@@ -893,7 +900,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.coastLineInner,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.25, 7.5, 1.75, 10.5, 2.45],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.25, 7.5, 1.45, 10.5, 1.8],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 1.0, 7.2, 0.62],
       },
     },
 
@@ -1230,6 +1238,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "fill",
       source: "hires-heroes",
       minzoom: safeStyle === "nacht" ? HIRES_MIN_ZOOM : 5.6,
+      maxzoom: HIRES_FULL_ZOOM, // danach zeichnet "hires-gl"
       filter: ["==", ["get", "hero"], "beacon"],
       layout: { "fill-sort-key": ["get", "sk"] },
       paint: { "fill-color": buildToneColorExpression(safeStyle), "fill-antialias": false },
@@ -1238,6 +1247,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       id: "hires-volcano",
       type: "fill",
       source: "hires-heroes",
+      maxzoom: HIRES_FULL_ZOOM,
       filter: ["==", ["get", "hero"], "volcano"],
       layout: { "fill-sort-key": ["get", "sk"] },
       paint: { "fill-color": buildToneColorExpression(safeStyle), "fill-antialias": false },
@@ -1309,16 +1319,11 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
     {
-      id: "hires-landmarks",
+      id: "hires-landmarks", // nur Klickflächen, gezeichnet werden die Orte in "hires-gl"
       type: "fill",
       source: "hires-landmarks",
-      minzoom: PLACES_MIN_ZOOM,
-      layout: { "fill-sort-key": ["get", "sk"] },
-      paint: {
-        "fill-color": buildToneColorExpression(safeStyle),
-        "fill-antialias": false,
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], PLACES_MIN_ZOOM, 0.0, PLACES_FULL_ZOOM, 1.0],
-      },
+      minzoom: PLACES_FULL_ZOOM,
+      paint: { "fill-opacity": 0 },
     },
     {
       id: BARAD_DUR_LAYER_ID, // als Vektor auf jeder Stufe, verschwindet nach dem Fall Saurons

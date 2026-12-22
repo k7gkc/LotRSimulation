@@ -26,7 +26,9 @@ export function triangulate(ring, index, n, first) {
     const m = idx.length;
     const ia = idx[(i + m - 1) % m], ib = idx[i % m], ic = idx[(i + 1) % m];
     const a = ring[ia], b = ring[ib], c = ring[ic];
-    let ear = s * cross(a, b, c) > 0;
+    const turn = s * cross(a, b, c);
+    if (Math.abs(turn) < 1e-9) { idx.splice(i % m, 1); i %= idx.length; miss = 0; continue; } // doppelter Punkt oder gerade Strecke
+    let ear = turn > 0;
     if (ear) {
       for (const k of idx) {
         if (k === ia || k === ib || k === ic) continue;

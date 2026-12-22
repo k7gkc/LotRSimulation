@@ -41,6 +41,34 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.8.0 (2026-12-22) Eine Zeichnung statt aufgeklebter Symbole, Zoom bis 10×
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Zoom vorerst auf 10× begrenzen, weil weiter innen nichts Neues zu sehen ist. Mehr Nah-Detail als späteren Ausbauschritt für Neon festhalten. Die Kreise unter den Dörfern sollen weg, sie überlagern andere Elemente. Die ganze Karte soll einheitlich gezeichnet wirken und nicht wie ein Spiel.
+- **Warum:** Dicke schwarze Konturen, kräftige Farben, grüne Bodenscheiben und harte Unterkanten ließen jedes Element wie einen Aufkleber wirken. Der Untergrund hatte dazu eine andere Sättigung als die Zeichnungen, und die Reichsfarben lagen auch ganz nah noch mit harten Rändern im Gelände.
+- **Änderung:**
+  - **Zoom:** endet bei 10×, passend zur Breite des Fensters (`web/js/proj.js`, `map_engine.js`).
+  - **Keine Scheiben mehr:** Dörfer, Orte, Ruinen und Steinkreise stehen direkt auf dem Gelände, dazu ein paar lose Grasbüschel. Asche, Sand und Erde laufen ohne Rand aus (`tufts` und `soil` in `hires_kit.js`).
+  - **Gemeinsame Farben:** Alle Töne rücken zum Papierton und verlieren Sättigung (`WASH` in `hires_art.js`). Die Bilder der Übersicht bekommen beim Export dieselbe Behandlung (`tools/web_export/export_relief_and_sprites.py`), der Untergrund im Stil Farbe ist gedämpft.
+  - **Feder statt Umriss:** Konturen sind braun, rund 40 % dünner und drücken ungleich auf.
+  - **Übergänge:** Berge, Hügel und Felswände lösen sich am Fuß ins Gelände auf. Schatten, Felder, Wege und Moorwasser haben weiche Ränder.
+  - **Ein Shader für alles:** Die benannten Orte, der Schicksalsberg und die Leuchtfeuer-Gipfel laufen im Nahzoom jetzt mit Bergen und Dörfern durch dieselbe Ebene (`hires_layer.js`, `hires_worker.js`). „hires-landmarks“ enthält nur noch unsichtbare Klickflächen.
+  - **Papierkorn:** `web/js/paper_grain.js` (neu) legt Körnung und wolkige Lasur über die ganze Karte.
+  - **Reichsfarben:** ziehen sich nah dran auf einen weichen Saum an der Grenze zurück.
+- **Entfernt oder reduziert:** Zoom von 10× bis 24×, Bodenscheiben, Teile der Hecken an Feldern. Reichsflächen sind im Nahzoom kaum noch zu sehen.
+- **Behoben nebenbei:** Lava-Risse in Mordor waren teils als gelbe Keile gefüllt (`triangulate.js`).
+- **Geprüft:**
+  - Im Browser in Farbe: Gondor, Auenland, Rohan mit Helms Klamm, Bruchtal, Fangorn, Erebor und Düsterwald, Totensümpfe, Mordor, Belfalas, Übersicht und Weltansicht. In Papier: Gondor, Auenland, Übersicht. In Nacht: Gondor, Übersicht.
+  - Obergrenze 10,0× am Knopf, Klick auf Minas Tirith öffnet die Karte zum Ort, keine Fehler der Karte in der Konsole.
+  - `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+  - Nicht geprüft: iPad, Bildrate auf einem echten Bildschirm, Pygame-Bilder (Pygame-Code ist unverändert).
+- **Offen:**
+  - Detail über 10× ist als Paket H für Neon beschrieben (liegt beim Nutzer, nicht im Repo).
+  - Barad-dûr hat noch eine harte Unterkante, weil der Turm als eigene Ebene nach Saurons Fall verschwindet.
+  - Kleine Enklaven um Bruchtal zeichnen sich nah dran als schwache braune Schleifen ab.
+  - Die Kartendaten (Übersichtsbilder) haben sich geändert. Wer sie als Zip bekommt, braucht einen neuen Stand.
+- **Commits:** siehe Commit „Einheitlich gezeichnete Karte, Zoom bis 10×“
+
 ## v2.7.0 (2026-12-22) Karte auf Bilbos Schreibtisch, Orte nach Mod-Daten, aufgeräumte Nahansicht
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

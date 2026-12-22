@@ -28,33 +28,34 @@ export const TONE = Object.freeze({
   SAND: 59, SAND_D: 60, DOOR: 61, EARTH: 62, SMOKE: 63,
 });
 
-export const PALETTES = {
+/** Reine Farben je Stil. Gezeichnet wird mit PALETTES, dort sind sie auf das Papier abgestimmt. */
+const PIGMENTS = {
   papier: {
-    0: "rgba(52,37,24,0.94)", 1: "#8c7960", 2: "#b8a483", 3: "#d9cdab", 4: "#f6f1e4", 5: "#cdc4ae",
+    0: "rgba(84,60,38,0.86)", 1: "#8c7960", 2: "#b8a483", 3: "#d9cdab", 4: "#f6f1e4", 5: "#cdc4ae",
     6: "#7b5b3b", 7: "#51392a", 8: "#6e7a52", 9: "#8c9a63", 10: "#b4ba86", 11: "#a49e62",
     12: "#4f5e44", 13: "#68784f", 14: "#8b9969", 15: "#3b4134", 16: "#535b44", 17: "#cfa94f", 18: "#ecd48a",
     19: "#7f9a52", 20: "#a9bd6c", 21: "#3b3131", 22: "#5e4f49", 23: "#d4551e", 24: "#f4b848",
     25: "rgba(48,36,24,0.26)", 26: "#b3a773", 27: "#d0c693", 28: "#8e865a", 29: "#6b6059", 30: "#5b4b3d",
     31: "#7f8d4b", 32: "#a9a191", 33: "#d0c9b5", 34: "#8f9b5c", 35: "#b5bd7d", 36: "#2f2727", 37: "#4b4140",
-    38: "#f2c25a", 39: "rgba(232,162,60,0.5)", 40: "rgba(52,37,24,0.42)", 41: "#a58257", 42: "#c9c1ae",
+    38: "#f2c25a", 39: "rgba(232,162,60,0.5)", 40: "rgba(84,60,38,0.40)", 41: "#a58257", 42: "#c9c1ae",
     43: "#f3ecda", 44: "#cbbfa3", 45: "#a85a3e", 46: "#7d3f2b", 47: "#5d7f92", 48: "#3f5d70", 49: "#d9ae45", 50: "#a87b2b",
     51: "#ceab60", 52: "#9a7a40", 53: "#7fa5a8", 54: "#aecbc8", 55: "#edf3ea", 56: "#9fd3ae", 57: "#5b9478", 58: "rgba(150,205,170,0.30)",
     59: "#dcbd88", 60: "#ab8857", 61: "#48763f", 62: "#b09468", 63: "rgba(120,108,92,0.30)",
   },
   farbe: {
-    0: "rgba(34,24,16,0.95)", 1: "#766b66", 2: "#a39785", 3: "#d2c9b4", 4: "#fbfdff", 5: "#c3d0e2",
+    0: "rgba(66,50,34,0.84)", 1: "#766b66", 2: "#a39785", 3: "#d2c9b4", 4: "#fbfdff", 5: "#c3d0e2",
     6: "#7d5636", 7: "#4c3320", 8: "#2f6b34", 9: "#4b9440", 10: "#86c25a", 11: "#6ea544",
     12: "#1f4a32", 13: "#2d6a42", 14: "#4d8d59", 15: "#1b3a2f", 16: "#2b5040", 17: "#e0b23a", 18: "#fbe27c",
     19: "#58a03a", 20: "#98cf55", 21: "#2a2326", 22: "#4a3c3d", 23: "#f2601a", 24: "#ffd25a",
     25: "rgba(24,30,16,0.30)", 26: "#8aae5f", 27: "#b4d27c", 28: "#5f8844", 29: "#625852", 30: "#574638",
     31: "#6c9a3c", 32: "#9a9486", 33: "#cdc8b8", 34: "#6fa84a", 35: "#9fd062", 36: "#262022", 37: "#473b3c",
-    38: "#ffd65c", 39: "rgba(255,170,60,0.5)", 40: "rgba(34,24,16,0.45)", 41: "#b48c5c", 42: "#d6d3c8",
+    38: "#ffd65c", 39: "rgba(255,170,60,0.5)", 40: "rgba(66,50,34,0.40)", 41: "#b48c5c", 42: "#d6d3c8",
     43: "#fbf7ec", 44: "#c9c3b6", 45: "#b9502f", 46: "#84341f", 47: "#3f7fae", 48: "#285a82", 49: "#f0be3c", 50: "#b57f1e",
     51: "#dcb255", 52: "#a27a33", 53: "#4f94bd", 54: "#8fc6df", 55: "#f4fbff", 56: "#8be8ac", 57: "#3f9a6e", 58: "rgba(120,235,165,0.28)",
     59: "#e6c081", 60: "#b38648", 61: "#3a8a38", 62: "#ad8a58", 63: "rgba(110,104,100,0.32)",
   },
   nacht: {
-    0: "rgba(8,10,18,0.96)", 1: "#4a4a60", 2: "#6c6c86", 3: "#9494aa", 4: "#dde6f2", 5: "#9aa8c0",
+    0: "rgba(12,15,24,0.88)", 1: "#4a4a60", 2: "#6c6c86", 3: "#9494aa", 4: "#dde6f2", 5: "#9aa8c0",
     6: "#5a4636", 7: "#33271f", 8: "#27472f", 9: "#356a3d", 10: "#5b8d59", 11: "#4c7a3c",
     12: "#17352b", 13: "#21493a", 14: "#38665a", 15: "#121f20", 16: "#1d3631", 17: "#b8913a", 18: "#e6cf80",
     19: "#3f7a38", 20: "#6aa14c", 21: "#18141c", 22: "#352c34", 23: "#ff6a22", 24: "#ffd070",
@@ -66,6 +67,28 @@ export const PALETTES = {
     59: "#a08a66", 60: "#6d5b42", 61: "#356a3a", 62: "#5a4a3c", 63: "rgba(150,150,175,0.20)",
   },
 };
+
+/**
+ * Gemeinsamer Lasurton: Alle Farben rücken ein Stück zum Papier und verlieren Sättigung. So gehören
+ * Berge, Häuser und Gelände zu einem Bild. Glut, Feuer, Fenster und Linien behalten ihre Farbe.
+ */
+const WASH = {
+  papier: { grey: 0.14, mix: 0.12, to: [216, 198, 160] },
+  farbe: { grey: 0.28, mix: 0.18, to: [190, 184, 142] },
+  nacht: { grey: 0.24, mix: 0.18, to: [46, 56, 74] },
+};
+const PURE = new Set([TONE.INK, TONE.HATCH, TONE.SHADOW, TONE.LAVA, TONE.LAVA_H, TONE.GLOW, TONE.WINDOW, TONE.MIST, TONE.SMOKE]);
+
+function washed(css, { grey, mix, to }) {
+  const rgb = [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16));
+  const lum = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
+  return `#${rgb.map((v, i) => Math.round(lerp(lerp(v, lum, grey), to[i], mix)).toString(16).padStart(2, "0")).join("")}`;
+}
+
+export const PALETTES = Object.fromEntries(Object.entries(PIGMENTS).map(([style, pal]) => [
+  style,
+  Object.fromEntries(Object.entries(pal).map(([t, css]) => [t, PURE.has(Number(t)) || css[0] !== "#" ? css : washed(css, WASH[style])])),
+]));
 
 /** MapLibre-Ausdruck: Ton-Code -> Farbe, je Stil. */
 export function buildToneColorExpression(styleName) {
@@ -120,7 +143,11 @@ function centroid(pts) {
   return [sx / pts.length, sy / pts.length];
 }
 
-function grow(pts, d) {
+const NIB = 0.6; // Federbreite: Anteil der in den Zeichnungen angegebenen Konturstärke
+
+/** Umriss um eine Federbreite nach außen. */
+function grow(pts, width) {
+  const d = width * NIB;
   const [cx, cy] = centroid(pts);
   return pts.map(([x, y]) => {
     const dx = x - cx, dy = y - cy;
@@ -191,6 +218,30 @@ function xAtY(poly, y) {
   return best;
 }
 
+// ---------------------------------------------------------------------------------------------- Auftrag
+/**
+ * Wie eine Fläche aufs Papier kommt (vierter Wert von add):
+ *   a: Deckkraft, soft: läuft vom Kern zum Rand aus, feather: weicher Saum dieser Breite,
+ *   foot: { y, len } löst die Fläche nach unten auf, ganz verschwunden ab y, voll da ab y - len.
+ */
+let fxCount = 0;
+export const fx = (o) => ({ ...o, id: ++fxCount });
+
+/** Verschiebt und skaliert einen Auftrag mit der Zeichnung, zu der er gehört. */
+export function placeFx(f, y, scale) {
+  if (!f) return f;
+  return { ...f, feather: f.feather && f.feather * scale, foot: f.foot && { y: y + f.foot.y * scale, len: f.foot.len * scale } };
+}
+
+/** Schlüssel, unter dem Flächen gleicher Ebene, Farbe und Art gesammelt werden. */
+export const itemKey = (sub, tone, f) => (f ? f.id : 0) * 1e7 + sub * 64 + tone;
+
+/** Stift, dessen Striche alle unten auslaufen: So wachsen Berge und Hügel aus dem Gelände. */
+const footed = (acc, y, len) => {
+  const f = fx({ foot: { y, len } });
+  return { add: (sub, tone, ring) => acc.add(sub, tone, ring, f) };
+};
+
 // ---------------------------------------------------------------------------------------------- Akkumulator
 class Acc {
   constructor(sortBase, toneMap = null) {
@@ -198,17 +249,17 @@ class Acc {
     this.toneMap = toneMap;
     this.items = new Map();
   }
-  add(sub, rawTone, ring) {
+  add(sub, rawTone, ring, f = null) {
     if (!ring || ring.length < 3) return;
     const tone = this.toneMap?.[rawTone] ?? rawTone;
-    const key = sub * 64 + tone;
+    const key = itemKey(sub, tone, f);
     let it = this.items.get(key);
-    if (!it) { it = { sub, tone, polys: [] }; this.items.set(key, it); }
+    if (!it) { it = { sub, tone, fx: f, polys: [] }; this.items.set(key, it); }
     it.polys.push(ring);
   }
   flush(out) {
     for (const it of this.items.values()) {
-      if (out.raw) { out.raw(this.base + it.sub, it.tone, it.polys); continue; }
+      if (out.raw) { out.raw(this.base + it.sub, it.tone, it.polys, it.fx); continue; }
       const polys = it.polys.map((ring) => {
         const r = ring.map(([x, y]) => dataToLngLat(x, y).map((v) => Math.round(v * 1e5) / 1e5));
         r.push(r[0]);
@@ -243,10 +294,11 @@ function mountainKindFromSprite(sprite) {
   return "sharp";
 }
 
-export function buildPeak(acc, subBase, o, rng) {
+export function buildPeak(sink, subBase, o, rng) {
   const K = MTN_KINDS[o.kind];
   const { px, topY, baseY, hw } = o;
   const H = baseY - topY;
+  const acc = footed(sink, baseY + hw * 0.16, hw * 0.16 + H * 0.2);
   const rough = K.rough * (o.rough || 1);
   const mord = K.tones === "mordor";
   const tLight = mord ? TONE.MORD_M : TONE.ROCK_M;
@@ -421,9 +473,10 @@ function buildMountain(acc, obj, rng) {
 }
 
 // ---------------------------------------------------------------------------------------------- Hügel
-function buildHill(acc, obj, rng) {
+function buildHill(sink, obj, rng) {
   const { x: cx, y: cy, w, h } = obj;
   const baseY = cy + h * 0.38;
+  const acc = footed(sink, baseY + h * 0.05, h * 0.3);
   const pts = [[cx - w * 0.5, baseY]];
   const n = 6;
   const top = h * (0.55 + rng() * 0.2);
@@ -434,9 +487,8 @@ function buildHill(acc, obj, rng) {
   pts.push([cx + w * 0.5, baseY]);
   pts.push([cx + w * 0.25, baseY + h * 0.07], [cx - w * 0.25, baseY + h * 0.06]);
   const ring = chaikin(pts, 2, true);
-  acc.add(0, TONE.SHADOW, grow(blob(cx + w * 0.08, baseY + h * 0.03, w * 0.5, h * 0.1, 10, rng, 0.05), 0));
   // Kontur nur auf dem Rücken, zum Fuß hin auslaufend (wie bei den Bergen)
-  const outer = grow(ring, Math.max(0.25, w * 0.035)).map((p, i) => {
+  const outer = grow(ring, Math.max(0.2, w * 0.018)).map((p, i) => {
     const k = Math.max(0, Math.min(1, (baseY - ring[i][1]) / (top * 0.35)));
     return [lerp(ring[i][0], p[0], k), lerp(ring[i][1], p[1], k)];
   });
@@ -682,6 +734,7 @@ function buildBush(acc, obj, rng) {
   leafCrown(acc, cx, baseY - h * 0.25, w * 0.5, h * 0.34, 3, rng, [rng() < 0.5 ? TONE.GRASS : TONE.LEAF_M, TONE.LEAF_D, TONE.GRASS_L], 1);
 }
 
+const GRASS_FX = fx({ a: 0.65 });
 function buildGrass(acc, obj, rng) {
   const { x: cx, y: cy, w, h } = obj;
   const baseY = cy + h * 0.4;
@@ -690,7 +743,7 @@ function buildGrass(acc, obj, rng) {
     const bx = cx + (i - (n - 1) / 2) * w * 0.14;
     const tx = bx + (rng() - 0.5) * w * 0.4, ty = baseY - h * (0.5 + rng() * 0.4);
     const wd = Math.max(0.28, w * 0.06);
-    acc.add(1, i % 2 ? TONE.GRASS : TONE.GRASS_L, [[bx - wd, baseY], [bx + wd, baseY], [tx, ty]]);
+    acc.add(1, i % 2 ? TONE.GRASS : TONE.LEAF_M, [[bx - wd, baseY], [bx + wd, baseY], [tx, ty]], GRASS_FX);
   }
 }
 
@@ -731,16 +784,16 @@ export const BARAD_DUR_POS = Object.freeze([4380.0, 1802.0]);
 /** Abstand Kronen-Auge von Barad-dûr zum Zentrum (Daten-Pixel, weltgekoppelt). */
 export const BARAD_DUR_CROWN_DY = 54.5;
 
-function buildVolcano(acc, rng) {
+function buildVolcano(sink, rng) {
   const [cx, cy] = MOUNT_DOOM_CRATER;
   const baseY = cy + 52;
+  const acc = footed(sink, baseY + 6, 16);
   const hwBase = 46;
   const rimL = [cx - 9.5, cy + 1.2], rimR = [cx + 9.5, cy + 1.2];
   const left = [[cx - hwBase, baseY], [cx - 36, baseY - 7], [cx - 31, baseY - 16], [cx - 25, baseY - 30], [cx - 19, baseY - 40], [cx - 15, cy + 12], rimL];
   const right = [rimR, [cx + 14, cy + 11], [cx + 19, baseY - 38], [cx + 26, baseY - 28], [cx + 32, baseY - 15], [cx + 38, baseY - 6], [cx + hwBase, baseY]];
   const bottom = [[cx + 34, baseY + 5], [cx + 25, baseY + 1.5], [cx + 14, baseY + 6], [cx + 4, baseY + 2], [cx - 8, baseY + 6.5], [cx - 20, baseY + 1.5], [cx - 31, baseY + 5]];
   const sil = left.concat([[cx - 5, cy - 1.2], [cx + 5, cy - 1.2]], right, bottom);
-  acc.add(0, TONE.SHADOW, blob(cx + 5, baseY + 2, 51, 7, 14, rng, 0.05));
   acc.add(1, TONE.INK, grow(sil, 1.5));
   acc.add(2, TONE.MORD_M, sil);
   // dunkle Schattenseite
@@ -829,19 +882,22 @@ export function buildBaradDurFeatures() {
   return { type: "FeatureCollection", features: out };
 }
 
+export const beaconPeaks = (world) => (world?.atmosphere?.beacons?.peaks || []).map((p) => p.pos_1x);
+
+/** Der Schicksalsberg oder ein Leuchtfeuer-Gipfel bei (x, y). */
+export function buildHero({ volcano, x, y }, out) {
+  const acc = new Acc(volcano ? 21822 : Math.round(y) + 20026);
+  if (volcano) buildVolcano(acc, mulberry32(4309));
+  else buildBeaconPeak(acc, x, y, mulberry32(hashXY(x, y, 77)));
+  acc.flush(out);
+}
+
 /** Schicksalsberg und Leuchtfeuer-Gipfel: immer als Vektor, damit Glut und Feuer auf jeder Stufe sitzen. */
 export function buildHeroFeatures(world) {
   const out = [];
-  const doom = new Acc(21822);
-  buildVolcano(doom, mulberry32(4309));
-  doom.flush(out);
+  buildHero({ volcano: true }, out);
   const volcanoCount = out.length;
-  for (const pk of world?.atmosphere?.beacons?.peaks || []) {
-    const [px, py] = pk.pos_1x;
-    const acc = new Acc(Math.round(py) + 20000);
-    buildBeaconPeak(acc, px, py, mulberry32(hashXY(px, py, 77)));
-    acc.flush(out);
-  }
+  for (const [x, y] of beaconPeaks(world)) buildHero({ x, y }, out);
   out.forEach((f, i) => { f.properties.hero = i < volcanoCount ? "volcano" : "beacon"; });
   return { type: "FeatureCollection", features: out };
 }

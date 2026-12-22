@@ -23,7 +23,7 @@ export const REF_VIEW_W = 1126.0;
 export const STYLE_Z_AT_1X = 5.2;
 
 export const MIN_KARTE_ZOOM = 0.3;
-export const MAX_KARTE_ZOOM = 12.0;
+export const MAX_KARTE_ZOOM = 10.0;
 
 const TWO_PI = 2.0 * Math.PI;
 const RAD2DEG = 180.0 / Math.PI;

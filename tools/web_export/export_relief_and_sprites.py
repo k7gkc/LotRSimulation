@@ -1684,6 +1684,32 @@ def _build_sprite_dict_for_mode(mode):
     return sprites
 
 
+# Lasur wie WASH in web/js/hires_art.js: Übersicht und Nahzoom sollen aus derselben Farbschale stammen.
+# (Sättigung raus, Anteil Papierton, Papierton, Tusche)
+SPRITE_WASH = {
+    "papier": (0.14, 0.10, (216, 198, 160), (84, 60, 38)),
+    "farbe": (0.30, 0.16, (190, 184, 142), (66, 50, 34)),
+    "nacht": (0.20, 0.12, (46, 56, 74), None),
+}
+
+
+def _wash_sprite(im, mode):
+    """Dämpft die Farben und macht aus schwarzen Konturen braune. Glut und Feuer bleiben, wie sie sind."""
+    grey, mix, paper, ink = SPRITE_WASH[mode]
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    rgb = a[:, :, :3]
+    hi, lo = rgb.max(axis=2), rgb.min(axis=2)
+    lum = rgb @ np.array([0.30, 0.59, 0.11], dtype=np.float32)
+    glow = np.clip((rgb[:, :, 0] - rgb[:, :, 2] - 120.0) / 60.0, 0, 1) * (hi > 200)
+    out = rgb + (lum[:, :, None] - rgb) * grey
+    out += (np.array(paper, dtype=np.float32) - out) * mix
+    if ink is not None:
+        dark = np.clip((95.0 - lum) / 60.0, 0, 1) * np.clip(1.0 - (hi - lo) / 60.0, 0, 1)
+        out += (np.array(ink, dtype=np.float32) - out) * (dark * 0.75)[:, :, None]
+    a[:, :, :3] = out + (rgb - out) * glow[:, :, None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 def _pack_sprites_shelf(sprites_dict, pad=2, max_width=2048):
     """
     Kompakter First-Fit-Shelf-Bin-Packer mit 2 px Padding gegen WebGL-Textur-Bluten.
@@ -1767,7 +1793,7 @@ def export_all_sprites(styles):
     atlas_info = {}
     for mode in styles:
         t0 = time.perf_counter()
-        sprites = _build_sprite_dict_for_mode(mode)
+        sprites = {k: _wash_sprite(im, mode) for k, im in _build_sprite_dict_for_mode(mode).items()}
         all_keys[mode] = set(sprites.keys())
         atlas_2x, meta_2x, atlas_1x, meta_1x = _pack_sprites_shelf(sprites, pad=2, max_width=2048)
 

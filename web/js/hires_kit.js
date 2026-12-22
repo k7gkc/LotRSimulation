@@ -5,7 +5,7 @@
  * Lokale Koordinaten: (0, 0) = Mitte der Grundlinie, x nach rechts, y nach unten. Licht von links oben.
  */
 
-import { TONE as T, mulberry32, blob, chaikin, stroke, ribbon, lerp, buildPeak, drawObject } from "./hires_art.js";
+import { TONE as T, fx, itemKey, mulberry32, blob, chaikin, stroke, ribbon, lerp, buildPeak, drawObject } from "./hires_art.js";
 
 export const TAU = Math.PI * 2;
 
@@ -19,13 +19,13 @@ export class Pen {
     this.items = new Map();
   }
   group() { this.base = this.top + 1; return this; }
-  add(l, tone, ring) {
+  add(l, tone, ring, f = null) {
     if (!ring || ring.length < 3) return;
     const sk = this.base + l;
     if (sk > this.top) this.top = sk;
-    const key = sk * 64 + tone;
+    const key = itemKey(sk, tone, f);
     let it = this.items.get(key);
-    if (!it) { it = { sk, tone, polys: [] }; this.items.set(key, it); }
+    if (!it) { it = { sk, tone, fx: f, polys: [] }; this.items.set(key, it); }
     it.polys.push(ring);
   }
 }
@@ -53,13 +53,14 @@ export function offset(ring, d) {
 }
 
 export const INK = 0.3;
+const NIB = 0.62; // Federbreite: Anteil der angegebenen Konturstärke
 export const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 export const oval = (x, y, rx, ry, n = 18) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * TAU) * rx, y + Math.sin((i / n) * TAU) * ry]);
 export const mirror = (pts, s) => pts.map(([x, y]) => [x * s, y]);
 
 /** Fläche mit Tuschekontur: Kontur auf Ebene l, Füllung auf l + 1. */
 export function shape(p, l, tone, ring, ink = INK) {
-  if (ink) p.add(l, T.INK, offset(ring, ink));
+  if (ink) p.add(l, T.INK, offset(ring, ink * NIB));
   p.add(l + 1, tone, ring);
 }
 
@@ -294,18 +295,23 @@ export function smoke(p, x, y, size = 1) {
   }
 }
 
-/** Bodenfläche mit weichem Rand und Grasbüscheln. */
-export function ground(p, x, y, rx, ry, tone = T.GRASS, tuft = T.LEAF_D) {
+/** Lose Grasbüschel um ein Bauwerk. Es steht direkt auf dem Gelände, ohne eigene Bodenfläche. */
+export function tufts(p, x, y, rx, ry, tone = T.LEAF_D) {
   p.group();
-  p.add(0, T.SHADOW, chaikin(blob(x + 0.3, y + 0.35, rx * 1.02, ry * 1.04, 20, p.rng, 0.05), 1));
-  p.add(1, tone, chaikin(blob(x, y, rx, ry, 22, p.rng, 0.06), 1));
-  if (tuft === null) return;
-  for (let i = 0; i < rx * 1.6; i++) {
-    const a = p.rng() * TAU, d = Math.sqrt(p.rng()) * 0.92;
+  for (let i = 0; i < rx * 0.9; i++) {
+    const a = p.rng() * TAU, d = Math.sqrt(p.rng()) * 1.12;
     const gx = x + Math.cos(a) * rx * d, gy = y + Math.sin(a) * ry * d;
-    for (const k of [-0.25, 0, 0.25]) p.add(2, tuft, stroke(gx + k * 0.6, gy, gx + k * 1.4, gy - 0.65, 0.13, 0.04));
+    for (const k of [-0.25, 0, 0.25]) p.add(0, tone, stroke(gx + k * 0.6, gy, gx + k * 1.4, gy - 0.65, 0.13, 0.04), GRASS_FX);
   }
 }
+const GRASS_FX = fx({ a: 0.7 });
+
+/** Verfärbter Boden (Asche, Sand, Erde), der ohne Rand ins Gelände ausläuft. */
+export function soil(p, x, y, rx, ry, tone) {
+  p.group();
+  p.add(0, tone, chaikin(blob(x, y, rx, ry, 16, p.rng, 0.16), 1), SOIL_FX);
+}
+const SOIL_FX = fx({ soft: true, a: 0.55 });
 
 /** Wasserfläche aus Uferlinie, mit Wellenstrichen. */
 export function water(p, ring, x, y, rx, ry, ink = 0.22) {
@@ -332,13 +338,19 @@ export function waterfall(p, x, y0, y1, w) {
   for (let i = 0; i < w * 3; i++) p.add(3, T.FOAM, blob(x + (p.rng() - 0.5) * w * 1.6, y1 + (p.rng() - 0.5) * 0.8, 0.3 + p.rng() * 0.5, 0.25 + p.rng() * 0.25, 9, p.rng, 0.1));
 }
 
-/** Felsmasse aus Umriss: rechte Seite dunkel, dazu Risse. split = x-Lage der Lichtkante. */
-export function cliff(p, ring, split, m = { l: T.ROCK_M, d: T.ROCK_D, hi: T.ROCK_L }) {
+/** Felsmasse aus grobem Umriss: Kanten brechen aus, rechte Seite dunkel, der Fuß läuft ins Gelände. split = x-Lage der Lichtkante. */
+export function cliff(p, outline, split, m = { l: T.ROCK_M, d: T.ROCK_D, hi: T.ROCK_L }) {
   p.group();
-  shape(p, 0, m.l, ring, 0.4);
+  const ring = outline.flatMap((a, i) => {
+    const b = outline[(i + 1) % outline.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.4));
+    return Array.from({ length: n }, (_, k) => [lerp(a[0], b[0], k / n) + (k ? (p.rng() - 0.5) * 1.1 : 0), lerp(a[1], b[1], k / n) + (k ? (p.rng() - 0.5) * 0.8 : 0)]);
+  });
   const xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  p.add(2, m.d, clip(ring, split + (y1 - y0) * 0.08, y0, split - (y1 - y0) * 0.08, y1));
+  const f = y1 > 0 ? fx({ foot: { y: y1, len: Math.min(6, (y1 - y0) * 0.3) } }) : null;
+  p.add(0, T.INK, offset(ring, 0.4 * NIB), f);
+  p.add(1, m.l, ring, f);
+  p.add(2, m.d, clip(ring, split + (y1 - y0) * 0.08, y0, split - (y1 - y0) * 0.08, y1), f);
   // Facetten und Risse, auf den Umriss begrenzt
   const inside = (x, y) => {
     let c = false;
@@ -352,8 +364,8 @@ export function cliff(p, ring, split, m = { l: T.ROCK_M, d: T.ROCK_D, hi: T.ROCK
   for (let i = 0; i < n; i++) {
     const x = lerp(x0, x1, p.rng()), y = lerp(y0, y1, p.rng()), h = 0.9 + p.rng() * 2.4;
     if (!inside(x - 0.7, y) || !inside(x + 0.7, y) || !inside(x - 0.5, y + h) || !inside(x + 0.6, y + h)) continue;
-    if (x < split && p.rng() < 0.45) p.add(3, m.hi, [[x, y], [x + 0.6, y + h * 0.4], [x + 0.2, y + h], [x - 0.5, y + h * 0.6]]);
-    else line(p, 4, T.HATCH, [[x, y], [x - 0.25, y + h * 0.5], [x + 0.1, y + h]], 0.2, 0.05);
+    if (x < split && p.rng() < 0.45) p.add(3, m.hi, [[x, y], [x + 0.6, y + h * 0.4], [x + 0.2, y + h], [x - 0.5, y + h * 0.6]], f);
+    else p.add(4, T.HATCH, ribbon([[x, y], [x - 0.25, y + h * 0.5], [x + 0.1, y + h]], 0.2, 0.05), f);
   }
 }
 
@@ -418,9 +430,9 @@ export function rubble(p, x, y, rx, n, m = MAT.stone) {
 export function path(p, pts, w0, w1, tone = T.EARTH) {
   p.group();
   const c = chaikin(pts, 2, false);
-  p.add(0, T.HATCH, ribbon(c, w0 + 0.35, w1 + 0.25));
-  p.add(1, tone, ribbon(c, w0, w1));
+  p.add(0, tone, ribbon(c, w0, w1), PATH_FX);
 }
+const PATH_FX = fx({ a: 0.75, feather: 0.4 });
 
 export function fence(p, x0, x1, y, h = 1.2) {
   p.group();

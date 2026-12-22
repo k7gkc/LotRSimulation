@@ -9,9 +9,10 @@
  */
 
 import { lngLatToData } from "./proj.js";
-import { buildObject, isVectorSprite, MTN_FOOT } from "./hires_art.js";
+import { buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, TONE } from "./hires_art.js";
+import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
-import { buildPlaces, isPlace, placeExtents } from "./hires_places.js";
+import { buildPlace, isPlace, placeExtents, placeHits } from "./hires_places.js";
 import { buildSmall, isSmallSprite } from "./hires_small.js";
 
 const CELL = 96;
@@ -20,6 +21,10 @@ const MAX_OBJECTS = 24000;
 /** Liegt flach am Boden. Alles andere steht aufrecht und wird nach seinem Fußpunkt gestapelt. */
 const FLAT = /^(field_patch|vineyard|marsh|dune|ice_floe|oasis|mordor_|detail_stone_bridge|grass)/;
 const footDy = (sprite, h) => (/^(mtn_|detail_alpine)/.test(sprite) ? h * MTN_FOOT : /^(hill|desert_mesa)/.test(sprite) ? h * 0.38 : /tree|pine|oak|mallorn/.test(sprite) ? h * 0.45 : 3);
+/** Schatten, Nebel und Glut haben nie einen harten Rand. */
+const SOFT_TONES = new Set([TONE.SHADOW, TONE.MIST, TONE.GLOW, TONE.SMOKE]);
+const SOFT = { soft: true };
+const FOOT_STEPS = 40; // Stufen je Auslauf-Länge, der Shader rechnet damit zurück
 const grid = new Map();
 const cellKey = (cx, cy) => cx * 4096 + cy;
 
@@ -33,7 +38,7 @@ function toBlobUrl(features) {
   return URL.createObjectURL(new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/json" }));
 }
 
-async function init(origin) {
+async function init(origin, peaks) {
   const [dims, ...files] = await Promise.all([
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
     getJSON(`${origin}/data/symbols.geojson`),
@@ -60,8 +65,11 @@ async function init(origin) {
       sort: Math.round(FLAT.test(p.sprite) ? y : 20000 + y + footDy(p.sprite, dim.height * size)), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
-  // Benannte Orte gibt es einmal für die ganze Karte
-  postMessage({ type: "places", url: toBlobUrl(buildPlaces(places)), count: places.length, extents: { ...placeExtents(places), ...heroes } });
+  places.sort((a, b) => a.y - b.y).forEach((q, rank) => objects.push({ x: q.x, y: q.y, sprite: q.props.sprite, tier: 0, draw: buildPlace, props: q.props, rank }));
+  for (const [x, y] of peaks) objects.push({ x, y, sprite: "icon_beacon_peak", tier: 0, draw: buildHero });
+  const [vx, vy] = MOUNT_DOOM_CRATER;
+  objects.push({ x: vx, y: vy, sprite: "mtn_volcano", tier: 0, draw: buildHero, volcano: true });
+  postMessage({ type: "places", url: toBlobUrl(placeHits(places)), count: places.length, extents: { ...placeExtents(places), ...heroes } });
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
     o.wasteland = /^(hill|bush|grass|rock)/.test(o.sprite)
@@ -73,7 +81,20 @@ async function init(origin) {
   postMessage({ type: "ready", count: objects.length });
 }
 
-/** Zeichnet alle Objekte im Kasten: verts = je Ecke x, y (Float32, ab Kasten-Ecke) und Ton, Stufe (Bytes). */
+/** Weicher Rand: core ist die volle Fläche, zum gleich langen Ring edge läuft die Farbe aus. */
+function rimOf(ring, f) {
+  if (f.soft) {
+    let cx = 0, cy = 0;
+    for (const [x, y] of ring) { cx += x / ring.length; cy += y / ring.length; }
+    const at = (k) => ring.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
+    return { core: at(0.35), edge: at(1.2) };
+  }
+  const edge = offset(ring, f.feather);
+  return edge.length === ring.length ? { core: ring, edge } : null;
+}
+
+/** Zeichnet alle Objekte im Kasten: verts = je Ecke x, y (Float32, ab Kasten-Ecke) und
+ * Ton, Stufe, Deckkraft, Abstand über dem Fuß (Bytes). */
 function build(id, [x0, y0, x1, y1], zoom) {
   const t0 = performance.now();
   let list = [];
@@ -91,35 +112,47 @@ function build(id, [x0, y0, x1, y1], zoom) {
   const parts = [];
   let late = 0;
   const out = {
-    raw(sk, tone, polys) {
+    raw(sk, tone, polys, f = SOFT_TONES.has(tone) ? SOFT : null) {
       for (const ring of polys) {
         let ax = Infinity, ay = Infinity, bx = -Infinity, by = -Infinity;
         for (const [x, y] of ring) { if (x < ax) ax = x; if (x > bx) bx = x; if (y < ay) ay = y; if (y > by) by = y; }
         if (bx - ax < minSize && by - ay < minSize) continue;
-        parts.push({ sk, tone, ring, late });
+        parts.push({ sk, tone, ring, late, f, rim: f && (f.soft || f.feather) ? rimOf(ring, f) : null });
       }
     },
   };
   for (const o of list) {
     late = o.tier >= 4 ? 1 : 0;
-    (o.small ? buildSmall : buildObject)(o, out);
+    (o.draw ?? (o.small ? buildSmall : buildObject))(o, out);
   }
   parts.sort((a, b) => a.sk - b.sk);
 
-  let nV = 0;
-  for (const p of parts) nV += p.ring.length;
+  let nV = 0, nI = 0;
+  for (const { ring, rim } of parts) {
+    nV += ring.length * (rim ? 2 : 1);
+    nI += (ring.length - 2 + (rim ? ring.length * 2 : 0)) * 3;
+  }
   const buf = new ArrayBuffer(nV * 12);
   const f32 = new Float32Array(buf), u8 = new Uint8Array(buf);
-  const index = new Uint32Array(Math.max(0, (nV - 2 * parts.length) * 3));
+  const index = new Uint32Array(nI);
   let v = 0, n = 0;
-  for (const { ring, tone, late: l } of parts) {
-    const first = v;
-    for (const [x, y] of ring) {
+  for (const { ring, rim, f, tone, late: l } of parts) {
+    const first = v, m = ring.length, a = Math.round((f?.a ?? 1) * 255), foot = f?.foot;
+    const vertex = ([x, y], alpha) => {
       f32[v * 3] = x - x0; f32[v * 3 + 1] = y - y0;
-      u8[v * 12 + 8] = tone; u8[v * 12 + 9] = l;
+      u8[v * 12 + 8] = tone; u8[v * 12 + 9] = l; u8[v * 12 + 10] = alpha;
+      u8[v * 12 + 11] = foot ? Math.max(0, Math.min(254, ((foot.y - y) / foot.len) * FOOT_STEPS)) : 255;
       v++;
+    };
+    for (const q of rim ? rim.core : ring) vertex(q, a);
+    n = triangulate(rim ? rim.core : ring, index, n, first);
+    if (!rim) continue;
+    for (const q of rim.edge) vertex(q, 0);
+    for (let i = 0; i < m; i++) {
+      const i1 = (i + 1) % m;
+      index[n++] = first + i; index[n++] = first + i1; index[n++] = first + m + i;
+      index[n++] = first + i1; index[n++] = first + m + i1; index[n++] = first + m + i;
     }
-    n = triangulate(ring, index, n, first);
   }
   const used = index.slice(0, n);
   postMessage({
@@ -132,7 +165,7 @@ let ready = null;
 let latest = 0;
 onmessage = async ({ data }) => {
   try {
-    if (data.type === "init") ready = init(data.origin);
+    if (data.type === "init") ready = init(data.origin, data.peaks || []);
     if (data.type === "build") latest = data.id;
     await ready;
     if (data.type === "build") {

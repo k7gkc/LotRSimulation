@@ -11,10 +11,10 @@
  */
 
 import { dataToLngLat } from "./proj.js";
-import { TONE as T, hashXY, blob, chaikin, stroke, ribbon, lerp } from "./hires_art.js";
+import { TONE as T, placeFx, hashXY, blob, chaikin, stroke, ribbon, lerp } from "./hires_art.js";
 import {
   TAU, Pen, offset, INK, rect, oval, mirror, shape, line, MAT, ROOF, archRing, opening, flag,
-  domeRing, tower, wall, ringWall, house, smoke, ground, water, pond, waterfall, cliff, clip,
+  domeRing, tower, wall, ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip,
   DARK_ROCK, crag, nature, column, ruinWall, rubble, path, fence, boat, bridge, hobbitHole,
 } from "./hires_kit.js";
 import { stoneBridge, ford, eorlsMound, harlond, namedVillage, ravenhill } from "./hires_small.js";
@@ -24,7 +24,7 @@ function minasTirith(p) {
   // Mindolluin im Rücken der Stadt
   crag(p, 9, -1, 15, 31, "snow");
   crag(p, -8, 0, 14, 24, "sharp");
-  ground(p, 0, 3.4, 23, 5, T.GRASS);
+  tufts(p, 0, 3.4, 23, 5);
   const L = 7;
   const lv = (i) => {
     const f = i / (L - 1);
@@ -71,7 +71,7 @@ function minasTirith(p) {
 }
 
 function osgiliath(p) {
-  ground(p, -12, 1, 8.5, 5, T.GRASS); ground(p, 12, 1, 8.5, 5, T.GRASS);
+  tufts(p, -12, 1, 8.5, 5); tufts(p, 12, 1, 8.5, 5);
   water(p, chaikin([[-5.5, -9], [4.5, -9], [6.5, -2], [6, 6.5], [-6, 6.5], [-6.8, -1]], 2), 0, -1, 5, 6);
   // Ostufer und Westufer: Ruinen der alten Hauptstadt
   ruinWall(p, -18, -9, -4, 5, MAT.stone, { arches: 3, pointed: true });
@@ -97,7 +97,7 @@ function minasMorgul(p) {
   crag(p, -13, 1, 10, 22, "mordor"); crag(p, 13, 1, 11, 24, "mordor");
   p.group();
   for (let i = 0; i < 4; i++) p.add(i, T.MIST, oval(0, -13, 15 - i * 3, 17 - i * 3.4, 28));
-  ground(p, 0, 2.6, 17, 4, T.MORD_M, T.GHOST_D);
+  soil(p, 0, 2.6, 17, 4, T.MORD_M); tufts(p, 0, 2.6, 17, 4, T.GHOST_D);
   tower(p, 0, -0.6, 5, 19.4, MAT.ghost, { taper: 0.62, roof: null, lit: false, win: 4, pointed: true });
   // Drehende Turmkrone
   p.group();
@@ -175,7 +175,7 @@ function argonath(p) {
 }
 
 function cityGondor(p, o) {
-  ground(p, 0, 2, 20, 5.4, o.ground ?? T.GRASS);
+  if (o.ground) soil(p, 0, 2, 20, 5.4, o.ground); else tufts(p, 0, 2, 20, 5.4);
   if (o.behind) o.behind();
   for (const [x, y, h] of [[-9, -4.6, 6], [9.4, -4.6, 6.4], [-3.4, -5.4, 8], [4.2, -5.6, 7]]) tower(p, x, y, 2.6, h, MAT.white, { roof: o.roof, roofH: 3.4 });
   for (let r = 0; r < 2; r++) {
@@ -212,7 +212,7 @@ function pelargir(p) {
 }
 
 function smallTown(p, seedVar) {
-  ground(p, 0, 1, 15, 4.8, T.GRASS);
+  tufts(p, 0, 1, 15, 4.8);
   nature(p, "tree_leaf_1", -13, 0, 4.4, 6); nature(p, "tree_leaf_2", 13, 1, 4, 5.4);
   const r = seedVar % 2 ? ROOF.red : ROOF.blue;
   tower(p, -3 + (seedVar % 5), -2.4, 3.4, 7.4 + (seedVar % 3), MAT.white, { roof: r, roofH: 4, lit: true, flag: T.ROOF_B });
@@ -222,7 +222,7 @@ function smallTown(p, seedVar) {
 }
 
 function rohanTown(p) {
-  ground(p, 0, 1, 15, 4.8, T.GRASS_L);
+  tufts(p, 0, 1, 15, 4.8);
   house(p, 0, -1.6, 9, 3, MAT.wood, ROOF.thatch, { rh: 4, win: 4, beams: true, chimney: "smoke" });
   for (let i = 0; i < 6; i++) house(p, -10 + i * 4, 1.4 + (i % 2) * 1.2 - (i === 2 || i === 3 ? 0 : 1), 3.6, 1.8, MAT.wood, ROOF.thatch, { rh: 2, win: 2, gable: i % 3 === 0 });
   fence(p, -13, -2, 4.6, 1.6); fence(p, 2, 13, 4.6, 1.6);
@@ -276,7 +276,7 @@ function helmsDeep(p) {
   p.group(); // Klamm und Eingang der Höhlen
   p.add(0, T.ROCK_D, [[-9, -5], [10, -6], [11, 2], [-9, 2]]);
   opening(p, 1, 5.2, -4.6, 3.4, 4.6, T.INK, false, T.ROCK_M);
-  ground(p, 0, 3.6, 19, 4, T.GRASS_L);
+  tufts(p, 0, 3.6, 19, 4);
   // Klammwall
   wall(p, -2, 14, 1.4, 6, MAT.stone, { size: 0.9 });
   p.group(); opening(p, 0, 7.4, 1.4, 1.8, 1.7, T.WATER, false, T.ROCK_D);
@@ -297,7 +297,7 @@ function helmsDeep(p) {
 
 function isengard(p) {
   crag(p, -14, -5, 9, 15, "crag"); crag(p, 15, -5, 9, 16, "crag");
-  ground(p, 0, 0, 20, 8, T.EARTH, null);
+  soil(p, 0, 0, 20, 8, T.EARTH);
   // hintere Ringhälfte
   p.group();
   const back = Array.from({ length: 23 }, (_, i) => [-Math.cos((i / 22) * Math.PI) * 18.5, -1 - Math.sin((i / 22) * Math.PI) * 6.6]);
@@ -331,7 +331,7 @@ function isengard(p) {
 }
 
 function entmoot(p) {
-  ground(p, 0, 1, 19, 7, T.MOSS);
+  tufts(p, 0, 1, 19, 7);
   for (const [x, y, w] of [[-15, -3, 8], [-9, -5, 9], [9, -5, 9], [15, -3, 8], [0, -6, 9]]) nature(p, "tree_ancient_1", x, y, w, w * 1.75);
   p.group(); p.add(0, T.GRASS_L, oval(0, 1.6, 9.6, 3.4, 24)); p.add(1, T.HATCH, oval(0, 1.6, 3, 0.9, 18)); p.add(2, T.STONE_L, oval(0, 1.4, 2.6, 0.7, 18));
   // Ents im Kreis
@@ -353,7 +353,7 @@ function entmoot(p) {
 }
 
 function hobbiton(p) {
-  ground(p, 0, 2, 21, 7.4, T.GRASS_L);
+  tufts(p, 0, 2, 21, 7.4);
   // Der Bühl mit Beutelsend und dem Baum obenauf
   p.group();
   const hill = chaikin([[-19, 0], [-13, -5.6], [-6, -9.4], [3, -10], [10, -7], [18, 0]], 2);
@@ -382,7 +382,7 @@ function bree(p) {
   p.group();
   const hill = chaikin([[-3, -3], [4, -11], [11, -13], [18, -8], [21, 0], [2, 1]], 2);
   shape(p, 0, T.HILL_M, hill, 0.3); p.add(2, T.HILL_D, clip(hill, 14, -14, 10, 1));
-  ground(p, 0, 1.8, 20, 6, T.GRASS);
+  tufts(p, 0, 1.8, 20, 6);
   nature(p, "tree_leaf_2", 13, -6.6, 5, 6.4); nature(p, "tree_leaf_1", 7.4, -7, 4.6, 6);
   for (const [x, y, w] of [[13.6, -4, 4], [8.6, -4.2, 3.8], [-15, -1.6, 4.4], [17, -0.8, 4]]) house(p, x, y, w, 2.2, MAT.stone, p.rng() < 0.5 ? ROOF.thatch : ROOF.red, { rh: 2, win: 2, chimney: p.rng() < 0.7 ? "smoke" : true, beams: true });
   // Das Gasthaus Zum Tänzelnden Pony
@@ -431,7 +431,7 @@ function rivendell(p) {
 }
 
 function lothlorien(p) {
-  ground(p, 0, 2, 20, 6.6, T.GRASS_L);
+  tufts(p, 0, 2, 20, 6.6);
     const tree = (x, y, h, w, flet) => {
     p.group(); p.add(0, T.SHADOW, oval(x + 1, y, w * 0.4, 0.8));
     const tr = [[x - 1.7, y + 0.3], [x - 0.75, y - 2], [x - 0.55, y - h * 0.84], [x + 0.55, y - h * 0.84], [x + 0.75, y - 2], [x + 1.7, y + 0.3], [x, y - 0.4]];
@@ -489,7 +489,7 @@ function weathertop(p) {
 }
 
 function ruinedCity(p, o = {}) {
-  ground(p, 0, 1.6, 19, 5.6, T.GRASS);
+  tufts(p, 0, 1.6, 19, 5.6);
   if (o.lake) pond(p, 0, 5, 20, 4);
   if (o.river) water(p, ribbon(chaikin([[-3, -8], [-1, -3], [1, 2], [-1, 9]], 2, false), 4, 7), 0, 0, 2.4, 7);
   ruinWall(p, -17, -8, -4, 5, MAT.stone, { arches: 3, pointed: o.elven }); ruinWall(p, 8, 17, -4, 5.4, MAT.stone, { arches: 3, pointed: o.elven, fall: true });
@@ -508,7 +508,7 @@ function ruinedCity(p, o = {}) {
 }
 
 function smallRuin(p, v) {
-  ground(p, 0, 1.4, 14, 4.4, T.GRASS);
+  tufts(p, 0, 1.4, 14, 4.4);
   if (v % 2) { p.group(); shape(p, 0, T.HILL_M, chaikin([[-13, 2], [-7, -4], [0, -6.4], [7, -4], [13, 2]], 2)); }
   const y = v % 2 ? -4 : -1.4;
   ruinWall(p, -8, -2, y, 4.6, MAT.stone, { arches: 2 }); tower(p, 3, y + 0.6, 3.8, 7.4, MAT.stone, { roof: null, door: true }); ruinWall(p, 1.4, 4.6, y - 6.6, 2, MAT.stone, { fall: true });
@@ -583,7 +583,7 @@ function hennethAnnun(p) {
 }
 
 function deadMarshes(p) {
-  ground(p, 0, 0, 22, 9, T.MOSS);
+  tufts(p, 0, 0, 22, 9);
   for (const [x, y, rx, ry] of [[-9, -2.6, 7.6, 2.7], [8.6, -3, 8, 2.8], [-3, 2.6, 8.6, 2.7], [12, 3, 6, 2], [-15, 2.6, 4, 1.5], [0.4, -6, 5, 1.4]]) {
     pond(p, x, y, rx, ry);
     // bleiches Gesicht unter Wasser und Irrlicht
@@ -605,7 +605,7 @@ function deadMarshes(p) {
 // ---------------------------------------------------------------------------------------------- Mordor & Dunkle Orte
 function blackGate(p) {
   crag(p, -18, 2, 10, 20, "mordor"); crag(p, 18, 2, 10, 21, "mordor");
-  ground(p, 0, 3, 21, 4.6, T.MORD_M, null);
+  soil(p, 0, 3, 21, 4.6, T.MORD_M);
   wall(p, -12, 12, 2, 10, MAT.dark, { size: 1.2 });
   p.group(); // eiserne Torflügel
   shape(p, 0, T.TOWER_D, rect(-6.6, -6.4, 6.6, 2)); for (let i = 0; i <= 12; i++) p.add(2, i % 6 ? T.ASH : T.INK, rect(-6.4 + i * 1.05, -6.4, -6.4 + i * 1.05 + (i % 6 ? 0.14 : 0.3), 2));
@@ -623,7 +623,7 @@ function blackGate(p) {
 }
 
 function darkFort(p, v) {
-  crag(p, -8 + (v % 5), 1, 9, 13, "mordor"); ground(p, 0, 2.4, 15, 3.6, T.MORD_M, null);
+  crag(p, -8 + (v % 5), 1, 9, 13, "mordor"); soil(p, 0, 2.4, 15, 3.6, T.MORD_M);
   wall(p, -10.6, 10.6, 2, 4.4, MAT.dark, {});
   const kx = (v % 7) - 3, kh = 8.6 + (v % 5);
   tower(p, kx, -0.6, 6, kh, MAT.dark, { taper: 0.78, lit: true });
@@ -679,7 +679,7 @@ function greyHavens(p) {
 
 function smallHarbor(p, v) {
   const s = v % 2 ? 1 : -1;
-  ground(p, 0, -1, 15, 4, T.GRASS); pond(p, 0, 4, 17, 3.8);
+  tufts(p, 0, -1, 15, 4); pond(p, 0, 4, 17, 3.8);
   tower(p, -7 * s, -1.4, 3, 8.6 + (v % 4), MAT.white, { roof: ROOF.blue, roofH: 4.4, lit: true, pointed: true });
   for (const x of [-1.8, 2.8, 7.6]) house(p, x * s, -0.6, 4.2, 2.2 + p.rng(), MAT.white, p.rng() < 0.7 ? ROOF.blue : ROOF.thatch, { rh: 2.2, win: 2, door: 0.2 });
   wall(p, -11, 11, 1.4, 1.6, MAT.stone, { cren: false }); bridge(p, s > 0 ? 5 : -13, s > 0 ? 13 : -5, 2.8, 1.4, 4, MAT.stone, {}); boat(p, -5 * s, 4.4, 0.8); boat(p, 5 * s, 6.2, 0.95);
@@ -754,7 +754,7 @@ function carrock(p) {
 }
 
 function beornsHouse(p) {
-  ground(p, 0, 1.6, 19, 6.4, T.GRASS_L);
+  tufts(p, 0, 1.6, 19, 6.4);
   for (const [x, y] of [[-15.6, -2], [-9.4, -4], [10, -4], [15.8, -2]]) nature(p, "tree_ancient_2", x, y, 6.4, 9.4);
   house(p, 0, 0, 15, 4, MAT.darkwood, ROOF.thatch, { rh: 5, win: 5, beams: true, chimney: "smoke" });
   p.group(); for (const s of [-1, 1]) { line(p, 0, T.INK, [[s * 5.8, -8.8], [s * 7.2, -11]], 0.8, 0.4); line(p, 1, T.BARK_L, [[s * 5.8, -8.8], [s * 7.1, -10.9]], 0.5, 0.2); }
@@ -763,7 +763,7 @@ function beornsHouse(p) {
 }
 
 function stoneTrolls(p) {
-  ground(p, 0, 1.6, 17, 5.6, T.GRASS); for (const [x, y] of [[-14, -1.6], [-8.6, -3.6], [9, -3.6], [14.4, -1.6]]) nature(p, "tree_leaf_1", x, y, 6.6, 9.6);
+  tufts(p, 0, 1.6, 17, 5.6); for (const [x, y] of [[-14, -1.6], [-8.6, -3.6], [9, -3.6], [14.4, -1.6]]) nature(p, "tree_leaf_1", x, y, 6.6, 9.6);
   for (const [x, y, s, d] of [[-6.4, 1, 1.05, 1], [6.6, 1.2, 1.1, -1], [0, -0.6, 1.2, 1]]) {
     const q = (dx, dy) => [x + dx * s * d, y + dy * s];
     p.group(); p.add(0, T.SHADOW, oval(x + 0.6, y + 0.2, 3.6 * s, 0.8));
@@ -777,7 +777,7 @@ function stoneTrolls(p) {
 }
 
 function umbar(p) {
-  pond(p, 0, 4, 23, 5.8); ground(p, 0, -0.6, 20, 4.8, T.SAND, null);
+  pond(p, 0, 4, 23, 5.8); soil(p, 0, -0.6, 20, 4.8, T.SAND);
   tower(p, 0, -4, 6.6, 9.4, MAT.sand, { roof: ROOF.gold, dome: true, roofH: 5, lit: true });
   for (const [x, h] of [[-7.4, 11], [7.6, 10.4], [-13, 8], [13.2, 8.2]]) tower(p, x, -2.4, 2.4, h, MAT.sand, { roof: Math.abs(x) > 10 ? ROOF.red : ROOF.gold, dome: true, roofH: 2.6, lit: true });
   for (let i = 0; i < 8; i++) { const x = -13.4 + i * 3.8; p.group(); shape(p, 0, T.SAND, rect(x - 1.6, -3.4 + (i % 2), x + 1.6, 0.2 + (i % 2))); p.add(2, T.SAND_D, rect(x + 0.5, -3.4 + (i % 2), x + 1.6, 0.2 + (i % 2))); opening(p, 3, x - 0.6, 0.2 + (i % 2), 0.8, 1.7, T.INK, true); p.add(3, T.WINDOW, rect(x + 0.4, -2.2 + (i % 2), x + 1, -1.5 + (i % 2))); }
@@ -875,30 +875,22 @@ export function drawPlace(props, x, y) {
   return [...pen.items.values()];
 }
 
-/** GeoJSON-Features aller Orte. places: [{ x, y, props }] mit den Eigenschaften aus symbols*.geojson. */
-export function buildPlaces(places) {
-  const out = [];
-  const sorted = places.filter((q) => isPlaceSprite(q.props.sprite)).sort((a, b) => a.y - b.y);
-  sorted.forEach(({ x, y, props }, rank) => {
-    const { scale } = PLACES[props.sprite];
-    const gy = y + groundDy(props.sprite);
-    for (const { sk, tone, polys } of drawPlace(props, x, y)) {
-      out.push({
-        type: "Feature",
-        properties: {
-          t: tone, sk: rank * 8192 + sk,
-          name_de: props.name_de, name_en: props.name_en, cat: props.cat, sprite: props.sprite, tier: props.tier,
-        },
-        geometry: {
-          type: "MultiPolygon",
-          coordinates: polys.map((ring) => {
-            const r = ring.map(([lx, ly]) => dataToLngLat(x + lx * scale, gy + ly * scale).map((v) => Math.round(v * 1e6) / 1e6));
-            r.push(r[0]);
-            return [r];
-          }),
-        },
-      });
-    }
+/** Zeichnet einen Ort in Daten-Pixeln nach out.raw(). Orte liegen über Bergen und Wäldern. */
+export function buildPlace({ x, y, props, rank }, out) {
+  const { scale } = PLACES[props.sprite];
+  const gy = y + groundDy(props.sprite);
+  for (const { sk, tone, polys, fx: f } of drawPlace(props, x, y)) {
+    out.raw(60000 * 1024 + rank * 8192 + sk, tone, polys.map((ring) => ring.map(([lx, ly]) => [x + lx * scale, gy + ly * scale])), placeFx(f, gy, scale));
+  }
+}
+
+/** Unsichtbare Klickflächen der Orte als GeoJSON-Features. places: [{ x, y, props }]. */
+export function placeHits(places) {
+  return places.map(({ x, y, props }) => {
+    const { scale, up, down } = PLACES[props.sprite];
+    const gy = y + groundDy(props.sprite), hw = 18 * scale;
+    const { name_de, name_en, cat, sprite, tier } = props;
+    const ring = [[x - hw, gy - up * scale], [x + hw, gy - up * scale], [x + hw, gy + down * scale], [x - hw, gy + down * scale], [x - hw, gy - up * scale]];
+    return { type: "Feature", properties: { name_de, name_en, cat, sprite, tier }, geometry: { type: "Polygon", coordinates: [ring.map(([a, b]) => dataToLngLat(a, b))] } };
   });
-  return out;
 }

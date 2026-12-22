@@ -2,12 +2,14 @@
  * Bindet die Vektor-Kunst in die Karte ein: fragt beim Hintergrund-Prozess (hires_worker.js) den
  * sichtbaren Ausschnitt plus Rand an und zeichnet die fertigen Dreiecke in einer eigenen WebGL-Ebene.
  * Ein Wechsel des Ausschnitts kostet so nur das Hochladen eines Puffers, die Karte ruckelt nicht.
- * Die benannten Orte (hires_places.js) kommen einmal beim Start in die Quelle "hires-landmarks".
+ * Berge, Wälder, Dörfer und benannte Orte laufen durch denselben Shader und sehen deshalb gleich
+ * gezeichnet aus. Die Quelle "hires-landmarks" enthält nur die unsichtbaren Klickflächen der Orte.
  */
 
 import { appState } from "./bus.js";
 import { cssPxPerDataUnit, dataToLngLat, lngLatToData } from "./proj.js";
-import { PALETTES } from "./hires_art.js";
+import { beaconPeaks, PALETTES } from "./hires_art.js";
+import { initPaperGrain, NOISE } from "./paper_grain.js";
 import { HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
 
 const LAYER_ID = "hires-gl";
@@ -19,20 +21,33 @@ const LATE_ZOOM = [7.0, 7.5]; // Steine, Büsche und Gras kommen zuletzt dazu
 
 const VS = `#version 300 es
 layout(location=0) in vec2 a_pos;
-layout(location=1) in vec2 a_tone;
+layout(location=1) in vec4 a_tone; // Ton, Stufe, Deckkraft, Abstand über dem Fuß
 uniform vec4 u_view; // Verschiebung und Maßstab in Bildschirm-Koordinaten
 uniform vec4 u_pal[64];
 uniform vec2 u_alpha;
+uniform vec2 u_origin;
 out vec4 v_col;
+out vec3 v_pos; // Kartenpunkt, Abstand über dem Fuß
+flat out float v_ink;
 void main() {
-  v_col = u_pal[int(a_tone.x)] * (a_tone.y > 0.5 ? u_alpha.y : u_alpha.x);
+  v_col = u_pal[int(a_tone.x)] * (a_tone.y > 0.5 ? u_alpha.y : u_alpha.x) * a_tone.z / 255.0;
+  v_pos = vec3(a_pos + u_origin, a_tone.w / 40.0);
+  v_ink = a_tone.x < 0.5 || abs(a_tone.x - 40.0) < 0.5 ? 1.0 : 0.0; // Kontur und Schraffur
   gl_Position = vec4(a_pos * u_view.zw + u_view.xy, 0.0, 1.0);
 }`;
 const FS = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec4 v_col;
+in vec3 v_pos;
+flat in float v_ink;
 out vec4 o_col;
-void main() { o_col = v_col; }`;
+${NOISE}
+void main() {
+  float foot = smoothstep(0.0, 1.0, v_pos.z);
+  float pen = mix(1.0, 0.45 + 0.7 * smoothstep(0.25, 0.75, noise(v_pos.xy * 0.9)), v_ink);        // Feder drückt ungleich
+  float wash = 1.0 + (1.0 - v_ink) * (0.20 * (noise(v_pos.xy * 0.16) - 0.5) + 0.12 * (noise(v_pos.xy * 0.7) - 0.5)); // Pigment
+  o_col = min(vec4(v_col.rgb * wash, v_col.a), v_col.aaaa) * foot * min(pen, 1.0);
+}`;
 
 function parseColor(css) {
   if (css[0] === "#") return [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16) / 255).concat(1);
@@ -98,7 +113,7 @@ export function initHiresLayer(map) {
       gl.attachShader(this.prog, compile(gl.VERTEX_SHADER, VS));
       gl.attachShader(this.prog, compile(gl.FRAGMENT_SHADER, FS));
       gl.linkProgram(this.prog);
-      this.u = Object.fromEntries(["u_view", "u_pal", "u_alpha"].map((k) => [k, gl.getUniformLocation(this.prog, k)]));
+      this.u = Object.fromEntries(["u_view", "u_pal", "u_alpha", "u_origin"].map((k) => [k, gl.getUniformLocation(this.prog, k)]));
       this.vao = gl.createVertexArray();
       this.vbo = gl.createBuffer();
       this.ibo = gl.createBuffer();
@@ -108,7 +123,7 @@ export function initHiresLayer(map) {
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 12, 0);
       gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, false, 12, 8);
+      gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, false, 12, 8);
       gl.bindVertexArray(null);
       this.uploaded = null;
       this.palette = paletteArray(appState.style);
@@ -135,6 +150,7 @@ export function initHiresLayer(map) {
       const s = cssPxPerDataUnit(zoom);
       const o = map.project(dataToLngLat(mesh.box[0], mesh.box[1]));
       gl.uniform4f(this.u.u_view, (2 * o.x) / w - 1, 1 - (2 * o.y) / h, (2 * s) / w, (-2 * s) / h);
+      gl.uniform2f(this.u.u_origin, mesh.box[0], mesh.box[1]);
       gl.uniform4fv(this.u.u_pal, this.palette);
       const alpha = ramp(zoom, HIRES_MIN_ZOOM, HIRES_FULL_ZOOM);
       gl.uniform2f(this.u.u_alpha, alpha, alpha * ramp(zoom, ...LATE_ZOOM));
@@ -180,7 +196,8 @@ export function initHiresLayer(map) {
     console.warn("[hires_art] Hintergrund-Prozess fehlgeschlagen:", stats.error);
   };
 
-  worker.postMessage({ type: "init", origin: window.location.origin });
+  initPaperGrain(map);
+  worker.postMessage({ type: "init", origin: window.location.origin, peaks: beaconPeaks(appState.world) });
   map.on("move", refresh);
   map.on("moveend", refresh);
   map.on("resize", refresh);

@@ -36,6 +36,7 @@ import {
   BARAD_DUR_FALL_DAY,
   LAYER_GROUPS,
   INTERACTIVE_HIT_LAYERS,
+  warFillOpacity,
 } from "./map_styles.js";
 import { buildHeroFeatures } from "./hires_art.js";
 import { initHiresLayer } from "./hires_layer.js";
@@ -273,8 +274,7 @@ function applyAllLayersVisibility() {
         // `counties-fill` bleibt für Regionen-Tap aktiv, nur Deckkraft schaltet die Aquarell-Lasur um
         setLayerVisibility(lid, true);
         if (mapInstance.getLayer(lid)) {
-          const fillAlpha = appState.style === "nacht" ? 0.24 : (appState.style === "farbe" ? 0.30 : 0.28);
-          mapInstance.setPaintProperty(lid, "fill-opacity", on ? fillAlpha : 0.0);
+          mapInstance.setPaintProperty(lid, "fill-opacity", on ? warFillOpacity(appState.style) : 0.0);
         }
       } else {
         setLayerVisibility(lid, on);
@@ -775,7 +775,7 @@ export function initMapEngine() {
 
   const initialStyleName = appState.style || "papier";
   const viewW = getContainerWidth();
-  const startZoom = Math.max(3.0, Math.min(10.5, karteZoomToMapZoom(1.0, viewW)));
+  const startZoom = Math.max(3.0, karteZoomToMapZoom(1.0, viewW));
 
   const map = new window.maplibregl.Map({
     container: "map-container",
@@ -783,7 +783,7 @@ export function initMapEngine() {
     center: dataToLngLat(JOURNEY_CX, JOURNEY_CY),
     zoom: startZoom,
     minZoom: 2.0, // weit draußen hält der Tischrand (maxBounds) die Kamera auf
-    maxZoom: 10.5,
+    maxZoom: karteZoomToMapZoom(MAX_KARTE_ZOOM, viewW), // näher dran fehlt noch eigenes Detail
     maxBounds: TABLE_BOUNDS,
     dragRotate: false,
     pitchWithRotate: false,
@@ -807,7 +807,10 @@ export function initMapEngine() {
     applySeaVignetteFilter(map.getZoom(), false);
     emitCameraMove();
   });
-  map.on("resize", emitCameraMove);
+  map.on("resize", () => {
+    map.setMaxZoom(karteZoomToMapZoom(MAX_KARTE_ZOOM, getContainerWidth())); // 10× hängt an der Kartenbreite
+    emitCameraMove();
+  });
   map.on("click", handleMapClick);
   map.on("mousemove", handleMapMouseMove);
   map.on("mouseout", () => {
