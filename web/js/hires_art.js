@@ -563,7 +563,7 @@ const LEAF_HABITS = [
   { part: 0.12, rx: 0.40, ry: 0.28, trunk: 0.18, balls: 4, stems: 2 }, // mehrstämmig und niedrig
 ];
 
-const SOUTH_Y = 2300;
+export const SOUTH_Y = 2300;
 
 function buildLeafTree(acc, obj, rng, variant) {
   const { x: cx, y: cy, w, h } = obj;
@@ -824,13 +824,22 @@ function buildLog(acc, obj, rng) {
 // ---------------------------------------------------------------------------------------------- Helden
 export const MOUNT_DOOM_CRATER = Object.freeze([4309.0, 1781.5]);
 export const BARAD_DUR_POS = Object.freeze([4380.0, 1802.0]);
+/** Der Turm bleibt deutlich unter dem Schicksalsberg: rund 43 gegen 65 Daten-Pixel. */
+const BARAD_DUR_SCALE = 0.6;
+const BARAD_DUR_FOOT_DY = 10; // Fuß knapp unter dem Ortspunkt, dahinter der Ausläufer der Ered Lithui
+const MOUNT_DOOM_SCALE = 1.15;
 /** Abstand Kronen-Auge von Barad-dûr zum Zentrum (Daten-Pixel, weltgekoppelt). */
-export const BARAD_DUR_CROWN_DY = 54.5;
+export const BARAD_DUR_CROWN_DY = 64.5 * BARAD_DUR_SCALE - BARAD_DUR_FOOT_DY;
+
+/** Zeichnet um den Festpunkt (cx, cy) vergrößert oder verkleinert weiter. */
+const scaled = (acc, cx, cy, k) => ({
+  add: (l, tone, ring, f) => acc.add(l, tone, ring.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]), f),
+});
 
 function buildVolcano(sink, rng) {
   const [cx, cy] = MOUNT_DOOM_CRATER;
   const baseY = cy + 52;
-  const acc = footed(sink, baseY + 6, 16);
+  const acc = scaled(footed(sink, cy + 58 * MOUNT_DOOM_SCALE, 18), cx, cy, MOUNT_DOOM_SCALE); // der Krater bleibt am Ort
   const hwBase = 46;
   const rimL = [cx - 9.5, cy + 1.2], rimR = [cx + 9.5, cy + 1.2];
   const left = [[cx - hwBase, baseY], [cx - 36, baseY - 7], [cx - 31, baseY - 16], [cx - 25, baseY - 30], [cx - 19, baseY - 40], [cx - 15, cy + 12], rimL];
@@ -865,9 +874,10 @@ function buildVolcano(sink, rng) {
   acc.add(11, TONE.LAVA_H, blob(cx, cy + 0.4, 3.6, 1.3, 14, rng, 0.0));
 }
 
-function buildBaradDur(acc, rng) {
+function buildBaradDur(sink, rng) {
   const [cx, cy] = BARAD_DUR_POS;
-  const by = cy + 10; // Fuß knapp unter dem Ortspunkt, dahinter der Ausläufer der Ered Lithui
+  const by = cy + BARAD_DUR_FOOT_DY;
+  const acc = scaled(footed(sink, by + 5 * BARAD_DUR_SCALE, 4), cx, by, BARAD_DUR_SCALE);
   const T = (dx, dy) => [cx + dx, by + dy];
   acc.add(0, TONE.SHADOW, blob(cx + 3, by + 1, 28, 4.5, 12, rng, 0.05));
   const found = [T(-27, 2), T(-20, -6), T(-12, -9), T(12, -9), T(20, -6), T(27, 2), T(14, 5), T(-14, 5)];
@@ -927,10 +937,11 @@ export function buildBaradDurFeatures() {
 
 export const beaconPeaks = (world) => (world?.atmosphere?.beacons?.peaks || []).map((p) => p.pos_1x);
 
-/** Der Schicksalsberg oder ein Leuchtfeuer-Gipfel bei (x, y). */
-export function buildHero({ volcano, x, y }, out) {
-  const acc = new Acc(volcano ? 21822 : Math.round(y) + 20026);
+/** Der Schicksalsberg, Barad-dûr oder ein Leuchtfeuer-Gipfel bei (x, y). */
+export function buildHero({ volcano, tower, x, y }, out) {
+  const acc = new Acc(volcano ? 21842 : tower ? 21812 : Math.round(y) + 20026);
   if (volcano) buildVolcano(acc, mulberry32(4309));
+  else if (tower) buildBaradDur(acc, mulberry32(7));
   else buildBeaconPeak(acc, x, y, mulberry32(hashXY(x, y, 77)));
   acc.flush(out);
 }

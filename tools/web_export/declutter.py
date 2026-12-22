@@ -111,10 +111,10 @@ def declutter(features, xy_of, set_xy, sprite_json, places_js, rivers, roads, wa
         p = ft["properties"]
         sp = p["sprite"]
         if sp == "landmark_barad_dur":
-            box = (24.0, 72.0, 5.0)
+            box = (17.0, 44.0, 4.0)  # wie BARAD_DUR_SCALE in hires_art.js
             gy = 10.0
         elif sp == "mtn_volcano":
-            box, gy = (42.0, 50.0, 5.0), 11.0
+            box, gy = (49.0, 58.0, 6.0), 19.0
         elif sp in psize and p["cat"] in ("landmark", "poi", "closeup_landmark") and not (sp == "icon_beacon_peak" and p.get("name_en") != "Ravenhill"):
             box, gy = psize[sp], 0.0 if sp.startswith("icon_") else GROUND_DY
         elif sp == "icon_beacon_peak":

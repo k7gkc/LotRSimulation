@@ -41,6 +41,28 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.10.0 (2026-12-22) Übersicht aus denselben Zeichnungen, Moria-Hallen sichtbar, Größen in Mordor
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Bilder der Übersicht sollen so abwechslungsreich sein wie die Nahansicht. Die Hallen von Moria sind nah dran nicht mehr zu sehen. Barad-dûr ist größer als der Schicksalsberg, die Verhältnisse sollen eher passen.
+- **Warum:** Die Übersicht nahm Bilder aus einem festen Vorrat mit 6 bis 12 Varianten je Sorte. Die Moria-Hallen lagen in der Zeichenreihenfolge unter den Bergen. Der Turm war 72 Einheiten hoch, der Berg nur etwa 57.
+- **Änderung:**
+  - **Übersicht:** `web/js/hires_stamps.js` (neu) malt echte Objekte der Karte mit den Zeichenfunktionen der Nahansicht auf kleine Bilder, bis zu 30 je Sorte, dazu getrennt nach Boden, Klima und Windrichtung. Das sind 785 Motive in zwei Auflösungen. Sie entstehen beim Laden im Hintergrund. Bis dahin, und in Browsern ohne diese Technik, erscheinen die Bilder aus dem Export.
+  - **Moria:** Hallen, Gänge und Brücke liegen jetzt über den Bergen, mit dunklem Saum und Fackelschein an den Wänden. Haupthallen ab etwa 3,5×, alle übrigen ab etwa 5× (`map_styles.js`). Das Schattenbachtal, der Pass und die beiden Tore liegen im Freien und bekommen keine Hallen-Fläche mehr. Doppelte Namen sind weg (`overlay_fx.js`).
+  - **Größen:** Barad-dûr ist auf 60 % verkleinert, der Schicksalsberg um 15 % vergrößert. Der Turm ist jetzt etwa zwei Drittel so hoch wie der Berg. Krater und Auge sitzen an der richtigen Stelle.
+  - **Barad-dûr** läuft im Nahzoom durch dieselbe Ebene wie die Berge und hat keine harte Unterkante mehr. Nach Saurons Fall verschwindet er wie bisher.
+- **Geprüft:**
+  - Im Browser in Farbe: Mordor, Moria (4×, 6×, 7×, 10×), Harad, Eriador, Rohan und Gondor, Übersicht 1×. In Papier und Nacht: Moria und Übersicht 1,5×.
+  - Zeitleiste: Turm vor und nach Saurons Fall, Auge mit Blickstrahl am 29. September. Die Klickfläche des Turms ist da.
+  - Beim Laden blockiert die Seite einmal für rund 0,2 Sekunden. Keine Fehler der Karte in der Konsole.
+  - `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+  - Nicht geprüft: iPad, Bildrate auf einem echten Bildschirm, Pygame-Bilder (Pygame-Code ist unverändert).
+- **Offen:**
+  - Benannte Orte, Schiffe und Mûmakil nutzen in der Übersicht weiter die Bilder aus dem Export.
+  - Die Größen anderer Orte im Vergleich zu den Bergen sind nicht nachgemessen.
+  - Die Kartendaten haben sich geändert. Wer sie als Zip bekommt, braucht einen neuen Stand.
+- **Commits:** siehe Commit „Übersicht aus denselben Zeichnungen, Moria-Hallen sichtbar“
+
 ## v2.9.0 (2026-12-22) Felder passen ins Gelände, keine gestempelten Elemente
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

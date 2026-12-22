@@ -692,6 +692,8 @@ function ensureMoriaLoaded() {
         const nameDe = (p.name_de || "").trim();
         const nameEn = (p.name_en || nameDe).trim();
         if (!nameDe && !nameEn) continue;
+        // Tore sind schon als Orte beschriftet, Gänge heißen wie die Hallen, zu denen sie führen
+        if (p.kind === "passage" || p.kind === "gate" || /_(west|east)_hall$/.test(p.title_key || "")) continue;
         const ll = computeFeatureCenterLngLat(f.geometry);
         if (!ll) continue;
         const prio = Number(p.prio) === 1 ? 1 : 2;

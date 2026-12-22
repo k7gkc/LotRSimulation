@@ -247,6 +247,9 @@ function villageRhun(p) {
   });
 }
 
+/** Der Wind dreht sich langsam über das Land, alle Dünen einer Gegend stehen gleich. */
+export const duneWind = (x, y) => Math.sin(x * 0.0061 + y * 0.0043) * 0.4 + Math.sin(x * 0.013 - y * 0.009) * 0.25;
+
 // ---------------------------------------------------------------------------------------------- Sumpf, Sand, Eis
 function reeds(p, x, y, n, h = 3.2) {
   p.group();
@@ -285,7 +288,7 @@ function marshFallen(p, v) {
 /** Dünen liegen auf Sand, der in den der Nachbarn übergeht. Der Wind dreht sich langsam übers Land. */
 function dune(p, _, o) {
   p.bed = true; p.group(); p.add(0, T.SAND, chaikin(blob(0, 0.4, span(p, 17, 27), span(p, 7, 12), 15, p.rng, 0.2), 1), DUNE_BED);
-  const wind = Math.sin(o.x * 0.0061 + o.y * 0.0043) * 0.4 + Math.sin(o.x * 0.013 - o.y * 0.009) * 0.25;
+  const wind = duneWind(o.x, o.y);
   const turn = (pts, x, y) => pts.map(([a, b]) => [x + a, y + b + a * wind * 0.55]);
   const kind = p.rng();
   const ripples = (x, y, w, n) => { for (let k = 0; k < n; k++) { const l = w * span(p, 0.3, 0.6), u = span(p, -0.4, 0.4) * w, v = (k - n / 2) * 1.5; line(p, 3, T.SAND_D, chaikin(turn([[u - l, v], [u - l * 0.3, v - 0.55], [u + l * 0.3, v + 0.15], [u + l, v - 0.3]], x, y), 1, false), 0.2, 0.06); } };

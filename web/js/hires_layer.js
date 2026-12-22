@@ -10,7 +10,7 @@ import { appState } from "./bus.js";
 import { cssPxPerDataUnit, dataToLngLat, lngLatToData } from "./proj.js";
 import { beaconPeaks, PALETTES } from "./hires_art.js";
 import { initPaperGrain, NOISE } from "./paper_grain.js";
-import { HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
+import { BARAD_DUR_FALL_DAY, HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
 
 const LAYER_ID = "hires-gl";
 const BEFORE_ID = "hires-beacon-peaks";
@@ -73,7 +73,8 @@ export function initHiresLayer(map) {
   let requested = null; // { box, zoom } der letzten Anfrage
   let mesh = null;      // { box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
-  const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, placeExtents: null, error: null };
+  const stampSets = {};  // Stil -> { url, images }, Bilder für die Übersicht
+  const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, looks: 0, placeExtents: null, error: null, refresh };
 
   /** Sichtbarer Ausschnitt mit Rand. Vor dem Einblenden zählt schon der Ausschnitt der Einblend-Stufe. */
   function viewBox(pad, zoom = map.getZoom()) {
@@ -88,13 +89,14 @@ export function initHiresLayer(map) {
     const zoom = map.getZoom();
     if (zoom < HIRES_MIN_ZOOM - PRELOAD_ZOOM) return;
     const r = requested;
-    if (r) {
+    const tower = Number(appState.day ?? 0) < BARAD_DUR_FALL_DAY;
+    if (r && r.tower === tower) {
       const v = viewBox(EDGE);
       const inside = v[0] >= r.box[0] && v[1] >= r.box[1] && v[2] <= r.box[2] && v[3] <= r.box[3];
       if (inside && zoom - r.zoom < 0.9) return; // näher dran kommen feinere Striche dazu
     }
-    requested = { box: viewBox(PAD), zoom };
-    worker.postMessage({ type: "build", id: ++requestId, box: requested.box, zoom });
+    requested = { box: viewBox(PAD), zoom, tower };
+    worker.postMessage({ type: "build", id: ++requestId, box: requested.box, zoom, tower });
   }
 
   const layer = {
@@ -164,7 +166,19 @@ export function initHiresLayer(map) {
     },
   };
 
+  /** Übersicht auf die gebackenen Bilder umstellen. Bis dahin zeigt sie die Bilder aus dem Export. */
+  function useStamps(style) {
+    if (appState.style !== style) return;
+    const set = stampSets[style];
+    if (!set) { worker.postMessage({ type: "stamps", style }); return; }
+    if (!map.getSource("symbols")) return;
+    for (const { id, pixelRatio, ...image } of set.images) if (!map.hasImage(id)) map.addImage(id, image, { pixelRatio });
+    map.getSource("symbols").setData(set.url);
+    stats.looks = set.images.length;
+  }
+
   function attach() {
+    useStamps(appState.style);
     if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
     map.addLayer(layer, map.getLayer(BEFORE_ID) ? BEFORE_ID : undefined);
     if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
@@ -185,6 +199,9 @@ export function initHiresLayer(map) {
       stats.triangles = mesh.index.length / 3;
       stats.ms = data.ms;
       map.triggerRepaint();
+    } else if (data.type === "stamps") {
+      stampSets[data.style] = data;
+      useStamps(data.style);
     } else if (data.type === "error") {
       stats.error = data.message;
       requested = null;

@@ -1,0 +1,109 @@
+/**
+ * Bilder für die Übersicht (unter HIRES_MIN_ZOOM): Statt eines eigenen, kleinen Bildvorrats werden
+ * hier echte Objekte der Karte mit denselben Zeichenfunktionen wie im Nahzoom auf kleine Bilder
+ * gemalt. Aus jeder Sorte (Schneeberg, Düne, Dorf ...) werden bis zu MAX_LOOKS verschiedene Vertreter
+ * gewählt, alle anderen Objekte der Sorte übernehmen das Bild eines ähnlichen Vertreters.
+ * Läuft im Hintergrund-Prozess (hires_worker.js).
+ */
+
+import { mulberry32 } from "./hires_art.js";
+
+const MAX_LOOKS = 28;
+const PER_LOOK = 5;       // so viele Objekte teilen sich mindestens ein Bild
+const SIZE_STEPS = 3;     // Vertreter je Größe, damit Striche beim Vergrößern nicht dick werden
+/** Bildpunkte je Karteneinheit: fein für Stufe 5 und 6, grob darunter (dort würde Feines flimmern). */
+export const RATIOS = Object.freeze({ "": 2, "~s": 0.9 });
+const FOOT_BANDS = 6;     // Auslauf am Fuß als Verlauf mit so vielen Stufen
+
+/** Wählt Vertreter und trägt bei jedem Objekt `look` (Vertreter) ein. group(o) trennt, was verschieden aussieht. */
+export function chooseLooks(objects, group) {
+  const groups = new Map();
+  for (const o of objects) {
+    const k = group(o);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(o);
+  }
+  const looks = [];
+  for (const [key, list] of groups) {
+    list.sort((a, b) => a.scale - b.scale || a.x - b.x);
+    const rng = mulberry32(list.length * 7919 + key.length);
+    const steps = list.length > 60 ? SIZE_STEPS : 1;
+    for (let s = 0; s < steps; s++) {
+      const part = list.slice(Math.floor((s * list.length) / steps), Math.floor(((s + 1) * list.length) / steps));
+      const n = Math.max(1, Math.min(Math.ceil(MAX_LOOKS / steps), Math.ceil(part.length / PER_LOOK)));
+      const chosen = [];
+      for (let i = 0; i < n; i++) {
+        const rep = part[Math.min(part.length - 1, Math.floor(((i + rng()) * part.length) / n))];
+        rep.lookId ??= `look-${looks.push(rep) - 1}`;
+        chosen.push(rep);
+      }
+      let last = -1;
+      for (const o of part) {
+        if (o.lookId) { o.look = o; continue; }
+        let i = Math.floor(rng() * n);
+        if (i === last) i = (i + 1) % n;
+        last = i;
+        o.look = chosen[i];
+      }
+    }
+  }
+  return looks;
+}
+
+function trace(ctx, ring) {
+  ring.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+/** parts = [{ tone, ring, f }] nach Zeichenreihenfolge, (x, y) kommt in die Bildmitte. */
+function paint(parts, x, y, ratio, palette) {
+  let hw = 1, hh = 1;
+  for (const { ring } of parts) for (const [px, py] of ring) { hw = Math.max(hw, Math.abs(px - x)); hh = Math.max(hh, Math.abs(py - y)); }
+  const w = Math.min(512, Math.ceil(hw * ratio + 1) * 2), h = Math.min(512, Math.ceil(hh * ratio + 1) * 2);
+  const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+  ctx.setTransform(ratio, 0, 0, ratio, w / 2 - x * ratio, h / 2 - y * ratio);
+  for (const { tone, ring, f } of parts) {
+    const color = palette[tone];
+    if (!color) continue;
+    const alpha = f?.a ?? 1;
+    ctx.fillStyle = color;
+    if (f?.soft) { // weicher Fleck: drei ineinanderliegende Flächen
+      const cx = ring.reduce((s, q) => s + q[0], 0) / ring.length, cy = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+      ctx.globalAlpha = alpha / 3;
+      for (const k of [1.05, 0.78, 0.5]) {
+        ctx.beginPath();
+        trace(ctx, ring.map(([px, py]) => [cx + (px - cx) * k, cy + (py - cy) * k]));
+        ctx.fill();
+      }
+      continue;
+    }
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    trace(ctx, ring);
+    if (!f?.foot) { ctx.fill(); continue; }
+    // unten ausblenden: oberhalb des Auslaufs voll, darin streifenweise weniger
+    const top = f.foot.y - f.foot.len, band = f.foot.len / FOOT_BANDS;
+    ctx.save();
+    ctx.clip();
+    ctx.fillRect(x - hw - 1, y - hh - 1, 2 * hw + 2, top - (y - hh - 1));
+    for (let i = 0; i < FOOT_BANDS; i++) {
+      const t = 1 - (i + 0.5) / FOOT_BANDS;
+      ctx.globalAlpha = alpha * t * t * (3 - 2 * t);
+      ctx.fillRect(x - hw - 1, top + i * band, 2 * hw + 2, band);
+    }
+    ctx.restore();
+  }
+  return { width: w, height: h, data: new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer) };
+}
+
+/** Malt alle Vertreter in den Farben eines Stils. collect(o) liefert die Flächen eines Objekts. */
+export function paintLooks(looks, collect, palette) {
+  const images = [];
+  for (const o of looks) {
+    const parts = collect(o);
+    for (const [suffix, ratio] of Object.entries(RATIOS)) {
+      images.push({ id: o.lookId + suffix, pixelRatio: ratio, ...paint(parts, o.x, o.y, ratio, palette) });
+    }
+  }
+  return images;
+}

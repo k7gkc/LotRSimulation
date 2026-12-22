@@ -174,6 +174,7 @@ function applyBaradDurVisibility(day, force = false) {
   if (!force && visible === lastBaradDurVisible) return;
   lastBaradDurVisible = visible;
   setLayerVisibility(BARAD_DUR_LAYER_ID, visible);
+  appState.hiresStats?.refresh();
 }
 
 function applyBeaconsVisibility(minute, day, force = false) {
