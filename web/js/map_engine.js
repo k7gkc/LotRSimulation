@@ -488,6 +488,9 @@ function isPointOnSeal(point, useTouchBox = false) {
 
 function handleMapClick(e) {
   if (isPointOnSeal(e.point, isCoarsePointer())) {
+    // Der Klick gilt dem Zeichen (routes_follow.js). Eine alte Info-Karte würde sonst wie die Antwort darauf aussehen.
+    setCountySelectedState(null);
+    bus.emit(EV.SELECT_FEATURE, { kind: null, data: null, lngLat: null });
     return;
   }
 
