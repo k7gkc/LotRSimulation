@@ -34,21 +34,24 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 | `eriador-bruinen-flut` (`days: [26, 29]`) | 1 | buch/film: HdR, Buch I, Kap. 12 | nein |
 | `eriador-zwergenhallen-blaue-berge` | 1 | buch: HdR, Anhang A, III | nein |
 | `eriador-alter-weidenmann` | 2 | buch: HdR, Buch I, Kap. 6 (Bestand) | Probe |
-| `eriador-tom-bombadils-haus` | 2 | buch: HdR, Buch I, Kap. 7 | nein |
-| `eriador-bockenburger-faehre` | 2 | buch: HdR, Buch I, Kap. 5 | Probe (prüfen/feinjustieren) |
+| `eriador-bockenburger-faehre` | 2 | buch: HdR, Buch I, Kap. 5 | ja (3069, 1084) |
+| `eriador-tom-bombadils-haus` | 2 | buch: HdR, Buch I, Kap. 7 | ja |
+| `eriador-huenengrab-huegelgraeber` | 2 | buch: HdR, Buch I, Kap. 8 | ja |
+| `eriador-schwarzer-reiter-hochweg` (`days: [1, 5]`) | 2 | buch/film: HdR, Buch I, Kap. 3 | ja |
+| `eriador-gruener-drache` (`place: "Bywater"`) | 3 | buch: HdR, Buch I, Kap. 2 | ja |
+| `eriador-bauernhof-maggot` | 3 | buch: HdR, Buch I, Kap. 4 | ja |
+| `eriador-hoher-hag` | 3 | buch: HdR, Buch I, Kap. 5–6 | ja |
+| `eriador-lichtung-freudenfeuer` | 3 | buch: HdR, Buch I, Kap. 6 | ja |
+| `eriador-muehlenrad-sandyman` (`place: "Hobbiton"`) | 4 | buch: HdR, Buch I, Kap. 2 | ja |
+| `eriador-bilbos-gartentor` (`place: "Hobbiton"`, `days: [0, 30]`) | 4 | buch: HdR, Buch I, Kap. 1–2 | ja |
+| `eriador-gildors-feuerstelle` (Geheimnis 2) | 4 | buch: HdR, Buch I, Kap. 3 | ja |
 | `eriador-waldlaufer-lager-gruenweg` | 2 | frei: passend zu Dúnedain-Wachen in HdR Anhang A | nein |
-| `eriador-schwarzer-reiter-hochweg` (`days: [1, 5]`) | 2 | buch/film: HdR, Buch I, Kap. 3 | nein |
-| `eriador-huenengrab-huegelgraeber` | 2 | buch: HdR, Buch I, Kap. 8 | nein |
 | `eriador-elbenschmiede-eregion` | 2 | buch: HdR, Buch II, Kap. 4 / Anhänge | nein |
 | `eriador-dunlaender-weiler` | 2 | buch: HdR, Anhang A / F | nein |
 | `eriador-nenuial-boot` | 2 | buch: HdR, Anhang A, I.iii (Annúminas/Nenuial) | nein |
 | `eriador-zerbrochene-bruecke-tharbad` | 2 | buch: HdR, Nachrichten aus Mittelerde | nein |
 | `eriador-dreiviertelstein` | 3 | buch: HdR, Prolog & Buch I, Kap. 3 | Probe |
 | `eriador-festbaum-hobbingen` (`place: "Hobbiton"`) | 3 | buch: HdR, Buch I, Kap. 1 | Probe |
-| `eriador-gruener-drache` (`place: "Bywater"`) | 3 | buch: HdR, Buch I, Kap. 2 | nein |
-| `eriador-bauernhof-maggot` | 3 | buch: HdR, Buch I, Kap. 4 | nein |
-| `eriador-hoher-hag` | 3 | buch: HdR, Buch I, Kap. 5–6 | nein |
-| `eriador-lichtung-freudenfeuer` | 3 | buch: HdR, Buch I, Kap. 6 | nein |
 | `eriador-pony-schild-bree` (`place: "Bree"`) | 3 | buch: HdR, Buch I, Kap. 9 | nein |
 | `eriador-mueckenwasser-huette` | 3 | buch: HdR, Buch I, Kap. 11 | nein |
 | `eriador-nazgul-lager-wetterspitze` (`days: [12, 16]`) | 3 | buch/film: HdR, Buch I, Kap. 11 | nein |
@@ -56,14 +59,11 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
 | `eriador-trollhoehle` | 3 | buch: Der Hobbit, Kap. 2 | nein |
 | `eriador-wachturm-amon-sul-vorposten` | 3 | buch: HdR, Anhang A, I.iii | nein |
 | `eriador-koenigsgruft-fornost` | 3 | buch: HdR, Anhang A, I.iii | nein |
-| `eriador-muehlenrad-sandyman` (`place: "Hobbiton"`) | 4 | buch: HdR, Buch I, Kap. 2 / VI, Kap. 8 | nein |
-| `eriador-bilbos-gartentor` (`place: "Hobbiton"`, `days: [0, 30]`) | 4 | buch: HdR, Buch I, Kap. 1–2 | nein |
 | `eriador-elbenlaternen-bruchtal` (`place: "Rivendell"`) | 4 | buch: HdR, Buch II, Kap. 1 | nein |
 | `eriador-elbenschmiede-anduril` (`place: "Rivendell"`, `days: [80, 96]`) | 4 | film/buch: HdR, Buch II, Kap. 3 | nein |
 | `eriador-crebain-schwarm-eregion` (`days: [105, 111]`) | 4 | buch/film: HdR, Buch II, Kap. 3 | nein |
 | `eriador-schwaene-schwanenfleet` | 4 | buch: HdR, Nachrichten aus Mittelerde | nein |
 | `eriador-glorfindels-beryll` (Geheimnis 1) | 4 | buch: HdR, Buch I, Kap. 12 | Probe |
-| `eriador-gildors-feuerstelle` (Geheimnis 2) | 4 | buch: HdR, Buch I, Kap. 3 | nein |
 | `eriador-bullenrasslers-keule` (Geheimnis 3) | 4 | buch: Der Hobbit, Kap. 1 / HdR Anhang B | nein |
 | `eriador-arveduis-eishoehle` | 4 | buch: HdR, Anhang A, I.iii | nein |
 | `eriador-angmar-rune-menhir` | 4 | buch: HdR, Anhang A, I.iii | nein |
@@ -90,6 +90,13 @@ Während der Arbeit führen. Jedes „(ausfüllen)“ ersetzen, sonst schlägt d
   - Karte: `Wrack im Eis von Forochel` (4,5×), `Festbaum` und `Dreiviertelstein` (7,9×) sowie `Glorfindels Beryll` (9,4×, anklickbar) sitzen sauber und fügen sich gut ein.
   - **Eigene Sichtung der Screenshots:** Bei 7,9× berührt die Beschriftung „Bockenburg“ noch leicht den unteren Teil der `Bockenburger Fähre` (`3070, 1080`) — wird im nächsten Schritt leicht flussabwärts nach `(3069, 1084)` gerückt. Im *Nacht*-Stil bleibt der Prahm der Fähre recht dunkel.
 - **Stand:** Drei Probe-Bilder an den Nutzer übergeben; warte auf Freigabe vor dem Ausbau der übrigen 34 Entdeckungen.
+
+### 2026-12-22 22:10 — Paket A (Auenland, Bockland, Alter Wald, Hügelgräberhöhen)
+- Nach Nutzerfreigabe („weiter mit mehr details“, besonderer Fokus auf dichtere Wälder, reichere Elben-Orte und charakteristische Bergketten je Region) Paket A gebaut:
+  - `eriador-bockenburger-faehre` nach `(3069, 1084)` verschoben (Text „Bockenburg“ frei).
+  - 10 neue Entdeckungen ergänzt: Tom Bombadils Haus, Offenes Hügelgrab (Spur Station 3), Schwarzer Reiter (`days: [1, 5]`, `on: "road"`), Zum Grünen Drachen (`place: "Bywater"`), Bauer Maggots Hof, Der Hohe Hag, Lichtung des Freudenfeuers, Sandymans Mühlenrad (`place: "Hobbiton"`), Bilbos Gartentor (`place: "Hobbiton"`, `days: [0, 30]`), Gildors Lagerplatz (Geheimnis 2).
+  - 2 neue Streu-Elemente mit je 8 Varianten: `eriador-alter-wald-hain` (dichte knorrige Eichen, Farne, Moosstümpfe, Fliegenpilze im Alten Wald) und `eriador-huegelgrab-menhire` (Menhire, Grabhügel, Dolmen, Cairns auf den Hügelgräberhöhen und Wetterbergen).
+- Zwischenstand: 16 Entdeckungen, 3 Streu-Elemente.
 
 ## Entscheidungen
 

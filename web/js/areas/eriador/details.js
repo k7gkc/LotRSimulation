@@ -1,7 +1,7 @@
 /** Entdeckungen und Streu-Elemente, Bereich Eriador. Felder und Regeln: ../README.md. */
 
-import { TONE as T, blob, chaikin, lerp } from "../../hires_art.js";
-import { TAU, line, oval, rect, shape, tufts } from "../../hires_kit.js";
+import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
+import { MAT, ROOF, TAU, domeRing, fence, house, line, oval, rect, rubble, shape, tufts } from "../../hires_kit.js";
 
 // ---------------------------------------------------------------------------------------------- Probe: Stufe 1
 /** Zerbrochenes Schiff Arveduis im Packeis der Eisbucht von Forochel (ohne eigenen Teich). */
@@ -228,7 +228,278 @@ function glorfindelsBeryl(p) {
   line(p, 3, T.WHITE, [[1.0, -4.1], [2.2, -2.9], [1.7, -1.4]], 0.22, 0.08);
 }
 
-// ---------------------------------------------------------------------------------------------- Streu-Element: 8 Varianten
+// ---------------------------------------------------------------------------------------------- Paket A: Auenland, Alter Wald, Hügelgräberhöhen
+/** Tom Bombadils Haus am Fuße der Hügelgräberhöhen mit blauem Tor, Rauch und Seerosen. */
+function bombadilsHouse(p) {
+  tufts(p, 0, 1.0, 9.6, 2.5);
+  // Kleiner Gartenzaun links & rechts
+  fence(p, -9.8, -5.2, 0.8, 1.4);
+  fence(p, 5.2, 9.8, 0.8, 1.4);
+  // Weiß-verputztes Steinhaus mit warmem Dach und Rauchsäule
+  house(p, 0, 0.4, 9.2, 4.4, MAT.white, ROOF.gold, { rh: 3.6, win: 2, door: 0, chimney: "smoke", beams: true });
+  // Blaue Haustür und leuchtendes Dachfenster
+  p.group();
+  shape(p, 0, T.ROOF_B, rect(-1.05, -2.55, 1.05, 0.4), 0.16);
+  p.add(2, T.GOLD, oval(0.55, -1.05, 0.16, 0.16, 6));
+  // Seerosen-Büschel am Wegesrand (hint an Goldbeere)
+  for (const [lx, ly] of [[-7.2, 2.1], [-5.2, 2.4], [6.4, 2.2]]) {
+    p.add(0, T.LEAF_D, oval(lx, ly, 0.85, 0.36, 8));
+    p.add(1, T.WHITE, oval(lx, ly - 0.18, 0.34, 0.24, 6));
+    p.add(2, T.GOLD, oval(lx, ly - 0.18, 0.14, 0.12, 6));
+  }
+  // Sonnenblumen-Beet neben dem Tor
+  for (let i = 0; i < 3; i++) {
+    const sx = -4.2 + i * 0.9;
+    line(p, 0, T.LEAF_D, [[sx, 0.8], [sx + 0.08, -1.4]], 0.18, 0.1);
+    p.add(1, T.GOLD, oval(sx + 0.08, -1.6, 0.42, 0.36, 7));
+    p.add(2, T.BARK_D, oval(sx + 0.08, -1.6, 0.18, 0.15, 6));
+  }
+}
+
+/** Offenes Hügelgrab mit schiefem Steintor, Nebelschwade und altem Schwert im Eingang. */
+function openBarrow(p) {
+  const foot = fx({ foot: { y: 1.0, len: 2.2 } });
+  const mound = domeRing(0, 1.0, 9.6, 6.6, 18);
+  p.add(0, T.GRASS, mound, foot);
+  p.add(1, T.HILL_D, [[1.8, 1.0], [3.6, -4.6], [7.2, -3.2], [9.6, 1.0]], foot);
+  p.add(1, T.GRASS_L, chaikin([[-7.2, -1.4], [-3.8, -5.2], [0.2, -5.4], [-3.4, -2.6]], 2), foot);
+  tufts(p, 0, 1.2, 8.8, 1.8);
+  // Schiefes Megalith-Tor in der Flanke des Hügels
+  p.group();
+  shape(p, 0, T.TOWER_D, [[-2.6, 1.0], [-2.2, -4.6], [2.2, -4.6], [2.6, 1.0]], 0.16); // dunkler Eingang
+  shape(p, 1, T.STONE_L, [[-4.0, 1.2], [-3.5, -5.2], [-2.0, -5.0], [-2.2, 1.2]], 0.24);
+  shape(p, 1, T.STONE, [[2.0, 1.2], [2.2, -5.0], [3.8, -5.2], [4.1, 1.2]], 0.24);
+  shape(p, 2, T.STONE_L, [[-4.8, -4.8], [-4.2, -6.7], [4.0, -6.4], [4.9, -4.6]], 0.26); // Deckstein
+  p.add(3, T.ROCK_D, [[0.8, -6.4], [4.0, -6.4], [4.9, -4.6], [0.6, -4.8]]);
+  // Zerbrochener weißer Schimmer & altes Dolchschwert in der Öffnung
+  p.add(2, T.MIST, chaikin([[-3.4, 0.8], [-1.6, -1.6], [1.4, -1.4], [3.8, 0.9], [1.0, 1.9], [-2.2, 1.6]], 2));
+  line(p, 3, T.WHITE, [[0.2, 0.4], [-0.4, -2.6]], 0.34, 0.1);
+  line(p, 3, T.GOLD, [[-1.0, -0.8], [0.7, -1.0]], 0.26, 0.22);
+  // Schiefer Grabstein obenauf
+  p.group();
+  shape(p, 0, T.STONE, [[-0.6, -5.8], [-0.5, -9.2], [0.2, -9.9], [0.8, -9.0], [0.7, -5.8]], 0.2);
+}
+
+/** Schwarzer Reiter auf dem Ost-West-Hochweg (nur Tage 1–5 sichtbar). */
+function blackRider(p) {
+  tufts(p, 0, 0.8, 5.2, 1.2);
+  p.group();
+  // Pferd im schnaubenden Trab (dunkelbraun-schwarz mit klarem hellem Randlicht)
+  for (const [x0, x1] of [[-3.4, -3.9], [-1.8, -1.1], [1.6, 2.4], [2.9, 3.8]]) {
+    line(p, 0, T.INK, [[x0, -2.8], [(x0 + x1) / 2, -1.3], [x1, 0.5]], 0.62, 0.32);
+  }
+  shape(p, 1, T.TOWER_D, chaikin([[-3.8, -4.6], [-1.6, -5.2], [1.4, -4.9], [3.6, -5.0], [4.0, -3.0], [1.8, -2.4], [-1.6, -2.4], [-3.8, -3.2]], 2), 0.22);
+  shape(p, 1, T.TOWER_D, chaikin([[2.6, -4.6], [4.2, -7.8], [5.8, -8.3], [6.6, -6.9], [5.4, -6.4], [4.4, -6.6], [3.8, -3.2]], 1), 0.22);
+  line(p, 2, T.INK, [[-3.7, -4.4], [-5.2, -3.4], [-5.0, -1.5]], 0.6, 0.16); // Schweif
+  // Verhüllter Nazgûl mit fliegendem Mantel
+  p.group();
+  shape(p, 0, T.INK, chaikin([[-4.8, -5.8], [-2.2, -7.6], [-0.4, -10.8], [1.1, -10.6], [1.5, -8.0], [0.2, -5.2], [-2.8, -4.6]], 2), 0.18);
+  shape(p, 2, T.TOWER_M, chaikin([[-1.4, -9.8], [-0.2, -11.4], [1.0, -10.5], [0.3, -9.0]], 1), 0.16); // Kapuzenkante
+  line(p, 3, T.WHITE_D, [[-4.4, -6.1], [-1.8, -7.6], [0.2, -10.6]], 0.16, 0.08); // schwaches Randlicht für Nacht
+  p.add(3, T.LAVA, oval(0.55, -10.1, 0.16, 0.14, 6)); // rotes Pferdeauge/Glutpunkt sparsam
+}
+
+/** Gasthaus Zum Grünen Drachen in Wasserau mit Reetdach und Drachenschild. */
+function greenDragon(p) {
+  tufts(p, 0, 1.0, 8.6, 2.2);
+  house(p, -0.8, 0.6, 9.6, 4.2, MAT.stone, ROOF.thatch, { rh: 3.4, win: 3, door: -0.2, chimney: "smoke", round: true, beams: true });
+  // Wirtshaus-Galgen mit grünem Drachenschild
+  p.group();
+  shape(p, 0, T.BARK_D, rect(5.1, -6.6, 5.65, 0.8), 0.16);
+  line(p, 0, T.BARK_D, [[5.4, -6.4], [8.2, -6.3]], 0.24, 0.18);
+  shape(p, 1, T.WHITE, rect(5.9, -5.8, 8.3, -3.2), 0.18);
+  p.add(2, T.PINE_D, chaikin([[6.3, -3.8], [6.6, -4.8], [7.2, -5.4], [7.9, -4.9], [7.6, -4.2], [7.1, -4.0]], 1));
+  p.add(3, T.LEAF_L, chaikin([[6.5, -4.2], [6.9, -5.0], [7.5, -4.8], [7.1, -4.2]], 1));
+  // Zwei kleine Bierfässer vor der Tür
+  for (const bx of [-4.6, -3.5]) shape(p, 2, T.BARK_L, oval(bx, 0.4, 0.58, 0.72, 9), 0.14);
+}
+
+/** Bauer Maggots Hof: niedrige Hütte, Pilzbeet und zwei kleine Hofhunde. */
+function maggotsFarm(p) {
+  tufts(p, 0, 1.0, 9.0, 2.4);
+  house(p, -2.4, 0.4, 7.6, 3.6, MAT.white, ROOF.thatch, { rh: 2.8, win: 2, door: 0.25, chimney: "smoke", beams: true });
+  fence(p, 1.6, 8.4, 1.0, 1.1);
+  // Pilzbeet mit weißen Kappen
+  p.group();
+  p.add(0, T.EARTH, chaikin([[2.2, 0.9], [2.4, -0.5], [7.8, -0.6], [8.0, 1.1]], 1));
+  for (let i = 0; i < 6; i++) {
+    const mx = 2.8 + i * 0.85, my = 0.2 + (i % 2) * 0.45;
+    p.add(1, T.BARK_L, rect(mx - 0.14, my - 0.4, mx + 0.14, my + 0.1));
+    shape(p, 2, T.SNOW, chaikin([[mx - 0.45, my - 0.3], [mx, my - 0.9], [mx + 0.45, my - 0.3]], 1), 0.12);
+  }
+  // Zwei kleine braune Hofhunde vor dem Zaun
+  for (const [dx, s] of [[2.8, 1], [6.4, -1]]) {
+    shape(p, 3, T.BARK_D, chaikin([[dx - 0.8 * s, 1.8], [dx - 0.4 * s, 1.1], [dx + 0.6 * s, 1.15], [dx + 0.9 * s, 0.7], [dx + 1.1 * s, 1.3], [dx + 0.5 * s, 1.9]], 1), 0.12);
+  }
+}
+
+/** Der Hohe Hag: dichte dornige Grenzmauer aus Büschen mit kleinem Tunnel-Torbogen. */
+function highHay(p) {
+  tufts(p, 0, 1.0, 10.6, 2.0);
+  p.group();
+  // Dichte grüne Heckenwand links und rechts
+  for (let i = 0; i < 11; i++) {
+    const x = -9.6 + i * 1.92;
+    if (Math.abs(x) < 1.8) continue;
+    shape(p, i % 2, i % 3 === 0 ? T.PINE_D : i % 2 ? T.LEAF_D : T.LEAF_M, chaikin(blob(x, -2.0 - (i % 2) * 0.5, 1.65, 2.5, 8, p.rng, 0.16), 1), 0.2);
+  }
+  // Bogen-Tor mit Laterne und Holzflügel
+  p.group();
+  shape(p, 0, T.STONE_L, [[-2.4, 0.8], [-2.2, -5.0], [2.2, -5.0], [2.4, 0.8]], 0.22);
+  shape(p, 1, T.TOWER_D, [[-1.35, 0.8], [-1.35, -3.4], [0, -4.3], [1.35, -3.4], [1.35, 0.8]], 0.14);
+  line(p, 2, T.BARK_L, [[-1.1, 0.6], [-1.1, -3.1], [0, -3.9]], 0.22, 0.16);
+  p.add(3, T.GLOW, oval(0, -5.3, 0.75, 0.75, 8));
+  shape(p, 3, T.WINDOW, oval(0, -5.3, 0.34, 0.4, 8), 0.12);
+}
+
+/** Lichtung des Freudenfeuers am Ostrand des Alten Waldes. */
+function bonfireGlade(p) {
+  tufts(p, 0, 0.9, 8.2, 2.1);
+  // Verbrannte Aschenstelle, weich ins Gras laufend
+  p.add(0, T.ASH, chaikin(blob(0, 0.2, 4.0, 1.25, 12, p.rng, 0.14), 1), fx({ soft: true, a: 0.7 }));
+  // Rundes Steinkränzchen und zwei verkohlte Stämme
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * TAU;
+    shape(p, 1, i % 2 ? T.ROCK_M : T.STONE_L, blob(Math.cos(a) * 2.8, 0.2 + Math.sin(a) * 0.7, 0.55, 0.38, 6, p.rng, 0.2), 0.12);
+  }
+  line(p, 2, T.BARK_D, [[-2.0, 0.4], [2.1, -0.3]], 0.55, 0.45);
+  line(p, 2, T.BARK_D, [[-1.7, -0.4], [1.8, 0.6]], 0.5, 0.4);
+  // Züngelndes Feuer mit sparsamem Schein
+  p.group();
+  p.add(0, T.GLOW, oval(0, -1.8, 2.4, 2.2, 12));
+  shape(p, 1, T.LAVA, chaikin([[-1.3, 0.1], [-1.5, -2.0], [-0.6, -4.4], [0.1, -2.8], [0.7, -4.8], [1.4, -2.2], [1.2, 0.1]], 1), 0.14);
+  p.add(2, T.LAVA_H, chaikin([[-0.6, 0.0], [-0.4, -2.3], [0.2, -3.2], [0.65, -1.4], [0.55, 0.0]], 1));
+  // Drei kleine alte Steinsitze im Halbkreis
+  for (const sx of [-6.0, 5.8]) shape(p, 0, T.STONE, [[-0.8 + sx, 0.5], [-0.7 + sx, -0.9], [0.8 + sx, -0.9], [0.85 + sx, 0.5]], 0.16);
+}
+
+/** Sandymans Mühlenrad am Wasser mit Spritzwasser und Mehlsäcken. */
+function sandymanWheel(p) {
+  tufts(p, 0, 1.0, 6.2, 1.6);
+  // Kleine Mühlen-Seitenwand
+  p.group();
+  shape(p, 0, T.STONE, rect(-4.4, -5.6, 0.4, 0.6), 0.22);
+  p.add(2, T.ROCK_D, rect(-1.1, -5.6, 0.4, 0.6));
+  shape(p, 2, T.ROOF_R, [[-4.8, -5.2], [-2.0, -7.8], [0.9, -5.2]], 0.2);
+  p.add(3, T.WINDOW, rect(-3.5, -4.2, -2.1, -2.8));
+  // Großes hölzernes Wasserrad mit Speichen
+  p.group();
+  p.add(0, T.INK, oval(2.2, -1.6, 3.0, 3.0, 22));
+  p.add(1, T.BARK_D, oval(2.2, -1.6, 2.7, 2.7, 22));
+  p.add(2, T.INK, oval(2.2, -1.6, 2.0, 2.0, 20));
+  p.add(3, T.BARK_L, oval(2.2, -1.6, 0.55, 0.55, 10));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    line(p, 3, T.BARK_L, [[2.2, -1.6], [2.2 + Math.cos(a) * 2.85, -1.6 + Math.sin(a) * 2.85]], 0.22, 0.16);
+  }
+  // Weißer Schaum am Radfuß & zwei Mehlsäcke links
+  line(p, 4, T.FOAM, [[0.1, 1.1], [2.3, 1.5], [4.7, 0.9]], 0.34, 0.12);
+  shape(p, 4, T.WHITE, oval(-4.2, 0.2, 0.72, 0.85, 8), 0.14);
+  shape(p, 4, T.WHITE_D, oval(-2.9, 0.4, 0.65, 0.76, 8), 0.14);
+}
+
+/** Bilbos weißes Gartentor mit rundem Pfosten und kleinem Abschiedszettel (Tage 0–30). */
+function bilbosGate(p) {
+  tufts(p, 0, 0.8, 6.0, 1.5);
+  // Kleiner Steinpfad
+  p.add(0, T.EARTH, chaikin([[-1.8, 1.2], [-1.0, -0.6], [1.0, -0.6], [1.8, 1.2]], 1), fx({ soft: true, a: 0.7 }));
+  // Weiße Zaunflügel und runder Bogen
+  p.group();
+  for (const s of [-1, 1]) {
+    shape(p, 0, T.WHITE, rect(s * 3.1 - 0.35, -4.6, s * 3.1 + 0.35, 0.8), 0.18);
+    shape(p, 1, T.WHITE_D, rect(s * 3.1 - 0.5, -5.0, s * 3.1 + 0.5, -4.4), 0.14);
+  }
+  // Offen stehendes Tor
+  shape(p, 1, T.WHITE, [[-2.7, -3.4], [-0.4, -3.2], [-0.4, 0.4], [-2.7, 0.6]], 0.16);
+  for (const y of [-2.4, -1.2]) line(p, 2, T.BARK_D, [[-2.7, y], [-0.4, y + 0.1]], 0.14);
+  // Kleiner Pergamentzettel am rechten Pfosten
+  shape(p, 2, T.GOLD, rect(2.55, -3.4, 3.65, -2.0), 0.12);
+  line(p, 3, T.INK, [[2.75, -2.9], [3.45, -2.9]], 0.1);
+  line(p, 3, T.INK, [[2.75, -2.5], [3.35, -2.5]], 0.1);
+  // Blumenkübel links und rechts
+  for (const tx of [-4.4, 4.4]) {
+    shape(p, 1, T.ROOF_RD, [[tx - 0.6, -0.4], [tx + 0.6, -0.4], [tx + 0.45, 0.8], [tx - 0.45, 0.8]], 0.14);
+    p.add(2, T.LEAF_M, oval(tx, -0.9, 0.65, 0.5, 8));
+    p.add(3, T.ROOF_R, oval(tx - 0.25, -1.0, 0.22, 0.2, 6));
+    p.add(3, T.GOLD, oval(tx + 0.25, -0.85, 0.2, 0.18, 6));
+  }
+}
+
+/** Gildors verlassenes Elbenlager im Wald über den Grünen Hügeln (Geheimnis 2). */
+function gildorsCamp(p) {
+  tufts(p, 0, 0.8, 5.6, 1.7);
+  // Verglimmender Kreis mit hellem Sternenschein
+  p.add(0, T.ASH, chaikin(blob(0, 0.2, 2.8, 1.0, 10, p.rng, 0.15), 1), fx({ soft: true, a: 0.65 }));
+  p.add(1, T.GLOW, oval(0, -0.5, 1.6, 1.2, 10));
+  p.add(2, T.WHITE, oval(0, -0.1, 0.65, 0.35, 8));
+  // Kleine schlanke Elbenlaterne an einem krummen Zweig
+  line(p, 0, T.BARK_D, [[3.4, 0.8], [3.1, -3.2], [1.9, -4.4]], 0.34, 0.14);
+  p.add(1, T.GLOW, oval(1.9, -3.7, 0.85, 0.85, 10));
+  shape(p, 2, T.WHITE, [[1.9, -4.3], [2.28, -3.7], [1.9, -3.1], [1.52, -3.7]], 0.14);
+  // Gefallene goldene Herbstblätter ringsum
+  for (let i = 0; i < 6; i++) {
+    const lx = -3.8 + i * 1.45, ly = 0.5 + (p.rng() - 0.5) * 0.9;
+    p.add(2, i % 2 ? T.GOLD : T.MALL_L, oval(lx, ly, 0.42, 0.24, 6));
+  }
+  // Vergessener heller Wanderstab
+  line(p, 2, T.WHITE_D, [[-3.8, 0.6], [-1.8, -3.8]], 0.22, 0.14);
+}
+
+// ---------------------------------------------------------------------------------------------- Streu-Elemente: 8 Sorten
+/** Alter Wald: dichte knorrige Eichen, Farne, Mooswurzeln und Pilzringe (8 echte Varianten). */
+function oldForestGrove(p, v) {
+  const kind = v % 8;
+  if (kind < 4) { // 4 verschiedene knorrige Eichen & Buchen
+    const h = 4.6 + (kind % 3) * 1.1, lean = (kind - 1.5) * 0.55;
+    tufts(p, 0, 0.5, 2.8, 0.9);
+    line(p, 0, T.INK, [[0, 0.5], [lean * 0.5, -h * 0.5], [lean, -h]], 1.05, 0.42);
+    line(p, 1, T.BARK_D, [[0, 0.5], [lean * 0.5, -h * 0.5], [lean, -h]], 0.72, 0.24);
+    const crownTone = kind === 0 ? T.PINE_D : kind === 1 ? T.LEAF_D : kind === 2 ? T.MIRK_M : T.MOSS;
+    const hiTone = kind === 2 ? T.LEAF_M : T.LEAF_L;
+    shape(p, 2, crownTone, chaikin(blob(lean, -h - 0.9, 2.9 + (kind % 2) * 0.6, 2.2, 8, p.rng, 0.18), 2), 0.2);
+    p.add(4, hiTone, chaikin(blob(lean - 0.9, -h - 1.4, 1.5, 1.1, 7, p.rng, 0.15), 1));
+  } else if (kind === 4) { // Farnfächer
+    for (let i = -2; i <= 2; i++) line(p, 0, i % 2 ? T.LEAF_D : T.MOSS, [[0, 0.4], [i * 0.85, -1.3], [i * 1.5, -2.1]], 0.28, 0.06);
+  } else if (kind === 5) { // Bemooster Baumstumpf
+    shape(p, 0, T.BARK_D, [[-1.3, 0.5], [-1.0, -1.5], [1.0, -1.4], [1.4, 0.5]], 0.16);
+    shape(p, 1, T.BARK_L, oval(0, -1.45, 1.0, 0.42, 8), 0.12);
+    p.add(2, T.MOSS, oval(-0.8, 0.1, 0.6, 0.35, 6));
+  } else if (kind === 6) { // Fliegenpilz-Büschel
+    for (const [mx, h] of [[-1.0, 1.0], [0.1, 1.45], [1.1, 0.9]]) {
+      p.add(0, T.WHITE, rect(mx - 0.14, 0.4 - h, mx + 0.14, 0.4));
+      shape(p, 1, T.ROOF_R, chaikin([[mx - 0.55, 0.4 - h], [mx, -0.25 - h], [mx + 0.55, 0.4 - h]], 1), 0.12);
+      p.add(2, T.WHITE, oval(mx - 0.16, 0.12 - h, 0.11, 0.09, 5));
+    }
+  } else { // Liegende Mooswurzel
+    line(p, 0, T.BARK_D, [[-2.6, 0.5], [-0.4, -0.3], [2.4, 0.4]], 0.65, 0.3);
+    p.add(1, T.MOSS, chaikin([[-1.8, -0.1], [-0.6, -0.6], [0.6, -0.2], [-0.8, 0.2]], 1));
+  }
+}
+
+/** Hügelgräberhöhen & Wetterberge: neblige Grabhügel, Menhire und Dolmen (8 Varianten). */
+function barrowMenhirs(p, v) {
+  const kind = v % 8;
+  if (kind < 3) { // Stehende Menhire (unterschiedlich hoch und schief)
+    const lean = (kind - 1) * 0.6, h = 3.6 + kind * 0.85;
+    tufts(p, 0, 0.5, 1.9, 0.7);
+    shape(p, 0, kind === 1 ? T.STONE_L : T.STONE, [[-0.85, 0.5], [-0.65 + lean, -h + 0.6], [lean, -h], [0.75 + lean, -h + 0.8], [0.95, 0.5]], 0.2);
+    p.add(2, T.ROCK_D, [[0.1 + lean * 0.5, -h + 0.2], [0.75 + lean, -h + 0.8], [0.95, 0.5], [0.15, 0.5]]);
+  } else if (kind < 5) { // Flacher Grabhügel mit kleinem Eingang
+    const foot = fx({ foot: { y: 0.6, len: 1.0 } });
+    p.add(0, T.HILL_M, domeRing(0, 0.6, 3.6, 2.0, 12), foot);
+    p.add(1, T.HILL_D, [[0.8, 0.6], [1.6, -1.2], [3.6, 0.6]], foot);
+    if (kind === 4) p.add(2, T.TOWER_D, [[-0.55, 0.6], [-0.45, -0.8], [0.45, -0.8], [0.55, 0.6]]);
+  } else if (kind === 5) { // Kleiner Dolmen (zwei Steine + Deckplatte)
+    shape(p, 0, T.STONE, [[-1.6, 0.5], [-1.5, -2.0], [-0.8, -2.0], [-0.9, 0.5]], 0.16);
+    shape(p, 0, T.ROCK_D, [[0.8, 0.5], [0.9, -1.9], [1.6, -1.9], [1.5, 0.5]], 0.16);
+    shape(p, 1, T.STONE_L, [[-2.0, -1.9], [-1.8, -2.7], [1.9, -2.5], [2.0, -1.8]], 0.18);
+  } else if (kind === 6) { // Umgestürzter Grenzstein mit Moos
+    shape(p, 0, T.STONE, [[-2.1, 0.4], [-1.8, -0.6], [1.6, -0.5], [2.0, 0.5]], 0.16);
+    p.add(1, T.MOSS, oval(-0.7, -0.35, 0.7, 0.3, 6));
+  } else { // Steinhaufen (Cairn)
+    for (let i = 0; i < 5; i++) shape(p, i, i % 2 ? T.STONE_L : T.ROCK_M, oval((i - 2) * 0.48, 0.3 - (i === 2 ? 0.8 : i === 1 || i === 3 ? 0.35 : 0), 0.6, 0.38, 6), 0.12);
+  }
+}
 /** Auenland-Wiesenblumen in 8 deutlich verschiedenen Sorten mit geschwungenen Stielen und Blattbasis. */
 function meadowFlowers(p, v) {
   const kind = v % 8;
@@ -316,11 +587,32 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 6", draw: oldManWillow,
   },
   {
-    id: "eriador-bockenburger-faehre", x: 3070, y: 1080, stage: 2, scale: 0.68, up: 9, down: 3, half: 12, on: "water",
+    id: "eriador-bockenburger-faehre", x: 3069, y: 1084, stage: 2, scale: 0.68, up: 9, down: 3, half: 12, on: "water",
     name_de: "Bockenburger Fähre", name_en: "Bucklebury Ferry",
     text_de: "Ein flacher Holzprahm verbindet Bockland am Seil über den Brandywein mit dem Ostviertel. In einer nebligen Herbstnacht führt von hier ein dunkler Pfad in den Alten Wald.",
     text_en: "A flat timber raft crosses the Brandywine on a taut rope to Buckland. On a misty autumn night a dark path leads from this landing into the Old Forest.",
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 5", draw: buckleburyFerry,
+  },
+  {
+    id: "eriador-tom-bombadils-haus", x: 3122, y: 1068, stage: 2, scale: 0.62, up: 10, down: 3, half: 11, clear: true,
+    name_de: "Tom Bombadils Haus", name_en: "Tom Bombadil's House",
+    text_de: "Am Ostrand des Alten Waldes steht das friedliche Haus von Tom Bombadil und Goldbeere mit blauer Tür, rauchendem Schornstein und hellen Seerosen im Garten.",
+    text_en: "On the eastern edge of the Old Forest stands the peaceful house of Tom Bombadil and Goldberry with a blue door, smoking chimney and pale water-lilies.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 7", draw: bombadilsHouse,
+  },
+  {
+    id: "eriador-huenengrab-huegelgraeber", x: 3158, y: 1092, stage: 2, scale: 0.62, up: 11, down: 2.5, half: 11, clear: true,
+    name_de: "Offenes Hügelgrab", name_en: "Open Barrow",
+    text_de: "Zwischen Nebel und kahlen Hügeln gähnt der Steineingang eines uralten Königsgrabes aus Arnor. Die geretteten Hobbits ziehen weiter nach Bree und zu den Höhen der Wetterspitze.",
+    text_en: "Amid mist and bare downs yawns the stone doorway of an ancient king's tomb of Arnor. The rescued hobbits press onward to Bree and the heights of Weathertop.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 8", draw: openBarrow,
+  },
+  {
+    id: "eriador-schwarzer-reiter-hochweg", x: 3145, y: 1048, stage: 2, scale: 0.66, up: 12, down: 2, half: 8, on: "road", clear: true, days: [1, 5],
+    name_de: "Schwarzer Reiter auf dem Hochweg", name_en: "Black Rider on the Road",
+    text_de: "Auf den Spuren des Rings galoppiert eine vermummte Gestalt in dunklem Mantel lautlos über die Große Oststraße in Richtung Bree.",
+    text_en: "Hunting for the Ring, a hooded figure in a dark cloak rides silently along the Great East Road toward Bree.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 3", draw: blackRider,
   },
   {
     id: "eriador-dreiviertelstein", x: 3025, y: 1056, stage: 3, scale: 0.62, up: 9, down: 2.5, half: 8, on: "road", clear: true,
@@ -337,6 +629,55 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 1", draw: partyTree,
   },
   {
+    id: "eriador-gruener-drache", x: 3010, y: 1042, stage: 3, scale: 0.52, up: 9, down: 2.2, half: 9.5, clear: true, place: "Bywater",
+    name_de: "Zum Grünen Drachen", name_en: "The Green Dragon",
+    text_de: "Im behaglichen Gasthaus von Wasserau treffen sich Bauern und Müller bei dunklem Bier am Kaminfeuer, bevor die weiten Wege in die Welt rufen.",
+    text_en: "In the cosy inn of Bywater, farmers and millers gather for dark ale by the hearth before the wide roads call them away.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 2", draw: greenDragon,
+  },
+  {
+    id: "eriador-bauernhof-maggot", x: 3052, y: 1084, stage: 3, scale: 0.54, up: 8, down: 2.5, half: 9.5, clear: true,
+    name_de: "Bauer Maggots Hof", name_en: "Farmer Maggot's Farm",
+    text_de: "Im sumpfigen Bruchland am Brandywein wachsen die berühmten Pilze des streitbaren Bauern, streng bewacht von seinen wachsamen Hofhunden.",
+    text_en: "In the marshy Marish by the Brandywine grow the famous mushrooms of the stout farmer, fiercely guarded by his watchful hounds.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 4", draw: maggotsFarm,
+  },
+  {
+    id: "eriador-hoher-hag", x: 3095, y: 1072, stage: 3, scale: 0.5, up: 7, down: 2.2, half: 11.5, clear: true,
+    name_de: "Der Hohe Hag", name_en: "The High Hay",
+    text_de: "Die hohe, dichte Hecke schützt Bockland vor den wandernden Bäumen des Alten Waldes. Durch ein schmales Tunnel-Tor führt ein Pfad ins Dickicht.",
+    text_en: "The tall, thick hedge shields Buckland from the wandering trees of the Old Forest. A narrow arched gate leads into the gloom.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 5–6", draw: highHay,
+  },
+  {
+    id: "eriador-lichtung-freudenfeuer", x: 3098, y: 1052, stage: 3, scale: 0.54, up: 7, down: 2.2, half: 8.5, clear: true,
+    name_de: "Lichtung des Freudenfeuers", name_en: "Bonfire Glade",
+    text_de: "Mitten im Alten Wald erinnert eine verkohlte Lichtung an die alte Abwehr der Bockländer, als sie die allzu nahen Bäume einst mit Feuer zurückdrängten.",
+    text_en: "Deep in the Old Forest a charred clearing recalls how the Bucklanders once drove back encroaching trees with fire.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 6", draw: bonfireGlade,
+  },
+  {
+    id: "eriador-muehlenrad-sandyman", x: 2997, y: 1028, stage: 4, scale: 0.54, up: 9, down: 2.2, half: 6.5, clear: true, place: "Hobbiton",
+    name_de: "Sandymans Mühlenrad", name_en: "Sandyman's Millwheel",
+    text_de: "Das schwere Holzrad der alten Mühle am Wasser dreht sich seit Generationen und treibt die Mühlsteine des Auenlands an.",
+    text_en: "The heavy wooden wheel of the old mill by the Water has turned for generations, grinding grain for the Shire.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 2", draw: sandymanWheel,
+  },
+  {
+    id: "eriador-bilbos-gartentor", x: 2985, y: 1029, stage: 4, scale: 0.54, up: 6.5, down: 2, half: 6, clear: true, place: "Hobbiton", days: [0, 30],
+    name_de: "Bilbos Gartentor", name_en: "Bilbo's Garden Gate",
+    text_de: "Nach dem großen Abschiedsfest steht das weiße Tor von Beutelsend halb offen, und am Pfosten flattert ein hastig geschriebener Zettel.",
+    text_en: "After the great farewell feast the white gate of Bag End stands ajar, a hastily written note pinned to its post.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 1–2", draw: bilbosGate,
+  },
+  {
+    id: "eriador-gildors-feuerstelle", x: 3032, y: 1086, stage: 4, scale: 0.56, up: 6, down: 2, half: 6, clear: true,
+    name_de: "Gildors Lagerplatz", name_en: "Gildor's Campfire",
+    text_de: "In den stillen Wäldern der Grünen Hügel glimmt noch sanft ein Sternenlicht der wandernden Elben, zwischen gefallenen goldenen Blättern.",
+    text_en: "In the quiet woods of the Green Hills a gentle starlight of wandering Elves still lingers among fallen golden leaves.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 3", draw: gildorsCamp,
+  },
+  {
     id: "eriador-glorfindels-beryll", x: 3512, y: 1045, stage: 4, scale: 0.58, up: 7.5, down: 2, half: 6, clear: true,
     name_de: "Glorfindels Beryll", name_en: "Glorfindel's Beryl",
     text_de: "Ein unscheinbarer blaugrüner Stein liegt nahe der Letzten Brücke im Moos — ein Elbenzeichen, dass die Furt des Bruinen im Osten frei ist.",
@@ -347,4 +688,6 @@ export const DETAILS = [
 
 export const SCATTER = [
   { id: "eriador-wiesenblumen", stage: 3, every: 17, scale: 0.6, up: 3, half: 3.5, variants: 8, shapes: [[2985, 1050, 150, 95]], draw: meadowFlowers },
+  { id: "eriador-alter-wald-hain", stage: 2, every: 22, scale: 0.85, up: 9, half: 4, variants: 8, shapes: [[3110, 1072, 34, 48], [3086, 1094, 18, 22]], draw: oldForestGrove },
+  { id: "eriador-huegelgrab-menhire", stage: 2, every: 26, scale: 0.8, up: 6, half: 4.2, variants: 8, shapes: [[3155, 1072, 42, 46], [3292, 1014, 45, 36]], draw: barrowMenhirs },
 ];
