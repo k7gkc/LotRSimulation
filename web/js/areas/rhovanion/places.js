@@ -151,6 +151,22 @@ function beornsHouse(p) {
   fence(p, -17, -2.6, 5.4, 1.3); fence(p, 2.6, 17, 5.4, 1.3); path(p, [[0, 0.2], [0.5, 3], [0, 8]], 1.4, 2); p.group(); for (let i = 0; i < 34; i++) p.add(0, [T.ROOF_R, T.WHITE, T.GOLD, T.ROOF_B][i % 4], oval((p.rng() - 0.5) * 32, 3.2 + p.rng() * 1.6, 0.2, 0.17, 5));
 }
 
+
+function framsburg(p) {
+  tufts(p, 0, 1.2, 12, 3.4);
+  shape(p, 0, T.BARK, [[-7,0],[-7,-3.4],[-2,-3.4],[-2,0]], 0.26);
+  shape(p, 2, T.THATCH, [[-8,-3.1],[-4.5,-6.2],[-1,-3.1]], 0.22);
+  shape(p, 0, T.BARK_D, [[1,0],[1,-2.2],[6.4,-2.2],[6.4,0]], 0.22);
+  line(p, 3, T.BARK_L, [[1.4,-2.2],[5.8,-2.2]], 0.2);
+  p.add(4, T.INK, [[-5.2,0],[-5.2,-1.8],[-3.8,-1.8],[-3.8,0]]);
+}
+
+function oldFord(p) {
+  for (let i = 0; i < 5; i++) shape(p, 0, i % 2 ? T.STONE : T.STONE_L, oval(-4 + i * 2, 0.2, 0.9, 0.4, 8), 0.14);
+  shape(p, 2, T.BARK, [[-2.2,-0.4],[-2.2,-2.6],[2.4,-2.6],[2.4,-0.4]], 0.2);
+  shape(p, 4, T.THATCH, [[-2.8,-2.4],[0.1,-4.4],[3,-2.4]], 0.18);
+}
+
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
 export const PLACES = {
   landmark_lothlorien: { draw: lothlorien, scale: 1.1, up: 27, down: 9 },
@@ -163,4 +179,6 @@ export const PLACES = {
   landmark_carrock: { draw: carrock, scale: 0.55, up: 19, down: 8 },
   landmark_beorns_house: { draw: beornsHouse, scale: 0.55, up: 13, down: 8 },
   "Ravenhill": { draw: ravenhill, scale: 0.36, up: 17, down: 4 },
+  Framsburg: { draw: framsburg, scale: 0.55, up: 7, down: 3 },
+  "Old Ford": { draw: oldFord, scale: 0.5, up: 5, down: 2 },
 };

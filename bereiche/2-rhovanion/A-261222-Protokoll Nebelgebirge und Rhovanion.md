@@ -1,13 +1,13 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Probe freigegeben am 22.12.2026, 22:30. Nachbesserung vor dem Weiterbau.
+Zwischenstand: 40 Entdeckungen und 8 Streusorten gebaut. Schaukasten 0 Fehler, 0 Hinweise.
 
 ## Wer
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | GPT-6.3 Astra · Denkstufe unbekannt (nicht angezeigt) · Grok Build | 22.12.2026, Uhrzeit unbekannt | 22.12.2026, vor 22:30 | Plan und Probe |
-| Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | offen | Nachbesserung und Weiterbau |
+| Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
 
 ## Plan
 
@@ -22,40 +22,40 @@ Zwischenstand: Probe freigegeben am 22.12.2026, 22:30. Nachbesserung vor dem Wei
 | Wachtflett am Westrand Lóriens | 2 | R II/6 | ja |
 | Spinne im Nordwald | 3 | H 8 | ja |
 | Spielzeugstand in Thal | 4 | frei, Spielzeug R I/1 | ja |
-| Aufmarsch bei Gundabad (alte Spur) | 3 | H 17, Spur frei | offen |
-| Zersprengter Turm † | 2 | R III/5 | offen |
-| Schneewall am Rothornpass † | 1 | R II/3 | offen |
-| Alte Passhöhle | 2 | H 4 | offen |
-| Zertrümmerte Türen im Westen † | 3 | R II/4 | offen |
-| Krone im Spiegelsee | 4 | R II/6, nur bei Wasser | offen |
-| Cerin Amroth | 1 | R II/6 | offen |
-| Spiegelbecken | 3 | R II/7 | offen |
-| Schwanenschiff † | 2 | R II/8 | offen |
-| Seil über dem Celebrant † | 4 | R II/6 | offen |
-| Gestrandete Elbenboote vor der Abfahrt † | 3 | R II/8 | offen |
-| Stufen am Carrock | 3 | H 7 | offen |
-| Bienenweide mit großer Biene | 4 | H 7 | offen |
-| Honigkuchen | 4 | H 7 | offen |
-| Schwertelfelder | 1 | N, Verhängnis auf den Schwertelfeldern | offen |
-| Straßenwache an der Alten Furt | 2 | frei, R II/1 | offen |
-| Rhosgobel | 2 | R II/2, Lage nur ungefähr | offen |
-| Netz mit eingesponnener Beute | 3 | H 8 | offen |
-| Weißes Rotwild | 2 | H 8 | offen |
-| Boot am verzauberten Fluss | 3 | H 8 | offen |
-| Waldelbenfeuer | 4 | H 8 | offen |
-| Kellertor | 3 | H 9 | offen |
-| Treibende Fässer | 4 | H 9 | offen |
-| Ausfall aus Dol Guldur † | 1 | A B, März 3019 | offen |
-| Zerbrochene Ketten | 4 | frei, Gefangenschaft H 1 | offen |
-| Westliche Tür am Erebor | 3 | H 11, Zustand prüfen | offen |
-| Drossel auf Stein | 4 | H 11 | offen |
-| Rabensitz | 4 | H 15 | offen |
-| Schildwall vor dem Tor † | 2 | A B, Schlacht von Thal, Gestaltung frei | offen |
-| Lastkahn vor Seestadt | 3 | H 10 | offen |
-| Knochen im Langen See | 4 | H 14 | offen |
-| Verlassene Zwergenstollen der Grauen Berge | 2 | A A III, Stollen frei | offen |
-| Eisenbeschlagener Karren der Eisenberge | 4 | frei, A A III | offen |
-| Verwehter Gartenwall der Braunen Lande | 3 | frei, R III/4 | offen |
+| Aufmarsch bei Gundabad (alte Spur) | 3 | H 17, Spur frei | ja |
+| Zersprengter Turm † | 2 | R III/5 | ja |
+| Schneewall am Rothornpass † | 1 | R II/3 | ja |
+| Alte Passhöhle | 2 | H 4 | ja |
+| Zertrümmerte Türen im Westen † | 3 | R II/4 | ja |
+| Krone im Spiegelsee | 4 | R II/6, nur bei Wasser | nein, See fehlt; ersetzt durch Steinriesen und weiße Anlegersteine |
+| Cerin Amroth | 1 | R II/6 | ja |
+| Spiegelbecken | 3 | R II/7 | ja |
+| Schwanenschiff † | 2 | R II/8 | ja |
+| Seil über dem Celebrant † | 4 | R II/6 | ja |
+| Gestrandete Elbenboote vor der Abfahrt † | 3 | R II/8 | ja |
+| Stufen am Carrock | 3 | H 7 | ja |
+| Bienenweide mit großer Biene | 4 | H 7 | ja |
+| Honigkuchen | 4 | H 7 | ja |
+| Schwertelfelder | 1 | N, Verhängnis auf den Schwertelfeldern | ja |
+| Straßenwache an der Alten Furt | 2 | frei, R II/1 | ja |
+| Rhosgobel | 2 | R II/2, Lage nur ungefähr | ja |
+| Netz mit eingesponnener Beute | 3 | H 8 | ja |
+| Weißes Rotwild | 2 | H 8 | ja |
+| Boot am verzauberten Fluss | 3 | H 8 | ja |
+| Waldelbenfeuer | 4 | H 8 | ja |
+| Kellertor | 3 | H 9 | ja |
+| Treibende Fässer | 4 | H 9 | ja |
+| Ausfall aus Dol Guldur † | 1 | A B, März 3019 | ja |
+| Zerbrochene Ketten | 4 | frei, Gefangenschaft H 1 | ja |
+| Westliche Tür am Erebor | 3 | H 11, Zustand prüfen | ja |
+| Drossel auf Stein | 4 | H 11 | ja |
+| Rabensitz | 4 | H 15 | ja |
+| Schildwall vor dem Tor † | 2 | A B, Schlacht von Thal, Gestaltung frei | ja |
+| Lastkahn vor Seestadt | 3 | H 10 | ja |
+| Knochen im Langen See | 4 | H 14 | ja |
+| Verlassene Zwergenstollen der Grauen Berge | 2 | A A III, Stollen frei | ja |
+| Eisenbeschlagener Karren der Eisenberge | 4 | frei, A A III | ja |
+| Verwehter Gartenwall der Braunen Lande | 3 | frei, R III/4 | ja |
 
 Streuplan: Elanor und Niphredil (3), Schilf am Anduin (3), Geröllmale am Pass (4), Honigpflanzen am Hof (4), Seidenfäden im Nordwald (4), Treibholz am See (4), Erzhalden im Osten (3), dürre Stängel im Süden (3). Keine Wald- oder Bergänderungen.
 
@@ -112,3 +112,33 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 ## Wünsche an das Gemeinsame
 
 Spiegelsee und gemeinsamen Fundpunkt für Durins Stein zentral abgleichen. Bei geänderter Walddichte die fünf Blütengruppen erneut zählen. Für spätere Bauten: helle offene Elbenformen, abgestufter Zwergenstein mit dunklem Metall, Strohdächer der Beorninger, rote Giebel in Thal und blaugraue Pfahlbauten am See. Kein Export und kein Commit der unfertigen Gesamtarbeit.
+
+
+## Weiterbau nach der Probe
+
+Gebaut: 40 Entdeckungen, Stufen 5/11/13/11, davon 8 frei. Acht Streusorten. Eigene Zeichnungen für Framsburg und die Alte Furt. Benannte Standardorte im Bereich waren nur diese beiden; Berge wurden nicht neu gezeichnet.
+
+Spur: Adler nennt den Carrock, Stufen nennen Beorns Hof, das Pony den Elbenpfad, die Spinne die Elbenfeuer, die Feuer die Fässer, der Kahn den Weg zum Berg.
+
+Zeitfenster nach der Kartenchronik, Tag 0 = 23.9.3018: Schneewall 109–113, Westtor ab 112, Durinsturm ab 124, Seil 116–146, Schwan und Boote um 146, Ausfall aus Dol Guldur 171–183.
+
+Streu nach den Filtern: Elanor 5, Schilf 13, Passmale 4, Klee 7, Seide 11, Treibholz 1, Erzhalde 2, dürre Halme 10.
+
+Schaukasten zuletzt 0 Fehler, 0 Hinweise. `pruefen rhovanion`: 3 geänderte Dateien, 0 Probleme.
+
+Auf der Karte angesehen: Schwanenschiff bei 8× am Tag 146, Schwertlilien bei 7×, Seestadt mit Kahn in Papier, Farbe und Nacht, Spinnennetze nachts im Wald, Pony und Spinne nach der Nachbesserung. Nicht jedes der 40 Motive in allen drei Stilen einzeln abgefahren.
+
+## Selbstbewertung nach dem Weiterbau
+
+| Kriterium | Punkte | Begründung |
+|---|---|---|
+| Zeichnung | 3 | Silhouetten sind lesbar, viele neue Motive bleiben klein und einfach. |
+| Einbindung in die Karte | 3 | Wasserlagen sitzen auf Fluss und See, der Spiegelsee fehlt weiter. |
+| Tolkien-Treue | 4 | Buchmotive mit Kapitel, freie Lagen und Ergänzungen sind als frei markiert. |
+| Entdeckerfreude | 4 | Vier Stufen, eine Spur vom Adler bis zum Berg, zeitgebundene Szenen. |
+| Sauberkeit im Code | 4 | Nur Bereichsdateien, Palette und vorhandene Bauteile. |
+
+- Beste drei: Adler, Schwanenschiff, Schwertlilien.
+- Schwächste drei: kleine Bühne-4-Motive, Treibholz nur einmal, Durins Stein ohne See.
+
+Kein Push, kein Export.

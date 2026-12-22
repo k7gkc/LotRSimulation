@@ -123,18 +123,357 @@ function elanor(p, v) {
   }
 }
 
+
+// Schneewächte quer über den Pass, nur in den Tagen des Übergangs.
+function snowWall(p) {
+  tufts(p, 0, 0.4, 8, 1.2, T.SNOW_S);
+  shape(p, 0, T.SNOW, [[-9,0.4],[-7,-3.2],[-3,-4.6],[1,-3.4],[5,-5.2],[9,-2.2],[8.4,0.6],[-8.6,0.6]], 0.28);
+  p.add(2, T.SNOW_S, [[-2,-1.2],[1,-3.2],[5,-4.6],[7,-2.4],[3,-1.4]]);
+  line(p, 3, T.ROCK_D, [[-6,-0.2],[-2,-1.6],[2,-0.8]], 0.35, 0.16);
+}
+
+// Geborstener Turmstumpf auf dem Grat, die Treppe darunter verschüttet.
+function brokenTower(p) {
+  tufts(p, 0, 0.5, 5, 1);
+  rubble(p, 0, 0.6, 5.2, 8, MAT.stone);
+  shape(p, 0, T.STONE, [[-3.2,0],[-2.8,-7.4],[-1.2,-8.6],[1.6,-7.8],[3.1,-5.2],[2.6,0]], 0.32);
+  p.add(2, T.ROCK_D, [[0.4,0],[0.6,-7.6],[1.6,-7.8],[3.1,-5.2],[2.6,0]]);
+  p.add(3, T.INK, [[-1.1,-2.2],[-0.9,-4.6],[0.5,-4.4],[0.4,-2.1]]);
+  line(p, 4, T.HATCH, [[-2.2,-6.2],[1.8,-5.4]], 0.18);
+}
+
+// Niedriger Höhlenschlund unter einem Felsdach.
+function passCave(p) {
+  tufts(p, 0, 0.4, 6, 1.1);
+  shape(p, 0, T.ROCK_M, [[-6.4,0.4],[-5.6,-3.8],[-2,-6.2],[2.4,-6],[5.8,-3.2],[6.2,0.5]], 0.3);
+  shape(p, 2, T.INK, [[-2.2,0.2],[-2,-2.6],[0,-3.8],[2.1,-2.5],[2.2,0.2]], 0.22);
+  p.add(4, T.ROCK_D, [[-5.2,-1.2],[-4.4,-3.4],[-2.6,-2.2],[-3.2,-0.6]]);
+}
+
+// Gesplitterte Torflügel und Geröll vor der Felswand.
+function brokenDoors(p) {
+  rubble(p, 0, 0.5, 6, 9, MAT.stone);
+  shape(p, 1, T.STONE, [[-5.4,0],[-5.2,-6.4],[-0.4,-7.2],[-0.2,0]], 0.28);
+  shape(p, 1, T.STONE_L, [[0.6,0.2],[0.2,-5.2],[4.8,-6.6],[5.4,-0.4]], 0.28);
+  line(p, 3, T.INK, [[-4.2,-1.2],[-1.4,-5.6]], 0.28);
+  line(p, 3, T.INK, [[1.4,-0.8],[4.2,-5.2]], 0.28);
+  p.add(4, T.MOSS, [[-4.8,0.2],[-4.6,-1.6],[-3.4,-0.8],[-3.6,0.3]]);
+}
+
+// Breite Wolfsspuren und ein zerbrochener Speer im Schnee.
+function wolfTracks(p) {
+  for (const [x,y] of [[-4,0.2],[-1.6,-0.6],[1.2,0.1],[3.6,-0.8]]) {
+    p.add(0, T.INK, oval(x, y, 0.55, 0.32, 7));
+    p.add(1, T.ROCK_D, oval(x+0.15, y-0.55, 0.28, 0.18, 6));
+  }
+  line(p, 2, T.BARK_D, [[-5.2,-1.4],[2.4,-2.6]], 0.42, 0.18);
+  line(p, 3, T.STONE, [[2.2,-2.5],[4.6,-3.1]], 0.22, 0.08);
+}
+
+// Zwei Baumringe und ein heller Flett auf dem Hügel.
+function cerinAmroth(p) {
+  tufts(p, 0, 0.6, 8, 1.6);
+  shape(p, 0, T.GRASS, [[-8,0.8],[-6,-2.4],[0,-3.4],[6.4,-2.2],[8,0.8]], 0.2);
+  for (const x of [-4.2, -1.4, 1.6, 4.4]) {
+    line(p, 2, T.MALL_BARK, [[x,0.2],[x,-5.4]], 0.7, 0.35);
+    shape(p, 3, T.MALL_M, oval(x, -6.4, 2.1, 1.5, 8), 0.18);
+    p.add(5, T.MALL_L, oval(x-0.4, -6.7, 0.9, 0.55, 7));
+  }
+  shape(p, 6, T.WHITE, [[-2.2,-8.2],[2.2,-8.2],[1.6,-7.3],[-1.6,-7.3]], 0.2);
+}
+
+// Flache Silberschale auf einem Sockel, ohne eigenen Teich.
+function mirrorBasin(p) {
+  tufts(p, 0, 0.3, 4, 0.8);
+  shape(p, 0, T.STONE, [[-1.3,0],[-1.1,-2.2],[1.1,-2.2],[1.3,0]], 0.24);
+  shape(p, 2, T.STONE_L, oval(0, -2.5, 3.1, 1.05, 14), 0.22);
+  p.add(4, T.WATER, oval(0, -2.5, 2.3, 0.7, 12));
+  p.add(5, T.FOAM, oval(-0.5, -2.65, 0.7, 0.16, 8));
+}
+
+// Schwanenhals am Bug, schmales Boot auf dem Fluss.
+function swanShip(p) {
+  shape(p, 0, T.WHITE_D, [[-7,0.2],[-5.4,-1.3],[4.6,-1.2],[6.6,0.1],[4.2,1.1],[-5.2,1]], 0.26);
+  shape(p, 2, T.WHITE, [[5.2,-1],[7.4,-3.4],[8.2,-2.6],[6.6,-0.6]], 0.2);
+  p.add(4, T.INK, oval(7.3, -3.1, 0.22, 0.22, 6));
+  line(p, 3, T.GOLD, [[-4,-1.1],[3.6,-1]], 0.22);
+}
+
+// Gespanntes Seil mit einem hellen Knoten.
+function ropeSpan(p) {
+  line(p, 0, T.BARK_D, [[-7,-1.2],[0,-2.4],[7,-1.1]], 0.55, 0.4);
+  line(p, 1, T.THATCH, [[-7,-1.2],[0,-2.4],[7,-1.1]], 0.28, 0.18);
+  p.add(2, T.WHITE, oval(0, -2.4, 0.45, 0.38, 8));
+}
+
+// Drei schmale graue Boote nebeneinander.
+function greyBoats(p) {
+  for (const [x, y] of [[-4.2,0.2],[0,0.6],[4.1,0.1]]) {
+    shape(p, 0, T.WHITE_D, [[x-2.4,y],[x-1.6,y-0.7],[x+1.7,y-0.65],[x+2.4,y],[x+1.5,y+0.55],[x-1.5,y+0.5]], 0.2);
+    line(p, 2, T.BARK, [[x-0.8,y-0.15],[x+0.9,y-0.1]], 0.16);
+  }
+}
+
+// In den Fels gehauene Stufen.
+function carrockSteps(p) {
+  for (let i = 0; i < 7; i++) {
+    const x = -3.2 + i * 0.85, y = 0.3 - i * 0.85;
+    shape(p, 0, i % 2 ? T.STONE : T.STONE_L, [[x,y],[x+1.5,y],[x+1.35,y-0.55],[x-0.1,y-0.5]], 0.14);
+  }
+}
+
+// Große Biene über Klee.
+function bigBee(p) {
+  tufts(p, 0, 0.2, 3.2, 0.7);
+  for (const x of [-1.6, 0.2, 1.8]) p.add(1, T.LEAF_M, oval(x, -0.3, 0.7, 0.28, 7));
+  shape(p, 2, T.GOLD, oval(0, -2.1, 1.7, 1.05, 10), 0.22);
+  p.add(4, T.INK, [[-0.7,-2.5],[ -0.35,-1.6],[0.1,-2.5]]);
+  p.add(4, T.INK, [[0.45,-2.55],[0.8,-1.65],[1.15,-2.5]]);
+  shape(p, 5, T.WHITE, oval(-0.2, -3.1, 1.3, 0.45, 8), 0.14);
+  p.add(7, T.INK, oval(1.35, -2.15, 0.22, 0.22, 6));
+}
+
+// Honigkuchen auf einem Brett.
+function honeyCakes(p) {
+  tufts(p, 0, 0.2, 3, 0.6);
+  shape(p, 0, T.BARK_L, [[-3.2,0],[-3.2,-0.7],[3.2,-0.7],[3.2,0]], 0.2);
+  for (const x of [-1.7, 0, 1.7]) {
+    shape(p, 2, T.THATCH, oval(x, -1.35, 0.85, 0.55, 9), 0.16);
+    p.add(4, T.GOLD, oval(x, -1.4, 0.28, 0.18, 6));
+  }
+}
+
+// Hohe gelbe Schwertlilien im Ried.
+function irisBeds(p) {
+  for (let i = 0; i < 7; i++) {
+    const x = -6.2 + i * 2.05, h = 4.4 + (i % 3) * 0.8;
+    line(p, 0, T.LEAF_D, [[x,0.2],[x+0.15,-h]], 0.42, 0.16);
+    shape(p, 2, T.GOLD, [[x-1.15,-h+0.4],[x,-h-1.6],[x+1.2,-h+0.3],[x,-h+0.7]], 0.2);
+  }
+}
+
+// Wachhaus aus dunklem Holz an der Furt.
+function fordWatch(p) {
+  tufts(p, 0, 0.3, 4.5, 0.8);
+  shape(p, 0, T.BARK, [[-3.4,0],[-3.4,-3.2],[3.4,-3.2],[3.4,0]], 0.26);
+  shape(p, 2, T.BARK_D, [[-4,-3.1],[0,-5.6],[4,-3.1]], 0.24);
+  p.add(4, T.INK, [[-0.6,0],[-0.6,-1.8],[0.6,-1.8],[0.6,0]]);
+  line(p, 3, T.BARK_L, [[-2.4,-1.6],[-2.4,-2.6]], 0.18);
+}
+
+// Niedriges Holzhaus mit Strohdach am Waldrand.
+function rhosgobel(p) {
+  tufts(p, 0, 0.4, 6, 1);
+  shape(p, 0, T.BARK, [[-4.6,0],[-4.6,-3.1],[4.6,-3.1],[4.6,0]], 0.26);
+  shape(p, 2, T.THATCH, [[-5.4,-2.8],[0,-6.2],[5.4,-2.8]], 0.24);
+  p.add(4, T.INK, [[-0.7,0],[-0.7,-1.9],[0.7,-1.9],[0.7,0]]);
+  line(p, 3, T.THATCH_D, [[-3.4,-4.2],[3.2,-4.2]], 0.2);
+}
+
+// Weißes Bündel an einem Ast.
+function silkBundle(p) {
+  line(p, 0, T.BARK_L, [[-6,-8],[0,-7.2],[6,-8.1]], 1.2, 0.4);
+  line(p, 1, T.WHITE, [[0,-7.2],[0,-4.6]], 0.32);
+  shape(p, 2, T.WHITE_D, oval(0, -3.2, 1.5, 2.1, 10), 0.22);
+  line(p, 4, T.WHITE, [[-1.1,-3.6],[1.1,-2.6]], 0.18);
+}
+
+// Weißer Hirsch mit Geweih.
+function whiteDeer(p) {
+  for (const x of [-1.6, -0.6, 1.1, 2]) line(p, 0, T.WHITE_D, [[x,-2.2],[x+0.1,0]], 0.38, 0.2);
+  shape(p, 1, T.WHITE, [[-2.4,-2],[ -1.2,-3.1],[1.6,-3],[2.6,-2.2],[2.2,-1.3],[-1.8,-1.2]], 0.22);
+  shape(p, 3, T.WHITE, [[1.8,-2.8],[2.6,-4.4],[3.5,-4.1],[3.2,-3.2],[2.2,-2.2]], 0.18);
+  line(p, 4, T.THATCH, [[2.7,-4.3],[2.2,-5.6],[1.5,-5.2]], 0.22, 0.08);
+  line(p, 4, T.THATCH, [[3.1,-4.2],[3.6,-5.5],[4.3,-5]], 0.22, 0.08);
+  p.add(5, T.INK, oval(3.15, -3.7, 0.16, 0.16, 6));
+}
+
+// Dunkles Boot am Ufer, ohne eigenen Teich.
+function elfBoat(p) {
+  shape(p, 0, T.BARK_D, [[-4.2,0.2],[-3.2,-0.8],[3.4,-0.7],[4.3,0.2],[3.1,0.9],[-3.2,0.85]], 0.24);
+  line(p, 2, T.BARK, [[-2.2,-0.2],[2.4,-0.15]], 0.18);
+  line(p, 3, T.THATCH, [[0.2,-0.7],[0.2,-2.6]], 0.2);
+}
+
+// Kleine Feuer im Kreis, Funken darüber.
+function elfFires(p) {
+  for (const [x,y] of [[-3,0],[0,-0.6],[3.1,0.2],[-1.4,1.3],[1.8,1.2]]) {
+    p.add(0, T.GLOW, oval(x, y-0.4, 0.7, 0.45, 8));
+    shape(p, 1, T.LAVA, [[x-0.28,y],[x,y-1.15],[x+0.28,y]], 0.12);
+    p.add(3, T.LAVA_H, [[x-0.1,y-0.15],[x,y-0.7],[x+0.1,y-0.15]]);
+  }
+}
+
+// Steintor im Hang, davor ein Fass.
+function cellarDoor(p) {
+  tufts(p, 0, 0.3, 4, 0.7);
+  shape(p, 0, T.STONE, [[-3.2,0],[-3.2,-4.4],[3.2,-4.4],[3.2,0]], 0.28);
+  shape(p, 2, T.INK, [[-1.3,0],[-1.3,-3.1],[1.3,-3.1],[1.3,0]], 0.2);
+  shape(p, 4, T.BARK, oval(2.6, -0.7, 1.15, 0.7, 9), 0.18);
+  line(p, 6, T.BARK_D, [[1.7,-0.7],[3.5,-0.7]], 0.16);
+}
+
+// Fass im Fluss.
+function floatingBarrel(p) {
+  shape(p, 0, T.BARK, oval(0, -0.2, 2.3, 1.15, 12), 0.24);
+  line(p, 2, T.BARK_D, [[-1.6,-0.2],[1.6,-0.2]], 0.18);
+  line(p, 2, T.BARK_L, [[-1.3,-0.7],[1.3,-0.7]], 0.14);
+  p.add(3, T.FOAM, oval(-2.4, 0.3, 0.7, 0.18, 7));
+}
+
+// Rauch und dunkle Speere vor der Feste.
+function dolSally(p) {
+  for (const x of [-3.2, -1, 1.3, 3.4]) {
+    line(p, 0, T.INK, [[x,0],[x+0.3,-3.4]], 0.28, 0.12);
+    shape(p, 1, T.TOWER_D, [[x-0.45,-3.2],[x+0.15,-4.3],[x+0.7,-3.2]], 0.14);
+  }
+  p.add(3, T.SMOKE, oval(0.2, -4.6, 2.4, 1.1, 10));
+  p.add(4, T.MIST, oval(1.4, -5.4, 1.6, 0.8, 8));
+}
+
+// Gesprengte Kette am Boden.
+function brokenChain(p) {
+  for (let i = 0; i < 5; i++) {
+    const x = -3 + i * 1.15;
+    shape(p, 0, T.ROCK_D, oval(x, -0.3 - (i%2)*0.25, 0.55, 0.32, 8), 0.14);
+  }
+  line(p, 2, T.STONE, [[1.6,-0.8],[3.4,-1.6]], 0.22);
+}
+
+// Schmale Tür in der Felswand, Schlüsselstein darüber.
+function secretDoor(p) {
+  shape(p, 0, T.ROCK_M, [[-4.2,0],[-3.8,-5.6],[3.6,-5.8],[4.2,0]], 0.26);
+  shape(p, 2, T.STONE, [[-1.5,0],[-1.5,-4.2],[1.5,-4.2],[1.5,0]], 0.22);
+  p.add(4, T.INK, oval(0.7, -2.1, 0.22, 0.22, 6));
+  p.add(4, T.STONE_L, [[-0.3,-4.2],[0.3,-4.2],[0.15,-4.8],[-0.15,-4.8]]);
+}
+
+// Drossel auf einem Stein, Schnecke daneben.
+function thrush(p) {
+  shape(p, 0, T.STONE, oval(0, -0.4, 2.2, 0.7, 9), 0.18);
+  shape(p, 2, T.BARK, [[-0.8,-0.8],[-0.2,-2.3],[1.3,-2.1],[1.5,-1.2],[0.4,-0.7]], 0.18);
+  shape(p, 4, T.THATCH, [[1.1,-2],[2.1,-1.7],[1.2,-1.45]], 0.12);
+  p.add(5, T.INK, oval(0.9, -1.9, 0.14, 0.14, 6));
+  p.add(3, T.STONE_L, oval(-1.3, -0.7, 0.35, 0.22, 7));
+}
+
+// Rabe auf einem Felszacken.
+function raven(p) {
+  shape(p, 0, T.ROCK_M, [[-2.4,0],[-1.6,-1.6],[1.8,-1.4],[2.5,0]], 0.2);
+  shape(p, 2, T.INK, [[-0.8,-1.5],[-0.2,-3.1],[1.5,-2.8],[1.7,-1.8],[0.3,-1.4]], 0.16);
+  shape(p, 4, T.TOWER_D, [[1.3,-2.7],[2.3,-2.4],[1.4,-2.15]], 0.1);
+  p.add(5, T.GOLD, oval(1.15, -2.55, 0.12, 0.12, 5));
+}
+
+// Verwitterte Schilde an einem Pfahl.
+function shieldPost(p) {
+  tufts(p, 0, 0.2, 3, 0.6);
+  line(p, 0, T.BARK_D, [[0,0],[0,-4.6]], 0.4);
+  shape(p, 1, T.ROOF_B, oval(-1.1, -2.6, 1.15, 1.35, 10), 0.18);
+  shape(p, 1, T.ROOF_R, oval(1.15, -2.3, 1.05, 1.25, 10), 0.18);
+  p.add(3, T.GOLD, oval(-1.1, -2.6, 0.28, 0.28, 6));
+}
+
+// Lastkahn mit dunklem Segel.
+function barge(p) {
+  shape(p, 0, T.BARK_D, [[-5,0.2],[-3.8,-1],[4.2,-0.9],[5.2,0.3],[3.6,1.1],[-3.6,1]], 0.24);
+  line(p, 2, T.BARK, [[0,-0.9],[0,-4.4]], 0.28);
+  shape(p, 3, T.WHITE_D, [[0.2,-4.2],[2.8,-1.3],[0.2,-1.3]], 0.16);
+}
+
+// Helle Rippen im Wasser.
+function dragonBones(p) {
+  line(p, 0, T.WHITE, [[-4,0.1],[3.6,-0.2]], 0.45, 0.25);
+  for (let i = 0; i < 5; i++) line(p, 1, T.WHITE_D, [[-2.6+i*1.2,-0.1],[-2.3+i*1.2,-1.7]], 0.28, 0.1);
+  shape(p, 2, T.WHITE, [[3.2,-0.3],[4.6,-1.1],[5.2,-0.2],[4.2,0.4]], 0.16);
+}
+
+// Verlassener Stollenmund mit Geröll.
+function greyAdit(p) {
+  rubble(p, 0, 0.4, 4.5, 7, MAT.stone);
+  shape(p, 1, T.ROCK_M, [[-4,0.2],[-3.4,-3.6],[3.2,-3.8],[4,0.3]], 0.26);
+  shape(p, 3, T.INK, [[-1.4,0],[-1.3,-2.5],[1.3,-2.5],[1.4,0]], 0.18);
+  line(p, 5, T.BARK_D, [[-2.2,-0.2],[-2.2,-2.2]], 0.22);
+}
+
+// Karren mit Eisenbeschlag.
+function ironCart(p) {
+  shape(p, 0, T.BARK, [[-3.2,-1.1],[3.2,-1.1],[2.8,-2.6],[-2.8,-2.6]], 0.22);
+  shape(p, 2, T.ROCK_D, oval(-1.8, -0.3, 0.85, 0.85, 10), 0.18);
+  shape(p, 2, T.ROCK_D, oval(1.8, -0.3, 0.85, 0.85, 10), 0.18);
+  line(p, 4, T.STONE, [[-3.2,-1.8],[3.2,-1.8]], 0.2);
+  line(p, 3, T.BARK_D, [[3.2,-1.6],[4.6,-2.4]], 0.22);
+}
+
+// Niedriger Steinwall, von dürrem Gras überwachsen.
+function gardenWall(p) {
+  tufts(p, 0, 0.3, 6, 0.8, T.LEAF_Y);
+  shape(p, 1, T.STONE, [[-6,0],[-5.6,-1.3],[-1,-1.1],[-0.4,-1.6],[2.2,-1],[5.6,-1.4],[6,0]], 0.22);
+  p.add(3, T.MOSS, [[-3.2,-0.2],[-2.4,-1],[ -1.2,-0.3]]);
+  line(p, 4, T.LEAF_Y, [[2.4,-0.2],[2.8,-1.8]], 0.16);
+}
+
+// Streu: Schilf, Male, Klee, Fäden, Treibholz, Halde, dürre Halme.
+function reeds(p, v) {
+  for (let i = 0; i < 4 + v % 3; i++) {
+    const x = (i - 2) * 0.7;
+    line(p, 0, T.LEAF_D, [[x,0.2],[x+0.3,-2.4-(i%2)]], 0.22, 0.08);
+    p.add(1, T.THATCH_D, oval(x+0.3, -2.6-(i%2), 0.18, 0.45, 6));
+  }
+}
+function screeMark(p, v) {
+  rubble(p, 0, 0.2, 2.2, 4 + v % 3, MAT.stone);
+  line(p, 2, T.INK, [[-1.2,-0.2],[1.1,-0.8]], 0.16);
+}
+function clover(p, v) {
+  for (let i = 0; i < 3; i++) {
+    const x = (i-1)*1.1;
+    line(p, 0, T.LEAF_D, [[x,0],[x,-0.8]], 0.14);
+    p.add(1, T.LEAF_M, oval(x, -1.05, 0.45, 0.28, 7));
+  }
+  if (v % 2) p.add(2, T.WHITE, oval(0.2, -1.3, 0.22, 0.18, 6));
+}
+function silkBits(p, v) {
+  line(p, 0, T.WHITE, [[-1.6,-0.2],[0.2,-1.4-v%2],[1.8,-0.4]], 0.16, 0.08);
+  line(p, 1, T.WHITE_D, [[-0.8,-0.6],[0.6,-0.1]], 0.12);
+}
+function driftwood(p, v) {
+  line(p, 0, T.BARK, [[-2.2,0],[1.8,-0.3-(v%2)*0.2]], 0.55, 0.28);
+  line(p, 1, T.BARK_L, [[-1.4,-0.15],[0.6,-0.35]], 0.16);
+}
+function oreHeap(p, v) {
+  shape(p, 0, T.ROCK_D, [[-2.2,0],[-1.2,-1.3],[0.4,-1.6],[2.1,-0.7],[1.8,0]], 0.2);
+  p.add(2, T.STONE, [[-0.6,-0.4],[0.2,-1.1],[1.1,-0.5]]);
+  if (v % 2) p.add(3, T.GOLD_D, oval(0.3, -0.7, 0.25, 0.16, 6));
+}
+function dryStalks(p, v) {
+  for (let i = 0; i < 4; i++) line(p, 0, T.LEAF_Y, [[(i-1.5)*0.6,0],[(i-1.5)*0.6+0.2,-1.6-(i%2)]], 0.16, 0.06);
+}
+
+
+function stoneGiants(p) {
+  shape(p, 0, T.ROCK_M, [[-6,0],[-5,-6],[-2,-8],[0,-5],[2,-8.4],[5,-5.5],[6,0]], 0.28);
+  p.add(2, T.ROCK_D, [[1,-1],[2,-6],[4.4,-4.6],[3.6,-0.4]]);
+  shape(p, 3, T.STONE, oval(3.4, -3.2, 1.1, 0.8, 8), 0.16);
+}
+function whiteStones(p) {
+  for (const [x,y,r] of [[-2.4,0,0.7],[-0.6,-0.3,0.55],[1.2,0.1,0.65],[2.6,-0.2,0.45]]) {
+    shape(p, 0, T.WHITE, oval(x, y-0.3, r, r*0.55, 8), 0.16);
+  }
+}
+
 export const DETAILS = [
   {
     id: "rhovanion-adler", x: 3870, y: 996, stage: 1, scale: .64, up: 12, down: 1, half: 13,
     name_de: "Adler im Aufwind", name_en: "Eagle on the updraft",
-    text_de: "Von den Osthängen des Nebelgebirges spähen große Adler ins Tal. Einst holten sie Thorins Gefährten aus den brennenden Wipfeln.",
+    text_de: "Von den Osthängen spähen große Adler ins Tal. Einst holten sie Thorins Schar aus den brennenden Wipfeln. Weiter östlich liegt der Carrock.",
     text_en: "Great eagles watch the valley from the eastern slopes of the Misty Mountains. Once they carried Thorin’s company out of the burning treetops.",
     canon: "buch", source: "Der Hobbit, Kapitel 6", draw: eagle,
   },
   {
     id: "rhovanion-pony", x: 4011, y: 1026, stage: 2, scale: .58, up: 10, down: 1, half: 6.5,
     name_de: "Pony bei Beorns Hof", name_en: "Pony by Beorn’s hall",
-    text_de: "Beorn lieh den Reisenden Ponys für den Weg zum Düsterwald. Am Waldrand mussten sie die Tiere umkehren lassen.",
+    text_de: "Beorn lieh Ponys für den Weg zum Düsterwald. Am Waldrand mussten die Tiere umkehren. Dahinter beginnt der Elbenpfad.",
     text_en: "Beorn lent the travellers ponies for the journey to Mirkwood. At the forest edge they had to send the animals home.",
     canon: "buch", source: "Der Hobbit, Kapitel 7", draw: pony,
   },
@@ -148,7 +487,7 @@ export const DETAILS = [
   {
     id: "rhovanion-spinne", x: 4130, y: 966, stage: 3, scale: .72, up: 22, down: 1, half: 13, clear: true,
     name_de: "Spinne am Seidenfaden", name_en: "Spider on a silk thread",
-    text_de: "Abseits des Elbenpfades jagen große Spinnen. Sie wickeln ihre Beute in Seide und hängen sie in die Äste.",
+    text_de: "Abseits des Pfades jagen große Spinnen und hängen die Beute in die Äste. Wer weitergeht, sieht später die Feuer der Waldelben.",
     text_en: "Great spiders hunt away from the Elf-path. They wrap their prey in silk and hang it from the branches.",
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: spider,
   },
@@ -166,8 +505,257 @@ export const DETAILS = [
     text_en: "The broken pillar commemorates Durin the Deathless. On the way out of Moria, Gimli showed the stone to Frodo and Sam.",
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: durinsStone,
   },
+
+  {
+    id: "rhovanion-schneewall", x: 3672, y: 1258, stage: 1, scale: 1.04, up: 6, down: 1, half: 10, days: [109, 113],
+    name_de: "Schneewall am Rothorn", name_en: "Snow wall on the Redhorn",
+    text_de: "Im Januar liegt tiefer Schnee auf dem Pass. Die Gefährten kommen nicht hinüber und kehren um.",
+    text_en: "In January deep snow lies on the pass. The Company cannot cross and turns back.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: snowWall,
+  },
+  {
+    id: "rhovanion-durinsturm", x: 3686, y: 1272, stage: 2, scale: 0.9, up: 10, down: 1.5, half: 6, clear: true, days: [124, 400],
+    name_de: "Geborstener Durinsturm", name_en: "Broken tower of Durin",
+    text_de: "Auf dem Silbergipfel stand Durins Turm. Nach dem Kampf mit dem Balrog ist der Turm zerbrochen und die Treppe verschüttet.",
+    text_en: "Durin’s Tower stood on the Silvertine. After the fight with the Balrog the tower is broken and the stair is choked.",
+    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 5", draw: brokenTower,
+  },
+  {
+    id: "rhovanion-passhoehle", x: 3786, y: 1006, stage: 2, scale: 1.01, up: 7, down: 1, half: 7, clear: true,
+    name_de: "Höhle am Pass", name_en: "Cave on the pass",
+    text_de: "In einer trockenen Höhle suchte Thorins Schar Schutz vor dem Gewitter. In der Nacht öffnete sich ein Spalt, und Orks drangen ein.",
+    text_en: "Thorin’s company sheltered from the storm in a dry cave. In the night a crack opened and goblins came in.",
+    canon: "buch", source: "Der Hobbit, Kapitel 4", draw: passCave,
+  },
+  {
+    id: "rhovanion-westtor-bruch", x: 3638, y: 1314, stage: 3, scale: 0.8, up: 8, down: 1.5, half: 6, clear: true, days: [112, 400], place: "West Gate",
+    name_de: "Zertrümmertes Westtor", name_en: "Broken West-gate",
+    text_de: "Nach dem Angriff aus dem Wasser schlug der Wächter die Türen zu. Dahinter lagen Felsen und entwurzelte Bäume.",
+    text_en: "After the attack from the water the Watcher slammed the doors. Behind them lay rocks and uprooted trees.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: brokenDoors,
+  },
+  {
+    id: "rhovanion-gundabad-spur", x: 3746, y: 792, stage: 3, scale: 0.9, up: 4, down: 1, half: 6,
+    name_de: "Spuren bei Gundabad", name_en: "Tracks near Gundabad",
+    text_de: "Am Fuß des Gundabad liegen Wolfsspuren und ein zerbrochener Speer. Die genaue Stelle der Spur ist frei gewählt.",
+    text_en: "Wolf tracks and a broken spear lie below Gundabad. The exact spot of the trace is freely chosen.",
+    canon: "frei", source: "Frei ergänzt: Spuren; Gundabad und der Krieg: Der Hobbit, Kapitel 17", draw: wolfTracks,
+  },
+  {
+    id: "rhovanion-cerin-amroth", x: 3788, y: 1288, stage: 1, scale: 1.01, up: 10, down: 1.5, half: 9, clear: true,
+    name_de: "Cerin Amroth", name_en: "Cerin Amroth",
+    text_de: "Auf dem Hügel stehen zwei Baumringe. Von dem hellen Flett aus sahen Frodo und Sam weit über Lórien.",
+    text_en: "Two rings of trees stand on the hill. From the pale flet Frodo and Sam looked out across Lórien.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: cerinAmroth,
+  },
+  {
+    id: "rhovanion-spiegelbecken", x: 3830, y: 1356, stage: 3, scale: 0.84, up: 4, down: 1, half: 4, place: "Caras Galadhon",
+    name_de: "Galadriels Spiegel", name_en: "Galadriel’s Mirror",
+    text_de: "In einer silbernen Schale zeigt Galadriel Bilder ferner Orte und Zeiten. Wer hineinsieht, deutet sie auf eigene Gefahr.",
+    text_en: "In a silver basin Galadriel shows images of distant places and times. Whoever looks interprets them at their own peril.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 7", draw: mirrorBasin,
+  },
+  {
+    id: "rhovanion-schwanenschiff", x: 3864, y: 1388, stage: 2, scale: 1.01, up: 5, down: 1.5, half: 9, on: "water", days: [145, 148],
+    name_de: "Schwanenschiff", name_en: "Swan ship",
+    text_de: "Zum Abschied fährt ein Schiff mit Schwanenbug den Fluss herauf. Celeborn und Galadriel bringen den Gefährten Geschenke.",
+    text_en: "At the farewell a ship with a swan prow comes up the river. Celeborn and Galadriel bring gifts to the Company.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 8", draw: swanShip,
+  },
+  {
+    id: "rhovanion-celebrant-seil", x: 3780, y: 1356, stage: 4, scale: 1.01, up: 3, down: 1, half: 8, on: "water", days: [116, 146],
+    name_de: "Seil über dem Celebrant", name_en: "Rope over the Celebrant",
+    text_de: "Über den schnellen Celebrant spannten die Elben ein Seil. Die Gefährten gingen hinüber, einer nach dem anderen.",
+    text_en: "The Elves stretched a rope across the swift Celebrant. The Company crossed one by one.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: ropeSpan,
+  },
+  {
+    id: "rhovanion-elbenboote", x: 3884, y: 1396, stage: 3, scale: 0.9, up: 2.5, down: 1.2, half: 8, on: "water", days: [145, 147],
+    name_de: "Graue Elbenboote", name_en: "Grey Elven boats",
+    text_de: "Am Anleger liegen drei schmale graue Boote. In ihnen fahren die Gefährten den Anduin hinab.",
+    text_en: "Three narrow grey boats lie at the landing. In them the Company travels down the Anduin.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 8", draw: greyBoats,
+  },
+
+  {
+    id: "rhovanion-carrock-stufen", x: 3978, y: 1004, stage: 3, scale: 0.8, up: 7, down: 1, half: 5, place: "The Carrock",
+    name_de: "Stufen am Carrock", name_en: "Steps on the Carrock",
+    text_de: "In den Felsen sind Stufen gehauen. Die Adler setzten Thorins Schar auf dem Stein ab. Von hier geht der Weg zu Beorns Hof.",
+    text_en: "Steps are cut into the rock. The eagles set Thorin’s company down on the stone. From here the way leads to Beorn’s hall.",
+    canon: "buch", source: "Der Hobbit, Kapitel 7", draw: carrockSteps,
+  },
+  {
+    id: "rhovanion-biene", x: 4010, y: 1034, stage: 4, scale: 1.01, up: 4, down: 1, half: 4,
+    name_de: "Beorns große Bienen", name_en: "Beorn’s great bees",
+    text_de: "Über dem Klee bei Beorns Hof fliegen Bienen, größer als Hornissen. Ihr Honig steckt in fast allem, was er auftischt.",
+    text_en: "Over the clover by Beorn’s hall fly bees larger than hornets. Their honey is in almost everything he serves.",
+    canon: "buch", source: "Der Hobbit, Kapitel 7", draw: bigBee,
+  },
+  {
+    id: "rhovanion-honigkuchen", x: 4022, y: 1028, stage: 4, scale: 0.9, up: 3, down: 1, half: 4,
+    name_de: "Honigkuchen", name_en: "Honey cakes",
+    text_de: "Beorn gab den Reisenden haltbare Kuchen mit, in denen Honig war. Ein Brett davon steht noch am Hof.",
+    text_en: "Beorn gave the travellers lasting cakes made with honey. A board of them still stands by the hall.",
+    canon: "buch", source: "Der Hobbit, Kapitel 7", draw: honeyCakes,
+  },
+  {
+    id: "rhovanion-schwertel", x: 3968, y: 1188, stage: 1, scale: 1.01, up: 8, down: 1, half: 8,
+    name_de: "Schwertelfelder", name_en: "Gladden Fields",
+    text_de: "Hohe gelbe Schwertlilien stehen im Ried am Anduin. Hier verlor Isildur den Ring, als Orks ihn und seine Leute überfielen.",
+    text_en: "Tall yellow irises stand in the reeds by the Anduin. Here Isildur lost the Ring when Orcs attacked him and his men.",
+    canon: "buch", source: "Nachrichten aus Mittelerde, Das Verhängnis der Schwertelfelder", draw: irisBeds,
+  },
+  {
+    id: "rhovanion-furtwache", x: 3968, y: 1096, stage: 2, scale: 0.9, up: 7, down: 1, half: 5,
+    name_de: "Hütte an der Alten Furt", name_en: "Hut by the Old Ford",
+    text_de: "An der Alten Furt steht eine kleine Holzhütte. Dass hier eine Wache sitzt, ist frei ergänzt.",
+    text_en: "A small wooden hut stands by the Old Ford. That a watch is kept here is freely added.",
+    canon: "frei", source: "Frei ergänzt: Wachhütte; die Alte Furt liegt am Waldweg", draw: fordWatch,
+  },
+  {
+    id: "rhovanion-rhosgobel", x: 4078, y: 1148, stage: 2, scale: 0.93, up: 7, down: 1, half: 6, clear: true,
+    name_de: "Haus am Waldrand", name_en: "House at the forest edge",
+    text_de: "Rhosgobel liegt am westlichen Rand des Düsterwalds. Das einzelne Haus hier ist frei gesetzt, die Lage nur ungefähr.",
+    text_en: "Rhosgobel lies on the western edge of Mirkwood. The single house here is freely placed, the site only approximate.",
+    canon: "frei", source: "Frei ergänzt: Lage und Haus; Rhosgobel: Der Herr der Ringe, Buch II, Kapitel 2", draw: rhosgobel,
+  },
+  {
+    id: "rhovanion-netzbuendel", x: 4162, y: 982, stage: 3, scale: 0.9, up: 9, down: 1, half: 7, clear: true,
+    name_de: "Eingesponnene Beute", name_en: "Prey wrapped in silk",
+    text_de: "Abseits des Pfades hängen die Spinnen ihre Beute in weiße Bündel gewickelt an die Äste.",
+    text_en: "Away from the path the spiders hang their prey from the branches, wrapped in white bundles.",
+    canon: "buch", source: "Der Hobbit, Kapitel 8", draw: silkBundle,
+  },
+  {
+    id: "rhovanion-weisser-hirsch", x: 4168, y: 1028, stage: 2, scale: 0.99, up: 7, down: 1, half: 6, clear: true,
+    name_de: "Weißes Wild", name_en: "White deer",
+    text_de: "Im Düsterwald zog weißes Wild an den hungrigen Zwergen vorbei. Sie schossen und trafen nichts.",
+    text_en: "In Mirkwood white deer passed the hungry dwarves. They shot and hit nothing.",
+    canon: "buch", source: "Der Hobbit, Kapitel 8", draw: whiteDeer,
+  },
+  {
+    id: "rhovanion-waldboot", x: 4194, y: 1002, stage: 3, scale: 0.87, up: 3, down: 1, half: 5, on: "water",
+    name_de: "Boot am Waldfluss", name_en: "Boat on the forest river",
+    text_de: "Ein dunkler Fluss kreuzt den Pfad. Am anderen Ufer lag ein Boot, mit dem die Schar übersetzte.",
+    text_en: "A dark river crosses the path. A boat lay on the far bank, and the company used it to cross.",
+    canon: "buch", source: "Der Hobbit, Kapitel 8", draw: elfBoat,
+  },
+  {
+    id: "rhovanion-elbenfeuer", x: 4208, y: 948, stage: 4, scale: 1.01, up: 3, down: 1, half: 5, clear: true,
+    name_de: "Feuer der Waldelben", name_en: "Wood-elf fires",
+    text_de: "Nachts brannten Feuer im Wald, und die Elben feierten. Sobald die Zwerge den Kreis betraten, erloschen die Lichter. Weiter geht es zu den Fässern.",
+    text_en: "At night fires burned in the wood and the Elves feasted. As soon as the dwarves entered the ring, the lights went out. The barrels come next.",
+    canon: "buch", source: "Der Hobbit, Kapitel 8", draw: elfFires,
+  },
+  {
+    id: "rhovanion-kellertor", x: 4264, y: 924, stage: 3, scale: 0.8, up: 6, down: 1, half: 5, place: "Elvenking's Halls",
+    name_de: "Kellertor", name_en: "Cellar door",
+    text_de: "Unter den Hallen des Elbenkönigs liegt ein Keller. Durch sein Tor schaffte Bilbo die Zwerge in leere Fässer.",
+    text_en: "Under the Elvenking’s halls lies a cellar. Through its door Bilbo got the dwarves into empty barrels.",
+    canon: "buch", source: "Der Hobbit, Kapitel 9", draw: cellarDoor,
+  },
+  {
+    id: "rhovanion-fass", x: 4221, y: 948, stage: 4, scale: 0.94, up: 2.5, down: 1, half: 3, on: "water",
+    name_de: "Fass auf dem Waldfluss", name_en: "Barrel on the forest river",
+    text_de: "Leere Fässer treiben den Waldfluss hinab zur Seestadt. In solchen Fässern entkamen die Zwerge.",
+    text_en: "Empty barrels float down the forest river to Lake-town. In such barrels the dwarves escaped.",
+    canon: "buch", source: "Der Hobbit, Kapitel 9", draw: floatingBarrel,
+  },
+  {
+    id: "rhovanion-dol-ausfall", x: 4062, y: 1286, stage: 1, scale: 1.01, up: 7, down: 1, half: 6, days: [171, 183],
+    name_de: "Ausfall aus Dol Guldur", name_en: "Sally from Dol Guldur",
+    text_de: "Im März ziehen dunkle Scharen aus Dol Guldur gegen Lórien und das Waldlandreich. Die Angriffe werden zurückgeschlagen.",
+    text_en: "In March dark hosts come out of Dol Guldur against Lórien and the Woodland Realm. The attacks are driven back.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: dolSally,
+  },
+  {
+    id: "rhovanion-kette", x: 4050, y: 1338, stage: 4, scale: 0.87, up: 2.5, down: 1, half: 4,
+    name_de: "Gesprengte Kette", name_en: "Broken chain",
+    text_de: "Eine gesprengte Kette liegt im Gras bei Dol Guldur. Dass sie von Gefangenen stammt, ist frei ergänzt.",
+    text_en: "A broken chain lies in the grass by Dol Guldur. That it came from captives is freely added.",
+    canon: "frei", source: "Frei ergänzt: Kette; die Gefangenschaft der Zwerge: Der Hobbit, Kapitel 9", draw: brokenChain,
+  },
+  {
+    id: "rhovanion-geheimtuer", x: 4316, y: 876, stage: 3, scale: 0.8, up: 7, down: 1, half: 5, clear: true,
+    name_de: "Verborgene Tür", name_en: "Hidden door",
+    text_de: "An der Westseite des Erebor liegt eine glatte Stelle im Fels. Bei Sonnenuntergang zeigt sich die Tür.",
+    text_en: "On the west side of Erebor a smooth patch lies in the rock. At sunset the door appears.",
+    canon: "buch", source: "Der Hobbit, Kapitel 11", draw: secretDoor,
+  },
+  {
+    id: "rhovanion-drossel", x: 4328, y: 884, stage: 4, scale: 0.9, up: 3.5, down: 1, half: 3,
+    name_de: "Drossel auf dem Stein", name_en: "Thrush on the stone",
+    text_de: "Eine Drossel klopft eine Schnecke auf den Stein. Daran erinnert sich Bilbo an das Rätsel der Karte.",
+    text_en: "A thrush knocks a snail against the stone. That reminds Bilbo of the riddle on the map.",
+    canon: "buch", source: "Der Hobbit, Kapitel 11", draw: thrush,
+  },
+  {
+    id: "rhovanion-rabe", x: 4330, y: 902, stage: 4, scale: 0.87, up: 4, down: 1, half: 3,
+    name_de: "Rabe am Berg", name_en: "Raven by the mountain",
+    text_de: "Die Raben des Erebor bringen Nachrichten. Einer sitzt auf einem Stein unter dem Rabenberg.",
+    text_en: "The ravens of Erebor carry news. One sits on a stone below Ravenhill.",
+    canon: "buch", source: "Der Hobbit, Kapitel 15", draw: raven,
+  },
+  {
+    id: "rhovanion-schildpfahl", x: 4324, y: 908, stage: 2, scale: 1.04, up: 6, down: 1, half: 4,
+    name_de: "Schilde am Pfahl", name_en: "Shields on a post",
+    text_de: "Zwei verwitterte Schilde hängen an einem Pfahl vor dem Berg. Die Aufstellung ist frei ergänzt, die Schlacht steht im Buch.",
+    text_en: "Two weathered shields hang on a post before the mountain. The arrangement is freely added; the battle is in the book.",
+    canon: "frei", source: "Frei ergänzt: Pfahl und Schilde; Schlacht der Fünf Heere: Der Hobbit, Kapitel 17", draw: shieldPost,
+  },
+  {
+    id: "rhovanion-lastkahn", x: 4362, y: 957, stage: 3, scale: 0.84, up: 5, down: 1.2, half: 6, on: "water",
+    name_de: "Lastkahn vor der Seestadt", name_en: "Barge off Lake-town",
+    text_de: "Ein Kahn liegt vor der Pfahlstadt. Von hier geht der Weg den Fluss hinauf zum Berg.",
+    text_en: "A barge lies off the lake town. From here the way goes up the river to the mountain.",
+    canon: "buch", source: "Der Hobbit, Kapitel 10", draw: barge,
+  },
+  {
+    id: "rhovanion-drachenknochen", x: 4362, y: 945, stage: 4, scale: 0.9, up: 3, down: 1, half: 6, on: "water",
+    name_de: "Knochen im Langen See", name_en: "Bones in the Long Lake",
+    text_de: "Wo der Drache in den See stürzte, liegen helle Knochen im Wasser.",
+    text_en: "Where the dragon crashed into the lake, pale bones lie in the water.",
+    canon: "buch", source: "Der Hobbit, Kapitel 14", draw: dragonBones,
+  },
+  {
+    id: "rhovanion-grauer-stollen", x: 4188, y: 648, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
+    name_de: "Verlassener Stollen", name_en: "Deserted adit",
+    text_de: "In den Grauen Bergen bauten Zwerge. Der offene Stollen hier ist frei ergänzt, die alten Hallen nennt der Anhang.",
+    text_en: "Dwarves worked in the Grey Mountains. The open adit here is freely added; the appendix names the old halls.",
+    canon: "frei", source: "Frei ergänzt: Stollenmund; Graue Berge: Der Herr der Ringe, Anhang A", draw: greyAdit,
+  },
+  {
+    id: "rhovanion-gartenwall", x: 4288, y: 1455, stage: 3, scale: 0.87, up: 3, down: 1, half: 7,
+    name_de: "Verwehter Gartenwall", name_en: "Drifted garden wall",
+    text_de: "In den Braunen Landen liegt ein niedriger Steinwall unter dürrem Gras. Die Gärten der Entfrauen sind verloren; dieser Wall ist frei ergänzt.",
+    text_en: "In the Brown Lands a low stone wall lies under dry grass. The gardens of the Entwives are lost; this wall is freely added.",
+    canon: "frei", source: "Frei ergänzt: Wall; Braune Lande: Der Herr der Ringe, Buch III, Kapitel 4", draw: gardenWall,
+  },
+
+  {
+    id: "rhovanion-steinriesen", x: 3764, y: 978, stage: 2, scale: 1.01, up: 9, down: 1, half: 7, clear: true,
+    name_de: "Steinriesen am Pass", name_en: "Stone-giants on the pass",
+    text_de: "Im Gewitter warfen Steinriesen Felsbrocken über das Tal. Thorins Schar suchte Schutz unter einem Felsdach.",
+    text_en: "In the storm stone-giants hurled boulders across the valley. Thorin’s company sought shelter under a rock.",
+    canon: "buch", source: "Der Hobbit, Kapitel 4", draw: stoneGiants,
+  },
+  {
+    id: "rhovanion-weisse-steine", x: 3876, y: 1404, stage: 4, scale: 0.87, up: 2, down: 1, half: 5,
+    name_de: "Weiße Steine am Anleger", name_en: "White stones at the landing",
+    text_de: "Am Anleger liegen weiße Steine. Von hier stießen die grauen Boote ab, als die Gefährten Lórien verließen.",
+    text_en: "White stones lie at the landing. From here the grey boats put out when the Company left Lórien.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 8", draw: whiteStones,
+  },
 ];
 
 export const SCATTER = [
   { id: "rhovanion-elanor", stage: 3, every: 13, scale: 1.35, up: 7.4, half: 8.4, shapes: [[3836, 1298, 36, 22]], variants: 6, draw: elanor },
+
+  { id: "rhovanion-schilf", stage: 3, every: 14, scale: 0.7, up: 3.2, half: 2.4, shapes: [[3972, 1120, 28, 40]], variants: 6, draw: reeds },
+  { id: "rhovanion-passmale", stage: 4, every: 10, scale: 0.55, up: 1.6, half: 2.4, shapes: [[3840, 1040, 48, 32]], variants: 5, draw: screeMark },
+  { id: "rhovanion-klee", stage: 4, every: 10, scale: 0.62, up: 1.6, half: 2.2, shapes: [[4016, 1040, 22, 16]], variants: 5, draw: clover },
+  { id: "rhovanion-seide", stage: 4, every: 11, scale: 0.6, up: 2, half: 2.2, shapes: [[4155, 990, 30, 24]], variants: 5, draw: silkBits },
+  { id: "rhovanion-treibholz", stage: 4, every: 8, scale: 0.55, up: 1.2, half: 1.4, on: "water", shapes: [[4365, 968, 12, 14]], variants: 5, draw: driftwood },
+  { id: "rhovanion-erzhalde", stage: 3, every: 16, scale: 0.62, up: 2, half: 2.6, shapes: [[4620, 860, 70, 40]], variants: 5, draw: oreHeap },
+  { id: "rhovanion-duerrhalm", stage: 3, every: 15, scale: 0.6, up: 2.2, half: 2, shapes: [[4300, 1440, 36, 24]], variants: 5, draw: dryStalks },
 ];
