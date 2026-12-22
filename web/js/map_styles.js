@@ -19,7 +19,7 @@
  */
 
 import { dataToLngLat } from "./proj.js";
-import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, VECTOR_SPRITE_PREFIXES } from "./hires_art.js";
+import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures } from "./hires_art.js";
 
 export const DEEP_SEA_COLORS = Object.freeze({
   papier: "#849690",
@@ -63,11 +63,7 @@ export const LAYER_GROUPS = Object.freeze({
     "sym-terrain-t1",
     "sym-terrain-t2",
     "sym-detail-t3",
-    "hires-ground",
-    "hires-ground-detail",
     "hires-art",
-    "hires-places",
-    "hires-places-detail",
     "hires-volcano",
     "hires-beacon-peaks",
     "sym-hero-mountains",
@@ -102,7 +98,6 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "sym-landmarks-major",
   "sym-landmarks-minor",
   "sym-detail-t3",
-  "hires-places-detail",
   "counties-fill",
 ]);
 
@@ -527,21 +522,6 @@ const DETAIL_WORLD_ICON_SIZE = [
 // noch voll deckenden Sprites ein, erst danach fallen die Sprites weg (kein Durchscheinen).
 export const HIRES_MIN_ZOOM = 7.0;
 const HIRES_FULL_ZOOM = 7.3;
-
-const IS_VECTOR_SPRITE = [
-  "any",
-  ...VECTOR_SPRITE_PREFIXES.map((p) => ["==", ["slice", ["get", "sprite"], 0, p.length], p]),
-];
-const GROUND_PREFIXES = ["marsh", "dune", "ice_floe", "field_patch", "vineyard", "mordor_crack", "mordor_pit", "oasis"];
-const IS_GROUND_SPRITE = [
-  "any",
-  ...GROUND_PREFIXES.map((p) => ["==", ["slice", ["get", "sprite"], 0, p.length], p]),
-];
-// Kategorien, die eigene Ebenen haben und nicht in hires-ground/hires-places gehören
-const OWN_LAYER_CATS = Object.freeze({
-  symbols: ["sea_art", "vignette", "hero_mountain", "landmark", "poi", "landmark_barad_dur"],
-  symbols_detail: ["landmark", "closeup_landmark"],
-});
 
 // Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
 export const PLACES_MIN_ZOOM = 6.1;
@@ -1280,8 +1260,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
       filter: [
         "all",
         ["==", ["get", "tier"], 3],
-        ["!", ["in", ["get", "cat"], ["literal", OWN_LAYER_CATS.symbols_detail]]],
-        ["!=", ["get", "sprite"], "icon_cave_arch"],
+        ["!", ["in", ["get", "cat"], ["literal", ["landmark", "closeup_landmark"]]]],
+        // Kleine benannte Orte zeichnet hires-landmarks, übrig bleiben die Leuchtfeuer-Gipfel
+        ["any", ["!=", ["get", "cat"], "poi"], ["all", ["==", ["get", "sprite"], "icon_beacon_peak"], ["!=", ["get", "name_en"], "Ravenhill"]]],
         ["any", safeStyle === "nacht", ["!=", ["get", "sprite"], "icon_beacon_peak"]],
       ],
       layout: {
@@ -1295,46 +1276,19 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.0, 0.0, 6.45, pal.terrainOpacity],
       },
     },
-    // 15b. Nahzoom: Boden-Sprites, darüber Vektor-Kunst (Berge, Wälder, Hügel), darüber Dörfer und Brücken.
-    //      Stufe-4-Details (Gras, Felsen, Baumstämme) gibt es nur noch als Vektoren.
-    ...["ground", "art", "places"].flatMap((part) => {
-      if (part === "art") {
-        return [{
-          id: "hires-art",
-          type: "fill",
-          source: "hires-art",
-          minzoom: HIRES_MIN_ZOOM,
-          layout: { "fill-sort-key": ["get", "sk"] },
-          paint: {
-            "fill-color": buildToneColorExpression(safeStyle),
-            "fill-antialias": false,
-            "fill-opacity": ["interpolate", ["linear"], ["zoom"], HIRES_MIN_ZOOM, 0.0, HIRES_FULL_ZOOM, 1.0],
-          },
-        }];
-      }
-      return ["symbols", "symbols_detail"].map((source) => ({
-        id: source === "symbols" ? `hires-${part}` : `hires-${part}-detail`,
-        type: "symbol",
-        source,
-        minzoom: HIRES_FULL_ZOOM,
-        filter: [
-          "all",
-          ["!", ["in", ["get", "cat"], ["literal", OWN_LAYER_CATS[source]]]],
-          ["!", IS_VECTOR_SPRITE],
-          ["!=", ["get", "sprite"], "icon_beacon_peak"], // ersetzt durch hires-beacon-peaks
-          ["!=", ["get", "sprite"], "icon_cave_arch"], // Henneth Annûn, ersetzt durch hires-landmarks
-          part === "ground" ? IS_GROUND_SPRITE : ["!", IS_GROUND_SPRITE],
-        ],
-        layout: {
-          "icon-image": ["get", "sprite"],
-          "icon-size": source === "symbols" ? TRUE_WORLD_ICON_SIZE : DETAIL_WORLD_ICON_SIZE,
-          "icon-allow-overlap": true,
-          "icon-ignore-placement": true,
-          "symbol-sort-key": SYMBOL_SORT_KEY,
-        },
-        paint: { "icon-opacity": pal.terrainOpacity },
-      }));
-    }),
+    // 15b. Nahzoom: alles Gezeichnete kommt aus hires_art.js und hires_small.js, sortiert in einer Ebene
+    {
+      id: "hires-art",
+      type: "fill",
+      source: "hires-art",
+      minzoom: HIRES_MIN_ZOOM,
+      layout: { "fill-sort-key": ["get", "sk"] },
+      paint: {
+        "fill-color": buildToneColorExpression(safeStyle),
+        "fill-antialias": false,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], HIRES_MIN_ZOOM, 0.0, HIRES_FULL_ZOOM, 1.0],
+      },
+    },
 
     // 16a. Schicksalsberg (jede Stufe) und Leuchtfeuer-Gipfel als Vektor. Im Nacht-Stil sind die
     //      Berg-Sprites hell, dort kommen die dunklen Vektor-Gipfel erst zusammen mit den Vektor-Bergen.

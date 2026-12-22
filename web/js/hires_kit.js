@@ -1,0 +1,486 @@
+/**
+ * Baukasten für gezeichnete Bauwerke (hires_kit.js): Stift, Baustoffe, Türme, Mauern, Häuser, Wasser,
+ * Brücken. Genutzt von hires_places.js (benannte Orte) und hires_small.js (Dörfer, Felder, Sümpfe ...).
+ *
+ * Lokale Koordinaten: (0, 0) = Mitte der Grundlinie, x nach rechts, y nach unten. Licht von links oben.
+ */
+
+import { TONE as T, mulberry32, blob, chaikin, stroke, ribbon, lerp, buildPeak, drawObject } from "./hires_art.js";
+
+export const TAU = Math.PI * 2;
+
+// ---------------------------------------------------------------------------------------------- Stift
+/** Sammelt Polygone. Jede Gruppe liegt über der vorigen, in der Gruppe zählt die Ebene `l`. */
+export class Pen {
+  constructor(seed) {
+    this.rng = mulberry32(seed);
+    this.base = 0;
+    this.top = -1;
+    this.items = new Map();
+  }
+  group() { this.base = this.top + 1; return this; }
+  add(l, tone, ring) {
+    if (!ring || ring.length < 3) return;
+    const sk = this.base + l;
+    if (sk > this.top) this.top = sk;
+    const key = sk * 64 + tone;
+    let it = this.items.get(key);
+    if (!it) { it = { sk, tone, polys: [] }; this.items.set(key, it); }
+    it.polys.push(ring);
+  }
+}
+
+/** Umriss gleichmäßig nach außen versetzen (Gehrung begrenzt, funktioniert auch bei langen Mauern). */
+export function offset(ring, d) {
+  const n = ring.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const a = ring[i], b = ring[(i + 1) % n];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  const s = area > 0 ? 1 : -1;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const p = ring[(i + n - 1) % n], c = ring[i], q = ring[(i + 1) % n];
+    const l1 = Math.hypot(c[0] - p[0], c[1] - p[1]), l2 = Math.hypot(q[0] - c[0], q[1] - c[1]);
+    if (l1 < 1e-6 || l2 < 1e-6) continue;
+    const n1 = [(s * (c[1] - p[1])) / l1, (-s * (c[0] - p[0])) / l1];
+    const n2 = [(s * (q[1] - c[1])) / l2, (-s * (q[0] - c[0])) / l2];
+    const k = Math.max(0.35, 1 + n1[0] * n2[0] + n1[1] * n2[1]);
+    out.push([c[0] + ((n1[0] + n2[0]) * d) / k, c[1] + ((n1[1] + n2[1]) * d) / k]);
+  }
+  return out;
+}
+
+export const INK = 0.3;
+export const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+export const oval = (x, y, rx, ry, n = 18) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * TAU) * rx, y + Math.sin((i / n) * TAU) * ry]);
+export const mirror = (pts, s) => pts.map(([x, y]) => [x * s, y]);
+
+/** Fläche mit Tuschekontur: Kontur auf Ebene l, Füllung auf l + 1. */
+export function shape(p, l, tone, ring, ink = INK) {
+  if (ink) p.add(l, T.INK, offset(ring, ink));
+  p.add(l + 1, tone, ring);
+}
+
+export const line = (p, l, tone, pts, w0, w1 = w0) => p.add(l, tone, ribbon(pts, w0, w1));
+
+// ---------------------------------------------------------------------------------------------- Baustoffe
+export const MAT = {
+  white: { l: T.WHITE, d: T.WHITE_D },
+  stone: { l: T.STONE_L, d: T.STONE },
+  grey: { l: T.STONE, d: T.ROCK_D },
+  dark: { l: T.TOWER_M, d: T.TOWER_D },
+  sand: { l: T.SAND, d: T.SAND_D },
+  wood: { l: T.BARK_L, d: T.BARK },
+  darkwood: { l: T.BARK, d: T.BARK_D },
+  ghost: { l: T.GHOST_D, d: T.TOWER_M },
+};
+export const ROOF = {
+  red: { l: T.ROOF_R, d: T.ROOF_RD },
+  blue: { l: T.ROOF_B, d: T.ROOF_BD },
+  gold: { l: T.GOLD, d: T.GOLD_D },
+  thatch: { l: T.THATCH, d: T.THATCH_D },
+  dark: { l: T.TOWER_M, d: T.TOWER_D },
+  wood: { l: T.BARK, d: T.BARK_D },
+  ghost: { l: T.GHOST, d: T.GHOST_D },
+  green: { l: T.LEAF_M, d: T.LEAF_D },
+};
+
+// ---------------------------------------------------------------------------------------------- Bauteile
+/** Kurze waagrechte Striche als Mauerfugen in einem (leicht konischen) Mauerstück. */
+export function courses(p, l, x, y, w, h, topW = w) {
+  const rows = Math.max(1, Math.floor(h / 1.5));
+  for (let r = 1; r <= rows; r++) {
+    const f = r / (rows + 1), yy = y - h * f, ww = lerp(w, topW, f);
+    const n = Math.max(1, Math.round(ww / 3.2));
+    for (let i = 0; i < n; i++) {
+      if (p.rng() < 0.3) continue;
+      const len = 0.5 + p.rng() * 0.9;
+      const xx = x - ww / 2 + 0.3 + p.rng() * Math.max(0.1, ww - len - 0.6);
+      p.add(l, T.HATCH, rect(xx, yy, xx + len, yy + 0.09));
+      if (p.rng() < 0.4) p.add(l, T.HATCH, rect(xx + len, yy, xx + len + 0.09, yy + 0.55));
+    }
+  }
+}
+
+/** Öffnung mit Rund- oder Spitzbogen, unten mittig bei (x, y). */
+export function archRing(x, y, w, h, pointed = false) {
+  const r = w / 2, spring = y - h + (pointed ? w * 0.8 : r);
+  const pts = [[x - r, y], [x - r, spring]];
+  if (pointed) pts.push([x - r * 0.72, spring - w * 0.42], [x, y - h], [x + r * 0.72, spring - w * 0.42]);
+  else for (let i = 1; i < 8; i++) pts.push([x - Math.cos((i / 8) * Math.PI) * r, spring - Math.sin((i / 8) * Math.PI) * r]);
+  pts.push([x + r, spring], [x + r, y]);
+  return pts;
+}
+export function opening(p, l, x, y, w, h, tone = T.INK, pointed = false, frame = null) {
+  if (frame !== null) p.add(l, frame, offset(archRing(x, y, w, h, pointed), 0.22));
+  p.add(l + 1, tone, archRing(x, y, w, h, pointed));
+}
+
+export function flag(p, l, x, y, h, tone, dir = 1) {
+  p.add(l, T.INK, rect(x - 0.07, y - h, x + 0.07, y));
+  const f = [[x, y - h], [x + dir * 1.3, y - h + 0.15], [x + dir * 2.6, y - h - 0.1], [x + dir * 2.1, y - h + 0.6], [x + dir * 2.7, y - h + 1.2], [x + dir * 1.3, y - h + 1.35], [x, y - h + 1.2]];
+  shape(p, l, tone, f, 0.1);
+}
+
+export function merlons(p, l, m, x0, x1, y, size = 0.8) {
+  const n = Math.max(2, Math.round((x1 - x0) / (size * 1.9)));
+  const step = (x1 - x0 - size) / (n - 1);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * step;
+    shape(p, l, i / n > 0.6 ? m.d : m.l, rect(x, y - size, x + size, y + 0.05), INK * 0.7);
+  }
+}
+
+export function coneRoof(p, x, y, w, h, roof) {
+  p.group();
+  const e = w / 2;
+  shape(p, 0, roof.l, [[x - e, y], [x, y - h], [x + e, y], [x + e * 0.5, y + 0.28], [x - e * 0.5, y + 0.28]]);
+  p.add(2, roof.d, [[x, y - h], [x + e, y], [x + e * 0.5, y + 0.28], [x + e * 0.12, y + 0.3]]);
+  for (let i = 1; i < 4; i++) {
+    const f = i / 4;
+    line(p, 3, T.HATCH, [[x - e * f, y - h * (1 - f)], [x, y - h * (1 - f) + 0.2], [x + e * f, y - h * (1 - f)]], 0.09);
+  }
+  p.add(3, T.INK, rect(x - 0.08, y - h - 0.9, x + 0.08, y - h + 0.1));
+}
+
+export function domeRing(x, y, rx, ry, n = 12) {
+  return Array.from({ length: n + 1 }, (_, i) => [x - Math.cos((i / n) * Math.PI) * rx, y - Math.sin((i / n) * Math.PI) * ry]);
+}
+export function domeRoof(p, x, y, w, h, roof) {
+  p.group();
+  const r = w / 2;
+  shape(p, 0, roof.l, domeRing(x, y, r, h));
+  const right = domeRing(x, y, r, h).filter(([px]) => px >= x + r * 0.15);
+  p.add(2, roof.d, right.concat([[x + r * 0.35, y]]));
+  for (const f of [-0.5, 0.05, 0.55]) line(p, 3, T.HATCH, [[x + r * f, y], [x + r * f * 0.8, y - h * 0.55], [x, y - h]], 0.09);
+  p.add(3, T.INK, rect(x - 0.08, y - h - 0.9, x + 0.08, y - h + 0.1));
+}
+
+/**
+ * Turm mit Grundlinie y. o: taper, roof ("cren" | {l,d} mit roofH/dome | null), win (Reihen), lit, flag, door
+ */
+export function tower(p, x, y, w, h, m, o = {}) {
+  const tw = w * (o.taper ?? 0.88), t = y - h;
+  p.group();
+  shape(p, 0, m.l, [[x - w / 2, y], [x - tw / 2, t], [x + tw / 2, t], [x + w / 2, y]]);
+  p.add(2, m.d, [[x + w * 0.1, y], [x + tw * 0.1, t], [x + tw / 2, t], [x + w / 2, y]]);
+  courses(p, 3, x, y, w, h, tw);
+  const rows = o.win ?? Math.max(1, Math.floor(h / 4.5));
+  for (let i = 0; i < rows; i++) {
+    const yy = y - h * ((i + 0.75) / (rows + 0.35));
+    const ww = Math.min(0.75, w * 0.17);
+    opening(p, 4, x + (i % 2 ? w * 0.16 : -w * 0.14), yy + ww, ww, ww * 2.1, o.lit ? T.WINDOW : T.INK, o.pointed);
+  }
+  if (o.door) opening(p, 4, x, y, w * 0.34, Math.min(h * 0.4, w * 0.6), T.INK, o.pointed, m.d);
+  const roof = o.roof === undefined ? "cren" : o.roof;
+  if (roof === "cren") {
+    p.group();
+    const hw = tw * 0.62;
+    shape(p, 0, m.l, [[x - tw / 2, t + 0.5], [x - hw, t - 0.2], [x - hw, t - 1.1], [x + hw, t - 1.1], [x + hw, t - 0.2], [x + tw / 2, t + 0.5]]);
+    p.add(2, m.d, [[x + tw * 0.1, t + 0.5], [x + tw * 0.1, t - 1.1], [x + hw, t - 1.1], [x + hw, t - 0.2], [x + tw / 2, t + 0.5]]);
+    merlons(p, 0, m, x - hw, x + hw, t - 1.1, Math.max(0.5, Math.min(0.85, tw * 0.17)));
+  } else if (roof) {
+    if (o.dome) domeRoof(p, x, t, tw * 1.12, o.roofH ?? tw * 0.6, roof);
+    else coneRoof(p, x, t, tw * 1.3, o.roofH ?? tw * 1.3, roof);
+  }
+  if (o.flag !== undefined) { p.group(); flag(p, 0, x, t - (roof === "cren" ? 1.1 : roof ? (o.roofH ?? tw * 1.3) : 0), 3, o.flag); }
+}
+
+/** Gerade Mauer von x0 bis x1, Unterkante y. */
+export function wall(p, x0, x1, y, h, m, o = {}) {
+  p.group();
+  const y1 = o.y1 ?? y; // Unterkante rechts (für schräge Mauern)
+  shape(p, 0, m.l, [[x0, y - h], [x1, y1 - h], [x1, y1], [x0, y]]);
+  p.add(2, m.d, [[x0, y - h * 0.3], [x1, y1 - h * 0.36], [x1, y1], [x0, y]]);
+  if (y1 === y) courses(p, 3, (x0 + x1) / 2, y, x1 - x0, h);
+  if (o.cren !== false) {
+    const s = o.size ?? 0.8, n = Math.max(2, Math.round((x1 - x0) / (s * 1.9)));
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1), x = lerp(x0, x1 - s, f), yy = lerp(y, y1, f) - h;
+      shape(p, 0, m.l, rect(x, yy - s, x + s, yy + 0.1), INK * 0.7);
+    }
+  }
+}
+
+/** Vorderseite eines runden Mauerrings: Mitte (x, y), Halbachsen rx/ry (ry = Wölbung nach vorn). */
+export function ringWall(p, x, y, rx, ry, h, m, o = {}) {
+  p.group();
+  const a0 = o.a0 ?? 0, a1 = o.a1 ?? Math.PI, n = o.n ?? 22;
+  const at = (a) => [x - Math.cos(a) * rx, y + Math.sin(a) * ry];
+  const low = [], high = [];
+  for (let i = 0; i <= n; i++) {
+    const q = at(lerp(a0, a1, i / n));
+    low.push(q); high.push([q[0], q[1] - h]);
+  }
+  shape(p, 0, m.l, high.concat(low.slice().reverse()));
+  const k = Math.floor(n * 0.62);
+  p.add(2, m.d, high.slice(k).concat(low.slice(k).reverse()));
+  p.add(2, m.d, low.map(([a, b]) => [a, b - h * 0.22]).concat(low.slice().reverse()));
+  const marks = Math.round((rx * h) / 5);
+  for (let i = 0; i < marks; i++) {
+    const q = at(lerp(a0, a1, 0.08 + p.rng() * 0.84)), yy = q[1] - h * (0.2 + p.rng() * 0.65);
+    p.add(3, T.HATCH, rect(q[0], yy, q[0] + 0.4 + p.rng() * 0.6, yy + 0.09));
+  }
+  if (o.cren !== false) {
+    const s = o.size ?? 0.65, c = Math.round((rx * Math.abs(a1 - a0) * 0.8) / (s * 1.9));
+    for (let i = 0; i <= c; i++) {
+      const f = i / c, q = at(lerp(a0, a1, f));
+      shape(p, 0, f > 0.62 ? m.d : m.l, rect(q[0] - s / 2, q[1] - h - s, q[0] + s / 2, q[1] - h + 0.1), INK * 0.6);
+    }
+  }
+  return at;
+}
+
+/**
+ * Haus mit Grundlinie y. Standard ist die Traufseite, o.gable zeigt den Giebel.
+ * o: rh (Dachhöhe), win, door (x-Anteil oder false), lit, chimney, beams, round
+ */
+export function house(p, x, y, w, h, m, roof, o = {}) {
+  p.group();
+  const e = w / 2, t = y - h, rh = o.rh ?? h * 0.9;
+  if (o.chimney) shape(p, 0, T.ROCK_M, rect(x + e * 0.42, t - rh - 0.9, x + e * 0.42 + 0.9, t - rh * 0.3), 0.2);
+  p.group();
+  if (o.gable) {
+    shape(p, 0, m.l, [[x - e, y], [x - e, t], [x, t - rh], [x + e, t], [x + e, y]]);
+    p.add(2, m.d, [[x + e * 0.35, y], [x + e * 0.35, t - rh * 0.6], [x + e, t], [x + e, y]]);
+  } else {
+    shape(p, 0, m.l, rect(x - e, t, x + e, y));
+    p.add(2, m.d, rect(x + e * 0.35, t, x + e, y));
+    p.add(2, m.d, rect(x - e, t, x + e, t + h * 0.16));
+  }
+  if (o.beams) {
+    for (const f of [-0.97, -0.35, 0.3, 0.93]) p.add(3, T.BARK_D, rect(x + e * f - 0.1, t, x + e * f + 0.1, y));
+    p.add(3, T.BARK_D, rect(x - e, t + h * 0.45, x + e, t + h * 0.45 + 0.18));
+  }
+  const nW = o.win ?? Math.max(1, Math.round(w / 3));
+  const ws = Math.min(0.9, h * 0.3);
+  for (let i = 0; i < nW; i++) {
+    const wx = x - e + (w * (i + 0.5)) / nW;
+    if (o.door !== false && Math.abs(wx - (x + e * (o.door ?? 0))) < ws * 1.1) continue;
+    const r = o.round ? oval(wx, t + h * 0.45, ws * 0.55, ws * 0.55, 10) : rect(wx - ws * 0.4, t + h * 0.25, wx + ws * 0.4, t + h * 0.25 + ws);
+    p.add(4, T.INK, offset(r, 0.13));
+    p.add(5, o.lit === false ? T.ROCK_D : T.WINDOW, r);
+    p.add(6, T.INK, rect(wx - 0.05, t + h * 0.25, wx + 0.05, t + h * 0.25 + ws));
+  }
+  if (o.door !== false) opening(p, 4, x + e * (o.door ?? 0), y, Math.min(1.3, w * 0.26), h * 0.62, T.BARK_D, false, T.INK);
+  p.group();
+  if (o.gable) {
+    for (const s of [-1, 1]) {
+      shape(p, 0, s < 0 ? roof.l : roof.d, [[x, t - rh - 0.5], [x + s * (e + 0.7), t + 0.35], [x + s * (e + 0.35), t + 0.85], [x, t - rh + 0.35]], 0.22);
+    }
+  } else {
+    const r = [[x - e - 0.6, t + 0.35], [x - e * 0.8, t - rh], [x + e * 0.8, t - rh], [x + e + 0.6, t + 0.35]];
+    shape(p, 0, roof.l, r);
+    p.add(2, roof.d, [[x + e * 0.3, t - rh], r[2], r[3], [x + e * 0.42, t + 0.35]]);
+    const rows = Math.max(2, Math.round(rh / 0.9));
+    for (let i = 1; i < rows; i++) {
+      const f = i / rows, xx = lerp(e * 0.8, e + 0.6, f), yy = lerp(t - rh, t + 0.35, f);
+      p.add(3, T.HATCH, rect(x - xx, yy, x + xx, yy + 0.08));
+      for (let k = 0; k < w * 0.7; k++) {
+        const tx = x - xx + p.rng() * xx * 1.95;
+        p.add(3, T.HATCH, rect(tx, yy, tx + 0.08, yy + rh / rows * 0.7));
+      }
+    }
+  }
+  if (o.chimney === "smoke") smoke(p, x + e * 0.42 + 0.45, t - rh - 1);
+}
+
+export function smoke(p, x, y, size = 1) {
+  p.group();
+  for (let i = 0; i < 5; i++) {
+    p.add(i, T.SMOKE, blob(x + Math.sin(i * 1.1) * 0.5 * size + i * 0.55 * size, y - i * 1.25 * size, (0.5 + i * 0.28) * size, (0.42 + i * 0.2) * size, 12, p.rng, 0.08));
+  }
+}
+
+/** Bodenfläche mit weichem Rand und Grasbüscheln. */
+export function ground(p, x, y, rx, ry, tone = T.GRASS, tuft = T.LEAF_D) {
+  p.group();
+  p.add(0, T.SHADOW, chaikin(blob(x + 0.3, y + 0.35, rx * 1.02, ry * 1.04, 20, p.rng, 0.05), 1));
+  p.add(1, tone, chaikin(blob(x, y, rx, ry, 22, p.rng, 0.06), 1));
+  if (tuft === null) return;
+  for (let i = 0; i < rx * 1.6; i++) {
+    const a = p.rng() * TAU, d = Math.sqrt(p.rng()) * 0.92;
+    const gx = x + Math.cos(a) * rx * d, gy = y + Math.sin(a) * ry * d;
+    for (const k of [-0.25, 0, 0.25]) p.add(2, tuft, stroke(gx + k * 0.6, gy, gx + k * 1.4, gy - 0.65, 0.13, 0.04));
+  }
+}
+
+/** Wasserfläche aus Uferlinie, mit Wellenstrichen. */
+export function water(p, ring, x, y, rx, ry, ink = 0.22) {
+  p.group();
+  shape(p, 0, T.WATER, ring, ink);
+  for (let i = 0; i < rx * 1.3; i++) {
+    const a = p.rng() * TAU, d = Math.sqrt(p.rng()) * 0.82;
+    const wx = x + Math.cos(a) * rx * d, wy = y + Math.sin(a) * ry * d, l = 0.6 + p.rng() * 1.2;
+    line(p, 2, i % 4 ? T.WATER_L : T.FOAM, [[wx - l, wy], [wx - l * 0.4, wy - 0.18], [wx + l * 0.3, wy + 0.05], [wx + l, wy - 0.1]], 0.16, 0.05);
+  }
+}
+export function pond(p, x, y, rx, ry) { water(p, chaikin(blob(x, y, rx, ry, 18, p.rng, 0.05), 1), x, y, rx, ry); }
+
+/** Wasserfall von (x, y0) bis y1. */
+export function waterfall(p, x, y0, y1, w) {
+  p.group();
+  p.add(0, T.INK, [[x - w / 2 - 0.2, y0], [x + w / 2 + 0.2, y0], [x + w * 0.62 + 0.2, y1], [x - w * 0.62 - 0.2, y1]]);
+  p.add(1, T.WATER_L, [[x - w / 2, y0], [x + w / 2, y0], [x + w * 0.62, y1], [x - w * 0.62, y1]]);
+  const n = Math.max(3, Math.round(w * 2.6));
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n - 0.5, len = 0.3 + p.rng() * 0.6, s = p.rng() * (1 - len);
+    line(p, 2, i % 2 ? T.FOAM : T.WATER, [[x + f * w, lerp(y0, y1, s)], [x + f * w * 1.2, lerp(y0, y1, s + len)]], 0.2, 0.08);
+  }
+  for (let i = 0; i < w * 3; i++) p.add(3, T.FOAM, blob(x + (p.rng() - 0.5) * w * 1.6, y1 + (p.rng() - 0.5) * 0.8, 0.3 + p.rng() * 0.5, 0.25 + p.rng() * 0.25, 9, p.rng, 0.1));
+}
+
+/** Felsmasse aus Umriss: rechte Seite dunkel, dazu Risse. split = x-Lage der Lichtkante. */
+export function cliff(p, ring, split, m = { l: T.ROCK_M, d: T.ROCK_D, hi: T.ROCK_L }) {
+  p.group();
+  shape(p, 0, m.l, ring, 0.4);
+  const xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  p.add(2, m.d, clip(ring, split + (y1 - y0) * 0.08, y0, split - (y1 - y0) * 0.08, y1));
+  // Facetten und Risse, auf den Umriss begrenzt
+  const inside = (x, y) => {
+    let c = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, ay] = ring[i], [bx, by] = ring[j];
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c;
+    }
+    return c;
+  };
+  const n = Math.round(((x1 - x0) * (y1 - y0)) / 9);
+  for (let i = 0; i < n; i++) {
+    const x = lerp(x0, x1, p.rng()), y = lerp(y0, y1, p.rng()), h = 0.9 + p.rng() * 2.4;
+    if (!inside(x - 0.7, y) || !inside(x + 0.7, y) || !inside(x - 0.5, y + h) || !inside(x + 0.6, y + h)) continue;
+    if (x < split && p.rng() < 0.45) p.add(3, m.hi, [[x, y], [x + 0.6, y + h * 0.4], [x + 0.2, y + h], [x - 0.5, y + h * 0.6]]);
+    else line(p, 4, T.HATCH, [[x, y], [x - 0.25, y + h * 0.5], [x + 0.1, y + h]], 0.2, 0.05);
+  }
+}
+
+/** Teil des Polygons rechts der Geraden durch (ax, ay) und (bx, by). */
+export function clip(ring, ax, ay, bx, by) {
+  const side = ([x, y]) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  const out = [];
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], sa = side(a), sb = side(b);
+    if (sa <= 0) out.push(a);
+    if ((sa < 0 && sb > 0) || (sa > 0 && sb < 0)) {
+      const f = sa / (sa - sb);
+      out.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]);
+    }
+  }
+  return out;
+}
+
+export const DARK_ROCK = { l: T.MORD_M, d: T.MORD_D, hi: T.ASH };
+
+export function crag(p, x, y, hw, h, kind = "crag") {
+  p.group();
+  buildPeak(p, 0, { kind, px: x, topY: y - h, baseY: y, hw, rough: 1 }, p.rng);
+}
+
+export function nature(p, sprite, x, y, w, h) {
+  p.group();
+  drawObject(p, { sprite, x, y: y - h * 0.46, w, h, sort: 0 }, p.rng);
+}
+
+export function column(p, x, y, w, h, m = MAT.white) {
+  shape(p, 0, m.l, rect(x - w / 2, y - h, x + w / 2, y), 0.18);
+  p.add(2, m.d, rect(x + w * 0.1, y - h, x + w / 2, y));
+  shape(p, 2, m.l, rect(x - w * 0.75, y - h - 0.35, x + w * 0.75, y - h), 0.14);
+}
+
+/** Verfallene Mauer mit gezackter Oberkante. */
+export function ruinWall(p, x0, x1, y, h, m, o = {}) {
+  p.group();
+  const n = Math.max(3, Math.round((x1 - x0) / 1.3));
+  const top = [];
+  for (let i = 0; i <= n; i++) {
+    const hh = h * (0.45 + p.rng() * 0.55) * (o.fall ? lerp(1, 0.35, i / n) : 1);
+    top.push([lerp(x0, x1, i / n), y - hh]);
+    if (i < n && p.rng() < 0.7) top.push([lerp(x0, x1, (i + 0.95) / n), y - hh]);
+  }
+  shape(p, 0, m.l, top.concat([[x1, y], [x0, y]]));
+  p.add(2, m.d, rect(x0, y - h * 0.18, x1, y));
+  courses(p, 3, (x0 + x1) / 2, y, x1 - x0 - 0.4, h * 0.42);
+  if (o.arches) for (let i = 0; i < o.arches; i++) opening(p, 4, lerp(x0, x1, (i + 0.5) / o.arches), y, Math.min(1.8, ((x1 - x0) / o.arches) * 0.5), h * 0.42, T.INK, o.pointed, m.d);
+  if (o.ivy) for (let i = 0; i < 4; i++) p.add(6, T.MOSS, blob(lerp(x0, x1, p.rng()), y - h * 0.4 * p.rng(), 0.7, 0.5, 8, p.rng, 0.25));
+}
+
+export function rubble(p, x, y, rx, n, m = MAT.stone) {
+  p.group();
+  for (let i = 0; i < n; i++) {
+    const s = 0.3 + p.rng() * 0.6, bx = x + (p.rng() - 0.5) * 2 * rx, by = y + (p.rng() - 0.5) * 1.4;
+    shape(p, 0, i % 2 ? m.l : m.d, blob(bx, by, s, s * 0.7, 5, p.rng, 0.2, p.rng()), 0.14);
+  }
+}
+
+export function path(p, pts, w0, w1, tone = T.EARTH) {
+  p.group();
+  const c = chaikin(pts, 2, false);
+  p.add(0, T.HATCH, ribbon(c, w0 + 0.35, w1 + 0.25));
+  p.add(1, tone, ribbon(c, w0, w1));
+}
+
+export function fence(p, x0, x1, y, h = 1.2) {
+  p.group();
+  const n = Math.round((x1 - x0) / 0.9);
+  for (let i = 0; i <= n; i++) shape(p, 0, T.BARK_L, rect(lerp(x0, x1, i / n) - 0.12, y - h, lerp(x0, x1, i / n) + 0.12, y), 0.1);
+  for (const f of [0.35, 0.75]) shape(p, 2, T.BARK_L, rect(x0, y - h * f - 0.1, x1, y - h * f + 0.1), 0.08);
+}
+
+export function boat(p, x, y, s, sail = T.WHITE) {
+  p.group();
+  const q = (dx, dy) => [x + dx * s, y + dy * s];
+  shape(p, 0, T.BARK_L, [q(-3, -0.9), q(-2, 0.4), q(1.8, 0.4), q(3.4, -1.7), q(2.2, -0.7)], 0.18);
+  p.add(2, T.BARK_D, [q(-2.4, -0.2), q(-2, 0.4), q(1.8, 0.4), q(2.3, -0.2)]);
+  p.add(2, T.INK, rect(x - 0.09 * s, y - 6 * s, x + 0.09 * s, y - 0.6 * s));
+  shape(p, 2, sail, [q(0.15, -5.8), q(2.3, -3.4), q(2, -1.5), q(0.15, -1.3)], 0.14);
+  p.add(4, T.HATCH, [q(1.2, -4.6), q(2.3, -3.4), q(2, -1.5), q(1.2, -1.4)]);
+}
+
+/** Bogenbrücke zwischen x0 und x1, Fahrbahn bei y. gap = [f0, f1] lässt die Mitte einstürzen. */
+export function bridge(p, x0, x1, y, h, arches, m, o = {}) {
+  p.group();
+  const w = (x1 - x0) / arches;
+  const rise = o.rise ?? 0;
+  const deck = (x) => y - Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * rise;
+  for (let i = 0; i < arches; i++) {
+    const a = x0 + i * w, b = a + w, mid = (i + 0.5) / arches;
+    if (o.gap && mid > o.gap[0] && mid < o.gap[1]) continue;
+    const under = [];
+    for (let k = 0; k <= 8; k++) under.push([b - w * 0.14 - (w * 0.72 * k) / 8, y + h - Math.sin((k / 8) * Math.PI) * h * 0.72]);
+    const ring = [[a, deck(a) - 0.5], [(a + b) / 2, deck((a + b) / 2) - 0.5], [b, deck(b) - 0.5], [b, y + h], ...under, [a, y + h]];
+    shape(p, 0, m.l, ring);
+    p.add(2, m.d, [[a, deck(a) + 0.5], [(a + b) / 2, deck((a + b) / 2) + 0.4], [b, deck(b) + 0.5], [b, deck(b) + 0.85], [(a + b) / 2, deck((a + b) / 2) + 0.75], [a, deck(a) + 0.85]]);
+    for (let k = 0; k < 4; k++) p.add(3, T.HATCH, rect(a + p.rng() * w * 0.8, deck(a) + 0.1, a + p.rng() * w * 0.8 + 0.1, deck(a) + 0.4));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------- Auenland & Eriador
+export function hobbitHole(p, x, y, w, h, o = {}) {
+  p.group();
+  const mound = chaikin([[x - w / 2, y], [x - w * 0.42, y - h * 0.55], [x - w * 0.2, y - h * 0.95], [x + w * 0.12, y - h], [x + w * 0.36, y - h * 0.62], [x + w / 2, y]], 2);
+  shape(p, 0, T.GRASS, mound);
+  p.add(2, T.LEAF_D, clip(mound, x + w * 0.26, y - h, x + w * 0.16, y));
+  p.add(3, T.GRASS_L, chaikin([[x - w * 0.38, y - h * 0.5], [x - w * 0.2, y - h * 0.86], [x + w * 0.02, y - h * 0.9], [x - w * 0.18, y - h * 0.6]], 2));
+  for (let i = 0; i < w * 1.4; i++) { const gx = x + (p.rng() - 0.5) * w * 0.7, gy = y - h * (0.55 + p.rng() * 0.25); p.add(4, i % 4 ? T.LEAF_D : T.WHITE, i % 4 ? stroke(gx, gy, gx + 0.1, gy - 0.5, 0.12, 0.04) : oval(gx, gy, 0.14, 0.12, 5)); }
+  if (o.chimney) { shape(p, 4, T.ROOF_R, rect(x + w * 0.2, y - h - 1.3, x + w * 0.2 + 0.9, y - h * 0.78), 0.18); shape(p, 4, T.ROCK_M, rect(x + w * 0.2 - 0.15, y - h - 1.6, x + w * 0.2 + 1.05, y - h - 1.2), 0.12); }
+  p.group();
+  const r = Math.min(h * 0.33, 1.9), dy = y - r * 1.05;
+  // Holzfassade, runde Tür mit Messingknauf, runde Fenster
+  shape(p, 0, T.THATCH, archRing(x, y, r * 2.7, r * 2.5), 0.18);
+  p.add(2, T.INK, oval(x, dy, r * 1.02, r * 1.02, 22)); p.add(3, T.BARK_L, oval(x, dy, r * 0.96, r * 0.96, 22));
+  p.add(4, T.INK, oval(x, dy, r * 0.82, r * 0.82, 22)); p.add(5, o.door ?? T.DOOR, oval(x, dy, r * 0.76, r * 0.76, 22));
+  for (const f of [-0.4, -0.13, 0.13, 0.4]) { const hh = Math.sqrt(0.55 - f * f) * r; p.add(6, T.HATCH, rect(x + f * r - 0.04, dy - hh, x + f * r + 0.04, dy + hh)); }
+  p.add(7, T.GOLD, oval(x, dy, 0.13 * r, 0.13 * r, 9));
+  const wins = o.wins ?? [-1, 1];
+  for (const s of wins) {
+    const wx = x + s * w * 0.3, wr = r * 0.46, wy = y - r * 1.05;
+    p.add(3, T.INK, oval(wx, wy, wr * 1.5, wr * 1.5, 16)); p.add(4, T.BARK_L, oval(wx, wy, wr * 1.32, wr * 1.32, 16));
+    p.add(5, T.INK, oval(wx, wy, wr * 1.08, wr * 1.08, 16)); p.add(6, T.WINDOW, oval(wx, wy, wr, wr, 16));
+    p.add(7, T.INK, rect(wx - 0.05, wy - wr, wx + 0.05, wy + wr)); p.add(7, T.INK, rect(wx - wr, wy - 0.05, wx + wr, wy + 0.05));
+    for (let i = 0; i < 5; i++) p.add(8, [T.ROOF_R, T.WHITE, T.GOLD][i % 3], oval(wx - wr + i * wr * 0.5, wy + wr * 1.45, 0.17, 0.15, 6));
+  }
+  if (o.chimney) smoke(p, x + w * 0.2 + 0.45, y - h - 1.9, 0.9);
+}

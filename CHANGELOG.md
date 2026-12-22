@@ -41,6 +41,31 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.5.0 (2026-12-22) Dörfer, Felder, Sümpfe und Brücken als Vektor-Zeichnungen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Nach den Hauptorten sollen auch Dörfer, Felder und das Auenland scharf gezeichnet werden.
+- **Warum:** Neben den gezeichneten Orten fielen die kleinen Bilder als unscharf auf. Brücken und Mühlen im Auenland standen außerdem zufällig in der Landschaft, meist abseits vom Wasser.
+- **Änderung:**
+  - `web/js/hires_small.js` (neu): Zeichnungen für Dörfer in sechs Bauarten (Eriador, Auenland, Gondor, Rohan, Harad, Rhûn), Felder, Weinberge, Sümpfe, Totensümpfe, Dünen, Eisschollen, Oasen, Lavaspalten, Gruben, Orklager, Ruinen, Hügelgräber, Steinkreise, Elbentürme, Spinnweben, Brücken und Mühlen. Jedes Stück entsteht aus seiner Position, zwei Dörfer sehen daher nicht gleich aus.
+  - 27 kleine benannte Orte (Dörfer im Auenland, Furten, Brandyweinbrücke, Cormallen, Harlond, Rabenberg) haben jetzt eine eigene Zeichnung und sind im Nahzoom anklickbar.
+  - `tools/web_export/export_relief_and_sprites.py`: Brücken stehen nur noch dort, wo eine Straße einen Fluss kreuzt, und folgen der Richtung der Straße (41 in ganz Mittelerde). Mühlen stehen an Bächen im Auenland (6).
+  - `web/js/hires_kit.js` (neu): der Baukasten aus `hires_places.js`, jetzt von beiden Modulen genutzt.
+  - `web/js/map_styles.js`, `web/js/map_engine.js`, `web/js/hires_worker.js`: Einbindung.
+- **Entfernt oder reduziert:** Die vier Bild-Ebenen `hires-ground`, `hires-ground-detail`, `hires-places` und `hires-places-detail`. Zufällig verteilte Brücken (23) und Mühlen (17) im Auenland. Die alten Steinkreise.
+- **Geprüft:**
+  - Jede Art im Farbe-Stil mehrfach angesehen, auf der Karte Stichproben: Auenland in allen drei Stilen, Rohan und Totensümpfe in Farbe und Nacht, Gondor, Umbar, Mordor und Wüste nur in Farbe. Keine Fehler in der Browser-Konsole.
+  - Trefferabfrage an 14 benannten Orten im Auenland.
+  - Beim Schieben gleich schnell wie v2.4.0 (meist rund 30 Bilder je Sekunde, gemessen in einem ausgeblendeten Browser-Fenster, daher nur als Vergleich brauchbar). Rechenzeit im Hintergrund 21 bis 168 ms je Ausschnitt.
+  - Pygame: `tools/pruefen.py --skip-bilder` 4/4 bestanden.
+  - Nicht geprüft: iPad, Eisschollen, Rhûn und Oasen aus der Nähe auf der Karte.
+- **Offen:**
+  - Unter etwa 5× erscheinen weiter die alten Bilder, dort liegen Brücken noch waagrecht über den Straßen.
+  - Bäume sind im Verhältnis zu Dörfern und Feldern sehr groß und verdecken sie teilweise.
+  - Meereskunst und Drachen sind weiter Bilder. Für die Web-Karte gibt es noch keine automatischen Tests.
+  - Die Kartendaten haben sich geändert. Wer sie als Zip bekommt, braucht für die neuen Brücken einen neuen Stand.
+- **Commits:** siehe Commit „Dörfer, Felder, Sümpfe und Brücken als Vektor-Zeichnungen“
+
 ## v2.4.0 (2026-12-22) Benannte Orte als Vektor-Zeichnungen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

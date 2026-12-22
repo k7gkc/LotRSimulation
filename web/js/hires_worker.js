@@ -1,6 +1,6 @@
 /**
  * Hintergrund-Prozess für die Vektor-Kunst: lädt die Symbol-Positionen, wählt die Objekte im
- * Kartenausschnitt und lässt hires_art.js die Polygone zeichnen. Das Ergebnis geht als Blob-URL
+ * Kartenausschnitt und lässt hires_art.js und hires_small.js die Polygone zeichnen. Das Ergebnis geht als Blob-URL
  * zurück, die MapLibre in seinem eigenen Worker lädt. Die Oberfläche bleibt so frei.
  *
  * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1] }
@@ -9,7 +9,8 @@
 
 import { lngLatToData } from "./proj.js";
 import { buildObject, isVectorSprite } from "./hires_art.js";
-import { buildPlaces, isPlaceSprite, placeExtents } from "./hires_places.js";
+import { buildPlaces, isPlace, placeExtents } from "./hires_places.js";
+import { buildSmall, isSmallSprite } from "./hires_small.js";
 
 const CELL = 96;
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
@@ -42,12 +43,13 @@ async function init(origin) {
     if (/^(mtn_mordor|mordor_)/.test(p.sprite)) {
       mordor.push([x, y]);
     }
-    if (isPlaceSprite(p.sprite)) places.push({ x, y, props: p });
+    if (isPlace(p)) places.push({ x, y, props: p });
     const dim = dims[p.sprite];
-    if (!dim || !isVectorSprite(p.sprite)) continue;
+    const small = isSmallSprite(p.sprite);
+    if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
     objects.push({
-      x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size,
+      x, y, small, sprite: p.sprite, scale: p.scale, dir: p.dir, side: p.side, span: p.span, w: dim.width * size, h: dim.height * size,
       sort: p.sort_key ?? Math.round(y), tier: p.tier, big: p.cat === "hero_mountain",
     });
   }
@@ -78,7 +80,7 @@ function build(id, [x0, y0, x1, y1]) {
     list = list.sort((a, b) => a.tier - b.tier).slice(0, MAX_OBJECTS);
   }
   const features = [];
-  for (const o of list) buildObject(o, features);
+  for (const o of list) (o.small ? buildSmall : buildObject)(o, features);
   postMessage({
     type: "built", id, url: toBlobUrl(features), features: features.length,
     ms: Math.round(performance.now() - t0),

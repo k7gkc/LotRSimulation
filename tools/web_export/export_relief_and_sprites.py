@@ -2273,9 +2273,22 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     _scatter_from_half_mask(mirk_m, "detail_tall_pine",   16.0, 380, 3, 2.2, 0.70, 1.12, 42, layer_ov=2)
     _scatter_from_half_mask(mirk_m, "detail_fallen_log",  24.0, 220, 4, 3.6, 0.68, 1.00, 24, layer_ov=1)
     _scatter_from_half_mask(alpine_m, "detail_alpine_crag", 22.0, 420, 4, 3.6, 0.68, 1.10, 32, layer_ov=2)
-    _scatter_from_half_mask(shire_m, "detail_watermill",  36.0, 22,  3, 2.2, 0.78, 1.02, 56, layer_ov=3)
-    _scatter_from_half_mask(shire_m, "detail_stone_bridge", 34.0, 24, 3, 2.2, 0.76, 1.00, 54, layer_ov=3)
     _scatter_from_half_mask(arnor_m | barrow_m, "detail_standing_stones", 44.0, 85, 4, 3.6, 0.72, 1.08, 36, layer_ov=1)
+
+    # Brücken nur dort, wo eine Straße einen Fluss kreuzt, Mühlen nur an Bächen im Auenland
+    taken = [proj.lnglat_to_data(*ft["geometry"]["coordinates"])
+             for ft in core_features + detail_features
+             if ft["properties"]["cat"] in ("landmark", "closeup_landmark", "poi")]
+    bridges, mills = _river_crossings_and_mills(taken, shire_m)
+    for bx, by, angle, span in bridges:
+        _add(bx, by, "detail_stone_bridge", "detail_stone_bridge", "detail_nature", 3, 0.9, 54,
+             min_zoom_k=2.2, max_zoom_k=12.0, layer_override=3)
+        detail_features[-1]["properties"].update(dir=round(angle, 3), span=span)
+    for mx, my, side in mills:
+        _add(mx, my, "detail_watermill", "detail_watermill", "detail_nature", 3, 0.9, 56,
+             min_zoom_k=2.2, max_zoom_k=12.0, layer_override=3)
+        detail_features[-1]["properties"]["side"] = side
+    print(f"  {len(bridges)} Brücken an Straßen, {len(mills)} Mühlen an Bächen", flush=True)
 
     # Echte 2.5D Painter's-Order nach sort_key (Boden -> Hügel -> Berge/Wälder -> Landmarks, jeweils Nord -> Süd)
     core_features.sort(key=lambda ft: ft["properties"]["sort_key"])
@@ -2325,6 +2338,65 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
         "missing_sprites": 0,
         "elapsed_s": round(dt, 1),
     }
+
+
+def _load_lines(name):
+    """Linien aus einem Export von export_vectors.py als (Eigenschaften, Punkte in Daten-Pixeln)."""
+    with open(os.path.join(WEB_VECTORS_DIR, name), encoding="utf-8") as f:
+        for ft in json.load(f)["features"]:
+            geo = ft["geometry"]
+            parts = [geo["coordinates"]] if geo["type"] == "LineString" else geo["coordinates"]
+            for part in parts:
+                yield ft["properties"], [proj.lnglat_to_data(*c) for c in part]
+
+
+def _river_crossings_and_mills(taken, shire_half):
+    """Brücken (x, y, Richtung der Straße, Länge) und Mühlen (x, y, Seite des Flusses).
+
+    `taken` sind die Lagen benannter Orte und Furten, dort steht schon eine eigene Zeichnung.
+    """
+    cell = 32
+    grid = {}
+    streams = []
+    for props, pts in _load_lines("rivers.geojson"):
+        tier = props["width_tier"]
+        for a, b in zip(pts, pts[1:]):
+            grid.setdefault((int(a[0] // cell), int(a[1] // cell)), []).append((a, b, tier))
+        mid = pts[len(pts) // 2]
+        hx, hy = int(mid[0] // 2), int(mid[1] // 2)
+        if tier <= 2 and 0 <= hy < shire_half.shape[0] and 0 <= hx < shire_half.shape[1] and shire_half[hy, hx]:
+            streams.append((pts, len(pts) // 2))
+
+    def free(x, y, others, dist):
+        return all(math.hypot(x - o[0], y - o[1]) > dist for o in others)
+
+    hits = []
+    for props, pts in _load_lines("roads.geojson"):
+        if props["kind"] == "fort_wall":
+            continue
+        for a, b in zip(pts, pts[1:]):
+            cx, cy = int(a[0] // cell), int(a[1] // cell)
+            for key in ((cx + i, cy + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                for r, s, tier in grid.get(key, ()):
+                    det = (b[0] - a[0]) * (s[1] - r[1]) - (b[1] - a[1]) * (s[0] - r[0])
+                    if abs(det) < 1e-9:
+                        continue
+                    u = ((r[0] - a[0]) * (s[1] - r[1]) - (r[1] - a[1]) * (s[0] - r[0])) / det
+                    v = ((r[0] - a[0]) * (b[1] - a[1]) - (r[1] - a[1]) * (b[0] - a[0])) / det
+                    if 0 <= u <= 1 and 0 <= v <= 1:
+                        hits.append((a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]),
+                                     math.atan2(b[1] - a[1], b[0] - a[0]), tier))
+    bridges = []
+    for x, y, angle, tier in sorted(hits, key=lambda h: -h[3]):
+        if free(x, y, taken, 15.0) and free(x, y, bridges, 22.0):
+            bridges.append((x, y, angle, {1: 11, 2: 14, 3: 18, 4: 22}[tier]))
+
+    mills = []
+    for pts, mid in sorted(streams, key=lambda s: -len(s[0])):
+        x, y = pts[mid]
+        if len(mills) < 9 and free(x, y, taken, 17.0) and free(x, y, bridges, 15.0) and free(x, y, mills, 34.0):
+            mills.append((x, y, 1 if len(mills) % 2 else -1))
+    return bridges, mills
 
 
 def _nearest_name(x, y, max_dist=12.0):

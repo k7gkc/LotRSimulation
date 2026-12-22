@@ -194,7 +194,7 @@ function xAtY(poly, y) {
 // ---------------------------------------------------------------------------------------------- Akkumulator
 class Acc {
   constructor(sortBase, toneMap = null) {
-    this.base = sortBase * 48;
+    this.base = sortBase * 1024; // Platz für die Ebenen eines Objekts, wie in hires_small.js
     this.toneMap = toneMap;
     this.items = new Map();
   }
@@ -687,23 +687,6 @@ function buildLog(acc, obj, rng) {
   acc.add(6, TONE.MOSS, blob(cx + w * 0.05, baseY - r * 0.8, w * 0.2, r * 0.3, 7, rng, 0.2));
 }
 
-function buildStones(acc, obj, rng) {
-  const { x: cx, y: cy, w, h } = obj;
-  const baseY = cy + h * 0.42;
-  const n = 4 + ((rng() * 2) | 0);
-  acc.add(0, TONE.SHADOW, blob(cx, baseY + h * 0.02, w * 0.55, h * 0.12, 10, rng, 0.06));
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU;
-    const sx = cx + Math.cos(a) * w * 0.34, sy = baseY - 0.5 + Math.sin(a) * h * 0.1;
-    const sw = w * (0.1 + rng() * 0.05), sh = h * (0.45 + rng() * 0.3);
-    const lean = (rng() - 0.5) * sw * 0.4;
-    const st = [[sx - sw, sy], [sx - sw * 0.6 + lean, sy - sh], [sx + sw * 0.5 + lean, sy - sh * 0.96], [sx + sw, sy]];
-    acc.add(1 + i * 3, TONE.INK, grow(st, Math.max(0.2, w * 0.03)));
-    acc.add(2 + i * 3, TONE.STONE, st);
-    acc.add(3 + i * 3, TONE.ROCK_D, [st[1], st[2], st[3], [sx + sw * 0.15, sy]].map((p) => p));
-  }
-}
-
 // ---------------------------------------------------------------------------------------------- Helden
 export const MOUNT_DOOM_CRATER = Object.freeze([4309.0, 1781.5]);
 export const BARAD_DUR_POS = Object.freeze([4342.2, 1801.4]);
@@ -830,7 +813,7 @@ export function buildHeroFeatures(world) {
 export const VECTOR_SPRITE_PREFIXES = Object.freeze([
   "mtn_", "hill", "desert_mesa", "tree_", "dead_tree", "bush", "grass", "rock",
   "detail_alpine_crag", "detail_tall_pine", "detail_gnarled_oak", "detail_mallorn_flet",
-  "detail_fallen_log", "detail_standing_stones",
+  "detail_fallen_log",
 ]);
 
 export function isVectorSprite(sprite) {
@@ -868,5 +851,4 @@ export function drawObject(acc, o, rng) {
   else if (sp.startsWith("grass")) buildGrass(acc, o, rng);
   else if (sp.startsWith("rock")) buildRock(acc, o, rng);
   else if (sp === "detail_fallen_log") buildLog(acc, o, rng);
-  else if (sp === "detail_standing_stones") buildStones(acc, o, rng);
 }
