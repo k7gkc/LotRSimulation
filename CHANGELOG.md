@@ -41,6 +41,14 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.16.1 (2026-12-22) Kleinere Info-Karten
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Fenster beim Klick auf einen Ort oder eine Region sind zu groß.
+- **Änderung:** Info-Karte 248 statt 340 px breit, kleinere Schrift und Abstände, Angaben fortlaufend statt im Raster (`web/css/hud.css`). „Auf Karte zeigen“ ist jetzt ein Symbol neben dem Schließen-Kreuz (`web/index.html`, `web/js/hud.js`). Auf dem Handy füllt die Karte nicht mehr die ganze Breite.
+- **Entfernt oder reduziert:** „Rang“ bei Orten (interner Wert), die doppelte Zeile unter dem Titel von Regionen und Angaben, die nur den Titel wiederholen.
+- **Geprüft:** Region, Ort, Schlacht und Entdeckung in Papier, Entdeckung auch in Nacht und in Handybreite, beide Knöpfe. `tools/pruefen.py --skip-bilder`: erster Lauf 3 von 4, zweiter Lauf 4 von 4. Welcher Test im ersten Lauf durchfiel, wurde nicht festgehalten. Python-Code unverändert. Nicht geprüft: echtes iPad.
+
 ## v2.16.0 (2026-12-22) Übersicht „Wer hat was gebaut?“
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

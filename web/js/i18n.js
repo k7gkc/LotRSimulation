@@ -124,7 +124,6 @@ export const UI = {
     meta_groups: "Gefährten vor Ort",
     meta_none_groups: "Keine Gruppe direkt vor Ort",
     meta_region: "Gegend",
-    meta_tier: "Rang",
     meta_type: "Art",
 
     sc_sec_playback: "Zeitleiste & Steuerung",
@@ -254,7 +253,6 @@ export const UI = {
     meta_groups: "Fellowship Present",
     meta_none_groups: "No group directly present",
     meta_region: "Area",
-    meta_tier: "Tier",
     meta_type: "Type",
 
     sc_sec_playback: "Timeline & Playback",

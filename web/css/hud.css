@@ -623,20 +623,20 @@ body.zen-mode #btn-zen-exit {
   font-variant-numeric: tabular-nums;
 }
 
-/* Touch Info Card */
+/* Info-Karte: klein halten, damit die Karte dahinter sichtbar bleibt */
 #info-card {
   position: absolute;
-  top: 14px;
-  left: calc(14px + var(--safe-l));
+  top: 12px;
+  left: calc(12px + var(--safe-l));
   z-index: 18;
-  width: min(340px, calc(100% - 28px));
+  width: min(248px, calc(100% - 24px));
   max-height: calc(100% - 90px);
   overflow-y: auto;
-  padding: 14px 16px 14px;
+  padding: 8px 10px 9px;
   border-radius: var(--radius-md);
   background: var(--surface-elev);
   border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-card), inset 0 0 0 3px var(--gold-soft);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   animation: card-in 0.2s var(--ease-calm);
@@ -650,8 +650,6 @@ body.zen-mode #btn-zen-exit {
 .info-head {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .info-head-text {
@@ -661,104 +659,86 @@ body.zen-mode #btn-zen-exit {
 
 #info-kicker {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 9px;
+  line-height: 1.3;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--gold);
 }
 
 #info-title {
   font-family: var(--font-display);
-  font-size: 19px;
-  line-height: 1.18;
+  font-size: 15.5px;
+  line-height: 1.2;
   color: var(--ink);
-  margin-top: 2px;
 }
 
 #info-subtitle {
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--ink-dim);
-  margin-top: 3px;
+  margin-top: 1px;
 }
 
-#info-close {
-  width: 44px;
-  height: 44px;
-  margin: -10px -10px -8px 0;
+#info-close,
+#info-focus-btn {
+  width: 28px;
+  height: 28px;
+  margin-top: -3px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 17px;
   color: var(--ink-soft);
   flex-shrink: 0;
   transition: background 0.12s, color 0.12s;
 }
 
-#info-close:hover {
+#info-close {
+  margin-right: -5px;
+}
+
+#info-close:hover,
+#info-focus-btn:hover {
   background: var(--surface-hover);
   color: var(--ink);
 }
 
 #info-body {
-  font-size: 13.5px;
-  line-height: 1.48;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--ink-soft);
-  margin-top: 9px;
+  margin-top: 4px;
 }
 
 #info-meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
-  margin-top: 11px;
-  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 10px;
+  margin-top: 6px;
+  padding-top: 5px;
   border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  line-height: 1.35;
 }
 
 .info-meta-item {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
   min-width: 0;
 }
 
 .info-meta-k {
   font-family: var(--font-ui);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 10px;
   color: var(--ink-dim);
+  margin-right: 4px;
 }
 
 .info-meta-v {
-  font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
-  line-height: 1.25;
-}
-
-#info-focus-btn {
-  margin-top: 12px;
-  width: 100%;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--gold-soft);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  transition: background 0.15s;
-}
-
-#info-focus-btn:hover {
-  background: var(--surface-hover);
 }
 
 /* Subtle Drawer Edge Tab (only shown on iPad landscape 768–1099px) */
@@ -2009,8 +1989,6 @@ body[data-style="nacht"] .tl-circle-btn.lg.is-playing {
   #info-card {
     top: 10px;
     left: 10px;
-    right: 10px;
-    width: auto;
     max-height: calc(100% - 86px);
   }
 
@@ -2067,6 +2045,12 @@ body[data-style="nacht"] .tl-circle-btn.lg.is-playing {
   .pill-z-btn {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  /* Tippflächen bleiben 44 px groß, ragen aber in den Rand der kleinen Karte */
+  #info-close,
+  #info-focus-btn {
+    margin: -8px -8px -8px 0;
   }
 
   #map-zoom-pill {
