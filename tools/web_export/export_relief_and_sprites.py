@@ -1888,6 +1888,10 @@ def _tier_zoom_bounds(tier):
     return 3.8, 12.0
 
 
+# Nördlich dieser Daten-Zeile wachsen keine Palmen (etwa Höhe Minas Tirith)
+JUNGLE_NORTH_LIMIT_Y = 2000.0
+
+
 def _compute_sort_key(kind, y, layer_override=None):
     layer = kz._SYMBOL_LAYER_RANK.get(kind, 2) if layer_override is None else int(layer_override)
     return int(layer * 10000 + round(float(y)))
@@ -2083,6 +2087,15 @@ def export_symbols_geojson(water_mask, heightmap, densities, biome_masks, stil, 
     rem_trees3 = [s for s in rem_trees2 if (round(s[0], 1), round(s[1], 1)) not in used_tree_xy]
 
     t3_trees = _spatial_subsample(rem_trees3, min_dist_1x=10.5, max_count=4000, rng=rng)
+
+    # Palmen und Akazien nur im Süden: nördlich davon (Fangorn, Lórien) wird daraus Laubwald
+    def _climate(trees):
+        return [
+            (s[0], s[1], s[2], "tree_leaf", *s[4:]) if s[3] == "tree_jungle" and s[1] < JUNGLE_NORTH_LIMIT_Y else s
+            for s in trees
+        ]
+
+    t0_trees, t1_trees, t2_trees, t3_trees = map(_climate, (t0_trees, t1_trees, t2_trees, t3_trees))
 
     for s in t0_trees:
         _add(s[0], s[1], _sprite_name_for(s[3], s[4], sprite_keys), s[3], "forest", 0, s[2], 50)

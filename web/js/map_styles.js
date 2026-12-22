@@ -19,6 +19,7 @@
  */
 
 import { dataToLngLat } from "./proj.js";
+import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, VECTOR_SPRITE_PREFIXES } from "./hires_art.js";
 
 export const DEEP_SEA_COLORS = Object.freeze({
   papier: "#849690",
@@ -62,7 +63,13 @@ export const LAYER_GROUPS = Object.freeze({
     "sym-terrain-t1",
     "sym-terrain-t2",
     "sym-detail-t3",
-    "sym-detail-t4",
+    "hires-ground",
+    "hires-ground-detail",
+    "hires-art",
+    "hires-places",
+    "hires-places-detail",
+    "hires-volcano",
+    "hires-beacon-peaks",
     "sym-hero-mountains",
     "sym-landmarks-major",
     "sym-landmarks-minor",
@@ -95,6 +102,7 @@ export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "sym-landmarks-major",
   "sym-landmarks-minor",
   "sym-detail-t3",
+  "hires-places-detail",
   "counties-fill",
 ]);
 
@@ -490,6 +498,8 @@ const TERRAIN_CATS = [
   "detail",
 ];
 
+const EMPTY_GEOJSON = Object.freeze({ type: "FeatureCollection", features: [] });
+
 // Echte weltgekoppelte Exponential-Skalierung (Basis 2) — Berge & Wälder schrumpfen im Nahzoom NIE!
 const TRUE_WORLD_ICON_SIZE = [
   "interpolate",
@@ -522,6 +532,40 @@ const CLOSEUP_LANDMARK_ICON_SIZE = [
   7.52, ["*", ["coalesce", ["get", "scale"], 1], 1.38],
   9.00, ["*", ["coalesce", ["get", "scale"], 1], 3.20],
   10.50, ["*", ["coalesce", ["get", "scale"], 1], 6.80],
+];
+
+// Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. Die Vektoren blenden über den
+// noch voll deckenden Sprites ein, erst danach fallen die Sprites weg (kein Durchscheinen).
+export const HIRES_MIN_ZOOM = 7.0;
+const HIRES_FULL_ZOOM = 7.3;
+
+const IS_VECTOR_SPRITE = [
+  "any",
+  ...VECTOR_SPRITE_PREFIXES.map((p) => ["==", ["slice", ["get", "sprite"], 0, p.length], p]),
+];
+const GROUND_PREFIXES = ["marsh", "dune", "ice_floe", "field_patch", "vineyard", "mordor_crack", "mordor_pit", "oasis"];
+const IS_GROUND_SPRITE = [
+  "any",
+  ...GROUND_PREFIXES.map((p) => ["==", ["slice", ["get", "sprite"], 0, p.length], p]),
+];
+// Kategorien, die eigene Ebenen haben und nicht in hires-ground/hires-places gehören
+const OWN_LAYER_CATS = Object.freeze({
+  symbols: ["sea_art", "vignette", "hero_mountain", "landmark", "poi", "landmark_barad_dur"],
+  symbols_detail: ["closeup_landmark"],
+});
+
+// Übersichts-Symbole, an deren Stelle im Nahzoom ein Nahansichts-Wahrzeichen tritt
+const LANDMARKS_WITH_CLOSEUP = [
+  "landmark_hobbiton", "landmark_bree", "landmark_rivendell", "landmark_lothlorien", "landmark_isengard",
+  "landmark_argonath", "landmark_helms_deep", "landmark_edoras", "landmark_black_gate", "landmark_ghost_pass",
+  "landmark_cirith_ungol", "landmark_minas_morgul", "landmark_osgiliath", "landmark_minas_tirith",
+];
+const landmarkOpacity = (z0, z1, op) => [
+  "interpolate", ["linear"], ["zoom"],
+  z0, 0.0,
+  z1, op,
+  6.3, op,
+  6.6, ["case", ["in", ["get", "sprite"], ["literal", LANDMARKS_WITH_CLOSEUP]], 0.0, op],
 ];
 
 // 2.5D Painter's-Order: nutzt `sort_key` (Nord→Süd & Boden→Hügel→Berge→Landmarks), Fallback auf priority
@@ -607,6 +651,24 @@ export function buildMapStyle(styleName = "papier", world = null) {
     symbols_detail: {
       type: "geojson",
       data: `${origin}/data/symbols_detail.geojson`,
+    },
+    "hires-art": {
+      type: "geojson",
+      data: EMPTY_GEOJSON,
+      tolerance: 0.05,
+      buffer: 64,
+    },
+    "hires-heroes": {
+      type: "geojson",
+      data: buildHeroFeatures(world),
+      tolerance: 0.05,
+      buffer: 64,
+    },
+    "hires-barad-dur": {
+      type: "geojson",
+      data: buildBaradDurFeatures(),
+      tolerance: 0.05,
+      buffer: 64,
     },
     "battles-src": {
       type: "geojson",
@@ -1161,6 +1223,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols",
       minzoom: 3.0,
+      maxzoom: HIRES_FULL_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 0],
@@ -1182,6 +1245,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols",
       minzoom: 4.6,
+      maxzoom: HIRES_FULL_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 1],
@@ -1203,6 +1267,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols",
       minzoom: 5.6,
+      maxzoom: HIRES_FULL_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 2],
@@ -1226,10 +1291,12 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols_detail",
       minzoom: 6.0,
+      maxzoom: HIRES_FULL_ZOOM,
       filter: [
         "all",
         ["==", ["get", "tier"], 3],
         ["!=", ["get", "cat"], "closeup_landmark"],
+        ["any", safeStyle === "nacht", ["!=", ["get", "sprite"], "icon_beacon_peak"]],
       ],
       layout: {
         "icon-image": ["get", "sprite"],
@@ -1242,31 +1309,74 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.0, 0.0, 6.45, pal.terrainOpacity],
       },
     },
+    // 15b. Nahzoom: Boden-Sprites, darüber Vektor-Kunst (Berge, Wälder, Hügel), darüber Dörfer und Brücken.
+    //      Stufe-4-Details (Gras, Felsen, Baumstämme) gibt es nur noch als Vektoren.
+    ...["ground", "art", "places"].flatMap((part) => {
+      if (part === "art") {
+        return [{
+          id: "hires-art",
+          type: "fill",
+          source: "hires-art",
+          minzoom: HIRES_MIN_ZOOM,
+          layout: { "fill-sort-key": ["get", "sk"] },
+          paint: {
+            "fill-color": buildToneColorExpression(safeStyle),
+            "fill-antialias": false,
+            "fill-opacity": ["interpolate", ["linear"], ["zoom"], HIRES_MIN_ZOOM, 0.0, HIRES_FULL_ZOOM, 1.0],
+          },
+        }];
+      }
+      return ["symbols", "symbols_detail"].map((source) => ({
+        id: source === "symbols" ? `hires-${part}` : `hires-${part}-detail`,
+        type: "symbol",
+        source,
+        minzoom: HIRES_FULL_ZOOM,
+        filter: [
+          "all",
+          ["!", ["in", ["get", "cat"], ["literal", OWN_LAYER_CATS[source]]]],
+          ["!", IS_VECTOR_SPRITE],
+          ["!=", ["get", "sprite"], "icon_beacon_peak"], // ersetzt durch hires-beacon-peaks
+          part === "ground" ? IS_GROUND_SPRITE : ["!", IS_GROUND_SPRITE],
+        ],
+        layout: {
+          "icon-image": ["get", "sprite"],
+          "icon-size": source === "symbols" ? TRUE_WORLD_ICON_SIZE : DETAIL_WORLD_ICON_SIZE,
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+          "symbol-sort-key": SYMBOL_SORT_KEY,
+        },
+        paint: { "icon-opacity": pal.terrainOpacity },
+      }));
+    }),
+
+    // 16a. Schicksalsberg (jede Stufe) und Leuchtfeuer-Gipfel als Vektor. Im Nacht-Stil sind die
+    //      Berg-Sprites hell, dort kommen die dunklen Vektor-Gipfel erst zusammen mit den Vektor-Bergen.
     {
-      id: "sym-detail-t4",
-      type: "symbol",
-      source: "symbols_detail",
-      minzoom: 6.9,
-      filter: ["==", ["get", "tier"], 4],
-      layout: {
-        "icon-image": ["get", "sprite"],
-        "icon-size": DETAIL_WORLD_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
-      paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 6.9, 0.0, 7.3, pal.terrainOpacity],
-      },
+      id: "hires-beacon-peaks",
+      type: "fill",
+      source: "hires-heroes",
+      minzoom: safeStyle === "nacht" ? HIRES_MIN_ZOOM : 5.6,
+      filter: ["==", ["get", "hero"], "beacon"],
+      layout: { "fill-sort-key": ["get", "sk"] },
+      paint: { "fill-color": buildToneColorExpression(safeStyle), "fill-antialias": false },
+    },
+    {
+      id: "hires-volcano",
+      type: "fill",
+      source: "hires-heroes",
+      filter: ["==", ["get", "hero"], "volcano"],
+      layout: { "fill-sort-key": ["get", "sk"] },
+      paint: { "fill-color": buildToneColorExpression(safeStyle), "fill-antialias": false },
     },
 
-    // 16. Hero-Berge (Schicksalsberg, Erebor, Caradhras, Gundabad) — echte 2^z Skalierung!
+    // 16. Hero-Berge (Erebor, Caradhras, Gundabad) — echte 2^z Skalierung!
     {
       id: "sym-hero-mountains",
       type: "symbol",
       source: "symbols",
       minzoom: 3.0,
-      filter: ["==", ["get", "cat"], "hero_mountain"],
+      maxzoom: HIRES_FULL_ZOOM,
+      filter: ["all", ["==", ["get", "cat"], "hero_mountain"], ["!=", ["get", "sprite"], "mtn_volcano"]],
       layout: {
         "icon-image": ["get", "sprite"],
         "icon-size": TRUE_WORLD_ICON_SIZE,
@@ -1298,7 +1408,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 5.5, 0.0, 5.9, pal.landmarkOpacity],
+        "icon-opacity": landmarkOpacity(5.5, 5.9, pal.landmarkOpacity),
       },
     },
     {
@@ -1319,7 +1429,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "symbol-sort-key": SYMBOL_SORT_KEY,
       },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.88, pal.landmarkOpacity],
+        "icon-opacity": landmarkOpacity(4.4, 4.88, pal.landmarkOpacity),
       },
     },
     {
@@ -1327,7 +1437,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "symbol",
       source: "symbols_detail",
       minzoom: 6.1,
-      filter: ["==", ["get", "cat"], "closeup_landmark"],
+      filter: ["all", ["==", ["get", "cat"], "closeup_landmark"], ["!=", ["get", "sprite"], "closeup_mount_doom_crater"]],
       layout: {
         "icon-image": ["get", "sprite"],
         "icon-size": CLOSEUP_LANDMARK_ICON_SIZE,
@@ -1340,20 +1450,15 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
     {
-      id: BARAD_DUR_LAYER_ID,
-      type: "symbol",
-      source: "symbols",
+      id: BARAD_DUR_LAYER_ID, // als Vektor auf jeder Stufe, verschwindet nach dem Fall Saurons
+      type: "fill",
+      source: "hires-barad-dur",
       minzoom: 4.4,
-      filter: ["==", ["get", "cat"], "landmark_barad_dur"],
-      layout: {
-        "icon-image": ["get", "sprite"],
-        "icon-size": TRUE_WORLD_ICON_SIZE,
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "symbol-sort-key": SYMBOL_SORT_KEY,
-      },
+      layout: { "fill-sort-key": ["get", "sk"] },
       paint: {
-        "icon-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.88, pal.landmarkOpacity],
+        "fill-color": buildToneColorExpression(safeStyle),
+        "fill-antialias": false,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.88, 1.0],
       },
     },
 

@@ -74,11 +74,14 @@ body[data-style="nacht"] {
   --map-bg: #11131a;
   --surface: rgba(20, 22, 30, 0.92);
   --surface-solid: #161822;
+  --surface-alt: rgba(34, 37, 50, 0.94);
   --surface-elev: rgba(28, 30, 42, 0.96);
+  --card-bg: rgba(28, 30, 42, 0.94);
   --surface-muted: rgba(42, 45, 60, 0.74);
   --surface-hover: rgba(214, 178, 103, 0.14);
   --ink: #ece1c9;
   --ink-soft: #c9bca2;
+  --ink-muted: #a89c86;
   --ink-dim: #928774;
   --gold: #d6b267;
   --gold-bright: #e6c67e;

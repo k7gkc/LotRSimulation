@@ -1,0 +1,89 @@
+/**
+ * Hintergrund-Prozess für die Vektor-Kunst: lädt die Symbol-Positionen, wählt die Objekte im
+ * Kartenausschnitt und lässt hires_art.js die Polygone zeichnen. Das Ergebnis geht als Blob-URL
+ * zurück, die MapLibre in seinem eigenen Worker lädt. Die Oberfläche bleibt so frei.
+ *
+ * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1] }
+ * Ausgang: { type: "ready", count } | { type: "built", id, url, features, ms } | { type: "error", message }
+ */
+
+import { lngLatToData } from "./proj.js";
+import { buildObject, isVectorSprite } from "./hires_art.js";
+
+const CELL = 96;
+const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
+const MAX_OBJECTS = 9000;
+const grid = new Map();
+const cellKey = (cx, cy) => cx * 4096 + cy;
+
+async function getJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} für ${url}`);
+  return res.json();
+}
+
+async function init(origin) {
+  const [dims, ...files] = await Promise.all([
+    getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
+    getJSON(`${origin}/data/symbols.geojson`),
+    getJSON(`${origin}/data/symbols_detail.geojson`),
+  ]);
+  const mordor = [];
+  const objects = [];
+  for (const f of files.flatMap((gj) => gj.features)) {
+    const p = f.properties;
+    const [x, y] = lngLatToData(...f.geometry.coordinates);
+    if (/^(mtn_mordor|mordor_)/.test(p.sprite)) {
+      mordor.push([x, y]);
+    }
+    const dim = dims[p.sprite];
+    if (!dim || !isVectorSprite(p.sprite)) continue;
+    const size = (p.scale || 1) / (dim.pixelRatio || 2);
+    objects.push({
+      x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size,
+      sort: p.sort_key ?? Math.round(y), tier: p.tier, big: p.cat === "hero_mountain",
+    });
+  }
+  for (const o of objects) {
+    // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
+    o.wasteland = /^(hill|bush|grass|rock)/.test(o.sprite)
+      && mordor.some(([mx, my]) => Math.hypot(mx - o.x, my - o.y) < WASTE_RADIUS);
+    const k = cellKey(Math.floor(o.x / CELL), Math.floor(o.y / CELL));
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(o);
+  }
+  postMessage({ type: "ready", count: objects.length });
+}
+
+function build(id, [x0, y0, x1, y1]) {
+  const t0 = performance.now();
+  let list = [];
+  for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
+    for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+      for (const o of grid.get(cellKey(cx, cy)) || []) {
+        if (o.x >= x0 && o.x <= x1 && o.y >= y0 && o.y <= y1) list.push(o);
+      }
+    }
+  }
+  if (list.length > MAX_OBJECTS) {
+    list = list.sort((a, b) => a.tier - b.tier).slice(0, MAX_OBJECTS);
+  }
+  const features = [];
+  for (const o of list) buildObject(o, features);
+  const blob = new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/json" });
+  postMessage({
+    type: "built", id, url: URL.createObjectURL(blob), features: features.length,
+    ms: Math.round(performance.now() - t0),
+  });
+}
+
+let ready = null;
+onmessage = async ({ data }) => {
+  try {
+    if (data.type === "init") ready = init(data.origin);
+    await ready;
+    if (data.type === "build") build(data.id, data.box);
+  } catch (err) {
+    postMessage({ type: "error", message: String(err?.message || err) });
+  }
+};

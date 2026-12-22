@@ -37,6 +37,8 @@ import {
   LAYER_GROUPS,
   INTERACTIVE_HIT_LAYERS,
 } from "./map_styles.js";
+import { buildHeroFeatures } from "./hires_art.js";
+import { initHiresLayer } from "./hires_layer.js";
 
 const PADDED_WORLD_BOUNDS = [
   [-46.0, -31.0],
@@ -113,6 +115,7 @@ function refreshWorldMarkerSources(world) {
   setGeo("battle-marches-src", buildBattleMarchesGeoJSON(world));
   setGeo("fundstuecke-src", buildFundstueckeGeoJSON(world));
   setGeo("beacons-src", buildBeaconsGeoJSON(world));
+  setGeo("hires-heroes", buildHeroFeatures(world));
   lastBattleStateById.clear();
   lastMarchStateById.clear();
 }
@@ -456,7 +459,7 @@ function pickHitFeature(point, useTouchBox = false) {
   for (const lid of INTERACTIVE_HIT_LAYERS) {
     const match = features.find((f) => {
       if (f.layer?.id !== lid) return false;
-      if (lid === "sym-detail-t3") {
+      if (lid === "sym-detail-t3" || lid === "hires-places-detail") {
         const p = f.properties || {};
         return (p.cat === "landmark" || p.cat === "poi") && Boolean(p.name_de || p.name_en);
       }
@@ -529,7 +532,7 @@ function handleMapClick(e) {
     }
   }
 
-  if (lid === "sym-barad-dur" || lid === "sym-closeup-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3") {
+  if (lid === "sym-barad-dur" || lid === "sym-closeup-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3" || lid === "hires-places-detail") {
     const cityData = matchCityFromSymbol(props, { lng: lngLatArr[0], lat: lngLatArr[1] });
     setCountySelectedState(null);
     bus.emit(EV.SELECT_FEATURE, { kind: "city", data: cityData, lngLat: lngLatArr });
@@ -600,7 +603,7 @@ function handleMapMouseMove(e) {
   } else if (lid === "fundstuecke-points") {
     const item = lookupMaps.fundstuecke.get(props.id);
     bus.emit(EV.HOVER_FEATURE, item ? { kind: "fundstueck", data: item, x: e.point.x, y: e.point.y } : null);
-  } else if (lid === "sym-barad-dur" || lid === "sym-closeup-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3") {
+  } else if (lid === "sym-barad-dur" || lid === "sym-closeup-landmarks" || lid === "sym-landmarks-major" || lid === "sym-landmarks-minor" || lid === "sym-detail-t3" || lid === "hires-places-detail") {
     bus.emit(EV.HOVER_FEATURE, {
       kind: "city",
       data: matchCityFromSymbol(props, e.lngLat),
@@ -794,6 +797,7 @@ export function initMapEngine() {
     fadeDuration: 180,
     doubleClickZoom: true,
     cooperativeGestures: false,
+    antialias: true, // Kantenglättung für die Vektor-Kunst (hires-art zeichnet ohne eigene Umrisslinie)
   });
 
   // Natives iPad Zwei-Finger-Pinch-to-Zoom & Ein-Finger-Pan ohne Kartenrotation
@@ -801,6 +805,7 @@ export function initMapEngine() {
   map.touchZoomRotate.disableRotation();
 
   mapInstance = map;
+  appState.hiresStats = initHiresLayer(map);
 
   map.on("move", emitCameraMove);
   map.on("zoom", () => {

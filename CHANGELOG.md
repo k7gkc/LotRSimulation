@@ -6,7 +6,7 @@ Am Projekt arbeiten mehrere Werkzeuge:
 
 | Werkzeug | Modelle | Rolle bisher |
 |---|---|---|
-| Claude Code | Claude Opus | Review, Bewertung, Aufträge, kleinere Fixes, README |
+| Claude Code | Claude Opus | Review, Bewertung, Aufträge, kleinere Fixes, README, ab v2.3.0 auch Ausbau der Web-Karte |
 | Antigravity | Gemini „Neon“ (Orchestrator), Gemini „Helium“ (Executor), Claude Sonnet (Ausweichmodell bei Limit) | Umsetzung der Karte |
 | Grok Build | Grok 4.7 | Analyse der Karte |
 
@@ -41,6 +41,33 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.3.0 (2026-12-22) Vektor-Kunst im Nahzoom
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code), auf Grundlage eines Entwurfs von Claude Sonnet (Antigravity). Die Zeichenroutinen in `hires_art.js` stammen größtenteils von Sonnet.
+- **Wunsch des Nutzers:** Die Karte soll im hohen Zoom scharf sein und mehr Tiefe und Details zeigen, Berge und Bäume sollen nicht kopiert wirken, und Schicksalsberg und Leuchtfeuer sollen zu ihren Effekten passen.
+- **Warum:** Berge, Wälder und Hügel waren kleine Bilder, die im Nahzoom stark vergrößert wurden.
+- **Änderung:**
+  - `web/js/hires_art.js`: zeichnet jeden Berg, Baum, Hügel, Busch und Felsen einzeln als Vektor. Die Form ergibt sich aus der Position, bleibt also bei jedem Laden gleich.
+  - `web/js/hires_worker.js` und `web/js/hires_layer.js`: berechnen nur den sichtbaren Ausschnitt mit Rand, in einem Hintergrund-Prozess.
+  - `web/js/map_styles.js`: Vektoren blenden ab Kartenzoom 7,0 ein (etwa 4×) und lösen die Bilder bei 7,3 ab. Schicksalsberg und Barad-dûr sind auf jeder Stufe Vektoren, die Leuchtfeuer-Gipfel ab 5,6 (im Nacht-Stil ab 7,0).
+  - `web/js/map_engine.js`: Kantenglättung eingeschaltet. `web/js/overlay_fx.js`: Das Auge nutzt die Kronenhöhe des neuen Turms.
+  - In Mordor haben Hügel, Büsche, Gras und Felsen Asche- statt Grüntöne.
+  - `tools/web_export/export_relief_and_sprites.py`: nördlich von Daten-Zeile 2000 Laubbäume statt Palmen (118 Stück, vor allem um Fangorn).
+  - `web/css/hud.css`: Im Nacht-Stil fehlten Farbwerte, die Zoom-Anzeige war dadurch unlesbar.
+- **Entfernt oder reduziert:** Bei 14 Orten verschwindet das Übersichts-Symbol, sobald das Nahbild erscheint (vorher doppelt). Das Nahbild des Kraters entfällt. Gras, Felsen und Baumstämme der Stufe 4 gibt es nur noch als Vektor, die Stämme liegen nun unter den Baumkronen.
+- **Geprüft:**
+  - Im Browser alle drei Stile, Stichproben zwischen 1× und 35×: Fangorn, Mordor, Minas Tirith, Bruchtal, Auenland, Lórien, Weißes Gebirge.
+  - Klick auf Barad-dûr und Minas Tirith, Verschwinden von Barad-dûr nach dem Fall, Ebenen-Schalter „Symbole“, Stilwechsel.
+  - Rechenzeit im Hintergrund 3 bis 109 ms je Ausschnitt.
+  - Pygame: `rauchtest.py`, `daten.py`, `befunde.py`, `bilder.py` und `leistung.py` bestanden.
+  - Nicht geprüft: Bildrate und iPad.
+- **Offen:**
+  - Dörfer, Ruinen, Felder, Sümpfe, Orklager und die übrigen Wahrzeichen sind weiter Bilder und im Nahzoom unscharf.
+  - Brücken und Wassermühlen im Auenland liegen meist nicht am Fluss.
+  - Im Nacht-Stil wechseln die Berge beim Übergang von hellen Bildern zu dunklen Vektoren.
+  - Reichsfarben sind im Nahzoom noch zu kräftig. Für die Web-Karte gibt es noch keine automatischen Tests.
+- **Commits:** siehe Commit „Vektor-Kunst im Nahzoom“
+
 ## v2.2.1 (2026-12-21) Hauptorte in Mordor zurück, Kartendaten ohne Browser-Cache
 
 - **Gebaut von:** Claude Opus (Claude Code)
@@ -57,7 +84,7 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
   - Im Browser bei 3,8× über Mordor sind Schicksalsberg und Barad-dûr wieder zu sehen.
   - Mit einem Test-Server liefert `/data` `no-cache` mit ETag und beim zweiten Abruf 304, Relief-Kacheln und Sprites liefern `no-cache`.
   - `tools/pruefen.py` lief nicht, weil Pygame nicht berührt wurde.
-- **Offen:** Das rote Auge sitzt noch neben Barad-dûr statt darauf (Paket G.5). Der laufende Server muss neu gestartet werden, damit die neuen Cache-Regeln gelten.
+- **Offen:** Die Glut des Schicksalsbergs schwebt über dem Krater statt darin (Paket G.5). Berichtigt am 22.12.: Hier stand zuerst, das Auge sitze neben Barad-dûr. Das stimmt nicht, das Auge sitzt richtig. Der laufende Server muss neu gestartet werden, damit die neuen Cache-Regeln gelten.
 - **Commits:** siehe Commit „Fix Mordor-Wahrzeichen, Kartendaten ohne Browser-Cache, Changelog“
 
 ## v2.2.0 (2026-12-21) Web-Karte v3: Nahansichten, Charakter-Embleme, kanonische Wege

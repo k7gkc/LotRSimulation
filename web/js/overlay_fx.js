@@ -13,6 +13,7 @@ import {
   mapZoomToKarteZoom,
   cssPxPerDataUnit,
 } from "./proj.js";
+import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
 import { bus, appState, EV } from "./bus.js";
 
 // 12 Haupt-Reisestationen in der Übersicht (< 1.35x)
@@ -33,12 +34,6 @@ const ON_DARK_SHADOW_CITIES = new Set([
   "Barad-dûr", "Schicksalsberg", "Minas Morgul", "Cirith Ungol",
   "Durthang", "Cair Andros", "Osgiliath", "Minas Tirith",
 ]);
-
-// Kronen-Offset von Barad-dûr (exakt wie city_icons.py:dark_tower_crown_world_1x)
-const BARAD_DUR_SIZE_H_1X = 44.0;
-const BARAD_DUR_ANCHOR_Y = 0.84;
-const BARAD_DUR_CROWN_Y_FRAC = 0.14;
-const BARAD_DUR_CROWN_DY = BARAD_DUR_SIZE_H_1X * (BARAD_DUR_ANCHOR_Y - BARAD_DUR_CROWN_Y_FRAC);
 
 const FONT_DISPLAY = '"UncialAntiqua", "Palatino Linotype", "Palatino", Georgia, serif';
 const FONT_SERIF = '"Palatino Linotype", "Palatino", "Book Antiqua", Georgia, serif';
