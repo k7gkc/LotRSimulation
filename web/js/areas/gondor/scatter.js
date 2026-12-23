@@ -1,7 +1,7 @@
 /** Streu-Elemente: was in einer Gegend am Boden wächst und lebt. */
 
 import { TONE as T, blob, chaikin } from "../../hires_art.js";
-import { line, oval, shape, tufts } from "../../hires_kit.js";
+import { line, oval, shape, soil, tufts } from "../../hires_kit.js";
 import { steed, stump, log, oldStone } from "./figures.js";
 import * as R from "./draw_rohan.js";
 
@@ -93,6 +93,30 @@ function gulls(p, v) {
   if (v % 2) line(p, 0, T.FOAM, [[-2.4, 0.6], [-0.6, 0.2], [1.2, 0.6], [2.8, 0.3]], 0.3, 0.06);
 }
 
+/** Ziegen in den Grünen Bergen: eine oder zwei, gern auf einem Felsbrocken. */
+function goats(p, v) {
+  const one = (x, y, s, k) => {
+    const at = (pts) => pts.map(([a, b]) => [x + a * s * k, y + b * k]);
+    p.group();
+    for (const [a, d] of [[-0.8, -0.1], [-0.5, 0.05], [0.5, -0.05], [0.75, 0.1]]) line(p, 0, T.BARK_D, at([[a, -1], [a + d, 0]]), 0.2 * k, 0.12 * k);
+    shape(p, 1, v % 3 ? T.WHITE_D : T.BARK_L, at(chaikin([[-1.2, -1.4], [-0.2, -1.6], [0.8, -1.5], [1.1, -2.3], [1.5, -2.4], [2.1, -1.9], [1.8, -1.7], [1.4, -1.7], [1.2, -1], [0.6, -0.8], [-0.9, -0.8]], 1)), 0.1);
+    line(p, 3, T.INK, at([[1.45, -2.35], [1.05, -2.95], [0.6, -2.9]]), 0.2 * k, 0.07 * k); // Hörner
+    line(p, 3, T.BARK_D, at([[1.9, -1.75], [1.9, -1.3]]), 0.13 * k, 0.05 * k); // Bart
+  };
+  const s = v % 2 ? 1 : -1;
+  if (v % 4 === 0) { shape(p, 0, T.STONE, blob(0, -0.3, 1.7, 0.8, 8, p.rng, 0.25), 0.12); one(0, -0.9, s, 0.9); }
+  else one(0, 0, s, 1);
+  if (v % 3 !== 2) one(-3.2 * s, 0.8, v % 5 === 1 ? -s : s, 0.75);
+}
+
+/** Strandgut an der langen Küste: Treibholz, Tang und hartes Dünengras. */
+function driftwood(p, v) {
+  soil(p, 0, 0, 3.6, 1.2, T.SAND);
+  for (let i = 0; i < 12; i++) { const x = (p.rng() - 0.5) * 5, y = p.rng() * 0.6 - 0.2; line(p, 1, i % 3 ? T.MOSS : T.THATCH, [[x, y], [x + (p.rng() - 0.35) * 1, y - 0.9 - p.rng() * 1.3]], 0.2, 0.05); }
+  if (v % 2) { p.group(); line(p, 0, T.BARK_D, [[-2.2, 0.7], [1.8, 0.3]], 0.7, 0.45); line(p, 1, T.STONE_L, [[-2.1, 0.55], [1.7, 0.18]], 0.34, 0.2); line(p, 2, T.BARK_D, [[-0.4, 0.4], [0.6, -0.8]], 0.3, 0.1); }
+  if (v % 3 === 0) for (let i = 0; i < 3; i++) p.add(3, T.WHITE, oval(-1 + i * 1.3 + p.rng(), 0.8 + p.rng() * 0.3, 0.26, 0.2, 6));
+}
+
 export const SCATTER = [
   { id: "gondor-stuempfe", stage: 3, every: 13, scale: 0.85, up: 4.5, half: 3.6, shapes: [[3508, 1566, 30, 44], [3552, 1556, 34, 40], [3604, 1552, 42, 30], [3586, 1590, 46, 24]], variants: 12, draw: R.felled },
   { id: "gondor-pferde", stage: 2, every: 38, scale: 0.7, up: 5.4, half: 7, shapes: [[3850, 1625, 170, 62]], variants: 12, draw: horse },
@@ -101,5 +125,7 @@ export const SCATTER = [
   { id: "gondor-schilf", stage: 3, every: 14, scale: 0.8, up: 4.2, half: 5, shapes: [[3930, 1716, 70, 30], [4006, 1744, 46, 30], [4048, 1776, 26, 24]], variants: 10, draw: reeds },
   { id: "gondor-lorbeer", stage: 3, every: 17, scale: 0.8, up: 7.2, half: 2.5, shapes: [[4172, 1860, 26, 80], [4166, 1960, 36, 70], [4166, 1748, 18, 36]], variants: 12, draw: laurel },
   { id: "gondor-schafe", stage: 3, every: 24, scale: 0.95, up: 2.4, half: 5, shapes: [[3752, 1868, 62, 30], [3832, 1900, 56, 34]], variants: 12, draw: sheep },
+  { id: "gondor-ziegen", stage: 3, every: 30, scale: 0.85, up: 3.6, half: 5, shapes: [[3380, 1912, 90, 34], [3290, 1885, 60, 28]], variants: 12, draw: goats },
+  { id: "gondor-strandgut", stage: 3, every: 22, scale: 0.85, up: 2.4, half: 4, shapes: [[3420, 2044, 100, 18], [3250, 2064, 60, 16]], variants: 10, draw: driftwood },
   { id: "gondor-moewen", stage: 2, every: 24, scale: 0.9, up: 6, half: 5, shapes: [[3566, 2066, 44, 30], [3640, 2076, 60, 24], [3766, 2096, 70, 22], [3930, 2112, 46, 22]], variants: 10, draw: gulls },
 ];

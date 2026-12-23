@@ -150,16 +150,39 @@ export function funeralBoat(p) {
   line(p, 0, T.FOAM, [[2, 1.4], [7, 1.1]], 0.24, 0.06);
 }
 
-/** Die zwei Hälften des großen Horns im Schilf. */
+/** Ein großes Horn, in der Mitte geborsten: Mundstück und Spitze liegen getrennt im Schilf. */
 export function clovenHorn(p) {
-  water(p, chaikin([[-6, 0], [-2, -1.8], [4, -1.4], [6.4, 0.6], [2, 2.6], [-4, 2.2]], 2), 0, 0.4, 5, 2);
-  const half = (pts) => { p.group(); line(p, 0, T.INK, pts, 2, 0.7); line(p, 1, T.WHITE, pts, 1.55, 0.35); };
-  half(chaikin([[-1, 0.2], [-2.6, -0.6], [-4, -0.2], [-4.6, 0.8]], 2, false));
-  half(chaikin([[0.6, 0.6], [2, 0.9], [3.2, 0.4], [3.8, -0.6]], 2, false));
+  water(p, chaikin([[-7, 0.6], [-2, -1.4], [4, -1], [7, 0.8], [2, 3.2], [-4, 2.8]], 2), 0, 0.8, 6, 2.2);
+  soil(p, 0, 0.9, 7.4, 2.6, T.HATCH);
+  const axis = (t) => { const u = 1 - t; return [u * u * -5.6 + 2 * u * t * -0.4 + t * t * 5.8, u * u * -2.2 + 2 * u * t * 3.8 + t * t * -2.6]; };
+  const wide = (t) => 0.2 + 1.3 * Math.pow(1 - t, 1.3);
+  const side = (t, s, dx, dy) => { const [ax, ay] = axis(t), [bx, by] = axis(t + 0.01), l = Math.hypot(bx - ax, by - ay); return [ax - ((by - ay) / l) * wide(t) * s + dx, ay + ((bx - ax) / l) * wide(t) * s + dy]; };
+  const piece = (t0, t1, dx, dy, ends) => { // ein Stück: beide Flanken, an der Bruchstelle gezackt
+    const ts = Array.from({ length: 9 }, (_, i) => t0 + ((t1 - t0) * i) / 8);
+    const edge = (t, way) => [-0.5, 0, 0.5].map((s, i) => { const [x, y] = side(t, s * way, dx, dy); return [x + (i % 2 ? -0.55 : 0.4), y]; });
+    const ring = [...ts.map((t) => side(t, 1, dx, dy)), ...(ends === 1 ? edge(t1, -1) : []), ...ts.slice().reverse().map((t) => side(t, -1, dx, dy)), ...(ends === 0 ? edge(t0, 1) : [])];
+    p.group();
+    shape(p, 0, T.SAND, ring, 0.22);
+    p.add(2, T.SAND_D, [...ts.map((t) => side(t, 0.95, dx, dy)), ...ts.slice().reverse().map((t) => side(t, 0.25, dx, dy))]);
+    line(p, 3, T.WHITE, ts.slice(1, -1).map((t) => side(t, -0.5, dx, dy)), 0.34, 0.14);
+  };
+  const band = (t, dx, dy) => { // Silberbeschlag quer um das Horn
+    p.group();
+    const ring = [side(t, 1.14, dx, dy), side(t + 0.06, 1.14, dx, dy), side(t + 0.06, -1.14, dx, dy), side(t, -1.14, dx, dy)];
+    shape(p, 0, T.STONE_L, ring, 0.14);
+    line(p, 2, T.WHITE, [side(t + 0.03, -1, dx, dy), side(t + 0.03, 0.1, dx, dy)], 0.2, 0.1);
+  };
+  piece(0, 0.43, -0.5, -0.1, 1);
+  band(0.04, -0.5, -0.1); band(0.28, -0.5, -0.1);
+  p.group(); // der Schalltrichter mit breitem Silberrand
+  const [mx, my] = axis(0), open = (rx, ry) => Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, c = 0.74, s = -0.67; return [mx - 0.5 + Math.cos(a) * rx * c - Math.sin(a) * ry * s, my - 0.1 + Math.cos(a) * rx * s + Math.sin(a) * ry * c]; });
+  shape(p, 0, T.STONE_L, open(1.75, 0.85), 0.2); p.add(2, T.INK, open(1.25, 0.5));
+  piece(0.57, 1, 0.6, 0.35, 0);
+  band(0.66, 0.6, 0.35); band(0.87, 0.6, 0.35);
+  p.group(); p.add(0, T.STONE_L, oval(6.45, -2.35, 0.34, 0.5, 9)); // Mundstück
   p.group();
-  for (const [x, y] of [[-1.1, 0.25], [0.75, 0.62]]) { p.add(0, T.INK, oval(x, y, 0.42, 1, 10)); p.add(1, T.GOLD, oval(x, y, 0.28, 0.85, 10)); }
-  line(p, 2, T.GOLD, [[-3.4, -0.9], [-3.2, 0.3]], 0.45);
-  for (let i = 0; i < 16; i++) { const x = (i < 8 ? -6 : 3.6) + (i % 8) * 0.3, y = 1 + p.rng(); line(p, 4, i % 2 ? T.MOSS : T.THATCH, [[x, y], [x + p.rng() * 1.2 - 0.6, y - 2.2 - p.rng() * 1.6]], 0.24, 0.05); }
+  for (let i = 0; i < 18; i++) { const x = (i < 9 ? -7.8 : 5.6) + (i % 9) * 0.28, y = 1.4 + p.rng() * 1.4; line(p, 0, i % 2 ? T.MOSS : T.THATCH, [[x, y], [x + p.rng() * 1.2 - 0.6, y - 2.4 - p.rng() * 1.8]], 0.24, 0.05); }
+  for (let i = 0; i < 6; i++) { const x = -1.4 + i * 0.55, y = 3.4 + p.rng() * 0.5; line(p, 0, i % 2 ? T.MOSS : T.THATCH, [[x, y], [x + p.rng() - 0.5, y - 1 - p.rng()]], 0.2, 0.05); }
 }
 
 /** Um den schwarzen Stein sammelt sich die Schar der Toten, bleich und mit Speeren. */

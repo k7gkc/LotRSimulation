@@ -11,6 +11,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 00:25 | 23.12. 00:57 | Korrekturrunde nach Review |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. zweite Runde | 23.12. 10:16 | Letzte kleine Runde nach Review |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 11:28 | 23.12. 11:40 | Runde 3, Probe: König am Scheideweg, Baldors Gebeine, Quellhall |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 12:58 | 23.12. 13:20 | Runde 3, Ausbau: Korrekturen, Dörfer, Westen, Lesbarkeit |
 
 ## Plan
 
@@ -216,6 +217,36 @@ Anlass ist `A-261223-Rückmeldung Rohan und Gondor.md`. Zuerst nur drei Stücke,
 | Nicht geprüft | doppelte Pixeldichte, englische Karten |
 
 Noch schwach: Das Haupt bleibt bei 10× klein, sein Profil erkennt man erst beim zweiten Hinsehen. Die Kronen von Quellhall gehen im Wald unter. Am Sockel des Königs liegt ein goldener Wegpunkt der Karte.
+
+## Runde 3: Ausbau
+
+Die Probe wurde mit drei Korrekturen freigegeben (Weitergabe des Zusammenführers: „weiter mit dem Feedback an die Sessions“).
+
+**Korrekturen.** König am Scheideweg etwa ein Fünftel kleiner und bei 4171, 1874 neben den Straßen (vorgeschlagen war 4180, 1868; dort lag er auf der Harad-Straße), das Haupt behält seine Größe und liegt links vom Thron. Baldor: kleinerer Schädel im Halbprofil, schmaler Augenschlitz unter dem Helmschatten, Nasen- und Wangenschutz. Quellhall: dunklere, dichtere Kronen und heller Boden davor.
+
+**Übrige Figuren.** Eulen neu (eine als dunkler Umriss auf der gebrochenen Mauer, eine im Flug), gespaltenes Horn als ein großes, entzweigeschlagenes Horn mit Silberbändern, Spange auf dunklem Grund und größer.
+
+**Dörfer und Orte.** Vier Anlagen für Gondor: Wehrhof mit Ringmauer, Weinberg, Straßendorf, Gehöft; an der Küste Fischerweiler auf Pfählen mit Netz und Trockengestell. Ethring: Steinbogenbrücke über den Ringló. Linhir: Trittstein-Furt mit Tortürmen, Ufermauer und Pfahlzaun. Harlond: Kaimauer, drei Speicher, Kran.
+
+**Westen (x unter 3750).** Zehn Entdeckungen in `data_west.js` und `draw_west.js`: Zug aus dem Anfalas und Hirluins Schar (beide Tag 158 bis 168), Bogenschützen, Küstenfeuer, Netzfischer, alte Wallburg, Wache der Drúedain, Quelle des Morthond, Hals von Tarlang, verbrannte Kate. Zwei Streu-Elemente: Ziegen und Strandgut.
+
+**Lesbarkeit.** Waldläufer auf hellem Grund, etwas größer. Westliche Figuren nach dem ersten Blick auf die Karte vergrößert, Hirluins Schar dunkler. Schieferdach-Weiler und Grabhügel auf der Karte angesehen.
+
+**Verworfen.** Flugeule mit gezackten Schwingen (sah nach Fledermaus aus), grüne Nebelscheiben an der Quelle, bunte Zielscheiben, Wallburg aus Einzelblöcken, Netz mit überstehenden Maschen, Dörfer als bloße Varianten einer Anlage.
+
+**Fehlschläge.** `soil` fehlte im Import von `scatter.js` (Schaukasten: 1 Fehler), behoben. Der erste Lauf von `tools/pruefen.py` fiel bei der Leistung durch (Zoomen max. 176 ms, Ziel 50 ms), der zweite bestand mit 20 ms; an den Python-Dateien ist nichts geändert.
+
+Stand: 59 Entdeckungen (Stufe 1 bis 4: 5 / 15 / 21 / 18; 47 Buch, 2 Film, 10 frei; 27 mit `days`), 10 Streu-Elemente.
+
+| Prüfung (Ausbau) | Ergebnis |
+|---|---|
+| Schaukasten | 0 Fehler, 3 Hinweise (die gewollten Klickflächen), Sichtbarkeit geprüft |
+| `tools/bereiche.py pruefen gondor` | 0 Probleme |
+| `tools/pruefen.py` | zweiter Lauf 5 von 5 bestanden |
+| Karte | Stellen im Westen, Scheideweg, Quellhall, Ethring, Linhir, Harlond, Eulen, Waldläufer bei 10× in Farbe; Küste in Nacht, Lamedon in Papier; eine neue Info-Karte angeklickt |
+| Nicht geprüft | Die Korrekturen nach dem Ausbau nicht erneut in Papier und Nacht auf der Karte; die meisten neuen Info-Karten nicht angeklickt; englische Karten, doppelte Pixeldichte; Baldor nicht erneut auf der Karte |
+
+Noch schwach: Die Wache der Drúedain wirkt gedrungen und fast niedlich. Der Zug aus dem Anfalas, die Schützen, Ziegen und Strandgut sind bei 10× nur wenige Pixel hoch. Im Hals von Tarlang stehen die zwei Schultern eher wie zwei Felsen. Die Fischerweiler gleichen sich stark. Die Flugeule liest sich von vorn auch als Falter.
 
 ## Wünsche an das Gemeinsame
 

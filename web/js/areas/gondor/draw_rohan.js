@@ -85,12 +85,16 @@ export function elvenBrooch(p) {
   line(p, 0, T.INK, [[-9, 2.6], [-6.2, 1.9]], 0.26); line(p, 0, T.INK, [[-5.6, 2.3], [-4.2, 3]], 0.26, 0.12);
   p.add(1, T.TOWER_D, [[-9.6, 2.8], [-8.8, 2.1], [-8.6, 2.9]]);
   shape(p, 2, T.BARK, chaikin([[5.2, -2.3], [6.6, -2.9], [7.8, -2.2], [6.4, -1.5]], 2), 0.16); line(p, 4, T.BARK_D, [[5.3, -2.3], [4.4, -2.6]], 0.3);
-  p.group(); // Die Spange liegt obenauf, in Tusche gefasst
-  const leaf = chaikin([[-1.8, 0.3], [-0.6, -0.95], [0.8, -1.05], [2, -0.2], [0.7, 0.75], [-0.6, 0.75]], 2);
-  shape(p, 0, T.WHITE, leaf, 0.45);
-  p.add(2, T.LEAF_D, leaf.map(([x, y]) => [x * 0.74, y * 0.68 - 0.02]));
-  line(p, 3, T.WHITE, [[-1.7, 0.25], [0, -0.05], [1.8, -0.2]], 0.18, 0.09);
-  for (const x of [-0.4, 0.45]) for (const d of [-0.5, 0.45]) line(p, 3, T.WHITE, [[x - 0.25, -0.05], [x + 0.25, d - 0.05]], 0.12, 0.05);
+  p.group(); p.add(0, T.HATCH, oval(0.1, 0.15, 3.9, 2, 18)); p.add(1, T.EARTH, oval(0.1, 0.1, 3.2, 1.6, 18)); // niedergetretene Mulde
+  p.group(); // Die Spange liegt obenauf, groß und in Tusche gefasst
+  const leaf = chaikin([[-1.8, 0.3], [-0.6, -0.95], [0.8, -1.05], [2, -0.2], [0.7, 0.75], [-0.6, 0.75]], 2).map(([x, y]) => [x * 1.55, y * 1.55 - 0.3]);
+  shape(p, 0, T.WHITE, leaf, 0.6);
+  p.add(2, T.LEAF_M, leaf.map(([x, y]) => [x * 0.78, y * 0.72 - 0.07]));
+  p.add(3, T.LEAF_D, leaf.filter(([, y]) => y > -0.3).map(([x, y]) => [x * 0.72, y * 0.66 - 0.07]));
+  line(p, 4, T.WHITE, [[-2.6, 0.1], [0, -0.35], [2.8, -0.6]], 0.3, 0.14);
+  for (const x of [-0.6, 0.7]) for (const d of [-0.8, 0.7]) line(p, 4, T.WHITE, [[x - 0.4, -0.35], [x + 0.4, d - 0.35]], 0.18, 0.07);
+  p.group(); // ein Funke Sonne auf dem Silber
+  for (const [a, b] of [[1.3, 0], [0, 1.3]]) line(p, 0, T.WHITE, [[2.2 - a, -2.1 - b], [2.2, -2.1], [2.2 + a, -2.1 + b]], 0.04, 0.3);
 }
 
 /** Isengarts Raubbau: Stümpfe, gefällte Stämme, liegengebliebenes Werkzeug. */
@@ -235,6 +239,7 @@ export function freshBarrow(p) {
 
 /** Quellhall: eine Felsbucht unter dem Hang, Wasser fällt als Vorhang davor, zwei Steinschalen leuchten. */
 export function wellingHall(p) {
+  soil(p, 0, 4, 15, 4.6, T.GRASS_L); // freier, heller Boden vor dem Haus
   cliff(p, [[-10.6, 0.4], [-10, -5], [-7.6, -9], [-3.6, -10.6], [0.6, -9.8], [5, -10.8], [8.6, -8.2], [10.4, -3.8], [10.8, 0.4]], 1, ROCK_OF.rock);
   p.group(); // Grasnarbe und Gesträuch auf dem Hang
   for (const [x, y, rx] of [[-7.8, -8.8, 2.2], [-4.4, -10.5, 2.4], [-0.6, -10.2, 1.8], [3.6, -10.7, 2.3], [7.6, -9, 2.2]]) shape(p, 0, T.MOSS, blob(x, y, rx, 0.9, 11, p.rng, 0.25), 0.14);
@@ -264,10 +269,11 @@ export function wellingHall(p) {
   };
   trunk(-7, -0.6, 10, 1, 0.5); trunk(7, -0.6, 10, 1, -0.5);
   trunk(-10.2, 1.6, 10.8, 1.3, 0.6); trunk(10.2, 1.6, 10.8, 1.3, -0.6);
-  p.group(); // die Kronen beugen sich von beiden Seiten zum Dach
-  const crown = [[-12, -9.6], [-9.6, -11.6], [-6.8, -11.8], [-4.2, -12.8], [12, -9.6], [9.6, -11.6], [6.8, -11.8], [4.2, -12.8], [-1.4, -13.2], [1.6, -13.4], [-7.8, -9.8], [7.8, -9.8]];
-  crown.forEach(([x, y], i) => shape(p, i < 10 ? 0 : 2, [T.LEAF_D, T.LEAF_M, T.MOSS][i % 3], blob(x, y, 2.2, 1.6, 11, p.rng, 0.22), 0.14));
-  for (const [x, y] of [[-10, -12.4], [-5.2, -13.6], [0, -14], [5.6, -12.8], [9.2, -12.2]]) p.add(4, T.LEAF_L, blob(x, y, 1, 0.6, 9, p.rng, 0.3));
+  p.group(); // die Kronen beugen sich von beiden Seiten zum Dach: dunkler und dichter als der Wald ringsum
+  const crown = [[-12, -9.4], [-9.8, -11.6], [-7, -12], [-4.2, -12.8], [12, -9.4], [9.8, -11.6], [7, -12], [4.2, -12.8], [-1.4, -13.2], [1.6, -13.4], [-8, -9.8], [8, -9.8], [-11, -10.6], [11, -10.6], [-5.6, -11.4], [5.6, -11.4]];
+  crown.forEach(([x, y]) => shape(p, 0, T.PINE_D, blob(x, y, 2.6, 1.9, 12, p.rng, 0.22), 0.26));
+  crown.forEach(([x, y], i) => p.add(3, [T.LEAF_D, T.PINE_M, T.PINE_D][i % 3], blob(x - 0.3, y - 0.3, 1.8, 1.25, 10, p.rng, 0.3)));
+  for (const [x, y] of [[-10, -12.4], [-5.2, -13.6], [0, -14.2], [5.6, -12.8], [9.2, -12.2]]) p.add(4, T.LEAF_M, blob(x, y, 0.9, 0.5, 9, p.rng, 0.3));
   const bowl = (x, y, glow, light) => { // weite Schale auf gedrungenem Fuß, das Wasser darin leuchtet
     p.group();
     p.add(0, glow, oval(x, y + 0.3, 3.6, 1.2), fx({ a: 0.8, soft: true }));

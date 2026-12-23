@@ -60,7 +60,7 @@ export const COAST = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 5", draw: C.funeralBoat,
   },
   {
-    id: "gondor-horn", x: 4058, y: 1760, stage: 4, scale: 0.75, up: 6, down: 3, half: 7, on: "any", clear: true, days: [158, 175],
+    id: "gondor-horn", x: 4058, y: 1760, stage: 4, scale: 0.8, up: 6, down: 4, half: 8.5, on: "any", clear: true, days: [158, 175],
     name_de: "Das gespaltene Horn", name_en: "The Cloven Horn",
     text_de: "Zwei Stücke eines großen Horns, mit Silber beschlagen, liegen im Schilf. Wer sie zum Truchsess bringt, bringt ihm schlimme Kunde.",
     text_en: "Two halves of a great horn bound with silver lie among the reeds. Whoever carries them to the Steward brings him grim news.",

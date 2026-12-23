@@ -49,9 +49,8 @@ export function crossroadsKing(p) {
   line(p, 4, T.ROOF_R, [[-2.9, -12.1], [-2.1, -12.45], [-1.2, -12.3], [-0.5, -12.7]], 0.22, 0.06);
   for (const [x, len] of [[-2.2, 1], [-1.45, 0.6]]) line(p, 4, T.ROOF_RD, [[x, -12.1], [x + 0.04, -12.1 + len]], 0.17, 0.05);
   p.group(); p.add(0, T.MOSS, blob(-5.4, -6.9, 0.8, 0.35, 8, p.rng, 0.3)); p.add(0, T.MOSS, blob(1.6, -2.7, 0.9, 0.35, 8, p.rng, 0.3)); p.add(0, T.MOSS, blob(-5.2, -11.6, 0.5, 0.7, 8, p.rng, 0.3));
-  path(p, [[-10, 2.6], [-3, 1.6], [3, 2.2], [10, 1]], 1.5, 1.2);
-  fallenHead(p, 7.4, 0.9, 1.4, -0.2);
-  oldStone(p, -8.8, 1, 0.9, 0.3);
+  fallenHead(p, -11.4, 0.9, 1.75, -0.2); // am Straßenrand: die Straße selbst kommt aus der Karte
+  oldStone(p, 6.4, 0.9, 1.05, -0.3);
 }
 
 /** Das abgeschlagene Haupt im Gras: Profil nach links, um die Stirn weiße Sterne und gelber Mauerpfeffer. */
@@ -316,9 +315,10 @@ export function rangers(p) {
     for (let i = 0; i < 9; i++) shape(p, 0, tone, blob(x + (p.rng() - 0.5) * r * 1.5, y + (p.rng() - 0.5) * r * 0.9, r * 0.36, r * 0.28, 7, p.rng, 0.4), 0.08);
     for (let i = 0; i < 7; i++) line(p, 2, T.LEAF_L, [[x + (p.rng() - 0.5) * r * 1.4, y - p.rng() * r * 0.5], [x + (p.rng() - 0.5) * r * 1.4, y - p.rng() * r * 0.8]], 0.2, 0.04);
   };
+  soil(p, 0, 0.2, 9.4, 3, T.SAND); // heller Grund, damit die grünen Mäntel sich abheben
   bush(-3.6, -2.6, 2.2, T.LEAF_D); bush(2.4, -3, 2, T.LEAF_D);
   for (const [x, y] of [[-4.6, 0], [0, -0.6], [4.4, 0.4]]) {
-    folk(p, x, y, 0.95, T.LEAF_D, { hood: T.LEAF_M, lean: 1 });
+    folk(p, x, y, 1.12, T.PINE_D, { hood: T.PINE_M, lean: 1 });
     line(p, 4, T.BARK_L, chaikin([[x - 0.8, y - 3.4], [x - 1.8, y - 1.8], [x - 0.8, y - 0.2]], 2, false), 0.22);
     line(p, 4, T.INK, [[x - 0.8, y - 3.4], [x - 0.8, y - 0.2]], 0.07);
   }
@@ -341,32 +341,28 @@ export function milestone(p) {
   tufts(p, 0, 0.4, 5, 1.4);
 }
 
-/** Eulen an der Flussfeste: eine brütet in der Mauerlücke, die andere streicht lautlos ab. */
+/** Eulen an der Flussfeste: eine hockt als Umriss auf der geborstenen Mauer, die andere streicht lautlos ab. */
 export function owlNest(p) {
-  p.group(); // Stumpf eines alten Wachturms
-  shape(p, 0, T.WHITE_D, [[-1.6, 0.8], [-1.2, -7.4], [-0.4, -8.6], [0.4, -7.2], [1.6, -9.4], [2.4, -8], [3.6, -8.8], [4.4, -7.6], [4.8, 0.8]], 0.14);
-  p.add(2, T.STONE, [[2.8, -8.2], [3.6, -8.8], [4.4, -7.6], [4.8, 0.8], [3, 0.8]]);
-  for (let i = 1; i < 7; i++) for (let j = 0; j < 4; j++) line(p, 3, T.HATCH, [[-1.1 + j * 1.45 + (i % 2) * 0.6, -i * 1.2], [-0.2 + j * 1.45 + (i % 2) * 0.6, -i * 1.2]], 0.1);
-  p.add(4, T.INK, [[0.2, -3.6], [0.2, -5.8], [0.8, -6.7], [1.7, -6.9], [2.6, -6.4], [2.9, -5.4], [2.9, -3.6]]);
-  p.group(); // sitzende Eule, Dreiviertelansicht, Augen halb geschlossen
-  shape(p, 0, T.BARK_L, chaikin([[0.8, -3.7], [0.65, -5], [0.95, -5.9], [1.75, -6.15], [2.4, -5.75], [2.45, -4.8], [2.25, -3.9], [1.6, -3.5]], 1), 0.08);
-  p.add(2, T.BARK, chaikin([[1.75, -5.2], [2.45, -4.9], [2.3, -3.9], [2.6, -3.2], [1.9, -3.75]], 1));
-  p.add(3, T.SAND, chaikin([[0.8, -5.45], [1.2, -5.75], [1.45, -5.45], [1.7, -5.75], [2.1, -5.45], [1.85, -4.9], [1.45, -4.75], [1.05, -4.95]], 1));
-  line(p, 4, T.INK, [[0.98, -5.34], [1.3, -5.28]], 0.09); line(p, 4, T.INK, [[1.62, -5.28], [1.96, -5.34]], 0.09); line(p, 4, T.BARK_D, [[1.46, -5.24], [1.42, -4.9]], 0.14, 0.04);
-  for (const [x, y] of [[1, -4.4], [1.4, -4.2], [1.8, -4.45], [1.15, -3.9], [1.6, -3.85]]) line(p, 4, T.BARK_D, [[x, y], [x + 0.12, y + 0.28]], 0.09);
-  p.group(); line(p, 0, T.STONE_L, [[0, -3.5], [3.1, -3.5]], 0.36);
-  p.group(); // die zweite im Gleitflug
-  const wing = (s, lift) => {
-    const pts = [[-4.2, -6.4], [-4.2 + s * 1.1, -7.3 - lift], [-4.2 + s * 2.3, -7.6 - lift], [-4.2 + s * 2.2, -7.1 - lift], [-4.2 + s * 2.05, -6.75 - lift], [-4.2 + s * 1.6, -6.6 - lift * 0.6], [-4.2 + s * 1.15, -6.25], [-4.2, -5.9]];
-    shape(p, 0, T.BARK_L, pts, 0.08);
-    for (const f of [0.7, 1.2, 1.7]) line(p, 2, T.BARK_D, [[-4.2 + s * f, -7 - lift * f * 0.45], [-4.2 + s * (f - 0.1), -6.55 - lift * f * 0.3]], 0.1);
-  };
-  wing(-1, 0.3); wing(1, 0.6);
-  shape(p, 3, T.BARK_L, chaikin([[-4.75, -6.5], [-4.2, -6.95], [-3.65, -6.5], [-3.95, -5.6], [-4.2, -5.15], [-4.45, -5.6]], 1), 0.07);
-  p.add(5, T.SAND, oval(-4.2, -6.45, 0.34, 0.3, 9));
-  p.group(); for (let i = 0; i < 24; i++) p.add(0, i % 2 ? T.LEAF_D : T.MOSS, oval(-1.6 + p.rng() * 1.6 + i * 0.03, 0.6 - (i / 24) * 6 - p.rng(), 0.42, 0.34, 6));
+  p.group(); // Mauerrest mit ausgebrochenen Zinnen
+  shape(p, 0, T.WHITE_D, [[-3, 0.8], [-2.8, -4.6], [-2.2, -4.4], [-2.2, -5.8], [0.2, -5.8], [0.1, -4.4], [1.5, -4.8], [1.5, -6.6], [2.6, -7.2], [3, -5.9], [4.2, -6.2], [4.8, 0.8]], 0.14);
+  p.add(2, T.STONE, [[3, -5.9], [4.2, -6.2], [4.8, 0.8], [3.2, 0.8]]);
+  for (let i = 1; i < 5; i++) for (let j = 0; j < 4; j++) line(p, 3, T.HATCH, [[-2.3 + j * 1.6 + (i % 2) * 0.7, -i * 1.05], [-1.4 + j * 1.6 + (i % 2) * 0.7, -i * 1.05]], 0.1);
+  p.add(4, T.INK, [[0.9, -1.8], [0.9, -3.2], [1.25, -3.7], [1.6, -3.2], [1.6, -1.8]]); // Scharte
+  p.group(); // die erste Eule: dunkler Umriss mit Federohren, Schwanz über der Kante
+  shape(p, 0, T.BARK_D, [[-1.45, -5.6], [-1.85, -6.4], [-1.85, -7.1], [-1.55, -7.6], [-1.75, -8.35], [-1.2, -7.95], [-0.8, -8], [-0.3, -8.35], [-0.35, -7.6], [-0.1, -7.1], [-0.15, -6.4], [-0.55, -5.6], [-0.7, -4.8], [-1.05, -4.7], [-1.15, -5.55]], 0.1);
+  line(p, 3, T.BARK_L, [[-1.65, -6.2], [-1.68, -7], [-1.4, -7.55]], 0.16, 0.07); // Lichtkante
+  line(p, 3, T.BARK, [[-0.45, -6.9], [-0.65, -5.9]], 0.14, 0.05); // angelegter Flügel
+  p.group(); // die zweite im Flug: breite, runde Schwingen, stumpfer Kopf, gefächerter Schwanz
+  const fly = (pts) => pts.map(([a, b]) => [-5 + a, -8.6 + b]);
+  const wing = [[-0.3, -0.3], [-0.9, -1.15], [-1.9, -1.55], [-2.8, -1.25], [-3, -0.7], [-2.6, -0.62], [-2.8, -0.2], [-2.3, -0.16], [-2.35, 0.24], [-1.4, 0.16], [-0.45, 0.45]];
+  const tail = [[-0.55, 1.25], [0, 1.4], [0.55, 1.25]];
+  shape(p, 0, T.BARK, fly(chaikin([...wing, ...tail, ...wing.map(([a, b]) => [-a, b]).reverse()], 1)), 0.1);
+  for (const s of [-1, 1]) for (const [a, b, c, d] of [[2.3, -0.85, 1, -0.3], [2.1, -0.35, 0.9, 0]]) line(p, 2, T.BARK_L, fly([[s * a, b], [s * c, d]]), 0.12, 0.05);
+  p.add(3, T.BARK_D, fly(oval(0, 0.35, 0.55, 0.85, 10))); // Leib
+  p.group(); shape(p, 0, T.BARK_D, fly(oval(0, -0.55, 0.78, 0.66, 12)), 0.1); p.add(2, T.BARK_L, fly(oval(0, -0.45, 0.5, 0.4, 10))); // runder Kopf mit hellem Schleier
+  p.group(); for (let i = 0; i < 16; i++) p.add(0, i % 2 ? T.LEAF_D : T.MOSS, oval(-2.9 + p.rng() * 1.2 + i * 0.03, 0.6 - (i / 16) * 3.6 - p.rng() * 0.7, 0.42, 0.34, 6));
   oldStone(p, 5.8, 1, 0.8, -0.4);
-  rubble(p, -3, 1.4, 1.6, 4);
+  rubble(p, -4.4, 1.4, 1.4, 4);
 }
 
 /** Baldors Gebeine: ein Gerippe im Kettenhemd kniet vor der Steintür im Berg, die Finger noch im Spalt. */
@@ -399,14 +395,17 @@ export function baldor(p) {
   }
   line(p, 4, T.GOLD_D, [[-3.6, -0.8], [-2, -1.4]], 0.34);
   p.group(); for (const d of [0, 0.55, 1.1]) bone([[-2.1 - d * 0.1, -2.8 + d], [-1.3, -2.5 + d], [-1.1, -2 + d]], 0.13); // Rippen im Riss
-  p.group(); // Schädel, das Gesicht zum Spalt
-  shape(p, 0, T.WHITE, [[-1.9, -4.9], [-1.5, -5.7], [-0.6, -5.6], [-0.3, -4.9], [-0.45, -4.3], [-0.9, -4.1], [-0.95, -3.85], [-1.45, -4], [-1.55, -4.5]], 0.14);
-  p.add(2, T.INK, oval(-0.72, -4.85, 0.24, 0.26, 8));
-  line(p, 2, T.HATCH, [[-1.2, -4.25], [-0.55, -4.35]], 0.1);
-  p.group(); // der vergoldete Helm, matt geworden
-  shape(p, 0, T.GOLD_D, [[-2.25, -4.6], [-2.05, -5.7], [-1.35, -6.35], [-0.5, -6.1], [-0.15, -5.25], [-0.6, -5.35], [-1.5, -5.15], [-1.8, -4.4]], 0.16);
-  line(p, 2, T.GOLD, [[-1.95, -5.45], [-1.35, -6.05], [-0.7, -5.95]], 0.18, 0.08);
-  line(p, 3, T.INK, [[-1.95, -4.95], [-1.4, -5.45], [-0.3, -5.4]], 0.1);
+  const kopf = (pts) => pts.map(([x, y]) => [-1.5 + (x + 1.15) * 1.14, -4.9 + (y + 4.7) * 1.14]);
+  p.group(); // Schädel im Halbprofil, zum Spalt gewandt
+  shape(p, 0, T.WHITE_D, kopf([[-1.68, -4.7], [-1.45, -5.15], [-0.95, -5.2], [-0.68, -4.85], [-0.72, -4.45], [-0.86, -4.32], [-0.84, -4.05], [-1.2, -3.96], [-1.36, -4.24], [-1.64, -4.34]]), 0.12);
+  p.add(2, T.ROCK_M, kopf([[-1.55, -5], [-0.7, -4.9], [-0.72, -4.48], [-1.05, -4.52], [-1.5, -4.5]])); // Schatten des Helms
+  line(p, 3, T.INK, kopf([[-1.02, -4.7], [-0.78, -4.62]]), 0.17, 0.08);
+  line(p, 3, T.HATCH, kopf([[-1.14, -4.16], [-0.86, -4.2]]), 0.09);
+  p.group(); // der vergoldete Helm, matt geworden: Kuppe mit Spitze, Nacken- und Wangenschutz
+  shape(p, 0, T.GOLD_D, kopf([[-1.95, -4.2], [-1.84, -5.15], [-1.48, -5.62], [-1.22, -6.05], [-0.98, -5.62], [-0.64, -5.2], [-0.56, -4.92], [-1.3, -4.92], [-1.28, -4.45], [-1.52, -4.4], [-1.66, -4.14]]), 0.13);
+  line(p, 2, T.GOLD, kopf([[-1.72, -5.05], [-1.42, -5.45], [-1.22, -5.9]]), 0.13, 0.05);
+  line(p, 3, T.INK, kopf([[-1.82, -5], [-1.2, -5.1], [-0.6, -4.98]]), 0.09);
+  line(p, 4, T.GOLD_D, kopf([[-0.74, -4.94], [-0.66, -4.52]]), 0.16, 0.08); // Nasenbügel
   p.group(); // der nähere Arm
   bone([[-2, -3.5], [-0.8, -2.5]], 0.42); bone([[-0.8, -2.5], [-0.3, -3.6]], 0.32); hand(-0.3, -3.6);
   p.group(); // das schartige Schwert, abgebrochen an der Schwelle

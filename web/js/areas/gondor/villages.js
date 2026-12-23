@@ -1,7 +1,7 @@
 /** Eigene Dörfer: Höfe der Rohirrim und Weiler aus Gondors Stein. Jedes sieht über p.rng anders aus. */
 
 import { TONE as T, blob, chaikin } from "../../hires_art.js";
-import { house, line, merlons, oval, rect, shape, smoke, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
+import { house, line, merlons, oval, path, rect, shape, smoke, soil, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
 import { folk, mound, oldStone, simbelmyne, steed } from "./figures.js";
 
 /** Langhaus der Mark, schräg gesehen: hohes Strohdach, Bohlenwand, gekreuzte Giebelhölzer. */
@@ -85,45 +85,111 @@ function farmstead(p, f) {
   folk(p, f * -4.4, 2.6, 0.75, T.STONE);
 }
 
-/** Weiler am Weg: versetzte Steinhäuser, Beete und Zypressen. */
-function lane(p, f) {
-  p.group(); line(p, 0, T.EARTH, chaikin([[f * -11, 3.8], [f * -4, 1.2], [f * 2, 1.8], [f * 10.6, -1.8]], 2, false), 1.2, 0.8);
-  stoneHouse(p, f * -7, -0.4, 4.2 + p.rng(), 2.4);
-  house(p, f * -0.6, -1.8, 4.6, 2.4, MAT.white, SLATE, { rh: 1.5, win: 2, gable: p.rng() < 0.5 });
-  stoneHouse(p, f * 6.2, -3, 4, 2.2);
-  stoneHouse(p, f * 3.6, 4.6, 3.8, 2);
-  for (const x of [-10, 3.4, 9.6]) garthTree(p, f * x, x > 0 && x < 5 ? -2.6 : -1, 0.8, true);
-  p.group(); for (let r = 0; r < 3; r++) line(p, 0, r % 2 ? T.LEAF_M : T.MOSS, [[f * -8.4, 3.2 + r * 0.85], [f * -3, 2.6 + r * 0.85]], 0.34);
-  folk(p, f * -2.4, 1.8, 0.75, T.ROOF_B, { hood: T.STONE_L });
+/** Zinnenmauer als gerades Stück, Oberkante bei y - h. */
+function curtain(p, x0, x1, y, h) {
+  p.group();
+  shape(p, 0, T.STONE_L, rect(x0, y - h, x1, y), 0.16);
+  p.add(2, T.STONE, rect(x0, y - h * 0.4, x1, y));
+  for (let x = x0 + 0.9; x < x1 - 0.5; x += 1.9) line(p, 3, T.HATCH, [[x, y - h + 0.3], [x, y - h * 0.45]], 0.1);
+  merlons(p, 4, MAT.stone, x0, x1, y - h, 0.75);
 }
 
-/** Terrassenhof am Hang: Trockenmauern, Reben, ein Haus mit Laube. */
-function terraces(p, f) {
-  for (let r = 0; r < 3; r++) {
-    const y = 0.2 + r * 1.9, w = 6.4 + r * 1.6;
-    garthWall(p, [[f * -w, y - 0.3], [0, y + 0.3], [f * w, y - 0.4]]);
-    p.group(); for (let x = -w + 0.9; x < w - 0.6; x += 1.35) p.add(0, r % 2 ? T.LEAF_M : T.LEAF_D, blob(f * x, y - 0.8, 0.5, 0.4, 7, p.rng, 0.3));
+/** Wehrhof: rundum ummauert, Tor nach vorn, ein Wachturm in der Ecke. */
+function stronghold(p, f) {
+  curtain(p, -9.6, 9.6, -3.2, 2.2);
+  house(p, f * -4.4, -0.8, 5.8, 2.4, MAT.white, SLATE, { rh: 2.2, win: 2, door: false });
+  house(p, f * 1.8, -1.4, 4, 2, MAT.stone, ROOF.thatch, { rh: 1.7, win: 0, door: true, gable: true });
+  tower(p, f * 7.4, 0.2, 3.4, 8.4, MAT.stone, { taper: 0.86, roof: null, win: 3 });
+  merlons(p, 8, MAT.stone, f * 7.4 - 1.7, f * 7.4 + 1.7, -8.2, 0.7);
+  for (const x of [-9.6, 9.6]) { p.group(); line(p, 0, T.INK, [[x, -3.2], [x * 1.08, 3]], 1.5); line(p, 1, T.STONE, [[x, -3.2], [x * 1.08, 3]], 1.2); }
+  curtain(p, -10.8, -1.8, 4, 2.2); curtain(p, 1.8, 10.8, 4, 2.2);
+  for (const s of [-1, 1]) { p.group(); shape(p, 0, T.WHITE, rect(s * 1.8 - 0.8, 0.6, s * 1.8 + 0.8, 4), 0.18); merlons(p, 3, MAT.white, s * 1.8 - 0.9, s * 1.8 + 0.9, 0.6, 0.6); }
+  line(p, 0, T.EARTH, [[0, 3.4], [f * 0.6, 5.6], [f * -0.4, 7]], 2, 1.6);
+  folk(p, f * -0.4, 3.6, 0.75, T.TOWER_D, { spear: 5, helm: T.STONE_L });
+}
+
+/** Weinhang: Reihen von Reben an Pfählen den Hang hinauf, oben das Winzerhaus mit der Kelter. */
+function vineyard(p, f) {
+  p.group(); shape(p, 0, T.HILL_M, chaikin([[-12, 4.6], [-9.4, -0.8], [-4, -4.4], [3, -4.8], [9.4, -1.6], [12, 4.6]], 2), 0.16);
+  p.add(2, T.HILL_D, chaikin([[f * 3, -4.8], [f * 9.4, -1.6], [f * 12, 4.6], [f * 7, 4.4]], 2));
+  house(p, f * -1.4, -3.8, 4.6, 2.2, MAT.white, SLATE, { rh: 2, win: 1, gable: false });
+  p.group(); shape(p, 0, T.BARK_L, oval(f * 3.2, -3.9, 1.1, 0.95, 12), 0.14); line(p, 2, T.BARK_D, [[f * 3.2 - 1.1, -3.9], [f * 3.2 + 1.1, -3.9]], 0.16); // Fass
+  garthTree(p, f * -6.6, -2.4, 0.9, true);
+  for (let r = 0; r < 4; r++) {
+    const y = -1.4 + r * 1.75, w = 6 + r * 1.5;
+    p.group(); line(p, 0, T.EARTH, chaikin([[-w, y + 0.3], [0, y - 0.35], [w, y + 0.4]], 2, false), 0.7, 0.7);
+    for (let x = -w + 0.6; x < w - 0.3; x += 1.5) {
+      const at = y - 0.35 * (1 - (x * x) / (w * w)) + 0.3;
+      line(p, 2, T.BARK_D, [[x, at], [x, at - 1.35]], 0.18);
+      p.add(3, r % 2 ? T.LEAF_M : T.LEAF_D, blob(x + 0.25, at - 0.95, 0.62, 0.48, 7, p.rng, 0.3));
+      if (p.rng() < 0.55) p.add(4, T.ROOF_BD, oval(x + 0.35, at - 0.6, 0.22, 0.26, 6));
+    }
   }
-  stoneHouse(p, f * -1.6, -1.6, 5.4, 2.8);
-  house(p, f * 3.4, -1.8, 2.8, 2, MAT.white, SLATE, { rh: 1.4, win: 1, door: false, gable: true });
-  garthTree(p, f * -6.4, -0.8, 1, true); garthTree(p, f * 6.6, -0.6, 0.9, false);
-  folk(p, f * 2, 3.4, 0.7, T.THATCH_D);
+  folk(p, f * 3.6, 2.4, 0.7, T.THATCH_D);
 }
 
-/** Alter Wachturm mit Hof, nur selten. */
-function watchFarm(p, f) {
-  tower(p, f * 3.6, -1.6, 3, 7.4, MAT.stone, { taper: 0.86, roof: null, win: 2 });
-  merlons(p, 8, MAT.stone, f * 3.6 - 1.5, f * 3.6 + 1.5, -9, 0.6);
-  stoneHouse(p, f * -3, -0.6, 5.2, 2.6);
-  garthWall(p, [[f * -8, 0.4], [f * -6, 3], [f * 5, 3.2], [f * 7.6, 0.2]]);
-  garthTree(p, f * -8.6, -0.8, 0.9, false); garthTree(p, f * 8.8, 1.2, 0.8, true);
-  folk(p, f * 1.4, 2, 0.75, T.TOWER_D, { spear: 5 });
+/** Straßendorf: die Straße schnurgerade mitten hindurch, Haus an Haus zu beiden Seiten. */
+function street(p, f) {
+  const row = [[-8.6, 4.2], [-3.4, 4.6], [2.2, 4], [7.6, 4.4]];
+  row.forEach(([x, w], i) => (i % 2 ? house(p, x, -1.6, w, 2.2, MAT.white, SLATE, { rh: 1.7, win: 1, gable: false }) : stoneHouse(p, x, -1.6, w, 2.6)));
+  path(p, [[-14.4, 0.9], [-9, 0.8], [0, 0.8], [9, 0.8], [14.4, 0.7]], 3, 3, T.SAND);
+  p.group(); line(p, 0, T.EARTH, [[-12, 0.3], [12, 0.3]], 0.26, 0.26); line(p, 0, T.EARTH, [[-12, 1.4], [12, 1.4]], 0.26, 0.26); // Karrenspuren
+  stoneHouse(p, f * -6.8, 5.2, 4.4, 2.2);
+  house(p, f * 6, 5.4, 4.6, 2, MAT.stone, ROOF.thatch, { rh: 1.6, win: 1, door: true, gable: true });
+  p.group(); shape(p, 0, T.STONE_L, oval(f * -0.6, 3.6, 1.1, 0.55, 12), 0.16); p.add(2, T.WATER, oval(f * -0.6, 3.55, 0.7, 0.3, 10));
+  for (const d of [-0.9, 0.9]) line(p, 3, T.BARK_D, [[f * -0.6 + d, 3.6], [f * -0.6 + d, 1.9]], 0.22);
+  line(p, 4, T.BARK_D, [[f * -0.6 - 1.2, 1.9], [f * -0.6 + 1.2, 1.9]], 0.3);
+  folk(p, f * 2.6, 1.2, 0.75, T.ROOF_B, { hood: T.STONE_L });
 }
 
-function gondorVillage(p, v) {
+/** Fischerweiler am Strand: niedrige Hütten auf Pfosten, Netze und Fische zum Trocknen. */
+function fishers(p, f) {
+  soil(p, 0, 1.6, 13, 4.6, T.SAND);
+  const hut = (x, y, k) => {
+    p.group();
+    for (const d of [-1.9, 0, 1.9]) line(p, 0, T.BARK_D, [[x + d * k, y - 1.2 * k], [x + d * k, y + 0.3]], 0.4);
+    shape(p, 1, T.BARK_L, rect(x - 2.4 * k, y - 3.4 * k, x + 2.4 * k, y - 1 * k), 0.16);
+    for (let a = x - 1.8 * k; a < x + 2.2 * k; a += 0.9) line(p, 2, T.BARK_D, [[a, y - 3.3 * k], [a, y - 1.1 * k]], 0.09);
+    shape(p, 3, T.THATCH_D, [[x - 3.1 * k, y - 3.1 * k], [x - 0.8 * k, y - 6 * k], [x + 1 * k, y - 6 * k], [x + 3.1 * k, y - 3.1 * k]], 0.18);
+    p.add(5, T.INK, rect(x - 0.5 * k, y - 2.8 * k, x + 0.5 * k, y - 1 * k));
+  };
+  const j = () => (p.rng() - 0.5) * 1.4;
+  hut(f * -7 + j(), -1.2 + j(), 1); hut(f * 0.4 + j(), -2.2 + j(), 0.8 + p.rng() * 0.25);
+  if (p.rng() < 0.65) hut(f * 7.6 + j(), -0.6 + j(), 0.85);
+  else { p.group(); line(p, 0, T.BARK_D, [[f * 7.6, 0.4], [f * 7.6, -5.6]], 0.3); line(p, 1, T.BARK_D, [[f * 6.4, -5], [f * 8.8, -5]], 0.2); p.add(2, T.ROOF_R, [[f * 7.6, -5.6], [f * 10, -5.1], [f * 7.6, -4.4]]); } // Stange mit Wimpel
+  const net = (x0, x1, y) => { // Netz zwischen zwei Stangen, durchhängend
+    p.group();
+    for (const x of [x0, x1]) line(p, 0, T.BARK_D, [[x, y], [x, y - 3.4]], 0.3);
+    for (let i = 0; i < 4; i++) line(p, 1, T.INK, [[x0, y - 3.2 + i * 0.6], [(x0 + x1) / 2, y - 2.4 + i * 0.6], [x1, y - 3.2 + i * 0.6]], 0.09);
+    for (let i = 1; i < 6; i++) { const x = x0 + ((x1 - x0) * i) / 6, sag = 0.8 * (1 - Math.abs(i - 3) / 3); line(p, 1, T.INK, [[x, y - 3.2 + sag], [x, y - 1.4 + sag]], 0.08); }
+  };
+  net(f * -10.6, f * -5.4, 4.2);
+  if (p.rng() < 0.45) net(f * 8.6, f * 12.4, 1.6);
+  p.group(); // Trockengestell mit Fischen
+  for (const x of [1.4, 7.4]) line(p, 0, T.BARK_D, [[f * x, 4.8], [f * x, 1.6]], 0.34);
+  line(p, 1, T.BARK_D, [[f * 1.2, 1.8], [f * 7.6, 1.8]], 0.26);
+  for (let x = 2.2; x < 7; x += 1) { shape(p, 2, T.STONE_L, oval(f * x, 2.7, 0.26, 0.75, 8), 0.1); p.add(4, T.STONE_L, [[f * x - 0.35, 3.75], [f * x, 3.2], [f * x + 0.35, 3.75]]); }
+  p.group(); for (const [x, y] of [[-2.6, 3.4], [-1.4, 4], [10, 3]]) { shape(p, 0, T.BARK, oval(f * x, y, 0.65, 0.75, 10), 0.14); line(p, 2, T.BARK_D, [[f * x - 0.65, y], [f * x + 0.65, y]], 0.14); }
+  folk(p, f * -4.2, 4.6, 0.75, T.LEAF_D, { sit: true });
+  tufts(p, 0, -0.6, 13, 1.4, T.MOSS);
+}
+
+/** Nordrand des Küstenstreifens an Gondors Südküste, grob nach Augenmaß: [x, y] in Daten-Pixeln. */
+const SHORE_EDGE = [[3150, 2040], [3400, 2030], [3550, 1990], [3680, 1975], [3750, 2070], [3960, 2055], [4050, 2050]];
+function byTheSea(o) {
+  if (!o) return false;
+  for (let i = 1; i < SHORE_EDGE.length; i++) {
+    const [x0, y0] = SHORE_EDGE[i - 1], [x1, y1] = SHORE_EDGE[i];
+    if (o.x >= x0 && o.x <= x1) return o.y > y0 + ((y1 - y0) * (o.x - x0)) / (x1 - x0);
+  }
+  return false;
+}
+
+function gondorVillage(p, v, o) {
+  const flip = p.rng() < 0.5 ? -1 : 1;
+  if (byTheSea(o)) { fishers(p, flip); return; }
   tufts(p, 0, 1.4, 12, 3.6);
-  const flip = p.rng() < 0.5 ? -1 : 1, kind = v % 7;
-  [farmstead, lane, terraces, farmstead, lane, terraces, watchFarm][kind](p, flip);
+  [stronghold, vineyard, street, farmstead][v % 4](p, flip);
   if (p.rng() < 0.2) oldStone(p, -flip * 11.6, 3.6, 0.9);
 }
 

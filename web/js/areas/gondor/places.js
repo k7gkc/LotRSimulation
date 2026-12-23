@@ -445,21 +445,32 @@ function eorlsMound(p) {
   tufts(p, 0, 6, 21, 2);
 }
 
-/** Der Landeplatz Harlond: steinerne Speicher, Kai mit Stegen, flache und schiefergedeckte Dächer. */
+/** Der Landeplatz Harlond: hohe Kaimauer am Anduin, dahinter drei Lagerhallen und ein Kran. */
 function harlond(p) {
-  const slate = { l: T.STONE, d: T.ROCK_D };
-  tufts(p, -4, -1.6, 15, 4);
-  water(p, chaikin(blob(3, 4, 15, 4, 18, p.rng, 0.05), 1), 3, 4, 15, 3.6);
-  house(p, -10.6, -0.4, 6, 2.6, MAT.stone, slate, { rh: 2, win: 1, door: false, gable: false });
-  p.group(); shape(p, 0, T.STONE_L, rect(-6.8, -4.6, -1.6, -0.4), 0.16); p.add(2, T.STONE, rect(-3, -4.6, -1.6, -0.4)); merlons(p, 4, MAT.stone, -6.9, -1.5, -4.6, 0.8);
-  p.group(); opening(p, 0, -4.6, -0.4, 1.8, 2.4, T.BARK_D, false, T.STONE);
-  house(p, 1.8, -0.4, 5.6, 2.4, MAT.stone, ROOF.thatch, { rh: 2, win: 1, door: true, gable: false });
-  house(p, 8, -0.4, 4.4, 2.2, MAT.stone, slate, { rh: 2, win: 0, door: true, gable: true });
-  p.group(); shape(p, 0, T.STONE_L, rect(-14, 0.4, 11, 2.4), 0.22); p.add(2, T.STONE, rect(-14, 1.4, 11, 2.4));
-  for (let x = -13; x < 11; x += 2.2) line(p, 3, T.HATCH, [[x, 0.5], [x, 2.3]], 0.1);
-  p.group(); for (const x of [-9, 3]) { shape(p, 0, T.BARK_L, rect(x - 0.9, 1.6, x + 0.9, 7.4), 0.16); for (let i = 0; i < 7; i++) p.add(2, T.BARK_D, rect(x - 0.9, 2.2 + i * 0.75, x + 0.9, 2.36 + i * 0.75)); }
-  p.group(); for (const [x, y] of [[-12.4, 0.6], [-11.4, 1], [6.6, 0.7]]) { shape(p, 0, T.BARK, oval(x, y, 0.55, 0.65, 10), 0.12); line(p, 2, T.BARK_D, [[x - 0.55, y], [x + 0.55, y]], 0.12); }
-  boat(p, -3.4, 5.4, 0.9, T.SAND); boat(p, 9, 6.4, 1.05, T.WHITE_D);
+  tufts(p, -4, -2.4, 15, 3);
+  const hallAt = (x, w, h, rh) => { // lange Halle mit dem Giebel zum Fluss, großes Tor, Ladeluke
+    p.group();
+    shape(p, 0, T.STONE_L, rect(x - w / 2, -h, x + w / 2, -0.6), 0.2);
+    p.add(2, T.STONE, rect(x + w * 0.2, -h, x + w / 2, -0.6));
+    shape(p, 3, T.ROCK_M, [[x - w / 2 - 0.5, -h + 0.2], [x, -h - rh], [x + w / 2 + 0.5, -h + 0.2]], 0.22);
+    p.add(5, T.ROCK_D, [[x, -h - rh], [x + w / 2 + 0.5, -h + 0.2], [x + w * 0.1, -h + 0.2]]);
+    opening(p, 6, x, -0.6, w * 0.42, h * 0.66, T.BARK_D, true, T.STONE);
+    p.add(9, T.INK, rect(x - 0.6, -h - rh * 0.42, x + 0.6, -h - rh * 0.42 + 1.1));
+  };
+  hallAt(-10, 7, 4.2, 3.2); hallAt(-2.4, 7, 4.6, 3.4); hallAt(5.2, 6.4, 4, 3);
+  p.group(); // Kran mit Ballen am Seil
+  line(p, 0, T.BARK_D, [[11.6, -0.4], [11.6, -9]], 0.75); line(p, 1, T.BARK_D, [[11.4, -8.6], [15.4, -7.4]], 0.5); line(p, 1, T.BARK_D, [[11.6, -6], [14, -7.8]], 0.3);
+  line(p, 2, T.INK, [[15.2, -7.4], [15.2, -2.6]], 0.14); shape(p, 3, T.SAND, rect(14.2, -2.6, 16.2, -1), 0.16); line(p, 4, T.BARK_D, [[15.2, -2.6], [15.2, -1]], 0.14);
+  p.group(); // Kaimauer aus Quadern, mit Treppe zum Wasser
+  shape(p, 0, T.STONE_L, rect(-14.6, -0.6, 16.6, 0.8), 0.24);
+  shape(p, 1, T.STONE, rect(-14.6, 0.8, 16.6, 3.6), 0.24);
+  for (let r = 0; r < 2; r++) for (let x = -13 + r * 1.3; x < 16; x += 2.6) line(p, 3, T.INK, [[x, 1 + r * 1.3], [x, 2.2 + r * 1.3]], 0.12);
+  line(p, 3, T.INK, [[-14.4, 2.3], [16.4, 2.3]], 0.12);
+  for (let i = 0; i < 4; i++) shape(p, 5, i % 2 ? T.WHITE_D : T.STONE_L, rect(1 + i * 0.9, 0.8 + i * 0.7, 4.8, 1.5 + i * 0.7), 0.1);
+  for (const x of [-11, -6, 8, 13]) { p.group(); shape(p, 0, T.BARK_D, rect(x - 0.4, -1.4, x + 0.4, 0), 0.14); line(p, 2, T.SAND, [[x - 0.6, -0.8], [x + 0.6, -0.8]], 0.2); } // Poller
+  p.group(); for (const [x, y] of [[-13.2, 0.2], [-12, 0.4], [-12.6, -0.7], [0.8, 0.2], [2, 0.3]]) { shape(p, 0, T.BARK, oval(x, y - 0.6, 0.6, 0.72, 10), 0.12); line(p, 2, T.BARK_D, [[x - 0.6, y - 0.6], [x + 0.6, y - 0.6]], 0.14); }
+  folk(p, 9.6, 0.4, 0.75, T.LEAF_D);
+  boat(p, -7, 6, 0.9, T.SAND); boat(p, 8.4, 6.6, 1.05, T.WHITE_D);
 }
 
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */

@@ -5,7 +5,7 @@ import { inPlace } from "./figures.js";
 
 export const GONDOR = [
   {
-    id: "gondor-scheideweg", x: 4157, y: 1876, stage: 3, scale: 0.95, up: 14.5, down: 3.5, half: 12, clear: true,
+    id: "gondor-scheideweg", x: 4171, y: 1874, stage: 3, scale: 0.76, up: 14.5, down: 3.5, half: 18, clear: true,
     name_de: "Der König am Scheideweg", name_en: "The King at the Cross-roads",
     text_de: "Orks haben dem steinernen König den Kopf abgeschlagen und einen groben Klotz mit rotem Auge aufgesetzt. Das alte Haupt liegt im Gras, und Ranken haben es bekränzt.",
     text_en: "Orcs struck off the stone king's head and set a rough lump with a red eye in its place. The old head lies in the grass, and trailing flowers have crowned it.",
@@ -89,7 +89,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 4", draw: G.rabbitStew,
   },
   {
-    id: "gondor-waldlaeufer", x: 4154, y: 1718, stage: 4, scale: 0.75, up: 6, down: 2, half: 8, clear: true,
+    id: "gondor-waldlaeufer", x: 4154, y: 1718, stage: 4, scale: 0.95, up: 6.4, down: 3.4, half: 9.6, clear: true,
     name_de: "Waldläufer im Versteck", name_en: "Rangers in Hiding",
     text_de: "Grün gekleidet und mit Bogen: Die Männer Faramirs wachen in Ithilien. Wer sie sieht, den haben sie längst gesehen.",
     text_en: "Clad in green and bearing bows, Faramir's men keep watch in Ithilien. If you can see them, they saw you long ago.",
@@ -103,10 +103,10 @@ export const GONDOR = [
     canon: "frei", source: "Frei ergänzt: Spur der alten Königsstraße", draw: G.milestone,
   },
   {
-    id: "gondor-eulen", x: 4113, y: 1795, stage: 4, scale: 0.8, up: 10.5, down: 2.5, half: 6.5, clear: true, place: "Cair Andros",
+    id: "gondor-eulen", x: 4113, y: 1795, stage: 4, scale: 0.8, up: 11, down: 2.5, half: 8, clear: true, place: "Cair Andros",
     name_de: "Eulen auf Cair Andros", name_en: "Owls of Cair Andros",
-    text_de: "In einer Mauernische der Flussfeste brütet eine Eule. Von Krieg und Wachwechsel unter ihr nimmt sie wenig Notiz.",
-    text_en: "An owl is nesting in a niche of the river fortress. She takes little notice of war or the changing of the guard below.",
+    text_de: "Auf der geborstenen Mauer der Flussfeste hockt eine Eule, eine zweite streicht lautlos ab. Von Krieg und Wachwechsel unter ihnen nehmen sie wenig Notiz.",
+    text_en: "An owl sits hunched on the broken wall of the river fortress while another glides away. They take little notice of war or the changing of the guard below.",
     canon: "frei", source: "Frei ergänzt: stilles Leben in der Wehrmauer", draw: G.owlNest,
   },
   {
