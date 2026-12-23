@@ -3,6 +3,7 @@
 import { druedainWatch, gandalfWeathertop, sarnGebirShot } from "./scenes.js";
 import * as E from "./eriador.js";
 import * as R from "./rhovanion.js";
+import * as A from "./anfalas.js";
 
 export const DETAILS = [
   {
@@ -94,7 +95,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: R.wargsInHollin,
   },
   {
-    id: "szenen-caradhras-schnee", x: 3632, y: 1181, stage: 3, scale: 0.6, up: 13, down: 6, half: 17,
+    id: "szenen-caradhras-schnee", x: 3647, y: 1201, stage: 3, scale: 0.6, up: 15, down: 6, half: 23,
     clear: true, days: [110, 111],
     name_de: "Ein Weg durch den Schnee", name_en: "A Way through the Snow",
     text_de: "Der Berg hat den Pass zugeschneit. Boromir bricht mit Brust und Armen eine Gasse, Aragorn folgt und trägt einen Hobbit auf dem Rücken.",
@@ -102,7 +103,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: R.snowOnCaradhras,
   },
   {
-    id: "szenen-augenbinde", x: 3764, y: 1360, stage: 3, scale: 0.6, up: 9, down: 5, half: 15,
+    id: "szenen-augenbinde", x: 3764, y: 1360, stage: 3, scale: 0.6, up: 9, down: 5, half: 18,
     clear: true, days: [115, 117],
     name_de: "Mit verbundenen Augen", name_en: "Blindfolded",
     text_de: "Weil kein Zwerg Lórien sehen soll, lassen sich alle die Augen verbinden. Haldir führt sie am Seil durch den Wald.",
@@ -149,11 +150,63 @@ export const DETAILS = [
     text_en: "After three assaults repelled, Lórien crosses the Anduin. Galadriel throws down the walls of Dol Guldur and lays bare its pits.",
     canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: R.galadrielAtDolGuldur,
   },
+  {
+    id: "szenen-glorfindel-bruecke", x: 3513, y: 1063, stage: 3, scale: 0.6, up: 13, down: 6, half: 16,
+    clear: true, days: [18, 21],
+    name_de: "Der grüne Stein", name_en: "The Green Stone",
+    text_de: "Glorfindel legt auf der Letzten Brücke einen Beryll ab. Streicher findet ihn später und weiß, dass der Übergang für den Augenblick frei ist.",
+    text_en: "Glorfindel leaves a beryl on the Last Bridge. Strider finds it later and knows that for the moment the crossing is safe.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 12", draw: E.glorfindelBridge,
+  },
+  {
+    id: "szenen-huegelgrab", x: 3174, y: 1103, stage: 3, scale: 0.6, up: 14, down: 6, half: 15,
+    clear: true, days: [5, 6],
+    name_de: "Tom in der Grabtür", name_en: "Tom at the Barrow Door",
+    text_de: "Tom Bombadil hat das Hügelgrab aufgebrochen. Die Hobbits liegen in weißen Gewändern im Gras und kommen langsam zu sich.",
+    text_en: "Tom Bombadil has broken open the barrow. The hobbits lie on the grass in white garments and slowly come to themselves.",
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 8", draw: E.barrowRescue,
+  },
+  {
+    id: "szenen-kraut-wagen", x: 3030, y: 1140, stage: 3, scale: 0.6, up: 11, down: 6, half: 17,
+    clear: true,
+    name_de: "Fässer nach Süden", name_en: "Barrels Going South",
+    text_de: "Ein Fuhrmann der Großen Leute schafft Pfeifenkraut aus dem Südviertel fort. Wohin es geht, zeigt sich erst viel später in Isengart.",
+    text_en: "A carter of the Big Folk takes pipe-weed out of the Southfarthing. Where it goes only comes to light much later, at Isengard.",
+    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 9", draw: E.leafWagon,
+  },
+  {
+    id: "szenen-nimrodel-pfeile", x: 3800, y: 1388, stage: 3, scale: 0.6, up: 24, down: 6, half: 16,
+    clear: true, days: [114, 116],
+    name_de: "Pfeile am Nimrodel", name_en: "Arrows at the Nimrodel",
+    text_de: "Orks haben die Spur der Gefährten bis nach Lórien verfolgt. Die Wächter in den Bäumen lassen sie herankommen und schießen dann.",
+    text_en: "Orcs have followed the Company into Lórien. The sentinels in the trees let them come near and then shoot.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: R.lorienAmbush,
+  },
+  {
+    id: "szenen-duesterwald-schlacht", x: 4236, y: 966, stage: 3, scale: 0.6, up: 15, down: 5, half: 21,
+    clear: true, days: [175, 177],
+    name_de: "Kampf unter den Bäumen", name_en: "Battle under the Trees",
+    text_de: "Heere aus Dol Guldur brechen in Thranduils Reich ein. Lange wird unter den Bäumen gekämpft, und der Wald brennt, ehe die Elben siegen.",
+    text_en: "Hosts from Dol Guldur invade Thranduil’s realm. There is long battle under the trees and great ruin of fire before the Elves prevail.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: R.battleInMirkwood,
+  },
+  {
+    id: "szenen-beorninger-zoll", x: 3992, y: 1012, stage: 3, scale: 0.6, up: 13, down: 5, half: 18,
+    clear: true,
+    name_de: "Zoll an der Furt", name_en: "Toll at the Ford",
+    text_de: "Die Beorninger halten die Furt am Carrock offen, sicher vor Orks und Wölfen. Umsonst ist das nicht, erzählt Glóin in Bruchtal.",
+    text_en: "The Beornings keep the Ford of Carrock open and safe from orcs and wolves. It does not come free, as Glóin tells in Rivendell.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 1", draw: R.beornToll,
+  },
 ];
 export const SCATTER = [];
 /** Neue Fassungen vorhandener Motive: { "rhovanion-erzkarren": { draw, up, half } }. */
 export const REDRAW = {
   "gondor-druedain-wache": { draw: druedainWatch, up: 16, down: 5, half: 15, scale: 0.95 },
+  "gondor-druedain": { draw: A.druedainBarrow, up: 10, down: 5, half: 13, scale: 0.7 },
+  "gondor-anfalas-zug": { draw: A.anfalasMarch, up: 13, down: 6, half: 18, scale: 0.65 },
+  "gondor-hirluin": { draw: A.greenCompany, up: 19, down: 5, half: 18, scale: 0.65 },
+  "gondor-schuetzen": { draw: A.archers, up: 12, down: 6, half: 18, scale: 0.65 },
 };
 /** Benannte Orte, wie in areas/<bereich>/places.js. */
 export const PLACES = {};

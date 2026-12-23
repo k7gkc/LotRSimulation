@@ -108,6 +108,30 @@ export function blackRider(p, x, y, k, s, o = {}) {
   line(p, 8, T.STONE_L, [r([1.8, -5.4]), r(tip)], 0.26 * k, 0.08 * k);
 }
 
+/** Pferd oder Pony ohne Reiter, Blick nach s. o: gallop, pack, mane */
+export function horse(p, x, y, k, s, coat, o = {}) {
+  const q = ([a, b]) => [x + a * s * k, y + b * k];
+  const g = o.gallop ? 1 : 0, mane = o.mane ?? T.INK;
+  p.group();
+  limb(p, T.SHADOW, [q([-2.3, -2.9]), q([-2.9 - g, -1.5]), q([-2.4 - g * 2.2, -g * 0.9])], 0.6 * k, 0.28 * k);
+  limb(p, T.SHADOW, [q([1.2, -2.8]), q([1.1 + g * 1.4, -1.5 - g * 0.4]), q([1.3 + g * 2.4, -g * 1.2])], 0.56 * k, 0.26 * k);
+  limb(p, coat, [q([-1.7, -2.8]), q([-1.6 - g, -1.4]), q([-1.1 - g * 2, -g * 0.3])], 0.62 * k, 0.28 * k);
+  limb(p, coat, [q([1.7, -2.8]), q([2 + g * 1.4, -1.6]), q([1.8 + g * 2.6, -g * 0.6])], 0.56 * k, 0.26 * k);
+  p.group();
+  shape(p, 0, coat, chaikin([[-2.9, -3.8], [-1.2, -4.3], [1, -4], [2.2, -4.3], [2.3, -2.9], [0.6, -2.4], [-1.4, -2.5], [-2.8, -2.8]].map(q), 2), 0.2);
+  shape(p, 2, coat, chaikin([[1, -3.9], [2.3, -5.9 + g], [3, -6.4 + g], [4.4, -5 + g], [4.1, -4.4 + g], [3.2, -5 + g], [2.3, -3.2]].map(q), 1), 0.18);
+  shape(p, 3, coat, [q([2.9, -6.2 + g]), q([2.9, -7 + g]), q([3.4, -6.3 + g])], 0.12);
+  line(p, 4, mane, [q([1.2, -4.1]), q([2.4, -6.1 + g]), q([3, -6.6 + g])], 0.6 * k, 0.22 * k);
+  line(p, 4, mane, [q([-2.8, -3.8]), q([-4 - g, -3.2 - g]), q([-4.2 - g * 1.8, -1.2 - g * 2])], 0.85 * k, 0.1 * k);
+  rim(p, [q([-2.6, -3.6]), q([-1.1, -4.15]), q([0.8, -3.9])], 0.26 * k, o.rim ?? T.STONE_L);
+  if (o.pack) {
+    p.group();
+    shape(p, 0, T.THATCH, blob(...q([-1, -4.9]), 1.5 * k, 1 * k, 9, p.rng, 0.15), 0.18);
+    shape(p, 1, T.SAND, blob(...q([0.6, -4.8]), 1 * k, 0.8 * k, 9, p.rng, 0.15), 0.16);
+    line(p, 3, T.BARK_D, [q([-1, -5.9]), q([-0.9, -2.9])], 0.24 * k);
+  }
+}
+
 /** Lockere Trittspur: kleine, ungleiche Flecken entlang eines Weges. */
 export function tracks(p, pts, step = 1.1, tone = T.EARTH) {
   p.group();

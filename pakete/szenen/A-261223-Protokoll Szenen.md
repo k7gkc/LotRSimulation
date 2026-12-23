@@ -9,6 +9,7 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, 14:45 | 23.12.2026, 15:05 | Plan und Probe |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe der Probe | 23.12.2026, 15:25 | Korrekturen der Probe und Schritt 1 |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe von Schritt 1 | 23.12.2026 | Drei Nachträge und Schritt 2 |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe von Schritt 2 | 23.12.2026 | Drei Korrekturen und Schritt 3 |
 
 ## Plan
 
@@ -38,6 +39,13 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `szenen-gollum-stamm`: Gollum auf dem Stamm. Tage 148 bis 152 | 3 | Buch II, Kapitel 9 | ja (Schritt 2) |
 | `szenen-dain-brand`: Dáin über König Brand. Tage 177 bis 178 | 3 | Anhang B | ja (Schritt 2) |
 | `szenen-galadriel-dol-guldur`: Die Mauern fallen. Tage 188 bis 189 | 3 | Anhang B | ja (Schritt 2) |
+| `szenen-glorfindel-bruecke`: Glorfindel legt den grünen Stein auf die Letzte Brücke. Tage 18 bis 20 | 3 | Buch I, Kapitel 12 | ja (Schritt 3) |
+| `szenen-huegelgrab`: Tom Bombadil in der Grabtür, die Hobbits im Gras. Tag 5 | 3 | Buch I, Kapitel 8 | ja (Schritt 3) |
+| `szenen-kraut-wagen`: Fässer mit Pfeifenkraut nach Süden | 3 | Buch III, Kapitel 9 | ja (Schritt 3) |
+| `szenen-nimrodel-pfeile`: Die Wache Lóriens auf dem Flet. Tage 114 bis 115 | 3 | Buch II, Kapitel 6 | ja (Schritt 3) |
+| `szenen-duesterwald-schlacht`: Kampf unter den Bäumen. Tage 175 bis 176 | 3 | Anhang B | ja (Schritt 3) |
+| `szenen-beorninger-zoll`: Wegzoll bei den Beorningern | 3 | Buch II, Kapitel 1 | ja (Schritt 3) |
+| `gondor-druedain`, `gondor-anfalas-zug`, `gondor-hirluin`, `gondor-schuetzen` neu (`REDRAW`), weniger und größere Figuren | wie bisher | wie bisher | ja (Schritt 3) |
 
 ## Verlauf
 
@@ -89,6 +97,18 @@ Schwach: Gandalf unter Gwaihir und die Figuren im Schneefeld sind klein. Die sch
 
 Stand zum Auftrag: 9 von 12 neuen Szenen in Eriador, 9 von 12 östlich davon, 18 mit `days`, keine mit `canon: frei`, 1 von 5 `REDRAW`.
 
+### Schritt 2 freigegeben, drei Korrekturen
+
+Schritt 2 (Commit d959ebc) wurde freigegeben. Korrigiert: Caradhras liegt jetzt weiter östlich (3647, 1201) auf gezeichnetem Fels am Berghang, keine runden Schneeinseln im Gras mehr. Bei der Augenbinde tasten die Gefährten in ungleichen Abständen (Hand am Seil oder vorgestreckt), Haldir führt. Die helle Kante der schwarzen Reiter ist nochmals kräftiger (4,2).
+
+### Schritt 3: sechs Szenen und vier `REDRAW`
+
+Gebaut: `glorfindelBridge`, `barrowRescue`, `leafWagon` (`eriador.js`), `lorienAmbush`, `battleInMirkwood`, `beornToll` (`rhovanion.js`), `anfalas.js` mit den vier Anfalas-Motiven, `horse` nach `figures.js` verschoben. Angesehen: alle zehn Motive, Caradhras, Augenbinde, Sarn-Furt und Maggot auf der Karte bei 10× in Papier, Farbe und Nacht, angeklickt Glorfindel, Anfalas-Zug und Düsterwald (Info-Karte öffnet). Nachgebessert: Caradhras lag hinter Bergzeichen, Glorfindel stand auf dem Fluss und dann beim Spielstein des Nazgûl, Düsterwald überdeckte ein Spinnennetz, Beorn den Carrock, der Drúedain-Wächter sah wie ein Schneemann aus und ist jetzt eine verwitterte Steinfigur.
+
+Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme. Schaukasten 29 Entdeckungen, 0 Fehler, 2 Hinweise (dieselben wie in Schritt 2). `tools/pruefen.py` 5 von 5 bestanden im zweiten Lauf (A.3 Schieben im Mittel 8,41 ms); im ersten Lauf A.3 fehlgeschlagen (10,82 ms, Ziel unter 9,0). Nicht geprüft: Zoomstufen unter 10×, englische Info-Karte, andere Fenstergrößen, die übrigen Info-Karten.
+
+Stand zum Auftrag: 12 von 12 neuen Szenen in Eriador, 12 von 12 östlich davon, 22 mit `days`, keine mit `canon: frei`, 5 von 5 `REDRAW`.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -128,14 +148,14 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-26122
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | 3 | Haltungen lesbar, die Figuren wirken aus der Nähe noch kantig und einfach, Gesichter kaum geformt |
-| Einbindung in die Karte | 3 | Die Reiter stehen auf der Oststraße, das Boot ist breiter als der Fluss, die Zeichen der Karte liegen nahe an den Szenen |
-| Tolkien-Treue | 4 | Zeitpunkte und Kapitel passen; Lichtwirkung und Gestalt des Flugtiers sind eigene Deutung |
-| Entdeckerfreude | 4 | Die beiden neuen Szenen erzählen einen Augenblick, erscheinen aber nur an je zwei Tagen |
+| Zeichnung | 3 | Haltungen bei 10× meist lesbar, die Figuren bleiben aber kantig und einfach, Gesichter kaum geformt |
+| Einbindung in die Karte | 3 | Die Szenen stehen neben ihren Orten auf passendem Grund, einige liegen dicht an Spielsteinen oder Kartenzeichen, Caradhras sitzt sichtbar auf eigenem Fels |
+| Tolkien-Treue | 4 | Zeitpunkte und Kapitel passen, keine freien Erfindungen; Lichtwirkungen und Gestalten sind eigene Deutung, der Ritt zur Furt folgt dem Film |
+| Entdeckerfreude | 4 | 24 neue Augenblicke; die meisten erscheinen aber nur an ein bis fünf Tagen und sind erst ab etwa 7,6× gut lesbar |
 | Sauberkeit im Code | 4 | Nur eigene Dateien, Töne aus `TONE`, Zufall über `p.rng`; die Zeichnungen arbeiten mit vielen Zahlen von Hand |
 
-- Beste drei Entdeckungen: Stand Probe: Schuss vor Sarn Gebir, Wetterspitze, Drúedain-Wache (in dieser Reihenfolge)
-- Schwächste drei und warum: Bei drei Motiven: am schwächsten die Drúedain (auf der Karte klein, die zwei Männer dunkle Flecken) und die Blitze der Wetterspitze (im Papierstil blass)
+- Beste drei Entdeckungen: Gwaihir mit Gandalf, die Wölfe im Steinkreis, Gollum auf dem Stamm.
+- Schwächste drei und warum: Hügelgrab (die liegenden Hobbits lesen sich als zwei helle Flecken, die Grabtür geht zwischen den Nachbarhügeln unter), Düsterwald-Schlacht (kleine Gestalten auf dunklem Wald, getragen vor allem von den Flammen), Krautwagen in der Nacht (Fuhrmann und Junge kaum zu erkennen).
 
 ## Wünsche an das Gemeinsame
 

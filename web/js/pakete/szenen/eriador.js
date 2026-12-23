@@ -2,33 +2,9 @@
 
 import { TONE as T, blob, chaikin, fx } from "../../hires_art.js";
 import { line, oval, rect, rubble, shape, smoke, soil } from "../../hires_kit.js";
-import { blackRider, hobbit, limb, man, rim, tracks, walk } from "./figures.js";
+import { blackRider, hobbit, horse, limb, man, rim, tracks, walk } from "./figures.js";
 
 const GLOWING = fx({ soft: true, a: 0.75 });
-
-/** Pferd oder Pony ohne Reiter, Blick nach s. o: gallop, pack, mane */
-function horse(p, x, y, k, s, coat, o = {}) {
-  const q = ([a, b]) => [x + a * s * k, y + b * k];
-  const g = o.gallop ? 1 : 0, mane = o.mane ?? T.INK;
-  p.group();
-  limb(p, T.SHADOW, [q([-2.3, -2.9]), q([-2.9 - g, -1.5]), q([-2.4 - g * 2.2, -g * 0.9])], 0.6 * k, 0.28 * k);
-  limb(p, T.SHADOW, [q([1.2, -2.8]), q([1.1 + g * 1.4, -1.5 - g * 0.4]), q([1.3 + g * 2.4, -g * 1.2])], 0.56 * k, 0.26 * k);
-  limb(p, coat, [q([-1.7, -2.8]), q([-1.6 - g, -1.4]), q([-1.1 - g * 2, -g * 0.3])], 0.62 * k, 0.28 * k);
-  limb(p, coat, [q([1.7, -2.8]), q([2 + g * 1.4, -1.6]), q([1.8 + g * 2.6, -g * 0.6])], 0.56 * k, 0.26 * k);
-  p.group();
-  shape(p, 0, coat, chaikin([[-2.9, -3.8], [-1.2, -4.3], [1, -4], [2.2, -4.3], [2.3, -2.9], [0.6, -2.4], [-1.4, -2.5], [-2.8, -2.8]].map(q), 2), 0.2);
-  shape(p, 2, coat, chaikin([[1, -3.9], [2.3, -5.9 + g], [3, -6.4 + g], [4.4, -5 + g], [4.1, -4.4 + g], [3.2, -5 + g], [2.3, -3.2]].map(q), 1), 0.18);
-  shape(p, 3, coat, [q([2.9, -6.2 + g]), q([2.9, -7 + g]), q([3.4, -6.3 + g])], 0.12);
-  line(p, 4, mane, [q([1.2, -4.1]), q([2.4, -6.1 + g]), q([3, -6.6 + g])], 0.6 * k, 0.22 * k);
-  line(p, 4, mane, [q([-2.8, -3.8]), q([-4 - g, -3.2 - g]), q([-4.2 - g * 1.8, -1.2 - g * 2])], 0.85 * k, 0.1 * k);
-  rim(p, [q([-2.6, -3.6]), q([-1.1, -4.15]), q([0.8, -3.9])], 0.26 * k, o.rim ?? T.STONE_L);
-  if (o.pack) {
-    p.group();
-    shape(p, 0, T.THATCH, blob(...q([-1, -4.9]), 1.5 * k, 1 * k, 9, p.rng, 0.15), 0.18);
-    shape(p, 1, T.SAND, blob(...q([0.6, -4.8]), 1 * k, 0.8 * k, 9, p.rng, 0.15), 0.16);
-    line(p, 3, T.BARK_D, [q([-1, -5.9]), q([-0.9, -2.9])], 0.24 * k);
-  }
-}
 
 /** Zwei Schwarze an der grünen Tür eines niedrigen Hauses, ein Hobbit flieht hinten hinaus. */
 export function crickhollow(p) {
@@ -58,7 +34,7 @@ export function crickhollow(p) {
 /** Bauer Maggot mit Forke und Hunden gegen den Reiter auf dem Hofweg. */
 export function maggotRider(p) {
   p.group(); p.add(0, T.MIST, blob(-8.4, -3.6, 5.4, 4, 16, p.rng, 0.25), GLOWING); // Dunst, damit der Reiter nachts steht
-  p.group(); blackRider(p, -8.6, 1.8, 1, 1, { sword: [1.4, -4], edge: 3, tone: T.WHITE });
+  p.group(); blackRider(p, -8.6, 1.8, 1, 1, { sword: [1.4, -4], edge: 4.2, tone: T.WHITE });
   // zwei Hunde: geduckt, Zähne nach vorn
   const dog = (x, y, k) => {
     p.group();
@@ -111,8 +87,8 @@ export function sarnFord(p) {
   p.group(); // aufspritzendes Wasser
   for (const [x, y, w] of [[-9, 1.6, 5], [-3, 2.6, 4], [1, 1.2, 3]]) line(p, 0, T.WATER_L, [[x - w / 2, y], [x, y - 0.5], [x + w / 2, y]], 0.6, 0.2);
   rubble(p, 0, 3, 3, 5);
-  p.group(); blackRider(p, -10, -1, 0.96, 1, { edge: 3, tone: T.WHITE });
-  p.group(); blackRider(p, -3.6, 2, 1, 1, { rear: true, sword: [4.4, -7.8], edge: 3, tone: T.WHITE });
+  p.group(); blackRider(p, -10, -1, 0.96, 1, { edge: 4.2, tone: T.WHITE });
+  p.group(); blackRider(p, -3.6, 2, 1, 1, { rear: true, sword: [4.4, -7.8], edge: 4.2, tone: T.WHITE });
   p.group();
   for (let i = 0; i < 7; i++) p.add(0, T.FOAM, blob(-6 + p.rng() * 5, 1.4 + p.rng() * 1.4, 0.56, 0.32, 7, p.rng, 0.3));
   p.group(); // der Waldläufer: rücklings, Klinge hoch
@@ -191,4 +167,55 @@ export function fellowshipLeaves(p) {
   man(p, -20.4, 4.4, 1.08, go(1.3, [[[1.2, -4], [1, -2.6]], [[-1.8, -4], [-2.8, -4.6]]]), { cloak: T.STONE, leg: T.TOWER_D, hat: T.TOWER_M, beard: T.STONE_L, rimW: 1.5, rim: T.WHITE_D, w });
   line(p, 12, T.INK, [[-23.9, 4.6], [-23.2, -5.6]], 0.84); line(p, 13, T.BARK_L, [[-23.9, 4.6], [-23.2, -5.6]], 0.5);
   p.add(14, T.SAND, oval(-23.5, -0.4, 0.46, 0.46, 7)); // Faust um den Stab
+}
+
+/** Auf der Letzten Brücke: Glorfindel kniet und legt einen grünen Stein an die Brüstung, sein Pferd wartet. */
+export function glorfindelBridge(p) {
+  soil(p, 0, 1, 13, 2.2, T.HILL_D);
+  p.group(); horse(p, 7.4, 0.4, 1.3, -1, T.WHITE, { mane: T.WHITE_D, rim: T.WHITE });
+  line(p, 9, T.ROOF_B, [[2.2, -4.6], [4.4, -5.6], [8, -5.4]], 0.34); line(p, 10, T.GOLD, [[2.4, -4], [6, -3.4]], 0.3); // Zaumzeug mit Schellen
+  p.group(); // der Elb, auf ein Knie gesunken
+  man(p, -3.6, 1.8, 1.14, { feet: [[2.4, 0], [-1.6, 0]], knees: [[1.6, -0.3], [-2.2, -1.8]], hip: [0.2, -2.1], neck: [-0.8, -4.5], head: [-1.5, -5.5], arms: [[[-2.4, -3], [-4.2, -2.8]], [[0.2, -2.8], [-0.8, -2]]] }, { cloak: T.STONE_L, leg: T.STONE, hair: T.GOLD, rim: T.WHITE, rimW: 1.6, w: 1.4, flare: [3.6, 0.2] });
+  p.group(); // der Brückenstein und der grüne Stein darauf
+  shape(p, 0, T.STONE, [[-12, 2.4], [-11.8, -0.6], [-7.4, -1], [-7, 2.4]], 0.24);
+  p.add(1, T.GLOW, oval(-9.4, -1.8, 2.2, 1.6, 10), GLOWING);
+  shape(p, 2, T.LEAF_M, [[-10.4, -1.4], [-9.6, -2.8], [-8.4, -2.2], [-8.6, -1]], 0.2);
+}
+
+/** Vor dem Hügelgrab: Tom Bombadil steht in der aufgebrochenen Tür, drei Hobbits in weißen Laken erwachen im Gras. */
+export function barrowRescue(p) {
+  p.group(); // der Grabhügel mit den Steinpfosten
+  shape(p, 0, T.HILL_D, chaikin([[-13, 1], [-9, -6.4], [0, -9.6], [8, -7], [12.6, 1]], 2), 0.28);
+  p.add(2, T.INK, rect(-3.4, -6, 2.4, 0));
+  for (const x of [-4.6, 2.4]) shape(p, 3, T.STONE_L, rect(x, -6.6, x + 1.4, 0.4), 0.22);
+  shape(p, 4, T.STONE, rect(-5.4, -8, 4.6, -6.4), 0.22);
+  p.group(); p.add(0, T.GLOW, blob(-0.6, -3.6, 4.6, 4.4, 16, p.rng, 0.2), GLOWING);
+  p.group(); // Tom, die Arme ausgebreitet, singt
+  man(p, -0.6, 0.8, 1.16, walk(1, 1.2, 0, [[[2, -5.4], [3.6, -6.8]], [[-2, -5.4], [-3.6, -6.8]]]), { cloak: T.ROOF_B, leg: T.BARK, hat: T.BARK_D, beard: T.THATCH_D, rim: T.WHITE_D, rimW: 1.6, w: 1.4 });
+  line(p, 12, T.WHITE, [[-1.4, -9.6], [-2.8, -11.6]], 0.5, 0.15); // die Feder am Hut
+  p.group(); // die Hobbits: einer setzt sich auf, zwei liegen
+  hobbit(p, 9, 3.6, { feet: [[2.6, 0], [3.4, 0.2]], knees: [[1.4, -1.6], [2.2, -1.2]], hip: [-0.2, -0.8], neck: [-0.8, -3.2], head: [-1.1, -4.2], arms: [[[0.4, -2], [1.4, -2.2]], [[-2, -1.6], [-2.2, -0.2]]] }, { cloak: T.WHITE, leg: T.WHITE_D });
+  for (const [x, y] of [[-9, 3.4], [-2.4, 4.6]]) {
+    p.group();
+    shape(p, 0, T.WHITE, chaikin([[x - 2.6, y - 0.4], [x - 1.6, y - 1.4], [x + 2.4, y - 0.8], [x + 2.8, y + 0.4], [x - 2, y + 0.6]], 1), 0.22);
+    shape(p, 2, T.SAND, oval(x - 3, y - 0.6, 0.9, 0.85, 9), 0.18); p.add(3, T.BARK_D, oval(x - 3.4, y - 1, 0.8, 0.6, 8));
+  }
+}
+
+/** Auf der Straße nach Süden: ein großer Fremder treibt das Pony vor einem Wagen voller Fässer, ein Hobbit sieht ihm nach. */
+export function leafWagon(p) {
+  soil(p, 0, 1, 15, 2, T.EARTH);
+  p.group(); horse(p, -5.4, 0.8, 1.02, -1, T.BARK, { mane: T.BARK_D });
+  p.group(); // Wagen mit Fässern
+  line(p, 0, T.BARK_D, [[-2.6, -2.6], [2, -2.8]], 0.5);
+  shape(p, 1, T.THATCH_D, rect(1.4, -3.8, 10.4, -1.8), 0.24);
+  for (const [x, y] of [[3.4, -5], [6, -5.2], [8.6, -5], [4.7, -7.2], [7.3, -7.2]]) {
+    shape(p, 2, T.BARK_L, oval(x, y, 1.3, 1.4, 12), 0.22); line(p, 3, T.BARK_D, [[x - 1.2, y], [x + 1.2, y]], 0.24);
+  }
+  for (const x of [3.2, 8.6]) { shape(p, 4, T.BARK_D, oval(x, -0.6, 1.9, 1.9, 14), 0.24); p.add(5, T.THATCH, oval(x, -0.6, 0.6, 0.6, 8)); }
+  p.group(); // der Fuhrmann: groß, die Gerte erhoben
+  man(p, -10.6, 2.6, 1.14, walk(-1, 1.3, 0.8, [[[-0.4, -5], [-0.6, -6.8]], [[1.2, -4], [1.8, -2.6]]]), { cloak: T.TOWER_D, leg: T.BARK_D, hat: T.BARK_D, rim: T.STONE_L, rimW: 1.6, w: 1.5 });
+  line(p, 9, T.BARK_D, [[-10, -5], [-7, -8.4], [-4.4, -6.4]], 0.3, 0.12);
+  p.group(); // der Hobbit am Wegrand, die Pfeife in der Hand
+  hobbit(p, 13.6, 3, walk(-1, 0.6, -0.4, [[[1, -3.6], [2.4, -4.6]], [[-1.4, -4], [-1.8, -2.6]]]), { cloak: T.ROOF_R });
 }
