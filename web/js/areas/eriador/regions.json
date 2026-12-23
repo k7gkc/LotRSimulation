@@ -1,13 +1,15 @@
 {
   "regions": [
-    { "name": "Blaue Berge", "shapes": [[2590, 900, 150, 330], [2610, 1260, 190, 150]], "rock": "#7b8fa6", "leaf": "#3f8168", "grass": "#86b48c", "ground": "#83ab9d" },
-    { "name": "Auenland", "shapes": [[2985, 1060, 190, 150]], "rock": "#94917c", "leaf": "#62a53a", "grass": "#8ec64c" },
-    { "name": "Breeland", "shapes": [[3280, 1060, 170, 150]], "rock": "#98907a", "leaf": "#8d8f3c", "grass": "#b3b45f", "ground": "#bba75a" },
-    { "name": "Bruchtal", "shapes": [[3560, 1070, 110, 110]], "rock": "#9a948c", "leaf": "#b8823a", "grass": "#a3ad60", "ground": "#b79a56" },
-    { "name": "Angmar", "shapes": [[3500, 800, 230, 120]], "rock": "#625c70", "leaf": "#59634c", "grass": "#8d8b72" },
-    { "name": "Forochel", "shapes": [[3300, 560, 1100, 150]], "rock": "#a9bccf", "leaf": "#4e716b", "grass": "#c3d1ce" },
-    { "name": "Eregion", "shapes": [[3500, 1290, 120, 90]], "rock": "#a59c86", "leaf": "#4a7c42", "grass": "#b9ad6c", "ground": "#c0a868" },
-    { "name": "Dunland", "shapes": [[3440, 1450, 110, 120]], "rock": "#8c7f74", "leaf": "#7f7a40", "grass": "#a08f74", "ground": "#ab8b6e" },
+    { "name": "Blaue Berge", "shapes": [[2590, 900, 150, 330], [2610, 1260, 190, 150]], "rock": "#6882a0", "leaf": "#2f6e5c", "grass": "#78a88a", "ground": "#83ab9d" },
+    { "name": "Auenland", "shapes": [[2985, 1060, 190, 150]], "rock": "#94917c", "leaf": "#5da834", "grass": "#8ac44a" },
+    { "name": "Hügelgräberhöhen", "shapes": [[3155, 1072, 55, 55]], "rock": "#a6a294", "leaf": "#657054", "grass": "#8a9268" },
+    { "name": "Breeland", "shapes": [[3280, 1060, 170, 150]], "rock": "#98907a", "leaf": "#8c8634", "grass": "#b0ae56", "ground": "#bba75a" },
+    { "name": "Trollhöhen", "shapes": [[3520, 1015, 78, 60]], "rock": "#8b8378", "leaf": "#8b6632", "grass": "#989e5a" },
+    { "name": "Bruchtal", "shapes": [[3625, 1065, 85, 85]], "rock": "#8e867c", "leaf": "#c87c2e", "grass": "#9aa854", "ground": "#b79a56" },
+    { "name": "Angmar", "shapes": [[3500, 800, 230, 120]], "rock": "#4b485c", "leaf": "#434e44", "grass": "#7c7b6a" },
+    { "name": "Forochel", "shapes": [[3300, 560, 1100, 150]], "rock": "#b4cade", "leaf": "#3d5f5e", "grass": "#cfdbe0" },
+    { "name": "Eregion", "shapes": [[3500, 1290, 120, 90]], "rock": "#9d9584", "leaf": "#3b6e3e", "grass": "#b8aa64", "ground": "#c0a868" },
+    { "name": "Dunland", "shapes": [[3440, 1450, 110, 120]], "rock": "#847062", "leaf": "#806e3a", "grass": "#9a8466", "ground": "#ab8b6e" },
     { "name": "Minhiriath und Enedwaith", "shapes": [[3180, 1450, 230, 230]], "rock": "#a29878", "leaf": "#8c8c48", "grass": "#bfb474", "ground": "#c6b470" }
   ]
 }
