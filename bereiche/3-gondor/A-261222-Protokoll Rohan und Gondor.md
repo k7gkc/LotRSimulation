@@ -10,6 +10,9 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:19 | Ausbau, Stil-Umbau, Prüfung |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 00:25 | 23.12. 00:57 | Korrekturrunde nach Review |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. zweite Runde | 23.12. 10:16 | Letzte kleine Runde nach Review |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 11:28 | 23.12. 11:40 | Runde 3, Probe: König am Scheideweg, Baldors Gebeine, Quellhall |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 12:58 | 23.12. 13:20 | Runde 3, Ausbau: Korrekturen, Dörfer, Westen, Lesbarkeit |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. etwa 13:30 | 23.12. 13:50 | Runde 4, Korrekturen nach Review |
 
 ## Plan
 
@@ -187,8 +190,90 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 - Schwächste drei und warum: Elbenspange (maßstäblich winzig), Waldläufer im Versteck (verschwimmt mit dem Buschwerk), König am Scheideweg (ähnelt in Kartengröße den Ruinen um Osgiliath).
 - Ethring und Linhir heben sich weniger von der Standard-Stadt ab als Calembel: Furt und Kai sind bei 8× kaum zu lesen.
 
+## Runde 3: Plan zur Probe
+
+Anlass ist `A-261223-Rückmeldung Rohan und Gondor.md`. Zuerst nur drei Stücke, dann drei Bilder und Antwort abwarten. Dörfer, der leere Westen und die Lesbarkeit folgen danach.
+
+| Stück | Problem | Vorgehen |
+|---|---|---|
+| König am Scheideweg | liest sich als Roboter | sitzende Figur auf hohem Steinsitz, Gewand mit senkrechten Falten, Hände auf den Knien; loser Block schief auf dem Halsstumpf, rotes Auge verschmiert statt rund; das alte Haupt als Profil am Straßenrand mit Kranz aus weißen Sternen |
+| Baldors Gebeine | Strichskelett vor Sechseck | gewachsene Felswand mit Klüften, darin eine hohe Steintür; davor ein kniendes Gerippe im Kettenhemd, von schräg hinten, die Finger im Spalt, Helm matt vergoldet, schartiges Schwert daneben |
+| Quellhall | zwei leuchtende Scheiben | Felsbucht unter dem Hang, Wasser als Vorhang aus feinen Strähnen vor der Nische, zwei bauchige Steingefäße auf Füßen, eines golden und eines grün beschienen, Bäume als zwei Reihen |
+
+### Runde 3: Ergebnis der Probe
+
+- König am Scheideweg: Thron auf Stufen, sitzende Figur im Faltengewand, schief aufgesetzter Block mit verschmiertem Auge, rotes Geschmier am Sockel, ein Wegstück, davor das Haupt im Profil mit Ranke, weißen Sternen und Mauerpfeffer.
+- Baldors Gebeine: Felswand aus `cliff()`, Steintür in tiefer Laibung, Kratzspuren, kniendes Gerippe im Kettenhemd mit mattem Goldhelm, schartiges Schwert.
+- Quellhall: Felsbucht mit Nische, Wasservorhang, Becken und Abfluss, zwei Schalen auf Füßen mit goldenem und grünem Schein, zwei Reihen Stämme mit Kronendach; der Ent bleibt links daneben.
+- Verworfen: Arme als dicke Striche (lasen sich wie ein Brustgurt), breite Lehne im Figurenton (Figur ging darin unter), verschränkte Beinknochen (Zickzack), kleines Haupt (las sich als Stein mit Blumen).
+- Maße geändert: Scheideweg `up 14.5, down 3.5, half 12`; Baldor `scale 0.8, up 12, half 8`; Quellhall `scale 0.8, down 4.5`.
+
+| Prüfung (Probe) | Ergebnis |
+|---|---|
+| Schaukasten | 0 Fehler, 3 Hinweise (die gewollten Klickflächen), Sichtbarkeit geprüft |
+| `tools/bereiche.py pruefen gondor` | 0 Probleme |
+| `tools/pruefen.py` | 5 von 5 bestanden |
+| Karte | alle drei Stücke bei 10× in Farbe, Papier und Nacht angesehen; Haupt und grüner Schein danach noch nachgezogen und nur in Farbe erneut angesehen |
+| Klick | alle drei öffnen ihre eigene Info-Karte |
+| Nicht geprüft | doppelte Pixeldichte, englische Karten |
+
+Noch schwach: Das Haupt bleibt bei 10× klein, sein Profil erkennt man erst beim zweiten Hinsehen. Die Kronen von Quellhall gehen im Wald unter. Am Sockel des Königs liegt ein goldener Wegpunkt der Karte.
+
+## Runde 3: Ausbau
+
+Die Probe wurde mit drei Korrekturen freigegeben (Weitergabe des Zusammenführers: „weiter mit dem Feedback an die Sessions“).
+
+**Korrekturen.** König am Scheideweg etwa ein Fünftel kleiner und bei 4171, 1874 neben den Straßen (vorgeschlagen war 4180, 1868; dort lag er auf der Harad-Straße), das Haupt behält seine Größe und liegt links vom Thron. Baldor: kleinerer Schädel im Halbprofil, schmaler Augenschlitz unter dem Helmschatten, Nasen- und Wangenschutz. Quellhall: dunklere, dichtere Kronen und heller Boden davor.
+
+**Übrige Figuren.** Eulen neu (eine als dunkler Umriss auf der gebrochenen Mauer, eine im Flug), gespaltenes Horn als ein großes, entzweigeschlagenes Horn mit Silberbändern, Spange auf dunklem Grund und größer.
+
+**Dörfer und Orte.** Vier Anlagen für Gondor: Wehrhof mit Ringmauer, Weinberg, Straßendorf, Gehöft; an der Küste Fischerweiler auf Pfählen mit Netz und Trockengestell. Ethring: Steinbogenbrücke über den Ringló. Linhir: Trittstein-Furt mit Tortürmen, Ufermauer und Pfahlzaun. Harlond: Kaimauer, drei Speicher, Kran.
+
+**Westen (x unter 3750).** Zehn Entdeckungen in `data_west.js` und `draw_west.js`: Zug aus dem Anfalas und Hirluins Schar (beide Tag 158 bis 168), Bogenschützen, Küstenfeuer, Netzfischer, alte Wallburg, Wache der Drúedain, Quelle des Morthond, Hals von Tarlang, verbrannte Kate. Zwei Streu-Elemente: Ziegen und Strandgut.
+
+**Lesbarkeit.** Waldläufer auf hellem Grund, etwas größer. Westliche Figuren nach dem ersten Blick auf die Karte vergrößert, Hirluins Schar dunkler. Schieferdach-Weiler und Grabhügel auf der Karte angesehen.
+
+**Verworfen.** Flugeule mit gezackten Schwingen (sah nach Fledermaus aus), grüne Nebelscheiben an der Quelle, bunte Zielscheiben, Wallburg aus Einzelblöcken, Netz mit überstehenden Maschen, Dörfer als bloße Varianten einer Anlage.
+
+**Fehlschläge.** `soil` fehlte im Import von `scatter.js` (Schaukasten: 1 Fehler), behoben. Der erste Lauf von `tools/pruefen.py` fiel bei der Leistung durch (Zoomen max. 176 ms, Ziel 50 ms), der zweite bestand mit 20 ms; an den Python-Dateien ist nichts geändert.
+
+Stand: 59 Entdeckungen (Stufe 1 bis 4: 5 / 15 / 21 / 18; 47 Buch, 2 Film, 10 frei; 27 mit `days`), 10 Streu-Elemente.
+
+| Prüfung (Ausbau) | Ergebnis |
+|---|---|
+| Schaukasten | 0 Fehler, 3 Hinweise (die gewollten Klickflächen), Sichtbarkeit geprüft |
+| `tools/bereiche.py pruefen gondor` | 0 Probleme |
+| `tools/pruefen.py` | zweiter Lauf 5 von 5 bestanden |
+| Karte | Stellen im Westen, Scheideweg, Quellhall, Ethring, Linhir, Harlond, Eulen, Waldläufer bei 10× in Farbe; Küste in Nacht, Lamedon in Papier; eine neue Info-Karte angeklickt |
+| Nicht geprüft | Die Korrekturen nach dem Ausbau nicht erneut in Papier und Nacht auf der Karte; die meisten neuen Info-Karten nicht angeklickt; englische Karten, doppelte Pixeldichte; Baldor nicht erneut auf der Karte |
+
+Noch schwach: Die Wache der Drúedain wirkt gedrungen und fast niedlich. Der Zug aus dem Anfalas, die Schützen, Ziegen und Strandgut sind bei 10× nur wenige Pixel hoch. Im Hals von Tarlang stehen die zwei Schultern eher wie zwei Felsen. Die Fischerweiler gleichen sich stark. Die Flugeule liest sich von vorn auch als Falter.
+
+## Runde 4: Korrekturen
+
+Review zum Stand `2a63a70`, freigegeben mit Korrekturen; laut Zusammenführer hat der Nutzer der Weitergabe zugestimmt. Keine neuen Entdeckungen.
+
+- Drúedain-Wache: stehende, gedrungene Erwachsene mit breiten Schultern, schweren Gliedern, Augen im Schatten der Braue und Grasschurz statt hockender Figuren mit Maskenstreifen; der Wächterstein ist kantig, zerklüftet und bemoost.
+- Tarlangs Hals: Bergrücken aus `buildMassif` in der Form des Weißen Gebirges mit Sattel, Geröll und Gras am Fuß. Der Einschnitt sitzt auf der Küstenstraße (3723, 1857), der Weg der Zeichnung setzt sie fort. Stufe 2, weil er beim Einblenden sonst schon groß war.
+- Zug aus Anfalas, Hirluins Schar, Schützen: Bodenstreifen durch eine blasse, lückige Trittspur ersetzt, Figuren rund ein Drittel größer und dunkler.
+- Fischerdörfer: drei Grundrisse (Pfahlhäuser; Steinhäuser an der Kaimauer; Boote am Strand mit langen Netzen und einer Hütte unter einem umgedrehten Rumpf). Die 13 Küstendörfer sind einzeln zugeteilt (`COAST_SPOTS`), damit Nachbarn verschieden aussehen.
+- Fliegende Eule: breiter Kopf mit zweigeteiltem Schleier, Schnabel, runde Schwingen mit Schwungfedern, Fänge.
+- Ein englischer Satz geglättet (verbrannte Kate).
+
+| Prüfung (Runde 4) | Ergebnis |
+|---|---|
+| Schaukasten | 0 Fehler, 3 Hinweise (die gewollten Klickflächen), Sichtbarkeit geprüft |
+| `tools/bereiche.py pruefen gondor` | 0 Probleme |
+| `tools/pruefen.py` | 4 von 5: **Leistung nicht bestanden** (Schieben Mittel 12 bis 15 ms, Ziel 9). Python-Dateien unverändert; der Rechner war mit anderen Programmen ausgelastet (Last 8 bis 12). Bitte auf ruhigem Rechner wiederholen |
+| Karte in Papier und Nacht | neue und geänderte Stellen bei 10× angesehen |
+| Info-Karten | die zehn westlichen Entdeckungen, Eulen, Horn und Spange angeklickt, alle öffnen mit englischem Titel und Text |
+| Nicht geprüft | doppelte Pixeldichte; Ziegen in Nacht nicht sicher erkannt; die fünf Dorfgrundrisse nicht jeder einzeln an jedem Standort |
+
+Noch schwach: Auf der Karte sind die Drúedain neben ihrem Stein klein und ähnlich braun. In Nacht sind Zug, Schar, Schützen und die Boote am Strand dunkel. Tarlangs Hals ist deutlich niedriger als die Berge daneben. Die Quellenzeile der Info-Karten ist auch auf Englisch deutsch.
+
 ## Wünsche an das Gemeinsame
 
+- Die Info-Karte zeigt `source` nur in einer Sprache; ein `source_en` würde die englische Ansicht vervollständigen.
 - Streu-Elemente, die Bäume aus dem Export verdrängen dürfen (`clear` für `SCATTER`). Ohne das bleibt Isengarts Kahlschlag dünn.
 - Ein heller Nebel- oder Gischtton. `MIST` ist grünes Geisterlicht.
 - Die Sichtbarkeitsprüfung sollte die Leuchtfeuer-Berge als Verdeckung zählen.

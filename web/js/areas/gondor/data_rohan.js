@@ -19,7 +19,7 @@ export const ROHAN = [
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 2", draw: R.urukPyre,
   },
   {
-    id: "gondor-elbenbrosche", x: 3784, y: 1584, stage: 4, scale: 0.65, up: 3.5, down: 3, half: 14, flat: true, days: [157, 161],
+    id: "gondor-elbenbrosche", x: 3784, y: 1584, stage: 4, scale: 0.85, up: 4, down: 3, half: 14, flat: true, days: [157, 161],
     name_de: "Eine Spange im Gras", name_en: "A Brooch in the Grass",
     text_de: "Mitten in der Spur der Uruk-hai liegt eine Spange wie ein grünes Blatt. Ein Gefangener warf sie als Zeichen hin. Die Spur führt nach Nordwesten, zum Wald.",
     text_en: "In the middle of the Uruk trail lies a brooch like a green leaf. A captive dropped it as a sign. The trail runs north-west, towards the forest.",
@@ -68,7 +68,7 @@ export const ROHAN = [
     canon: "film", source: "Film „Die zwei Türme“", draw: R.freshBarrow,
   },
   {
-    id: "gondor-quellhall", x: 3644, y: 1568, stage: 3, scale: 0.75, up: 15, down: 4, half: 16, clear: true,
+    id: "gondor-quellhall", x: 3644, y: 1568, stage: 3, scale: 0.8, up: 15.5, down: 10, half: 18, clear: true,
     name_de: "Quellhall", name_en: "Wellinghall",
     text_de: "Baumbarts Haus: Stämme als Pfosten, Kronen als Dach, eine Quelle und große Krüge, die im Dunkeln leuchten. Von hier ziehen die Ents zum Isen und stauen ihn.",
     text_en: "Treebeard's house: trunks for posts, boughs for a roof, a spring and great jars that glow in the dark. From here the Ents march to dam the Isen.",
