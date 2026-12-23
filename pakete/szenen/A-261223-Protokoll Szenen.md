@@ -48,6 +48,14 @@ Gebaut: `eriador.js` (acht Zeichnungen, Hobbits und Pferde) und die Einträge. A
 
 Stand zum Auftrag: 9 von 12 neuen Szenen in Eriador, 1 von 12 östlich davon, 10 mit `days`, keine mit `canon: frei`, 1 von 5 `REDRAW`.
 
+### Nachbesserung Schritt 1
+
+Rückmeldung nach Ansicht in Farbe bei 10×: Figuren und Haus zu groß, mehrere Szenen standen neben ihrem Ort oder verdoppelten ihn. Geändert: Maßstab 0,4 (Mensch etwa 3 Daten-Pixel, Hobbit etwa 2, Lutz-Szene 0,44). Tom steht ohne eigenen Baum am vorhandenen Weidenmann, stumpfere Stiefel. Gildors Zug steht zwischen den Bäumen beim Hof Maggot mit zwei eigenen Eichen, drei verschiedene Haltungen. Aufbruch als dichte Gruppe aus neun mit Gandalf voran, Stab in der Hand, am Weg aus Bruchtal. Sarn-Furt unmittelbar am Ort. Krickloch mit niedrigem Haus, weiter vom Fluss. Maggot am Hof. Lutz an der Straße. Wetterspitze und Ritt zur Furt unverändert, sie sind noch im alten, größeren Maßstab.
+
+Regel für alle weiteren Szenen: ein gemeinsamer Maßstab für Menschen (1,8 bis 3 Daten-Pixel), Hauptfigur höchstens leicht größer; an vorhandenen Orten und Entdeckungen unmittelbar daneben, nichts verdoppeln; vor dem Eintragen die Umgebung bei 10× in Farbe ansehen.
+
+Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme, Schaukasten 0 Fehler, 1 gewollter Hinweis (Tom überschneidet den Weidenmann), alle sieben auf der Karte bei 10× in Farbe. Nicht geprüft: Papier, Nacht, Zoomstufen unter 10×, Anklicken. Schwach: Im kleinen Maßstab sind die Haltungen auf der Karte kaum zu lesen, vor allem beim Aufbruch und in Krickloch.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |

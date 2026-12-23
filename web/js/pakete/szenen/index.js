@@ -21,7 +21,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 9", draw: sarnGebirShot,
   },
   {
-    id: "szenen-krickloch", x: 3078, y: 1057, stage: 3, scale: 0.76, up: 16, down: 5, half: 19,
+    id: "szenen-krickloch", x: 3093, y: 1058, stage: 3, scale: 0.4, up: 10, down: 5, half: 14,
     clear: true, days: [6, 8],
     name_de: "Besuch in Krickloch", name_en: "Visitors at Crickhollow",
     text_de: "Im Morgengrauen pochen schwarze Gestalten an die grüne Tür. Dick Bolger, der das Haus hüten sollte, rennt hinten hinaus, um das Bockland zu wecken.",
@@ -29,7 +29,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 11", draw: E.crickhollow,
   },
   {
-    id: "szenen-maggot-reiter", x: 3071, y: 1105, stage: 3, scale: 0.84, up: 14, down: 5, half: 21,
+    id: "szenen-maggot-reiter", x: 3050, y: 1090.5, stage: 3, scale: 0.4, up: 12, down: 5, half: 20,
     clear: true, days: [2, 3],
     name_de: "Fragen am Hofweg", name_en: "Questions at the Farm Gate",
     text_de: "Ein Reiter beugt sich vom Pferd und fragt nach Beutlin. Bauer Maggot weist ihn mit der Forke vom Hof, seine Hunde stehen neben ihm.",
@@ -37,7 +37,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 4", draw: E.maggotRider,
   },
   {
-    id: "szenen-tom-weide", x: 3135, y: 1096, stage: 3, scale: 0.85, up: 15, down: 5, half: 17,
+    id: "szenen-tom-weide", x: 3117, y: 1091, stage: 3, scale: 0.4, up: 10, down: 5, half: 13,
     clear: true, days: [3, 4],
     name_de: "Tom kommt den Weg herab", name_en: "Tom Comes down the Path",
     text_de: "Der Alte Weidenmann hält einen Hobbit im Spalt fest, nur die Beine ragen heraus. Singend stapft Tom Bombadil heran, um dem Baum die Meinung zu sagen.",
@@ -45,7 +45,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 6", draw: E.tomAtTheWillow,
   },
   {
-    id: "szenen-lutz-pony", x: 3258, y: 1063, stage: 3, scale: 0.85, up: 13, down: 5, half: 19,
+    id: "szenen-lutz-pony", x: 3253, y: 1058, stage: 3, scale: 0.44, up: 10, down: 5, half: 18,
     clear: true, days: [7, 8],
     name_de: "Mit Lutz aus Bree hinaus", name_en: "Out of Bree with Bill",
     text_de: "Sam führt das magere Pony, das sie teuer bezahlen mussten, und nennt es Lutz. Sein früherer Herr lehnt an der Hecke und spottet ihnen nach.",
@@ -53,7 +53,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 11", draw: E.leavingBree,
   },
   {
-    id: "szenen-sarn-furt", x: 2986, y: 1185, stage: 3, scale: 0.85, up: 16, down: 5, half: 19,
+    id: "szenen-sarn-furt", place: "Sarn Ford", x: 3014, y: 1175, stage: 3, scale: 0.4, up: 12, down: 5, half: 15,
     clear: true, days: [0, 1],
     name_de: "Die Furt wird genommen", name_en: "The Ford Is Forced",
     text_de: "Bei Einbruch der Nacht treiben die Neun an der Sarn-Furt die Wachen der Waldläufer auseinander. Wer kann, weicht zurück, der Weg ins Auenland steht offen.",
@@ -61,7 +61,7 @@ export const DETAILS = [
     canon: "buch", source: "Nachrichten aus Mittelerde, Die Jagd nach dem Ring", draw: E.sarnFord,
   },
   {
-    id: "szenen-gildor-zug", x: 3019, y: 1070, stage: 3, scale: 0.9, up: 14, down: 5, half: 18,
+    id: "szenen-gildor-zug", x: 3043, y: 1074, stage: 3, scale: 0.4, up: 21, down: 5, half: 18,
     clear: true, days: [1, 2],
     name_de: "Lieder im Waldende", name_en: "Songs in the Woody End",
     text_de: "Elben aus dem Hause Finrods ziehen mit Laternen durch das Waldende. Ein Hobbit duckt sich ins Gebüsch und horcht, bis sie ihn beim Namen grüßen.",
@@ -77,7 +77,7 @@ export const DETAILS = [
     canon: "film", source: "Film: Die Gefährten", draw: E.arwenFlight,
   },
   {
-    id: "szenen-aufbruch-bruchtal", x: 3642, y: 1101, stage: 3, scale: 0.9, up: 14, down: 5, half: 20,
+    id: "szenen-aufbruch-bruchtal", x: 3639, y: 1098, stage: 3, scale: 0.4, up: 10, down: 5, half: 15,
     clear: true, days: [93, 95],
     name_de: "Nach Süden, in der Dämmerung", name_en: "Southward at Dusk",
     text_de: "Am Abend des 25. Dezember verlassen die Gefährten Bruchtal. Gandalf geht voran, Sam führt Lutz mit dem Gepäck. Keine Hörner, kein Geleit.",

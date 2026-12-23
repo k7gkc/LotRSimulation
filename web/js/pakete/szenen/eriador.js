@@ -45,29 +45,29 @@ function horse(p, x, y, k, s, coat, o = {}) {
   }
 }
 
-/** Drei Gestalten an der grünen Tür, ein Hobbit flieht hinten hinaus. */
+/** Zwei Schwarze an der grünen Tür eines niedrigen Hauses, ein Hobbit flieht hinten hinaus. */
 export function crickhollow(p) {
-  soil(p, 0, 0.6, 16, 3.4, T.HILL_D);
-  p.group(); // das Haus: niedrig, Strohdach
-  shape(p, 0, T.WHITE_D, rect(-6, -6, 8, 0), 0.28);
-  p.add(2, T.STONE, rect(3.6, -6, 8, 0));
-  shape(p, 3, T.THATCH_D, chaikin([[-7.4, -5.6], [-4.6, -10.4], [6.2, -10.4], [9.4, -5.6]], 1), 0.28);
-  p.add(5, T.THATCH, [[-6, -6.4], [-4.2, -9.6], [1.6, -9.6], [0.4, -6.4]]);
-  shape(p, 6, T.STONE, rect(4.6, -12.2, 6.4, -9.4), 0.2);
-  p.group(); // grüne Tür, ein Fenster mit Licht
-  shape(p, 0, T.DOOR, chaikin([[-2.6, 0], [-2.6, -3.4], [-1.2, -4.4], [0.2, -3.4], [0.2, 0]], 1), 0.22);
-  shape(p, 1, T.WINDOW, rect(2.2, -4, 4.4, -2), 0.2); line(p, 3, T.BARK_D, [[3.3, -4], [3.3, -2]], 0.2);
-  p.group(); p.add(0, T.GLOW, blob(3.3, -2.6, 3.6, 2.8, 14, p.rng, 0.2), GLOWING);
+  soil(p, 0, 0.6, 12, 2.6, T.HILL_D);
+  p.group(); // das Haus: niedrig, tief gezogenes Strohdach
+  shape(p, 0, T.WHITE_D, rect(-3.6, -4, 6.4, 0), 0.26);
+  p.add(2, T.STONE, rect(3.6, -4, 6.4, 0));
+  shape(p, 3, T.THATCH_D, chaikin([[-5, -3.4], [-2.8, -7.2], [5, -7.2], [7.6, -3.4]], 1), 0.26);
+  p.add(5, T.THATCH, [[-3.8, -4.2], [-2.4, -6.6], [2, -6.6], [1, -4.2]]);
+  shape(p, 6, T.STONE, rect(3.4, -8.6, 4.8, -6.6), 0.18);
+  p.group(); // runde grüne Tür, ein Fenster mit Licht
+  shape(p, 0, T.DOOR, oval(-1, -1.8, 1.7, 1.8, 12), 0.22);
+  shape(p, 1, T.WINDOW, oval(3.4, -2.2, 1, 1, 10), 0.18); line(p, 3, T.BARK_D, [[3.4, -3.2], [3.4, -1.2]], 0.18);
+  p.group(); p.add(0, T.GLOW, blob(3.4, -2, 2.6, 2, 12, p.rng, 0.2), GLOWING);
   // zwei Schwarze vor der Tür: einer pocht, einer wartet mit blankem Schwert
   p.group();
-  man(p, -5.6, 1.8, 1.02, walk(1, 1, 1.2, [[[-0.6, -4.2], [-0.2, -3]], [[2.6, -5.6], [3.4, -6.8]]]), { cloak: T.INK, leg: T.INK, hood: T.INK, rim: T.STONE_L, rimW: 1.6, flare: [1.8, -0.6] });
-  man(p, -10, 2.8, 0.96, walk(1, 1.1, 0.4, [[[-1.6, -4], [-2, -2.4]], [[1.8, -4], [2.4, -3.4]]]), { cloak: T.INK, leg: T.INK, hood: T.INK, rim: T.STONE_L, rimW: 1.6, flare: [1.8, -0.8] });
-  line(p, 9, T.INK, [[-7.6, -0.6], [-5.4, -4.6]], 0.46); line(p, 10, T.STONE_L, [[-7.6, -0.6], [-5.4, -4.6]], 0.24);
+  man(p, -5.4, 1.4, 1.02, walk(1, 1, 1.2, [[[-0.6, -4.2], [-0.2, -3]], [[2.2, -4.8], [3.4, -4.6]]]), { cloak: T.INK, leg: T.INK, hood: T.INK, rim: T.STONE_L, rimW: 1.6, flare: [1.8, -0.6] });
+  man(p, -9.2, 2.4, 1, walk(1, 1.1, 0.4, [[[-1.6, -4], [-2, -2.4]], [[1.8, -4], [2.4, -3.4]]]), { cloak: T.INK, leg: T.INK, hood: T.INK, rim: T.STONE_L, rimW: 1.6, flare: [1.8, -0.8] });
+  line(p, 9, T.INK, [[-6.8, -0.8], [-4.8, -4.4]], 0.46); line(p, 10, T.STONE_L, [[-6.8, -0.8], [-4.8, -4.4]], 0.24);
   // Dick Bolger rennt aus der Hintertür
   p.group();
-  hobbit(p, 12.6, 2.6, { feet: [[-2, -0.8], [2.2, 0]], knees: [[-1.6, -2.4], [1.6, -2]], hip: [-0.2, -3], neck: [1.2, -5.4], head: [1.9, -6.4], arms: [[[-0.8, -4.2], [-2.2, -3.6]], [[2.8, -4.8], [3.8, -6]]] }, { cloak: T.ROOF_R });
-  tracks(p, [[9, 1.4], [10.6, 2.4]], 1);
-  tufts(p, -2, 2.6, 14, 1.6);
+  hobbit(p, 10.4, 2, { feet: [[-2, -0.8], [2.2, 0]], knees: [[-1.6, -2.4], [1.6, -2]], hip: [-0.2, -3], neck: [1.2, -5.4], head: [1.9, -6.4], arms: [[[-0.8, -4.2], [-2.2, -3.6]], [[2.8, -4.8], [3.8, -6]]] }, { cloak: T.ROOF_R });
+  tracks(p, [[7, 0.8], [8.6, 1.8]], 1);
+  tufts(p, -1, 2.2, 10, 1.3);
 }
 
 /** Bauer Maggot mit Forke und Hunden gegen den Reiter auf dem Hofweg. */
@@ -76,7 +76,7 @@ export function maggotRider(p) {
   p.group(); // Zaunpfosten am Weg
   for (const x of [8.6, 11.4, 14.2]) limb(p, T.BARK_L, [[x, 1], [x, -3.6]], 0.5, 0.42);
   line(p, 2, T.BARK, [[8.6, -2.6], [14.2, -2.8]], 0.4);
-  p.group(); blackRider(p, -8.6, 1.8, 1.12, 1, { sword: [1.4, -4] });
+  p.group(); blackRider(p, -8.6, 1.8, 1, 1, { sword: [1.4, -4] });
   // zwei Hunde: geduckt, Zähne nach vorn
   const dog = (x, y, k) => {
     p.group();
@@ -88,30 +88,22 @@ export function maggotRider(p) {
   };
   dog(0.2, 3.2, 1.1); dog(2.8, 0.6, 0.95);
   p.group(); // Maggot: breitbeinig, die Forke quer vor sich
-  man(p, 6.4, 1.6, 1.1, walk(-1, 1.3, 0.5, [[[-0.4, -3.6], [1.8, -3.6]], [[2.2, -5], [2.6, -5.6]]]), { cloak: T.ROOF_B, leg: T.BARK_D, hair: T.STONE, rimW: 1.5 });
+  man(p, 6.4, 1.6, 1, walk(-1, 1.3, 0.5, [[[-0.4, -3.6], [1.8, -3.6]], [[2.2, -5], [2.6, -5.6]]]), { cloak: T.ROOF_B, leg: T.BARK_D, hair: T.STONE, rimW: 1.5 });
   line(p, 9, T.INK, [[1.4, 0], [7.4, -7.4]], 0.62); line(p, 10, T.BARK_L, [[1.4, 0], [7.4, -7.4]], 0.34);
   for (const d of [-0.7, 0, 0.7]) line(p, 11, T.INK, [[1.6 + d, -0.2 + d * 0.8], [0.4 + d, 1.4 + d * 0.8]], 0.3, 0.1);
   tufts(p, 0, 3.6, 13, 1.4);
 }
 
-/** Tom Bombadil stapft singend heran, aus der Weidenwurzel ragen zwei Hobbitbeine. */
+/** Tom Bombadil tritt an die Weide heran, aus ihrem Spalt ragen zwei Hobbitbeine. Die Weide zeichnet die Karte schon. */
 export function tomAtTheWillow(p) {
-  p.group(); // Wurzelstock der alten Weide mit Spalt
-  shape(p, 0, T.BARK, chaikin([[-12, 1.4], [-10.6, -3], [-11.6, -8], [-9, -11.4], [-6, -10.2], [-5, -6], [-4.4, -2.4], [-2, 1.6]], 1), 0.3);
-  p.add(2, T.BARK_D, [[-7.4, -10.6], [-6, -10.2], [-5, -6], [-4.4, -2.4], [-2, 1.6], [-6, 1.4], [-7, -4]]);
-  shape(p, 3, T.INK, [[-8.6, -1], [-7.6, -5.4], [-6.6, -1]], 0.14);
-  p.group(); // Weidenruten hängen über dem Ufer
-  for (const [x, y, ex, ey] of [[-9.6, -11, -15, -3], [-8.4, -11.4, -12, -2], [-7, -11, -3.6, -4.4], [-6.4, -10, -1.6, -7]]) line(p, 0, T.LEAF_M, chaikin([[x, y], [(x + ex) / 2, y - 1.6], [ex, ey]], 2, false), 0.55, 0.08);
-  p.group(); // Beine eines Hobbits, kopfüber festgeklemmt
-  limb(p, T.PINE_M, [[-7.6, -4], [-5.6, -5], [-4.2, -6.8]], 0.9, 0.5); limb(p, T.PINE_M, [[-7.4, -3.4], [-4.8, -3.4], [-3, -4.4]], 0.9, 0.5);
-  for (const [x, y] of [[-4, -7.1], [-2.7, -4.6]]) shape(p, 2, T.SAND, oval(x, y, 0.6, 0.4, 8), 0.12);
-  p.group(); // Tom: blauer Rock, gelbe Stiefel, hoher Hut mit Feder, ein Arm schwenkt
-  man(p, 6, 2, 1.28, walk(-1, 1.5, 1, [[[-2, -4.6], [-2.6, -2.8]], [[2.2, -6.2], [3, -8]]]), { cloak: T.ROOF_B, leg: T.GOLD, hat: T.ROOF_BD, beard: T.THATCH_D, rimW: 1.5, rim: T.WHITE_D });
-  line(p, 9, T.WHITE, chaikin([[5, -9.8], [5.8, -11.4], [7.4, -12]], 1), 0.6, 0.1);
-  for (const [x, y] of [[3.9, 2], [7.8, 2]]) shape(p, 2, T.GOLD, oval(x, y - 0.3, 1.1, 0.7, 8), 0.14);
-  p.group();
-  for (const [x, y, w] of [[-9, 3.4, 4], [-2, 4.2, 3.2], [4, 4.4, 4.2]]) line(p, 0, T.WATER, [[x - w / 2, y], [x, y - 0.4], [x + w / 2, y]], 0.55, 0.2);
-  tufts(p, -3, 2.2, 10, 1.2);
+  p.group(); // Beine, kopfüber im Spalt des vorhandenen Stamms
+  limb(p, T.THATCH, [[-11.6, -5], [-9.6, -6], [-8.6, -8.4]], 1.3, 0.7); limb(p, T.THATCH, [[-11.6, -4.2], [-8.4, -3.4], [-6.6, -5]], 1.3, 0.7);
+  for (const [x, y] of [[-8.4, -9], [-6, -5.2]]) shape(p, 2, T.SAND, oval(x, y, 1, 0.66, 8), 0.16);
+  p.group(); // Tom: dunkelblauer Rock, stumpfbraune Stiefel, Hut mit Feder; die Hand mahnend zum Stamm
+  man(p, 0, 1.4, 1.06, walk(-1, 1.1, 0.8, [[[2.2, -4.4], [2.2, -2.8]], [[-2.4, -5.2], [-4.4, -6]]]), { cloak: T.ROOF_BD, leg: T.BARK, hat: T.BARK_D, beard: T.THATCH_D, rimW: 1.5, rim: T.STONE_L });
+  line(p, 9, T.STONE_L, chaikin([[0.4, -7.6], [1.4, -9], [2.6, -9.4]], 1), 0.4, 0.1);
+  for (const x of [-1.4, 1.2]) shape(p, 2, T.THATCH_D, oval(x, 1.15, 0.8, 0.45, 8), 0.14);
+  tracks(p, [[9, 2.8], [5.4, 2], [2.6, 1.8]], 1);
 }
 
 /** Aufbruch aus Bree: Sam führt das Pony Lutz, Lutz Farning lehnt grinsend an seiner Hecke. */
@@ -129,38 +121,49 @@ export function leavingBree(p) {
   tufts(p, -3, 2.8, 14, 1.4);
 }
 
-/** Sarn-Furt bei Nacht: zwei Reiter brechen durch das Wasser, ein Waldläufer weicht mit blankem Schwert. */
+/** Sarn-Furt bei Nacht: zwei Reiter brechen durch, ein Waldläufer weicht mit blankem Schwert. */
 export function sarnFord(p) {
-  p.group(); // das seichte Wasser der Furt
-  for (const [x, y, w] of [[-12, 1.6, 6], [-4, 2.6, 5], [-9, -1.4, 4], [2, 1, 4], [-14, -2.6, 3]]) line(p, 0, T.WATER_L, [[x - w / 2, y], [x, y - 0.5], [x + w / 2, y]], 0.6, 0.2);
-  rubble(p, 0, 3, 3, 6);
-  p.group(); blackRider(p, -13.6, -1.8, 0.82, 1);
-  p.group(); blackRider(p, -5.6, 2.2, 1.04, 1, { rear: true, sword: [4.4, -7.8] });
+  p.group(); // aufspritzendes Wasser
+  for (const [x, y, w] of [[-9, 1.6, 5], [-3, 2.6, 4], [1, 1.2, 3]]) line(p, 0, T.WATER_L, [[x - w / 2, y], [x, y - 0.5], [x + w / 2, y]], 0.6, 0.2);
+  rubble(p, 0, 3, 3, 5);
+  p.group(); blackRider(p, -10.4, -0.8, 0.96, 1);
+  p.group(); blackRider(p, -3.6, 2, 1, 1, { rear: true, sword: [4.4, -7.8] });
   p.group();
-  for (let i = 0; i < 12; i++) p.add(0, T.FOAM, blob(-8 + p.rng() * 6, 1.4 + p.rng() * 1.6, 0.6, 0.34, 7, p.rng, 0.3));
+  for (let i = 0; i < 10; i++) p.add(0, T.FOAM, blob(-6 + p.rng() * 5, 1.4 + p.rng() * 1.4, 0.56, 0.32, 7, p.rng, 0.3));
   p.group(); // der Waldläufer: rücklings, Klinge hoch
-  man(p, 7, 2.4, 1.16, walk(-1, 1.5, -1.2, [[[2.4, -5.4], [3.4, -7]], [[-0.6, -4.2], [0.6, -3.4]]]), { cloak: T.PINE_D, leg: T.BARK_D, hood: T.PINE_M, rim: T.STONE_L, rimW: 1.6, flare: [-1.8, -0.8] });
-  line(p, 9, T.INK, [[3.2, -5.8], [-0.2, -10.2]], 0.62); line(p, 10, T.STONE_L, [[3.2, -5.8], [-0.2, -10.2]], 0.34);
-  tufts(p, 7, 3, 6, 1.4);
+  man(p, 7, 2.2, 1.04, walk(-1, 1.5, -1.2, [[[2.4, -5.4], [3.4, -7]], [[-0.6, -4.2], [0.6, -3.4]]]), { cloak: T.PINE_D, leg: T.BARK_D, hood: T.PINE_M, rim: T.STONE_L, rimW: 1.6, flare: [-1.8, -0.8] });
+  line(p, 9, T.INK, [[3.6, -5.2], [0.8, -8.8]], 0.6); line(p, 10, T.STONE_L, [[3.6, -5.2], [0.8, -8.8]], 0.32);
+  tufts(p, 7, 2.8, 5, 1.3);
 }
 
-/** Gildors Elben ziehen singend durch den Wald, ein Hobbit horcht hinter dem Busch. */
+/** Gildors Elben ziehen mit Laternen durch den Wald, ein Hobbit horcht hinter dem Busch. */
 export function gildorWalk(p) {
-  tracks(p, [[-17, 3], [-11, 2.2], [-6, 2.8]]);
-  p.group(); p.add(0, T.GLOW, blob(6.4, -6.4, 5, 4.4, 16, p.rng, 0.2), GLOWING);
-  const elf = (x, y, k, arms, o) => man(p, x, y, k, walk(1, 1.1, 0.5, arms), { cloak: T.ROCK_D, leg: T.BARK_D, hair: T.GOLD, rim: T.WHITE, rimW: 1.8, flare: [-1.9, -1], ...o });
-  p.group();
-  elf(-6.4, 1.2, 1.1, [[[-1.2, -4], [-1.2, -2.6]], [[1.4, -4], [1.6, -3]]], { cloak: T.TOWER_M, hair: T.BARK_D });
-  elf(-1.2, 2.4, 1.14, [[[-1.2, -4], [-1.2, -2.6]], [[1.4, -4], [1.6, -3]]], {});
-  elf(3.8, 1.4, 1.24, [[[-1.2, -4], [-1.2, -2.6]], [[2, -5.4], [2.8, -6.4]]], {}); // Gildor hebt die Laterne
-  p.group();
-  line(p, 0, T.INK, [[7.2, -6.6], [7.3, -5.4]], 0.2);
-  shape(p, 1, T.GOLD, [[6.6, -5.4], [8, -5.4], [7.8, -3.8], [6.8, -3.8]], 0.16); p.add(3, T.WHITE, oval(7.3, -4.6, 0.42, 0.52, 8));
+  // Waldrand: zwei Eichen hinter dem Zug, so groß wie die Bäume der Karte
+  for (const [x, y, r] of [[-8.5, -0.6, 5.4], [11.5, -1.4, 6.2]]) {
+    p.group();
+    limb(p, T.BARK_D, [[x, y], [x + 0.3, y - r * 1.3]], 1.6, 1.1);
+    shape(p, 2, T.LEAF_D, blob(x, y - r * 2.1, r, r * 0.95, 13, p.rng, 0.22), 0.3);
+    p.add(3, T.LEAF_M, blob(x - r * 0.25, y - r * 2.45, r * 0.55, r * 0.45, 10, p.rng, 0.3));
+  }
+  tracks(p, [[-13, 2.6], [-9, 1.8], [-5, 2.4]]);
+  p.group(); p.add(0, T.GLOW, blob(6, -6.6, 4.4, 3.8, 16, p.rng, 0.2), GLOWING); p.add(0, T.GLOW, blob(-7.4, -2.4, 2.8, 2.2, 12, p.rng, 0.2), GLOWING);
+  const lamp = (x, y) => {
+    p.group();
+    shape(p, 1, T.GOLD, [[x - 0.6, y], [x + 0.6, y], [x + 0.45, y + 1.4], [x - 0.45, y + 1.4]], 0.16); p.add(3, T.WHITE, oval(x, y + 0.7, 0.34, 0.44, 8));
+  };
+  const elf = { leg: T.BARK_D, rim: T.WHITE, rimW: 1.7 };
+  p.group(); // die erste wendet sich um, die Laterne tief
+  man(p, -5, 1, 0.98, walk(1, 0.7, -0.7, [[[-1.6, -3.8], [-2.4, -2.6]], [[1.2, -4], [1.2, -2.6]]]), { ...elf, cloak: T.TOWER_M, hair: T.BARK_D, flare: [1.4, -0.8] });
+  lamp(-7.4, -3);
+  p.group(); // die zweite singt, das Gesicht erhoben, die Hand offen
+  man(p, -0.6, 2.4, 1, { feet: [[-0.8, 0], [1, 0]], knees: [[-0.6, -1.6], [0.8, -1.7]], hip: [0, -3.1], neck: [-0.2, -5.7], head: [-0.5, -6.8], arms: [[[-1.4, -4.2], [-1.6, -2.8]], [[1.8, -4.4], [3, -5.2]]] }, { ...elf, cloak: T.ROCK_D, hair: T.GOLD, flare: [-1.6, -0.6] });
+  p.group(); // Gildor schreitet voran und hält die Laterne hoch
+  man(p, 3.4, 1.2, 1.06, walk(1, 1.4, 0.9, [[[-1.2, -4], [-1.6, -2.8]], [[1.8, -5.6], [2.4, -7]]]), { ...elf, cloak: T.PINE_D, hair: T.GOLD, flare: [-2.4, -1.4] });
+  lamp(6, -7);
   p.group(); // Frodo duckt sich
-  hobbit(p, 13.2, 2, { feet: [[-1, 0], [1.4, 0]], knees: [[-2, -1.2], [-0.2, -1.8]], hip: [0.4, -1.4], neck: [-0.4, -3.4], head: [-0.8, -4.3], arms: [[[-1.6, -2.4], [-2.4, -2.8]], [[0.6, -2], [-0.6, -1.4]]] });
+  hobbit(p, 10.4, 2, { feet: [[-1, 0], [1.4, 0]], knees: [[-2, -1.2], [-0.2, -1.8]], hip: [0.4, -1.4], neck: [-0.4, -3.4], head: [-0.8, -4.3], arms: [[[-1.6, -2.4], [-2.4, -2.8]], [[0.6, -2], [-0.6, -1.4]]] });
   p.group();
-  for (const [x, y, r] of [[11.6, 1.8, 2], [14.4, 2.4, 1.8], [12.8, 3, 1.6]]) shape(p, 0, T.LEAF_D, blob(x, y, r, r * 0.7, 10, p.rng, 0.35), 0.18);
-  tufts(p, -2, 3.4, 12, 1.2);
+  for (const [x, y, r] of [[9, 1.8, 1.7], [11.6, 2.3, 1.5], [10.2, 2.9, 1.3]]) shape(p, 0, T.LEAF_D, blob(x, y, r, r * 0.7, 10, p.rng, 0.35), 0.18);
 }
 
 /** Arwen jagt auf dem weißen Pferd zur Furt, Frodo im Arm, ein Reiter dicht hinter ihr. */
@@ -181,17 +184,27 @@ export function arwenFlight(p) {
   shape(p, 2, T.SAND, oval(9, -8, 0.66, 0.66, 8), 0.14); p.add(4, T.BARK_D, oval(9, -8.4, 0.72, 0.4, 8));
 }
 
-/** Aufbruch aus Bruchtal: Gandalf voran, dahinter Sam mit dem Pony, alle nach Süden. */
+/** Aufbruch aus Bruchtal: die Gefährten als dichte Gruppe, Gandalf voran, alle nach Südwesten. */
 export function fellowshipLeaves(p) {
-  tracks(p, [[19, 1.6], [12, 2.6], [6, 2]]);
-  p.group(); // Frodo zuletzt, er blickt zurück
-  hobbit(p, 12.6, 2.2, walk(-1, 1, 0.6, [[[1.6, -4], [2.2, -2.8]], [[-1.2, -4], [-1.4, -2.8]]]), { cloak: T.PINE_D });
-  p.group(); horse(p, 4.4, 1.6, 0.94, -1, T.BARK_L, { pack: true, mane: T.BARK_D });
-  p.group(); hobbit(p, -3, 2.8, walk(-1, 1.3, -0.8), { cloak: T.THATCH_D });
-  line(p, 9, T.INK, [[-2.2, 0.2], [1, -3.4]], 0.2);
-  p.group(); // Gandalf: gebeugt, der Stab greift weit aus
-  man(p, -10, 2, 1.3, walk(-1, 1.4, -1.4, [[[1.4, -4], [1.2, -2.6]], [[-2.2, -4.4], [-3.2, -4.8]]]), { cloak: T.STONE, leg: T.TOWER_D, hat: T.TOWER_M, beard: T.STONE_L, rimW: 1.5, rim: T.WHITE_D });
-  line(p, 9, T.INK, [[-15.2, 2], [-13.6, -9.4]], 0.66); line(p, 10, T.BARK_L, [[-15.2, 2], [-13.6, -9.4]], 0.36);
-  smoke(p, 15, -9, 0.3);
-  tufts(p, 0, 3.2, 15, 1.4);
+  tracks(p, [[14, -2], [9, 0.4], [5, 1.6]]);
+  const go = (lean, arms) => walk(-1, 1.1, -lean, arms);
+  p.group(); // hinten: Legolas mit Bogen, Boromir mit Rundschild
+  man(p, 9.4, 0.4, 1, go(0.6), { cloak: T.PINE_M, leg: T.BARK_D, hair: T.GOLD, rimW: 1.3 });
+  line(p, 9, T.INK, chaikin([[10.8, -7.8], [12.2, -4.6], [10.8, -1.6]], 2, false), 0.4, 0.3);
+  p.group(); man(p, 5.8, -0.2, 1.04, go(0.8), { cloak: T.ROOF_R, leg: T.BARK_D, hair: T.BARK_D, rimW: 1.3 });
+  shape(p, 8, T.STONE, oval(7, -3.6, 1.6, 1.8, 12), 0.2); p.add(9, T.GOLD, oval(7, -3.6, 0.5, 0.56, 8));
+  p.group(); horse(p, 2.6, 1.4, 0.9, -1, T.BARK_L, { pack: true, mane: T.BARK_D });
+  p.group(); // Gimli: breit, Bart, Axt über der Schulter
+  man(p, 7.4, 2.8, 0.76, go(0.6), { cloak: T.THATCH_D, leg: T.BARK_D, hood: T.STONE, beard: T.ROOF_R, rimW: 1.5 });
+  line(p, 9, T.BARK_D, [[6.6, 0], [9.4, -4.4]], 0.36); shape(p, 10, T.STONE_L, [[8.4, -3.6], [9.4, -5.4], [10.8, -3.8], [9.4, -3.4]], 0.14);
+  p.group(); // Aragorn
+  man(p, -3.8, 0.4, 1.02, go(1), { cloak: T.TOWER_D, leg: T.BARK_D, hair: T.INK, rimW: 1.4 });
+  line(p, 9, T.INK, [[-3.2, -2.4], [-0.8, -0.8]], 0.5); // Schwert an der Seite
+  p.group(); hobbit(p, -1, 2.6, go(0.8), { cloak: T.PINE_D });
+  p.group(); hobbit(p, 2, 3, go(1.2), { cloak: T.PINE_M });
+  p.group(); hobbit(p, 4.6, 3.4, go(0.6), { cloak: T.PINE_D });
+  p.group(); // Gandalf voran, der Stab in der vorderen Hand
+  man(p, -7.6, 1.8, 1.04, go(1.2, [[[1.2, -4], [1, -2.6]], [[-1.8, -4], [-2.8, -4.6]]]), { cloak: T.STONE, leg: T.TOWER_D, hat: T.TOWER_M, beard: T.STONE_L, rimW: 1.4, rim: T.WHITE_D });
+  line(p, 12, T.INK, [[-10.9, 1.9], [-10.3, -7.6]], 0.6); line(p, 13, T.BARK_L, [[-10.9, 1.9], [-10.3, -7.6]], 0.34);
+  p.add(14, T.SAND, oval(-10.5, -3, 0.34, 0.34, 7)); // Faust um den Stab
 }
