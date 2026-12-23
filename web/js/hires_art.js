@@ -715,11 +715,16 @@ function buildBaradDur(sink, rng) {
   acc.add(13, TONE.INK, [T(-3, -8), T(-3, -17), T(0, -20), T(3, -17), T(3, -8)]);
 }
 
+/** (px, py) ist der Gipfel mit dem Feuer. Zwei Rücken binden den Berg an das Gebirge, keiner reicht bis ans Feuer. */
 function buildBeaconPeak(acc, px, py, rng) {
-  buildMassif(acc, 0, { form: "beacon" }, { px, baseY: py + 26, hw: 16, H: 24.5 }, rng);
-  acc.add(20, TONE.INK, grow([[px - 3.2, py + 2.4], [px - 1.6, py - 1.2], [px + 1.6, py - 1.2], [px + 3.2, py + 2.4]], 0.5));
-  acc.add(21, TONE.CAIRN, [[px - 3.2, py + 2.4], [px - 1.6, py - 1.2], [px + 1.6, py - 1.2], [px + 3.2, py + 2.4]]);
-  acc.add(21, TONE.ROCK_D, [[px + 0.2, py - 1.2], [px + 1.6, py - 1.2], [px + 3.2, py + 2.4], [px + 0.2, py + 2.4]]);
+  const foot = py + 26, s = rng() < 0.5 ? -1 : 1, any = (a, b) => a + rng() * (b - a);
+  buildMassif(acc, 0, { form: "shoulder" }, { px: px + s * any(12, 16), baseY: foot - 2.5, hw: any(12, 15), H: any(14, 17) }, rng);
+  buildMassif(acc, 10, { form: "beacon" }, { px, baseY: foot, hw: any(17, 21), H: 24.5 }, rng);
+  buildMassif(acc, 20, { form: "shoulder" }, { px: px - s * any(9, 13), baseY: foot + 2.5, hw: any(9, 12), H: any(8, 11) }, rng);
+  const cairn = [[px - 2.8, py + 2.6], [px - 1.5, py - 1], [px + 1.5, py - 1], [px + 2.8, py + 2.6]];
+  acc.add(30, TONE.INK, grow(cairn, 0.45));
+  acc.add(31, TONE.CAIRN, cairn);
+  acc.add(31, TONE.ROCK_D, [[px + 0.2, py - 1], cairn[2], cairn[3], [px + 0.2, py + 2.6]]);
 }
 
 /** Statische Barad-dûr-Features (eigene Ebene sym-barad-dur, Sichtbarkeit wird zeitabhängig umgeschaltet). */

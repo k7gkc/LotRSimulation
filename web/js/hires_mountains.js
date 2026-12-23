@@ -134,13 +134,22 @@ export const FORMS = Object.freeze({
     crests: [[[-1, 0], [-0.6, 0.4], [-0.3, 0.7], [0, 1], [0.24, 0.72], [0.5, 0.5], [0.76, 0.2], [1, 0]]],
     jag: 0.03, zig: 0.05, marks: ["ribs"], side: 0, hatch: 1,
   },
-  // Leuchtfeuer-Hügel von Anórien: einzelner, begehbarer Gipfel mit Matten
+  // Leuchtfeuer von Gondor: Vorberge des Weißen Gebirges, eine Flanke steil, eine mit Schultern, oben frei für das Feuer
   beacon: {
     crests: [
-      [[-1, 0], [-0.7, 0.26], [-0.46, 0.5], [-0.3, 0.56], [-0.12, 0.96], [0.1, 1], [0.26, 0.7], [0.48, 0.52], [0.72, 0.22], [1, 0]],
-      [[-1, 0], [-0.66, 0.3], [-0.36, 0.66], [-0.12, 0.97], [0.1, 1], [0.34, 0.62], [0.56, 0.5], [0.78, 0.2], [1, 0]],
+      [[-1, 0], [-0.78, 0.16], [-0.58, 0.42], [-0.45, 0.4], [-0.26, 0.74], [-0.05, 1], [0.06, 0.98], [0.2, 0.7], [0.33, 0.6], [0.55, 0.2], [1, 0]],
+      [[-1, 0], [-0.62, 0.26], [-0.38, 0.62], [-0.27, 0.6], [-0.05, 0.99], [0.06, 1], [0.24, 0.64], [0.4, 0.46], [0.52, 0.5], [0.74, 0.17], [1, 0]],
+      [[-1, 0], [-0.7, 0.34], [-0.56, 0.36], [-0.34, 0.55], [-0.18, 0.84], [-0.04, 1], [0.06, 0.97], [0.3, 0.56], [0.62, 0.3], [1, 0]],
     ],
-    zig: 0.05, meadow: 0.36, marks: ["ribs", "wood"], side: 0, hatch: 1,
+    jag: 0.03, zig: 0.07, meadow: 0.34, marks: ["planes", "ribs", "wood"], side: 0, hatch: 0,
+  },
+  // Rücken, mit denen ein Leuchtfeuer-Berg ins Gebirge ausläuft
+  shoulder: {
+    crests: [
+      [[-1, 0], [-0.6, 0.44], [-0.36, 0.7], [-0.2, 0.66], [0.04, 1], [0.3, 0.62], [0.6, 0.36], [1, 0]],
+      [[-1, 0], [-0.66, 0.3], [-0.3, 0.86], [-0.12, 1], [0.16, 0.74], [0.34, 0.78], [0.66, 0.3], [1, 0]],
+    ],
+    jag: 0.03, zig: 0.06, meadow: 0.4, marks: ["ribs"], side: 0, hatch: 0,
   },
   // Caradhras: ein einzelnes, grausames Horn, rot unter dem Schnee
   redhorn: {

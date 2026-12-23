@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.20.1 (2026-12-23) Leuchtfeuer wieder am Weißen Gebirge
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Leuchtfeuer stehen als einzelne Berge vor dem Gebirge, das sieht falsch aus. Sie sollen wieder zum Gebirge gehören.
+- **Warum:** In v2.7.0 rückten sie nach Norden in die Ebene, seit v2.20.0 waren sie dazu gleichförmige Kegel.
+- **Änderung:**
+  - `atmosphaere.json`, `city_icons.py`: alle sieben Leuchtfeuer an den Nordrand des Weißen Gebirges gesetzt. Gilt für Web-Karte und Pygame.
+  - `web/js/hires_mountains.js`, `web/js/hires_art.js`: unregelmäßige Vorberge mit Schultern und zwei Rücken, die ins Gebirge auslaufen. Der Gipfel mit dem Feuer bleibt frei.
+  - Neu `tools/leuchtfeuer_setzen.py`: überträgt die Lage in die vorhandenen Kartendaten. Wer eine eigene `.mapcache/` hat, ruft es einmal auf.
+- **Geprüft:** in Farbe bei 1,8×, 3×, 6× und 10×, in Papier und Nacht bei 8×, mit brennenden Feuern. In den Kartendaten haben sich nur die sieben Leuchtfeuer geändert. `tools/pruefen.py` 5/5.
+- **Offen:** Die Schrift verdeckt den Steinhaufen auf dem Gipfel. Die Bereichsordner haben die neue Lage schon, weil sie die Kartendaten teilen, die neue Form aber erst nach dem Übernehmen. Im Bereich Gondor steht das Grab des Halifirien jetzt weiter vom Berg entfernt.
+
+---
+
 ## v2.20.0 (2026-12-23) Bergorte passen zu ihren Gebirgen, Gebirge greifen ineinander
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
