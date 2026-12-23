@@ -41,6 +41,18 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.27.0 (2026-12-23) Alle vier Bereiche zusammengeführt
+
+- **Gebaut von:** Gemini Helium (Antigravity), Grok 4.7 (Grok Build), Claude Sonnet 5.6 (Claude Code), Claude Opus 5.6 (Claude Code). Eriador von Helium, Nebelgebirge und Rhovanion von Grok, Rohan und Gondor von Sonnet, Mordor, Rhûn und Harad von Opus. Durchsicht, Zusammenführung und die Korrekturen unten: Claude Opus 5.6.
+- **Wunsch des Nutzers:** Rhovanion durchsehen, dann alle vier Bereiche zusammenführen. Elemente sollen nicht mehr an falschen Stellen liegen.
+- **Änderung:**
+  - Aus den Bereichen: Die Karte hat jetzt 179 Entdeckungen (Eriador 52, Rhovanion 40, Gondor 59, Mordor 28), eigene Dörfer je Gegend und viele neu gezeichnete Motive. Einzelheiten stehen in den Protokollen unter `bereiche/`.
+  - `web/js/areas/rhovanion/details.js`: „Höhle am Pass“ und „Verlassener Stollen“ vom Flachland und aus dem Düsterwald an den Rand ihrer Gebirge gerückt.
+  - `web/js/hires_stamps.js`: Dörfer bekommen mehr verschiedene Bilder, und Nachbardörfer nehmen möglichst nicht dasselbe. Um Umbar teilten sich vorher neun Dörfer zwei Bilder.
+  - `web/js/areas/eriador/details.js`, `web/js/areas/README.md`: Trollhöhle mit `off_mountain` als richtig gelegen markiert, Feld beschrieben.
+- **Geprüft:** Zusammenführung ohne Konflikte. Schaukasten aller vier Bereiche ohne Fehler. Karte in den drei Stilen an einzelnen Stellen angesehen. Alle fünf Tests bestanden (`leistung.py`: Schieben im Mittel 8,64 ms). Ladezeit in Safari auf dem Mac mit den zusätzlichen Dorfbildern unverändert.
+- **Offen:** In Rhovanion sind Hütten, Stollen und Karren schlicht, Elbenboote und Elbenfeuer auf der Karte klein, die weißen Steine halb von einem Mallorn verdeckt. In Mordor fehlen 12 geplante Entdeckungen, die Morgulblumen erkennt man kaum. In Gondor sind Tarlangs Hals und die Drúedain klein. Das Ufer des Anduin im Nindalf ist noch unterbrochen.
+
 ## v2.26.0 (2026-12-23) Film-Modus
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

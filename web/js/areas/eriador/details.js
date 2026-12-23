@@ -1744,7 +1744,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 2", draw: placeAnchor,
   },
   {
-    id: "eriador-trollhoehle", x: 3558, y: 1022, stage: 3, scale: 0.54, up: 9, down: 2.5, half: 9.5, clear: true,
+    id: "eriador-trollhoehle", x: 3558, y: 1022, off_mountain: true, stage: 3, scale: 0.54, up: 9, down: 2.5, half: 9.5, clear: true,
     name_de: "Die Trollhöhle", name_en: "The Trolls' Cave",
     text_de: "Hinter einer schweren Steintür im Fels versteckten die drei Steintrolle einst ihren Kessel und geraubte Schätze aus dem Norden.",
     text_en: "Behind a heavy stone door in the cliff the three stone trolls once hid their cauldron and stolen northern treasure.",

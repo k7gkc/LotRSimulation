@@ -11,6 +11,7 @@ import { mulberry32, TONE } from "./hires_art.js";
 
 const MAX_LOOKS = 36;
 const PER_LOOK = 6;       // so viele Objekte teilen sich mindestens ein Bild
+const PER_VILLAGE = 2;    // Dörfer fallen einzeln auf, sie bekommen mehr Bilder
 const SIZE_STEPS = 3;     // Vertreter je Größe, damit Striche beim Vergrößern nicht dick werden
 /** Bildpunkte je Karteneinheit: fein für Stufe 5 und 6, grob darunter (dort würde Feines flimmern). */
 export const RATIOS = Object.freeze({ "": 2, "~s": 0.9 });
@@ -28,12 +29,13 @@ export function chooseLooks(objects, group) {
   }
   const looks = [];
   for (const [key, list] of groups) {
+    const village = list[0].sprite.startsWith("village_");
     list.sort((a, b) => a.scale - b.scale || a.x - b.x);
     const rng = mulberry32(list.length * 7919 + key.length);
     const steps = list.length > 60 ? SIZE_STEPS : 1;
     for (let s = 0; s < steps; s++) {
       const part = list.slice(Math.floor((s * list.length) / steps), Math.floor(((s + 1) * list.length) / steps));
-      const n = Math.max(1, Math.min(Math.ceil(MAX_LOOKS / steps), Math.ceil(part.length / PER_LOOK)));
+      const n = Math.max(1, Math.min(Math.ceil(MAX_LOOKS / steps), Math.ceil(part.length / (village ? PER_VILLAGE : PER_LOOK))));
       const chosen = [];
       for (let i = 0; i < n; i++) {
         const rep = part[Math.min(part.length - 1, Math.floor(((i + rng()) * part.length) / n))];
@@ -43,6 +45,7 @@ export function chooseLooks(objects, group) {
       let last = -1;
       for (const o of part) {
         if (o.lookId) { o.look = o; continue; }
+        if (village) { o.look = farthest(chosen, part, o); continue; }
         let i = Math.floor(rng() * n);
         if (i === last) i = (i + 1) % n;
         last = i;
@@ -51,6 +54,16 @@ export function chooseLooks(objects, group) {
     }
   }
   return looks;
+}
+
+/** Das Bild, dessen nächstes Vorkommen am weitesten weg ist. So sehen Nachbardörfer verschieden aus. */
+function farthest(chosen, part, o) {
+  const near = new Map(chosen.map((c) => [c, Infinity]));
+  for (const q of part) if (q.look || q.lookId) {
+    const look = q.look || q;
+    near.set(look, Math.min(near.get(look) ?? Infinity, Math.hypot(q.x - o.x, q.y - o.y)));
+  }
+  return chosen.reduce((a, b) => (near.get(b) > near.get(a) ? b : a));
 }
 
 function trace(ctx, ring) {

@@ -912,7 +912,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 5", draw: brokenTower,
   },
   {
-    id: "rhovanion-passhoehle", x: 3888, y: 1032, stage: 2, scale: 1.01, up: 7, down: 1, half: 7, clear: true,
+    id: "rhovanion-passhoehle", x: 3873, y: 1032, stage: 2, scale: 1.01, up: 7, down: 1, half: 7, clear: true,
     name_de: "Höhle am Pass", name_en: "Cave on the pass",
     text_de: "In einer trockenen Höhle suchte Thorins Schar Schutz vor dem Gewitter. In der Nacht öffnete sich ein Spalt, und Orks drangen ein.",
     text_en: "Thorin’s company sheltered from the storm in a dry cave. In the night a crack opened and goblins came in.",
@@ -1109,7 +1109,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 14", draw: dragonBones,
   },
   {
-    id: "rhovanion-grauer-stollen", x: 4192, y: 792, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
+    id: "rhovanion-grauer-stollen", x: 4190, y: 758, stage: 2, scale: 0.93, up: 5, down: 1, half: 5, clear: true,
     name_de: "Verlassener Stollen", name_en: "Deserted adit",
     text_de: "In den Grauen Bergen bauten Zwerge. Der offene Stollen hier ist frei ergänzt, die alten Hallen nennt der Anhang.",
     text_en: "Dwarves worked in the Grey Mountains. The open adit here is freely added; the appendix names the old halls.",
