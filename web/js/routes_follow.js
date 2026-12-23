@@ -7,6 +7,7 @@
 import { bus, appState, EV } from "./bus.js";
 import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { currentEvent } from "./timeline.js";
+import { filmScene } from "./film_scenes.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
@@ -548,10 +549,16 @@ function prepareWorld(world) {
 /*                       Follow-Along Ziel-Auflösung                          */
 /* -------------------------------------------------------------------------- */
 
+/** Gewähltes Ziel, im Film-Modus die Gruppe der laufenden Szene. */
+function followKey(minute) {
+  const target = appState.followTarget || "auto";
+  return target === "film" ? filmScene(minute)?.who || "auto" : target;
+}
+
 function resolveFollowTrackName(day, minute) {
   const world = appState.world;
   if (!world || preparedTracks.length === 0) return null;
-  const target = appState.followTarget || "auto";
+  const target = followKey(minute);
 
   if (target === "auto") {
     if (isPrologueMinute(minute, world)) return null;
@@ -563,7 +570,7 @@ function resolveFollowTrackName(day, minute) {
     return tr ? tr.name : null;
   }
 
-  if (target.startsWith("other:")) return null;
+  if (/^(other|place):/.test(target)) return null;
   const tr = preparedTracks.find((x) => x.name === target);
   return tr ? tr.name : null;
 }
@@ -571,7 +578,12 @@ function resolveFollowTrackName(day, minute) {
 function resolveFollowTarget(day, minute) {
   const world = appState.world;
   if (!world) return null;
-  const target = appState.followTarget || "auto";
+  const target = followKey(minute);
+
+  if (target.startsWith("place:")) {
+    const at = world.locations?.[target.slice(6)];
+    return at ? { lngLat: dataToLngLat(Number(at[0]), Number(at[1])), trackName: null } : null;
+  }
 
   if (target === "auto") {
     if (isPrologueMinute(minute, world)) {
@@ -1285,6 +1297,8 @@ function stopFollowLoop() {
   }
 }
 
+let easedKey = ""; // Gruppe, zu der die Kamera zuletzt gefahren ist
+
 function easeToFollowTarget() {
   if (!boundMap || !appState.followActive) return;
   const target = resolveFollowTarget(Number(appState.day) || 0, Number(appState.minute) || 0);
@@ -1293,20 +1307,23 @@ function easeToFollowTarget() {
   const container = boundMap.getContainer?.();
   const viewW = container?.clientWidth || 1126;
   const curZ = boundMap.getZoom();
-  const thresholdZ = karteZoomToMapZoom(1.65, viewW);
-  const autoZ = karteZoomToMapZoom(2.0, viewW);
+  const film = appState.followTarget === "film";
+  const thresholdZ = karteZoomToMapZoom(film ? 2.4 : 1.65, viewW);
+  const autoZ = karteZoomToMapZoom(film ? 3.0 : 2.0, viewW);
+  const duration = film ? 1300 : 650;
+  easedKey = followKey(Number(appState.minute) || 0);
   const nextZ = curZ < thresholdZ ? autoZ : curZ;
 
   stopFollowLoop();
   isEaseActive = true;
-  easeEndTs = performance.now() + 700;
+  easeEndTs = performance.now() + duration + 50;
 
   withProgrammaticMove(() => {
     boundMap.easeTo({
       center: target.lngLat,
       zoom: nextZ,
-      duration: 650,
-      easing: (u) => 1 - Math.pow(1 - u, 3),
+      duration,
+      easing: film ? (u) => u * u * (3 - 2 * u) : (u) => 1 - Math.pow(1 - u, 3),
     });
   });
 
@@ -1329,6 +1346,12 @@ function followTick(ts) {
       return;
     }
     isEaseActive = false;
+  }
+
+  // Film-Modus: neue Gruppe im Bild, mit einer weichen Fahrt hinüber
+  if (appState.followTarget === "film" && followKey(Number(appState.minute) || 0) !== easedKey) {
+    easeToFollowTarget();
+    return;
   }
 
   // Laufende Zoom-Easings (+/−) oder Pinch-to-Zoom niemals durch jumpTo abbrechen

@@ -219,6 +219,14 @@
       </div>
     </aside>
 
+    <!-- Film-Modus: wer gerade im Bild ist -->
+    <div id="film-chip" class="hidden">
+      <button type="button" id="film-prev" class="mini-icon-btn">‹</button>
+      <span id="film-dot" aria-hidden="true"></span>
+      <span class="film-text"><b id="film-who"></b><span id="film-what"></span></span>
+      <button type="button" id="film-next" class="mini-icon-btn">›</button>
+    </div>
+
     <!-- Untere Film-Zeitleiste -->
     <footer id="timeline-bar">
       <div class="tl-transport">
@@ -247,6 +255,7 @@
           <span id="tl-timecode">0:00:00 / 11:23:00</span>
         </div>
         <div class="tl-speed-row">
+          <button type="button" id="btn-film" class="tl-speed-btn" aria-pressed="false">Film-Modus</button>
           <span id="tl-speed-lbl">Tempo</span>
           <div id="tl-speeds" role="group" aria-label="Geschwindigkeit"></div>
         </div>

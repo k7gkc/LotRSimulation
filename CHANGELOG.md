@@ -41,6 +41,19 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.26.0 (2026-12-23) Film-Modus
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Ein Modus, in dem die Kamera während des Films immer den Figuren folgt, die gerade zu sehen sind, und mit umschaltet, wenn der Film zur nächsten Gruppe wechselt.
+- **Warum:** „Auto (Handlung)“ kennt nur die 24 Ereignisse der Zeitleiste und folgt über lange Strecken einer einzigen Gruppe.
+- **Änderung:**
+  - `web/js/film_scenes.js` (neu): 100 Szenen der Extended Editions mit der Gruppe oder dem Ort im Bild, eigene Kurztitel in Deutsch und Englisch. Im Zeitraffer bleibt die Kamera mindestens vier Sekunden bei einer Gruppe.
+  - `web/js/routes_follow.js`: neues Ziel `film`, weiche Fahrt zur nächsten Gruppe, folgt auch festen Orten wie Isengart oder Bruchtal.
+  - `web/js/timeline.js`: Taste „Film-Modus“ (auch K), Tempo „1×“ in Echtzeit, um die Karte neben dem Film laufen zu lassen.
+  - `web/js/hud.js`, `web/js/i18n.js`, `web/index.html`, `web/css/hud.css`: Anzeige, wer gerade im Bild ist, mit Tasten zum vorigen und nächsten Gruppenwechsel. Der Bildschirm bleibt wach, solange der Film-Modus läuft.
+- **Geprüft:** Alle 94 Gruppenwechsel angesprungen, jeder hat ein Ziel und einen Namen. „1×“ läuft mit Faktor 1,00. Wechsel bei 120×, Wegziehen und Wiedereinschalten, „Nur Karte“ und iPad-Größe im Browser angesehen. Alle fünf Tests bestanden, auch `leistung.py` (Schieben im Mittel 8,16 ms). Nicht neben dem echten Film geprüft, Bildschirm-Wachhalten nicht auf dem iPad geprüft.
+- **Offen:** Die Szenenzeiten stammen aus dem Gedächtnis und sind nur auf einige Minuten genau. Der Tag auf der Karte läuft weiter nach den 24 Ereignissen, deshalb steht eine Gruppe manchmal noch nicht an dem Ort, den die Szene zeigt.
+
 ## v2.25.0 (2026-12-23) Schnell auf dem iPad, Carn Dûm im Gebirge, Prüfung der Lagen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

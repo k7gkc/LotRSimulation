@@ -4,9 +4,10 @@
  */
 
 import { bus, appState, EV } from "./bus.js";
+import { cutScene, switchMinute } from "./film_scenes.js";
 import { t, dayToDateStr, isPrologueMinute, formatTimecode, FILM_COLORS, STYLE_ORDER, pickLocalized } from "./i18n.js";
 
-export const SPEED_PRESETS = Object.freeze([120, 240, 480, 960]);
+export const SPEED_PRESETS = Object.freeze([1, 120, 240, 480, 960]);
 const SHOW_SPEED = 960; // ganze Trilogie in unter einer Minute, die Taste heißt „Show“
 const LIVELY = 0.25;  // Tage je Filmminute, ab denen auf der Karte genug passiert
 const MAX_PACE = 4;   // so viel schneller laufen Strecken, in denen sie fast stillsteht
@@ -182,6 +183,21 @@ export function stepEvent(delta) {
   setMinute(target, "event", true);
 }
 
+/** Film-Modus: Die Kamera folgt der Gruppe, die gerade im Bild ist (film_scenes.js). */
+export function toggleFilmMode() {
+  const on = !(appState.followActive && appState.followTarget === "film");
+  cutScene();
+  appState.followTarget = on ? "film" : "auto";
+  appState.followActive = on;
+  bus.emit(EV.FOLLOW_CHANGE, { active: on, target: appState.followTarget, reason: "film" });
+  if (on && !appState.playing) togglePlay(true);
+}
+
+export function jumpToGroup(direction) {
+  cutScene();
+  setMinute(switchMinute(direction), "event");
+}
+
 export function jumpToFilm(filmIndex) {
   const films = appState.world?.films;
   if (!films || filmIndex < 0 || filmIndex >= films.length) return;
@@ -208,12 +224,13 @@ function playbackLoop(ts) {
   rafId = null;
   if (!appState.playing) return;
 
-  const dt = Math.min(MAX_FRAME, Math.max(0.001, (ts - lastTs) / 1000));
+  const live = appState.speed <= 1; // Echtzeit neben dem Film: nichts überspringen, auch nicht nach einer Pause im Hintergrund
+  const dt = Math.min(live ? Infinity : MAX_FRAME, Math.max(0.001, (ts - lastTs) / 1000));
   lastTs = ts;
 
   if (appState.world && !scrubbing) {
     const maxMin = totalRuntime();
-    pace += (paceAt(appState.minute) - pace) * Math.min(1, dt * 3); // ohne Sprung in die nächste Strecke
+    pace = live ? 1 : pace + (paceAt(appState.minute) - pace) * Math.min(1, dt * 3); // ohne Sprung in die nächste Strecke
     let next = appState.minute + (appState.speed / 60.0) * pace * dt;
     let reachedEnd = false;
     if (next >= maxMin) {
@@ -332,6 +349,7 @@ function renderSpeedButtons() {
     btn.dataset.speed = String(spd);
     btn.textContent = spd === SHOW_SPEED ? "Show" : `${spd}×`;
     if (spd === SHOW_SPEED) btn.title = `${spd}×`;
+    if (spd === 1) btn.title = t("speed_live", appState.lang);
     btn.setAttribute("aria-pressed", String(Math.abs(appState.speed - spd) < 0.5));
     btn.addEventListener("click", () => setSpeed(spd));
     wrap.appendChild(btn);
@@ -487,6 +505,8 @@ function wireKeyboard() {
     } else if (lower === "f") {
       appState.followActive = !appState.followActive;
       bus.emit(EV.FOLLOW_CHANGE, { active: appState.followActive, target: appState.followTarget, reason: "shortcut" });
+    } else if (lower === "k") {
+      toggleFilmMode();
     } else if (lower === "l") {
       appState.lang = appState.lang === "de" ? "en" : "de";
       bus.emit(EV.LANG_CHANGE, { lang: appState.lang });
@@ -526,6 +546,10 @@ export function initTimeline() {
   document.getElementById("btn-play")?.addEventListener("click", () => togglePlay());
   document.getElementById("btn-prev-event")?.addEventListener("click", () => stepEvent(-1));
   document.getElementById("btn-next-event")?.addEventListener("click", () => stepEvent(1));
+
+  document.getElementById("btn-film")?.addEventListener("click", toggleFilmMode);
+  document.getElementById("film-prev")?.addEventListener("click", () => jumpToGroup(-1));
+  document.getElementById("film-next")?.addEventListener("click", () => jumpToGroup(1));
 
   renderSpeedButtons();
   wireScrubbing();

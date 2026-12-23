@@ -6,6 +6,7 @@
 import { bus, appState, EV } from "./bus.js";
 import { cssPxPerDataUnit } from "./proj.js";
 import { TOKEN_OF, tokenOf, tokenSvg } from "./map_tokens.js";
+import { filmScene } from "./film_scenes.js";
 import { currentEvent, splitMinute, stepEvent } from "./timeline.js";
 import {
   t,
@@ -109,13 +110,16 @@ function followTargetList() {
   if (!world) return ["auto"];
   const tracks = (world.tracks || []).map((tr) => tr.name);
   const others = (world.other_paths?.paths || []).map((p) => `other:${p.id}`);
-  return ["auto", ...tracks, ...others];
+  return ["auto", "film", ...tracks, ...others];
 }
+
+const PLACE_NAMES = { Lothlorien: "Lothlórien" };
 
 function resolveFollowMeta(day, minute) {
   const world = appState.world;
   const lang = appState.lang;
-  const target = appState.followTarget || "auto";
+  const scene = appState.followTarget === "film" ? filmScene(minute) : null;
+  const target = appState.followTarget === "film" ? scene?.who || "auto" : appState.followTarget || "auto";
 
   if (!world) {
     return { label: t("follow_auto", lang), color: [214, 178, 103], trackName: null };
@@ -145,6 +149,11 @@ function resolveFollowMeta(day, minute) {
       : { label: t("follow_auto", lang), color: [204, 162, 82], trackName: null };
   }
 
+  if (target.startsWith("place:")) {
+    const key = target.slice(6), city = (world.cities || []).find((c) => c.name_en === key || c.name_en === PLACE_NAMES[key]);
+    return { label: city ? (lang === "en" ? city.name_en : city.name_de) : key, color: [204, 162, 82], trackName: null };
+  }
+
   if (target.startsWith("other:")) {
     const pid = target.slice(6);
     const p = (world.other_paths?.paths || []).find((x) => x.id === pid);
@@ -160,6 +169,38 @@ function resolveFollowMeta(day, minute) {
   }
 
   return { label: t("follow_auto", lang), color: [204, 162, 82], trackName: null };
+}
+
+let wakeLock = null;
+
+/** Hält den Bildschirm wach, solange der Film-Modus läuft (geht nur über https oder localhost). */
+async function keepAwake(on) {
+  if (!on) {
+    wakeLock?.release?.().catch(() => {});
+    wakeLock = null;
+  } else if (!wakeLock && navigator.wakeLock && document.visibilityState === "visible") {
+    const lock = wakeLock = { release: async () => {} }; // Platzhalter, damit nur eine Anfrage läuft
+    try {
+      const got = await navigator.wakeLock.request("screen");
+      if (wakeLock !== lock) return void got.release();
+      wakeLock = got;
+      got.addEventListener("release", () => { if (wakeLock === got) wakeLock = null; });
+    } catch { /* etwa im Stromsparmodus: dann eben ohne */ }
+  }
+}
+
+function syncFilmMode(minute, meta) {
+  const on = appState.followActive && appState.followTarget === "film", scene = on ? filmScene(minute) : null;
+  const btn = document.getElementById("btn-film"), chip = document.getElementById("film-chip");
+  btn?.classList.toggle("active", on);
+  btn?.setAttribute("aria-pressed", String(on));
+  chip?.classList.toggle("hidden", !scene);
+  keepAwake(on && appState.playing);
+  if (!scene) return;
+  const put = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
+  put("film-who", meta.label);
+  put("film-what", scene[appState.lang] || scene.de);
+  document.getElementById("film-dot").style.backgroundColor = rgb(meta.color);
 }
 
 function setFollow(active, target = null, reason = "hud") {
@@ -197,6 +238,12 @@ function applyStaticLabels() {
   setText("tl-speed-lbl", "speed_label");
   setText("drawer-tab-label", "drawer_toggle");
   setText("follow-pan-hint", "follow_pan_hint");
+  setText("btn-film", "film_mode");
+  document.getElementById("btn-film")?.setAttribute("title", t("film_mode_title", lang));
+  for (const [id, key] of [["film-prev", "film_prev"], ["film-next", "film_next"]]) {
+    document.getElementById(id)?.setAttribute("aria-label", t(key, lang));
+    document.getElementById(id)?.setAttribute("title", t(key, lang));
+  }
   setText("lbl-zen-exit", "zen_exit");
 
   const btnLang = document.getElementById("btn-lang");
@@ -286,6 +333,7 @@ function renderShortcutsModal() {
     ["← / →", t("sc_arrows", lang)],
     ["1 / 2 / 3", t("sc_films", lang)],
     ["F", t("sc_follow", lang)],
+    ["K", t("sc_film", lang)],
     ["0", t("sc_unfollow", lang)],
   ];
   const viewRows = [
@@ -518,8 +566,9 @@ function updateDynamicHUD() {
   if (folTarget) {
     folTarget.textContent = appState.followTarget === "auto"
       ? (appState.followActive ? `Auto · ${folMeta.label}` : t("follow_auto", lang))
-      : folMeta.label;
+      : (appState.followTarget === "film" ? `Film · ${folMeta.label}` : folMeta.label);
   }
+  syncFilmMode(min, folMeta);
   if (folDot) folDot.style.backgroundColor = appState.followActive ? rgb(folMeta.color) : "";
   if (folPill) folPill.classList.toggle("on", appState.followActive);
 
@@ -532,7 +581,7 @@ function updateDynamicHUD() {
     const active = day >= d0 && day <= d1;
     const isFol = appState.followActive && (
       appState.followTarget === tName ||
-      (appState.followTarget === "auto" && folMeta.trackName === tName)
+      (["auto", "film"].includes(appState.followTarget) && folMeta.trackName === tName)
     );
     row.classList.toggle("is-dim", !active || !appState.layers.fellowship);
     row.classList.toggle("is-following", isFol);

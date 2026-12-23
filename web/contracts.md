@@ -182,6 +182,8 @@ Alle Frontend-Module sind native ES-Module (`<script type="module">`, kein Bundl
   - `export function initMapEngine()` → initialisiert `maplibregl.Map`, registriert Zoom/Pan/Touch/Tap/Hover-Handler, Stil- & Layer-Umschaltung, Ringkrieg-Phasen-Updates und `EV.CAMERA_CMD`.
 - `web/js/routes_follow.js`:
   - `export function initRoutesFollow()` → rendert Gefährten-Routen (6 Tracks) + 9 Weitere Wege + Siegel + Gefallene als WebGL-Vektor-Quellen/Layer und steuert **Follow-Along** (`Auto (Handlung)`, Gruppen-Klick, Nebenwege, sofortiges Lösen bei manuellem Pan/Touch oder `0`).
+- `web/js/film_scenes.js`:
+  - Szenenplan für den Film-Modus (`followTarget = "film"`): `filmScene(minute)` → `{ minute, who, de, en }` der Gruppe im Bild, `switchMinute(richtung)` → Minute des nächsten Gruppenwechsels, `cutScene()` vor gewollten Sprüngen.
 - `web/js/overlay_fx.js`:
   - `export function initOverlayFx()` → steuert den synchronisierten `#fx-canvas` (High-Res DPR-skaliert, `map.project()`) für messerscharfe Typografie (`Palatino` + `UncialAntiqua`, Kurven, Neigung, `on_dark`, 0 Überlappungen), Moria-Kammernamen, Mondschrift sowie alle Atmosphären-Effekte (Sarumans Sturmregen Isengart → Helms Klamm, Leuchtfeuer von Gondor, Caradhras-Schneesturm, Mordor-Schatten, Auge von Barad-dûr, Schicksalsberg-Ausbruch, Aufklaren).
 
