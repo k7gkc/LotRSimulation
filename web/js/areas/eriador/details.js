@@ -1740,7 +1740,7 @@ export const DETAILS = [
   },
   // --- Ideenrunde (Rest: 8 Entdeckungen) ---
   {
-    id: "eriador-vorwerke-carn-dum", x: 3412, y: 690, stage: 1, scale: 0.88, up: 12.5, down: 2.5, half: 12, clear: "all",
+    id: "eriador-vorwerke-carn-dum", x: 3478, y: 700, stage: 1, scale: 0.88, up: 12.5, down: 2.5, half: 12, clear: "all",
     name_de: "Vorwerke von Carn Dûm", name_en: "Outworks of Carn Dûm",
     text_de: "Im eisigen Tal vor der Festung Angmars sperren zerfallene Wachtürme und ein finsteres Torhaus den Zugang zu den Hängen von Carn Dûm.",
     text_en: "In the icy valley before the fortress of Angmar shattered watchtowers and a grim gatehouse bar the approach to Carn Dûm.",

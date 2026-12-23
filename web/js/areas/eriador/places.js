@@ -267,7 +267,7 @@ function carnDum(p) {
   for (const wy of [-7.8, -11.2]) p.add(2, T.WINDOW, rect(-0.2, wy - 0.55, 0.2, wy));
   // Sparsame kalte Schneebänder auf dunklen Felssimsen
   p.group();
-  p.add(0, T.SNOW_S, chaikin(blob(0, 3.6, 16.5, 1.5, 18, p.rng, 0.12), 1));
+  p.add(0, T.SNOW_S, chaikin(blob(0, 3.1, 13, 0.9, 18, p.rng, 0.3), 1), { a: 0.4, feather: 1.4 });
   for (const [sx, sy, sw] of [[-9.6, -3.6, 1.8], [-6.2, -4.1, 1.6], [5.6, -4.2, 1.6], [9.4, -3.4, 1.9], [-1.8, -13.4, 1.1]]) {
     p.add(1, T.SNOW, [[sx - sw, sy], [sx + sw, sy - 0.15], [sx + sw * 0.7, sy + 0.55], [sx - sw * 0.6, sy + 0.45]]);
   }

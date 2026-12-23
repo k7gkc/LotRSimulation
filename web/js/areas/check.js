@@ -21,13 +21,18 @@ function measure(d, v) {
   return { parts, points: pts.length, bad: pts.some((q) => !Number.isFinite(q[0] + q[1])), box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
 }
 
+const IN_MOUNTAINS = /(?<!wetter|turm)berg|gebirge|pass\b|höhle|stollen|gipfel|(?<!nach helms )klamm|\bhals\b|zwergenhalle/i; // gehört in ein Gebirge, Wetterberge und Turmberge sind auf der Karte Hügel
+const FAR = 32; // Daten-Pixel bis zum nächsten Berg
 const HIDDEN = 0.25, PARTLY = 0.6; // sichtbarer Anteil: darunter Fehler, darunter Hinweis
 
-/** rows: Ergebnis der Karte ({ id, seen, by, place }), siehe hires_cover.js. */
+/** rows: Ergebnis der Karte ({ id, seen, by, place, mountain }), siehe hires_cover.js. */
 export function checkCover(area, rows) {
   const errors = [], warnings = [], mine = new Map(DETAILS.filter((d) => d.area === area).map((d) => [d.id, d]));
-  for (const { id, seen, by, place } of rows) {
-    if (!mine.has(id) || seen >= PARTLY) continue;
+  for (const { id, seen, by, place, mountain } of rows) {
+    if (!mine.has(id)) continue;
+    const d = mine.get(id);
+    if (IN_MOUNTAINS.test(d.name_de) && !d.off_mountain && mountain > FAR) warnings.push(`${id}: „${d.name_de}“ liegt ${Math.round(mountain)} Daten-Pixel vom nächsten Berg entfernt. Ins Gebirge rücken, oder off_mountain: true, wenn der Ort wirklich nicht dort liegt`);
+    if (seen >= PARTLY) continue;
     const text = `${id}: nur zu ${Math.round(seen * 100)} % zu sehen, verdeckt vor allem durch ${by}. `;
     if (place && place === mine.get(id).place) warnings.push(`${text}Neben den Ort stellen oder in places.js in den Ort zeichnen`); // Orte liegen immer oben
     else (seen < HIDDEN ? errors : warnings).push(`${text}Verschieben`);

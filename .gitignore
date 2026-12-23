@@ -1,6 +1,9 @@
 # Lokaler Karten-Cache (aus CK3-Kartendaten erzeugt, privat – nie committen)
 .mapcache
 
+# Selbst erzeugtes Zertifikat des Kartenservers im LAN, enthält einen privaten Schlüssel
+.tls/
+
 # Python-Artefakte
 *.pyc
 *.pyo

@@ -801,6 +801,7 @@ export function initMapEngine() {
   const viewW = getContainerWidth();
   const startZoom = Math.max(3.0, karteZoomToMapZoom(1.0, viewW));
 
+  window.maplibregl.setWorkerCount?.(3); // Küsten, Grenzen und Symbole nebeneinander statt nacheinander zerlegen
   const map = new window.maplibregl.Map({
     container: "map-container",
     style: buildMapStyle(initialStyleName, worldRef),

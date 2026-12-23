@@ -6,6 +6,7 @@
  * dx, dy   rückt die Zeichnung samt Schrift ans Ufer (Daten-Pixel), der Ort selbst bleibt, wo er ist
  * stream   statt der Wasserfläche ein Flussbett mit zwei Ufern: [[oben oder links], [unten oder rechts]], lokale Koordinaten
  * boats    true: die Boote der Zeichnung bleiben, weil sie dort im echten Wasser liegen
+ * Unter „Gebirge“ stehen Orte ohne Wasser, die nur dx, dy brauchen, damit sie im Gebirge der Karte liegen.
  * Entdeckungen stehen mit ihrer id in der Liste, sie werden nicht versetzt.
  * Ohne `stream` fällt die Wasserfläche weg. Orte, die hier fehlen, behalten ihr Wasser (Teiche, Sümpfe).
  */
@@ -32,6 +33,8 @@ export const SHORE = Object.freeze({
   Rivendell: { stream: [[[-19, 3], [-14, 3.8], [-7, 3.7], [0, 3.2], [8, 3], [14, 3], [19, 2.6]], [[-19, 3.8], [-14, 5.4], [-7, 6.2], [0, 6.2], [8, 5.6], [14, 4.4], [19, 3.2]]] },
   "Minas Morgul": { stream: [[[-16, 5], [-6, 4], [5, 5.2], [16, 4.2]], [[-16, 6], [-6, 5.2], [5, 6.4], [16, 5.2]]] },
   "Henneth Annûn": { stream: [[[-6.4, 4.2], [-3, 2.8], [3, 2.8], [6.4, 4.2]], [[-6.4, 4.4], [-3, 6], [3, 6], [6.4, 4.4]]] },
+  // Gebirge
+  "Carn Dûm": { dx: 76, dy: 9 }, // die Grafschaft der Mod endet knapp vor den Bergen Angmars
   "gondor-edhellond": {}, // Entdeckung, liegt am Fluss
 });
 

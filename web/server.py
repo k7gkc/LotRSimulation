@@ -7,7 +7,8 @@ Reine Python-Standardbibliothek:
   - Automatische Gzip-Kompression mit In-Memory-Cache (invalidiert bei mtime/size-Änderung)
   - Strenger Pfad-Traversal-Schutz via os.path.realpath
   - 1x1-Tiefmeer-JPEG-Fallback (200 OK statt 404) für Kacheln außerhalb Mittelerdes
-  - LAN-Modus (--lan) für Zugriff per Safari auf dem iPad
+  - LAN-Modus (--lan) für Zugriff per Safari auf dem iPad, verschlüsselt mit einem selbst erzeugten Zertifikat:
+    Bei http:// schaltet Safari außerhalb von localhost seinen JIT-Compiler ab, die Karte wäre etwa 25-mal langsamer
 
 Routen gemäß web/contracts.md Abschnitt 4.
 """
@@ -18,7 +19,10 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import socket
+import ssl
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -30,6 +34,7 @@ REPO_DIR = os.path.dirname(WEB_DIR)
 if REPO_DIR not in sys.path:
     sys.path.insert(0, REPO_DIR)
 
+TLS_DIR = os.path.join(REPO_DIR, ".tls")  # nicht in .mapcache, das wird als Zip weitergegeben
 MAPCACHE_DIR = os.path.join(REPO_DIR, ".mapcache")
 VECTORS_DIR = os.path.join(MAPCACHE_DIR, "web_vectors")
 BASE_TILES_DIR = os.path.join(MAPCACHE_DIR, "web_base")
@@ -270,6 +275,30 @@ def _detect_lan_ip():
     except OSError:
         pass
     return "127.0.0.1"
+
+
+def _lan_certificate(ip):
+    """Zertifikat für die LAN-Adresse, einmal erzeugt und dann wiederverwendet. None, wenn openssl fehlt."""
+    host = re.sub(r"[^A-Za-z0-9.-]", "", socket.gethostname().split(".")[0]) or "karte"
+    names = f"subjectAltName=IP:{ip},IP:127.0.0.1,DNS:{host}.local,DNS:localhost"
+    cert, key, note = (os.path.join(TLS_DIR, n) for n in ("karte.crt", "karte.key", "namen.txt"))
+    if all(os.path.isfile(p) for p in (cert, key, note)):
+        with open(note, encoding="utf-8") as f:
+            fresh = f.read() == names
+        if fresh and subprocess.run(["openssl", "x509", "-checkend", "86400", "-noout", "-in", cert], capture_output=True).returncode == 0:
+            return cert, key
+    os.makedirs(TLS_DIR, mode=0o700, exist_ok=True)
+    cmd = ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "397", "-subj", "/CN=Mittelerde-Karte",
+           "-addext", names, "-addext", "extendedKeyUsage=serverAuth", "-keyout", key, "-out", cert]
+    try:
+        subprocess.run(cmd, check=True, capture_output=True)
+    except (OSError, subprocess.CalledProcessError) as err:
+        print(f"[Server] Kein Zertifikat möglich ({err}), die Karte läuft unverschlüsselt und auf dem iPad langsam.")
+        return None
+    os.chmod(key, 0o600)
+    with open(note, "w", encoding="utf-8") as f:
+        f.write(names)
+    return cert, key
 
 
 class LotRVectorHandler(BaseHTTPRequestHandler):
@@ -520,17 +549,49 @@ class LotRHTTPServer(ThreadingHTTPServer):
     request_queue_size = 64
     daemon_threads = True
     allow_reuse_address = True
+    tls = None
+
+    def finish_request(self, request, client_address):
+        """Im LAN: verschlüsselte Verbindungen annehmen, http:// auf dieselbe Adresse mit https:// umleiten."""
+        if self.tls is None:
+            super().finish_request(request, client_address)
+            return
+        request.settimeout(20)
+        try:
+            if request.recv(1, socket.MSG_PEEK) != b"\x16":  # kein TLS-Handschlag
+                self._redirect(request)
+                return
+            request = self.tls.wrap_socket(request, server_side=True)
+        except OSError:  # auch abgebrochene Handschläge, etwa bis die Warnung in Safari bestätigt ist
+            return
+        request.settimeout(None)
+        try:
+            super().finish_request(request, client_address)
+        finally:
+            try:
+                request.close()
+            except OSError:
+                pass
+
+    def _redirect(self, request):
+        head = request.recv(4096).decode("latin-1")
+        path = re.match(r"(?:GET|HEAD) (/[^\s]*) ", head)
+        host = re.search(r"\r\nHost: ([A-Za-z0-9.:-]+)\r\n", head, re.I)
+        if path and host:
+            request.sendall(f"HTTP/1.1 307 Temporary Redirect\r\nLocation: https://{host[1]}{path[1]}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".encode("latin-1"))
 
 
-def _print_banner(host, port, lan_mode):
-    local_url = f"http://127.0.0.1:{port}/"
+def _print_banner(host, port, lan_mode, scheme="http"):
+    local_url = f"{scheme}://127.0.0.1:{port}/"
     lan_ip = _detect_lan_ip() if lan_mode else None
     lines = [
         "High-Res Vektor-Mittelerde-Karte",
         f"Lokal:  {local_url}",
     ]
     if lan_mode:
-        lines.append(f"iPad / LAN:  http://{lan_ip}:{port}/")
+        lines.append(f"iPad / LAN:  {scheme}://{lan_ip}:{port}/")
+        if scheme == "https":
+            lines.append("Safari warnt einmal vor dem selbst erzeugten Zertifikat: Details einblenden, Website besuchen")
     elif host != "127.0.0.1":
         lines.append(f"Bind:   http://{host}:{port}/")
     lines.append("Beenden mit Strg+C")
@@ -551,11 +612,16 @@ def main():
 
     host = "0.0.0.0" if args.lan else args.host
     server = LotRHTTPServer((host, args.port), LotRVectorHandler)
-    _print_banner(host, args.port, args.lan)
+    cert = _lan_certificate(_detect_lan_ip()) if args.lan else None
+    if cert:
+        server.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server.tls.load_cert_chain(*cert)
+    scheme = "https" if cert else "http"
+    _print_banner(host, args.port, args.lan, scheme)
 
     if not args.no_open:
         try:
-            webbrowser.open(f"http://127.0.0.1:{args.port}/")
+            webbrowser.open(f"{scheme}://127.0.0.1:{args.port}/")
         except Exception:
             pass
 

@@ -10,7 +10,7 @@
  *        | { type: "roads", url } (Wege mit ihren Windungen, für die Übersicht)
  *        | { type: "labels", cities, rivers, spots } (fester Platz jeder Schrift, hires_labels.js)
  *        | { type: "stamps", style, url, images } (Übersichts-Bilder, siehe hires_stamps.js)
- *        | { type: "cover", rows: [{ id, seen, by, place }] }
+ *        | { type: "cover", rows: [{ id, seen, by, place, mountain }] } (mountain = Abstand zum nächsten Berg)
  *        | { type: "built", id, box, verts, index, features, ms } | { type: "error", message }
  */
 
@@ -274,12 +274,14 @@ function cover() {
     }
     return out;
   };
+  const mountains = [...grid.values()].flat().filter((o) => /^mtn_/.test(o.sprite));
   const rows = [];
   for (const cell of grid.values()) {
     for (const o of cell) {
       if (o.sprite !== "entdeckung") continue;
       const { seen, by } = visibility(o, near(o), eachPart);
-      rows.push({ id: o.d.id, seen, by: by && (by.d?.id ?? by.props?.name_de ?? by.sprite), place: by?.props?.name_en });
+      const mountain = mountains.reduce((m, q) => Math.min(m, Math.hypot(q.x - o.x, q.y - o.y)), Infinity);
+      rows.push({ id: o.d.id, mountain, seen, by: by && (by.d?.id ?? by.props?.name_de ?? by.sprite), place: by?.props?.name_en });
     }
   }
   postMessage({ type: "cover", rows });

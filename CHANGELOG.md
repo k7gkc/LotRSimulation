@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.25.0 (2026-12-23) Schnell auf dem iPad, Carn Dûm im Gebirge, Prüfung der Lagen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Auf dem iPad dauert der Start 8 bis 10 Sekunden und das Zoomen 3 bis 4, das soll schneller werden. Carn Dûm gehört ins Gebirge, und falsche Lagen sollen allgemein nicht mehr vorkommen.
+- **Warum:** Safari führt Seiten, die über `http://` von einer anderen Adresse als localhost kommen, in einem besonders gesicherten Prozess ohne JIT-Compiler aus. JavaScript lief dort etwa 25-mal langsamer. Carn Dûm stand auf dem Punkt aus den Kartendaten, und dessen Grafschaft endet knapp vor den Bergen Angmars.
+- **Änderung:**
+  - `web/server.py`: Mit `--lan` läuft der Server verschlüsselt. Das Zertifikat entsteht beim ersten Start in `.tls/` (steht in `.gitignore`), `http://` wird auf dieselbe Adresse mit `https://` umgeleitet. Fehlt `openssl`, läuft er wie bisher und sagt das. Safari warnt einmal vor dem selbst erzeugten Zertifikat.
+  - `web/js/map_engine.js`: drei MapLibre-Worker statt einem.
+  - `web/js/shore.js`, `web/js/areas/eriador/`: Carn Dûm und seine Vorwerke in die Bergkette gerückt, die Schneefläche davor zurückgenommen.
+  - `tests/daten.py`: prüft 56 benannte Orte darauf, ob sie im Gebirge, am Gebirge, am Wasser oder im Wald liegen.
+  - `web/js/areas/check.js`, `web/js/hires_worker.js`: Der Schaukasten meldet Entdeckungen mit Namen wie Höhle, Pass oder Stollen, die nicht im Gebirge liegen. Ausnahme je Eintrag: `off_mountain: true`. Dazu ein Satz in den gemeinsamen Regeln.
+- **Geprüft:** In einem Safari-Fenster (WKWebView) auf dem Mac: Kartenlogik bereit nach 2,0 bis 2,8 statt 5,8 Sekunden, ganze Karte ruhig nach 6 bis 8 statt 26 Sekunden, neue Ausschnitte in 0,2 bis 1,2 statt 0,9 bis 5 Sekunden. Umleitung und Sperre fremder Pfade geprüft. Die Lagenprüfung schlägt ohne die Korrektur an Carn Dûm an. `rauchtest`, `bilder`, `befunde` und `daten` bestanden. `tests/leistung.py` nicht bestanden (Schieben im Mittel 9,69 statt unter 9,0 ms, der Mac war durch andere Programme belastet, die Python-Karte ist unverändert). Nicht auf dem echten iPad gemessen.
+- **Offen:** Im Bereich Rhovanion liegen „Höhle am Pass“ im Flachland und „Verlassener Stollen“ im Düsterwald. Die Pygame-Karte zeigt Carn Dûm weiter am alten Punkt. Die Trollhöhle wird gemeldet, liegt aber richtig in den Trollhöhen und braucht beim Zusammenführen `off_mountain`.
+
 ## v2.24.0 (2026-12-23) Schnelleres Nachladen und neues Tempo
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

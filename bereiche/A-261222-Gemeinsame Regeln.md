@@ -42,7 +42,7 @@ Verteilung: Jede Gegend des Bereichs bekommt etwas, nicht nur die bekannten Orte
 1. Eine einheitlich gezeichnete Karte, kein Spiel. Dünne braune Tuschekontur, ruhige Farben.
 2. Nur Töne aus `TONE`. Keine Farbwerte im Code. Leuchtende Töne (`GLOW`, `LAVA`, `GHOST`) sparsam.
 3. Kein Sockel, keine Scheibe, kein Kreis unter einer Zeichnung. Der Fuß löst sich ins Gelände auf: `fx({ foot })`, `tufts`, `rubble`.
-4. Nichts verdeckt einen benannten Ort oder dessen Namen. Wasserdinge liegen im Wasser der Karte, ohne eigenen Teich.
+4. Nichts verdeckt einen benannten Ort oder dessen Namen. Wasserdinge liegen im Wasser der Karte, ohne eigenen Teich. Höhlen, Pässe, Stollen und Bergfesten liegen im Gebirge der Karte, Waldszenen im Wald: vor dem Eintragen auf der Karte nachsehen, der Schaukasten meldet Ausreißer.
 5. Größenverhältnisse bleiben glaubwürdig. Ein Mensch ist etwa 1,5 bis 2,5 Daten-Pixel hoch, ein Haus 3 bis 5.
 6. In allen drei Stilen ansehen. Papier ist Sepia, dort trägt nur der Tonwert: Was sich nur im Farbton unterscheidet, verschwindet.
 7. Keine Kopien: Streu-Elemente brauchen Varianten, die sich wirklich unterscheiden.

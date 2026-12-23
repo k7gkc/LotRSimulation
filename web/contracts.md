@@ -134,7 +134,7 @@ Alle Koordinaten in `world_data.json` bleiben im kanonischen 1x-Datenraum (`8192
 ## 4. HTTP-Server-Schnittstelle (`web/server.py`, Helium 1C)
 
 - CLI:
-  - `--host` (Default `127.0.0.1`), `--port` (Default `8765`), `--lan` (setzt Host auf `0.0.0.0` und gibt direkt die lokale LAN-IP-URL `http://<lan-ip>:<port>/` für Safari auf dem iPad aus), `--no-open` (öffnet keinen Browser).
+  - `--host` (Default `127.0.0.1`), `--port` (Default `8765`), `--lan` (setzt Host auf `0.0.0.0` und gibt direkt die lokale LAN-IP-URL `https://<lan-ip>:<port>/` für Safari auf dem iPad aus; das Zertifikat liegt in `.tls/` und kommt nie ins Repo, `http://` wird umgeleitet), `--no-open` (öffnet keinen Browser).
 - `ThreadingHTTPServer` mit `request_queue_size = 64`, `daemon_threads = True`, `allow_reuse_address = True`.
 - **Gzip-Kompression:** Automatisch für `.geojson`, `.json`, `.js`, `.css`, `.html`, wenn der Client `Accept-Encoding: gzip` sendet.
 - **Caching:** `Cache-Control: public, max-age=86400` für `/base/*`, `/data/*`, `/sprites/*`, `/vendor/*`, `/assets/*`.
