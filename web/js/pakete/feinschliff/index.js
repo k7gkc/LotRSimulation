@@ -1,9 +1,15 @@
 /** Paket feinschliff. Felder und Regeln: web/js/pakete/README.md, Auftrag: pakete/feinschliff/. */
 
+import { fordWatch, greyAdit, ironCart } from "./motive.js";
+
 export const DETAILS = [];
 export const SCATTER = [];
 /** Neue Fassungen vorhandener Motive: { "rhovanion-erzkarren": { draw, up, half } }. */
-export const REDRAW = {};
+export const REDRAW = {
+  "rhovanion-grauer-stollen": { draw: greyAdit, scale: 0.94, up: 15.2, down: 3.6, half: 13.4 },
+  "rhovanion-erzkarren": { draw: ironCart, scale: 1.02, up: 8.6, down: 2.6, half: 14.0 },
+  "rhovanion-furtwache": { draw: fordWatch, scale: 0.92, up: 12.6, down: 2.4, half: 11.2 },
+};
 /** Benannte Orte, wie in areas/<bereich>/places.js. */
 export const PLACES = {};
 /** Namenlose Dörfer und Ruinen je Bereich: { rhovanion: { village_dwarf: (p, v) => {} } }. */
