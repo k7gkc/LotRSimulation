@@ -274,56 +274,51 @@ export function drawLichenRock(p, cx, cy, w = 4.2, h = 2.8, tilt = 0) {
 }
 
 /**
- * Heideflecken (Minhiriath / Enedwaith — Korrektur):
- * Keine dunkelgrünen Würste mehr, sondern flache, ausgefranste Flecken in gedämpftem
- * Violettbraun, Erde und Ocker, die weich in den Boden übergehen (auch in Nacht lesbar).
+ * Heideflecken (Minhiriath / Enedwaith — Korrektur 2):
+ * Kräftiger und etwa doppelt so groß, aber weiter flach, ausgefranst und weich im Boden auslaufend.
+ * Gedämpftes Violettbraun, Erde und Ocker (auch in Papier & Nacht klar lesbar).
  */
-export function drawHeatherPatch(p, cx, cy, rx = 3.2, ry = 1.4, tone = T.ROOF_RD) {
-  // Flacher, ausgefranster Untergrundfleck ohne harte Kontur
-  const base = chaikin(blob(cx, cy, rx * 1.15, ry * 0.72, 10, p.rng, 0.34), 1);
-  p.add(0, T.EARTH, base, fx({ soft: true, a: 0.52 }));
-  const lobes = 2 + Math.floor(p.rng() * 2);
+export function drawHeatherPatch(p, cx, cy, rx = 5.4, ry = 2.6, tone = T.ROOF_RD) {
+  const base = chaikin(blob(cx, cy, rx * 1.12, ry * 0.78, 10, p.rng, 0.34), 1);
+  p.add(0, T.EARTH, base, fx({ soft: true, a: 0.64 }));
+  const lobes = 3 + Math.floor(p.rng() * 2);
   for (let i = 0; i < lobes; i++) {
-    const lx = cx + (i - (lobes - 1) * 0.5) * rx * 0.68 + (p.rng() - 0.5) * 0.8;
-    const ly = cy + (p.rng() - 0.5) * ry * 0.52;
-    const pr = 0.78 + p.rng() * 0.55;
-    p.add(1, i % 2 ? tone : T.THATCH_D, chaikin(blob(lx, ly, pr * 1.35, pr * 0.56, 8, p.rng, 0.36), 1), fx({ soft: true, a: 0.56 }));
-    // Feine helle Blüten- & Trockenspuren (in Nacht & Papier klarer lesbar als Dunkelgrün)
-    for (let d = 0; d < 5; d++) {
+    const lx = cx + (i - (lobes - 1) * 0.5) * rx * 0.56 + (p.rng() - 0.5) * 1.1;
+    const ly = cy + (p.rng() - 0.5) * ry * 0.65;
+    const pr = 1.45 + p.rng() * 0.85;
+    p.add(1, i % 2 ? tone : T.THATCH_D, chaikin(blob(lx, ly, pr * 1.38, pr * 0.62, 8, p.rng, 0.36), 1), fx({ soft: true, a: 0.74 }));
+    p.add(2, i % 2 ? T.ROOF_R : T.EARTH, chaikin(blob(lx - pr * 0.18, ly - pr * 0.12, pr * 0.86, pr * 0.42, 7, p.rng, 0.32), 1), fx({ soft: true, a: 0.66 }));
+    for (let d = 0; d < 6; d++) {
       const dx = lx + (p.rng() - 0.5) * pr * 2.1;
-      const dy = ly + (p.rng() - 0.5) * pr * 0.72;
-      p.add(2, d % 3 === 0 ? T.ROCK_L : (d % 2 ? T.SAND_D : tone), oval(dx, dy, 0.17, 0.11, 5), fx({ soft: true, a: 0.72 }));
+      const dy = ly + (p.rng() - 0.5) * pr * 0.78;
+      p.add(3, d % 3 === 0 ? T.ROCK_L : (d % 2 ? T.SAND : tone), oval(dx, dy, 0.24, 0.15, 5), fx({ soft: true, a: 0.84 }));
     }
   }
-  windTufts(p, 2, cx, cy + 0.15, rx * 0.9, 3, T.THATCH, 0.44, 0.72);
+  windTufts(p, 3, cx, cy + 0.2, rx * 0.88, 5, T.THATCH_D, 0.42, 1.05);
 }
 
 /**
- * Verwilderte Dornenhecke (Minhiriath / Enedwaith — Korrektur):
- * Lückenhaft und ausgefranst statt dunkler Wurst: einzelne Büschel, sichtbare krumme Äste
- * und helle Lesestein-Reste (in Nacht besser lesbar).
+ * Verwilderte Dornenhecke (Minhiriath / Enedwaith — Korrektur 2):
+ * Etwa doppelt so groß und kräftiger, aber weiter lückenhaft und wild mit sichtbaren Ästen
+ * und hellen Lesestein-Resten.
  */
-export function drawBrambleHedge(p, cx, cy, len = 6.2, s = 1) {
-  driftPatch(p, 0, cx, cy + 0.25 * s, len * 0.52, 0.52 * s, T.EARTH, 0.36);
-  // Reste einer zerfallenen Lesesteinmauer in den Lücken
-  for (const [sx, hw, h] of [[-len * 0.32, 0.72, 0.65], [len * 0.08, 0.9, 0.8], [len * 0.36, 0.55, 0.52]]) {
-    const stone = [[cx + (sx - hw) * s, cy + 0.38 * s], [cx + (sx - hw * 0.65) * s, cy - h * s], [cx + (sx + hw * 0.5) * s, cy - h * 0.8 * s], [cx + (sx + hw) * s, cy + 0.4 * s]];
-    shape(p, 1, T.STONE_L, stone, 0.08);
-    p.add(2, T.STONE, [[cx + sx * s, cy - h * 0.8 * s], [cx + (sx + hw * 0.5) * s, cy - h * 0.8 * s], [cx + (sx + hw) * s, cy + 0.4 * s], [cx + sx * s, cy + 0.38 * s]]);
+export function drawBrambleHedge(p, cx, cy, len = 9.4, s = 1.15) {
+  driftPatch(p, 0, cx, cy + 0.3 * s, len * 0.52, 0.75 * s, T.EARTH, 0.48);
+  for (const [sx, hw, h] of [[-len * 0.34, 0.95, 0.88], [len * 0.06, 1.18, 1.05], [len * 0.36, 0.78, 0.72]]) {
+    const stone = [[cx + (sx - hw) * s, cy + 0.48 * s], [cx + (sx - hw * 0.65) * s, cy - h * s], [cx + (sx + hw * 0.5) * s, cy - h * 0.8 * s], [cx + (sx + hw) * s, cy + 0.5 * s]];
+    shape(p, 1, T.STONE_L, stone, 0.1);
+    p.add(2, T.STONE, [[cx + sx * s, cy - h * 0.8 * s], [cx + (sx + hw * 0.5) * s, cy - h * 0.8 * s], [cx + (sx + hw) * s, cy + 0.5 * s], [cx + sx * s, cy + 0.48 * s]]);
   }
-  // Lückenhafte, luftige Busch-Tupfen & trockene Rankenäste (hellere Töne für Nacht)
-  for (const ox of [-len * 0.36, -len * 0.08, len * 0.24]) {
-    const bx = cx + ox * s + (p.rng() - 0.5) * 0.5 * s;
-    const by = cy - 0.22 * s + (p.rng() - 0.5) * 0.2 * s;
-    // Krummes Holzgerüst zuerst
-    line(p, 2, T.BARK_L, [[bx - 0.3 * s, cy + 0.28 * s], [bx + 0.1 * s, by - 0.9 * s], [bx + 0.85 * s, by - 0.65 * s]], 0.15 * s, 0.05 * s);
-    line(p, 2, T.BARK, [[bx + 0.05 * s, by - 0.3 * s], [bx - 0.65 * s, by - 0.78 * s]], 0.1 * s, 0.04 * s);
-    // Lockere, nicht geschlossene Blattbüschel
-    const r = (0.68 + p.rng() * 0.32) * s;
-    p.add(3, T.LEAF_D, chaikin(blob(bx, by - 0.2 * s, r * 1.1, r * 0.72, 7, p.rng, 0.3), 1), fx({ soft: true, a: 0.78 }));
-    p.add(4, T.LEAF_M, chaikin(blob(bx - r * 0.22, by - 0.42 * s, r * 0.62, r * 0.42, 6, p.rng, 0.3), 1), fx({ soft: true, a: 0.7 }));
+  for (const ox of [-len * 0.36, -len * 0.07, len * 0.25]) {
+    const bx = cx + ox * s + (p.rng() - 0.5) * 0.65 * s;
+    const by = cy - 0.32 * s + (p.rng() - 0.5) * 0.28 * s;
+    line(p, 2, T.BARK_L, [[bx - 0.4 * s, cy + 0.35 * s], [bx + 0.15 * s, by - 1.35 * s], [bx + 1.15 * s, by - 0.95 * s]], 0.22 * s, 0.07 * s);
+    line(p, 2, T.BARK, [[bx + 0.08 * s, by - 0.45 * s], [bx - 0.88 * s, by - 1.15 * s]], 0.15 * s, 0.05 * s);
+    const r = (1.05 + p.rng() * 0.45) * s;
+    p.add(3, T.LEAF_D, chaikin(blob(bx, by - 0.35 * s, r * 1.18, r * 0.78, 7, p.rng, 0.3), 1), fx({ soft: true, a: 0.86 }));
+    p.add(4, T.LEAF_M, chaikin(blob(bx - r * 0.24, by - 0.62 * s, r * 0.68, r * 0.46, 6, p.rng, 0.3), 1), fx({ soft: true, a: 0.82 }));
   }
-  windTufts(p, 4, cx, cy + 0.32 * s, len * 0.46, 3, T.THATCH_D, 0.42, 0.72 * s);
+  windTufts(p, 4, cx, cy + 0.38 * s, len * 0.46, 4, T.THATCH_D, 0.42, 0.95 * s);
 }
 
 /** Windgepeitschtes Steppengras (Ebene östlich des Düsterwalds). */

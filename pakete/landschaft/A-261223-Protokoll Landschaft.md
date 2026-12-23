@@ -7,6 +7,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 22:15 | Plan, Probe, Schritt 1 (korr.) & Schritt 2 (alle 10 Streu, 9/18 Entd.) |
+| Gemini Helium (Medium) (Antigravity) | 2026-12-23 22:27 | 2026-12-23 22:35 | 5 Korrekturen Schritt 2 (ohne neuen Schritt) |
 
 ## Plan
 
@@ -122,6 +123,21 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - **`terrassen` / `rissboden` (Braune Lande):** Klicks trafen die darunterliegenden Gebietskarten (`Tiringon`, `Morangol`, `Südliche Untiefen`) statt der Entdeckung (bekannte Klick-Priorität der Basis).
 - **Stand:** Drei saubere 10×-Bilder (`final_step_761.png`, `final_step_776.png`, `final_step_795.png`) an den Nutzer übergeben; warte auf Antwort vor Schritt 3.
 
+### 2026-12-23 22:35 — Fünf Korrekturen Schritt 2 (kein neuer Schritt)
+- **Übernahme:** `Gemini Helium (Medium) (Antigravity)` ab `2026-12-23 22:27`.
+- **Umgesetzt:**
+  1. **`landschaft-minhiriath-kahlhieb` (`3060, 1420`):** 4 große kegelige Stümpfe ersetzt durch **11 kleine, niedrige, flache Stümpfe** in unregelmäßigen Gruppen, **3 liegende verwitterte Stämme** und jungen grünen Aufwuchs dazwischen.
+  2. **`landschaft-enedwaith-salzsumpf` (`3235, 1555`):** flacher blauer Kanal ersetzt durch **5 kleine, unregelmäßige Wasserlachen** mit weißen Salzkrusten, Schilfrand und weichem Übergang in den Boden.
+  3. **`landschaft-braune-lande-terrassen` (`4165, 1465`):** neu als **4 geschwungene, versetzte Terrassenkanten** mit deutlicher Schattenstufe, sonniger Fläche, zerfallenen Mauerresten und einem verdorrten Stumpf oben am Rand.
+  4. **`landschaft-minhiriath-heide` & `landschaft-minhiriath-hecken`:** etwa doppelt so groß und kräftiger (`scale: 0.96 / 0.98`, größere weiche Lappen bzw. längere lückenhafte Hecken mit Ästen und Lesesteinen), weiter mit weichem Rand und guter Lesbarkeit in *Nacht*.
+  5. **`landschaft-forodwaith-eiswall-kueste` (`3179, 546`):** laut `ground.bin` exakt auf Land an die diagonale Küstenlinie (SW→NO) gerückt; warmes Braun (`T.ASH`/`T.TOWER_D`) entfernt → reines **kühles Weiß & Eisgrau** (`T.SNOW_S`, `T.WHITE`, `T.SNOW`, `T.STONE_L`).
+- **Prüfung:**
+  - `tools/pakete.py pruefen landschaft`: **`0 Probleme`**.
+  - **Schaukasten** (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 0`** (9 Entdeckungen, 10 Streu-Elemente, 1 Ort `Longbottom`).
+  - **Karte bei 10×** in *Papier*, *Farbe* und *Nacht*: alle 5 Korrekturen angesehen; Konsole ohne neue Fehler.
+- **Ehrliche Restnote:** An den rechten Enden der 4 Terrassenbögen in `landschaft-braune-lande-terrassen` (`final_step_885.png`) laufen die hellen Mauerkanten als kleine spitze Zacken aus; in `Papier` ist der kühle `eiswall-kueste` bewusst hell und zurückhaltend.
+- **Stand:** Commit folgt; drei frische 10×-Bilder (`final_step_849.png`, `final_step_875.png`, `final_step_885.png`) an den Nutzer übergeben, warte auf Antwort vor Schritt 3.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -145,8 +161,8 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 |---|---|
 | Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`Sichtbarkeit auf der Karte: geprüft`, 9 Entdeckungen, 10 Streu-Elemente, 1 Ort `Longbottom`) |
 | `tools/pakete.py pruefen landschaft` | bestanden (3 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | alle 4 Korrekturen + alle 9 neuen Motive aus Schritt 2 bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (inkl. Klick-Tests); nur bekannter MapLibre-`DOMException` beim Stilwechsel |
-| Nicht geprüft | iPad; Leistung (FPS); übrige 9 Entdeckungen, 10 `REDRAW` und 10 Dörfer noch nicht gebaut |
+| Auf der Karte angesehen: wie viele, welche Stile | alle 5 Korrekturen aus Schritt 2 bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (`kahlhieb`, `salzsumpf`, `terrassen`, `heide`/`hecken`, `eiswall-kueste`); nur bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Nicht geprüft | iPad; Leistung (FPS); Schritt 3 (übrige 9 Entdeckungen), 10 `REDRAW` und 10 Dörfer noch nicht gebaut |
 
 ## Selbstbewertung
 
