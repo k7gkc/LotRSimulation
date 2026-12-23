@@ -757,11 +757,17 @@ function updateAtmosphereState(minute, day, playing, forcedJump, now) {
   lastWall = now;
 }
 
+/** Wie weit die Kette gerade gelaufen ist: 0 beim ersten Gipfel, 1 beim letzten, null ohne laufende Kette. */
+export function beaconProgress(now = wallSec()) {
+  if (beaconChainStart === null || !prepared) return null;
+  return Math.min(1, Math.max(0, (now - beaconChainStart) / Math.max(0.5, Number(prepared.bCfg?.chain_duration_s || 5.5))));
+}
+
 function updateBeaconsState(minute, day, isJump, now) {
   const bCfg = prepared.bCfg;
   const n = prepared.beaconPeaks.length;
   if (!n) return;
-  const igniteMin = Number(bCfg.film_minute != null ? bCfg.film_minute : 503.0);
+  const igniteMin = Number(bCfg.film_minute != null ? bCfg.film_minute : 532.0);
   const endDay = Number(bCfg.end_day != null ? bCfg.end_day : 175.0);
   const chainDur = Math.max(0.5, Number(bCfg.chain_duration_s || 5.5));
   const flareDur = Math.max(0.15, Number(bCfg.flare_duration_s || 0.9));
@@ -1379,7 +1385,7 @@ function drawAtmosphereLayer(day, minute, kZoom, style, now) {
   // 5. Schicksalsberg: Kraterglut + aktiver Ausbruch (Tag 185)
   drawMountDoom(day, kZoom, style, pxPerData, now);
 
-  // 6. Leuchtfeuer von Gondor (7 Gipfel, Kette ab Filmminute 503 bis Tag 175)
+  // 6. Leuchtfeuer von Gondor (7 Gipfel, Kette ab Filmminute 532 bis Tag 175)
   drawBeacons(kZoom, style, now);
 
   // 7. Das Auge von Barad-dûr + gerichteter Blickstrahl + Erlöschen

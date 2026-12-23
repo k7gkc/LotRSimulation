@@ -4,11 +4,14 @@
  * Minuten zählen je Film. Sie sind aus dem Gedächtnis gesetzt und nur auf einige Minuten genau, das Ende von Film 3
  * folgt den Ereignissen der Zeitleiste (world.events). Wer genauere Zeiten hat, ändert nur diese Tabelle.
  * who: Name aus world.tracks, "other:<id>" aus world.other_paths oder "place:<Ort>" aus world.locations.
+ * Fünfter Wert, wenn die Kamera nicht der Gruppe folgt: BEACONS oder die id einer Schlacht aus world.battles (filmShot).
  */
 
 import { appState } from "./bus.js";
 
 const RING = "The Fellowship", FRODO = "Frodo & Sam", HUNTERS = "Aragorn, Legolas & Gimli", PIPPIN = "Pippin", MERRY = "Merry", WHITE = "Gandalf the White";
+
+const BEACONS = "beacons";
 
 const FILMS = [
   [
@@ -60,14 +63,14 @@ const FILMS = [
     [153, PIPPIN, "Der Rat der Ents beginnt", "The council of the Ents begins"],
     [155, HUNTERS, "Helms Klamm vor der Schlacht", "Helm's Deep before the battle"],
     [171, PIPPIN, "Die Ents beraten", "The Ents deliberate"],
-    [173, HUNTERS, "Der Wall bricht", "The wall is breached"],
+    [173, HUNTERS, "Der Wall bricht", "The wall is breached", "hornburg"],
     [178, PIPPIN, "Die Ents lehnen ab", "The Ents decline"],
-    [180, HUNTERS, "Rückzug in die Hornburg", "Retreat into the Hornburg"],
+    [180, HUNTERS, "Rückzug in die Hornburg", "Retreat into the Hornburg", "hornburg"],
     [183, PIPPIN, "Pippins Plan", "Pippin's plan"],
     [186, FRODO, "Als Gefangene in Osgiliath", "Captives in Osgiliath"],
     [189, PIPPIN, "Der Marsch der Ents", "The march of the Ents"],
     [193, FRODO, "Der Nazgûl über Osgiliath", "The Nazgûl above Osgiliath"],
-    [195, HUNTERS, "Der Ausfall bei Sonnenaufgang", "The sortie at sunrise"],
+    [195, HUNTERS, "Der Ausfall bei Sonnenaufgang", "The sortie at sunrise", "hornburg"],
     [199, PIPPIN, "Isengart wird überflutet", "Isengard is flooded"],
     [202, FRODO, "Faramir lässt sie ziehen", "Faramir lets them go"],
     [206, HUNTERS, "Sieg in Helms Klamm", "Victory at Helm's Deep"],
@@ -85,32 +88,32 @@ const FILMS = [
     [44, PIPPIN, "Mit Gandalf nach Minas Tirith", "With Gandalf to Minas Tirith"],
     [56, FRODO, "Vor Minas Morgul", "Before Minas Morgul"],
     [63, PIPPIN, "Warten auf den Sturm", "Waiting for the storm"],
-    [65, "other:faramir", "Kampf um Osgiliath", "The fight for Osgiliath"],
-    [68, PIPPIN, "Die Leuchtfeuer werden entzündet", "The beacons are lit"],
+    [65, "other:faramir", "Kampf um Osgiliath", "The fight for Osgiliath", "osgiliath_rammas"],
+    [68, PIPPIN, "Die Leuchtfeuer werden entzündet", "The beacons are lit", BEACONS],
     [72, HUNTERS, "Rohan antwortet", "Rohan answers"],
-    [75, "other:faramir", "Osgiliath fällt", "Osgiliath falls"],
+    [75, "other:faramir", "Osgiliath fällt", "Osgiliath falls", "osgiliath_rammas"],
     [78, FRODO, "Die Treppe von Cirith Ungol", "The stairs of Cirith Ungol"],
     [82, PIPPIN, "Pippin dient Denethor", "Pippin serves Denethor"],
-    [87, "other:faramir", "Faramirs Ritt", "Faramir's charge"],
+    [87, "other:faramir", "Faramirs Ritt", "Faramir's charge", "osgiliath_rammas"],
     [94, HUNTERS, "Das Heerlager in Dunharg", "The muster at Dunharrow"],
     [104, HUNTERS, "Die Pfade der Toten", "The Paths of the Dead"],
     [115, WHITE, "Die Belagerung beginnt", "The siege begins"],
     [119, HUNTERS, "Aragorn und die Korsaren", "Aragorn and the corsairs"],
     [121, FRODO, "In Kankras Lauer", "In Shelob's lair"],
-    [130, WHITE, "Grond vor dem Tor", "Grond at the gate"],
+    [130, WHITE, "Grond vor dem Tor", "Grond at the gate", "pelennor"],
     [134, FRODO, "Sam nimmt den Ring", "Sam takes the Ring"],
     [138, PIPPIN, "Denethors Wahn", "Denethor's madness"],
-    [142, MERRY, "Die Rohirrim greifen an", "The charge of the Rohirrim"],
+    [142, MERRY, "Die Rohirrim greifen an", "The charge of the Rohirrim", "pelennor"],
     [149, PIPPIN, "Rettung aus dem Feuer", "Rescue from the fire"],
-    [153, MERRY, "Auf den Pelennor-Feldern", "On the Pelennor Fields"],
-    [164, HUNTERS, "Die schwarzen Schiffe", "The black ships"],
+    [153, MERRY, "Auf den Pelennor-Feldern", "On the Pelennor Fields", "pelennor"],
+    [164, HUNTERS, "Die schwarzen Schiffe", "The black ships", "pelennor"],
     [170, MERRY, "Nach der Schlacht", "After the battle"],
     [177, FRODO, "Im Turm von Cirith Ungol", "In the tower of Cirith Ungol"],
     [184, HUNTERS, "Die letzte Beratung", "The last debate"],
     [190, FRODO, "Durch Mordor", "Across Mordor"],
     [199, HUNTERS, "Marsch zum Schwarzen Tor", "March to the Black Gate"],
     [206, FRODO, "Am Hang des Schicksalsbergs", "On the slopes of Mount Doom"],
-    [212, HUNTERS, "Schlacht am Schwarzen Tor", "Battle at the Black Gate"],
+    [212, HUNTERS, "Schlacht am Schwarzen Tor", "Battle at the Black Gate", "morannon"],
     [217, FRODO, "In der Schicksalskluft", "At the Crack of Doom"],
     [231, FRODO, "Rettung und Erwachen", "Rescue and awakening"],
     [244, HUNTERS, "Die Krönung", "The coronation"],
@@ -128,7 +131,7 @@ export function filmScenes(world = appState.world) {
   scenes = FILMS.flatMap((list, i) => {
     const start = offset;
     offset += Number(world.films[i]?.runtime) || 0;
-    return list.map(([minute, who, de, en]) => ({ minute: start + minute, who, de, en }));
+    return list.map(([minute, who, de, en, shot]) => ({ minute: start + minute, who, de, en, shot }));
   });
   return scenes;
 }
@@ -147,16 +150,61 @@ export function filmScene(minute = appState.minute, now = performance.now()) {
   const next = sceneAt(minute);
   const jumped = Math.abs(minute - lastMinute) > Math.max(1, appState.speed / 30);
   lastMinute = minute;
-  if (!next || !shown || jumped || !appState.playing || appState.speed <= 1 || next.who === shown.who || now - since >= HOLD) {
+  if (!next || !shown || jumped || !appState.playing || appState.speed <= 1 || next.who === shown.who || next.shot || now - since >= HOLD) {
     if (next?.who !== shown?.who) since = now;
     shown = next;
   }
   return shown;
 }
 
+const NEAR = 45, GONE = 60;  // so nah kommt die Gruppe einer Schlacht, so weit zieht sie davon (Daten-Pixel)
+const SECONDS = { beacons: 9, battle: 4 }; // so lange bleibt eine solche Einstellung mindestens im Bild
+let shot = null;
+
+/** Filmminute, in der ein Simulationstag beginnt, Gegenstück zu minuteToDay(). */
+function dayToMinute(day, events) {
+  const i = events.findIndex((e) => Number(e.day) >= day), a = events[i - 1], b = events[i];
+  if (!a || !b) return b ? b.minute : events.at(-1)?.minute ?? 0;
+  return a.minute + ((day - a.day) / Math.max(1e-6, b.day - a.day)) * (b.minute - a.minute);
+}
+
+/**
+ * Kameraeinstellung neben der Verfolgung: die Leuchtfeuer oder eine Schlacht, sonst null.
+ * Eine Schlacht gilt, wenn die Szene sie nennt oder die gezeigte Gruppe an ihren Tagen dort ist. Zieht sie weiter oder
+ * wechselt der Film woanders hin, endet die Einstellung. at: Platz der Gruppe in Daten-Pixeln.
+ */
+export function filmShot(day, minute, at, world = appState.world) {
+  const scene = filmScene(minute), events = world?.events || [], last = shot;
+  shot = null;
+  if (scene?.shot === BEACONS) {
+    const peaks = (world?.atmosphere?.beacons?.peaks || []).map((p) => p.pos_1x);
+    if (peaks.length) shot = { id: BEACONS, peaks, minutes: sceneLength(scene), seconds: SECONDS.beacons };
+    return shot;
+  }
+  for (const b of world?.battles?.battles || []) {
+    const [x, y] = b.pos_1x, tagged = scene?.shot === b.id;
+    const here = at && !b.side_theater && day >= b.start_day && day < b.end_day + 1 && Math.hypot(at[0] - x, at[1] - y) < (last?.id === b.id ? GONE : NEAR);
+    if (!tagged && !here) continue;
+    const minutes = tagged ? sceneLength(scene) : dayToMinute(b.end_day + 1, events) - dayToMinute(b.start_day, events);
+    shot = { id: b.id, center: [x, y], minutes, seconds: SECONDS.battle };
+    if (tagged) break;
+  }
+  return shot;
+}
+
+function sceneLength(scene) {
+  const next = filmScenes().find((s) => s.minute > scene.minute);
+  return next ? next.minute - scene.minute : 5;
+}
+
+/** Höchsttempo in Filmminuten je Sekunde, damit Leuchtfeuer und Schlachten auch im Zeitraffer zu sehen sind. */
+export function shotPace() {
+  return shot && appState.followActive && appState.followTarget === "film" ? shot.minutes / shot.seconds : Infinity;
+}
+
 /** Vor einem gewollten Sprung: Die nächste Szene gilt sofort, ohne Haltezeit. */
 export function cutScene() {
-  shown = null;
+  shown = shot = null;
 }
 
 /** Minute, in der die nächste (1) oder vorige (-1) Gruppe ins Bild kommt. */

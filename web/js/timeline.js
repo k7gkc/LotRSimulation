@@ -4,7 +4,7 @@
  */
 
 import { bus, appState, EV } from "./bus.js";
-import { cutScene, switchMinute } from "./film_scenes.js";
+import { cutScene, shotPace, switchMinute } from "./film_scenes.js";
 import { t, dayToDateStr, isPrologueMinute, formatTimecode, FILM_COLORS, STYLE_ORDER, pickLocalized } from "./i18n.js";
 
 export const SPEED_PRESETS = Object.freeze([1, 120, 240, 480, 960]);
@@ -231,7 +231,8 @@ function playbackLoop(ts) {
   if (appState.world && !scrubbing) {
     const maxMin = totalRuntime();
     pace = live ? 1 : pace + (paceAt(appState.minute) - pace) * Math.min(1, dt * 3); // ohne Sprung in die nächste Strecke
-    let next = appState.minute + (appState.speed / 60.0) * pace * dt;
+    const rate = (appState.speed / 60.0) * pace;
+    let next = appState.minute + (live ? rate : Math.min(rate, shotPace())) * dt;
     let reachedEnd = false;
     if (next >= maxMin) {
       next = maxMin;

@@ -1,11 +1,11 @@
 /** Standard-Zeichnungen, die mehrere Bereiche nutzen: Kleinstadt, Ruinenstadt, Ruine, Hafen, dunkle Festung. */
 
-import { TONE as T, chaikin, ribbon } from "./hires_art.js";
+import { TONE as T, chaikin } from "./hires_art.js";
 import { LINDON_ROOFS, elfTower, shipHouse } from "./hires_elves.js";
 import { gondorHouse, gondorTower } from "./hires_peoples.js";
 import {
-  rect, shape, line, MAT, ROOF, opening, flag, domeRing, tower, wall, ringWall, tufts,
-  soil, water, pond, crag, nature, column, ruinWall, rubble, boat, bridge,
+  rect, shape, line, MAT, ROOF, opening, flag, tower, wall, ringWall, tufts,
+  soil, pond, crag, nature, column, ruinWall, rubble, boat, bridge,
 } from "./hires_kit.js";
 
 export function smallTown(p, seedVar) {
@@ -19,17 +19,9 @@ export function smallTown(p, seedVar) {
 
 export function ruinedCity(p, o = {}) {
   tufts(p, 0, 1.6, 19, 5.6);
-  if (o.lake) pond(p, 0, 5, 20, 4);
-  if (o.river) water(p, ribbon(chaikin([[-3, -8], [-1, -3], [1, 2], [-1, 9]], 2, false), 4, 7), 0, 0, 2.4, 7);
   ruinWall(p, -17, -8, -4, 5, MAT.stone, { arches: 3, pointed: o.elven }); ruinWall(p, 8, 17, -4, 5.4, MAT.stone, { arches: 3, pointed: o.elven, fall: true });
   if (o.keep) { tower(p, 0, -4, 5.6, 8.6, MAT.stone, { roof: null, door: true }); ruinWall(p, -2.5, 2.5, -12.4, 2.6, MAT.stone, { fall: true }); }
-  if (o.dome) {
-    p.group(); const d = domeRing(0, -7, 5.4, 5.4, 16);
-    shape(p, 0, T.WHITE, [...d.slice(0, 10), [2, -10.4], [3.4, -9.8], [3.6, -8], [5.4, -7]], 0.3); p.add(2, T.WHITE_D, [d[8], d[9], [2, -10.4], [3.4, -9.8], [3.6, -8], [5.4, -7], [1, -7]]);
-    wall(p, -5.6, 5.6, -3.4, 3.8, MAT.white, { cren: false }); p.group(); for (let i = 0; i < 5; i++) opening(p, 0, -4.4 + i * 2.2, -3.5, 1.2, 2.8, T.INK, true, T.WHITE_D);
-  }
   if (o.elven) { p.group(); for (let i = 0; i < 9; i++) column(p, -13 + i * 3.2, 0.4 + (i % 2) * 0.8, 0.9, 3 + p.rng() * 5.4, MAT.white); p.group(); line(p, 0, T.INK, [[-4, -6], [-2.6, -8.6], [0, -9.6], [2.6, -8.6], [4, -6]], 1.3); line(p, 1, T.WHITE, [[-4, -6], [-2.6, -8.6], [0, -9.6], [2.6, -8.6], [4, -6]], 0.8); for (const x of [-4, 4]) column(p, x, 0.6, 1.1, 6.8, MAT.white); nature(p, "bush_1", -9, 3, 3.6, 3); nature(p, "bush_2", 9, 3.4, 3.6, 3); }
-  if (o.river) bridge(p, -8, 8, 0, 4, 4, MAT.stone, { rise: 0.8, gap: [0.5, 0.75] });
   tower(p, -11.4, 1.6, 3, 7.6, MAT.stone, { roof: null, door: true }); tower(p, 11.8, 1.8, 3.2, 5.4, MAT.stone, { roof: null });
   if (o.walls !== false) { ruinWall(p, -18, -13, 2.6, 3.4, MAT.stone, { ivy: true }); ruinWall(p, 13.6, 18.4, 2.8, 3, MAT.stone, { ivy: true, fall: true }); }
   rubble(p, -7, 3.2, 5, 11); rubble(p, 8, 3.6, 5, 11);

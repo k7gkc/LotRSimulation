@@ -5,9 +5,10 @@
  */
 
 import { bus, appState, EV } from "./bus.js";
-import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
+import { dataToLngLat, karteZoomToMapZoom, lngLatToData, mapZoomToKarteZoom } from "./proj.js";
 import { currentEvent } from "./timeline.js";
-import { filmScene } from "./film_scenes.js";
+import { beaconProgress } from "./overlay_fx.js";
+import { filmScene, filmShot } from "./film_scenes.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
@@ -1209,12 +1210,34 @@ function stopFollowLoop() {
   }
 }
 
-let easedKey = ""; // Gruppe, zu der die Kamera zuletzt gefahren ist
+let easedKey = ""; // Gruppe und Einstellung, zu der die Kamera zuletzt gefahren ist
+let shotZoom = null; // { set, back }: Zoom der laufenden Einstellung und der, zu dem es danach zurückgeht
+
+/** Ziel der Kamera. Im Film-Modus geht es für Leuchtfeuer und Schlachten von der Gruppe weg (filmShot). */
+function cameraTarget() {
+  const day = Number(appState.day) || 0, minute = Number(appState.minute) || 0;
+  const target = resolveFollowTarget(day, minute);
+  if (appState.followTarget !== "film") return { key: followKey(minute), lngLat: target?.lngLat };
+  const shot = filmShot(day, minute, target?.lngLat ? lngLatToData(...target.lngLat) : null);
+  if (!shot) return { key: followKey(minute), lngLat: target?.lngLat };
+  return { key: shot.id, shot, lngLat: dataToLngLat(...(shot.center || beaconView(shot.peaks))) };
+}
+
+/** Mitte über den Leuchtfeuern: Die Kamera läuft mit der Kette von Gipfel zu Gipfel, vorher steht sie am ersten. */
+function beaconView(peaks) {
+  const u = beaconProgress(), minute = Number(appState.minute) || 0, lit = Number(appState.world?.atmosphere?.beacons?.film_minute) || 0;
+  if (u === null) return minute < lit ? peaks[0] : peaks[Math.floor(peaks.length / 2)];
+  const f = u * (peaks.length - 1), i = Math.min(peaks.length - 2, Math.floor(f)), [a, b] = [peaks[i], peaks[i + 1]];
+  return [a[0] + (b[0] - a[0]) * (f - i), a[1] + (b[1] - a[1]) * (f - i)];
+}
+
+/** Zoom der Einstellung: nah an die Leuchtfeuer heran, bei einer Schlacht heraus, bis das ganze Feld im Bild ist. */
+const shotLevel = (shot, k) => (shot.peaks ? 6.8 : Math.min(4.6, Math.max(2.4, k * 0.62)));
 
 function easeToFollowTarget() {
   if (!boundMap || !appState.followActive) return;
-  const target = resolveFollowTarget(Number(appState.day) || 0, Number(appState.minute) || 0);
-  if (!target?.lngLat) return;
+  const target = cameraTarget();
+  if (!target.lngLat) return;
 
   const container = boundMap.getContainer?.();
   const viewW = container?.clientWidth || 1126;
@@ -1223,8 +1246,15 @@ function easeToFollowTarget() {
   const thresholdZ = karteZoomToMapZoom(film ? 2.4 : 1.65, viewW);
   const autoZ = karteZoomToMapZoom(film ? 3.0 : 2.0, viewW);
   const duration = film ? 1300 : 650;
-  easedKey = followKey(Number(appState.minute) || 0);
-  const nextZ = curZ < thresholdZ ? autoZ : curZ;
+  easedKey = target.key;
+  // Wer während der Einstellung selbst zoomt, behält seinen Zoom
+  const back = shotZoom && Math.abs(curZ - shotZoom.set) < 0.12 ? shotZoom.back : curZ;
+  let nextZ = back < thresholdZ ? autoZ : back;
+  shotZoom = null;
+  if (target.shot) {
+    shotZoom = { back: nextZ, set: karteZoomToMapZoom(shotLevel(target.shot, mapZoomToKarteZoom(nextZ, viewW)), viewW) };
+    nextZ = shotZoom.set;
+  }
 
   stopFollowLoop();
   isEaseActive = true;
@@ -1260,8 +1290,9 @@ function followTick(ts) {
     isEaseActive = false;
   }
 
-  // Film-Modus: neue Gruppe im Bild, mit einer weichen Fahrt hinüber
-  if (appState.followTarget === "film" && followKey(Number(appState.minute) || 0) !== easedKey) {
+  // Film-Modus: neue Gruppe, Leuchtfeuer oder Schlacht im Bild, mit einer weichen Fahrt hinüber
+  const target = cameraTarget();
+  if (appState.followTarget === "film" && target.key !== easedKey) {
     easeToFollowTarget();
     return;
   }
@@ -1272,8 +1303,7 @@ function followTick(ts) {
     return;
   }
 
-  const target = resolveFollowTarget(Number(appState.day) || 0, Number(appState.minute) || 0);
-  if (!target?.lngLat) {
+  if (!target.lngLat) {
     if (appState.playing) followRafId = requestAnimationFrame(followTick);
     return;
   }
