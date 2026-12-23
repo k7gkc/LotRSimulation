@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 13:37 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Nachbesserung, Runde 4 abgeschlossen) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 13:51 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Runde 4 + 6-Punkte-Nachbesserung abgeschlossen) |
 
 ## Plan
 
@@ -343,6 +343,22 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
     - Die rechte Schulter beim `Wasserfall Blaue Berge` wirkt noch etwas eckig; die rechte untere Flutkante bei `Eryn Vorn` streift noch leicht das grüne Gras; `Arveduis Zuflucht` steht etwas kleiner vor der flachen Schneefläche nordöstlich der Forochel-Kette.
     - Bei `Zwergenhallen` ist die helle Portal-Laibung etwas wärmer beige als die eisgrauen Gipfel dahinter, und die Laternen-Nischen sind nachts weiter dezent; der Schriftzug „Bruchtal“ berührt an Tag 93 leicht den oberen linken Bogen von *Andúril*; *Festbaum* und *Wiesenblumen* sind in *Nacht* dunkel/zurückhaltend.
 
+- **Nachbesserung Runde 4 — 6 Punkte (2026-12-23 13:38–13:51, Basis `cbaf5f9`):**
+  - **Unverändert gelassen:** `greyHavens` und `harbourGreyShip` in `places.js`; keine neuen Entdeckungen (weiter 52).
+  - **Umgesetzt:**
+    1. **`elven_spire` (`places.js`):** 6 verschiedene, niedrigere Formen (`(v ?? Math.floor(p.rng() * 8)) % 6`): Gartenhof mit Säulengang und Goldbäumchen (`0`), Aussichtsterrasse mit Stufen (`1`), kleine Halle unter Bäumen (`2`), Bogenbrunnen (`3`), bewachsene Ruine aus dem Zweiten Zeitalter (`4`) und nur noch eine einzige niedrigere Turm-Variante (`5`, `h = 8.4`).
+    2. **Wasserfall in den Blauen Bergen (`details.js`):** auf den echten Bach aus dem Gebirge bei **`(2648, 1228)`** (`on: "water"`) verschoben; bergförmige, schiefergraue Felswand passend zu den Blauen Bergen dahinter; Wasser als unregelmäßiger, weicher Schleier mit Gischt ohne vertikale Strichcode-Linien. (Beim Edit zunächst 4 doppelte Restzeilen nach Funktionsende stehengeblieben → `SyntaxError` im Browser sofort erkannt und entfernt.)
+    3. **Steilküste Eryn Vorn (`details.js`):** gerade schwarze Unterkante entfernt; Blöcke und Schaum nur noch links/westlich auf der Wasserseite, Ostseite läuft über Moos und Grasbüschel weich ins Gras aus.
+    4. **Gram-Berg (`details.js`):** warmes Beige (`T.STONE`) entfernt; schroffes Violettgrau (`T.MORD_M`, `T.MORD_D`, `T.TOWER_M`, `T.TOWER_D`, `T.ROCK_D`, `T.ASH`, `T.SNOW_S`) an die Angmar-Berge daneben angeglichen.
+    5. **Flut an der Furt (`details.js`, Tag 27):** harte Tuschekontur entfernt; drei ungleich große Schaumköpfe (`s = 0.72, 1.18, 0.9`) mit aufgelösten Gischt-Mähnen weich aus `T.FOAM`/`T.WHITE`/`T.WATER_L` geformt.
+    6. **Wiesenblumen (`details.js`):** einzelne Blüten am Stiel entfernt; lockerer niedriger Grasteppich mit zwei Flecken aus 10–14 winzigen Farbtupfern je Variante.
+  - **Prüfung:**
+    - `tools/bereiche.py pruefen eriador`: **`0 Probleme`**.
+    - Schaukasten (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (nur die 5 gewollten `placeAnchor`-Hinweise; `on: "water"` behob den zwischenzeitlichen Fluss-Hinweis auf dem Wasserfall; keine Boxgrößen-Hinweise).
+    - 10×-Karte in *Papier*, *Farbe* und *Nacht*: alle 6 Motive sauber, Bogenbrunnen ohne Füllartefakt, Konsole ohne neue Fehler (außer bekanntem MapLibre-`DOMException` beim Stilwechsel).
+  - **Ehrliche Restschwäche:** Im geprüften 10×-Ausschnitt um Forlond (`final_step_1969.png`) waren zufällig mehrere flache Stein-Terrassen (`mode === 1`) nebeneinander zu sehen, während der Turm (`mode === 5`) dort außerhalb lag; insgesamt aber 6 echte Varianten in `places.js` und im Schaukasten belegt.
+  - **Stand:** Gestoppt, bereit zum Zusammenführen.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -379,9 +395,9 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Abschluss Runde 4 (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (`52 Entdeckungen, 10 Streu-Elemente`, 5 eigene `SMALL`-Sorten mit je 3 verschiedenen Beispielen; nur die 5 gewollten `placeAnchor`-Hinweise) |
+| Schaukasten: Fehler / Hinweise | Nach 6-Punkte-Nachbesserung Runde 4 (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (`52 Entdeckungen, 10 Streu-Elemente`, 5 eigene `SMALL`-Sorten; nur die 5 gewollten `placeAnchor`-Hinweise) |
 | `tools/bereiche.py pruefen eriador` | bestanden (3 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | Runde 4 komplett bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (Himling, Zwergenhallen, Trollhöhle, Steintrolle, Gram-Berg, Arveduis Zuflucht, Wasserfall Blaue Berge, Steilküste Eryn Vorn, Harlond, Forlond, 4 Steine, Festbaum, Flut an der Furt Tag 27, Andúril Tag 93, Königsgruft Fornost, Schmiederuine Eregion + `village_lindon`/`elven_spire`); einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Auf der Karte angesehen: wie viele, welche Stile | Runde 4 + alle 6 Nachbesserungen bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (`elven_spire` inkl. Bogenbrunnen/Terrassen/Ruinen, Wasserfall Blaue Berge `2648, 1228`, Steilküste Eryn Vorn `2824, 1480`, Gram-Berg `3545, 823`, Flut an der Furt Tag 27, Wiesenblumen Auenland); einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
 | Nicht geprüft | iPad; Leistungsmessung (FPS); `ground`-Farbexport; nicht alle übrigen 35 Detailstellen einzeln nach Pass 2 im Screenshot abgefahren (nur Schaukasten + oben genannte Schwerpunkte) |
 
 ## Selbstbewertung

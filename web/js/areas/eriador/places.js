@@ -662,23 +662,60 @@ function smallLindonVillage(p, v) {
   }
 }
 
-/** Eigener Küsten-Wachturm von Lindon (Runde 4): schlank, weiß, flach/geschwungen — KEIN blauer Kegelturm! */
+/** Eigene Elben-Bauten in Lindon (Nachbesserung): 6 verschiedene niedrige Formen, nur eine davon ein Turm! */
 function smallElvenSpire(p, v) {
-  const mode = (v ?? Math.floor(p.rng() * 8)) % 3;
-  const h = 11.4 + (mode - 1) * 1.6, w = 2.6 - mode * 0.15;
-  tufts(p, 0, 1.0, 5.2, 1.2, T.LEAF_D);
-  shape(p, 0, T.STONE_L, [[-w * 1.4, 1.0], [-w * 1.1, 0.1], [w * 1.1, 0.1], [w * 1.4, 1.0]], 0.11);
-  shape(p, 1, T.WHITE, [[-w / 2, 0.2], [-w * 0.34, -h], [w * 0.34, -h], [w / 2, 0.2]], 0.13);
-  p.add(3, T.WHITE_D, [[w * 0.1, 0.2], [w * 0.08, -h], [w * 0.34, -h], [w / 2, 0.2]]);
-  for (let i = 0; i < 3; i++) p.add(3, T.TOWER_D, rect(-0.14, -h * (0.28 + i * 0.22) - 0.55, 0.14, -h * (0.28 + i * 0.22) + 0.2));
-  shape(p, 2, T.STONE_L, rect(-w * 0.46, -h - 0.55, w * 0.46, -h + 0.05), 0.11);
-  if (mode === 1) { // Flaches offenes Laternenbecken
-    p.add(3, T.GLOW, oval(0, -h - 1.1, 0.9, 0.9, 8));
-    p.add(4, T.WINDOW, rect(-0.22, -h - 1.4, 0.22, -h - 0.75));
-  } else { // Niedriges geschwungenes graues Steindach
-    shape(p, 3, T.STONE, [[-w * 0.5, -h - 0.55], [0, -h - 1.35], [w * 0.5, -h - 0.55]], 0.1);
+  const mode = (v ?? Math.floor(p.rng() * 8)) % 6;
+  tufts(p, 0, 1.0, 6.2, 1.4, T.LEAF_D);
+  if (mode === 0) { // Gartenhof mit niedrigem Säulengang & Goldbäumchen
+    shape(p, 0, T.STONE_L, rect(-6.4, 0.2, 6.4, 1.2), 0.11);
+    shape(p, 1, T.WHITE, rect(-5.6, -2.8, 5.6, 0.2), 0.11);
+    for (let i = 0; i < 5; i++) {
+      opening(p, 2, -4.4 + i * 2.2, 0.1, 1.45, 2.2, i === 2 ? T.TOWER_D : T.ROCK_D, true, T.WHITE_D);
+    }
+    shape(p, 3, T.STONE, [[-6.0, -2.7], [-5.2, -3.5], [5.2, -3.5], [6.0, -2.7]], 0.1);
+    for (const tx of [-2.4, 2.5]) {
+      shape(p, 3, T.GOLD_D, chaikin(blob(tx, -3.7, 1.15, 0.9, 7, p.rng, 0.22), 1), 0.1);
+    }
+  } else if (mode === 1) { // Aussichtsterrasse mit Stufen & flacher Brüstung
+    shape(p, 0, T.STONE, [[-6.2, 1.1], [-5.6, -1.8], [5.6, -1.8], [6.2, 1.1]], 0.12);
+    p.add(2, T.WHITE_D, rect(-5.2, -1.8, 5.2, -0.4));
+    shape(p, 2, T.WHITE, rect(-5.8, -2.6, 5.8, -1.75), 0.1);
+    for (let i = 0; i < 5; i++) line(p, 3, T.STONE_L, [[-4.4 + i * 2.2, -2.5], [-4.4 + i * 2.2, -1.8]], 0.14, 0.1);
+    for (let s = 0; s < 3; s++) shape(p, 3, s % 2 ? T.STONE_L : T.WHITE_D, rect(-1.4 - s * 0.4, -0.6 + s * 0.5, 1.4 + s * 0.4, -0.05 + s * 0.5), 0.08);
+    nature(p, "tree_pine_1", 4.6, -2.0, 2.2, 3.6);
+  } else if (mode === 2) { // Kleine Halle unter Bäumen
+    nature(p, "tree_leaf_1", -4.4, 0.5, 3.6, 5.0);
+    nature(p, "tree_pine_2", 4.6, 0.6, 3.0, 4.6);
+    shape(p, 1, T.WHITE, rect(-3.8, -2.8, 3.8, 0.7), 0.12);
+    for (const ax of [-2.1, 0.0, 2.1]) opening(p, 2, ax, 0.6, 1.25, 2.3, ax === 0 ? T.WINDOW : T.ROCK_D, true, T.WHITE_D);
+    shape(p, 3, T.STONE, chaikin([[-4.5, -2.65], [-2.8, -3.9], [0, -4.3], [2.8, -3.9], [4.5, -2.65]], 1), 0.12);
+    p.add(4, T.STONE_L, [[-3.6, -2.9], [0, -4.1], [-0.4, -2.8]]);
+  } else if (mode === 3) { // Brunnen mit schlankem Bogen
+    p.group();
+    shape(p, 0, T.STONE_L, oval(0, 0.45, 3.4, 1.1, 12), 0.12);
+    p.add(2, T.WATER_L, oval(0, 0.35, 2.5, 0.68, 10));
+    line(p, 3, T.FOAM, [[-1.0, 0.35], [0.1, 0.25], [1.1, 0.42]], 0.14, 0.04);
+    const outer = chaikin([[-3.1, 0.5], [-2.9, -2.8], [-1.8, -4.8], [0, -5.6], [1.8, -4.8], [2.9, -2.8], [3.1, 0.5]], 1);
+    const inner = chaikin([[2.3, 0.5], [2.2, -2.5], [1.3, -4.1], [0, -4.8], [-1.3, -4.1], [-2.2, -2.5], [-2.3, 0.5]], 1);
+    shape(p, 2, T.WHITE, outer.concat(inner), 0.12);
+    mossPatch(p, 4, -2.5, -0.3, 0.72, 0.42);
+  } else if (mode === 4) { // Bewachsene Ruine aus dem Zweiten Zeitalter
+    shape(p, 0, T.WHITE_D, [[-3.8, 0.9], [-3.6, -4.6], [-2.4, -5.2], [-2.1, -3.4], [-2.4, 0.9]], 0.12);
+    shape(p, 0, T.STONE_L, [[1.6, 0.9], [1.8, -2.8], [2.9, -3.2], [3.2, 0.9]], 0.12);
+    shape(p, 1, T.STONE, [[-1.4, 0.95], [1.2, 0.45], [1.3, 1.25], [-1.3, 1.65]], 0.11);
+    mossPatch(p, 3, -3.0, -1.8, 0.78, 0.65);
+    mossPatch(p, 3, 2.4, -0.8, 0.72, 0.52);
+    mossPatch(p, 3, -0.4, 0.6, 0.9, 0.42, T.LEAF_D);
+  } else { // Einzige Turm-Variante (niedriger & schlichter als bisher)
+    const h = 8.4, w = 2.4;
+    shape(p, 0, T.STONE_L, [[-w * 1.4, 1.0], [-w * 1.1, 0.1], [w * 1.1, 0.1], [w * 1.4, 1.0]], 0.11);
+    shape(p, 1, T.WHITE, [[-w / 2, 0.2], [-w * 0.34, -h], [w * 0.34, -h], [w / 2, 0.2]], 0.13);
+    p.add(3, T.WHITE_D, [[w * 0.1, 0.2], [w * 0.08, -h], [w * 0.34, -h], [w / 2, 0.2]]);
+    for (let i = 0; i < 2; i++) p.add(3, T.TOWER_D, rect(-0.14, -h * (0.34 + i * 0.3) - 0.5, 0.14, -h * (0.34 + i * 0.3) + 0.2));
+    shape(p, 2, T.STONE_L, rect(-w * 0.46, -h - 0.5, w * 0.46, -h + 0.05), 0.1);
+    p.add(3, T.GLOW, oval(0, -h - 1.0, 0.78, 0.78, 8));
+    p.add(4, T.WINDOW, rect(-0.2, -h - 1.3, 0.2, -h - 0.7));
   }
-  if (mode === 2) nature(p, "tree_pine_1", 3.4, 0.8, 2.4, 3.8);
 }
 
 /** Eigene Steinkreise / stehende Steine (84× in Eriador!): 6 echt unterschiedliche Grundrisse statt Kopie. */
