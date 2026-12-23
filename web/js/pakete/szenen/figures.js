@@ -18,17 +18,18 @@ export const rim = (p, pts, w = 0.13, tone = T.STONE_L) => line(p, 6, tone, pts,
 /**
  * Mensch als Gelenkfigur, Maße in Einheiten mal k, y nach oben negativ (Stand: etwa 8 hoch).
  * j: feet [[x,y],[x,y]], knees, hip, neck, head (Mitte), arms [[Ellenbogen, Hand], ...]
- * o: cloak, leg, hood (Kapuze), hat (spitzer Hut), beard, flare (Mantel weht: [x,y])
+ * o: w (Strichstärke), cloak, leg, hood (Kapuze), hat (spitzer Hut), beard, flare (Mantel weht: [x,y])
  */
 export function man(p, x, y, k, j, o = {}) {
   const q = ([a, b]) => [x + a * k, y + b * k];
   const cloak = o.cloak ?? T.TOWER_D, leg = o.leg ?? T.BARK_D;
+  const w = o.w ?? 1; // kräftigerer Umriss für kleine Szenen
   p.group(); // Beine
-  j.feet.forEach((f, i) => limb(p, leg, [q(j.hip), q(j.knees[i]), q(f)], 0.66 * k, 0.4 * k));
+  j.feet.forEach((f, i) => limb(p, leg, [q(j.hip), q(j.knees[i]), q(f)], 0.66 * w * k, 0.4 * w * k));
   p.group(); // Rumpf mit Mantel bis übers Knie
   const [hx, hy] = j.hip, [nx, ny] = j.neck;
   const hem = o.flare ?? [hx + 1.3, hy + 1.6];
-  const body = [[nx - 0.75, ny + 0.1], [nx + 0.75, ny + 0.1], [hx + 1.0, hy - 0.4], hem, [hx + 0.1, hy + 1.25], [hx - 1.2, hy + 1.55], [hx - 0.95, hy - 0.5]];
+  const body = [[nx - 0.75 * w, ny + 0.1], [nx + 0.75 * w, ny + 0.1], [hx + w, hy - 0.4], hem, [hx + 0.1, hy + 1.25], [hx - 1.2 * w, hy + 1.55], [hx - 0.95 * w, hy - 0.5]];
   shape(p, 0, cloak, chaikin(body.map(q), 1), 0.18);
   rim(p, [q([nx - 0.66, ny + 0.35]), q([hx - 0.82, hy - 0.4]), q([hx - 1.02, hy + 1.3])], 0.2 * (o.rimW ?? 1) * k, o.rim ?? T.STONE_L);
   p.group(); // Kopf
@@ -48,7 +49,7 @@ export function man(p, x, y, k, j, o = {}) {
   p.group(); // Arme liegen vorn
   for (const [el, hand] of j.arms) {
     const sh = [nx + (hand[0] > nx ? 0.35 : -0.35), ny + 0.45];
-    limb(p, cloak, [q(sh), q(el), q(hand)], 0.62 * k, 0.34 * k);
+    limb(p, cloak, [q(sh), q(el), q(hand)], 0.62 * w * k, 0.34 * w * k);
     if (o.rimW) rim(p, [q([sh[0] - 0.15, sh[1]]), q([el[0] - 0.2, el[1]]), q([hand[0] - 0.15, hand[1]])], 0.13 * o.rimW * k, o.rim ?? T.STONE_L);
     p.add(3, o.skin ?? T.SAND, oval(...q(hand), 0.24 * k, 0.24 * k, 7));
   }

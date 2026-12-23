@@ -52,9 +52,19 @@ Stand zum Auftrag: 9 von 12 neuen Szenen in Eriador, 1 von 12 östlich davon, 10
 
 Rückmeldung nach Ansicht in Farbe bei 10×: Figuren und Haus zu groß, mehrere Szenen standen neben ihrem Ort oder verdoppelten ihn. Geändert: Maßstab 0,4 (Mensch etwa 3 Daten-Pixel, Hobbit etwa 2, Lutz-Szene 0,44). Tom steht ohne eigenen Baum am vorhandenen Weidenmann, stumpfere Stiefel. Gildors Zug steht zwischen den Bäumen beim Hof Maggot mit zwei eigenen Eichen, drei verschiedene Haltungen. Aufbruch als dichte Gruppe aus neun mit Gandalf voran, Stab in der Hand, am Weg aus Bruchtal. Sarn-Furt unmittelbar am Ort. Krickloch mit niedrigem Haus, weiter vom Fluss. Maggot am Hof. Lutz an der Straße. Wetterspitze und Ritt zur Furt unverändert, sie sind noch im alten, größeren Maßstab.
 
-Regel für alle weiteren Szenen: ein gemeinsamer Maßstab für Menschen (1,8 bis 3 Daten-Pixel), Hauptfigur höchstens leicht größer; an vorhandenen Orten und Entdeckungen unmittelbar daneben, nichts verdoppeln; vor dem Eintragen die Umgebung bei 10× in Farbe ansehen.
+Regel für alle weiteren Szenen (Maßstab inzwischen ersetzt, siehe nächster Abschnitt): ein gemeinsamer Maßstab für Menschen (1,8 bis 3 Daten-Pixel), Hauptfigur höchstens leicht größer; an vorhandenen Orten und Entdeckungen unmittelbar daneben, nichts verdoppeln; vor dem Eintragen die Umgebung bei 10× in Farbe ansehen.
 
 Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme, Schaukasten 0 Fehler, 1 gewollter Hinweis (Tom überschneidet den Weidenmann), alle sieben auf der Karte bei 10× in Farbe. Nicht geprüft: Papier, Nacht, Zoomstufen unter 10×, Anklicken. Schwach: Im kleinen Maßstab sind die Haltungen auf der Karte kaum zu lesen, vor allem beim Aufbruch und in Krickloch.
+
+### Zweite Nachbesserung Schritt 1: größerer Maßstab
+
+Rückmeldung: Lage und Aufbau meist gut, die Figuren zu klein. Die Vorgabe dazu kam von der prüfenden Sitzung. Neue Regel für alle Szenen: Menschen etwa 4,5 Daten-Pixel, Hobbits etwa 3, Hauptfigur höchstens leicht größer; wenige klare Umrisse mit deutlicher Haltung statt kleiner Details.
+
+Geändert: alle sieben Szenen um die Hälfte vergrößert (Maßstab 0,6, Lutz 0,62), Umrisse kräftiger (`man` hat dafür den Wert `w`), Beiwerk gestrichen (Spuren, Grasbüschel, Zaunpfosten). Aufbruch als Zug mit Gandalf voran und dem Pony in der Mitte. Sarn-Furt auf das westliche Bachufer (2996, 1178), neben dem Waldläuferlager des Pakets Bauwerke (im eigenen Branch noch nicht sichtbar, Abstand nur nach dessen Angabe x 3005 bis 3025 gerechnet), mit Dunst hinter den Reitern. Lutz von der Straße auf die Wiese (3255, 1067). Krickloch leicht verschoben (3095, 1059,5), Maggot etwas nach Süden (1092).
+
+Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme. Schaukasten 0 Fehler, 1 gewollter Hinweis (Tom überschneidet den Weidenmann). Alle sieben bei 10× in Papier, Farbe und Nacht angesehen. `tools/pruefen.py` mit `../.venv/bin/python`: A.1, A.2, A.4, A.5 bestanden, A.3 Leistung fehlgeschlagen (Schieben im Mittel 40,4 ms bei Lastwert um 17, beim zweiten Lauf 11,3 ms bei Lastwert um 9; Ziel unter 9,0; gemessen wird nur die Pygame-Version, die das Paket nicht ändert). Nicht geprüft: Zoomstufen unter 10×, Anklicken, englische Info-Karte.
+
+Schwach: Nachts heben sich die schwarzen Reiter (Sarn-Furt, Maggot) und die Gestalten vor Krickloch nur wenig ab. In Krickloch ist der flüchtende Hobbit sehr klein, und eine große Eiche der Lichtung steht dicht daneben. Gildors Zug liegt auf einem Bachlauf.
 
 ## Entscheidungen
 
