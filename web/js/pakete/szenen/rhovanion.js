@@ -1,7 +1,7 @@
 /** Szenen im Nebelgebirge, in Lórien, am Anduin, im Düsterwald und am Erebor. Maßstab wie in eriador.js. */
 
 import { TONE as T, blob, chaikin, fx } from "../../hires_art.js";
-import { line, oval, rect, shape } from "../../hires_kit.js";
+import { line, oval, rect, shape, soil } from "../../hires_kit.js";
 import { hobbit, horse, limb, man, rim, walk } from "./figures.js";
 
 const GLOWING = fx({ soft: true, a: 0.75 });
@@ -39,29 +39,6 @@ export function wargsInHollin(p) {
   line(p, 10, T.WHITE, [[-9.6, -1.6], [-4.4, -1.6]], 0.3);
   p.group(); warg(p, 9.6, -0.2, 1.05, -1, true);
   p.group(); warg(p, 12, 3.4, 0.95, -1);
-}
-
-/** Caradhras: Boromir bahnt brusttief den Weg durch den Schnee, Aragorn folgt mit einem Hobbit auf dem Rücken. */
-export function snowOnCaradhras(p) {
-  const drift = (pts) => { p.group(); shape(p, 0, T.SNOW, chaikin(pts, 2), 0.2); };
-  p.group(); // Felsboden unter dem Schnee, damit keine Wehe im Gras liegt
-  shape(p, 0, T.ROCK_M, [[-18, 3], [-15, -1], [-11, -3], [-7, -8.6], [-4, -6.4], [1, -10], [5, -6], [10, -9], [21, 1], [17, 4.4], [9, 3.6], [3, 5.8], [-5, 4.4], [-11, 5.4]], 0.3);
-  p.add(1, T.ROCK_D, [[-18, 3], [-11, 1.6], [-4, 3], [3, 2.4], [11, 1.8], [21, 1], [17, 4.4], [9, 3.6], [3, 5.8], [-5, 4.4], [-11, 5.4]]);
-  p.group(); // der Hang: Fels, aus dem die Wehe herabkommt
-  shape(p, 0, T.ROCK_D, [[-2, 1], [3, -8], [6, -7], [10, -14.6], [13, -11], [16, -13], [22, 1.4]], 0.3);
-  p.add(1, T.ROCK_M, [[10, -14.6], [13, -11], [16, -13], [22, 1.4], [12, 1]]);
-  p.add(2, T.SNOW, [[7.6, -10.4], [10, -14.6], [13, -11], [16, -13], [18, -8], [15, -9.4], [13.4, -7], [11, -9.6], [9.4, -8]]);
-  drift([[-14, 1.6], [-10, -5.6], [-3, -6.4], [2, -4.2], [7, -8.6], [12, -8], [15, -4], [19, 1.6]]);
-  p.group(); // Aragorn mit Hobbit auf dem Rücken
-  man(p, 6.4, 0.2, 1.02, walk(-1, 1.2, 1, [[[1.6, -4], [0.6, -5]], [[-1.4, -4], [-2.6, -3.4]]]), { cloak: T.TOWER_D, leg: T.BARK_D, hair: T.INK, rimW: 1.5, w: W });
-  hobbit(p, 8.6, -3.4, { feet: [[-0.6, 0], [0.8, 0.2]], knees: [[-1.2, -1], [0.2, -0.8]], hip: [0.2, -2], neck: [-0.6, -4.2], head: [-1.2, -5.1], arms: [[[-1.8, -3.2], [-3, -3]], [[-1, -2.8], [-2.4, -2.2]]] }, { cloak: T.ROOF_R });
-  p.group(); // Boromir wirft sich mit beiden Armen in die Wehe
-  man(p, -3.8, 1.4, 1.14, walk(-1, 1.4, 1.8, [[[2.6, -5], [4.4, -4.6]], [[1.8, -3.6], [3.6, -2.6]]]), { cloak: T.ROOF_R, leg: T.BARK_D, hair: T.BARK_D, rimW: 1.6, w: W });
-  drift([[-14.6, 3], [-12.6, -2.2], [-9, -3.4], [-5, -0.2], [-1, 0], [1, 2], [-4, 3.6]]);
-  drift([[0, 3.2], [3, -0.2], [8, -0.8], [11, 0.4], [15.6, 3]]);
-  p.group(); // aufgewirbelter Schnee
-  for (let i = 0; i < 9; i++) p.add(0, T.SNOW, blob(-11.6 + p.rng() * 5, -5 + p.rng() * 3, 0.5, 0.45, 7, p.rng, 0.3));
-  for (let i = 0; i < 14; i++) p.add(0, T.FOAM, oval(-12 + p.rng() * 26, -12 + p.rng() * 8, 0.24, 0.24, 6));
 }
 
 /** An der Grenze Lóriens: Haldir führt am Seil, hinter ihm gehen Gimli, Legolas und Aragorn mit verbundenen Augen. */
@@ -196,21 +173,32 @@ export function lorienAmbush(p) {
 
 /** Kampf unter den Bäumen: Thranduils Elben halten stand, hinter den Orks brennt der Wald. */
 export function battleInMirkwood(p) {
-  p.group(); p.add(0, T.GLOW, blob(12, -6, 7, 7, 16, p.rng, 0.25), GLOWING);
-  p.group(); // zwei brennende Stämme
-  for (const [x, h] of [[11, 11], [15.6, 8]]) {
-    line(p, 0, T.INK, [[x, 1], [x + 0.4, -h]], 1.4, 0.6);
-    for (const [dy, r, t] of [[0, 1.9, T.LAVA], [-1, 1.2, T.LAVA_H], [-2, 0.7, T.GOLD]]) p.add(2, t, blob(x + 0.4, -h + dy, r, r * 1.4, 9, p.rng, 0.4));
+  p.group(); p.add(0, T.GLOW, blob(0, -3, 15, 8, 18, p.rng, 0.22), GLOWING);
+  p.group(); // zwei brennende Stämme am Rand, hinter den Orks
+  for (const [x, h] of [[15.6, 9], [19, 6]]) {
+    line(p, 0, T.INK, [[x, 0], [x + 0.3, -h]], 1, 0.4);
+    for (const [dy, r, t] of [[0, 1, T.LAVA], [-0.5, 0.6, T.LAVA_H]]) p.add(2, t, blob(x + 0.3, -h + dy, r, r * 1.5, 9, p.rng, 0.4));
   }
-  p.group(); // Elbenkönig mit Schwert, weiter vorn
-  man(p, -3, 1.8, 1.18, walk(1, 1.5, 0.8, [[[2.2, -5.6], [3.6, -6.6]], [[-1.6, -4], [-2.6, -3.2]]]), { cloak: T.PINE_M, leg: T.BARK_D, hair: T.GOLD, rim: T.WHITE, rimW: 1.6, w: 1.4, flare: [-3.4, -1.2] });
-  line(p, 9, T.INK, [[1.2, -6], [6, -11]], 0.8, 0.4); line(p, 10, T.WHITE, [[1.2, -6], [6, -11]], 0.44, 0.14);
-  p.group(); // Bogenschütze kniet dahinter
-  man(p, -11.4, 2.6, 1, { feet: [[-2, 0], [1.4, 0]], knees: [[-1.4, -0.4], [2, -2]], hip: [-0.2, -2], neck: [0.2, -4.6], head: [0.5, -5.6], arms: [[[2, -3.8], [3.6, -4]], [[-0.6, -3.2], [0.8, -4]]] }, { cloak: T.PINE_D, leg: T.BARK_D, hair: T.BARK_L, rim: T.STONE_L, rimW: 1.7, w: W });
-  line(p, 9, T.BARK_L, chaikin([[-7.6, -5.2], [-6.2, -1.4], [-7.6, 2.2]], 2, false), 0.6, 0.4); line(p, 10, T.WHITE, [[-10.6, -1.4], [-5.4, -1.4]], 0.3);
-  p.group(); // der Ork weicht zurück, den Schild hoch
-  man(p, 8, 2.6, 1, walk(-1, 1.3, -1, [[[1.8, -4.6], [3, -5]], [[-0.2, -3], [-1.4, -3.4]]]), { cloak: T.MORD_M, leg: T.INK, hood: T.MORD_D, skin: T.MOSS, rim: T.STONE_L, rimW: 2, w: 1.5 });
-  shape(p, 11, T.TOWER_M, oval(5, -2.6, 1.6, 2, 10), 0.22);
+  soil(p, 0, 2.6, 18, 2.6, T.HILL_L);
+  // Körper mit Masse: ein breiter Umhang hinter der Gelenkfigur
+  const cloak = (x, y, s, tone, k) => { p.group(); shape(p, 0, tone, chaikin([[-0.6, -6], [0.8, -5.8], [-0.4, -3], [-1.4, -0.6], [-4.2, -1.4], [-2.6, -4.6]].map(([a, b]) => [x + a * s * k, y + b * k]), 1), 0.2); };
+  const elf = { leg: T.BARK_D, hair: T.GOLD, rim: T.WHITE, rimW: 1.6, w: 2 };
+  const orc = { cloak: T.MORD_D, leg: T.INK, hood: T.INK, skin: T.MOSS, rim: T.STONE, rimW: 1.4, w: 2.2 };
+  // Elben von links, aufrecht, Speer und Schwert
+  cloak(-13.6, 1.2, 1, T.PINE_M, 1.1); p.group(); // Bogenschütze
+  man(p, -13.6, 1.2, 1.1, walk(1, 1.2, 0, [[[1.8, -5.2], [3.6, -5.4]], [[-1, -4.4], [0.6, -5.4]]]), { ...elf, cloak: T.PINE_M });
+  line(p, 9, T.BARK_L, chaikin([[-9.8, -9.4], [-8.4, -5], [-9.8, -0.8]], 2, false), 0.6, 0.4); line(p, 10, T.WHITE, [[-13, -5], [-8, -5]], 0.3);
+  cloak(-3.6, 2.4, 1, T.ROOF_B, 1.26); p.group(); // der König mit dem Schwert
+  man(p, -3.6, 2.4, 1.3, walk(1, 1.5, 1, [[[2, -6], [3.2, -7]], [[-1.6, -4], [-2.4, -3]]]), { ...elf, cloak: T.ROOF_B });
+  line(p, 9, T.INK, [[0.6, -6.8], [5.4, -10.6]], 0.8, 0.4); line(p, 10, T.WHITE, [[0.6, -6.8], [5.4, -10.6]], 0.44, 0.16);
+  // Orks von rechts, geduckt hinter Schilden
+  cloak(6.4, 2.2, -1, T.MORD_D, 1.1); p.group();
+  man(p, 6.4, 2.2, 1.14, walk(-1, 1.3, -0.4, [[[1.4, -4], [2.6, -4.4]], [[0.2, -5.4], [-1.4, -7.2]]]), orc);
+  line(p, 9, T.INK, [[8, -6], [5.4, -10.4]], 0.8, 0.5);
+  shape(p, 11, T.TOWER_M, oval(3.6, -2.4, 1.9, 2.4, 10), 0.24);
+  cloak(12.2, 0.6, -1, T.MORD_M, 1); p.group();
+  man(p, 12.2, 0.6, 1.02, walk(-1, 1.2, 1.2, [[[2, -4], [3.4, -4]], [[1, -3], [2, -2.4]]]), { ...orc, cloak: T.MORD_M });
+  line(p, 9, T.BARK_D, [[13.4, -1], [5.6, -4.4]], 0.45); shape(p, 10, T.STONE_L, [[6, -4.9], [3.8, -5.2], [5.4, -3.7]], 0.16);
 }
 
 /** An der Furt beim Carrock: ein Beorninger mit der Axt hält die Hand auf, ein Zwerg zählt den Zoll ab. */

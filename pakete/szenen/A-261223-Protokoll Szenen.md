@@ -10,6 +10,7 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe der Probe | 23.12.2026, 15:25 | Korrekturen der Probe und Schritt 1 |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe von Schritt 1 | 23.12.2026 | Drei Nachträge und Schritt 2 |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe von Schritt 2 | 23.12.2026 | Drei Korrekturen und Schritt 3 |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe von Schritt 3 | 23.12.2026 | Fünf Korrekturen |
 
 ## Plan
 
@@ -32,7 +33,7 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `szenen-arwen-ritt`: Ritt zur Furt, ein Reiter dahinter. Tage 25 bis 26 | 3 | Film: Die Gefährten (`canon: film`) | ja (Schritt 1) |
 | `szenen-aufbruch-bruchtal`: Die Gemeinschaft verlässt Bruchtal. Tage 93 bis 94 | 3 | Buch II, Kapitel 3 | ja (Schritt 1) |
 | `szenen-waelfe-hulsten`: Wölfe im Steinkreis. Tag 111 | 3 | Buch II, Kapitel 4 | ja (Schritt 2) |
-| `szenen-caradhras-schnee`: Boromir bahnt den Weg, neben dem vorhandenen Schneewall. Tag 110 | 3 | Buch II, Kapitel 3 | ja (Schritt 2) |
+| `szenen-caradhras-schnee`: Boromir bahnt den Weg, neben dem vorhandenen Schneewall. Tag 110 | 3 | Buch II, Kapitel 3 | nein, nach Schritt 3 gestrichen |
 | `szenen-augenbinde`: Mit verbundenen Augen durch Lórien. Tage 115 bis 116 | 3 | Buch II, Kapitel 6 | ja (Schritt 2) |
 | `szenen-gwaihir-gipfel`: Gwaihir trägt Gandalf. Tage 122 bis 123 | 3 | Buch III, Kapitel 5 | ja (Schritt 2) |
 | `szenen-galadriel-gimli`: Die drei Haare. Tag 146 | 3 | Buch II, Kapitel 8 | ja (Schritt 2) |
@@ -109,6 +110,18 @@ Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme. Schaukasten 29 Entdeckung
 
 Stand zum Auftrag: 12 von 12 neuen Szenen in Eriador, 12 von 12 östlich davon, 22 mit `days`, keine mit `canon: frei`, 5 von 5 `REDRAW`.
 
+### Schritt 3 freigegeben, fünf Korrekturen
+
+- Caradhras ist **gestrichen**. Bergzeichen der Karte verdecken alles, was nördlich ihres Fußpunkts steht. Mit `clear: "all"` entsteht eine Lücke, darunter liegt aber der Wiesenboden. An vier Lagen (3672/1204, 3692/1203, 3712/1192, 3662/1214) war die Schneerinne entweder ein weißer Fleck auf Grün oder lag unter den Höhlen von Moria. Ein eigener Felsboden war nicht mehr gewünscht.
+- Hügelgrab: Augenblick danach. Tom steht vor dem offenen Grab, drei Hobbits in Weiß richten sich auf (stehend, sitzend, kniend), größer als vorher.
+- Anfalas-Zug: lose Kolonne aus sechs in Erdtönen mit Hund, eine Schrittrichtung, ungleiche Abstände, Maßstab 0,58.
+- Düsterwald: zwei Seiten mit Umhängen und Körpermasse (Elben links, Orks mit Schilden rechts), Boden heller, Flammen kleiner.
+- Beorninger: an die Furt östlich des Carrock gerückt (3992, 996), Abstand zu Beorns Haus, der Schrift und den Ponys bei 3991/1011.
+
+Angesehen: die vier verbleibenden Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt (Info-Karte öffnet). Nach der letzten Verschiebung des Beorningers nur noch in Farbe. `tools/pakete.py pruefen szenen` 0 Probleme, Schaukasten 28 Entdeckungen, 0 Fehler, 2 Hinweise (wie bisher). `tools/pruefen.py` 4 von 5: A.3 Leistung in drei Läufen fehlgeschlagen (Schieben im Mittel 13,14, 9,69 und 11,01 ms, Ziel unter 9,0) bei Lastwert um 6. Gemessen wird die Pygame-Version, die das Paket nicht ändert.
+
+Stand zum Auftrag: 12 von 12 neuen Szenen in Eriador, **11 von 12** östlich davon, 21 mit `days`, keine mit `canon: frei`, 5 von 5 `REDRAW`.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -149,13 +162,13 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-26122
 | Kriterium | Punkte | Begründung |
 |---|---|---|
 | Zeichnung | 3 | Haltungen bei 10× meist lesbar, die Figuren bleiben aber kantig und einfach, Gesichter kaum geformt |
-| Einbindung in die Karte | 3 | Die Szenen stehen neben ihren Orten auf passendem Grund, einige liegen dicht an Spielsteinen oder Kartenzeichen, Caradhras sitzt sichtbar auf eigenem Fels |
+| Einbindung in die Karte | 3 | Die Szenen stehen neben ihren Orten auf passendem Grund, einige liegen dicht an Spielsteinen oder Kartenzeichen; im Gebirge ließ sich keine Szene einbinden |
 | Tolkien-Treue | 4 | Zeitpunkte und Kapitel passen, keine freien Erfindungen; Lichtwirkungen und Gestalten sind eigene Deutung, der Ritt zur Furt folgt dem Film |
-| Entdeckerfreude | 4 | 24 neue Augenblicke; die meisten erscheinen aber nur an ein bis fünf Tagen und sind erst ab etwa 7,6× gut lesbar |
+| Entdeckerfreude | 4 | 23 neue Augenblicke; die meisten erscheinen aber nur an ein bis fünf Tagen und sind erst ab etwa 7,6× gut lesbar |
 | Sauberkeit im Code | 4 | Nur eigene Dateien, Töne aus `TONE`, Zufall über `p.rng`; die Zeichnungen arbeiten mit vielen Zahlen von Hand |
 
 - Beste drei Entdeckungen: Gwaihir mit Gandalf, die Wölfe im Steinkreis, Gollum auf dem Stamm.
-- Schwächste drei und warum: Hügelgrab (die liegenden Hobbits lesen sich als zwei helle Flecken, die Grabtür geht zwischen den Nachbarhügeln unter), Düsterwald-Schlacht (kleine Gestalten auf dunklem Wald, getragen vor allem von den Flammen), Krautwagen in der Nacht (Fuhrmann und Junge kaum zu erkennen).
+- Schwächste drei und warum: Beorninger und Anfalas-Zug in der Nacht (dunkle Gestalten auf dunklem Grund), Hügelgrab (die Hobbits bleiben kleine helle Figuren ohne erkennbare Gesichter).
 
 ## Wünsche an das Gemeinsame
 

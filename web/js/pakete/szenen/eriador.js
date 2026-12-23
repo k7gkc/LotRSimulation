@@ -184,22 +184,24 @@ export function glorfindelBridge(p) {
 
 /** Vor dem Hügelgrab: Tom Bombadil steht in der aufgebrochenen Tür, drei Hobbits in weißen Laken erwachen im Gras. */
 export function barrowRescue(p) {
-  p.group(); // der Grabhügel mit den Steinpfosten
-  shape(p, 0, T.HILL_D, chaikin([[-13, 1], [-9, -6.4], [0, -9.6], [8, -7], [12.6, 1]], 2), 0.28);
-  p.add(2, T.INK, rect(-3.4, -6, 2.4, 0));
-  for (const x of [-4.6, 2.4]) shape(p, 3, T.STONE_L, rect(x, -6.6, x + 1.4, 0.4), 0.22);
-  shape(p, 4, T.STONE, rect(-5.4, -8, 4.6, -6.4), 0.22);
-  p.group(); p.add(0, T.GLOW, blob(-0.6, -3.6, 4.6, 4.4, 16, p.rng, 0.2), GLOWING);
-  p.group(); // Tom, die Arme ausgebreitet, singt
-  man(p, -0.6, 0.8, 1.16, walk(1, 1.2, 0, [[[2, -5.4], [3.6, -6.8]], [[-2, -5.4], [-3.6, -6.8]]]), { cloak: T.ROOF_B, leg: T.BARK, hat: T.BARK_D, beard: T.THATCH_D, rim: T.WHITE_D, rimW: 1.6, w: 1.4 });
-  line(p, 12, T.WHITE, [[-1.4, -9.6], [-2.8, -11.6]], 0.5, 0.15); // die Feder am Hut
-  p.group(); // die Hobbits: einer setzt sich auf, zwei liegen
-  hobbit(p, 9, 3.6, { feet: [[2.6, 0], [3.4, 0.2]], knees: [[1.4, -1.6], [2.2, -1.2]], hip: [-0.2, -0.8], neck: [-0.8, -3.2], head: [-1.1, -4.2], arms: [[[0.4, -2], [1.4, -2.2]], [[-2, -1.6], [-2.2, -0.2]]] }, { cloak: T.WHITE, leg: T.WHITE_D });
-  for (const [x, y] of [[-9, 3.4], [-2.4, 4.6]]) {
-    p.group();
-    shape(p, 0, T.WHITE, chaikin([[x - 2.6, y - 0.4], [x - 1.6, y - 1.4], [x + 2.4, y - 0.8], [x + 2.8, y + 0.4], [x - 2, y + 0.6]], 1), 0.22);
-    shape(p, 2, T.SAND, oval(x - 3, y - 0.6, 0.9, 0.85, 9), 0.18); p.add(3, T.BARK_D, oval(x - 3.4, y - 1, 0.8, 0.6, 8));
-  }
+  p.group(); // der aufgebrochene Grabhügel mit den Steinpfosten
+  shape(p, 0, T.HILL_D, chaikin([[-14, 1], [-10, -6.4], [-3, -9.6], [4, -7], [8, 1]], 2), 0.28);
+  p.add(2, T.INK, rect(-8.4, -6, -1.6, 0));
+  for (const x of [-9.8, -1.6]) shape(p, 3, T.STONE_L, rect(x, -6.6, x + 1.5, 0.4), 0.22);
+  shape(p, 4, T.STONE, rect(-10.6, -8, 0.6, -6.4), 0.22);
+  shape(p, 5, T.STONE, [[-6.4, 1.6], [-2.4, 0.2], [-0.8, 1.6], [-4.8, 3]], 0.2); // die gestürzte Türplatte
+  p.group(); p.add(0, T.GLOW, blob(4, -1, 9, 4.6, 16, p.rng, 0.2), GLOWING);
+  p.group(); // Tom vor dem offenen Grab, eine Hand zum Singen erhoben, die andere reicht er hin
+  man(p, -3.6, 2.4, 1.24, walk(1, 1.1, 0.6, [[[-1.8, -6], [-2.6, -8]], [[2.4, -4.6], [4.2, -4]]]), { cloak: T.ROOF_B, leg: T.BARK_D, hat: T.BARK_D, beard: T.THATCH_D, rim: T.WHITE_D, rimW: 1.6, w: 1.6 });
+  line(p, 12, T.WHITE, [[-4.4, -8.6], [-5.8, -10.8]], 0.5, 0.15); // die Feder am Hut
+  const white = { cloak: T.WHITE, leg: T.STONE, rim: T.STONE, rimW: 1.6, w: 2.1 };
+  p.group(); // einer steht wankend auf
+  man(p, 4.6, 2.6, 0.92, walk(-1, 0.9, 0.8, [[[1.6, -4], [3, -4.6]], [[-0.8, -3.6], [-1.6, -2.4]]]), { ...white, hair: T.INK });
+  p.group(); // einer sitzt aufrecht, die Beine ausgestreckt, reibt sich die Augen
+  man(p, 11, 4.2, 0.92, { feet: [[-3.8, 0], [-3.2, 0.8]], knees: [[-2, -1.6], [-1.6, -0.4]], hip: [0.2, -0.8], neck: [0.4, -3.8], head: [0.1, -5], arms: [[[-1.8, -2.4], [-0.6, -4.6]], [[1.6, -1.8], [2.2, -0.2]]] }, { ...white, hair: T.BARK_D });
+  p.group(); // einer kniet und stützt sich auf
+  man(p, 18, 2.8, 0.92, { feet: [[1.8, 0], [2.6, 0.4]], knees: [[-0.6, 0], [0.4, 0.4]], hip: [0.6, -1.8], neck: [-1, -3.8], head: [-1.7, -4.8], arms: [[[-2.2, -1.8], [-2.6, 0]], [[-1, -1.8], [-1.4, 0.2]]] }, { ...white, hair: T.INK });
+  p.group(); line(p, 0, T.INK, [[-0.4, 4.4], [6, 5.2]], 0.7); line(p, 1, T.STONE_L, [[-0.4, 4.4], [6, 5.2]], 0.36); // das Schwert aus dem Grab im Gras
 }
 
 /** Auf der Straße nach Süden: ein großer Fremder treibt das Pony vor einem Wagen voller Fässer, ein Hobbit sieht ihm nach. */

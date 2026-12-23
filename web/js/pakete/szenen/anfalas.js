@@ -9,21 +9,27 @@ const spear = (p, x, y, h) => { line(p, 9, T.BARK_D, [[x, y], [x, y - h]], 0.44)
 
 /** Aus Anfalas: ein Hirte mit Stab und Hund, ein Jäger mit Langbogen, ein Gerüsteter Golasgils. */
 export function anfalasMarch(p) {
-  soil(p, 0, 1.4, 15, 1.8, T.EARTH);
-  p.group(); // der Gerüstete geht voran
-  man(p, 9.6, 1.2, 1.14, march(1), { cloak: T.ROOF_B, leg: T.STONE, hood: T.STONE_L, rim: T.WHITE, rimW: 1.7, w: 1.5 });
-  spear(p, 12.4, 1.4, 10.4); shape(p, 11, T.ROOF_BD, oval(8, -3.2, 1.7, 2.2, 12), 0.22); p.add(12, T.WHITE_D, oval(8, -3.2, 0.5, 0.6, 8));
-  p.group(); // Jäger, der Bogen über der Schulter
-  man(p, 0.4, 2.2, 1.1, march(1), { cloak: T.PINE_M, leg: T.BARK_D, hood: T.PINE_D, rim: T.WHITE_D, rimW: 1.7, w: 1.5 });
-  line(p, 9, T.BARK_L, chaikin([[-4.2, -1], [-3.8, -7], [-0.2, -10.4]], 2, false), 0.5, 0.35);
-  p.group(); // Hirte mit Krummstab und Bündel
-  man(p, -8.4, 1, 1.08, march(1), { cloak: T.THATCH_D, leg: T.BARK_D, hat: T.BARK_D, beard: T.STONE_L, rim: T.WHITE_D, rimW: 1.7, w: 1.5 });
-  line(p, 9, T.BARK_D, chaikin([[-5.6, 1.2], [-5.6, -8], [-4.6, -9.4], [-3.8, -8.4]], 2, false), 0.46);
+  soil(p, 0, 1.8, 19, 2.2, T.EARTH);
+  const go = (lean, a) => walk(1, 1.4, lean, a ?? [[[1.6, -4], [2.4, -3.4]], [[-1.4, -4], [-1.8, -2.8]]]);
+  const folk = (x, y, k, lean, o, a) => { p.group(); man(p, x, y, k, go(lean, a), { leg: T.BARK_D, rim: T.STONE_L, rimW: 1.3, w: 1.6, ...o }); };
+  // lose Kolonne nach Osten, ungleiche Abstände; hinten zuerst
+  folk(-16.4, 1, 0.94, 1.2, { cloak: T.BARK_D, hood: T.BARK });
+  p.group(); line(p, 0, T.BARK_D, [[-18.6, -2], [-14.2, -7.4]], 0.4); shape(p, 1, T.THATCH_D, oval(-18, -4.4, 1.5, 1.2, 9), 0.18); // Bündel am Stock
+  folk(-10.6, 2.4, 1, 0.6, { cloak: T.THATCH_D, hat: T.BARK_D, beard: T.STONE_L });
+  line(p, 9, T.BARK_D, chaikin([[-7.8, 2.4], [-7.8, -6.2], [-6.9, -7.6], [-6.1, -6.6]], 2, false), 0.42);
+  folk(-6.4, 0.4, 0.92, 0.8, { cloak: T.PINE_D, hood: T.PINE_D });
+  line(p, 9, T.BARK_L, chaikin([[-10, -2], [-9.4, -7], [-6, -9.8]], 2, false), 0.42, 0.3);
+  folk(1.2, 2, 1.02, 0.4, { cloak: T.BARK, hair: T.BARK_D });
+  spear(p, 3.6, 2, 8.6);
+  folk(6, 0.6, 0.9, 0.9, { cloak: T.THATCH_D, hood: T.BARK_D });
+  line(p, 9, T.BARK_D, [[4, -2], [8.2, -9]], 0.4); shape(p, 10, T.STONE_L, [[7.6, -8.4], [9.6, -9.6], [9, -7.6]], 0.16); // geschulterte Axt
+  folk(13.4, 1.6, 1.04, 0.4, { cloak: T.TOWER_M, leg: T.TOWER_D, hood: T.STONE }); // der Gerüstete voran
+  spear(p, 16, 1.6, 10); shape(p, 11, T.BARK_D, oval(11.8, -2.6, 1.5, 2, 12), 0.22); p.add(12, T.STONE_L, oval(11.8, -2.6, 0.45, 0.55, 8));
   p.group(); // Hund
-  const q = ([a, b]) => [-13.4 + a, 3 + b];
-  for (const l of [[[-1.4, -1.4], [-1.8, 0]], [[1.2, -1.4], [1.6, 0]]]) limb(p, T.BARK, l.map(q), 0.6, 0.35);
-  shape(p, 2, T.BARK, chaikin([[-2.2, -2.2], [1, -2.6], [1.8, -1.4], [-1.8, -1]].map(q), 1), 0.2);
-  shape(p, 3, T.BARK, oval(...q([2.2, -2.8]), 1, 0.9, 9), 0.2); line(p, 4, T.BARK, [[-2, -2], [-3, -3.4]].map(q), 0.5, 0.2);
+  const q = ([a, b]) => [-1.8 + a * 0.85, 3.8 + b * 0.85];
+  for (const l of [[[-1.4, -1.4], [-1.8, 0]], [[1.2, -1.4], [1.6, 0]]]) limb(p, T.BARK_D, l.map(q), 0.55, 0.32);
+  shape(p, 2, T.BARK_D, chaikin([[-2.2, -2.2], [1, -2.6], [1.8, -1.4], [-1.8, -1]].map(q), 1), 0.2);
+  shape(p, 3, T.BARK_D, oval(...q([2.2, -2.8]), 0.9, 0.8, 9), 0.2); line(p, 4, T.BARK_D, [[-2, -2], [-3, -3.4]].map(q), 0.45, 0.2);
 }
 
 /** Die Grünen von den Hügeln: Hirluin zu Pferd mit dem Banner, zwei Speerträger. */

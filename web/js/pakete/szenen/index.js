@@ -95,14 +95,6 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: R.wargsInHollin,
   },
   {
-    id: "szenen-caradhras-schnee", x: 3647, y: 1201, stage: 3, scale: 0.6, up: 15, down: 6, half: 23,
-    clear: true, days: [110, 111],
-    name_de: "Ein Weg durch den Schnee", name_en: "A Way through the Snow",
-    text_de: "Der Berg hat den Pass zugeschneit. Boromir bricht mit Brust und Armen eine Gasse, Aragorn folgt und trägt einen Hobbit auf dem Rücken.",
-    text_en: "The mountain has buried the pass. Boromir breaks a lane with chest and arms, Aragorn follows with a hobbit on his back.",
-    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: R.snowOnCaradhras,
-  },
-  {
     id: "szenen-augenbinde", x: 3764, y: 1360, stage: 3, scale: 0.6, up: 9, down: 5, half: 18,
     clear: true, days: [115, 117],
     name_de: "Mit verbundenen Augen", name_en: "Blindfolded",
@@ -159,11 +151,11 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 12", draw: E.glorfindelBridge,
   },
   {
-    id: "szenen-huegelgrab", x: 3174, y: 1103, stage: 3, scale: 0.6, up: 14, down: 6, half: 15,
+    id: "szenen-huegelgrab", x: 3174, y: 1103, stage: 3, scale: 0.6, up: 12, down: 6, half: 22,
     clear: true, days: [5, 6],
     name_de: "Tom in der Grabtür", name_en: "Tom at the Barrow Door",
-    text_de: "Tom Bombadil hat das Hügelgrab aufgebrochen. Die Hobbits liegen in weißen Gewändern im Gras und kommen langsam zu sich.",
-    text_en: "Tom Bombadil has broken open the barrow. The hobbits lie on the grass in white garments and slowly come to themselves.",
+    text_de: "Tom Bombadil hat das Hügelgrab aufgebrochen. Die Hobbits erheben sich in weißen Gewändern aus dem Gras und kommen langsam zu sich.",
+    text_en: "Tom Bombadil has broken open the barrow. The hobbits rise from the grass in white garments and slowly come to themselves.",
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 8", draw: E.barrowRescue,
   },
   {
@@ -191,7 +183,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: R.battleInMirkwood,
   },
   {
-    id: "szenen-beorninger-zoll", x: 3992, y: 1012, stage: 3, scale: 0.6, up: 13, down: 5, half: 18,
+    id: "szenen-beorninger-zoll", x: 3992, y: 996, stage: 3, scale: 0.6, up: 13, down: 5, half: 18,
     clear: true,
     name_de: "Zoll an der Furt", name_en: "Toll at the Ford",
     text_de: "Die Beorninger halten die Furt am Carrock offen, sicher vor Orks und Wölfen. Umsonst ist das nicht, erzählt Glóin in Bruchtal.",
@@ -204,7 +196,7 @@ export const SCATTER = [];
 export const REDRAW = {
   "gondor-druedain-wache": { draw: druedainWatch, up: 16, down: 5, half: 15, scale: 0.95 },
   "gondor-druedain": { draw: A.druedainBarrow, up: 10, down: 5, half: 13, scale: 0.7 },
-  "gondor-anfalas-zug": { draw: A.anfalasMarch, up: 13, down: 6, half: 18, scale: 0.65 },
+  "gondor-anfalas-zug": { draw: A.anfalasMarch, up: 12, down: 6, half: 22, scale: 0.58 },
   "gondor-hirluin": { draw: A.greenCompany, up: 19, down: 5, half: 18, scale: 0.65 },
   "gondor-schuetzen": { draw: A.archers, up: 12, down: 6, half: 18, scale: 0.65 },
 };
