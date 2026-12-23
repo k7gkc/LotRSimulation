@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 15:13 | Plan und Probe (3 Motive) |
+| Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 16:04 | Plan, Probe (korrigiert) & Schritt 1 (5 Streu, 3 Forodwaith) |
 
 ## Plan
 
@@ -29,19 +29,19 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Geplantes Motiv | Stufe | Quelle | gebaut? |
 |---|---|---|---|
-| **Streu (10):** `landschaft-forodwaith-schneewehen` | 2 | frei: Windwehen der Nordöde | geplant |
-| `landschaft-forodwaith-rentiere` | 2 | buch: Lossoth/Nordöde, HdR Anhang A, I.iii | geplant |
-| `landschaft-forodwaith-flechtenfels` | 3 | frei: arktischer Felsbewuchs | geplant |
-| `landschaft-minhiriath-heide` | 3 | frei: Heideland nach Entwaldung (NaM) | geplant |
-| `landschaft-minhiriath-hecken` | 3 | frei: verwilderte Grenzhecken | geplant |
+| **Streu (10):** `landschaft-forodwaith-schneewehen` | 2 | frei: Windwehen der Nordöde | gebaut (Schritt 1) |
+| `landschaft-forodwaith-rentiere` | 2 | frei: Rentiere in der Nordöde (Lossoth: Anhang A, I.iii) | gebaut (Schritt 1) |
+| `landschaft-forodwaith-flechtenfels` | 3 | frei: arktischer Felsbewuchs | gebaut (Schritt 1) |
+| `landschaft-minhiriath-heide` | 3 | frei: Heideland nach Entwaldung (NaM) | gebaut (Schritt 1) |
+| `landschaft-minhiriath-hecken` | 3 | frei: verwilderte Grenzhecken | gebaut (Schritt 1) |
 | `landschaft-braune-lande-rinnen` | 3 | buch: ausgedörrter Boden, HdR Buch II, Kap. 9 | geplant |
 | `landschaft-ostebene-steppengras` | 3 | frei: weite Steppe östlich des Düsterwalds | geplant |
 | `landschaft-rhun-kraniche` | 3 | frei: Steppen- und Ufervögel in Rhûn | geplant |
-| `landschaft-harad-schirmbaeume` (**Probe**) | 2 | frei: Vegetation der heißen Savanne Harads | Probe gebaut |
+| `landschaft-harad-schirmbaeume` (**Probe**) | 2 | frei: Vegetation der heißen Savanne Harads | korrigiert (Gruppen) |
 | `landschaft-harad-termitenhuegel` | 3 | frei: Landschaftselement des fernen Südens | geplant |
-| **Entdeckungen (18):** `landschaft-forodwaith-gletscherspalte` (`3620, 540`) | 2 | frei: Permafrost-Spalte in Forodwaith | geplant |
-| `landschaft-forodwaith-rentierzug` (`4380, 570`) | 1 | buch: Nordöde/Lossoth, HdR Anhang A, I.iii | geplant |
-| `landschaft-forodwaith-treibholz-kueste` (`4920, 505`) | 3 | frei: angespültes Treibholz an der Nordküste | geplant |
+| **Entdeckungen (18):** `landschaft-forodwaith-gletscherspalte` (`3620, 540`) | 2 | frei: Permafrost-Spalte in Forodwaith (Anhang A, I.iii) | gebaut (Schritt 1) |
+| `landschaft-forodwaith-rentierzug` (`4380, 570`) | 1 | frei: Rentierzug in der Nordöde (Lossoth belegt, Tiere frei) | gebaut (Schritt 1) |
+| `landschaft-forodwaith-eiswall-kueste` (`3200, 515`) | 3 | buch: vereiste Küste der Eisbucht, HdR Anhang A, I.iii | gebaut (Schritt 1) |
 | `landschaft-minhiriath-kahlhieb` (`3060, 1420`) | 2 | buch: Abholzung Minhiriaths, NaM | geplant |
 | `landschaft-enedwaith-salzsumpf` (`3235, 1555`) | 3 | buch: Küstenmarschen Enedwaiths, NaM | geplant |
 | `landschaft-minhiriath-wildwechsel` (`3320, 1410`) | 4 | frei: verlassener Wildwechsel & Karrenspur | geplant |
@@ -52,13 +52,13 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `landschaft-rhun-felstuerme` (`5120, 1220`) | 1 | frei: verwitterte Zeugenberge in Rhûn | geplant |
 | `landschaft-rhun-kranichrast` (`5640, 1980`) | 3 | frei: rastende Kraniche in der Oststeppe | geplant |
 | `landschaft-khand-salzsteppe` (`5180, 2240`) | 2 | buch: trockene Steppen Khands, HdR Anhang A | geplant |
-| `landschaft-harad-oasenquelle` (**Probe**, `4360, 3140`) | 1 | buch: Oasen & Wüsten Harads, HdR Buch IV, Kap. 3–4 | Probe gebaut |
+| `landschaft-harad-oasenquelle` (**Probe**, `4360, 3140`) | 1 | frei: heiße Öden Harads belegt (HdR IV, 3–4); Quelle erfunden | korrigiert (`frei` + Papier) |
 | `landschaft-harad-duenenkamm` (`4140, 2790`) | 2 | buch: Wüsten Harads, HdR Buch IV, Kap. 3 | geplant |
 | `landschaft-harad-salzpfanne` (`4420, 4020`) | 1 | frei: ausgetrocknete Salzpfanne im fernen Süden | geplant |
 | `landschaft-harad-baumriesen` (`4920, 3380`) | 2 | frei: alte Schirm-/Affenbrotbäume im Süden | geplant |
 | `landschaft-harad-mumak-wechsel` (`4580, 4340`) | 3 | buch: Mûmakil des fernen Südens, HdR Buch IV, Kap. 3–4 | geplant |
 | **`REDRAW` (10):** `rhovanion-elanor`, `klee`, `schilf`, `duerrhalm`, `seide`, `treibholz`, `erzhalde`, `passmale`, `eriador-crebain-schwarm-eregion`, `eriador-schwanenfleet-nebel` | 3–4 | Bestand aus Auftrag | geplant |
-| **`PLACES` (11):** `Longbottom` (**Probe**, `3036, 1109`), `Greenfields`, `Oatbarton`, `Brockenborings`, `Needlehole`, `Budgeford`, `Waymeet`, `Tuckborough`, `Pincup`, `Nobottle`, `Staddle` | Ort | Bestand aus Auftrag (Auenland/Breeland) | Probe gebaut (Longbottom) |
+| **`PLACES` (11):** `Longbottom` (**Probe**, `3036, 1109`), `Greenfields`, `Oatbarton`, `Brockenborings`, `Needlehole`, `Budgeford`, `Waymeet`, `Tuckborough`, `Pincup`, `Nobottle`, `Staddle` | Ort | Bestand aus Auftrag (Auenland/Breeland) | korrigiert (`Longbottom`) |
 
 ## Verlauf
 
@@ -83,6 +83,25 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - `landschaft-harad-schirmbaeume` wirkt auf Kartengröße bewusst ruhig und einheitlich oliv — die 6 Formen sind gut unterscheidbar, könnten in Schritt 2 ggf. noch leichtere Tonwertunterschiede vertragen.
 - **Stand:** Drei saubere 10×-Bilder (`final_step_255.png`, `final_step_288.png`, `final_step_308.png`) an den Nutzer übergeben; warte auf Freigabe vor Schritt 1.
 
+### 2026-12-23 16:04 — Probe-Korrekturen & Schritt 1 (8 neue Motive)
+- **Probe-Korrekturen nach Freigabe:**
+  1. **`Longbottom` (`index.js`):** runde Türen ohne Augen-Optik (dünner dunkler Holzrahmen `T.BARK_D`, farbige Tür in `T.DOOR` / `T.ROOF_RD`, Bohlenfuge & kleiner Messingknauf am Rand); beide Hobbit-Smials deutlich größer gezeichnet; Tabakscheune mit schlichtem, tief gezogenem Giebel-Strohdach ohne First-Aufsatz.
+  2. **`landschaft-harad-oasenquelle` (`index.js`):** ehrlich auf **`canon: "frei"`** gesetzt (Buch IV, Kap. 3–4 belegt heiße Öden, nicht diese Quelle); in *Papier* durch dunklere Uferkante (`T.BARK_D`) und helle Glanzlinien (`T.FOAM`/`T.WHITE`) sofort als Wasser lesbar.
+  3. **`landschaft-harad-schirmbaeume` (`index.js`):** zwei große Ellipsen in **6 kleinere, lockere Gruppen-Ellipsen** (`every: 29`, alle 9/9 Land laut `ground.bin`) aufgeteilt, damit weite leere Dünen dazwischen bleiben.
+- **Schritt 1 (8 neue Motive, davon `canon` streng geprüft):**
+  - Neue Helfer & eigene Tierfigur in `nature.js`: **`drawCaribou`** (eigene Silhouette ohne Gesicht/Punktaugen, nach vorn geschwungenes Geweih, Winterkragen, Kalb), **`drawLichenRock`**, **`drawHeatherPatch`**, **`drawBrambleHedge`**.
+  - **5 Streu-Elemente:** `landschaft-forodwaith-schneewehen` (Stufe 2, `flat: true`, 6 Var.), `landschaft-forodwaith-rentiere` (Stufe 2, 5 Var.), `landschaft-forodwaith-flechtenfels` (Stufe 3, 6 Var.), `landschaft-minhiriath-heide` (Stufe 3, 6 Var.), `landschaft-minhiriath-hecken` (Stufe 3, 6 Var.).
+  - **3 Entdeckungen Forodwaith:** `landschaft-forodwaith-gletscherspalte` (`3620, 540`, Stufe 2, `frei`), `landschaft-forodwaith-rentierzug` (`4380, 570`, Stufe 1, `frei` — Lossoth belegt, Rentiere nicht namentlich), `landschaft-forodwaith-eiswall-kueste` (`3200, 515`, Stufe 3, `buch` — vereiste Küste der Eisbucht laut Anhang A, I.iii; in `ground.bin` exakt Land neben Wasser).
+- **Aktueller `canon`-Stand (4 gebaute Entdeckungen):** `1 × buch, 3 × frei`. Für die restlichen 14 Entdeckungen achten wir streng darauf, dass insgesamt höchstens 9× `frei` bleibt.
+- **Prüfung nach Boxgrößen-Korrektur:**
+  - `tools/pakete.py pruefen landschaft`: **`0 Probleme`**.
+  - Schaukasten (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 0`** (4 Entdeckungen, 6 Streu-Elemente, 1 Ort `Longbottom`).
+  - Karte in *Papier*, *Farbe* und *Nacht*: alle 3 Probe-Korrekturen und alle 8 neuen Motive geprüft; alle 4 Entdeckungen angeklickt (`Felsenquelle` zeigt `Frei ergänzt`, `Packeiswall` zeigt `Anhang A, I.iii`); keine JS-Konsolenfehler.
+- **Ehrliche Restnoten:**
+  - In `Forodwaith` sind die hellen `Schneewehen` auf dem sehr hellen Pergament-Grund bewusst sehr dezent; `Flechtenfels` und `Rentiere` tragen dort den Kontrast.
+  - In `Minhiriath` sind `Heide` und `Hecken` in *Farbe* gut erkennbar, in *Nacht* (und teils *Papier*) eher dunkel und zurückhaltend.
+- **Stand:** Commit folgt; drei frische Bilder (`final_step_545.png`, `final_step_566.png`, `final_step_596.png`) an den Nutzer übergeben, warte auf Antwort vor Schritt 2.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -96,15 +115,17 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 - `ground.bin`-Vorabprüfung fand `(4560, 4680)` im Wasser, `(3190, 1410)` und `(4620, 3680)` im Fluss sowie `(3345, 1390)` auf der Straße → durch reine Land-Koordinaten ersetzt.
 - Probe-Prüfung (erster Lauf): Bei 5 `driftPatch`-Aufrufen in `index.js` fehlte das erste `layer`-Argument (`0`). Dadurch wurden `T.SAND_D`/`T.EARTH` (`60`/`62`) als `ry` interpretiert (großer dunkler senkrechter Streifen in `Longbottom` und `landschaft-harad-oasenquelle`) und `0.58`/`0.56` als unbekannter Farbton gemeldet (`Fehler: 1, Hinweise: 1`). Sofort behoben; zusätzlich Tierspuren leicht verstärkt und Boxgröße von `landschaft-harad-oasenquelle` auf `up: 15, down: 6.5, half: 17.5` angepasst → **`Fehler: 0, Hinweise: 0`**.
+- Schritt 1 (erster Schaukasten-Lauf): 3 Boxgrößen-Hinweise (`landschaft-forodwaith-gletscherspalte`, `landschaft-forodwaith-rentierzug`, `landschaft-minhiriath-heide`). Alle drei großzügig angepasst (`up/down/half`) → **`Fehler: 0, Hinweise: 0`**.
+- `canon`-Ehrlichkeit: `landschaft-harad-oasenquelle` (Oase nicht in Buch IV, 3–4 belegt) und `landschaft-forodwaith-rentierzug` (Rentiere nicht namentlich in Anhang A, I.iii) auf `frei` korrigiert; `eiswall-kueste` auf die echte Küste `(3200, 515)` gelegt statt ins Inland `(4920, 505)`.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`Sichtbarkeit auf der Karte: geprüft`, 1 Entdeckung, 1 Streu-Element, 1 Ort) |
+| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`Sichtbarkeit auf der Karte: geprüft`, 4 Entdeckungen, 6 Streu-Elemente, 1 Ort `Longbottom`) |
 | `tools/pakete.py pruefen landschaft` | bestanden (3 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | alle 3 Probe-Motive bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (`Longbottom`, `landschaft-harad-oasenquelle` inkl. Klick-Test, `landschaft-harad-schirmbaeume`); einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
-| Nicht geprüft | iPad; Leistung (FPS); übrige 46 Motive noch nicht gebaut |
+| Auf der Karte angesehen: wie viele, welche Stile | alle 3 Probe-Korrekturen + alle 8 neuen Motive aus Schritt 1 in *Papier*, *Farbe* & *Nacht* geprüft (inkl. Klick-Test aller 4 Entdeckungen); keine JS-Konsolenfehler |
+| Nicht geprüft | iPad; Leistung (FPS); übrige 38 Motive noch nicht gebaut |
 
 ## Selbstbewertung
 
