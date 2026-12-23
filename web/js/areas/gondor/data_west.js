@@ -4,21 +4,21 @@ import * as W from "./draw_west.js";
 
 export const WEST = [
   {
-    id: "gondor-anfalas-zug", x: 3500, y: 1968, stage: 2, scale: 0.8, up: 9, down: 4, half: 20, clear: true, days: [158, 168],
+    id: "gondor-anfalas-zug", x: 3500, y: 1968, stage: 2, scale: 0.85, up: 11, down: 5, half: 21, clear: true, days: [158, 168],
     name_de: "Jäger und Hirten aus Anfalas", name_en: "Hunters and Herdsmen of Anfalas",
     text_de: "Aus den Dörfern am Langen Strand ziehen Jäger, Hirten und Kleinbauern nach Osten. Nur das Gefolge ihres Herrn Golasgil ist gut gerüstet.",
     text_en: "From the villages of the Long Strand hunters, herdsmen and smallholders march east. Only the household of their lord Golasgil is well armed.",
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 1", draw: W.anfalasMarch,
   },
   {
-    id: "gondor-hirluin", x: 3440, y: 1895, stage: 2, scale: 0.8, up: 13, down: 4, half: 16, clear: true, days: [158, 168],
+    id: "gondor-hirluin", x: 3440, y: 1895, stage: 2, scale: 0.85, up: 15, down: 4, half: 19, clear: true, days: [158, 168],
     name_de: "Die Grünen von den Hügeln", name_en: "Green-clad from the Hills",
     text_de: "Hirluin der Schöne führt dreihundert Mann aus den Pinnath Gelin nach Minas Tirith, alle in Grün. So manchen wird die Heimat nicht wiedersehen.",
     text_en: "Hirluin the Fair leads three hundred men from the Green Hills to Minas Tirith, all clad in green. Many of them will not see home again.",
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 1", draw: W.greenCompany,
   },
   {
-    id: "gondor-schuetzen", x: 3596, y: 1878, stage: 3, scale: 0.85, up: 8, down: 5, half: 15, clear: true,
+    id: "gondor-schuetzen", x: 3596, y: 1878, stage: 3, scale: 0.9, up: 10, down: 6, half: 16, clear: true,
     name_de: "Die Schützen vom Schwarzgrund", name_en: "Bowmen of Blackroot Vale",
     text_de: "Im Hochtal des Morthond lernt man den Bogen früh. Herr Duinhir und seine Söhne können Hunderte Schützen aufbieten, wenn Gondor ruft.",
     text_en: "In the uplands of the Morthond the bow is learned young. The lord Duinhir and his sons can muster hundreds of archers when Gondor calls.",
@@ -60,7 +60,7 @@ export const WEST = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 2", draw: W.morthondSpring,
   },
   {
-    id: "gondor-tarlang", x: 3716, y: 1855, stage: 3, scale: 0.7, up: 13, down: 7, half: 15, clear: true,
+    id: "gondor-tarlang", x: 3723, y: 1857, stage: 2, scale: 0.95, up: 15, down: 9, half: 21, clear: true,
     name_de: "Tarlangs Hals", name_en: "Tarlang's Neck",
     text_de: "Ein schmaler Sattel verbindet die Berge mit ihrem Ausläufer. Hier muss hinüber, wer von Erech nach Calembel will.",
     text_en: "A narrow saddle joins the mountains to their outlying spur. Whoever would go from Erech to Calembel must cross here.",
@@ -70,7 +70,7 @@ export const WEST = [
     id: "gondor-brandstatt", x: 3318, y: 2046, stage: 4, scale: 0.7, up: 10, down: 4, half: 12, on: "any", clear: true,
     name_de: "Eine verbrannte Kate", name_en: "A Burned Cottage",
     text_de: "Die Balken rauchen noch. Ein zerrissenes Banner verrät, wer hier an Land ging: die Korsaren kommen längst nicht nur bis Pelargir.",
-    text_en: "The beams are still smoking. A torn banner tells who came ashore here: the Corsairs do not only raid as far as Pelargir.",
+    text_en: "The beams are still smoking. A torn banner tells who came ashore here: the Corsairs do not only strike upriver at Pelargir.",
     canon: "frei", source: "Frei ergänzt: Überfälle der Korsaren", draw: W.burntHut,
   },
 ];

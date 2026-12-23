@@ -103,7 +103,7 @@ export const GONDOR = [
     canon: "frei", source: "Frei ergänzt: Spur der alten Königsstraße", draw: G.milestone,
   },
   {
-    id: "gondor-eulen", x: 4113, y: 1795, stage: 4, scale: 0.8, up: 11, down: 2.5, half: 8, clear: true, place: "Cair Andros",
+    id: "gondor-eulen", x: 4113, y: 1795, stage: 4, scale: 0.8, up: 11.5, down: 2.5, half: 10, clear: true, place: "Cair Andros",
     name_de: "Eulen auf Cair Andros", name_en: "Owls of Cair Andros",
     text_de: "Auf der geborstenen Mauer der Flussfeste hockt eine Eule, eine zweite streicht lautlos ab. Von Krieg und Wachwechsel unter ihnen nehmen sie wenig Notiz.",
     text_en: "An owl sits hunched on the broken wall of the river fortress while another glides away. They take little notice of war or the changing of the guard below.",

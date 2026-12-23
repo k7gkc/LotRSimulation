@@ -12,6 +12,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. zweite Runde | 23.12. 10:16 | Letzte kleine Runde nach Review |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 11:28 | 23.12. 11:40 | Runde 3, Probe: König am Scheideweg, Baldors Gebeine, Quellhall |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 12:58 | 23.12. 13:20 | Runde 3, Ausbau: Korrekturen, Dörfer, Westen, Lesbarkeit |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. etwa 13:30 | 23.12. 13:50 | Runde 4, Korrekturen nach Review |
 
 ## Plan
 
@@ -248,8 +249,31 @@ Stand: 59 Entdeckungen (Stufe 1 bis 4: 5 / 15 / 21 / 18; 47 Buch, 2 Film, 10 fre
 
 Noch schwach: Die Wache der Drúedain wirkt gedrungen und fast niedlich. Der Zug aus dem Anfalas, die Schützen, Ziegen und Strandgut sind bei 10× nur wenige Pixel hoch. Im Hals von Tarlang stehen die zwei Schultern eher wie zwei Felsen. Die Fischerweiler gleichen sich stark. Die Flugeule liest sich von vorn auch als Falter.
 
+## Runde 4: Korrekturen
+
+Review zum Stand `2a63a70`, freigegeben mit Korrekturen; laut Zusammenführer hat der Nutzer der Weitergabe zugestimmt. Keine neuen Entdeckungen.
+
+- Drúedain-Wache: stehende, gedrungene Erwachsene mit breiten Schultern, schweren Gliedern, Augen im Schatten der Braue und Grasschurz statt hockender Figuren mit Maskenstreifen; der Wächterstein ist kantig, zerklüftet und bemoost.
+- Tarlangs Hals: Bergrücken aus `buildMassif` in der Form des Weißen Gebirges mit Sattel, Geröll und Gras am Fuß. Der Einschnitt sitzt auf der Küstenstraße (3723, 1857), der Weg der Zeichnung setzt sie fort. Stufe 2, weil er beim Einblenden sonst schon groß war.
+- Zug aus Anfalas, Hirluins Schar, Schützen: Bodenstreifen durch eine blasse, lückige Trittspur ersetzt, Figuren rund ein Drittel größer und dunkler.
+- Fischerdörfer: drei Grundrisse (Pfahlhäuser; Steinhäuser an der Kaimauer; Boote am Strand mit langen Netzen und einer Hütte unter einem umgedrehten Rumpf). Die 13 Küstendörfer sind einzeln zugeteilt (`COAST_SPOTS`), damit Nachbarn verschieden aussehen.
+- Fliegende Eule: breiter Kopf mit zweigeteiltem Schleier, Schnabel, runde Schwingen mit Schwungfedern, Fänge.
+- Ein englischer Satz geglättet (verbrannte Kate).
+
+| Prüfung (Runde 4) | Ergebnis |
+|---|---|
+| Schaukasten | 0 Fehler, 3 Hinweise (die gewollten Klickflächen), Sichtbarkeit geprüft |
+| `tools/bereiche.py pruefen gondor` | 0 Probleme |
+| `tools/pruefen.py` | 4 von 5: **Leistung nicht bestanden** (Schieben Mittel 12 bis 15 ms, Ziel 9). Python-Dateien unverändert; der Rechner war mit anderen Programmen ausgelastet (Last 8 bis 12). Bitte auf ruhigem Rechner wiederholen |
+| Karte in Papier und Nacht | neue und geänderte Stellen bei 10× angesehen |
+| Info-Karten | die zehn westlichen Entdeckungen, Eulen, Horn und Spange angeklickt, alle öffnen mit englischem Titel und Text |
+| Nicht geprüft | doppelte Pixeldichte; Ziegen in Nacht nicht sicher erkannt; die fünf Dorfgrundrisse nicht jeder einzeln an jedem Standort |
+
+Noch schwach: Auf der Karte sind die Drúedain neben ihrem Stein klein und ähnlich braun. In Nacht sind Zug, Schar, Schützen und die Boote am Strand dunkel. Tarlangs Hals ist deutlich niedriger als die Berge daneben. Die Quellenzeile der Info-Karten ist auch auf Englisch deutsch.
+
 ## Wünsche an das Gemeinsame
 
+- Die Info-Karte zeigt `source` nur in einer Sprache; ein `source_en` würde die englische Ansicht vervollständigen.
 - Streu-Elemente, die Bäume aus dem Export verdrängen dürfen (`clear` für `SCATTER`). Ohne das bleibt Isengarts Kahlschlag dünn.
 - Ein heller Nebel- oder Gischtton. `MIST` ist grünes Geisterlicht.
 - Die Sichtbarkeitsprüfung sollte die Leuchtfeuer-Berge als Verdeckung zählen.

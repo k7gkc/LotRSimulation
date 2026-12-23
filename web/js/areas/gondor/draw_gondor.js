@@ -352,14 +352,19 @@ export function owlNest(p) {
   shape(p, 0, T.BARK_D, [[-1.45, -5.6], [-1.85, -6.4], [-1.85, -7.1], [-1.55, -7.6], [-1.75, -8.35], [-1.2, -7.95], [-0.8, -8], [-0.3, -8.35], [-0.35, -7.6], [-0.1, -7.1], [-0.15, -6.4], [-0.55, -5.6], [-0.7, -4.8], [-1.05, -4.7], [-1.15, -5.55]], 0.1);
   line(p, 3, T.BARK_L, [[-1.65, -6.2], [-1.68, -7], [-1.4, -7.55]], 0.16, 0.07); // Lichtkante
   line(p, 3, T.BARK, [[-0.45, -6.9], [-0.65, -5.9]], 0.14, 0.05); // angelegter Flügel
-  p.group(); // die zweite im Flug: breite, runde Schwingen, stumpfer Kopf, gefächerter Schwanz
-  const fly = (pts) => pts.map(([a, b]) => [-5 + a, -8.6 + b]);
-  const wing = [[-0.3, -0.3], [-0.9, -1.15], [-1.9, -1.55], [-2.8, -1.25], [-3, -0.7], [-2.6, -0.62], [-2.8, -0.2], [-2.3, -0.16], [-2.35, 0.24], [-1.4, 0.16], [-0.45, 0.45]];
-  const tail = [[-0.55, 1.25], [0, 1.4], [0.55, 1.25]];
-  shape(p, 0, T.BARK, fly(chaikin([...wing, ...tail, ...wing.map(([a, b]) => [-a, b]).reverse()], 1)), 0.1);
-  for (const s of [-1, 1]) for (const [a, b, c, d] of [[2.3, -0.85, 1, -0.3], [2.1, -0.35, 0.9, 0]]) line(p, 2, T.BARK_L, fly([[s * a, b], [s * c, d]]), 0.12, 0.05);
-  p.add(3, T.BARK_D, fly(oval(0, 0.35, 0.55, 0.85, 10))); // Leib
-  p.group(); shape(p, 0, T.BARK_D, fly(oval(0, -0.55, 0.78, 0.66, 12)), 0.1); p.add(2, T.BARK_L, fly(oval(0, -0.45, 0.5, 0.4, 10))); // runder Kopf mit hellem Schleier
+  // die zweite im Flug, schräg von vorn: breiter Kopf mit Schleier, runde Schwingen, Fänge
+  const fly = (pts) => pts.map(([a, b]) => [-5.6 + a, -8.6 + b]);
+  const wing = [[-0.7, -0.2], [-1.6, -1.7], [-2.9, -2.2], [-3.9, -1.8], [-4.1, -1.2], [-3.6, -1.15], [-3.9, -0.6], [-3.3, -0.55], [-3.4, 0], [-2.6, -0.1], [-1.7, 0.35], [-0.6, 0.8]];
+  p.group(); for (const s of [1, -1]) {
+    shape(p, 0, s < 0 ? T.BARK_L : T.BARK, fly(chaikin(wing.map(([a, b]) => [-s * a, b - (s > 0 ? 0.25 : 0)]), 1)), 0.14);
+    for (const [a, b, c, d] of [[-3.3, -1.45, -1.3, -0.5], [-3, -0.85, -1.2, -0.05], [-2.4, -0.35, -1.1, 0.35]]) line(p, 2, T.BARK_D, fly([[-s * a, b], [-s * c, d]]), 0.16, 0.06); // Schwungfedern
+  }
+  p.group(); shape(p, 0, T.BARK, fly(chaikin([[-0.8, 0], [0.8, 0], [0.55, 1.5], [0.7, 2.1], [-0.7, 2.1], [-0.55, 1.5]], 1)), 0.12); // Leib und Schwanz
+  for (const d of [-0.35, 0.35]) { line(p, 3, T.THATCH, fly([[d, 1.4], [d * 1.3, 2.35]]), 0.2, 0.14); } // Fänge
+  p.group(); shape(p, 0, T.BARK_L, fly(chaikin([[-1.25, -1], [-0.8, -1.55], [0, -1.35], [0.8, -1.55], [1.25, -1], [1.1, 0], [0.4, 0.5], [-0.4, 0.5], [-1.1, 0]], 1)), 0.16); // breiter Kopf
+  for (const s of [-1, 1]) p.add(2, T.SAND, fly(oval(s * 0.48, -0.55, 0.56, 0.66, 14))); // Schleier in zwei Hälften
+  p.add(3, T.BARK_D, fly([[-0.17, -0.65], [0.17, -0.65], [0, -0.02]])); // Schnabel
+  for (const s of [-1, 1]) line(p, 3, T.BARK_D, fly([[0, -0.75], [s * 0.45, -1.02], [s * 0.85, -0.85]]), 0.2, 0.08); // Brauenfedern
   p.group(); for (let i = 0; i < 16; i++) p.add(0, i % 2 ? T.LEAF_D : T.MOSS, oval(-2.9 + p.rng() * 1.2 + i * 0.03, 0.6 - (i / 16) * 3.6 - p.rng() * 0.7, 0.42, 0.34, 6));
   oldStone(p, 5.8, 1, 0.8, -0.4);
   rubble(p, -4.4, 1.4, 1.4, 4);

@@ -1,6 +1,6 @@
 /** Eigene Dörfer: Höfe der Rohirrim und Weiler aus Gondors Stein. Jedes sieht über p.rng anders aus. */
 
-import { TONE as T, blob, chaikin } from "../../hires_art.js";
+import { TONE as T, blob, chaikin, lerp } from "../../hires_art.js";
 import { house, line, merlons, oval, path, rect, shape, smoke, soil, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
 import { folk, mound, oldStone, simbelmyne, steed } from "./figures.js";
 
@@ -142,8 +142,8 @@ function street(p, f) {
   folk(p, f * 2.6, 1.2, 0.75, T.ROOF_B, { hood: T.STONE_L });
 }
 
-/** Fischerweiler am Strand: niedrige Hütten auf Pfosten, Netze und Fische zum Trocknen. */
-function fishers(p, f) {
+/** Pfahldorf: niedrige Hütten auf Pfosten, Netze und Fische zum Trocknen. */
+function stiltFishers(p, f) {
   soil(p, 0, 1.6, 13, 4.6, T.SAND);
   const hut = (x, y, k) => {
     p.group();
@@ -174,6 +174,70 @@ function fishers(p, f) {
   tufts(p, 0, -0.6, 13, 1.4, T.MOSS);
 }
 
+/** Trockengestell mit aufgereihten Fischen. */
+function rack(p, x0, x1, y) {
+  p.group();
+  for (const x of [x0, x1]) line(p, 0, T.BARK_D, [[x, y], [x, y - 3.2]], 0.34);
+  line(p, 1, T.BARK_D, [[x0 - 0.2, y - 3], [x1 + 0.2, y - 3]], 0.26);
+  for (let x = x0 + 0.8; x < x1 - 0.4; x += 1) { shape(p, 2, T.STONE_L, oval(x, y - 2.1, 0.26, 0.75, 8), 0.1); p.add(4, T.STONE_L, [[x - 0.35, y - 1.05], [x, y - 1.6], [x + 0.35, y - 1.05]]); }
+}
+function barrel(p, x, y) { p.group(); shape(p, 0, T.BARK, oval(x, y, 0.65, 0.75, 10), 0.14); line(p, 2, T.BARK_D, [[x - 0.65, y], [x + 0.65, y]], 0.14); }
+/** Fischerort aus Stein: Häuser an einer Kaimauer mit Treppe und Pollern. */
+function quayFishers(p, f) {
+  soil(p, 0, 3.6, 13.6, 3.4, T.SAND);
+  tufts(p, 0, -2.6, 13, 1.6);
+  stoneHouse(p, f * -8, -1, 5, 3.2);
+  house(p, f * -1.6, -1.8, 4.8, 2.6, MAT.white, SLATE, { rh: 2, win: 2, gable: false });
+  stoneHouse(p, f * 4.4, -0.8, 4.2, 2.6);
+  stoneHouse(p, f * 9.8, -0.2, 3.6, 4.4); // Speicher mit Obergeschoss
+  p.group(); shape(p, 0, T.STONE_L, rect(-12.4, -0.4, 12.4, 1.2), 0.16); // Deck des Kais
+  p.group(); shape(p, 0, T.STONE, rect(-12.4, 1.2, 12.4, 4), 0.2); // Kaimauer
+  for (const [y, shift] of [[2.1, 0], [3.1, 1.1]]) { line(p, 2, T.HATCH, [[-12.4, y], [12.4, y]], 0.1); for (let x = -11.4 + shift; x < 12; x += 2.2) line(p, 2, T.HATCH, [[x, y - 0.9], [x, y]], 0.1); }
+  for (let i = 0; i < 4; i++) shape(p, 3, i % 2 ? T.STONE_L : T.WHITE_D, rect(f * 2 - 1.6 + i * 0.3, 1.2 + i * 0.7, f * 2 + 1.6 - i * 0.3, 1.9 + i * 0.7), 0.1); // Treppe
+  p.group(); for (const x of [-10.6, -4, 8, 11.2]) shape(p, 0, T.TOWER_D, rect(x * f - 0.3, 0.3, x * f + 0.3, 1.3), 0.12); // Poller
+  barrel(p, f * -7, 0.2); barrel(p, f * -5.6, 0.5); barrel(p, f * 6, 0.3);
+  rack(p, f * -11.4, f * -6.4, 6.4);
+  folk(p, f * -2, 0.9, 0.75, T.ROOF_B, { hood: T.STONE_L });
+}
+/** Boot auf den Strand gezogen, auf Kanthölzern. */
+function beached(p, x, y, k, f, tone) {
+  const at = (pts) => pts.map(([a, b]) => [x + a * f * k, y + b * k]);
+  p.group();
+  for (const a of [-2, 1.6]) line(p, 0, T.BARK_D, at([[a - 0.5, 0.4], [a + 0.5, 0.4]]), 0.5);
+  shape(p, 1, tone, at(chaikin([[-4.6, -2], [-3.2, -0.2], [0, 0.3], [2.8, -0.2], [4.8, -2.6], [3, -1.7], [0, -1.4], [-3, -1.6]], 1)), 0.22);
+  p.add(3, T.INK, at([[-3.8, -1.75], [0, -1.45], [3.6, -1.95], [0, -0.95]])); // offener Rumpf
+  line(p, 4, T.BARK_D, at([[-3.6, -0.9], [0, -0.45], [3.4, -1.1]]), 0.12);
+  line(p, 5, T.BARK_L, at([[-1.6, -1.2], [1.8, -3.4]]), 0.2); // Ruder
+}
+/** Bootsstrand: Boote im Sand, eine Hütte unter einem umgedrehten Rumpf, große Netze auf Stangen. */
+function beachFishers(p, f) {
+  soil(p, 0, 1.6, 13.6, 5.2, T.SAND);
+  p.group(); // Netze zum Trocknen auf langen Stangen
+  const pole = [-12, -8, -4, 0].map((x) => [x * f, -3.4 + (p.rng() - 0.5) * 0.5]);
+  for (const [x, y] of pole) line(p, 0, T.BARK_D, [[x, -0.4], [x, y - 1.2]], 0.34);
+  for (let i = 1; i < pole.length; i++) {
+    const [x0, y0] = pole[i - 1], [x1, y1] = pole[i];
+    for (let j = 0; j < 4; j++) line(p, 1, T.INK, [[x0, y0 - 1 + j * 0.7], [(x0 + x1) / 2, y0 + j * 0.7], [x1, y1 - 1 + j * 0.7]], 0.09);
+    for (let j = 1; j < 5; j++) { const x = lerp(x0, x1, j / 5), sag = 1 - Math.abs(j - 2.5) / 3; line(p, 1, T.INK, [[x, y0 - 1 + sag], [x, y0 + 1.1 + sag]], 0.08); }
+  }
+  p.group(); // Hütte: ein alter Rumpf kieloben als Dach
+  shape(p, 0, T.STONE, rect(f * 7.4 - 3.4, -1.8, f * 7.4 + 3.4, 0.4), 0.16);
+  p.add(2, T.INK, rect(f * 7.4 - 0.7, -1.3, f * 7.4 + 0.7, 0.4));
+  shape(p, 3, T.BARK, chaikin([[f * 7.4 - 4.6, -1.6], [f * 7.4 - 2.8, -4], [f * 7.4, -4.6], [f * 7.4 + 2.8, -4], [f * 7.4 + 4.6, -1.6]], 2), 0.2);
+  for (const d of [-0.9, 0.1, 1]) line(p, 5, T.BARK_D, chaikin([[f * 7.4 - 4 + d * 0.4, -2.2 - d * 0.3], [f * 7.4, -4 - d * 0.1 + 0.9 * (d + 1) * 0.5], [f * 7.4 + 4 - d * 0.4, -2.2 - d * 0.3]], 2, false), 0.12);
+  line(p, 6, T.BARK_D, [[f * 7.4 - 2.6, -4.2], [f * 7.4 + 2.6, -4.2]], 0.3); // Kiel
+  beached(p, f * -5.4, 3, 1, f, T.BARK_L);
+  beached(p, f * 3.6, 4.6, 0.9, -f, T.ROCK_M);
+  if (p.rng() < 0.6) beached(p, f * -9.6, 6, 0.75, f, T.BARK);
+  barrel(p, f * 9.6, 2); barrel(p, f * 10.9, 2.5);
+  folk(p, f * 0, 2.4, 0.75, T.LEAF_D, { lean: -0.8 }); folk(p, f * 8, 3.2, 0.75, T.BARK_L, { sit: true });
+  tufts(p, 0, -1.4, 14, 1.4, T.MOSS);
+}
+/** Welcher Grundriss: aus der Lage, so dass Nachbarn an der Küste verschieden aussehen. */
+const COASTAL = [stiltFishers, quayFishers, beachFishers];
+// Die Küstendörfer der Karte mit ihrem Grundriss [x, y, Sorte]; ein neues Dorf erbt die Sorte des nächsten.
+const COAST_SPOTS = [[3201, 2072, 0],[3364, 2051, 1],[3527, 2011, 2],[3657, 2002, 0],[3662, 1988, 1],[3663, 2077, 2],[3720, 2157, 1],[3767, 2118, 0],[3796, 2240, 2],[3827, 2089, 2],[3870, 2094, 1],[3948, 2075, 0],[4002, 2066, 2]];
+const coastKind = (o) => COAST_SPOTS.reduce((best, s) => (Math.hypot(s[0] - o.x, s[1] - o.y) < Math.hypot(best[0] - o.x, best[1] - o.y) ? s : best))[2];
 /** Nordrand des Küstenstreifens an Gondors Südküste, grob nach Augenmaß: [x, y] in Daten-Pixeln. */
 const SHORE_EDGE = [[3150, 2040], [3400, 2030], [3550, 1990], [3680, 1975], [3750, 2070], [3960, 2055], [4050, 2050]];
 function byTheSea(o) {
@@ -187,7 +251,7 @@ function byTheSea(o) {
 
 function gondorVillage(p, v, o) {
   const flip = p.rng() < 0.5 ? -1 : 1;
-  if (byTheSea(o)) { fishers(p, flip); return; }
+  if (byTheSea(o)) { COASTAL[coastKind(o)](p, flip); return; }
   tufts(p, 0, 1.4, 12, 3.6);
   [stronghold, vineyard, street, farmstead][v % 4](p, flip);
   if (p.rng() < 0.2) oldStone(p, -flip * 11.6, 3.6, 0.9);
