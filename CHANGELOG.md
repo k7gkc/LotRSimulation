@@ -41,6 +41,26 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.33.0 (2026-12-24) Drachen, Dagorlad, Gorgoroth und Núrnen neu gezeichnet, Zoomwechsel ohne Sprung
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die auffälligen Stellen aus der Kartendurchsicht mit eigenen, ernsten und realistischen Zeichnungen im Stil von Tolkiens Welt ersetzen, mit mehr Details und Inhalten. Dazu die gefundenen Fehler beheben und den unscharfen Moment bei 1,7×, in dem die Gebirge „umschalten“.
+- **Warum:** Im Norden lagen flache, durchscheinende Drachenbilder. In Gorgoroth wiederholten sich Krater und Lavastreifen wie Stempel, Dagorlad war grün mit Laubbäumen, das Núrnen-Meer freundlich blau. Beim Zoomen wurden die Berge kurz unscharf und sprangen.
+- **Änderung, Zeichnungen:**
+  - Drei Drachen des Nordens (`areas/rhovanion/drachen.js`): ein schlafender Feuerdrache in der Dürren Heide, der Kaltdrache vor Dáins Tor und das Gerippe von Scatha.
+  - Gorgoroth (`hires_mordor.js`): Steinbruch, Krater, Aschekegel, Schlackenhalde, Schwefelfeld, eingestürzter Stollen, Lavaspalte, Rissfeld, erstarrter Strom und Bruchkante statt zweier Motive.
+  - Dagorlad (`areas/mordor/ebene.js`): verbrannter Boden, tote Stämme statt Laub, Schlachtfeld mit Speeren und Bannern, gestürzter Belagerungsturm, verstreute Funde.
+  - Núrnen-Meer: dunkles Wasser mit Tiefe, Salzkruste am Ufer, trübe Zuflüsse, dazu ein Salzufer mit Knechten.
+  - Aschengebirge: breite, ausgebrannte Rücken statt dünner Nadeln (`hires_mountains.js`, `ranges.js`).
+  - Sechs Arten elbischer Ruinen (`hires_ruins.js`) und fünf Arten von Spinnennetzen (`hires_webs.js`).
+- **Änderung, Fehler:**
+  - Zoomwechsel bei 1,7×: Übersichtsbilder feiner gerechnet (`hires_stamps.js`), die Vektorzeichnung blendet als Ganzes weich ein (`hires_layer.js`), Wegelinien laufen langsam aus.
+  - Flüsse (`hires_water.js`): Der Anduin fließt unterhalb von Rauros durchgehend. Isen, Poros und Harnen laufen spitz zu, statt stumpf abzubrechen. Der gerade blaue Streifen in Harlindon ist weg.
+  - Kringel an den Reichsgrenzen entfernt. Die Namen Pelennor, Emyn Muil, Fangorn, Totensümpfe und Orocarni stehen an ihrem Ort. Die Orocarni sind durchgehend rot.
+- **Entfernt oder reduziert:** drei Drachenbilder aus dem Export, sie werden nur ausgeblendet. Die Mûmakil-Bilder im Süden bleiben.
+- **Geprüft:** rauchtest, bilder, befunde, daten, karte_fest und leistung bestanden. Schaukasten aller vier Bereiche ohne Fehler. Die neuen Stellen in Mordor und im Norden in Farbe, Papier und Nacht angesehen, Elbenruinen und Netze nur in Farbe. Das Einblenden kostet im Browser etwa 5,5 ms je Bild bei doppelter Pixeldichte.
+- **Offen:** Auf dem iPad nicht geprüft. Trübe Bäche gehen an der Grenze zu Mordor ohne Übergang in blaue über.
+
 ## v2.32.0 (2026-12-24) Orte am Wasser folgen dem Ufer, Filmkamera für Leuchtfeuer und Schlachten
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

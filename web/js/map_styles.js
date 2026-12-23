@@ -101,6 +101,7 @@ const STYLE_PALETTES = Object.freeze({
     coastLineOuter: "rgba(232, 220, 194, 0.44)",
     coastLineInner: "#3a2b1d",
     lakeFill: "#c3bda5",
+    bitterFill: "#8f8468", bitterDeep: "#4d4230", bitterStream: "#8f8468", bitterBank: "#4d4230", bitterSalt: "#e0d5b4", deadLand: "#7d6644",
     seaOpacity: [4, 0.5, 6.5, 0.88], // Zoom, Deckkraft
     lakeLine: "rgba(72, 58, 40, 0.62)",
     riverGlow: "rgba(108, 90, 62, 0.20)",
@@ -154,6 +155,7 @@ const STYLE_PALETTES = Object.freeze({
     coastLineOuter: "rgba(214, 234, 244, 0.42)",
     coastLineInner: "#26363e",
     lakeFill: "#6f9aa6",
+    bitterFill: "#4d5f60", bitterDeep: "#2e3533", bitterStream: "#4d5f60", bitterBank: "#2e3533", bitterSalt: "#b9b094", deadLand: "#5d4a38",
     seaOpacity: [6.2, 0, 7.3, 0.88], // Zoom, Deckkraft
     lakeLine: "rgba(56, 76, 82, 0.50)",
     riverGlow: "rgba(62, 88, 96, 0.26)",
@@ -207,6 +209,7 @@ const STYLE_PALETTES = Object.freeze({
     coastLineOuter: "rgba(182, 154, 102, 0.24)",
     coastLineInner: "#a89d86",
     lakeFill: "#1a2d40",
+    bitterFill: "#1e2d35", bitterDeep: "#070b0f", bitterStream: "#4a6470", bitterBank: "#1f2d36", bitterSalt: "#4a4c4e", deadLand: "#120f12",
     seaOpacity: [6.2, 0, 7.3, 0.92], // Zoom, Deckkraft
     lakeLine: "rgba(128, 164, 194, 0.42)",
     riverGlow: "rgba(14, 24, 36, 0.48)",
@@ -512,9 +515,43 @@ const ROADS = [
   ["roads-haupt-casing", "haupt", "roadHauptCasing", 4.4, [4.4, 0.9, 6.0, 1.9, 7.4, 3.3, 10.5, 7], 0.85],
   ["roads-haupt-bed", "haupt", "roadHauptBed", 4.4, [4.4, 0.4, 6.0, 1.1, 7.4, 2.1, 10.5, 5.4], 0.92],
 ];
-/** Im Nahzoom blenden die Linien aus, weil dort die Zeichnung liegt. Ist sie abgeschaltet (drawn = false), bleiben sie. */
+/** Im Nahzoom blenden die Linien langsam aus, weil dort die Zeichnung liegt. Ist sie abgeschaltet (drawn = false), bleiben sie. */
 const roadOpacity = ([, kind, , from, , alpha], drawn) => ["interpolate", ["linear"], ["zoom"], from, 0, from + 0.4, alpha,
-  ...(drawn && kind !== "dashed" ? [Math.max(from + 0.41, HIRES_MIN_ZOOM), alpha, Math.max(from + 0.42, HIRES_FULL_ZOOM), 0] : [])];
+  ...(drawn && kind !== "dashed" ? [Math.max(from + 0.41, HIRES_MIN_ZOOM), alpha, ROADS_END_ZOOM, 0] : [])];
+
+/** Breite in Daten-Pixeln, wächst mit der Karte. */
+const worldWidth = (w) => ["interpolate", ["exponential", 2], ["zoom"], 0, (w * 512) / 36864, 12, (w * 512 * 4096) / 36864];
+
+/** Ufer des Núrnen-Meers: Salzkruste an Land (i = 0), im Wasser zwei feine Tiefenlinien. */
+function saltShore(pal, i) {
+  return {
+    id: `bitter-shore-${i}`, type: "line", source: "lakes", filter: ["==", ["get", "kind"], "bitter"], layout: { "line-join": "round" },
+    paint: {
+      "line-color": i ? pal.bitterDeep : pal.bitterSalt, "line-width": worldWidth([4.6, 0.5, 0.34][i]), "line-blur": worldWidth([2, 0.1, 0.1][i]),
+      "line-offset": worldWidth([-0.8, 2, 4.4][i]), "line-opacity": [0.5, 0.42, 0.26][i],
+    },
+  };
+}
+
+/** Weiche Flecken, die das Grundbild nicht kennt: [x, y, Radius, Deckkraft]. */
+const SOFT_SPOTS = {
+  "dead-land": [
+    [4310, 1640, 104, 0.44], [4390, 1622, 116, 0.46], [4470, 1636, 104, 0.42], [4350, 1580, 76, 0.3], [4530, 1622, 76, 0.28], [4420, 1690, 80, 0.36], [4262, 1690, 56, 0.3], // Dagorlad
+    [4392, 706, 46, 0.34], [4470, 716, 52, 0.42], [4320, 728, 34, 0.26], // Dürre Heide
+  ],
+  "bitter-deep": [[4646, 2028, 49, 0.5], [4686, 2004, 47, 0.5], [4558, 2044, 41, 0.5], [4618, 2032, 38, 0.5], [4586, 2032, 34, 0.5], [4674, 2028, 33, 0.5], [4706, 1988, 32, 0.36], [4538, 2056, 31, 0.36], [4634, 2052, 29, 0.36], [4658, 2004, 28, 0.36], [4690, 1976, 26, 0.36], [4534, 2036, 25, 0.36], [4666, 2048, 25, 0.36], [4602, 2016, 25, 0.36], [4714, 2004, 24, 0.36], [4634, 2004, 21, 0.36], [4706, 2020, 21, 0.36], [4674, 1980, 21, 0.36], [4726, 1996, 20, 0.36], [4550, 2068, 20, 0.36], [4666, 1988, 18, 0.36], [4622, 2008, 17, 0.36], [4650, 2056, 17, 0.36], [4574, 2060, 17, 0.36], [4698, 2028, 17, 0.36], [4546, 2024, 17, 0.36], [4618, 2056, 17, 0.36], [4582, 2052, 17, 0.36], [4530, 2072, 16, 0.36], [4570, 2020, 15, 0.36], [4562, 2068, 15, 0.36], [4558, 2020, 15, 0.36], [4522, 2028, 14, 0.36], [4602, 2048, 14, 0.36], [4690, 1960, 14, 0.36], [4682, 2048, 14, 0.36]], // Tiefe des Núrnen-Meers
+};
+const spotSource = (id) => ({
+  type: "geojson", maxzoom: 0, // eine einzige Kachel, sonst verschwinden große Flecken am Bildrand
+  data: { type: "FeatureCollection", features: SOFT_SPOTS[id].map(([x, y, r, a]) => ({ type: "Feature", properties: { r, a }, geometry: { type: "Point", coordinates: dataToLngLat(x, y) } })) },
+});
+const softSpots = (id, color) => ({
+  id, type: "circle", source: id,
+  paint: {
+    "circle-color": color, "circle-blur": 1, "circle-opacity": ["get", "a"], "circle-pitch-alignment": "map",
+    "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 0, ["*", ["get", "r"], 512 / 36864], 12, ["*", ["get", "r"], (512 * 4096) / 36864]],
+  },
+});
 
 function roadLayers(pal) {
   return ROADS.map((r) => ({
@@ -529,6 +566,10 @@ function roadLayers(pal) {
 export function setRoadsDrawn(map, drawn) {
   for (const r of ROADS) if (map.getLayer(r[0])) map.setPaintProperty(r[0], "line-opacity", roadOpacity(r, drawn));
 }
+
+/** Schmuckbilder aus dem Export. Die Drachen darunter sind durch gezeichnete ersetzt (areas/rhovanion/drachen.js). */
+export const SEA_ART = ["all", ["in", ["get", "cat"], ["literal", ["sea_art", "vignette"]]],
+  ["!", ["in", ["get", "sprite"], ["literal", ["withered_dragon", "grey_mtns_cold_drake", "east_wyrm"].map((n) => `vignette_${n}`)]]]];
 
 const TERRAIN_CATS = [
   "mountain",
@@ -558,11 +599,12 @@ const TRUE_WORLD_ICON_SIZE = [
   10.50, ["*", ["coalesce", ["get", "scale"], 1], 20.11],
 ];
 
-// Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. Der Wechsel ist absichtlich kurz: Solange
-// Bild und Vektor übereinander liegen, sieht jede Kante doppelt und damit unscharf aus.
+// Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. hires_layer.js blendet die Zeichnung als
+// Ganzes über die Bilder derselben Formen, deshalb gibt es weder doppelte Kanten noch einen sichtbaren Sprung.
 export const HIRES_MIN_ZOOM = 6.1;
-export const HIRES_FULL_ZOOM = 6.15;
-const SPRITES_END_ZOOM = 6.16; // gleich nach dem vollen Einblenden, die Formen sind dieselben
+export const HIRES_FULL_ZOOM = 6.55;
+const ROADS_END_ZOOM = 7.1; // bis hier ist der gezeichnete Weg breit genug, um allein zu stehen
+const SPRITES_END_ZOOM = 6.56; // gleich nach dem vollen Einblenden, die Formen sind dieselben
 
 // Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
 export const PLACES_MIN_ZOOM = HIRES_MIN_ZOOM;
@@ -627,6 +669,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       data: `${origin}/data/lakes.geojson`,
     },
     // Bis hires_water.js fertig ist, zeigt das Ufer die Seen aus dem Export, das Meer nur die Kacheln
+    "dead-land": spotSource("dead-land"),
+    "bitter-deep": spotSource("bitter-deep"),
     "lake-shore": {
       type: "geojson",
       data: `${origin}/data/lakes.geojson`,
@@ -734,7 +778,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         filter: ["==", ["get", "width_tier"], rt.tier],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": pal.riverCasing,
+          "line-color": ["case", ["has", "bitter"], pal.bitterBank, pal.riverCasing],
           "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.casing[0], 5.2, rt.casing[1], 7.4, rt.casing[2], 10.2, rt.casing[3]],
           "line-opacity": fadeExpr,
         },
@@ -749,7 +793,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         filter: ["==", ["get", "width_tier"], rt.tier],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": pal.riverCore,
+          "line-color": ["case", ["has", "bitter"], pal.bitterStream, pal.riverCore],
           "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.core[0], 5.2, rt.core[1], 7.4, rt.core[2], 10.2, rt.core[3]],
           "line-opacity": fadeExpr,
         },
@@ -779,6 +823,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "raster-fade-duration": 180,
       },
     },
+
+    softSpots("dead-land", pal.deadLand),
 
     // 4. Subtile warme innere Küstenschattierung auf der Landmasse
     {
@@ -948,15 +994,18 @@ export function buildMapStyle(styleName = "papier", world = null) {
     })),
 
     // 8. Seen & breite Flussmündungen
+    saltShore(pal, 0),
     {
       id: "lakes-fill",
       type: "fill",
       source: "lakes",
       paint: {
-        "fill-color": pal.lakeFill,
+        "fill-color": ["case", ["has", "bitter"], pal.bitterFill, pal.lakeFill],
         "fill-opacity": safeStyle === "nacht" ? 0.92 : 0.88,
       },
     },
+    softSpots("bitter-deep", pal.bitterDeep),
+    ...[1, 2].map((i) => saltShore(pal, i)),
     {
       id: "lakes-outline",
       type: "line",
@@ -1003,7 +1052,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "symbols",
       minzoom: 2.0,
       maxzoom: 7.45,
-      filter: ["in", ["get", "cat"], ["literal", ["sea_art", "vignette"]]],
+      filter: SEA_ART,
       layout: {
         "icon-image": ["get", "sprite"],
         "icon-size": TRUE_WORLD_ICON_SIZE,

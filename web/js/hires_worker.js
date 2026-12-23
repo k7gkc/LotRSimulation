@@ -14,7 +14,7 @@
  */
 
 import { dataToLngLat, lngLatToData } from "./proj.js";
-import { BARAD_DUR_POS, buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, TONE } from "./hires_art.js";
+import { BARAD_DUR_POS, buildHero, buildObject, hashXY, isVectorSprite, MOUNT_DOOM_CRATER, MTN_FOOT, TONE } from "./hires_art.js";
 import { loadRegions, paletteRow, regionOf, rowAt } from "./regions.js";
 import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
@@ -37,6 +37,8 @@ import { shipObjects } from "./hires_ships.js";
 const CELL = 96;
 const BRIDGE_SORT = 7000; // Brücken liegen über den Wegen (hires_roads.js), beides über Feldern
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
+/** Schlachtebenen, auf denen kein Laub steht: [x, y, rx, ry]. Einzelne Bäume bleiben als tote Stämme. */
+const DEAD_LANDS = [[4392, 1622, 180, 86]];
 const MAX_OBJECTS = 40000;
 /** Liegt flach am Boden. Alles andere steht aufrecht und wird nach seinem Fußpunkt gestapelt. */
 const FLAT = /^(field_patch|vineyard|marsh|dune|ice_floe|oasis|mordor_|detail_stone_bridge|grass)/;
@@ -97,7 +99,12 @@ async function init(origin, peaks, names) {
     const small = isSmallSprite(p.sprite);
     if (!dim || !(small || isVectorSprite(p.sprite))) continue;
     const size = (p.scale || 1) / (dim.pixelRatio || 2);
-    const sprite = folkVillage(x, y, p.sprite), elven = isElven(sprite); // wer hier wirklich wohnt
+    let sprite = folkVillage(x, y, p.sprite);
+    if (/^(tree_|bush|grass)/.test(sprite) && DEAD_LANDS.some(([cx, cy, rx, ry]) => Math.hypot((x - cx) / rx, (y - cy) / ry) < 1)) {
+      if (hashXY(x, y) % 4 || sprite.startsWith("grass")) { gone.add(f); continue; }
+      sprite = `dead_tree_${1 + (hashXY(x, y) >> 3) % 2}`;
+    }
+    const elven = isElven(sprite); // wer hier wirklich wohnt
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
     if (/^(village|elven)/.test(p.sprite) && settled.some(({ box: [x0, y0, x1, y1] }) => x > x0 && x < x1 && y > y0 && y < y1)) { gone.add(f); continue; }
     if (cleared({ x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size })) { gone.add(f); continue; }
@@ -213,9 +220,10 @@ function occupied(objects, places) {
 
 /** Was in der Übersicht verschieden aussieht, bekommt eigene Vertreter: Sorte, Gegend, Boden, Windrichtung. */
 function lookGroup(o) {
-  if (o.big || o.draw || o.elven) return `einzeln ${o.x} ${o.y}`;
+  if (o.big || o.draw || o.elven || /^ruin_elven/.test(o.sprite)) return `einzeln ${o.x} ${o.y}`;
   const kind = o.sprite.replace(/_?\d+$/, "");
   const wind = kind === "dune" ? Math.round(duneWind(o.x, o.y) * 4) : 0;
+  if (/^(mordor_|elven_spire|spiderweb)/.test(kind)) return `${kind} ${hashXY(o.x, o.y) % 3}`; // viele auf engem Raum, also mehr Vertreter
   const range = /^mtn_/.test(kind) ? rangeAt(o.x, o.y, kind).name : "";
   return [kind, range, o.wasteland ? "m" : o.arid ? "a" : "", regionOf(o.row), o.joined ? "v" : "", wind].join("|");
 }

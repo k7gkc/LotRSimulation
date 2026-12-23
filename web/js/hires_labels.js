@@ -21,7 +21,7 @@ const LETTER = 0.5; // mittlere Buchstabenbreite im Verhältnis zur Schriftgrö�
 const WEIGHT = { place: 90, detail: 60, small: 60, road: 30, water: 60, tree: 18, mountain: 24, ground: 5 };
 const RADIUS = { reich: 60, region: 60, wald: 25, gebirge: 10, meer: 90, tal: 20, notiz: 26, subregion: 40 };
 /** Bessere Ausgangspunkte als in world_data.json: x, y, dazu bei Bedarf die Neigung in Grad. */
-const HOME = { Ithilien: [4152, 1978], Pelennor: [4100, 1846], "Weißes Gebirge": [3872, 1808, 20], "Ered Lithui (Aschengebirge)": [4560, 1748], "Ephel Dúath (Schattengebirge)": [4236, 2050] };
+const HOME = { Ithilien: [4152, 1978], Pelennor: [4120, 1886], "Emyn Muil": [4080, 1582, -14], Fangorn: [3640, 1540, -12], "Totensümpfe": [4172, 1592, 14], Orocarni: [6318, 1436, 55], "Weißes Gebirge": [3872, 1808, 20], "Ered Lithui (Aschengebirge)": [4560, 1748], "Ephel Dúath (Schattengebirge)": [4236, 2050] };
 const HOME_RADIUS = 10;
 const CLOSE_RADIUS = 22; // Namen, die erst spät erscheinen, meinen eine kleine Gegend
 const REPEAT = 420; // Bildpunkte zwischen zwei gleichen Flussnamen

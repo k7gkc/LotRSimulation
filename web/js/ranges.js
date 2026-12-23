@@ -15,10 +15,10 @@ export const RANGES = Object.freeze([
   { name: "Eisenberge", shapes: [[4700, 880, 260, 170]], style: { form: "ore", slim: 1.12, tall: 0.72 } },
   { name: "Weißes Gebirge", shapes: [[3790, 1820, 360, 105], [3420, 1800, 110, 80], [3560, 1725, 175, 120]], style: { form: "chalk", slim: 1.06, tall: 1.06 } },
   { name: "Emyn Muil", shapes: [[4075, 1590, 95, 130]], style: { form: "cuesta", slim: 1.14, tall: 0.7 } },
-  { name: "Aschengebirge", shapes: [[4500, 1670, 440, 105]], style: { form: "needle", tall: 1.08, tones: "ash" } },
+  { name: "Aschengebirge", shapes: [[4500, 1670, 440, 105]], style: { form: "burnt", slim: 1.24, tall: 0.98, tones: "ash" } },
   { name: "Schattengebirge", shapes: [[4235, 1980, 120, 420]], style: { form: "blade", tall: 1.06, tones: "mordor" } },
   { name: "Berge des Düsterwalds", shapes: [[4180, 1060, 190, 75]], style: { form: "wooded", slim: 1.16, tall: 0.84, tones: "grim" } },
-  { name: "Orocarni", shapes: [[5880, 1300, 520, 700], [5700, 2600, 620, 640]], style: { form: "wall", slim: 1.16, tall: 0.96 } },
+  { name: "Orocarni", shapes: [[5880, 1300, 520, 700], [5700, 2600, 620, 640], [6300, 1450, 330, 300], [6500, 1960, 260, 420]], style: { form: "wall", slim: 1.16, tall: 0.96 } },
 ]);
 
 const EMYN_MUIL = RANGES.find((r) => r.name === "Emyn Muil");
