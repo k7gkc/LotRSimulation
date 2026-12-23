@@ -117,7 +117,7 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 - Standorte: Grond kleiner und auf den Pelennor westlich des Anduin (4123, 1869). Der Rote Pfeil an die Nordstraße (4112, 1847), Tag 166 bis 168, mit Schimmel, weil das dunkle Pferd nachts verschwand. Weißer Baum und Heilergarten sind jetzt im Stadtbild gezeichnet (Brunnenhof mit dunkler Nische, sechster Ring). Die Grotten sind das Höhlentor in Helms Klamm. Der Weiher liegt am Fuß des Falls von Henneth Annûn, ohne Gollum; Gollum sitzt jetzt westlich neben diesem Weiher (4146.5, 1790); in Papier ist er nur blass zu erkennen.
 - Neu gezeichnet: Éowyn, der Drúadan-Mann, Gollum mit Fisch, die Eulen, die Schafe, das Reis; Dol Amroth, Pelargir und das Entthing als eigene Fassungen; vier Anlagen für Gondors Dörfer (Gehöft, Weiler am Weg, Terrassenhof, selten ein Wachturm).
 - Texte: Weißer Baum (abgestorben unter den Truchsessen), Halifirien-Zeichnung als niedriger Hügel mit schwarzem Stein, Quelle der Fischer am Ethir Buch V Kapitel 1, Sätze bei Kaninchen, Furten-Grab und Fohlenkoppel. Nachgeschlagen (Web): Grabhügel mit Stein und Tod des Baums unter Belecthor II. Kapitel V,1 für die Fischer ließ sich nicht nachschlagen, das bleibt aus dem Gedächtnis.
-- `placeAnchor` aus der Vorgabe gibt es weder in der README noch im Code. Stattdessen haben Weißer Baum, Heilergarten und Grotten eine leere Zeichnung (`inPlace`), also nur eine Klickfläche. Im Schaukasten sind ihre drei Karten deshalb leer.
+- `placeAnchor` aus der Vorgabe gehört nicht zur Grundlage (vom Zusammenführer bestätigt). Weißer Baum, Heilergarten und Grotten stehen im Bild ihres Ortes; die Entdeckung mit `place` liegt an derselben Stelle und zeichnet nur eine winzige verdeckte Fläche (`inPlace` in `figures.js`). Im Schaukasten zeigen ihre Karten fast nichts, und er meldet drei Hinweise „0 % zu sehen“: **so gewollt.** Mit echtem Klick geprüft: Alle drei öffnen die Karte der Entdeckung, nicht die des Ortes.
 - Beim Setzen gemerkt: benannte Orte werden 8 Daten-Pixel unter ihrer Koordinate gezeichnet (`GROUND_DY` in `hires_places.js`).
 
 ## Entscheidungen
@@ -156,7 +156,7 @@ Stand nach der Korrekturrunde.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
+| Schaukasten: Fehler / Hinweise | 0 / 3, Sichtbarkeit geprüft; die drei Hinweise sind die gewollten Klickflächen in Minas Tirith und Helms Klamm |
 | `tools/bereiche.py pruefen gondor` | 0 Probleme |
 | `tools/pruefen.py` | 5 von 5 bestanden |
 | Auf der Karte angesehen | Die geänderten Stellen bei 10× in Papier, Farbe und Nacht als kleine Ausschnitte; die Klickflächen von Weißem Baum, Heilergarten und Grotten öffnen ihre Karte |

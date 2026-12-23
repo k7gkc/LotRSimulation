@@ -100,6 +100,9 @@ export function cart(p, x, y, k, s, cover = null) {
   }
 }
 
+/** Nur Klickfläche: das Bild steht in places.js im Ort. Die winzige Fläche liegt verdeckt darunter. */
+export const inPlace = (p) => p.add(0, T.STONE, oval(0, -0.6, 0.15, 0.1, 8));
+
 export function stump(p, x, y, k) {
   p.group();
   shape(p, 0, T.BARK, [[x - 1.5 * k, y], [x - 0.9 * k, y - 0.4], [x - 0.8 * k, y - 1.7 * k], [x + 0.8 * k, y - 1.7 * k], [x + 0.9 * k, y - 0.4], [x + 1.6 * k, y + 0.1]], 0.2);

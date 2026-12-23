@@ -1,9 +1,7 @@
 /** Entdeckungen: Weißes Gebirge, Anórien, Minas Tirith, Ithilien. */
 
 import * as G from "./draw_gondor.js";
-
-/** Nur eine Klickfläche: das Bild steht in places.js im Ort selbst. */
-const inPlace = () => {};
+import { inPlace } from "./figures.js";
 
 export const GONDOR = [
   {
@@ -63,7 +61,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 6", draw: G.forbiddenPool,
   },
   {
-    id: "gondor-weisser-baum", x: 4102, y: 1866.9, stage: 3, scale: 0.85, up: 5, down: 0.8, half: 3.6, clear: true, place: "Minas Tirith",
+    id: "gondor-weisser-baum", x: 4102, y: 1866.9, stage: 3, scale: 0.85, up: 5.5, down: 0.8, half: 3.6, clear: true, place: "Minas Tirith",
     name_de: "Der Weiße Baum", name_en: "The White Tree",
     text_de: "Am Brunnen der Veste steht der dürre Baum, abgestorben in der Zeit der Truchsessen. Gefällt wird er nicht: Wächter in Schwarz halten Tag und Nacht bei ihm aus.",
     text_en: "By the fountain of the citadel stands the withered tree, dead since the days of the Stewards. None will fell it: guards in black keep watch over it day and night.",

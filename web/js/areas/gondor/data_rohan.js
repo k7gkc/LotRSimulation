@@ -1,9 +1,7 @@
 /** Entdeckungen: Isengart, Fangorn, Rohan, Emyn Muil. */
 
 import * as R from "./draw_rohan.js";
-
-/** Nur eine Klickfläche: das Bild steht in places.js im Ort selbst. */
-const inPlace = () => {};
+import { inPlace } from "./figures.js";
 
 export const ROHAN = [
   {
