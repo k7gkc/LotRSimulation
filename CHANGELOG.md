@@ -41,6 +41,75 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.31.0 (2026-12-23) Feste Wege und Routen, geschlossenes Schattengebirge, neue Sümpfe
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Straßen an die drei Furten führen und doppelte Wege entfernen. Routen der Figuren auf die Wege legen und Strecken abseits der Wege kenntlich machen. Orte und Wege mit festen Koordinaten sichern. Dazu Gebirge um Durthang und hinter Minas Morgul, runde Hügel in den Emyn Muil, mehr Fangorn am Entthing, bessere Sümpfe, Cair Andros besser einbinden, Cormallen versetzen und die Unschärfe bei 2,1× bis 2,3× beheben.
+- **Warum:** Wege lagen an drei Stellen im Code, Routen hatten eigene Kurven. Deshalb liefen sie auseinander.
+- **Änderung:**
+  - Wege und Routen: `assets/karte_stil/wege.json` ist die einzige Quelle für beide, `tools/web_export/wege.py` erzeugt daraus Straßen, Brücken und Routen. Straßen treffen Sarn-Furt, Bruinen-Furt und Isenfurten. Zwischen Helms Klamm und Edoras und im Auenland gibt es keinen Doppelweg mehr.
+  - Abseits der Wege und auf dem Wasser ist eine Route gestrichelt oder gepunktet (`web/js/routes_follow.js`), Hinweis unter der Legende.
+  - Gelände: `assets/karte_stil/gelaende.json` und `tools/web_export/gelaende.py` setzen eigene Berge, runde Kuppen, Bäume und Sumpfstücke.
+  - Sümpfe neu gezeichnet (`web/js/hires_marsh.js`): Tümpel, Priele, Bulten und Schilf wachsen zu einer Fläche zusammen. Die Totensümpfe haben dunkles Wasser und nur noch wenige Lichter.
+  - Cair Andros ist eine lange Felsinsel in Schiffsform zwischen zwei Armen des Anduin. Cormallen liegt zwischen Anduin und Ithilienstraße, die Sarn-Furt am Brandywein (`web/js/shore.js`).
+  - Der Wechsel von Bild zu Vektor dauert nur noch einen Hauch (Zoom 6,10 bis 6,16 statt 6,10 bis 6,55). Vorher lagen beide halb durchsichtig übereinander.
+  - Neue Prüfung A.6 `tests/karte_fest.py`: Orte (`assets/karte_stil/orte.json`), Wege, Furten, Brücken, Routen und Gelände.
+- **Entfernt oder reduziert:** alte Wegeliste in `export_vectors.py`, Angleichen der Routen in `export_world_data.py`, Windungen im Browser (`hires_roads.js`).
+- **Geprüft:**
+  - Rauchtest, Prüfbilder, Leistung (Pygame), Befunde, Datenprüfung und Karte bestanden.
+  - Schaukasten aller vier Gegenden, Szenen und Bauwerke: 0 Fehler. Zwei Entdeckungen standen zuerst hinter neuen Bergen, die Berge sind verschoben.
+  - In Farbe angesehen: Mordor, Emyn Muil, Totensümpfe, Fangorn, alle drei Furten, Auenland, Rohan. Papier und Nacht nur am Ausschnitt Emyn Muil bis Cair Andros.
+- **Offen:**
+  - Beim Verschieben über Mordor bei 9× lagen im eingebauten Browser im Median 33 ms zwischen zwei Bildern. Einen Vergleichswert von vorher gibt es nicht, auf dem iPad nicht gemessen.
+  - Flussläufe stammen aus den Mod-Daten und stehen nicht im Repo. Geprüft wird nur, dass Furten und Brücken an ihnen liegen.
+  - Kartendaten müssen neu erzeugt werden (`build_all.py`), ältere Karten-Zips passen nicht mehr zum Code.
+  - Die Pygame-Version nutzt weiter ihre eigenen Wege aus `roads.json`.
+
+## v2.30.0 (2026-12-23) Paket Szenen auf der Karte
+
+- **Gebaut von:** Claude Sonnet 5.6 (Claude Code) in einer eigenen Sitzung. Zusammenführung und Review: Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Das fertige Paket Szenen in die Hauptkarte übernehmen.
+- **Änderung:** Paket Szenen (`web/js/pakete/szenen/`): 23 neue Augenblicke aus der Geschichte, etwa Gandalfs Kampf an der Wetterspitze, der Schuss bei Sarn Gebir, Gwaihir auf dem Gipfel und Gollum auf dem Stamm. Die meisten stehen nur an ihren Tagen auf der Karte. Dazu fünf Motive in Gondor neu gezeichnet.
+- **Geprüft:**
+  - Schaukasten Szenen: 28 Entdeckungen, 0 Fehler, 3 Hinweise (Tom am Alten Weidenmann, Gildor nahe Maggots Hof, Arwen an der Bruinen-Furt). Alle drei sind gewollte Nachbarschaft.
+  - Nach dem Zusammenführen in Farbe angesehen: Sarn-Furt, Bruinen-Furt, Auenland bis Bree, Carrock. Papier und Nacht nur vorher im Paket.
+- **Offen:**
+  - Beorninger, Anfalas-Zug und Hügelgrab sind nachts schwach lesbar.
+  - Szenen mit festen Tagen findet man nur, wenn man den Tag trifft.
+
+## v2.29.0 (2026-12-23) Paket Bauwerke auf der Karte, Ödnis vor dem Schwarzen Tor
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Das Paket entstand in einer eigenen Sitzung, Zusammenführung und gemeinsame Änderungen in der Hauptsitzung mit demselben Modell. Zwei Hinweise kamen von Gemini „Helium“ (Antigravity).
+- **Wunsch des Nutzers:** Das fertige Paket Bauwerke in die Hauptkarte übernehmen.
+- **Änderung:**
+  - Paket Bauwerke (`web/js/pakete/bauwerke/`), Leitidee „Jedes Bauwerk trägt seine Wunde“:
+    - Zwölf neue Entdeckungen, etwa die Hand am Meer von Rhûn, die Reihe der Grabreiter und das verlorene Schlangenbanner.
+    - Acht Orte neu gezeichnet: Isenmünde (Carach Angren), Durthang, Framsburg, Tarnost und vier Furten.
+    - Vier Motive der Bereiche ersetzt: Durinsturm, Durins Stein, Tarlangs Hals, Morgulblumen.
+  - Zisterne an der Heerstraße beim Übernehmen um ein Drittel verkleinert, sie war neben den Orks zu groß.
+  - Ödnis vor dem Schwarzen Tor (`web/js/areas/mordor/details.js`): verbrannter Boden statt Gras. Dafür kennen Streu-Elemente das Feld `under`: Boden, der unter allem liegt und nichts verdrängt (`hires_details.js`, `hires_worker.js`, `areas/check.js`, `areas/README.md`).
+  - Fenstergröße (`map_engine.js`, `hires_layer.js`): Änderte sich das Fenster während des Ladens, lagen die Zeichnungen versetzt zum Untergrund, Bäume standen im Wasser. Die Karte gleicht ihre Größe jetzt selbst ab.
+- **Geprüft:**
+  - Schaukasten Bauwerke 0 Fehler und 1 Hinweis (Durinsturm überschneidet Durins Stein), Mordor 0 Fehler und 0 Hinweise.
+  - Ödnis bei 8× in Papier, Farbe und Nacht angesehen, dazu bei 4× in Farbe. Von den neuen Motiven nach dem Zusammenführen nur eine Auswahl in Farbe angesehen, alle anderen vorher im Paket.
+  - Fenster während des Ladens von 1000×700 auf 1500×950 geändert: Karte und Rahmen gleich groß, Zeichnungen am richtigen Platz. Auf dem iPad nicht geprüft.
+  - Gemeldet war, dass zwei Entdeckungen in den Braunen Landen beim Anklicken die Karte des Gebiets öffnen. Mit echten Klicks nicht nachvollziehbar, nichts geändert.
+  - Alle fünf Tests bestanden, `leistung`: Schieben 8,62 ms.
+- **Offen:**
+  - Sarn-Furt liegt neben der Straße statt auf ihr. An Isen- und Bruinenfurt führt die Straße am Übergang vorbei.
+  - Die rote Linie eines Heerzugs läuft quer über die Isenmünde.
+
+## v2.28.1 (2026-12-23) Beorns Ponys neu gezeichnet
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Die ersetzte Fassung stammte von Grok 4.7 (Grok Build).
+- **Wunsch des Nutzers:** Das Pony bei Beorn wirkte wie von einem Kind gezeichnet.
+- **Warum:** Der Rumpf war ein Klotz, der Kopf hing ohne Hals herab, und das Tier stand zwischen Bienenkörben und Honigkuchen eingeklemmt.
+- **Änderung:**
+  - `web/js/areas/rhovanion/details.js`: zwei Ponys statt einem, eines grast, das andere hebt den Kopf. Neue Lage auf der freien Wiese nördlich des Hofs (3991, 1011), Titel „Beorns Ponys“.
+  - `web/js/hires_figures.js`: `horse()` kennt die Option `pony` mit kurzen Beinen, kräftigem Hals und Behang. Pferde ohne diese Option bleiben unverändert.
+- **Geprüft:** Schaukasten Rhovanion 0 Fehler, die 3 Hinweise betreffen andere Motive. Karte bei 10× in Papier, Farbe und Nacht angesehen, Info-Karte öffnet sich. `rauchtest`, `bilder`, `befunde` und `daten` bestanden. `leistung` lag im ersten Lauf mit 9,33 ms über dem Ziel von 9,0 ms, im zweiten bei 8,98 ms, beide Male neben anderen laufenden Programmen. Die Änderung betrifft nur die Web-Karte.
+- **Offen:** Das Zugpony am Erzkarren im Paket Feinschliff hat noch eine eigene Zeichnung und könnte dieselbe Form nutzen.
+
 ## v2.28.0 (2026-12-23) Arbeit in Paketen statt Gegenden
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

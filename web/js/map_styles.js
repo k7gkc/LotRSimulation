@@ -514,7 +514,7 @@ const ROADS = [
 ];
 /** Im Nahzoom blenden die Linien aus, weil dort die Zeichnung liegt. Ist sie abgeschaltet (drawn = false), bleiben sie. */
 const roadOpacity = ([, kind, , from, , alpha], drawn) => ["interpolate", ["linear"], ["zoom"], from, 0, from + 0.4, alpha,
-  ...(drawn && kind !== "dashed" ? [Math.max(from + 0.41, HIRES_MIN_ZOOM), alpha, HIRES_FULL_ZOOM, 0] : [])];
+  ...(drawn && kind !== "dashed" ? [Math.max(from + 0.41, HIRES_MIN_ZOOM), alpha, Math.max(from + 0.42, HIRES_FULL_ZOOM), 0] : [])];
 
 function roadLayers(pal) {
   return ROADS.map((r) => ({
@@ -558,15 +558,15 @@ const TRUE_WORLD_ICON_SIZE = [
   10.50, ["*", ["coalesce", ["get", "scale"], 1], 20.11],
 ];
 
-// Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. Die Vektoren blenden über den
-// noch voll deckenden Sprites ein, erst danach fallen die Sprites weg (kein Durchscheinen).
+// Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. Der Wechsel ist absichtlich kurz: Solange
+// Bild und Vektor übereinander liegen, sieht jede Kante doppelt und damit unscharf aus.
 export const HIRES_MIN_ZOOM = 6.1;
-export const HIRES_FULL_ZOOM = 6.5;
-const SPRITES_END_ZOOM = 6.55; // kurz nach dem vollen Einblenden, die Formen sind dieselben
+export const HIRES_FULL_ZOOM = 6.15;
+const SPRITES_END_ZOOM = 6.16; // gleich nach dem vollen Einblenden, die Formen sind dieselben
 
 // Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
-export const PLACES_MIN_ZOOM = 6.1;
-const PLACES_FULL_ZOOM = 6.5;
+export const PLACES_MIN_ZOOM = HIRES_MIN_ZOOM;
+const PLACES_FULL_ZOOM = HIRES_FULL_ZOOM;
 
 // 2.5D Painter's-Order: nutzt `sort_key` (Nord→Süd & Boden→Hügel→Berge→Landmarks), Fallback auf priority
 const SYMBOL_SORT_KEY = [

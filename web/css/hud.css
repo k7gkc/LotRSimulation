@@ -843,6 +843,14 @@ body.zen-mode #btn-zen-exit {
   opacity: 0.85;
 }
 
+.sec-note {
+  margin: 8px 0 0;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+
 .ev-counter {
   font-family: var(--font-ui);
   font-size: 10.5px;

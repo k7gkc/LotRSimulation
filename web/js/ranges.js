@@ -21,6 +21,8 @@ export const RANGES = Object.freeze([
   { name: "Orocarni", shapes: [[5880, 1300, 520, 700], [5700, 2600, 620, 640]], style: { form: "wall", slim: 1.16, tall: 0.96 } },
 ]);
 
+const EMYN_MUIL = RANGES.find((r) => r.name === "Emyn Muil");
+const KUPPEN = { name: "Kuppen der Emyn Muil", style: { form: "tor", slim: 0.92, tall: 0.84 } }; // zwischen den Klippen, gesetzt in gelaende.json
 const SHADOW = RANGES.find((r) => r.name === "Schattengebirge");
 /** Was in keinem Umriss liegt, richtet sich nach der Himmelsrichtung. */
 const FAR = [
@@ -72,6 +74,7 @@ function between(a, b) {
 export function rangeAt(x, y, sprite = "") {
   const found = nearest(RANGES, ...wander(x, y), 1.12), best = found[0]?.[1];
   if (sprite.startsWith("mtn_mordor") && best?.name !== "Aschengebirge") return SHADOW;
+  if (best === EMYN_MUIL && sprite.startsWith("mtn_sharp")) return KUPPEN;
   if (!best) return FAR.find((r) => r.at(x, y));
   return found[1] && found[1][0] - found[0][0] < 0.28 ? between(best, found[1][1]) : best;
 }

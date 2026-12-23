@@ -178,11 +178,20 @@ Several AI models can work on the web map in parallel. Each package is a task ac
 - `/modelle.html` shows which AI model built what: packages, areas, steps, logs and shared versions. `python tools/modelle.py` prints the same.
 - If scattered details are missing after an update, run `python tools/web_export/export_ground.py` once.
 
+### Fixed places, roads and routes
+
+- `assets/karte_stil/wege.json` holds every road with fixed coordinates and says which stage of a character's journey follows which road. Drawn roads and routes come from this one file.
+- `assets/karte_stil/orte.json` pins the final position of every named place, `assets/karte_stil/gelaende.json` holds our own mountains, hills, woods and marshes.
+- After a change run `python tools/web_export/build_all.py`, or only `wege.py`, `gelaende.py` and `export_world_data.py` from that folder.
+- `python tests/karte_fest.py` reports anything that moved. After an intended move, run it once with `--merken`.
+- River courses come from the mod data and are not part of the repository. The check only makes sure that fords and bridges sit on them.
+
 ## Automated test suite (Prüfstand)
 
 Run the full headless test suite (smoke test across all 3 map modes, fixed-state
 screenshots + HTML gallery, 1440×860 performance check, review regression tests
-F1/F3/F4/F8, and data/translation/calendar validation) with a single command:
+F1/F3/F4/F8, data/translation/calendar validation, and fixed places, roads
+and routes of the web map) with a single command:
 
 ```bash
 python3 tools/pruefen.py

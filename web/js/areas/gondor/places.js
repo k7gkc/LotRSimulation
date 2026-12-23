@@ -4,7 +4,7 @@ import { TONE as T, fx, blob, chaikin, stroke, ribbon, lerp } from "../../hires_
 import {
   TAU, rect, oval, mirror, shape, line, MAT, ROOF, archRing, opening, flag, domeRing, tower, wall,
   ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall, merlons,
-  rubble, path, fence, boat, bridge, ROCK_OF,
+  rubble, path, fence, offset, boat, bridge, ROCK_OF,
 } from "../../hires_kit.js";
 import { buildMassif } from "../../hires_mountains.js";
 import { TOWNS } from "./towns.js";
@@ -426,11 +426,31 @@ function hennethAnnun(p) {
   for (const x of [-9.4, -7.6, 8.4]) nature(p, "bush_1", x, 4.4, 3, 2.6);
 }
 
+/** Lange Felsinsel in Form eines Schiffes: der Bug steht gegen den Strom, die Festung sitzt mittschiffs. */
 function cairAndros(p) {
-  water(p, chaikin([[-9, -12], [9, -12], [15, -4], [16, 5], [5, 8.4], [-6, 8.4], [-16, 5], [-15, -4]], 2), 0, -1, 13, 8);
-  cliff(p, [[-11, 1], [-7, -5], [0, -7], [7, -5], [11, 1], [6, 4.4], [0, 6.4], [-6, 4.4]], 3); for (const x of [-8, 8.2]) nature(p, "tree_leaf_1", x, 0.4, 4, 5.4);
-  wall(p, -7.4, 7.4, 0.6, 4, MAT.white, {}); tower(p, 0, -3, 4, 8.6, MAT.white, { lit: true, flag: T.INK }); for (const x of [-7.2, 7.2]) tower(p, x, 1.2, 2.6, 6.6, MAT.white, {}); p.group(); opening(p, 0, 0, 0.6, 1.8, 2.6, T.BARK_D, false, T.WHITE_D);
-  p.group(); for (let i = 0; i < 9; i++) p.add(0, T.FOAM, blob(-7 + i * 1.8, 6.2 - Math.abs(i - 4) * 0.5, 0.9, 0.25, 8, p.rng, 0.15)); boat(p, 11.4, 6, 0.5);
+  water(p, [], 0, 0, 1, 1); // beide Flussarme, siehe shore.js
+  const hull = chaikin([[-1.4, -24], [1.6, -19], [5.6, -12], [8.6, -3], [9, 6], [7.4, 14], [4.4, 20], [2, 20.6], [-2.6, 15], [-6.4, 7], [-7.6, -2], [-6, -11], [-3.4, -19]], 2);
+  p.group(); // Brandung, Felssockel, Wiese
+  p.add(0, T.WATER_L, offset(hull, 1.1), fx({ a: 0.55, feather: 1 }));
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) line(p, 1, T.FOAM, [[-1.4 + s * (0.8 + i * 1.1), -25 + i * 1.6], [-1.2 + s * (3.6 + i * 1.2), -19 + i * 2.2], [-0.6 + s * (6 + i), -13 + i * 2.6]], 0.28, 0.06);
+  shape(p, 2, T.ROCK_M, hull.map(([x, y]) => [x, y + 2.2]), 0.3);
+  p.add(4, T.ROCK_D, clip(hull.map(([x, y]) => [x, y + 2.2]), 2, 24, 0, -24));
+  for (let i = 0; i < hull.length; i += 2) { const [x, y] = hull[i]; if (y > -12) line(p, 5, T.HATCH, [[x, y - 0.4], [x + 0.2, y + 1.9]], 0.2, 0.08); }
+  p.add(6, T.HILL_D, hull); p.add(7, T.HILL_M, offset(hull, -0.7).map(([x, y]) => [x - 0.3, y - 0.2]));
+  cliff(p, [[-3.4, -16.4], [-2.4, -21.6], [-1.2, -26.4], [0.2, -22.6], [2.4, -19], [3.4, -15.6], [0, -14.6]], -0.6); // Bug
+  cliff(p, [[-5.2, -11.6], [-4.4, -15.4], [-2.6, -17.6], [-0.6, -15], [1.6, -16.2], [4.6, -11.8], [0, -10.6]], -1.6);
+  for (const [x, y, h] of [[3.6, -9.6, 5], [-4.4, -8.4, 4.6], [5.8, -6, 4.4]]) nature(p, "tree_leaf_1", x, y, h * 0.8, h);
+  path(p, [[0.6, 5], [1.6, 9], [4.4, 11.4], [8, 11.6]], 0.8, 0.6);
+  // Festung: hintere Türme, Bergfried, Mauer mit Tor
+  for (const x of [-4.4, 5.6]) tower(p, x, -4.6, 1.9, 4.6, MAT.white, {});
+  tower(p, 0.6, -1.6, 3, 8.4, MAT.white, { lit: true, flag: T.INK });
+  wall(p, -5.6, 6.8, 3.4, 2.8, MAT.white, {});
+  for (const x of [-5.6, 6.8]) tower(p, x, 3.8, 2, 4.8, MAT.white, {});
+  p.group(); opening(p, 0, 0.6, 3.4, 1.4, 1.9, T.BARK_D, false, T.WHITE_D);
+  for (const [x, y, h] of [[-3.6, 10, 5], [5.4, 9, 4.6], [-0.6, 14, 5.2], [3.8, 15.6, 5], [1.8, 19, 4]]) nature(p, "tree_leaf_2", x, y, h * 0.8, h); // Heck
+  p.group(); shape(p, 0, T.BARK, [[7.6, 11], [12.6, 11.4], [12.6, 12.2], [7.6, 12]], 0.16); for (const x of [9.4, 12.2]) line(p, 0, T.BARK_D, [[x, 11.6], [x, 13.4]], 0.4); // Steg
+  boat(p, 13, 14.6, 0.42);
+  for (const [x, y] of [[-4.6, -21], [2.6, -23.4], [-8.4, -13]]) { p.group(); shape(p, 0, T.ROCK_M, blob(x, y, 0.8, 0.55, 8, p.rng, 0.25), 0.18); line(p, 2, T.FOAM, [[x - 1.3, y + 0.6], [x, y + 0.8], [x + 1.3, y + 0.5]], 0.2, 0.06); }
 }
 
 /** Eorls Hügel: der große Grabhügel im Norden mit verwittertem Stein, ringsum kleinere Hügel. */
@@ -492,7 +512,7 @@ export const PLACES = {
   "Dunharrow": { draw: dunharrow, scale: 0.62, up: 13, down: 6 },
   "Erech": { draw: erech, scale: 0.62, up: 13, down: 6 },
   "Amon Hen": { draw: amonHen, scale: 0.62, up: 13, down: 6 },
-  "Cair Andros": { draw: cairAndros, scale: 0.55, up: 15, down: 6 },
+  "Cair Andros": { draw: cairAndros, scale: 0.55, up: 15, down: 24 },
   ...TOWNS,
 };
 

@@ -49,6 +49,8 @@ def main():
         run_step("Bodenkarte", "export_ground.py")
     if not args.skip_relief:
         run_step("2/3 Relief & Sprites", "export_relief_and_sprites.py", ["--styles", args.styles])
+    run_step("Brücken", "wege.py")
+    run_step("Eigenes Gelände", "gelaende.py")
     if not args.skip_world:
         run_step("3/3 World-Data", "export_world_data.py")
 

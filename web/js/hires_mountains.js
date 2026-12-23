@@ -91,6 +91,15 @@ export const FORMS = Object.freeze({
     ],
     mirror: false, jag: 0.02, zig: 0.03, marks: ["dip", "clefts"], side: 0.25, hatch: 0,
   },
+  // Kuppen zwischen den Klippen der Emyn Muil: rund geschliffener Fels, Gras bis zur halben Höhe
+  tor: {
+    crests: [
+      [[-1, 0], [-0.94, 0.4], [-0.76, 0.74], [-0.42, 0.95], [-0.04, 1], [0.36, 0.95], [0.7, 0.74], [0.92, 0.4], [1, 0]],
+      [[-1, 0], [-0.92, 0.46], [-0.66, 0.86], [-0.3, 1], [0.06, 0.92], [0.4, 0.8], [0.72, 0.62], [0.92, 0.32], [1, 0]],
+      [[-1, 0], [-0.93, 0.34], [-0.72, 0.62], [-0.44, 0.7], [-0.14, 0.92], [0.2, 1], [0.56, 0.86], [0.86, 0.48], [1, 0]],
+    ],
+    smooth: 2, zig: 0.02, meadow: 0.5, marks: ["ribs", "scree"], side: 0, hatch: 0,
+  },
   // Aschengebirge: Nadeln über Aschehalden
   needle: {
     crests: [

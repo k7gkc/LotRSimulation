@@ -1,6 +1,7 @@
 /** Entdeckungen und Streu-Elemente, Bereich Nebelgebirge und Rhovanion. Felder und Regeln: ../README.md. */
 
 import { TONE as T, chaikin } from "../../hires_art.js";
+import { horse } from "../../hires_figures.js";
 import { MAT, TAU, line, mirror, oval, rect, rubble, shape, tufts } from "../../hires_kit.js";
 
 // Schräg von unten: gespreizte Handschwingen, kurzer Fächer und Hakenschnabel.
@@ -38,30 +39,12 @@ function withy(p, x, y) {
   line(p, 6, T.BARK_L, [[x - 0.24, y - 0.52], [x + 0.3, y - 0.66]], 0.07, 0.04);
 }
 
-// Gedrungenes Pony beim Grasen: kurzer Hals, tiefer Bauch, schwerer Kopf, ein Huf entlastet.
-function pony(p) {
-  tufts(p, 0.1, 0.15, 5.2, 0.7);
-  p.add(0, T.SHADOW, oval(0.1, 0.08, 4.4, 0.48, 12));
-  const far = T.BARK_D, coat = T.BARK, ink = 0.12;
-  // Hinterhand und entlasteter Vorderhuf
-  shape(p, 1, far, limb([[-2.55, -4.15, 1.45], [-2.85, -2.55, 0.78], [-2.55, -1.15, 0.5], [-2.7, -0.35, 0.42], [-2.45, 0, 0.62]]), ink * 0.7);
-  shape(p, 1, far, limb([[2.05, -4.05, 1.25], [2.35, -2.45, 0.68], [2.15, -1.05, 0.46], [2.35, -0.25, 0.4], [2.55, 0, 0.58]]), ink * 0.7);
-  shape(p, 2, T.BARK_D, chaikin([[-3.55, -5.35], [-4.85, -5.55], [-5.7, -4.35], [-6.15, -2.55], [-5.85, -1.15], [-5.15, -2.35], [-4.55, -4.15], [-3.65, -5.05]], 1), ink * 0.55);
-  shape(p, 3, coat, limb([[-2.15, -4.25, 1.55], [-2.05, -2.55, 0.82], [-2.25, -1.15, 0.52], [-2.05, -0.3, 0.44], [-1.85, 0, 0.66]]), ink);
-  shape(p, 3, coat, limb([[1.7, -4.15, 1.35], [1.45, -2.5, 0.72], [1.65, -1.2, 0.48], [1.35, -0.55, 0.4], [1.15, -0.15, 0.52]]), ink);
-  p.add(5, T.BARK_D, limb([[-2.15, -0.85, 0.5], [-1.85, 0, 0.66]]));
-  shape(p, 4, coat, chaikin([
-    [-3.75, -5.45], [-3.25, -6.45], [-1.35, -6.75], [0.55, -6.55], [2.15, -6.15],
-    [2.85, -6.55], [3.15, -6.15], [3.45, -5.25], [3.85, -4.15],
-    [4.25, -3.15], [4.55, -2.35], [4.45, -1.85], [4.05, -1.75],
-    [3.55, -2.15], [3.15, -2.95], [2.75, -3.75], [2.55, -3.85],
-    [1.35, -3.55], [-0.35, -3.35], [-2.15, -3.65], [-3.55, -4.35],
-  ], 1), ink);
-  p.add(6, T.SHADOW, chaikin([[-3.25, -4.15], [-1.35, -3.55], [0.85, -3.5], [2.35, -4.05], [1.85, -4.55], [-0.15, -4.25], [-2.25, -4.45]], 1));
-  p.add(6, T.SHADOW, chaikin([[3.85, -2.85], [4.35, -2.25], [4.15, -1.95], [3.55, -2.45]], 1));
-  shape(p, 7, T.BARK_D, chaikin([[2.55, -6.35], [2.15, -7.05], [2.65, -7.45], [3.25, -6.85], [3.45, -5.85], [2.85, -5.15], [2.15, -5.55]], 1), ink * 0.4);
-  line(p, 8, T.BARK_D, [[3.35, -6.55], [3.45, -7.15]], 0.14, 0.05);
-  line(p, 8, T.BARK_D, [[2.95, -6.7], [2.85, -7.25]], 0.14, 0.05);
+// Zwei Ponys auf Beorns Wiese: eines grast, das andere hebt den Kopf und sieht zum Wald hinüber.
+function ponies(p) {
+  tufts(p, -1, -2.4, 9, 1);
+  horse(p, 4.6, -2.2, 0.8, 1, T.BARK_L, { pony: true, mane: T.BARK_D, dark: T.BARK });
+  horse(p, -3.6, 0.4, 0.9, -1, T.BARK, { pony: true, graze: true, mane: T.INK });
+  tufts(p, -2, 1.1, 8, 1);
 }
 
 // Offene Plattform zwischen den Astgabeln.
@@ -862,11 +845,11 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 6", draw: eagle,
   },
   {
-    id: "rhovanion-pony", x: 4004, y: 1024, stage: 3, scale: .38, up: 8, down: 1, half: 7,
-    name_de: "Pony bei Beorns Hof", name_en: "Pony by Beorn’s hall",
+    id: "rhovanion-pony", x: 3991, y: 1011, stage: 3, scale: .42, up: 14, down: 2.5, half: 14,
+    name_de: "Beorns Ponys", name_en: "Beorn’s ponies",
     text_de: "Beorn lieh Ponys für den Weg zum Düsterwald. Am Waldrand mussten die Tiere umkehren. Dahinter beginnt der Elbenpfad.",
     text_en: "Beorn lent the travellers ponies for the journey to Mirkwood. At the forest edge they had to send the animals home.",
-    canon: "buch", source: "Der Hobbit, Kapitel 7", draw: pony,
+    canon: "buch", source: "Der Hobbit, Kapitel 7", draw: ponies,
   },
   {
     id: "rhovanion-flett", x: 3774, y: 1349, stage: 2, scale: .69, up: 22, down: 2, half: 8, clear: true,
