@@ -111,7 +111,6 @@ export function initHiresLayer(map) {
   let requested = null; // { box, zoom } der letzten Anfrage
   let mesh = null;      // { id, box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
-  let roadsUrl = null;
   let waterUrls = {};
   let dayEdges = [];
   const stampSets = {};  // Stil -> { url, images }, Bilder für die Übersicht
@@ -244,7 +243,6 @@ export function initHiresLayer(map) {
     if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
     map.addLayer(layer, map.getLayer(BEFORE_ID) ? BEFORE_ID : undefined);
     if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
-    if (roadsUrl) map.getSource("roads")?.setData(roadsUrl);
     joinWater();
   }
 
@@ -257,9 +255,6 @@ export function initHiresLayer(map) {
       stats.placeExtents = data.extents;
       stats.placeFrames = data.frames;
       map.getSource("hires-landmarks")?.setData(placesUrl);
-    } else if (data.type === "roads") {
-      roadsUrl = data.url;
-      map.getSource("roads")?.setData(roadsUrl);
     } else if (data.type === "labels") {
       stats.labelSpots = data;
       map.triggerRepaint();

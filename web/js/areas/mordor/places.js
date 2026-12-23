@@ -1,5 +1,6 @@
 /** Benannte Orte, Bereich Mordor, Rhun und Harad. Aufbau und Koordinaten: siehe hires_places.js. */
 
+import { deadMarshes } from "../../hires_marsh.js";
 import { TONE as T, chaikin, fx, lerp, ribbon } from "../../hires_art.js";
 import {
   rect, oval, shape, line, MAT, courses, opening, tower, wall, tufts, soil, water,
@@ -98,26 +99,6 @@ function cirithUngol(p) {
   opening(p, 0, -12.6, 2.4, 4.4, 5.2, T.INK, false, T.ASH);
   for (let i = 0; i < 7; i++) { const a = Math.PI * (0.08 + i * 0.14); line(p, 2, T.STONE_L, [[-12.6, 0.2], [-12.6 - Math.cos(a) * 2.3, 0.2 - Math.sin(a) * 2.8]], 0.08); }
   for (const r of [0.8, 1.5, 2.1]) line(p, 2, T.STONE_L, Array.from({ length: 9 }, (_, i) => [-12.6 - Math.cos((i / 8) * Math.PI) * r, 0.2 - Math.sin((i / 8) * Math.PI) * r * 1.15]), 0.08);
-}
-
-function deadMarshes(p) {
-  tufts(p, 0, 0, 22, 9);
-  for (const [x, y, rx, ry] of [[-9, -2.6, 7.6, 2.7], [8.6, -3, 8, 2.8], [-3, 2.6, 8.6, 2.7], [12, 3, 6, 2], [-15, 2.6, 4, 1.5], [0.4, -6, 5, 1.4]]) {
-    pond(p, x, y, rx, ry);
-    // bleiches Gesicht unter Wasser und Irrlicht
-    p.group();
-    const fx = x + (p.rng() - 0.5) * rx * 0.6;
-    p.add(0, T.WATER_L, oval(fx, y + 0.2, 1.15, 0.62, 14)); p.add(1, T.STONE_L, oval(fx, y + 0.2, 0.8, 0.44, 14)); for (const s of [-1, 1]) p.add(2, T.ROCK_D, oval(fx + s * 0.25, y + 0.12, 0.13, 0.08, 6)); p.add(2, T.ROCK_D, rect(fx - 0.18, y + 0.36, fx + 0.18, y + 0.42));
-    const lx = x - rx * 0.45, ly = y - 1.9;
-    p.add(3, T.MIST, oval(lx, ly, 1.8, 2)); p.add(4, T.MIST, oval(lx, ly, 1.1, 1.3)); p.add(5, T.GHOST, chaikin([[lx - 0.36, ly + 0.5], [lx - 0.3, ly - 0.2], [lx, ly - 1.2], [lx + 0.3, ly - 0.2], [lx + 0.36, ly + 0.5]], 2)); p.add(6, T.FOAM, oval(lx, ly + 0.2, 0.17, 0.3, 8));
-  }
-  p.group();
-  for (let i = 0; i < 46; i++) { // Schilf
-    const x = -20 + p.rng() * 40, y = -7 + p.rng() * 14; if ((x / 22) ** 2 + (y / 9) ** 2 > 0.9) continue;
-    const h = 1.6 + p.rng() * 1.9, b = (p.rng() - 0.5) * 0.8;
-    line(p, 0, T.LEAF_D, [[x, y], [x + b * 0.4, y - h * 0.6], [x + b, y - h]], 0.18, 0.06); if (i % 3 === 0) line(p, 1, T.BARK_D, [[x + b * 0.8, y - h * 0.8], [x + b, y - h * 1.12]], 0.32, 0.26);
-  }
-  nature(p, "dead_tree_1", -18, 0, 5, 7.4); nature(p, "dead_tree_2", 18.4, -1, 5, 7);
 }
 
 const RUST = fx({ a: 0.55 }), FIRE = [0.5, 0.35].map((a) => fx({ soft: true, a }));

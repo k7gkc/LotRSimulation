@@ -55,7 +55,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 11", draw: E.leavingBree,
   },
   {
-    id: "szenen-sarn-furt", place: "Sarn Ford", x: 2996, y: 1178, stage: 3, scale: 0.6, up: 11, down: 5, half: 15,
+    id: "szenen-sarn-furt", place: "Sarn Ford", x: 3004, y: 1246, stage: 3, scale: 0.6, up: 11, down: 5, half: 15,
     clear: true, days: [0, 1],
     name_de: "Die Furt wird genommen", name_en: "The Ford Is Forced",
     text_de: "Bei Einbruch der Nacht treiben die Neun an der Sarn-Furt die Wachen der Waldläufer auseinander. Wer kann, weicht zurück, der Weg ins Auenland steht offen.",

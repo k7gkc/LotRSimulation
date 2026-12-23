@@ -7,7 +7,6 @@
  *          quick = kleinerer Kasten ohne Rand, der vorab fertig wird, oder nichts
  *        | { type: "stamps", style } | { type: "cover" } (nur Schaukasten: Sichtbarkeit der Entdeckungen)
  * Ausgang: { type: "places", url, count, extents, details, dayEdges } | { type: "ready", count }
- *        | { type: "roads", url } (Wege mit ihren Windungen, für die Übersicht)
  *        | { type: "labels", cities, rivers, spots } (fester Platz jeder Schrift, hires_labels.js)
  *        | { type: "stamps", style, url, images } (Übersichts-Bilder, siehe hires_stamps.js)
  *        | { type: "cover", rows: [{ id, seen, by, place, mountain }] } (mountain = Abstand zum nächsten Berg)
@@ -31,7 +30,7 @@ import { growForest } from "./hires_forest.js";
 import { chooseLooks, paintLooks } from "./hires_stamps.js";
 import { rangeAt } from "./ranges.js";
 import { shoreShift } from "./shore.js";
-import { roadObjects, windRoads } from "./hires_roads.js";
+import { roadObjects, readRoads } from "./hires_roads.js";
 import { placeLabels } from "./hires_labels.js";
 import { shipObjects } from "./hires_ships.js";
 
@@ -125,10 +124,8 @@ async function init(origin, peaks, names) {
     for (const t of growForest(objects, free)) objects.push({ ...t, sort: Math.round(20000 + t.y + footDy(t.sprite, t.h)), late: 2 + t.stage });
     objects.push(...streu);
   } else if (SCATTER.length) console.warn("[hires_details] ground.bin fehlt, Streu-Elemente entfallen. Abhilfe: tools/web_export/export_ground.py");
-  const bridges = objects.filter((o) => o.sprite === "detail_stone_bridge");
-  for (const o of bridges) o.sort = BRIDGE_SORT + Math.round(o.y);
-  const ways = windRoads(roads.features, bridges, settled);
-  postMessage({ type: "roads", url: toBlobUrl(ways.map((w) => w.feature)) });
+  for (const o of objects) if (o.sprite === "detail_stone_bridge") o.sort = BRIDGE_SORT + Math.round(o.y);
+  const ways = readRoads(roads.features);
   objects.push(...detailObjects(DETAILS), ...roadObjects(ways, ground), ...shipObjects());
   if (ground && names.labels) postMessage({ type: "labels", ...placeLabels({ ...names, objects, places: places.map(({ x, y, props }) => { const [dx, dy] = shoreShift(props.name_en), f = frames[props.name_de]; return [x - dx + f[0], y - dy + f[1], x - dx + f[2], y - dy + f[3]]; }), frames, ways, ground }) });
   for (const o of objects) {

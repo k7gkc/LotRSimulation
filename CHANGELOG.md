@@ -41,6 +41,30 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.31.0 (2026-12-23) Feste Wege und Routen, geschlossenes Schattengebirge, neue Sümpfe
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Straßen an die drei Furten führen und doppelte Wege entfernen. Routen der Figuren auf die Wege legen und Strecken abseits der Wege kenntlich machen. Orte und Wege mit festen Koordinaten sichern. Dazu Gebirge um Durthang und hinter Minas Morgul, runde Hügel in den Emyn Muil, mehr Fangorn am Entthing, bessere Sümpfe, Cair Andros besser einbinden, Cormallen versetzen und die Unschärfe bei 2,1× bis 2,3× beheben.
+- **Warum:** Wege lagen an drei Stellen im Code, Routen hatten eigene Kurven. Deshalb liefen sie auseinander.
+- **Änderung:**
+  - Wege und Routen: `assets/karte_stil/wege.json` ist die einzige Quelle für beide, `tools/web_export/wege.py` erzeugt daraus Straßen, Brücken und Routen. Straßen treffen Sarn-Furt, Bruinen-Furt und Isenfurten. Zwischen Helms Klamm und Edoras und im Auenland gibt es keinen Doppelweg mehr.
+  - Abseits der Wege und auf dem Wasser ist eine Route gestrichelt oder gepunktet (`web/js/routes_follow.js`), Hinweis unter der Legende.
+  - Gelände: `assets/karte_stil/gelaende.json` und `tools/web_export/gelaende.py` setzen eigene Berge, runde Kuppen, Bäume und Sumpfstücke.
+  - Sümpfe neu gezeichnet (`web/js/hires_marsh.js`): Tümpel, Priele, Bulten und Schilf wachsen zu einer Fläche zusammen. Die Totensümpfe haben dunkles Wasser und nur noch wenige Lichter.
+  - Cair Andros ist eine lange Felsinsel in Schiffsform zwischen zwei Armen des Anduin. Cormallen liegt zwischen Anduin und Ithilienstraße, die Sarn-Furt am Brandywein (`web/js/shore.js`).
+  - Der Wechsel von Bild zu Vektor dauert nur noch einen Hauch (Zoom 6,10 bis 6,16 statt 6,10 bis 6,55). Vorher lagen beide halb durchsichtig übereinander.
+  - Neue Prüfung A.6 `tests/karte_fest.py`: Orte (`assets/karte_stil/orte.json`), Wege, Furten, Brücken, Routen und Gelände.
+- **Entfernt oder reduziert:** alte Wegeliste in `export_vectors.py`, Angleichen der Routen in `export_world_data.py`, Windungen im Browser (`hires_roads.js`).
+- **Geprüft:**
+  - Rauchtest, Prüfbilder, Leistung (Pygame), Befunde, Datenprüfung und Karte bestanden.
+  - Schaukasten aller vier Gegenden, Szenen und Bauwerke: 0 Fehler. Zwei Entdeckungen standen zuerst hinter neuen Bergen, die Berge sind verschoben.
+  - In Farbe angesehen: Mordor, Emyn Muil, Totensümpfe, Fangorn, alle drei Furten, Auenland, Rohan. Papier und Nacht nur am Ausschnitt Emyn Muil bis Cair Andros.
+- **Offen:**
+  - Beim Verschieben über Mordor bei 9× lagen im eingebauten Browser im Median 33 ms zwischen zwei Bildern. Einen Vergleichswert von vorher gibt es nicht, auf dem iPad nicht gemessen.
+  - Flussläufe stammen aus den Mod-Daten und stehen nicht im Repo. Geprüft wird nur, dass Furten und Brücken an ihnen liegen.
+  - Kartendaten müssen neu erzeugt werden (`build_all.py`), ältere Karten-Zips passen nicht mehr zum Code.
+  - Die Pygame-Version nutzt weiter ihre eigenen Wege aus `roads.json`.
+
 ## v2.30.0 (2026-12-23) Paket Szenen auf der Karte
 
 - **Gebaut von:** Claude Sonnet 5.6 (Claude Code) in einer eigenen Sitzung. Zusammenführung und Review: Claude Opus 5.6 (Claude Code).

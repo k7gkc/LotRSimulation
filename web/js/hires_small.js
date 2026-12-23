@@ -14,6 +14,7 @@ import {
 } from "./hires_kit.js";
 import { drawField } from "./hires_fields.js";
 import { LINDON_ROOFS, elfTower, villageGaladhrim, villageLindon, villageSilvan } from "./hires_elves.js";
+import { MARSH_LAYERS, marsh, marshFallen } from "./hires_marsh.js";
 import { COATS, LEAFY, cot, hamlet, horse, pick, plots, span, windmill } from "./hires_hamlet.js";
 import { villageDunland, villageDwarf, villageGondor, villageNorthmen, villageNurn, villageRohan } from "./hires_peoples.js";
 
@@ -83,32 +84,6 @@ function reeds(p, x, y, n, h = 3.2) {
     p.add(0, i % 2 ? T.LEAF_D : T.MOSS, stroke(bx, y, tx, y - hh, 0.2, 0.05));
     if (p.rng() < 0.45) { p.add(1, T.BARK_D, blob(tx, y - hh, 0.17, 0.62, 8, p.rng, 0.03)); p.add(0, T.BARK, stroke(tx, y - hh - 0.5, tx, y - hh - 1.1, 0.08)); }
   }
-}
-function marsh(p) {
-  const n = 1 + Math.floor(p.rng() * 2.4);
-  p.group(); p.add(0, T.MOSS, chaikin(blob(0, 0.4, 14.5, 5.8, 16, p.rng, 0.12), 1), BED_FX);
-  for (let i = 0; i < n; i++) {
-    const x = n === 1 ? 0 : -6 + i * (12 / (n - 1)), y = span(p, -1.2, 2.2), rx = (n === 1 ? 9.6 : 5.6) * span(p, 0.8, 1.1), ry = rx * 0.28;
-    water(p, chaikin(blob(x, y, rx, ry, 13, p.rng, 0.14), 2), x, y, rx, ry, 0.18);
-    for (let k = 0; k < 3; k++) { const lx = x + span(p, -0.6, 0.6) * rx, ly = y + span(p, -0.3, 0.6) * ry; p.add(3, T.LEAF_M, oval(lx, ly, 0.75, 0.32, 9)); if (p.rng() < 0.4) p.add(4, T.WHITE, oval(lx, ly - 0.15, 0.28, 0.2, 6)); }
-    reeds(p, x - rx * 0.85, y + ry * 0.2, 5); if (p.rng() < 0.7) reeds(p, x + rx * 0.8, y + ry * 0.5, 4, 2.6);
-  }
-  if (p.rng() < 0.18) nature(p, "dead_tree_1", span(p, -7, 7), -1, 5, 7);
-}
-const BED_FX = fx({ soft: true, a: 0.8 });
-const POOL_FX = fx({ a: 0.6, feather: 1.6 }); // Moorwasser ohne Ufer
-function marshFallen(p, v) {
-  // Moorboden ohne Umriss, damit benachbarte Tümpel zu einer Fläche verschmelzen
-  p.bed = true; p.group(); p.add(0, T.HILL_D, chaikin(blob(0, 0.6, span(p, 20, 26), span(p, 10, 13), 15, p.rng, 0.16), 1), BED_FX);
-  const rx = span(p, 9, 14), ring = chaikin(blob(0, 0, rx, rx * span(p, 0.26, 0.42), 11, p.rng, 0.34), 2);
-  p.group(); p.add(1, T.PINE_D, ring, POOL_FX);
-  for (let i = 0; i < 5; i++) { const x = span(p, -0.7, 0.6) * rx, y = span(p, -0.24, 0.24) * rx; line(p, 2, T.PINE_L, [[x - 1.3, y], [x, y - 0.15], [x + 1.5, y + 0.05]], 0.16, 0.05); }
-  const face = (x, y) => { p.add(4, T.MIST, oval(x, y, 2.6, 1.3, 14)); p.add(5, T.GHOST, oval(x, y, 1.15, 0.72, 12)); p.add(6, T.TOWER_D, oval(x - 0.4, y - 0.08, 0.24, 0.13, 7)); p.add(6, T.TOWER_D, oval(x + 0.4, y - 0.08, 0.24, 0.13, 7)); p.add(6, T.TOWER_D, oval(x, y + 0.36, 0.2, 0.08, 6)); };
-  if (v % 4) face(-4.6, 0.6); if (v % 3) face(3.6, -0.9); if (v % 5 === 0) face(0.6, 2);
-  p.group(); const x = span(p, 5, 8); // Schwert oder Speer im Wasser
-  if (v % 5 > 2) { /* nur Wasser */ } else if (v % 2) { line(p, 0, T.INK, [[x, 1], [x + 0.7, -5]], 0.42); line(p, 1, T.STONE_L, [[x, 1], [x + 0.7, -5]], 0.22); line(p, 1, T.GOLD_D, [[x - 0.6, -3.6], [x + 1.6, -3.3]], 0.36); } else { line(p, 0, T.BARK_D, [[x, 1.4], [x - 1.2, -6]], 0.26); shape(p, 1, T.STONE, [[x - 1.6, -5.8], [x - 1.3, -7.6], [x - 0.7, -5.9]], 0.12); }
-  for (const lx of [-8.4, 8.8]) { if (p.rng() < 0.6) continue; p.add(2, T.MIST, oval(lx, -2.6, 1.7, 1.9, 14)); p.add(3, T.GHOST, [[lx - 0.4, -1.8], [lx + 0.1, -3.7], [lx + 0.45, -1.8], [lx, -1.4]]); }
-  reeds(p, -11, 1.6, 5, 2.8); reeds(p, 11, 2, 4, 2.4);
 }
 /** Dünen liegen auf Sand, der in den der Nachbarn übergeht. Der Wind dreht sich langsam übers Land. */
 function dune(p, _, o) {
@@ -376,7 +351,7 @@ const SMALL = [
   ["detail_standing_stones", stoneCircle, 0.6, 2],
   ["detail_stone_bridge", bridgeSymbol, 0.5, 0], ["detail_watermill", watermill, 0.5, 0],
 ];
-const BED_DY = 45; // Moorboden liegt unter allen Tümpeln der Nachbarschaft
+const BED_DY = [45]; // Sandboden liegt unter allen Dünen der Nachbarschaft
 /** Diese Sorten darf ein Bereich in seinem Gebiet selbst zeichnen, siehe areas/README.md. */
 export const OWN_KINDS = SMALL.map(([k]) => k).filter((k) => /^(village|ruin|barrow|orc_camp|angmar_spire|elven_spire|detail_standing)/.test(k));
 const spec = (sprite) => SMALL.find(([k]) => sprite.startsWith(k));
@@ -391,9 +366,10 @@ export function buildSmall(o, out) {
   seed = (seed ^ (seed >>> 13)) >>> 0;
   const p = new Pen(seed);
   draw(p, seed % 97, o);
+  const under = draw === marsh || draw === marshFallen ? MARSH_LAYERS : p.bed ? BED_DY : [];
   const scale = base * (0.85 + 0.15 * (o.scale ?? 1));
   for (const { sk, tone, polys, fx: f } of p.items.values()) {
-    out.raw((o.sort - (p.bed && sk === 0 ? BED_DY : 0)) * 1024 + sk, tone,
+    out.raw((o.sort - (under[sk] ?? 0)) * 1024 + sk, tone,
       polys.map((ring) => ring.map(([lx, ly]) => [o.x + lx * scale, o.y + dy + ly * scale])), placeFx(f, o.y + dy, scale));
   }
 }
