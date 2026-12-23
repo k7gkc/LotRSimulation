@@ -41,6 +41,28 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.29.0 (2026-12-23) Paket Bauwerke auf der Karte, Ödnis vor dem Schwarzen Tor
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Das Paket entstand in einer eigenen Sitzung, Zusammenführung und gemeinsame Änderungen in der Hauptsitzung mit demselben Modell. Zwei Hinweise kamen von Gemini „Helium“ (Antigravity).
+- **Wunsch des Nutzers:** Das fertige Paket Bauwerke in die Hauptkarte übernehmen.
+- **Änderung:**
+  - Paket Bauwerke (`web/js/pakete/bauwerke/`), Leitidee „Jedes Bauwerk trägt seine Wunde“:
+    - Zwölf neue Entdeckungen, etwa die Hand am Meer von Rhûn, die Reihe der Grabreiter und das verlorene Schlangenbanner.
+    - Acht Orte neu gezeichnet: Isenmünde (Carach Angren), Durthang, Framsburg, Tarnost und vier Furten.
+    - Vier Motive der Bereiche ersetzt: Durinsturm, Durins Stein, Tarlangs Hals, Morgulblumen.
+  - Zisterne an der Heerstraße beim Übernehmen um ein Drittel verkleinert, sie war neben den Orks zu groß.
+  - Ödnis vor dem Schwarzen Tor (`web/js/areas/mordor/details.js`): verbrannter Boden statt Gras. Dafür kennen Streu-Elemente das Feld `under`: Boden, der unter allem liegt und nichts verdrängt (`hires_details.js`, `hires_worker.js`, `areas/check.js`, `areas/README.md`).
+  - Fenstergröße (`map_engine.js`, `hires_layer.js`): Änderte sich das Fenster während des Ladens, lagen die Zeichnungen versetzt zum Untergrund, Bäume standen im Wasser. Die Karte gleicht ihre Größe jetzt selbst ab.
+- **Geprüft:**
+  - Schaukasten Bauwerke 0 Fehler und 1 Hinweis (Durinsturm überschneidet Durins Stein), Mordor 0 Fehler und 0 Hinweise.
+  - Ödnis bei 8× in Papier, Farbe und Nacht angesehen, dazu bei 4× in Farbe. Von den neuen Motiven nach dem Zusammenführen nur eine Auswahl in Farbe angesehen, alle anderen vorher im Paket.
+  - Fenster während des Ladens von 1000×700 auf 1500×950 geändert: Karte und Rahmen gleich groß, Zeichnungen am richtigen Platz. Auf dem iPad nicht geprüft.
+  - Gemeldet war, dass zwei Entdeckungen in den Braunen Landen beim Anklicken die Karte des Gebiets öffnen. Mit echten Klicks nicht nachvollziehbar, nichts geändert.
+  - Alle fünf Tests bestanden, `leistung`: Schieben 8,62 ms.
+- **Offen:**
+  - Sarn-Furt liegt neben der Straße statt auf ihr. An Isen- und Bruinenfurt führt die Straße am Übergang vorbei.
+  - Die rote Linie eines Heerzugs läuft quer über die Isenmünde.
+
 ## v2.28.1 (2026-12-23) Beorns Ponys neu gezeichnet
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code). Die ersetzte Fassung stammte von Grok 4.7 (Grok Build).

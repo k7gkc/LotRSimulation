@@ -2,6 +2,7 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { MAT, domeRing, line, oval, rect, rubble, shape, soil, tufts } from "../../hires_kit.js";
+import { span } from "../../hires_hamlet.js";
 import { pileVillage } from "./doerfer.js";
 import { blueStaves, corsairYard, freeFields, morgulFlowers, oldHelm, spiderLarder, starPool, trackers, variagCamp, wineRafts } from "./funde.js";
 import { armyOfTheWest, blackTomb, eastDwarfHall, forges, grainQuay, milestone, orcColumn, trickle, wagonFort, wildOliphaunts } from "./szenen.js";
@@ -524,7 +525,19 @@ export const DETAILS = [
   },
 ];
 
+/** Ödnis vor dem Schwarzen Tor: Asche und Schlacke statt Gras, die Flecken laufen ineinander. */
+const WASTE_FX = fx({ soft: true, a: 0.6 });
+function waste(p) {
+  const wide = span(p, 34, 44), high = span(p, 13, 18);
+  p.add(0, [T.EARTH, T.ROCK_D, T.ROCK_D][Math.floor(p.rng() * 3)], chaikin(blob(0, 0, wide, high, 14, p.rng, 0.2), 2), WASTE_FX);
+  for (let i = 0; i < 3; i++) {
+    const x = span(p, -14, 14), y = span(p, -5, 5), r = span(p, 0.3, 0.7);
+    p.add(2, T.TOWER_D, blob(x, y, r * 1.7, r * 0.6, 7, p.rng, 0.3));
+  }
+}
+
 export const SCATTER = [
+  { id: "mordor-oednis", stage: 1, every: 36, scale: 1, up: 13, down: 13, half: 3, under: true, flat: true, shapes: [[4205, 1693, 130, 52]], variants: 8, draw: waste },
   { id: "mordor-dornen", stage: 3, every: 13, scale: 0.9, up: 3.8, half: 3.8, shapes: [[4268, 1830, 34, 62], [4290, 1905, 44, 34]], variants: 9, draw: thorns },
   { id: "mordor-knochen", stage: 2, every: 46, scale: 0.85, up: 3.6, half: 4, variants: 6, shapes: [[4420, 1790, 180, 80], [4600, 2900, 420, 300]], draw: bones },
 ];

@@ -77,9 +77,9 @@ export function scatterObjects(entries, ground, taken) {
           const h = hashXY(gx * 7 + 3, gy * 11 + 5, 0x1f35 + n * 977), key = gx * 100000 + gy;
           const x = (gx + 0.15 + (0.7 * (h & 255)) / 255) * every, y = (gy + 0.15 + (0.7 * ((h >>> 8) & 255)) / 255) * every;
           const edge = Math.hypot((x - cx) / rx, (y - cy) / ry);
-          if (seen.has(key) || edge > 1 || (1 - edge) * 2.5 < ((h >>> 16) & 255) / 255) continue; // zum Rand hin lichter
+          if (seen.has(key) || edge > 1 || (!d.under && (1 - edge) * 2.5 < ((h >>> 16) & 255) / 255)) continue; // zum Rand hin lichter, Boden bleibt lückenlos
           const w = (d.half ?? 2) * scale;
-          if (ground(x, y) !== want || ground(x - w, y) !== want || ground(x + w, y) !== want || taken(x, y, w)) continue;
+          if (d.under ? ground(x, y) === 1 : ground(x, y) !== want || ground(x - w, y) !== want || ground(x + w, y) !== want || taken(x, y, w)) continue;
           seen.add(key);
           out.push({ d, x, y, scale: scale * (0.85 + (0.3 * (h >>> 24)) / 255), sprite: "streu", tier: 3, late: LATE + d.stage, sort: sortOf(d, y), look: looks[(h >>> 20) % looks.length] });
         }

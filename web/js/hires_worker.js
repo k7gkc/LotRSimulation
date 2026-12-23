@@ -120,7 +120,7 @@ async function init(origin, peaks, names) {
   const close = (list, o, r) => list.some(([x, y]) => Math.abs(x - o.x) < r && Math.hypot(x - o.x, y - o.y) < r);
   if (ground) {
     const taken = occupied(objects, places), streu = scatterObjects(SCATTER, ground, taken);
-    const crowded = occupied(streu.map((o) => ({ ...o, w: (o.d.half ?? 2) * 2 * o.scale, h: (o.d.up ?? 3) * o.scale })), []);
+    const crowded = occupied(streu.filter((o) => !o.d.under).map((o) => ({ ...o, w: (o.d.half ?? 2) * 2 * o.scale, h: (o.d.up ?? 3) * o.scale })), []);
     const free = (x, y, r) => [-r, 0, r].every((d) => ground(x + d, y) === 0) && !taken(x, y, r) && !crowded(x, y, r);
     for (const t of growForest(objects, free)) objects.push({ ...t, sort: Math.round(20000 + t.y + footDy(t.sprite, t.h)), late: 2 + t.stage });
     objects.push(...streu);

@@ -203,7 +203,7 @@ export function initHiresLayer(map) {
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
         this.uploaded = mesh;
       }
-      const c = map.getContainer();
+      const c = map.getCanvas(); // nicht der Rahmen: map.project() rechnet mit der Größe der Leinwand
       const w = c.clientWidth, h = c.clientHeight;
       const s = cssPxPerDataUnit(zoom);
       const o = map.project(dataToLngLat(mesh.box[0], mesh.box[1]));

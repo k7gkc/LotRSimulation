@@ -48,7 +48,7 @@ Seit v2.28.0 läuft neue Arbeit in Paketen, siehe `web/js/pakete/README.md`. Die
 ## Streu-Element (`SCATTER`)
 
 Viele kleine Dinge in einer Gegend, ohne Info-Karte. Sie weichen Wasser, Straßen, Bergen, Häusern und Orten selbst aus.
-Felder: `id`, `stage`, `scale`, `up`, `half`, `flat`, `draw(p, v)`, dazu `shapes` (Ellipsen `[x, y, rx, ry]`), `every` (Abstand, mindestens 36, 22, 13 und 8 in Stufe 1 bis 4), `variants` (Zahl der Zeichnungen, sonst 6) und `on: "water"`.
+Felder: `id`, `stage`, `scale`, `up`, `half`, `flat`, `draw(p, v)`, dazu `shapes` (Ellipsen `[x, y, rx, ry]`), `every` (Abstand, mindestens 36, 22, 13 und 8 in Stufe 1 bis 4), `variants` (Zahl der Zeichnungen, sonst 6), `on: "water"` und `under: true` für weichen Boden, der unter allem liegt, nichts verdrängt und über seinen Kasten hinauslaufen darf.
 
 ## Benannte Orte (`places.js`)
 

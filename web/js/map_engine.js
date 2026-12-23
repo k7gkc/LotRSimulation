@@ -839,6 +839,15 @@ export function initMapEngine() {
     applyMoriaZoom(map);
     emitCameraMove();
   });
+  // Ändert sich das Fenster während des Ladens, verpasst MapLibre das. Die Leinwand hätte dann die alte Größe.
+  const matchSize = () => {
+    const c = map.getCanvas();
+    if (Math.abs(c.clientWidth - container.clientWidth) > 1 || Math.abs(c.clientHeight - container.clientHeight) > 1) map.resize();
+  };
+  map.on("load", matchSize);
+  map.on("idle", matchSize);
+  window.addEventListener("resize", matchSize);
+  document.addEventListener("visibilitychange", matchSize);
   map.on("click", handleMapClick);
   map.on("mousemove", handleMapMouseMove);
   map.on("mouseout", () => {
