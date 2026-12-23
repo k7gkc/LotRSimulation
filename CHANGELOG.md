@@ -41,6 +41,16 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.23.1 (2026-12-23) Rückmeldung an alle vier Bereiche
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die neuen Arbeiten durchsehen und jedem Bereich gezielt sagen, was als Nächstes besser werden soll.
+- **Änderung:** Neu je Bereich eine Datei `bereiche/<nr>-<name>/A-261223-Rückmeldung ….md` mit Freigaben, Nachbesserungen, nächsten Aufgaben und Ablauf. Keine Änderung an der Karte.
+- **Geprüft:** Alle Zeichnungen der vier Schaukästen in Farbe angesehen, dazu elf Ausschnitte der Karte in Farbe.
+- **Offen:** Texte und Quellen nicht neu geprüft, Papier und Nacht nicht einzeln durchgesehen.
+
+---
+
 ## v2.23.0 (2026-12-23) Alle vier Bereiche in einer Karte
 
 - **Gebaut von:** Gemini Helium (Antigravity) für Eriador, Grok 4.7 (Grok Build) für Rhovanion, Claude Sonnet 5.6 (Claude Code) für Rohan und Gondor, Claude Opus 5.6 (Claude Code) für Mordor. Zusammenführung: Claude Opus 5.6 (Claude Code).
