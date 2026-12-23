@@ -4,6 +4,7 @@ import { graveRiders, thrallGraves, winePress } from "./funde.js";
 import { crossingsOfPoros, fordOfBruinen, fordsOfIsen, sarnFord } from "./furten.js";
 import { carvedOliphaunt, fishBones, lastRest, slagMounds, trailArcher } from "./spuren.js";
 import { durinsStone, durinsTower, morgulFlowers, tarlangNeck } from "./motive.js";
+import { borderHand, lostStandard, quietBay, roadCistern } from "./osten.js";
 import { carachAngren, durthang, framsburg, tarnost } from "./orte.js";
 
 export const DETAILS = [
@@ -43,7 +44,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 4: ein Mûmak bricht aus. Ort, Turm und Schütze sind frei ergänzt", draw: trailArcher,
   },
   {
-    id: "bauwerke-fischgraeten", x: 4160, y: 1642, stage: 4, scale: 0.8, up: 7, down: 4.5, half: 9.5, clear: true,
+    id: "bauwerke-fischgraeten", x: 4160, y: 1642, stage: 4, scale: 0.45, up: 7, down: 4.5, half: 9.5, clear: true,
     name_de: "Gollums Mahlzeit", name_en: "Gollum's meal",
     text_de: "Sauber abgenagt und der Größe nach hingelegt. Elbenbrot bekam Gollum nicht hinunter, von Fisch sang er den ganzen Weg. Die nassen Abdrücke führen vom Stein zurück in den Sumpf.",
     text_en: "Picked clean and laid out by size. Gollum could not swallow elven bread, but he sang of fish the whole way. The wet prints lead from the stone back into the marsh.",
@@ -57,11 +58,39 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 3. Der Unterschlupf und die beiden Mäntel sind frei ergänzt", draw: lastRest,
   },
   {
-    id: "bauwerke-spielzeug-olifant", x: 4017, y: 2496, stage: 4, scale: 0.55, up: 10.5, down: 3.5, half: 10, clear: true,
+    id: "bauwerke-spielzeug-olifant", x: 4028.4, y: 2481.6, stage: 4, scale: 0.16, up: 10.5, down: 3.5, half: 10, clear: true,
     name_de: "Geschnitzter Olifant", name_en: "Carved oliphaunt",
     text_de: "Ein Bein ist durch einen Zweig ersetzt, der Stoßzahn mit rotem Garn geflickt. Der Vater schnitzte ihn, bevor er mit den Olifanten nach Norden zog. Jeden Abend stellt ihn jemand auf die Mauer, den Rüssel zur Straße.",
     text_en: "One leg is replaced by a twig, the tusk mended with red yarn. The father carved it before he went north with the oliphaunts. Every evening someone sets it on the wall, its trunk towards the road.",
     canon: "frei", source: "Frei ergänzt. Die Olifanten der Haradrim: Der Herr der Ringe, Buch IV, Kapitel 4", draw: carvedOliphaunt,
+  },
+  {
+    id: "bauwerke-schlangenbanner", x: 4076, y: 2374, stage: 4, scale: 0.6, up: 14.5, down: 6, half: 15, clear: true, days: [176, 100000],
+    name_de: "Verlorenes Schlangenbanner", name_en: "Lost serpent banner",
+    text_de: "Schwarze Schlange auf Scharlach: Unter diesem Zeichen ritten die Haradrim auf den Pelennor, bis König Théoden ihren Bannerträger niederschlug. Ein Flüchtender trug das Tuch bis hierher. Dann brauchte er die Hände für etwas anderes.",
+    text_en: "Black serpent on scarlet: under this sign the Haradrim rode onto the Pelennor, until King Théoden cut down their standard-bearer. Someone in flight carried the cloth this far. Then they needed their hands for something else.",
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 6: das Banner und sein Fall. Flucht und Fundort sind frei ergänzt", draw: lostStandard,
+  },
+  {
+    id: "bauwerke-zisterne", x: 4304, y: 1760, stage: 3, scale: 0.7, up: 14.5, down: 6, half: 13, clear: true,
+    name_de: "Zisterne an der Heerstraße", name_en: "Cistern on the army road",
+    text_de: "Wer Heere durch die Asche treibt, muss sie tränken. Das Wasser steht seit Wochen und schmeckt nach Eisen. Am Rand sind zwei Paar Füße zu sehen, nackt und viel zu klein für Orks. Die Wache hat sie noch nicht bemerkt.",
+    text_en: "Whoever drives armies through the ash must water them. This water has stood for weeks and tastes of iron. By the rim are the prints of two pairs of feet, bare and far too small for orcs. The guard has not noticed them yet.",
+    canon: "frei", source: "Frei ergänzt. Der Weg von Frodo und Sam auf dieser Straße: Der Herr der Ringe, Buch VI, Kapitel 3", draw: roadCistern,
+  },
+  {
+    id: "bauwerke-grenzhand", x: 4949, y: 1431, stage: 2, scale: 0.8, up: 20.5, down: 5, half: 13, clear: true,
+    name_de: "Die Hand am Meer von Rhûn", name_en: "The hand by the Sea of Rhûn",
+    text_de: "Bis an dieses Ufer reichte Gondor einst, zur Zeit seiner größten Macht. Von dem steinernen König, der hier nach Osten Halt gebot, blieb nur die erhobene Hand. Die Fischer hängen ihre Netze daran.",
+    text_en: "Gondor once reached to this shore, in the days of its greatest power. Of the stone king who bade the East halt here, only the raised hand remains. The fisherfolk hang their nets on it.",
+    canon: "frei", source: "Frei ergänzt: das Standbild. Gondors Grenze am Meer von Rhûn: Der Herr der Ringe, Anhang A", draw: borderHand,
+  },
+  {
+    id: "bauwerke-stille-bucht", x: 5027, y: 1373, stage: 3, scale: 0.75, up: 19, down: 5, half: 17, clear: true,
+    name_de: "Stille Bucht", name_en: "The quiet bay",
+    text_de: "An einem Binnenmeer im Osten erwachten die ersten Elben, und das Erste, was sie sahen, waren die Sterne. Die Bucht von damals gibt es nicht mehr. Hier aber liegen Mulden im Moos, Paar neben Paar, und niemand schläft darin.",
+    text_en: "By an inland sea in the East the first Elves awoke, and the first thing they saw was the stars. The bay of that time is gone. Yet here are hollows in the moss, pair beside pair, and no one sleeps in them.",
+    canon: "frei", source: "Frei ergänzt: Ort und Mulden. Das Erwachen in Cuiviénen: Das Silmarillion, Kapitel 3", draw: quietBay,
   },
 ];
 export const SCATTER = [];

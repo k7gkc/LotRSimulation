@@ -2,7 +2,7 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { line, oval, rect, rubble, shape, soil, tufts } from "../../hires_kit.js";
-import { between, jars } from "../../areas/mordor/bau.js";
+import { between } from "../../areas/mordor/bau.js";
 import { halfling, orc, placed, prints, southron, tube, turned } from "../../areas/mordor/wesen.js";
 
 const THIN = fx({ a: 0.55 }), STAIN = fx({ soft: true, a: 0.6 }), WORN = fx({ a: 0.8 }), WET = fx({ a: 0.6 });
@@ -146,7 +146,6 @@ export function carvedOliphaunt(p) {
   p.group(); shape(p, 0, T.BARK, [[-3.4, b - 7], [-5, b - 7.4], [-6.3, b - 6.4], [-7, b - 4.4], [-7.3, b - 2.2], [-8.2, b - 1], [-7.6, b - 0.4], [-6.3, b - 1.6], [-5.7, b - 3.7], [-4.4, b - 3.4], [-3.2, b - 4.4]], 0.28); p.add(2, T.BARK_L, [[-4.9, b - 7.1], [-6.1, b - 6.3], [-6.8, b - 4.4], [-7.1, b - 2.4], [-6.5, b - 2.5], [-6, b - 4.4], [-5.2, b - 5.8]]);
   shape(p, 3, T.BARK, [[-4.6, b - 6.6], [-3, b - 6.8], [-2.3, b - 5.4], [-2.9, b - 3.6], [-4, b - 4]], 0.22); p.add(5, T.BARK_D, [[-3.2, b - 6.2], [-2.6, b - 5.4], [-3, b - 4], [-3.7, b - 4.3]]);
   shape(p, 4, T.WHITE, tube([[-5.2, b - 3.9, 0.7], [-6.4, b - 2.6, 0.62], [-8.2, b - 2.6, 0.46], [-9.2, b - 3.8, 0.12]], 1), 0.18); for (const d of [0, 0.3, 0.6]) line(p, 6, T.ROOF_R, [[-6.9 - d, b - 3], [-6.8 - d, b - 2.1]], 0.2); line(p, 6, T.ROOF_R, chaikin([[-7.2, b - 2.2], [-7, b - 1.4], [-7.5, b - 0.8]], 1, false), 0.14); // rotes Garn
-  jars(p, 6.2, 2.9, 3);
   // Kleine Fußspuren im Sand davor
   prints(p, [[9.4, 3.4], [5, 3.3], [0, 3.1], [-4, 3]], 1.1, 0.34, T.BARK);
 }

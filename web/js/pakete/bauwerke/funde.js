@@ -41,7 +41,7 @@ function emptyRider(p, x, y, k, s, o) {
   shape(p, 7, T.BARK, at([[-1.7, -18.4], [-0.5, -18.4], [-0.9, -16.2], [-2, -16.4]]), ink * 0.7); // Nackenleder
 }
 
-const rook = (p, x, y, k, s) => { p.group(); shape(p, 0, T.INK, placed(x, y, k, s)(chaikin([[-2.6, 0.6], [-1, -0.8], [0.4, -1.8], [1, -2.6], [1.8, -2.4], [2.8, -1.9], [1.7, -1.6], [1.2, -0.3], [0, 0.3]], 1)), 0); };
+export const rook = (p, x, y, k, s) => { p.group(); shape(p, 0, T.INK, placed(x, y, k, s)(chaikin([[-2.6, 0.6], [-1, -0.8], [0.4, -1.8], [1, -2.6], [1.8, -2.4], [2.8, -1.9], [1.7, -1.6], [1.2, -0.3], [0, 0.3]], 1)), 0); };
 
 /** Leere Reiter auf dem Rücken eines alten Langgrabs, den Blick nach Westen. Einer ist schon zusammengefallen. */
 export function graveRiders(p) {
