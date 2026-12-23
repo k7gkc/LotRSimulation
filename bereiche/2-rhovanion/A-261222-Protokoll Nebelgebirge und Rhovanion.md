@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Stilrunde nach Probe 2. Tiere, Szenen, Kellertor und `village_dwarf` gezeichnet. Schaukasten 0 Fehler. Offen bleiben Schneewall, Elbenboote und weiße Steine unter 60 %.
+Zwischenstand: Stilrunde nach Probe 2. Westtor-Bruch wieder nur an seinen Tagen, Schneewall versetzt. Schaukasten 0 Fehler. Offen bleiben Elbenboote 44 % und weiße Steine 57 %.
 
 ## Wer
 
@@ -9,7 +9,7 @@ Zwischenstand: Stilrunde nach Probe 2. Tiere, Szenen, Kellertor und `village_dwa
 | GPT-6.3 Astra · Denkstufe unbekannt (nicht angezeigt) · Grok Build | 22.12.2026, Uhrzeit unbekannt | 22.12.2026, vor 22:30 | Plan und Probe |
 | Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
 | Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
-| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 01:02 | Stilrunde, Probe 2, Korrektur, Rest der Stilrunde |
+| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 01:13 | Stilrunde, Probe 2, Korrektur, Rest der Stilrunde |
 
 ## Plan
 
@@ -343,12 +343,24 @@ Nach der Freigabe von Dorf und Pony ohne neue Probe weitergezeichnet. Maßstab b
 - Nicht auf der Karte in allen drei Stilen angesehen: Fässer, Kette, Spielzeug, Drossel, Rabe, Zwergendorf in Papier und Nacht, Ausfall in Papier und Nacht. Klick auf das Kellertor nicht wiederholt.
 - Geprüft: Schaukasten 0 Fehler, 6 Hinweise. Davon 0 % bei den drei Klickflächen unter Carrock, Westtor und Hallen. Übrig: Schneewall 29 %, Elbenboote 48 %, weiße Steine 41 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` in diesem Schritt nicht erneut gelaufen.
 
+### Nachprüfung der Stilrunde
+
+Die vier Punkte der Rückmeldung und der Rest der Stilrunde waren schon gezeichnet. Bei der Nachprüfung blieb der Westtor-Bruch auch im Sommer am Tor stehen, weil `places.js` keine Tage kennt. `placeAnchor` steht nicht in der README.
+
+- Westtor-Bruch wieder als Entdeckung vor dem Tor, 3608, 1316, nur an den Tagen 112 bis 400. Im Sommer steht das Tor ohne Bruch. Am 22. Januar 3019 liegen die gesplitterten Flügel davor; ein Klick öffnet „Zertrümmertes Westtor“. Sichtbar über 60 %.
+- Schwanenschiff: das Punktauge am Hals ist weg.
+- Graue Boote und Schilde etwas mehr als Szene: Pfahl mit Tau, ein Schild liegt im Gras.
+- Schneewall nach 3634, 1170 versetzt. Am 12. Januar 3019 bei 10× in Papier, Farbe und Nacht als heller Wall auf dem Pass zu sehen. Kein Hinweis mehr.
+- Weiße Steine nach 3884, 1410, sichtbar 57 %. Elbenboote bleiben bei 3884, 1396 auf dem Wasser, sichtbar 44 %. Ein Versuch weiter östlich lag auf Land.
+- Geprüft: Schaukasten 0 Fehler, 4 Hinweise. Davon 0 % bei den Klickflächen unter Carrock und Hallen. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Hof mit Pony und Bienenkörben sowie Schneewall in Papier, Farbe und Nacht. Westtor im Sommer und am 22. Januar. Boote und Schwanenschiff am Tag 146. Konsole nicht gesondert ausgelesen.
+- Offen: Elbenboote und weiße Steine unter 60 %. Nicht jede Zeichnung der Stilrunde in allen drei Stilen erneut angesehen.
+
 ## Eigene Handschrift
 
 Die Zeichnung hält sich an den Hof der Nordmenschen: wenige Dinge, Abstand, Gebrauchsspuren. Leitmotiv sind drei kurze Flechtstriche an Pfosten, Zäunen und Standbrettern. Tiere und Leute kommen ohne Gesicht und ohne Punktauge aus; der Umriss soll die Arbeit tun.
 
-Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Sie las sich als Figur und ging im Schnee unter. Ebenso die liegenden Bienenkörbe, die auf der Karte wie Fässer wirkten.
+Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Sie las sich als Figur und ging im Schnee unter. Ebenso die liegenden Bienenkörbe, die auf der Karte wie Fässer wirkten. Der Torbruch im Ort selbst wurde wieder verworfen, weil er sonst schon im Sommer zu sehen wäre.
 
-Ein anderes Modell hätte die Steinriesen vielleicht als ganze Gestalten mit Armen gezeichnet oder die Motive neben die Orte gestellt, statt sie in die Ortszeichnung zu legen. Hier liegen Stufen, Torbruch und Kellertor im Ort, und die Entdeckung ist nur die Klickfläche.
+Ein anderes Modell hätte die Steinriesen vielleicht als ganze Gestalten mit Armen gezeichnet oder die Motive neben die Orte gestellt, statt sie in die Ortszeichnung zu legen. Hier liegen die Carrock-Stufen und das Kellertor im Ort, und die Entdeckung ist nur die Klickfläche. Der Westtor-Bruch bleibt eine Entdeckung, damit die Tage gelten.
 
-Start: 22.12.2026, 23:54. Ende: 23.12.2026, 01:02.
+Start: 22.12.2026, 23:54. Ende: 23.12.2026, 01:13.

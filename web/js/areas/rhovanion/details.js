@@ -215,7 +215,6 @@ function swanShip(p) {
   shape(p, 2, T.WHITE, [[-1.2,-1.1],[-3.4,-3.6],[-0.4,-2.2],[2.6,-3.8],[1.2,-1.2]], 0.2);
   line(p, 3, T.WHITE, [[5.4,-1.1],[6.2,-3.2],[7.6,-4.4],[8.4,-3.6]], 0.7, 0.28);
   shape(p, 4, T.GOLD, [[8.1,-3.8],[9.2,-3.5],[8.2,-3.15]], 0.12);
-  p.add(5, T.INK, oval(7.7, -4.15, 0.18, 0.18, 6));
   line(p, 3, T.GOLD, [[-4.2,-1],[3.4,-1.05]], 0.2);
 }
 
@@ -226,12 +225,17 @@ function ropeSpan(p) {
   p.add(2, T.WHITE, oval(0, -2.4, 0.45, 0.38, 8));
 }
 
-// Drei schmale graue Boote nebeneinander.
+// Drei schmale graue Boote am Anleger, eins quer, ein Pfahl mit Tau.
 function greyBoats(p) {
-  for (const [x, y] of [[-4.2,0.2],[0,0.6],[4.1,0.1]]) {
-    shape(p, 0, T.WHITE_D, [[x-2.4,y],[x-1.6,y-0.7],[x+1.7,y-0.65],[x+2.4,y],[x+1.5,y+0.55],[x-1.5,y+0.5]], 0.2);
-    line(p, 2, T.BARK, [[x-0.8,y-0.15],[x+0.9,y-0.1]], 0.16);
-  }
+  const boat = (x, y, s, tilt) => {
+    shape(p, 0, T.WHITE_D, [[x - 2.3 * s, y], [x - 1.5 * s, y - 0.65 * s + tilt], [x + 1.6 * s, y - 0.55 * s], [x + 2.3 * s, y + 0.05], [x + 1.4 * s, y + 0.5 * s], [x - 1.4 * s, y + 0.45 * s]], 0.16);
+    line(p, 2, T.BARK, [[x - 0.7 * s, y - 0.1], [x + 0.8 * s, y - 0.05]], 0.12);
+  };
+  boat(-3.8, 0.35, 1, 0);
+  boat(0.2, -0.15, 1.05, 0.08);
+  boat(3.6, 0.55, 0.9, -0.05);
+  line(p, 3, T.BARK_D, [[-6.2, 0.8], [-6.0, -1.6]], 0.16, 0.1);
+  line(p, 4, T.BARK, [[-6.0, -1.2], [-4.6, 0.1]], 0.08, 0.04);
 }
 
 // Winzige Klickfläche: das Motiv selbst steht in der Ortszeichnung.
@@ -455,13 +459,15 @@ function raven(p) {
   line(p, 4, T.INK, [[-0.85, -1.75], [-1.35, -1.15]], 0.12, 0.05);
 }
 
-// Verwitterte Schilde an einem Pfahl.
+// Verwitterte Schilde am Pfahl, einer liegt im Gras.
 function shieldPost(p) {
-  tufts(p, 0, 0.2, 3, 0.6);
-  line(p, 0, T.BARK_D, [[0,0],[0,-4.6]], 0.4);
-  shape(p, 1, T.ROOF_B, oval(-1.1, -2.6, 1.15, 1.35, 10), 0.18);
-  shape(p, 1, T.ROOF_R, oval(1.15, -2.3, 1.05, 1.25, 10), 0.18);
-  p.add(3, T.GOLD, oval(-1.1, -2.6, 0.28, 0.28, 6));
+  tufts(p, 0, 0.25, 4.2, 0.8);
+  line(p, 0, T.BARK_D, [[-0.2, 0.1], [0.1, -4.8]], 0.28, 0.16);
+  shape(p, 1, T.ROOF_B, oval(-1.15, -2.7, 1.05, 1.25, 10), 0.14);
+  shape(p, 1, T.ROOF_R, oval(1.2, -2.15, 0.95, 1.15, 10), 0.14);
+  p.add(3, T.GOLD_D, oval(-1.15, -2.7, 0.22, 0.22, 6));
+  shape(p, 2, T.ROOF_RD, oval(2.5, 0.15, 1.15, 0.42, 9), 0.1);
+  withy(p, 0.15, 0.05);
 }
 
 // Lastkahn mit dunklem Segel.
@@ -614,7 +620,7 @@ export const DETAILS = [
   },
 
   {
-    id: "rhovanion-schneewall", x: 3650, y: 1184, stage: 1, scale: 1.35, up: 6, down: 1, half: 10, clear: true, days: [109, 113],
+    id: "rhovanion-schneewall", x: 3634, y: 1170, stage: 1, scale: 1.35, up: 6, down: 1, half: 10, clear: true, days: [109, 113],
     name_de: "Schneewall am Rothorn", name_en: "Snow wall on the Redhorn",
     text_de: "Im Januar liegt tiefer Schnee auf dem Pass. Die Gefährten kommen nicht hinüber und kehren um.",
     text_en: "In January deep snow lies on the pass. The Company cannot cross and turns back.",
@@ -635,11 +641,11 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 4", draw: passCave,
   },
   {
-    id: "rhovanion-westtor-bruch", x: 3626, y: 1310, stage: 3, scale: 1, up: 6, down: 4, half: 5, days: [112, 400], place: "West Gate", on: "any",
+    id: "rhovanion-westtor-bruch", x: 3608, y: 1316, stage: 3, scale: 0.72, up: 8, down: 1.5, half: 6, clear: true, days: [112, 400], place: "West Gate", on: "any",
     name_de: "Zertrümmertes Westtor", name_en: "Broken West-gate",
     text_de: "Nach dem Angriff aus dem Wasser schlug der Wächter die Türen zu. Dahinter lagen Felsen und entwurzelte Bäume.",
     text_en: "After the attack from the water the Watcher slammed the doors. Behind them lay rocks and uprooted trees.",
-    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: placeMark,
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: brokenDoors,
   },
   {
     id: "rhovanion-gundabad-spur", x: 3787, y: 791, stage: 3, scale: 1.15, up: 4, down: 1, half: 6, clear: true,
@@ -847,7 +853,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 4", draw: stoneGiants,
   },
   {
-    id: "rhovanion-weisse-steine", x: 3876, y: 1404, stage: 4, scale: 0.87, up: 2, down: 1, half: 5,
+    id: "rhovanion-weisse-steine", x: 3884, y: 1410, stage: 4, scale: 0.87, up: 2, down: 1, half: 5,
     name_de: "Weiße Steine am Anleger", name_en: "White stones at the landing",
     text_de: "Am Anleger liegen weiße Steine. Von hier stießen die grauen Boote ab, als die Gefährten Lórien verließen.",
     text_en: "White stones lie at the landing. From here the grey boats put out when the Company left Lórien.",
