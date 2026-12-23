@@ -11,9 +11,9 @@ export const SHIPS = [
   // Korsaren: westlich von Umbar in der Bucht und auf dem Weg hinaus
   [3738, 2661, "corsair", 0.6, -1], [3716, 2652, "corsair", 0.72, -1], [3697, 2667, "corsair", 0.62, 1], [3664, 2656, "corsair", 0.78, -1], [3622, 2668, "corsair", 0.7, -1],
   // Gondor: vor Dol Amroth, im Anduin und an seinen Mündungen
-  [3578, 2068, "gondor", 0.72, -1], [3548, 2052, "gondor", 0.62, 1], [4070, 2052, "barge", 0.5, 1], [3992, 2084, "barge", 0.5, -1], [3815, 2070, "barge", 0.46, -1],
+  [3578, 2068, "gondor", 0.72, -1], [3546, 2064, "gondor", 0.62, 1], [4059, 2060, "barge", 0.48, 1], [4015, 2081, "gondor", 0.42, -1], [3975, 2091, "barge", 0.5, -1], [3958, 2099, "gondor", 0.45, -1], [3806, 2087, "barge", 0.46, -1],
   // Lindon: Golf von Lhûn und die beiden Häfen
-  [2688, 1075, "elven", 0.6, -1], [2492, 1050, "elven", 0.6, 1], [2580, 1118, "elven", 0.5, -1],
+  [2688, 1075, "elven", 0.6, -1], [2492, 1050, "elven", 0.6, 1], [2572, 1100, "elven", 0.5, -1],
 ];
 
 /** Kielwasser und Schaum am Rumpf. */

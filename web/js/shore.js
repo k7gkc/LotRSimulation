@@ -17,8 +17,8 @@ export const SHORE = Object.freeze({
   Forlond: { dx: 26, dy: -2 },
   "Harlond (Lindon)": { dx: -6, dy: -13 },
   // Seen und Flüsse
-  Pelargir: { dx: 0, dy: 7, boats: true },
-  Linhir: { dx: -7, dy: 9, boats: true },
+  Pelargir: { dx: 2, dy: 11 },
+  Linhir: { dx: -7, dy: 12 },
   Harlond: { dx: 6, dy: -8, boats: true },
   "Annúminas": { dx: -12, dy: -5 },
   Osgiliath: {},

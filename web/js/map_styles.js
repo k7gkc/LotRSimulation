@@ -101,6 +101,7 @@ const STYLE_PALETTES = Object.freeze({
     coastLineOuter: "rgba(232, 220, 194, 0.44)",
     coastLineInner: "#3a2b1d",
     lakeFill: "#c3bda5",
+    seaOpacity: [4, 0.5, 6.5, 0.88], // Zoom, Deckkraft
     lakeLine: "rgba(72, 58, 40, 0.62)",
     riverGlow: "rgba(108, 90, 62, 0.20)",
     riverCasing: "#66583f",
@@ -153,6 +154,7 @@ const STYLE_PALETTES = Object.freeze({
     coastLineOuter: "rgba(214, 234, 244, 0.42)",
     coastLineInner: "#26363e",
     lakeFill: "#6f9aa6",
+    seaOpacity: [6.2, 0, 7.3, 0.88], // Zoom, Deckkraft
     lakeLine: "rgba(56, 76, 82, 0.50)",
     riverGlow: "rgba(62, 88, 96, 0.26)",
     riverCasing: "#48707c",
@@ -205,6 +207,7 @@ const STYLE_PALETTES = Object.freeze({
     coastLineOuter: "rgba(182, 154, 102, 0.24)",
     coastLineInner: "#a89d86",
     lakeFill: "#1a2d40",
+    seaOpacity: [6.2, 0, 7.3, 0.92], // Zoom, Deckkraft
     lakeLine: "rgba(128, 164, 194, 0.42)",
     riverGlow: "rgba(14, 24, 36, 0.48)",
     riverCasing: "#27445e",
@@ -623,6 +626,15 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "geojson",
       data: `${origin}/data/lakes.geojson`,
     },
+    // Bis hires_water.js fertig ist, zeigt das Ufer die Seen aus dem Export, das Meer nur die Kacheln
+    "lake-shore": {
+      type: "geojson",
+      data: `${origin}/data/lakes.geojson`,
+    },
+    sea: {
+      type: "geojson",
+      data: EMPTY_GEOJSON,
+    },
     rivers: {
       type: "geojson",
       data: `${origin}/data/rivers.geojson`,
@@ -760,6 +772,18 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "raster-saturation": safeStyle === "farbe" ? -0.06 : 0, // gleiche Sättigung wie die Lasurfarben in hires_art.js
         "raster-resampling": "linear",
         "raster-fade-duration": 180,
+      },
+    },
+
+    // 2b. Meer in der Farbe der Seen und Flüsse, damit Mündungen ohne Farbkante auslaufen
+    {
+      id: "sea-fill",
+      type: "fill",
+      source: "sea",
+      paint: {
+        "fill-color": pal.lakeFill,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], ...pal.seaOpacity],
+        "fill-antialias": false,
       },
     },
 
@@ -926,7 +950,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
     {
       id: "lakes-outline",
       type: "line",
-      source: "lakes",
+      source: "lake-shore",
       layout: { "line-join": "round" },
       paint: {
         "line-color": pal.lakeLine,

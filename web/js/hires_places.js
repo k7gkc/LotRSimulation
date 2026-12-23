@@ -8,7 +8,7 @@
  */
 
 import { dataToLngLat } from "./proj.js";
-import { placeFx, hashXY } from "./hires_art.js";
+import { placeFx, hashXY, TONE } from "./hires_art.js";
 import { Pen } from "./hires_kit.js";
 import { stoneBridge, ford, namedVillage } from "./hires_small.js";
 import { smallTown, smallHarbor, smallRuin, darkFort } from "./hires_commons.js";
@@ -46,6 +46,36 @@ export function placeExtents(places) {
     const { scale, up, down } = specOf(props);
     const [dx, dy] = shoreShift(props.name_en);
     out[props.name_de] = { up: up * scale, down: down * scale, dx, dy };
+  }
+  return out;
+}
+
+/** Dunst, Wasser und Gras gehören nicht zum Bauwerk. */
+const HAZE = new Set([TONE.SHADOW, TONE.MIST, TONE.GLOW, TONE.SMOKE, TONE.WATER, TONE.WATER_L, TONE.FOAM, TONE.GRASS, TONE.HATCH]);
+const STRAY = 0.04; // Anteil der Fläche
+/** Wirklich gezeichneter Kasten je Ort, gemessen vom Ort aus, und die Mitte: Daran richtet sich die Schrift aus. */
+export function placeFrames(places) {
+  const out = {};
+  for (const { x, y, props } of places) {
+    const { scale, down } = specOf(props), gy = groundDy(props.sprite);
+    const boxes = [];
+    for (const { tone, polys, fx: f } of drawPlace(props, x, y)) {
+      if (HAZE.has(tone) || f?.soft || (f?.a ?? 1) < 0.5) continue;
+      for (const ring of polys) {
+        const xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]);
+        const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        boxes.push({ box, area: (box[2] - box[0]) * (box[3] - box[1]) });
+      }
+    }
+    const total = boxes.reduce((s, q) => s + q.area, 0);
+    // Je Seite zählt der Rand erst, wenn draußen mehr als ein paar lose Striche liegen
+    const [x0, y0, x1, y1] = [0, 1, 2, 3].map((i) => {
+      let sum = 0;
+      for (const { box, area } of [...boxes].sort((p, q) => (i < 2 ? p.box[i] - q.box[i] : q.box[i] - p.box[i]))) if ((sum += area) > total * STRAY) return box[i];
+      return 0;
+    });
+    const [dx, dy] = shoreShift(props.name_en);
+    out[props.name_de] = [dx + x0 * scale, dy + gy + y0 * scale, dx + x1 * scale, dy + gy + Math.min(y1, down) * scale, dx]; // Bäche und Stege davor zählen nicht
   }
   return out;
 }

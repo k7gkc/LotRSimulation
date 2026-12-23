@@ -41,6 +41,22 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.22.0 (2026-12-23) Anduin ohne Kante, Schrift am richtigen Platz
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Schiffe bei Pelargir sollen im Wasser liegen, der Anduin soll östlich der Stadt nicht mit einer Kante abbrechen. Beschriftungen sollen dort stehen, wo sie hingehören und hineinpassen, ohne Wichtiges zu verdecken. „Anduin“ stand weit westlich vom Fluss.
+- **Warum:** Breite Flüsse sind im Export Seen, ihre Mündungen Meer. Beide zogen eine Uferlinie quer durch den Strom. Im Papier-Stil hatte das Meer die Farbe des Landes, Schiffe wirkten gestrandet. Die Schrift hatte feste Punkte und kannte weder Flussläufe noch Zeichnungen. Bei versetzten Orten rückte sie erst im Nahzoom mit.
+- **Änderung:**
+  - Neu `web/js/hires_water.js`: Uferlinien mit Wasser auf beiden Seiten fallen weg, das ganze Meer bekommt beim Hineinzoomen die Farbe der Flüsse. Im Papier-Stil ist es immer leicht getönt.
+  - Neu `web/js/river_names.js` und `web/js/hires_labels.js`: Flussnamen folgen dem Lauf, im breiten Strom auf dem Wasser, sonst am Ufer. Lange Flüsse tragen ihren Namen mehrmals. Städte bekommen die Seite, an der am wenigsten verdeckt wird, Gegenden den freiesten Platz in ihrer Nähe, Meere stehen auf dem Wasser. Der Platz wird beim Laden bestimmt und bleibt in allen Zoomstufen gleich.
+  - `web/js/hires_places.js`: misst die wirklich gezeichnete Größe jedes Ortes, `web/js/overlay_fx.js` richtet die Schrift daran aus.
+  - `web/js/hires_ships.js`, `web/js/shore.js`: Schiffe liegen in der Mitte des Anduin, Pelargir und Linhir stehen direkt am Ufer.
+- **Entfernt oder reduziert:** Boote in den Zeichnungen von Pelargir und Linhir, dunkler Schein um die Flussnamen im Farb-Stil.
+- **Geprüft:** Hauptstand und Test-Zusammenstellung mit allen vier Bereichen, 0,6× bis 10×. Farbe an rund 15 Ausschnitten, Papier und Nacht an je zwei bis vier. Abstand der Schiffe zum Ufer gemessen. Schaukasten in allen Bereichen 0 Fehler, `tools/pruefen.py` 5/5.
+- **Offen:** Englische Namen nutzen die Plätze der deutschen, angesehen wurde nur ein Ausschnitt. Im dichten Wald und Gebirge verdeckt Schrift weiter einzelne Bäume und Gipfel. „Weißes Gebirge“ ist bei 1× auf den hellen Gipfeln schwer zu lesen. Pygame-Version unverändert. Nicht auf dem iPad geprüft.
+
+---
+
 ## v2.21.0 (2026-12-23) Häfen an der echten Küste, feinere Wege
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

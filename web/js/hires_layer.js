@@ -110,9 +110,10 @@ export function initHiresLayer(map) {
   let mesh = null;      // { box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
   let roadsUrl = null;
+  let waterUrls = {};
   let dayEdges = [];
   const stampSets = {};  // Stil -> { url, images }, Bilder für die Übersicht
-  const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, looks: 0, placeExtents: null, error: null, refresh };
+  const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, looks: 0, placeExtents: null, placeFrames: null, labelSpots: null, error: null, refresh };
 
   /** Zählt, wie viele Tagesgrenzen von Entdeckungen vorbei sind. Ändert sich die Zahl, wird neu gezeichnet. */
   const dayPhase = (day) => dayEdges.filter((e) => e <= day).length;
@@ -233,12 +234,15 @@ export function initHiresLayer(map) {
     stats.looks = set.images.length;
   }
 
+  const joinWater = () => { for (const [id, url] of Object.entries(waterUrls)) map.getSource(id)?.setData(url); };
+
   function attach() {
     useStamps(appState.style);
     if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
     map.addLayer(layer, map.getLayer(BEFORE_ID) ? BEFORE_ID : undefined);
     if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
     if (roadsUrl) map.getSource("roads")?.setData(roadsUrl);
+    joinWater();
   }
 
   worker.onmessage = ({ data }) => {
@@ -248,10 +252,17 @@ export function initHiresLayer(map) {
       stats.details = data.details;
       dayEdges = data.dayEdges;
       stats.placeExtents = data.extents;
+      stats.placeFrames = data.frames;
       map.getSource("hires-landmarks")?.setData(placesUrl);
     } else if (data.type === "roads") {
       roadsUrl = data.url;
       map.getSource("roads")?.setData(roadsUrl);
+    } else if (data.type === "water") {
+      waterUrls = data.urls;
+      joinWater();
+    } else if (data.type === "labels") {
+      stats.labelSpots = data;
+      map.triggerRepaint();
     } else if (data.type === "ready") {
       stats.objects = data.count;
     } else if (data.type === "built") {
@@ -281,7 +292,7 @@ export function initHiresLayer(map) {
     layer.palette = null;
     map.triggerRepaint();
   }).catch((err) => console.warn("[hires_art] Gegenden nicht geladen:", err.message));
-  worker.postMessage({ type: "init", origin: window.location.origin, peaks: beaconPeaks(appState.world) });
+  worker.postMessage({ type: "init", origin: window.location.origin, peaks: beaconPeaks(appState.world), labels: appState.world?.labels, cities: appState.world?.cities });
   map.on("move", refresh);
   map.on("moveend", refresh);
   map.on("resize", refresh);

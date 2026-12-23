@@ -3,10 +3,12 @@
  * Kartenausschnitt, lässt hires_art.js und hires_small.js die Polygone zeichnen und zerlegt sie in
  * Dreiecke. Die fertigen Puffer gehen ohne Kopie an hires_layer.js, die Oberfläche bleibt frei.
  *
- * Eingang: { type: "init", origin } | { type: "build", id, box: [x0, y0, x1, y1], zoom, tower, day, k }
+ * Eingang: { type: "init", origin, peaks, labels, cities } | { type: "build", id, box: [x0, y0, x1, y1], zoom, tower, day, k }
  *        | { type: "stamps", style } | { type: "cover" } (nur Schaukasten: Sichtbarkeit der Entdeckungen)
  * Ausgang: { type: "places", url, count, extents, details, dayEdges } | { type: "ready", count }
  *        | { type: "roads", url } (Wege mit ihren Windungen, für die Übersicht)
+ *        | { type: "water", urls: { coastline, "lake-shore", sea } } (Ufer ohne Nahtstellen, hires_water.js)
+ *        | { type: "labels", cities, rivers, spots } (fester Platz jeder Schrift, hires_labels.js)
  *        | { type: "stamps", style, url, images } (Übersichts-Bilder, siehe hires_stamps.js)
  *        | { type: "cover", rows: [{ id, seen, by, place }] }
  *        | { type: "built", id, box, verts, index, features, ms } | { type: "error", message }
@@ -17,7 +19,7 @@ import { BARAD_DUR_POS, buildHero, buildObject, isVectorSprite, MOUNT_DOOM_CRATE
 import { loadRegions, paletteRow, regionOf, rowAt } from "./regions.js";
 import { offset } from "./hires_kit.js";
 import { triangulate } from "./triangulate.js";
-import { buildPlace, isPlace, placeBox, placeExtents, placeHits } from "./hires_places.js";
+import { buildPlace, isPlace, placeBox, placeExtents, placeFrames, placeHits } from "./hires_places.js";
 import { buildSmall, duneWind, isSmallSprite } from "./hires_small.js";
 import { ELVEN_WIDTH, isElven } from "./hires_elves.js";
 import { folkVillage } from "./hires_peoples.js";
@@ -30,6 +32,8 @@ import { chooseLooks, paintLooks } from "./hires_stamps.js";
 import { rangeAt } from "./ranges.js";
 import { shoreShift } from "./shore.js";
 import { roadObjects, windRoads } from "./hires_roads.js";
+import { joinWater } from "./hires_water.js";
+import { placeLabels } from "./hires_labels.js";
 import { shipObjects } from "./hires_ships.js";
 
 const CELL = 96;
@@ -60,15 +64,21 @@ function toBlobUrl(features) {
   return URL.createObjectURL(new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/json" }));
 }
 
-async function init(origin, peaks) {
-  const [, ground, dims, roads, ...files] = await Promise.all([
+async function init(origin, peaks, names) {
+  const [, ground, dims, roads, coastline, lakes, ...files] = await Promise.all([
     loadRegions(),
     loadGround(`${origin}/data/ground.bin`),
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
     getJSON(`${origin}/data/roads.geojson`),
+    getJSON(`${origin}/data/coastline.geojson`),
+    getJSON(`${origin}/data/lakes.geojson`),
     getJSON(`${origin}/data/symbols.geojson`),
     getJSON(`${origin}/data/symbols_detail.geojson`),
   ]);
+  if (ground) {
+    const { coast, lakeShore, sea } = joinWater(coastline, lakes, ground);
+    postMessage({ type: "water", urls: { coastline: toBlobUrl(coast), "lake-shore": toBlobUrl(lakeShore), sea: toBlobUrl(sea) } });
+  }
   const mordor = [];
   const dunes = [];
   const objects = [];
@@ -108,7 +118,10 @@ async function init(origin, peaks) {
   const [vx, vy] = MOUNT_DOOM_CRATER;
   objects.push({ x: vx, y: vy, sprite: "mtn_volcano", tier: 0, draw: buildHero, volcano: true });
   objects.push({ x: BARAD_DUR_POS[0], y: BARAD_DUR_POS[1], sprite: "landmark_barad_dur", tier: 0, draw: buildHero, tower: true });
-  postMessage({ type: "places", url: toBlobUrl([...placeHits(places), ...detailHits(DETAILS)]), count: places.length, details: DETAILS.length, dayEdges: DETAILS.flatMap((d) => d.days ?? []), extents: { ...placeExtents(places), ...heroes } });
+  const frames = placeFrames(places);
+  for (const [name, { up, down }] of Object.entries(heroes)) frames[name] = [0, -up, 0, down, 0];
+  const extents = { ...placeExtents(places), ...heroes };
+  postMessage({ type: "places", url: toBlobUrl([...placeHits(places), ...detailHits(DETAILS)]), count: places.length, details: DETAILS.length, dayEdges: DETAILS.flatMap((d) => d.days ?? []), extents, frames });
   settleMountains(objects.filter((o) => /^(mtn_|detail_alpine)/.test(o.sprite)), places);
   const close = (list, o, r) => list.some(([x, y]) => Math.abs(x - o.x) < r && Math.hypot(x - o.x, y - o.y) < r);
   if (ground) {
@@ -123,6 +136,7 @@ async function init(origin, peaks) {
   const ways = windRoads(roads.features, bridges, settled);
   postMessage({ type: "roads", url: toBlobUrl(ways.map((w) => w.feature)) });
   objects.push(...detailObjects(DETAILS), ...roadObjects(ways, ground), ...shipObjects());
+  if (ground && names.labels) postMessage({ type: "labels", ...placeLabels({ ...names, objects, places: places.map(({ x, y, props }) => { const [dx, dy] = shoreShift(props.name_en), f = frames[props.name_de]; return [x - dx + f[0], y - dy + f[1], x - dx + f[2], y - dy + f[3]]; }), frames, ways, ground }) });
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
     if (/^(hill|bush|grass|rock)/.test(o.sprite)) {
@@ -365,7 +379,7 @@ let ready = null;
 let latest = 0;
 onmessage = async ({ data }) => {
   try {
-    if (data.type === "init") ready = init(data.origin, data.peaks || []);
+    if (data.type === "init") ready = init(data.origin, data.peaks || [], { labels: data.labels, cities: data.cities });
     if (data.type === "build") latest = data.id;
     await ready;
     if (data.type === "build") {

@@ -16,7 +16,7 @@ import {
   DATA_H,
 } from "./proj.js";
 import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
-import { MORIA_MIN_K, PLACES_MIN_ZOOM } from "./map_styles.js";
+import { MORIA_MIN_K } from "./map_styles.js";
 import { bus, appState, EV } from "./bus.js";
 
 // 12 Haupt-Reisestationen in der Übersicht (< 1.35x)
@@ -59,6 +59,9 @@ let dpr = 1;
 let worldRef = null;
 let prepared = null;
 let moriaLabels = [];
+const LABEL_PITCH = 4; // Abstand der Stützpunkte auf den Flussläufen (PITCH in hires_labels.js)
+/** Schrift und Schein der Flussnamen: Tinte auf hellem Grund, nachts umgekehrt. */
+const RIVER_INK = { papier: [[58, 66, 70], [220, 212, 188]], farbe: [[20, 50, 76], [208, 224, 216]], nacht: [[194, 218, 232], [14, 20, 28]] };
 let moriaFetched = false;
 let moriaLoading = false;
 
@@ -525,9 +528,10 @@ function prepareWorld(world) {
   const tier1Labels = [];
   const tier2Labels = [];
   const tier4Labels = [];
-  for (const lb of rawLabels) {
+  for (const [index, lb] of rawLabels.entries()) {
     const rec = {
       ...lb,
+      index,
       x: Number(lb.x),
       y: Number(lb.y),
       lngLat: dataToLngLat(Number(lb.x), Number(lb.y)),
@@ -2215,13 +2219,20 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       dy = 6 + iconPad;
       align = "center";
     }
-    // Im Nahzoom steht dort eine große Zeichnung (hires_places.js): Name darüber oder darunter
-    const art = appState.hiresStats?.placeExtents?.[c.nameDe];
-    if (art && mapRef.getZoom() >= PLACES_MIN_ZOOM) {
+    // Dort steht eine große Zeichnung (hires_places.js): Name an der Seite, die hires_labels.js gewählt hat
+    const art = appState.hiresStats?.placeFrames?.[c.nameDe]; // links, oben, rechts, unten, Mitte in Daten-Pixeln
+    if (art) {
       const px = cssPxPerDataUnit(mapRef.getZoom());
-      dx = (art.dx ?? 0) * px;
-      align = "center";
-      dy = (art.dy ?? 0) * px + (c.labelPos === "top" ? -(art.up * px + sz) : art.down * px + sz);
+      const side = appState.hiresStats.labelSpots?.cities[c.nameDe] ?? (c.labelPos === "top" ? "top" : "bottom");
+      if (side === "left" || side === "right") {
+        align = side === "left" ? "right" : "left";
+        dx = side === "left" ? art[0] * px - 3 : art[2] * px + 3;
+        dy = (art[1] * 0.35 + art[3] * 0.65) * px;
+      } else {
+        align = "center";
+        dx = art[4] * px;
+        dy = side === "top" ? art[1] * px - sz * 0.75 : art[3] * px + sz * 0.8;
+      }
     }
     // Stehen Reisende am Ort, rückt der Name über oder unter ihre Zeichen
     for (const spot of appState.sealSpots || []) {
@@ -2248,11 +2259,64 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     });
   }
 
+  /** Flussnamen folgen dem Lauf: im breiten Strom auf dem Wasser, sonst am Ufer entlang. */
+  const drawnRivers = new Set();
+  function renderRiverLabel(lb, river, text, sz, fontStr, fg, halo, alpha) {
+    if (drawnRivers.has(lb.text)) return;
+    drawnRivers.add(lb.text);
+    ctx.font = fontStr;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    const px = cssPxPerDataUnit(mapRef.getZoom());
+    const { pts, spots } = river, track = sz * 0.1;
+    const widths = [...text].map((ch) => ctx.measureText(ch).width + track), total = widths.reduce((a, b) => a + b, 0);
+    const soft = Math.max(1, Math.round((sz * 0.9) / px / LABEL_PITCH));
+    const at = (t) => { // geglätteter Punkt auf dem Lauf
+      let x = 0, y = 0;
+      const i0 = Math.floor(t) - soft, i1 = Math.floor(t) + soft + 1, w = t - Math.floor(t);
+      for (let i = i0; i <= i1; i++) {
+        const q = pts[Math.max(0, Math.min(pts.length - 1, i))], v = i === i0 ? 1 - w : i === i1 ? w : 1;
+        x += q[0] * v; y += q[1] * v;
+      }
+      const n = i1 - i0;
+      return [x / n, y / n];
+    };
+    for (const s of spots) {
+      if (px < s.minPx) continue;
+      const [mx, my] = projectLngLat(dataToLngLat(...pts[s.at]));
+      if (mx < -total || mx > viewW + total || my < -total || my > viewH + total) continue;
+      const step = 1 / (px * LABEL_PITCH), back = at(s.at - total * 0.5 * step), ahead = at(s.at + total * 0.5 * step);
+      const dir = ahead[0] < back[0] || (Math.abs(ahead[0] - back[0]) < 0.15 * Math.abs(ahead[1] - back[1]) && ahead[1] > back[1]) ? -1 : 1; // immer von links lesbar
+      const onWater = s.wide * 2 * px > sz * 1.5, off = onWater ? 0 : s.wide * px + sz * 0.8;
+      const [ox, oy] = pts[s.at];
+      let cursor = -total / 2;
+      const glyphs = [...text].map((ch, i) => {
+        const t = s.at + (cursor + widths[i] / 2) * step * dir;
+        cursor += widths[i];
+        const [x, y] = at(t), [ax, ay] = at(t - soft * dir), [bx, by] = at(t + soft * dir);
+        const ang = Math.atan2(by - ay, bx - ax), up = s.side * off; // side 1: oberhalb der Zeile
+        return { ch, ang, x: mx + (x - ox) * px + Math.sin(ang) * up, y: my + (y - oy) * px - Math.cos(ang) * up };
+      });
+      const r = sz * 0.55, boxes = glyphs.map((q) => [q.x - r, q.y - r, q.x + r, q.y + r]);
+      if (boxes.some((b) => b[0] < 4 || b[2] > viewW - 4 || b[1] < 4 || b[3] > viewH - 4) || !canPlaceBoxes(boxes, placed)) continue;
+      for (const q of glyphs) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(q.ang);
+        renderHaloFill(q.ch, 0, 0, fg, halo, 2.4, alpha);
+        ctx.restore();
+      }
+      placed.push(...boxes);
+    }
+  }
+
   function renderMacroLabel(lb, isTier1) {
     const alpha = zoomBandAlpha(kZoom, lb.minZoom, lb.maxZoom, 0.22, 0.40);
     if (alpha <= 0.02) return;
-    const [sx, sy] = projectLngLat(lb.lngLat);
-    if (sx < -260 || sx > viewW + 260 || sy < -100 || sy > viewH + 100) return;
+    const river = lb.typ === "fluss" ? appState.hiresStats?.labelSpots?.rivers[lb.text] : null;
+    const spot = appState.hiresStats?.labelSpots?.spots[lb.index];
+    const [sx, sy] = projectLngLat(spot ? dataToLngLat(spot[0], spot[1]) : lb.lngLat);
+    if (!river && (sx < -260 || sx > viewW + 260 || sy < -100 || sy > viewH + 100)) return;
 
     let txt = (lang === "en" ? lb.en || lb.text : lb.text || lb.de) || "";
     if (!txt) return;
@@ -2303,8 +2367,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
             : fgDark;
       halo = haloDark;
     } else if (typ === "fluss") {
-      fg = fgFluss;
-      halo = haloMeer;
+      [fg, halo] = RIVER_INK[style] ?? [fgFluss, haloMeer];
     } else if (typ === "subregion") {
       fg = fgSub;
     } else if (typ === "tal") {
@@ -2325,6 +2388,10 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     // Leichte Transparenz bei Stufe 1 ab hohem Zoom, damit lokale Namen klar dominieren
     const tierDim = isTier1 && kZoom > 1.8 ? clamp(1 - (kZoom - 1.8) * 0.25, 0.55, 1) : 1;
 
+    if (river) {
+      renderRiverLabel(lb, river, txt, sz, fontStr, fg, halo, alpha);
+      return;
+    }
     drawLabelText({
       text: txt,
       sx,
@@ -2333,7 +2400,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       fontSize: sz,
       fg,
       halo,
-      angleDeg: lb.angle,
+      angleDeg: spot?.[2] ?? lb.angle,
       curve: lb.curve,
       tracking: track,
       align: "center",
