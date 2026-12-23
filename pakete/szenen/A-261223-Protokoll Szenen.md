@@ -118,7 +118,7 @@ Stand zum Auftrag: 12 von 12 neuen Szenen in Eriador, 12 von 12 östlich davon, 
 - Düsterwald: zwei Seiten mit Umhängen und Körpermasse (Elben links, Orks mit Schilden rechts), Boden heller, Flammen kleiner.
 - Beorninger: an die Furt östlich des Carrock gerückt (3992, 996), Abstand zu Beorns Haus, der Schrift und den Ponys bei 3991/1011.
 
-Angesehen: die vier verbleibenden Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt (Info-Karte öffnet). Nach der letzten Verschiebung des Beorningers nur noch in Farbe. `tools/pakete.py pruefen szenen` 0 Probleme, Schaukasten 28 Entdeckungen, 0 Fehler, 2 Hinweise (wie bisher). `tools/pruefen.py` 4 von 5: A.3 Leistung in drei Läufen fehlgeschlagen (Schieben im Mittel 13,14, 9,69 und 11,01 ms, Ziel unter 9,0) bei Lastwert um 6. Gemessen wird die Pygame-Version, die das Paket nicht ändert.
+Angesehen: die vier verbleibenden Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt (Info-Karte öffnet). Den Beorninger nach der letzten Verschiebung erneut in allen drei Stilen angesehen, angeklickt nur an der Lage davor. `tools/pakete.py pruefen szenen` 0 Probleme, Schaukasten 28 Entdeckungen, 0 Fehler, 2 Hinweise (wie bisher). `tools/pruefen.py` 4 von 5: A.3 Leistung in drei Läufen fehlgeschlagen (Schieben im Mittel 13,14, 9,69 und 11,01 ms, Ziel unter 9,0) bei Lastwert um 6. Gemessen wird die Pygame-Version, die das Paket nicht ändert.
 
 Stand zum Auftrag: 12 von 12 neuen Szenen in Eriador, **11 von 12** östlich davon, 21 mit `days`, keine mit `canon: frei`, 5 von 5 `REDRAW`.
 
