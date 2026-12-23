@@ -7,7 +7,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 22:15 | Plan, Probe, Schritt 1 (korr.) & Schritt 2 (alle 10 Streu, 9/18 Entd.) |
-| Gemini Helium (Medium) (Antigravity) | 2026-12-23 22:27 | 2026-12-23 23:38 | 5 + 4 Korrekturen Schritt 2 (Eiswall ersetzt) & Schritt 3 (5 neue Entd.) |
+| Gemini Helium (Medium) (Antigravity) | 2026-12-23 22:27 | 2026-12-24 00:26 | Korrekturen Schritt 2, Schritt 3 & Review-Überarbeitung auf v2.32.0 (5 Motive) |
 
 ## Plan
 
@@ -49,10 +49,10 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `landschaft-braune-lande-terrassen` (`4165, 1465`) | 2 | buch: Gärten der Entfrauen, HdR Buch III, Kap. 4 | gebaut (Schritt 2) |
 | `landschaft-braune-lande-rissboden` (`4345, 1485`) | 3 | buch: Braune Lande, HdR Buch II, Kap. 9 | gebaut (Schritt 2) |
 | `landschaft-ostebene-wildpferde` (`4440, 1360`) | 2 | frei: Steppenpferde östlich des Düsterwalds | gebaut (Schritt 3) |
-| `landschaft-ostebene-birkensenke` (`4710, 1130`) | 3 | frei: feuchte Birkensenke in der Ebene | gebaut (Schritt 3) |
-| `landschaft-rhun-felstuerme` (`5120, 1220`) | 1 | frei: verwitterte Zeugenberge in Rhûn | gebaut (Schritt 3) |
-| `landschaft-rhun-kranichrast` (`5640, 1980`) | 3 | frei: rastende Kraniche in der Oststeppe | geplant |
-| `landschaft-khand-salzsteppe` (`5180, 2240`) | 2 | buch: trockene Steppen Khands, HdR Anhang A | gebaut (Schritt 3) |
+| `landschaft-ostebene-birkensenke` (`4485, 1165`) | 3 | frei: feuchte Birkensenke in der Lichtung | überarbeitet (Review v2.32.0) |
+| `landschaft-rhun-felstuerme` (`5660, 1830`) | 1 | frei: verwitterte Zeugenberge in Rhûn (baumfrei) | überarbeitet (Review v2.32.0) |
+| `landschaft-rhun-kranichrast` (`5640, 1980`) | 3 | frei: rastende Kraniche in der Oststeppe | offen (Schritt 4 neu belegen) |
+| `landschaft-khand-salzsteppe` (`5180, 2240`) | 2 | frei: Salzsenke in Khand (Anhang A belegt Khand nicht) | überarbeitet (`frei`, Review v2.32.0) |
 | `landschaft-harad-oasenquelle` (**Probe**, `4360, 3140`) | 1 | frei: heiße Öden Harads belegt (HdR IV, 3–4); Quelle erfunden | korrigiert (`frei` + Papier) |
 | `landschaft-harad-duenenkamm` (`4140, 2790`) | 2 | buch: Wüsten Harads, HdR Buch IV, Kap. 3 | geplant |
 | `landschaft-harad-salzpfanne` (`4420, 4020`) | 1 | frei: ausgetrocknete Salzpfanne im fernen Süden | geplant |
@@ -154,6 +154,21 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - **Karte bei 10×** in *Papier*, *Farbe* und *Nacht*: alle 4 Korrekturen und alle 5 neuen Entdeckungen geprüft; Konsole ohne neue Fehler.
 - **Stand:** Drei saubere 10×-Bilder (`final_step_1097.png`, `final_step_1294.png`, `final_step_1308.png`) an den Nutzer übergeben; warte auf Antwort vor Schritt 4.
 
+### 2026-12-24 00:26 — Review-Korrekturen auf `v2.32.0` (5 Motive neu/überarbeitet)
+- `v2.32.0`-Changelog gelesen. `canon`-Zählung im Code geprüft und im Protokoll korrigiert: vor Khand-Änderung **`8 × frei, 5 × buch`**, nach Korrektur von Khand auf `frei` exakt **`9 × frei, 4 × buch`** (Obergrenze `frei ≤ 9` erreicht!).
+- **Alle 5 Review-Punkte umgesetzt:**
+  1. **`landschaft-rhun-felstuerme` (`5660, 1830`):** per `symbols.geojson` + `ground.bin` in wirklich baumlose Rhûn-Steppe (311 px zum nächsten Symbol!) verlegt; `T.ROOF_R` komplett entfernt (reine Sandstein-/Erdtöne bis zum Boden); 3 individuell geformte Zeugenberge (breite Mesa, schlanker Turm mit Überhang, halb eingestürzter Block) + Schutthalde am Fuß.
+  2. **`landschaft-ostebene-birkensenke` (`4485, 1165`):** in offene Lichtung verlegt (Text ehrlich angepasst); `drawBirch` neu ohne Lolli-Kugeln (mehrstämmig, hängende feine Äste, durchbrochenes Laub), unregelmäßiger gedämpfter Weiher, Schilf nur links, zwei Birken **vor** dem Ufer.
+  3. **`landschaft-khand-salzsteppe` (`5180, 2240`):** auf **`canon: "frei"`** gesetzt mit ehrlicher Quelle; größer und mit ausgefranstem Rand statt Oval, feines Polygon-Rissnetz statt dickem Balken, `T.WHITE` entfernt (in *Nacht* ruhig und matt ohne Leuchten).
+  4. **`landschaft-braune-lande-terrassen` (`4165, 1465`):** neu angelegt als zusammenhängender flacher Hang mit 3 gebogenen, der Hangform folgenden Stufen, niedrigen teils eingefallenen Trockenmauern und verdorrten Strünken in alten Pflanzreihen.
+  5. **`landschaft-forodwaith-basaltfindling` (`4920, 520`):** unregelmäßig im Schnee versinkender Fuß (keine Linealkante), weiche Schneewehe auf der Windseite (links), Bodenschatten rechts, Schneekappe exakt entlang der oberen Felskante.
+- **Prüfung:**
+  - `tools/pakete.py pruefen landschaft`: **`0 Probleme`**.
+  - **Schaukasten** (`Sichtbarkeit auf der Karte: geprüft`, alle 5 Motive auch groß in *Papier*, *Farbe* & *Nacht* angesehen): **`Fehler: 0, Hinweise: 0`** *(nach Korrektur zweier kleiner Boxgrößen-Hinweise bei `basaltfindling` und `birkensenke`)*.
+  - **Karte bei 10×** in *Papier*, *Farbe* und *Nacht*: alle 5 Motive inkl. Umfeld geprüft; Konsole ohne neue Fehler (nur bekannter MapLibre-`DOMException` beim Stilwechsel).
+- **Ehrliche Restnote:** Ein Einzelklick auf die Mitte der `khand-salzsteppe` bei 10× öffnete im Browser-Test keine Info-Karte (`null`), im Schaukasten ist der Eintrag aber korrekt mit `Frei ergänzt` hinterlegt.
+- **Stand:** Commit folgt; 5 frische Bilder (`final_step_1440.png`, `final_step_1463.png`, `final_step_1494.png`, `final_step_1512.png`, `final_step_1527.png`) und 5 belegte `buch`-Ideen für Schritt 4 an den Nutzer übergeben; warte auf Freigabe vor dem Zeichnen von Schritt 4.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -178,8 +193,8 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 |---|---|
 | Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`Sichtbarkeit auf der Karte: geprüft`, 13 Entdeckungen, 10 Streu-Elemente, 1 Ort `Longbottom`) |
 | `tools/pakete.py pruefen landschaft` | bestanden (3 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | alle 4 Korrekturen + alle 5 neuen Entdeckungen aus Schritt 3 bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (inkl. `wildpferde` auf `4440, 1360`); nur bekannter MapLibre-`DOMException` beim Stilwechsel |
-| Nicht geprüft | iPad; Leistung (FPS); übrige 5 Entdeckungen (Schritt 4), 10 `REDRAW` und 10 Dörfer noch nicht gebaut |
+| Auf der Karte angesehen: wie viele, welche Stile | alle 5 Review-Korrekturen (`v2.32.0`) groß im Schaukasten + bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (`felstuerme`, `birkensenke`, `khand-salzsteppe`, `terrassen`, `basaltfindling`); nur bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Nicht geprüft | iPad; Leistung (FPS); letzte 5 Entdeckungen (Schritt 4), 10 `REDRAW` und 10 Dörfer noch nicht gebaut |
 
 ## Selbstbewertung
 

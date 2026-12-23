@@ -414,18 +414,49 @@ export function drawSteppeHorse(p, cx, cy, s = 1, o = {}) {
   line(p, 3, mane, map(o.graze ? [[1.2, -2.55], [2.15, -1.9], [2.75, -1.0]] : [[1.1, -2.65], [1.9, -3.15], [2.38, -3.22]]), 0.28 * k, 0.18 * k);
 }
 
-/** Schlanke Birke mit heller Rinde und luftiger Krone (Ebene östlich des Düsterwalds). */
-export function drawBirch(p, cx, cy, h = 7.8, s = 1, lean = 0.14) {
-  const hs = h * s, tx = cx + hs * lean, ty = cy - hs;
-  driftPatch(p, 0, cx + 1.1 * s, cy + 0.2 * s, 2.2 * s, 0.48 * s, T.SHADOW, 0.34);
-  line(p, 1, T.WHITE, [[cx, cy + 0.15 * s], [lerp(cx, tx, 0.5), lerp(cy, ty, 0.5)], [tx, ty + 1.2 * s]], 0.42 * s, 0.18 * s);
-  line(p, 2, T.BARK_D, [[cx + 0.16 * s, cy + 0.05 * s], [lerp(cx, tx, 0.5) + 0.1 * s, lerp(cy, ty, 0.5)]], 0.14 * s, 0.08 * s);
-  for (let i = 1; i <= 4; i++) {
-    const t = i / 5;
-    const rx = lerp(cx, tx, t), ry = lerp(cy, ty + 1.2 * s, t);
-    line(p, 2, T.INK, [[rx - 0.18 * s, ry], [rx + 0.18 * s, ry - 0.05 * s]], 0.07 * s, 0.05 * s);
-  }
-  const crown = chaikin(blob(tx + 0.3 * s, ty + 0.6 * s, 2.1 * s, 2.3 * s, 8, p.rng, 0.28), 1);
-  p.add(3, T.LEAF_M, crown, fx({ soft: true, a: 0.86 }));
-  p.add(4, T.LEAF_Y, chaikin(blob(tx - 0.25 * s, ty + 0.05 * s, 1.45 * s, 1.4 * s, 7, p.rng, 0.26), 1), fx({ soft: true, a: 0.78 }));
+/**
+ * Birke (Überarbeitung): keine Lolli-Kugel! Optional mehrstämmig (2–3 schlanke gebogene Stämme
+ * aus einem Fuß), feine hängende Äste und lockeres, durchbrochenes Laub mit Luftlücken.
+ */
+export function drawBirch(p, cx, cy, h = 8.4, s = 1, o = {}) {
+  const lean = o.lean ?? 0.16;
+  const stems = o.multi ? (o.multi === 3 ? [-0.34, 0.04, 0.36] : [-0.24, 0.28]) : [0];
+  driftPatch(p, 0, cx + 1.2 * s, cy + 0.22 * s, (1.9 + stems.length * 0.65) * s, 0.45 * s, T.SHADOW, 0.32);
+
+  stems.forEach((stLean, idx) => {
+    const sh = h * (idx === 0 ? 1 : (idx === 1 ? 0.82 : 0.68)) * s;
+    const bx = cx + (stLean * 1.1) * s;
+    const ldir = lean + stLean * 0.85;
+    const tx = bx + sh * ldir;
+    const ty = cy - sh;
+    const mx = bx + sh * ldir * 0.46 + (idx % 2 ? -0.3 : 0.28) * s;
+    const my = cy - sh * 0.52;
+
+    // Schlanker, leicht gebogener weißer Birkenstamm
+    line(p, 1, T.WHITE, [[bx, cy + 0.18 * s], [mx, my], [tx, ty + 0.8 * s]], (idx === 0 ? 0.38 : 0.28) * s, 0.1 * s);
+    line(p, 2, T.STONE, [[bx + 0.12 * s, cy + 0.12 * s], [mx + 0.08 * s, my]], 0.12 * s, 0.06 * s);
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      const rx = lerp(bx, tx, t) + Math.sin(t * Math.PI) * (mx - lerp(bx, tx, 0.5));
+      const ry = lerp(cy, ty + 0.8 * s, t);
+      line(p, 2, T.INK, [[rx - 0.14 * s, ry], [rx + 0.14 * s, ry - 0.04 * s]], 0.06 * s, 0.04 * s);
+    }
+
+    // Feine, bogenförmig hängende Äste
+    const twigs = [
+      [-1.5, -0.4, 1.35], [-1.1, -1.35, 1.05], [0.95, -1.5, 1.1],
+      [1.75, -0.65, 1.45], [0.25, -2.05, 0.7],
+    ];
+    for (const [dx, dy, droop] of twigs) {
+      const ax = lerp(mx, tx, 0.72), ay = lerp(my, ty, 0.72);
+      const ex = tx + dx * s, ey = ty + (dy + droop) * s;
+      line(p, 2, T.BARK_D, [[ax, ay], [lerp(ax, ex, 0.55), ty + dy * s - 0.15 * s], [ex, ey]], 0.1 * s, 0.03 * s);
+      // Durchbrochene, lockere Laubfetzen (keine geschlossene Kugel!)
+      const tone = dx < 0 ? T.LEAF_M : T.LEAF_D;
+      p.add(3, tone, chaikin(blob(lerp(ax, ex, 0.85), ey - 0.25 * s, 0.68 * s, 0.42 * s, 6, p.rng, 0.34), 1), fx({ soft: true, a: 0.78 }));
+      if (dy < -1.0) {
+        p.add(4, T.LEAF_Y, chaikin(blob(lerp(ax, ex, 0.62), ty + dy * s, 0.48 * s, 0.3 * s, 5, p.rng, 0.32), 1), fx({ soft: true, a: 0.72 }));
+      }
+    }
+  });
 }
