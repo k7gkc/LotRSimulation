@@ -7,6 +7,7 @@ import {
   hobbitHole,
 } from "../../hires_kit.js";
 import { ruinedCity } from "../../hires_commons.js";
+import { shipHouse } from "../../hires_elves.js";
 import { stoneBridge } from "../../hires_small.js";
 
 /** Unregelmäßiger organischer Moosfleck (vermeidet gleichmäßige Sechsecke/Ovale). */
@@ -31,6 +32,7 @@ function mossPatch(p, l, cx, cy, rx, ry, tone = T.MOSS) {
 
 /** Schlankes graues Elbenschiff mit Schwanenhals-Bug (für Elbenhäfen). */
 function harbourGreyShip(p, x, y, k = 1, s = 1, sail = true) {
+  if (p.shore && !p.shore.boats) return; // liegt sonst an Land, Schiffe dort zeichnet hires_ships.js
   const m = (pts) => pts.map(([a, b]) => [x + a * s * k, y + b * k]);
   p.group();
   line(p, 0, T.FOAM, m([[-7.4, 0.7], [0, 1.0], [7.2, 0.5]]), 0.28 * k, 0.08 * k);
@@ -271,34 +273,97 @@ function carnDum(p) {
   }
 }
 
-function greyHavens(p) {
-  cliff(p, [[-20, 2], [-19, -9], [-15, -13], [-9, -9], [-6, -2], [-7, 3]], -13);
-  cliff(p, [[20, 2], [19, -8], [14, -12], [10, -8], [8, -2], [9, 3]], 14);
-  water(p, chaikin([[-9, -5], [8, -5], [20, 1.6], [20, 7.6], [0, 9.4], [-20, 7.6], [-20, 1.6]], 2), 0, 3, 16, 4.6);
-  // Helle Steinkais mit Bögen an beiden Seiten des Golfs
-  stoneQuay(p, -19.2, -5.2, 2.2, 2.3, 5);
-  stoneQuay(p, 5.4, 19.2, 2.2, 2.3, 5);
-  // Niedrige, elegante Elbenhallen mit flachen grauen Steindächern (keine blauen Märchenspitzen!)
-  elvenPortHall(p, -12.6, -0.1, 11.4, 3.3, 6, T.STONE, T.ROCK_D);
-  elvenPortHall(p, 12.6, -0.1, 11.2, 3.2, 6, T.STONE, T.ROCK_D);
-  elvenPortHall(p, -14.8, -3.5, 6.8, 2.4, 4, T.STONE_L, T.STONE);
-  elvenPortHall(p, 14.6, -3.4, 6.6, 2.4, 4, T.STONE_L, T.STONE);
-  // Zwei schlichte helle Molen-Laternenpfeiler mit offenem Dach (keine Kegeltürme)
-  for (const lx of [-5.8, 6.0]) {
-    p.group();
-    shape(p, 0, T.WHITE, rect(lx - 0.9, -5.8, lx + 0.9, 2.3), 0.14);
-    p.add(2, T.WHITE_D, rect(lx + 0.15, -5.8, lx + 0.9, 2.3));
-    shape(p, 2, T.STONE_L, rect(lx - 1.25, -6.2, lx + 1.25, -5.7), 0.12);
-    p.add(3, T.GLOW, oval(lx, -7.0, 0.95, 0.95, 8));
-    shape(p, 3, T.WINDOW, rect(lx - 0.34, -7.4, lx + 0.34, -6.4), 0.08);
-    shape(p, 4, T.STONE, [[lx - 1.1, -7.5], [lx, -8.1], [lx + 1.1, -7.5]], 0.1);
-  }
-  // Graue Elbenschiffe im Hafen
-  harbourGreyShip(p, 0.2, 4.9, 0.92, 1, true);
-  harbourGreyShip(p, -12.6, 6.3, 0.62, 1, false);
-  harbourGreyShip(p, 13.0, 6.1, 0.58, -1, false);
+/** Mithlond an der Mündung des Lhûn, in Daten-Pixeln gezeichnet: beide Ufer folgen der Uferlinie der Karte. */
+const MITHLOND = [2726, 1045]; // Ort samt Versatz aus shore.js
+const WEST_SHORE = [[2694, 1062.1], [2699.6, 1058.8], [2705.6, 1057.6], [2712.3, 1054.8], [2721.4, 1049], [2729.1, 1045.7], [2736.2, 1039.8], [2740, 1033.8], [2742.3, 1028.1]];
+const EAST_SHORE = [[2752.6, 1033.2], [2750.9, 1037.8], [2748, 1042], [2741, 1049.2], [2738, 1053.5], [2735.8, 1058.2], [2731.6, 1061.6], [2725.5, 1065.7], [2720.5, 1068.6]];
+const mith = (pts) => pts.map(([x, y]) => [x - MITHLOND[0], y - MITHLOND[1]]);
+
+/** Kai entlang eines Ufers: helle Platten, Fugen quer dazu, auf der Schauseite eine Mauer mit dunklen Bögen. */
+function shoreQuay(p, shore, inland, face) {
+  const edge = chaikin(mith(shore), 2, false), back = edge.map(([x, y]) => [x + inland[0], y + inland[1]]);
   p.group();
-  for (let i = 0; i < 6; i++) line(p, 0, T.INK, [[-3.5 + i * 2.5, -10.5 - (i % 3)], [-2.9 + i * 2.5, -11.0 - (i % 3)], [-2.3 + i * 2.5, -10.5 - (i % 3)]], 0.12);
+  if (face) {
+    shape(p, 0, T.STONE, [...edge, ...edge.map(([x, y]) => [x, y + face]).reverse()], 0.16);
+    for (let i = 3; i < edge.length - 2; i += 3) line(p, 2, T.TOWER_D, [[edge[i][0], edge[i][1] + face * 0.95], [edge[i][0], edge[i][1] + face * 0.35]], 0.5, 0.3);
+    line(p, 3, T.FOAM, edge.map(([x, y]) => [x + 0.2, y + face + 0.35]), 0.18, 0.18);
+  }
+  shape(p, 4, T.STONE_L, [...edge, ...back.slice().reverse()], 0.14);
+  for (let i = 1; i < edge.length - 1; i += 2) line(p, 6, T.STONE, [edge[i], back[i]], 0.1, 0.06);
+  line(p, 7, T.WHITE, edge, 0.3, 0.3);
+}
+
+/** Steinerner Steg vom Kai ins Wasser. */
+function stonePier(p, x0, y0, x1, y1) {
+  const [[ax, ay], [bx, by]] = mith([[x0, y0], [x1, y1]]);
+  p.group();
+  shape(p, 0, T.STONE, [[ax - 0.8, ay], [bx - 0.8, by], [bx - 0.8, by + 0.9], [bx + 0.9, by + 0.9], [bx + 0.9, by], [ax + 0.9, ay]], 0.14);
+  shape(p, 2, T.STONE_L, [[ax - 0.8, ay], [bx - 0.8, by], [bx + 0.9, by], [ax + 0.9, ay]], 0.1);
+  line(p, 4, T.FOAM, [[bx - 1.5, by + 1.2], [bx + 1.7, by + 1.15]], 0.16, 0.08);
+  for (const s of [0.55, 1]) line(p, 5, T.BARK_D, [[ax + (bx - ax) * s + 0.6, ay + (by - ay) * s], [ax + (bx - ax) * s + 0.6, ay + (by - ay) * s - 0.9]], 0.2, 0.16);
+}
+
+/** Schlanker Leuchtpfeiler mit offener Laterne. */
+function harbourLight(p, x, y, h) {
+  const [[lx, ly]] = mith([[x, y]]);
+  p.group();
+  shape(p, 0, T.STONE, [[lx - 1.5, ly + 0.4], [lx - 1.2, ly - 0.8], [lx + 1.2, ly - 0.8], [lx + 1.5, ly + 0.4]], 0.12);
+  shape(p, 1, T.WHITE, [[lx - 0.8, ly - 0.7], [lx - 0.5, ly - h], [lx + 0.5, ly - h], [lx + 0.8, ly - 0.7]], 0.12);
+  p.add(3, T.WHITE_D, [[lx + 0.15, ly - 0.7], [lx + 0.1, ly - h], [lx + 0.5, ly - h], [lx + 0.8, ly - 0.7]]);
+  p.add(3, T.GLOW, oval(lx, ly - h - 0.9, 0.9, 0.9, 10));
+  p.add(4, T.WINDOW, rect(lx - 0.28, ly - h - 1.4, lx + 0.28, ly - h));
+  shape(p, 4, T.STONE, [[lx - 0.9, ly - h - 1.4], [lx, ly - h - 2.3], [lx + 0.9, ly - h - 1.4]], 0.1);
+}
+
+/** Pflaster und Gärten hinter dem Kai, damit die Häuser zusammengehören. */
+function harbourGround(p, ring) {
+  p.group();
+  p.add(0, T.STONE_L, chaikin(mith(ring), 2), fx({ feather: 4, a: 0.16 }));
+}
+
+function greyHavens(p) {
+  const at = (x, y) => mith([[x, y]])[0];
+  const slate = { l: T.STONE, d: T.ROCK_D }, pale = { l: T.STONE_L, d: T.STONE };
+  const hall = (x, y, w, h, n, roof = slate) => elvenPortHall(p, ...at(x, y), w, h, n, roof.l, roof.d);
+  const home = (x, y, w, h, dir, roof = slate) => shipHouse(p, ...at(x, y), w, h, roof, dir); // Dach wie ein umgedrehter Rumpf
+  const tree = (kind, x, y, h) => nature(p, `tree_leaf_${kind}`, ...at(x, y), h * 0.6, h);
+  const ship = (x, y, k, s, sail) => harbourGreyShip(p, ...at(x, y), k, s, sail);
+  // Westufer: vom Hang zum Wasser gestaffelt, in der Mitte Círdans Halle mit dem Turm
+  harbourGround(p, [[2692, 1060], [2693, 1046], [2706, 1034], [2724, 1025], [2740, 1021], [2742, 1030], [2734, 1041], [2720, 1049], [2706, 1057]]);
+  tree(1, 2719, 1026, 6); tree(3, 2705, 1034, 6.4);
+  home(2739, 1025.6, 5.4, 2, 1, pale);
+  home(2727.6, 1029.4, 7.4, 2.4, 1);
+  home(2712.6, 1033, 7.6, 2.4, -1, pale);
+  tree(5, 2694, 1043, 6.6); tree(2, 2721, 1035.6, 5.4);
+  home(2700.6, 1043, 8, 2.6, -1);
+  hall(2733.4, 1036.6, 9.4, 3, 6);
+  harbourLight(p, 2708.6, 1044.4, 13);
+  hall(2717.4, 1041, 10.4, 3, 6, pale);
+  hall(2717.4, 1045.4, 15.4, 3.8, 8);
+  tree(4, 2728.4, 1042.4, 5); tree(2, 2694.4, 1055, 5.6);
+  hall(2703, 1053.4, 12.6, 3.4, 7);
+  shoreQuay(p, WEST_SHORE, [-1.1, -1.4], 1.5);
+  // Ostufer: mit dem Rücken zum Strom
+  harbourGround(p, [[2752, 1038], [2760, 1040], [2758, 1050], [2748, 1062], [2734, 1077], [2724, 1077], [2722, 1069], [2734, 1062], [2741, 1052]]);
+  shoreQuay(p, EAST_SHORE, [1.3, 1.1], 0);
+  home(2756.6, 1044.6, 6.6, 2.3, 1, pale);
+  tree(1, 2749.6, 1049.4, 5.4);
+  hall(2747, 1057, 9.6, 2.9, 6);
+  tree(4, 2755.4, 1055, 6); tree(3, 2742, 1064.6, 5.6);
+  home(2735.4, 1067.6, 7.6, 2.4, -1);
+  home(2743.4, 1069, 6, 2.2, 1, pale);
+  tree(2, 2737.6, 1076, 5.6);
+  home(2729, 1075.6, 7, 2.3, 1, pale);
+  // Stege und Schiffe im Strom
+  ship(2744, 1039.6, 0.34, 1, false);
+  stonePier(p, 2729.6, 1046.8, 2732, 1051);
+  ship(2727.4, 1055.4, 0.46, -1, false);
+  stonePier(p, 2712.6, 1056, 2715, 1060);
+  ship(2714.6, 1065.4, 0.46, 1, true);
+  stonePier(p, 2697.6, 1061, 2700, 1066);
+  harbourLight(p, 2700.1, 1066.2, 7.4);
+  ship(2707.6, 1074.6, 0.6, -1, true);
+  harbourLight(p, 2722, 1069.4, 6);
 }
 
 function elostirion(p) {
@@ -623,7 +688,7 @@ export const PLACES = {
   landmark_tharbad: { draw: (p) => ruinedCity(p, { river: true, walls: false }), scale: 0.75, up: 10, down: 9 },
   landmark_ost_edhil: { draw: (p) => ruinedCity(p, { elven: true }), scale: 0.75, up: 11, down: 7 },
   landmark_carn_dum: { draw: carnDum, scale: 0.85, up: 24, down: 6 },
-  landmark_grey_havens: { draw: greyHavens, scale: 0.85, up: 19, down: 9 },
+  landmark_grey_havens: { draw: greyHavens, scale: 1, up: 26, down: 32, half: 36 },
   landmark_elostirion: { draw: elostirion, scale: 0.75, up: 28, down: 6 },
   landmark_stone_trolls: { draw: stoneTrolls, scale: 0.55, up: 14, down: 7 },
   // Eigene Zeichnungen für bisherige Standard-Orte:

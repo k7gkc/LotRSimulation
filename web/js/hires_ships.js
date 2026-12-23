@@ -13,7 +13,7 @@ export const SHIPS = [
   // Gondor: vor Dol Amroth, im Anduin und an seinen Mündungen
   [3578, 2068, "gondor", 0.72, -1], [3546, 2064, "gondor", 0.62, 1], [4059, 2060, "barge", 0.48, 1], [4015, 2081, "gondor", 0.42, -1], [3975, 2091, "barge", 0.5, -1], [3958, 2099, "gondor", 0.45, -1], [3806, 2087, "barge", 0.46, -1],
   // Lindon: Golf von Lhûn und die beiden Häfen
-  [2688, 1075, "elven", 0.6, -1], [2492, 1050, "elven", 0.6, 1], [2572, 1100, "elven", 0.5, -1],
+  [2688, 1075, "elven", 0.6, -1], [2492, 1050, "elven", 0.6, 1], [2572, 1100, "elven", 0.5, -1], [2486, 1040, "elven", 0.42, 1], [2595, 1134, "elven", 0.4, 1],
 ];
 
 /** Kielwasser und Schaum am Rumpf. */

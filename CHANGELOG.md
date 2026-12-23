@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.23.2 (2026-12-23) Graue Anfurten an der Mündung des Lhûn
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code), mit den Hallen und Schiffen von Gemini Helium (Antigravity)
+- **Wunsch des Nutzers:** Die Schiffe der Grauen Anfurten sollen im Wasser liegen, und der Hafen soll Teil der Karte sein statt eines aufgesetzten Bildes.
+- **Warum:** Die Schiffe kamen aus einer eigenen Funktion des Bereichs, die `shore.js` nicht beachtete. Der Hafen war ein freistehendes Bild neben dem Strom. Forlond und Harlond in Lindon hatten denselben Fehler.
+- **Änderung:**
+  - `web/js/areas/eriador/places.js`: `greyHavens` neu, gezeichnet nach der Uferlinie der Karte. Kais an beiden Ufern, Hallen und Häuser am Hang, Círdans Halle mit Turm, Stege, zwei Leuchtpfeiler und fünf Schiffe im Strom.
+  - `harbourGreyShip` beachtet jetzt `shore.js`. Die Schiffe von Forlond und Harlond auf dem Land sind weg.
+  - `web/js/hires_ships.js`: je ein Elbenschiff vor Forlond und Harlond im echten Wasser. `web/js/shore.js`: Lage der Anfurten.
+- **Geprüft:** Farbe von 1,5× bis 10×, Papier und Nacht bei 9×, dazu Forlond und Harlond in Farbe bei 10×. Schaukasten Eriador 0 Fehler, alle fünf Tests bestanden.
+- **Offen:** Harlond in Lindon steht weiter mit dem Rücken zur Bucht. Die weißen Türme und Säulenkreise ringsum sind noch die Grundfassung. Der Schaukasten zeigt die Anfurten ohne Wasser.
+
+---
+
 ## v2.23.1 (2026-12-23) Rückmeldung an alle vier Bereiche
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

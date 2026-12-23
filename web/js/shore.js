@@ -13,7 +13,7 @@ export const SHORE = Object.freeze({
   // Küste
   Umbar: { dx: -29, dy: -12 },
   "Dol Amroth": {},
-  "Grey Havens": { dx: -5, dy: 16 },
+  "Grey Havens": { dy: 20, boats: true },
   Forlond: { dx: 26, dy: -2 },
   "Harlond (Lindon)": { dx: -6, dy: -13 },
   // Seen und Flüsse
