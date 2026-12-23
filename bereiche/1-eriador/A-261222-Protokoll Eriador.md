@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 11:35 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Nachbesserung, Runde-4-Probe) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 13:37 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Nachbesserung, Runde 4 abgeschlossen) |
 
 ## Plan
 
@@ -325,6 +325,24 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
     - 10×-Kartenprüfung in *Papier*, *Farbe* und *Nacht*: alle drei deutlich plastischer neben den Gebirgen. **Eigene ehrliche Selbstkritik für den Ausbau nach Freigabe:** *Himling* hat noch eine recht gerade dunkle Unterkante auf der grünen Insel; die *Trollhöhle* wirkt im Außenumriss noch etwas symmetrisch/kuppelig (Wurzeln und Geröll dürfen noch etwas markanter sein); die *Zwergenhallen* sind im Fels etwas wärmer braungrau als die kühlen blaugrauen Gipfel der Blauen Berge daneben, und die warmen Laternen-Nischen sind nachts noch sehr dezent.
   - **Stand:** Drei Probe-Bilder an den Nutzer übergeben; warte auf Freigabe vor dem Umbau der übrigen Punkte aus Runde 4.
 
+- **Runde 4 — Abschluss (2026-12-23 13:07–13:37, Basis Probe `7607c2e`):**
+  - **Unverändert gelassen:** `greyHavens` und `harbourGreyShip`-Definition in `places.js` (kommen beim nächsten Abgleich aus `ck3-karte`) sowie alle freigegebenen Motive.
+  - **Drei Probe-Korrekturen:**
+    1. **Himling (`himlingIsland`):** gerade dunkle Wasserkante und Schaum auf der Insel vollständig entfernt; der Fels läuft jetzt breit mit Geröll, Moos und Gras in die grüne Insel aus (`foot` fx).
+    2. **Zwergenhallen (`blueMountainsHall`):** Nebengipfel deutlich unregelmäßiger gebrochen (kein Zelt mehr); erstes kräftiges `T.ROOF_B` nach 10×-Sichtung durch kühles, entsättigtes Schiefergrau (`T.STONE`, `T.SNOW_S`, `T.TOWER_M`, `T.TOWER_D`, `T.ASH`) passend zu den Blauen Bergen ersetzt; Laternen-Nischen leicht vergrößert.
+    3. **Trollhöhle (`trollCave`):** Silhouette stark asymmetrisch gebrochen (links flach auslaufender Hang, rechts steiler Felsbruch), markantere Wurzeln und Geröll.
+  - **Übrige Felsen (§1):** *Gram-Berg* (dunkles, mehrflächiges Angmar-Massiv mit Klüften & Höhlen), *Arveduis Zuflucht* (schroffer, gezackter Schieferfels mit Schneesimsen — keine Kuppel, keine Zähne), *Wasserfall Blaue Berge* (entsättigtes Schiefergrau, zackiger Absatz, mehrsträhniger Wasserfall statt kobaltblauem Streifen), *Steilküste Eryn Vorn* (zerklüftete Klippe mit Brandungsnadeln, an die echte Küstenlinie **`(2824, 1480)`** laut `ground.bin` gerückt).
+  - **Vier eigene Steinformen (§2):** *Eisen-Menhir* (schlanke, schief gespaltene Felsnadel), *Grenzstein Cardolan* (umgestürzte, zerbrochene Säule neben Sockelstumpf), *Meilenstein* (gedrungene, gestufte Säulentrommel mit 7-strahligem Stern der Dúnedain), *Bullenrassler* (flacher, rund gescheuerter Findling).
+  - **Einzelmotive (§3):** *Die drei Steintrolle* (`stoneTrolls` in `places.js`: drei erstarrte massige Gestalten — links gebückt, Mitte hoch mit erhobenem Arm, rechts mit Vogelnest auf der Schulter), *Schmieden von Andúril* (schlanker Spitzbogen, ruhige Kohlenglut statt Comic-Flamme, Klinge auf Amboss), *Königsgruft von Fornost* (Grabhügel mit Felskammer & rissigen Pfeilern nah an der Stadt), *Schmiederuine Eregion* (gebrochenes Maßwerk, kalte Esse, schlanke Stechpalme als Baum), *Flut an der Furt* (hohe dunkle Wasserwand, aus deren Kamm erst die Pferdeköpfe hervorbrechen), *Festbaum* (alter knorriger Baum mit tief unregelmäßiger Krone, zurückhaltende Tische und kleines Leinenzelt).
+  - **Streu & neue `SMALL`-Sorten (§4–§5):** `wiesenblumen` (kleiner, zart in Gruppen), `weidenwinde-weiden` (schlanke gekrümmte Uferbäume mit feinen Vorhangzweigen statt Quallenform), `bruchtal-hain` (Herbstfarn, Laubspur, Schiefersplitter statt Ei mit Fleck), `alter-wald-hain` & `minhiriath-stuempfe` (gespreizte Wurzeln, Jahresringe, Farn statt Trapezen), `huegelgrab-menhire` (8 echte verschiedene Steinformen); `Harlond (Lindon)` komplett eigenständig als gestufter Terrassenhafen mit offenem Küstenturm (ohne Boote an Land, klar anders als `Forlond`); neu in `SMALL`: **`village_lindon`** (niedrige, lang gestreckte Hallen mit Kiel-/Schieferdach), **`elven_spire`** (schlanke weiße Küstentürme ohne blaue Kegeldächer) und **`detail_standing_stones`** (6 echte Varianten).
+  - **Zufallskollision im Schaukasten behoben:** `bereich.html` ruft `SMALL` mit Seeds `7919, 15838, 23757` auf, die bei `Math.floor(p.rng() * 3)` alle denselben Modus trafen → auf `Math.floor(p.rng() * 8) % n` umgestellt, damit alle 3 Beispiele sichtbar verschieden sind.
+  - **Prüfung (`tools/bereiche.py pruefen eriador`: `0 Probleme`; Schaukasten nach `Sichtbarkeit auf der Karte: geprüft`: `Fehler: 0, Hinweise: 5` — nur die 5 gewollten `placeAnchor`-Klickflächen; 10×-Prüfung auf der Karte in *Papier*, *Farbe* und *Nacht*):**
+  - **Ehrliche Restschwächen (was noch nicht ideal ist):**
+    - `eriador-alter-wald-hain` und `eriador-minhiriath-stuempfe` zeigen in ihren Stumpf-Varianten noch recht ähnliche Silhouette.
+    - `detail_standing_stones` (Beispiele 2 & 3) ist in der kleinen Schaukasten-Kachel sehr klein.
+    - Die rechte Schulter beim `Wasserfall Blaue Berge` wirkt noch etwas eckig; die rechte untere Flutkante bei `Eryn Vorn` streift noch leicht das grüne Gras; `Arveduis Zuflucht` steht etwas kleiner vor der flachen Schneefläche nordöstlich der Forochel-Kette.
+    - Bei `Zwergenhallen` ist die helle Portal-Laibung etwas wärmer beige als die eisgrauen Gipfel dahinter, und die Laternen-Nischen sind nachts weiter dezent; der Schriftzug „Bruchtal“ berührt an Tag 93 leicht den oberen linken Bogen von *Andúril*; *Festbaum* und *Wiesenblumen* sind in *Nacht* dunkel/zurückhaltend.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -361,9 +379,9 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Nachbesserung (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (`52 Entdeckungen, 10 Streu-Elemente`, `village_shire` & `ruin_arnor` je 3 Beispiele; nur die 5 gewollten `placeAnchor`-Hinweise inkl. `pony-schild-bree`) |
-| `tools/bereiche.py pruefen eriador` | bestanden (4 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | Alle 13 geänderten Orte/Motive der Nachbesserung bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (Bruchtal inkl. Ratsrund-/Laternen-Klick, Bree inkl. Pony-Klick, Graue Anfurten, Forlond, Harlond, Elostirion, Carn Dûm, Steintrolle, Flut an der Furt Tag 27, Schwanenschiff, Arveduis Zuflucht, Meilenstein, Brücke von Tharbad) plus die früheren Stilrunden-Schwerpunkte; einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Schaukasten: Fehler / Hinweise | Nach Abschluss Runde 4 (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (`52 Entdeckungen, 10 Streu-Elemente`, 5 eigene `SMALL`-Sorten mit je 3 verschiedenen Beispielen; nur die 5 gewollten `placeAnchor`-Hinweise) |
+| `tools/bereiche.py pruefen eriador` | bestanden (3 geänderte Dateien, 0 Probleme) |
+| Auf der Karte angesehen: wie viele, welche Stile | Runde 4 komplett bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (Himling, Zwergenhallen, Trollhöhle, Steintrolle, Gram-Berg, Arveduis Zuflucht, Wasserfall Blaue Berge, Steilküste Eryn Vorn, Harlond, Forlond, 4 Steine, Festbaum, Flut an der Furt Tag 27, Andúril Tag 93, Königsgruft Fornost, Schmiederuine Eregion + `village_lindon`/`elven_spire`); einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
 | Nicht geprüft | iPad; Leistungsmessung (FPS); `ground`-Farbexport; nicht alle übrigen 35 Detailstellen einzeln nach Pass 2 im Screenshot abgefahren (nur Schaukasten + oben genannte Schwerpunkte) |
 
 ## Selbstbewertung
