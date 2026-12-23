@@ -7,8 +7,9 @@
  */
 
 import { TONE as T, chaikin, fx, lerp, ribbon } from "../../hires_art.js";
-import { oval, shape } from "../../hires_kit.js";
+import { line, oval, shape } from "../../hires_kit.js";
 
+const TORCH_FX = fx({ soft: true, a: 0.45 });
 export const placed = (x, y, k, s = 1) => (pts) => pts.map(([a, b]) => [x + a * s * k, y + b * k]);
 const nib = (k) => Math.min(0.2, 0.05 + k * 0.32);
 
@@ -94,12 +95,14 @@ export function orc(p, x, y, k, s, o = {}) {
   if (o.spear) { shape(p, 0, T.BARK_D, at(tube([[2.5, 0.2, 0.32], [1.9, -12.6, 0.28]], 0)), w * 0.3); shape(p, 0, T.STONE, at([[1.4, -12.3], [1.8, -14.6], [2.4, -12.4], [2, -11.4]]), w * 0.4); }
   for (const l of [[[-0.7, -4, 1.7], [-1.9, -2.3, 1.1], [-1.4, -0.4, 0.7], [-0.8, 0, 0.7]], [[0.6, -4, 1.7], [2, -2.5, 1.1], [1.2, -0.4, 0.7], [2, 0, 0.7]]]) shape(p, 0, T.TOWER_M, at(tube(l)), w * 0.7);
   p.group();
-  shape(p, 0, T.ROCK_D, at([[-2, -3.2], [-2.3, -6.4], [-1.2, -8.2], [1, -8.4], [2, -7], [1.6, -5], [1.8, -3], [0.9, -3.6], [0.2, -2.8], [-0.8, -3.5]]), w); // zerfetzter Kittel
+  shape(p, 0, o.coat ?? T.ROCK_D, at([[-2, -3.2], [-2.3, -6.4], [-1.2, -8.2], [1, -8.4], [2, -7], [1.6, -5], [1.8, -3], [0.9, -3.6], [0.2, -2.8], [-0.8, -3.5]]), w); // zerfetzter Kittel
   p.add(2, T.TOWER_D, at([[-2, -3.2], [-2.3, -6.4], [-1.2, -8.2], [-0.4, -6], [-0.8, -3.5]]));
   shape(p, 2, T.TOWER_M, at([[0.4, -8.4], [0.5, -9.4], [1.5, -10.4], [2.5, -9.6], [3.2, -8.6], [2.2, -7.6]]), w * 0.7); // Helm mit Nackenschirm
-  p.add(4, T.ASH, at([[0.8, -9.3], [1.5, -10.2], [1.8, -9.8], [1.2, -8.8]]));
+  p.add(4, o.edge ?? T.ASH, at([[0.8, -9.3], [1.5, -10.2], [1.8, -9.8], [1.2, -8.8]]));
   shape(p, 4, T.TOWER_M, at(tube(o.whip ? [[0.8, -7.4, 1.1], [2.6, -8.4, 0.8], [3.6, -10.2, 0.6]] : [[0.4, -7.4, 1.1], [1.2, -5.2, 0.8], [2.3, -4, 0.6]])), w * 0.7);
   if (o.whip) shape(p, 5, T.BARK_D, at(tube([[3.6, -10.2, 0.4], [4.6, -13, 0.26], [7, -13.4, 0.2], [8.4, -11.4, 0.14], [10, -11.6, 0.06]], 2)), 0);
+  if (o.edge !== undefined) { line(p, 5, o.edge, at([[-2.2, -6.2], [-1.2, -8.1], [0.6, -8.3]]), w * 1.3); line(p, 5, o.edge, at([[0.5, -9.4], [1.5, -10.4], [2.6, -9.6]]), w * 1.2); }
+  if (o.torch) { shape(p, 6, T.BARK, at(tube([[2.2, -4, 0.4], [3.6, -11.4, 0.5]], 0)), w * 0.3); p.add(6, T.GLOW, at(oval(3.7, -12.6, 4.6, 4.2, 12)), TORCH_FX); p.add(7, T.LAVA, at(chaikin([[2.8, -11.2], [2.9, -13], [3.8, -15.4], [4.6, -12.8], [4.4, -11.2]], 1))); p.add(8, T.LAVA_H, at([[3.3, -11.4], [3.7, -13.6], [4.1, -11.4]])); }
 }
 
 /** Mensch des Südens in langem Gewand mit Kopftuch. o: robe, scarf, pose ("stand" | "reach" | "sit"), spear */

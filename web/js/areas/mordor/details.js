@@ -3,6 +3,7 @@
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { MAT, domeRing, line, oval, rect, rubble, shape, soil, tufts } from "../../hires_kit.js";
 import { pileVillage } from "./doerfer.js";
+import { blueStaves, corsairYard, freeFields, morgulFlowers, oldHelm, spiderLarder, starPool, trackers, variagCamp, wineRafts } from "./funde.js";
 import { armyOfTheWest, blackTomb, eastDwarfHall, forges, grainQuay, milestone, orcColumn, trickle, wagonFort, wildOliphaunts } from "./szenen.js";
 import { aurochs, camel, dust, orc, ox, placed, prints, ruts, southron, thrall, tube, turned } from "./wesen.js";
 
@@ -382,21 +383,21 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 3", draw: castOffGear,
   },
   {
-    id: "mordor-schlackenhuegel", x: 4272, y: 1652, stage: 1, scale: 0.95, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
+    id: "mordor-schlackenhuegel", x: 4266, y: 1675, stage: 1, scale: 0.88, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
     name_de: "Heer des Westens auf den Schlackenhügeln", name_en: "Host of the West on the slag-hills",
     text_de: "Knapp sechstausend stehen auf zwei Hügeln aus Schlacke und Schutt, ringsum ein Vielfaches an Feinden. Sie können hier nicht siegen. Sie sollen das Auge festhalten, solange zwei Hobbits den Berg hinaufsteigen.",
     text_en: "Fewer than six thousand stand on two hills of slag and rubble, with many times their number around them. They cannot win here. They are to hold the Eye's gaze while two hobbits climb the Mountain.",
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 10", draw: armyOfTheWest,
   },
   {
-    id: "mordor-rinnsal", x: 4253, y: 1784, stage: 3, scale: 0.72, up: 10.5, down: 4.5, half: 8, clear: true, days: [176, 180],
+    id: "mordor-rinnsal", x: 4253, y: 1784, stage: 3, scale: 0.72, up: 12, down: 4.5, half: 9, clear: true, days: [176, 180],
     name_de: "Rinnsal im Morgai", name_en: "Trickle in the Morgai",
     text_de: "Bitter und ölig, aber Wasser: Unter den Felsen des Morgai trinken Frodo und Sam zum ersten Mal in Mordor aus einem Bach. Danach führt ihr Weg nach Norden, wo unter Durthang Orks auf der Straße marschieren.",
     text_en: "Bitter and oily, but water: under the rocks of the Morgai, Frodo and Sam drink from a stream for the first time in Mordor. From here they go north, where orcs march on the road below Durthang.",
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2", draw: trickle,
   },
   {
-    id: "mordor-marschkolonne", x: 4276, y: 1758, stage: 3, scale: 0.8, up: 9, down: 5.5, half: 19.5, clear: true, days: [179, 183], on: "any",
+    id: "mordor-marschkolonne", x: 4278, y: 1757, stage: 3, scale: 0.85, up: 9.5, down: 6, half: 21, clear: true, days: [179, 183], on: "any",
     name_de: "Zwei zu kleine Orks", name_en: "Two orcs too small",
     text_de: "Eine Kolonne aus Durthang drängt durch die Isenmünde. In der Mitte laufen zwei, denen Helm und Schild zu groß sind. Der Treiber hält sie für Drückeberger. Erst im Gedränge am Tor kommen Frodo und Sam frei und wenden sich zum Berg.",
     text_en: "A column from Durthang pushes through the Isenmouthe. In its midst run two whose helms and shields are too large. The driver takes them for shirkers. Only in the crush at the gate do Frodo and Sam slip away and turn to the Mountain.",
@@ -450,6 +451,76 @@ export const DETAILS = [
     text_de: "Vier der sieben Zwergenvölker erwachten weit im Osten, paarweise an zwei Orten. Im Westen kennt man kaum ihre Namen. Ihre Tore stehen offen für Händler, und die Wächter aus Stein tragen andere Bärte als die von Khazad-dûm.",
     text_en: "Four of the seven kindreds of the Dwarves awoke far in the East, in pairs at two places. In the West their names are hardly known. Their gates stand open to traders, and the stone guardians wear other beards than those of Khazad-dûm.",
     canon: "buch", source: "The Peoples of Middle-earth, Kapitel Of Dwarves and Men, Halle selbst frei", draw: eastDwarfHall,
+  },
+  {
+    id: "mordor-korsarenwerft", x: 3738, y: 2685, stage: 2, scale: 0.8, up: 14, down: 6, half: 19.5, clear: true, on: "any",
+    name_de: "Werft der Korsaren", name_en: "Corsair shipyard",
+    text_de: "Am Südufer der Bucht wächst ein neuer Rumpf, zur Hälfte beplankt und schwarz geteert. Fünfzig große Schiffe und viele kleine fahren im Frühjahr gegen Gondors Küsten. Zurück kommt kaum eines unter eigener Flagge.",
+    text_en: "On the south shore of the bay a new hull is growing, half planked and black with tar. Fifty great ships and many small ones sail against Gondor's coasts in spring. Hardly one returns under its own flag.",
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 9, und Anhang A. Der Platz der Werft ist frei gewählt", draw: corsairYard,
+  },
+  {
+    id: "mordor-variags", x: 4924, y: 2332, stage: 2, scale: 0.8, up: 16, down: 7, half: 21, clear: true, days: [140, 172],
+    name_de: "Lager der Variags von Khand", name_en: "Camp of the Variags of Khand",
+    text_de: "Von ihnen ist kaum mehr bekannt als ihr Name und ihr Ziel: das Feld vor Minas Tirith. Hier rasten sie auf dem Weg nach Westen. Wer nach der Schlacht an diese Stelle kommt, findet nur noch leeren Boden.",
+    text_en: "Little is known of them beyond their name and their goal: the field before Minas Tirith. Here they rest on the way west. Whoever comes to this place after the battle finds only empty ground.",
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 6. Lagerplatz und Aussehen frei ergänzt", draw: variagCamp,
+  },
+  {
+    id: "mordor-weinfloesse", x: 4862, y: 1310, stage: 2, scale: 1, up: 11, down: 6.5, half: 15, clear: true, on: "water",
+    name_de: "Weinflöße vor Dorwinion", name_en: "Wine rafts off Dorwinion",
+    text_de: "Der Wein aus Dorwinion ist so stark, dass er selbst Elbenwachen schlafen legt. Voll gehen die Fässer den Fluss hinauf bis zum Waldlandreich. Leer und zu Flößen gebunden treiben sie wieder heim.",
+    text_en: "The wine of Dorwinion is strong enough to put even elven guards to sleep. Full, the barrels go up the river as far as the Woodland Realm. Empty and lashed into rafts, they drift home again.",
+    canon: "buch", source: "Der Hobbit, Kapitel 9. Die Heimfahrt bis Dorwinion ist frei ergänzt", draw: wineRafts,
+  },
+  {
+    id: "mordor-faehrte", x: 4272, y: 1776, stage: 3, scale: 0.7, up: 9, down: 3.5, half: 8.5, clear: true, days: [178, 181],
+    name_de: "Streit um eine Fährte", name_en: "Quarrel over a trail",
+    text_de: "Der kleine Schnüffler hat die Spur verloren, der Krieger gibt ihm die Schuld. Beide wissen nicht, wen sie suchen: einen Elben, einen Zwerg, etwas Schlimmeres. Zwei Hobbits liegen im Dornbusch und hören jedes Wort.",
+    text_en: "The small tracker has lost the scent, and the soldier blames him. Neither knows whom they are hunting: an Elf, a Dwarf, something worse. Two hobbits lie in the thorns and hear every word.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2", draw: trackers,
+  },
+  {
+    id: "mordor-freie-aecker", x: 4764, y: 2052, stage: 3, scale: 0.85, up: 13, down: 6.5, half: 20.5, clear: true, days: [220, 100000],
+    name_de: "Freie Äcker in Nurn", name_en: "Free fields in Nurn",
+    text_de: "Nach dem Krieg schenkte König Elessar den Knechten Mordors das Land am Núrnen-Meer. Nun wächst hier Kohl für die eigene Küche. Der Turm der Aufseher liegt am Feldrand und trägt Bohnen.",
+    text_en: "After the war King Elessar gave the slaves of Mordor the land around the Sea of Núrnen. Now cabbage grows here for their own kitchens. The overseers' tower lies at the field's edge and carries beans.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 5, Einzelheiten frei ergänzt", draw: freeFields,
+  },
+  {
+    id: "mordor-morgulblumen", x: 4211, y: 1862, stage: 4, scale: 0.75, up: 6.5, down: 5, half: 8.5, clear: true, days: [170, 100000], place: "Minas Morgul",
+    name_de: "Zertretene Morgulblumen", name_en: "Trampled Morgul flowers",
+    text_de: "Bleiche Blüten säumen das Wasser im Morgultal. Sie leuchten schwach und riechen nach Verwesung. Als das Heer auszog, marschierte es mitten hindurch. Am nächsten Abend standen die ersten wieder auf.",
+    text_en: "Pale blossoms line the water in the Morgul Vale. They glimmer faintly and smell of decay. When the host marched out, it went straight through them. By the next evening the first had risen again.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 8. Dass sie sich aufrichten, ist frei ergänzt", draw: morgulFlowers,
+  },
+  {
+    id: "mordor-kankras-beute", x: 4250, y: 1863, stage: 4, scale: 0.62, up: 9, down: 3, half: 7.5, clear: true,
+    name_de: "Kankras alte Beute", name_en: "Shelob's old prey",
+    text_de: "Kankra war lange vor Sauron hier. Sie fing Elben und Menschen, und als keine mehr kamen, nahm sie Orks. Was sie nicht fressen konnte, liegt noch da: ein geflügelter Helm, ein Schild, ein Schwert ohne Namen.",
+    text_en: "Shelob was here long before Sauron. She caught Elves and Men, and when no more came she took Orcs. What she could not eat still lies here: a winged helm, a shield, a sword without a name.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 9. Fundort und Einzelheiten frei ergänzt", draw: spiderLarder,
+  },
+  {
+    id: "mordor-stern", x: 4270, y: 1814, stage: 4, scale: 0.8, up: 4, down: 3.5, half: 6, clear: true, days: [176, 180],
+    name_de: "Ein Stern über dem Morgai", name_en: "A star above the Morgai",
+    text_de: "Für einen Augenblick reißt die Wolkendecke auf, und Sam sieht einen Stern. Hier steht er im Wasser. Der Schatten ist nur etwas Vorübergehendes, denkt Sam, und schläft zum ersten Mal seit Tagen ruhig ein.",
+    text_en: "For a moment the clouds tear open and Sam sees a star. Here it stands in the water. The Shadow is only a passing thing, Sam thinks, and for the first time in days he falls asleep without fear.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2. Das Spiegelbild im Wasser ist frei ergänzt", draw: starPool,
+  },
+  {
+    id: "mordor-helm-buendnis", x: 4312, y: 1664, stage: 4, scale: 0.8, up: 9, down: 2.5, half: 7, clear: true,
+    name_de: "Helm aus dem Letzten Bündnis", name_en: "Helm of the Last Alliance",
+    text_de: "Vor dreitausend Jahren kämpften hier Elben und Menschen Seite an Seite gegen Sauron. Die Sümpfe haben sich seither über die Gräber geschoben. Dieser Helm blieb trocken, und ein Vogel hat ihn bezogen.",
+    text_en: "Three thousand years ago Elves and Men fought here side by side against Sauron. Since then the marshes have crept over the graves. This helm stayed dry, and a bird has moved in.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 2, der Fund ist frei ergänzt", draw: oldHelm,
+  },
+  {
+    id: "mordor-zwei-staebe", x: 5560, y: 1780, stage: 4, scale: 0.85, up: 10, down: 4, half: 8.5, clear: true,
+    name_de: "Zwei Stäbe am kalten Feuer", name_en: "Two staves by a cold fire",
+    text_de: "Fünf Zauberer kamen nach Mittelerde. Zwei von ihnen trugen Blau, gingen in den Osten und kehrten nie zurück. An diesem Feuer trennten sich ihre Spuren. Wer die Stäbe stehen ließ und warum, weiß niemand.",
+    text_en: "Five wizards came to Middle-earth. Two of them wore blue, went into the East and never returned. At this fire their tracks parted. Who left the staves standing, and why, no one knows.",
+    canon: "buch", source: "Nachrichten aus Mittelerde, Teil 4, Kapitel 2. Der Rastplatz ist frei ergänzt", draw: blueStaves,
   },
 ];
 

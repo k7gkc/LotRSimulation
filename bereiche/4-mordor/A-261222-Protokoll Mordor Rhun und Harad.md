@@ -9,6 +9,7 @@ Wird während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, gegen 10:05 | 23.12.2026, 10:22 (Probe) | Plan und Probe |
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, Uhrzeit unbekannt | 23.12.2026, 11:44 | Probe nachgezogen, Umbar, Minas Morgul, Schwarzes Tor und Mûmak neu, eigene Dörfer und Orklager, Pfahlbauten |
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, nach 11:50 | 23.12.2026, 13:17 | Zweite Rückmeldung: Minas Morgul, Schwarzes Tor, Dorfmischung und Rinder nachgebessert, zehn neue Entdeckungen |
+| Claude Opus 5.6 (Claude Code) | 23.12.2026, nach 13:20 | 23.12.2026, 13:44 | Dritte Rückmeldung: Rinnsal, Heer und Marschkolonne nachgebessert, zehn weitere Entdeckungen |
 
 ## Plan
 
@@ -30,15 +31,15 @@ Der Plan darf sich nach der Rückmeldung des Nutzers ändern. Quellen der nicht 
 | Kornhafen am Núrnen-Meer | 2 | frei (die Felder nennt HdR VI 2, den Hafen nicht) | Schritt 3 |
 | Schmieden von Gorgoroth | 2 | buch, HdR VI 2 | Schritt 3 |
 | Schlackenhügel vor dem Tor | 2 | buch, HdR IV 2 | |
-| Werft der Korsaren | 2 | buch, HdR V 9 und Anhang A | |
-| Weinflöße aus Dorwinion | 2 | buch, Der Hobbit 9 | |
-| Lager der Variags von Khand (`days`) | 2 | buch, HdR V 6 | |
+| Werft der Korsaren | 2 | buch, HdR V 9 und Anhang A | Schritt 4 |
+| Weinflöße aus Dorwinion | 2 | buch, Der Hobbit 9 | Schritt 4 |
+| Lager der Variags von Khand (`days`) | 2 | buch, HdR V 6 | Schritt 4 |
 | Zwergenhalle in den Orocarni | 2 | buch, The Peoples of Middle-earth | Schritt 3 |
 | Reihe der Grabreiter in der Steppe | 2 | frei | |
 | Gestürzte Säule von Umbar | 3 | buch, HdR Anhang A | Probe |
 | Brunnen an der Haradstraße | 3 | frei | Probe |
 | Rinnsal im Morgai, wo Frodo und Sam trinken (`days`) | 3 | buch, HdR VI 2 | Schritt 3 |
-| Streit zweier Orks über die Fährte (`days`) | 3 | buch, HdR VI 2 | |
+| Streit zweier Orks über die Fährte (`days`) | 3 | buch, HdR VI 2 | Schritt 4 |
 | Marschkolonne zur Isenmünde (`days`) | 3 | buch, HdR VI 2 | Schritt 3 |
 | Meilenstein Gondors in Harondor | 3 | frei | Schritt 3 |
 | Gräberfeld der Knechte | 3 | frei | |
@@ -46,19 +47,19 @@ Der Plan darf sich nach der Rückmeldung des Nutzers ändern. Quellen der nicht 
 | ~~Rossmarkt der Ostlinge~~ | 3 | frei | gestrichen, siehe Entscheidungen |
 | Pfahlbauten am Meer von Rhûn (statt Salzbrecher) | 2 | frei | Schritt 2 |
 | Gruft der Schwarzen Númenórer | 3 | frei (das Volk nennt HdR Anhang A, die Gruft nicht) | Schritt 3 |
-| Freie Äcker in Nurn (`days`, nach dem Krieg) | 3 | buch, HdR VI 5 | |
+| Freie Äcker in Nurn (`days`, nach dem Krieg) | 3 | buch, HdR VI 5 | Schritt 4 |
 | Bogenschütze auf dem Olifantenpfad | 3 | buch, HdR IV 4 | |
 | Abgelegte Orkrüstung und Sams Pfannen (`days`) | 4 | buch, HdR VI 3 | Probe |
-| Zertretene Morgulblumen | 4 | buch, HdR IV 8 | |
+| Zertretene Morgulblumen | 4 | buch, HdR IV 8 | Schritt 4 |
 | Gollums Fischgräten | 4 | buch, HdR IV 2 | |
-| Kankras alte Beute | 4 | buch, HdR IV 9 | |
-| Zwei Stäbe am kalten Feuer (Blaue Zauberer) | 4 | buch, Nachrichten aus Mittelerde IV 2, Stelle selbst frei | |
+| Kankras alte Beute | 4 | buch, HdR IV 9 | Schritt 4 |
+| Zwei Stäbe am kalten Feuer (Blaue Zauberer) | 4 | buch, Nachrichten aus Mittelerde IV 2, Stelle selbst frei | Schritt 4 |
 | Letzter Rastplatz vor dem Berg (`days`) | 4 | buch, HdR VI 3 | |
 | Geschnitzter Olifant eines Kindes | 4 | frei | |
 | Verlorenes Schlangenbanner (`days`) | 4 | buch, HdR V 6 | |
-| Stern über den Wolken, gespiegelt im Wasserloch | 4 | buch, HdR VI 2 | |
+| Stern über den Wolken, gespiegelt im Wasserloch | 4 | buch, HdR VI 2 | Schritt 4 |
 | ~~Kerbholz eines Knechts~~ | 4 | frei | gestrichen, siehe Entscheidungen |
-| Helm aus dem Letzten Bündnis | 4 | buch, HdR IV 2 | |
+| Helm aus dem Letzten Bündnis | 4 | buch, HdR IV 2 | Schritt 4 |
 | Stille Bucht der Erwachten | 4 | buch, Silmarillion 3, Lage frei | |
 
 Streu-Elemente: Dornen des Morgai (Probe), Knochen (Schritt 2, neu gezeichnet), Schlacke und erstarrte Lava, Stoppelfelder in Nurn, Schirmbäume der Savanne, Felstürme in Khand, Steppenpferde, Kraniche und Schilf im Osten.
@@ -78,6 +79,10 @@ Lage der Probe (Daten-Pixel): Kornzug 4524/1946, Rinder 4893/1484, Flugtier 4406
 **4. Zweite Rückmeldung.** Minas Morgul eine Stufe dunkler, grüner Schatten vom Mauerfuß her, Leichenlicht in Fenstern und Fugen mit schwachem Schein auf dem Stein daneben. Schwarzes Tor mit genieteten Eisenplatten, hellen Kanten und größeren Wachfeuern. Rinder mit kräftigerer Kontur, dunklerem Bauch und Schatten. Dörfer: zwei neue Grundrisse für Harad (Karawanen-Herberge, Taubentürme) und einer für Rhûn (Grubenhäuser), dazu wählt ein Schachbrett nach Lage statt der reine Zufall. In einer Simulation sank der Wert für gleiche Nachbarn in Harad von 70 auf 36, in Rhûn von 13 auf 5, in Nurn von 13 auf 4, bei den Orklagern von 31 auf 19.
 
 Danach zehn Entdeckungen in der neuen Datei `szenen.js`, mit vier neuen Figuren in `wesen.js` (Krieger des Westens, Hobbit, Zwerg, Mûmak ohne Geschirr). Lage (Daten-Pixel): Schlackenhügel 4272/1652 (Tag 184 bis 186), Rinnsal 4253/1784 (176 bis 180), Marschkolonne 4276/1758 (179 bis 183), Schmieden 4492/1811, Kornhafen 4591/1999, Meilenstein 4070/2305, Gruft 3930/2652, wilde Mûmakil 4800/3560, Wagenburg 5200/1560, Zwergenhalle 5850/1249. Rinnsal und Marschkolonne sind die ersten Stationen von Frodos und Sams Weg, ihre Texte weisen auf die nächste Station.
+
+**5. Dritte Rückmeldung.** Rinnsal: Fels aus demselben Baustein wie die Mordor-Berge daneben, Wasser hell. Heer: von 4272/1652 auf 4266/1675 gerückt, zwischen Sümpfen und Bergen, Hügel, Reihen und Speere heller. Marschkolonne: Sie wurde bei 8× an Tag 179,5 gezeichnet, war aber fast so dunkel wie der Boden. Jetzt mit heller Staubfahne, zwei Fackeln, hellen Kanten und rotem Banner. Frodo und Sam laufen mit Abstand am vorderen Rand.
+
+Danach zehn Entdeckungen in der neuen Datei `funde.js`. Lage (Daten-Pixel): Werft 3738/2685, Variags 4924/2332 (Tag 140 bis 172), Weinflöße 4862/1310, Fährte 4272/1776 (178 bis 181), freie Äcker 4764/2052 (ab 220), Morgulblumen 4211/1862 (ab 170), Kankras Beute 4250/1863, Stern 4270/1814 (176 bis 180), Helm 4312/1664, zwei Stäbe 5560/1780.
 
 ## Entscheidungen
 
@@ -102,6 +107,9 @@ Danach zehn Entdeckungen in der neuen Datei `szenen.js`, mit vier neuen Figuren 
 | Rossmarkt und Kerbholz gestrichen | Sonst wären es zehn freie Entdeckungen, erlaubt sind acht. Zwei belegte müssen dafür noch gefunden werden | Kornhafen streichen: der erklärt aber, wohin die Ernte geht |
 | Frodo und Sam als kleinste Figuren der Marschkolonne, in einer Lücke | Der Blick findet sie, ohne dass ein Pfeil nötig ist | Beide am Rand: dann liest man nur eine Kolonne |
 | Zwergenhalle am Fuß der Orocarni statt frei in der Steppe | Ein Tor braucht einen Berg | Erste Stelle 5600/1400, lag in der Ebene |
+| Weinflöße aus leeren Fässern | Das Buch kennt leere Fässer, die flussab treiben. Die Fahrt bis Dorwinion ist als frei ergänzt vermerkt | Weinschiffe: sähen aus wie jedes andere Schiff |
+| Lager der Variags nur vor der Schlacht | Danach ist der Platz leer, der Text sagt es | Dauerhaftes Lager: davon hat Khand schon Dörfer |
+| Kankras Beute am Osthang unter Cirith Ungol | Am Pass selbst ist kein Platz, dort liegen Treppe, Netz und Turm der Karte | Direkt an der Treppe: war unter Minas Morgul verschwunden |
 
 ## Fehlschläge und Korrekturen
 
@@ -124,40 +132,45 @@ Danach zehn Entdeckungen in der neuen Datei `szenen.js`, mit vier neuen Figuren 
 - **Marschkolonne und Heer:** gingen im dunklen Boden und nachts unter. Aschestreifen unter der Kolonne, heller Saum an den Bannern.
 - **Kornhafen:** Das erste Boot lag halb auf dem Ufer, verschoben.
 - **Morgul:** Der grüne Schatten hatte erst eine harte senkrechte Kante, das Licht in den Fugen sah aus wie Blitze.
+- **Schnüffler:** sah auf allen vieren wie ein Bär aus. Jetzt hockt er, mit der Hand am Boden und dem Bogen auf dem Rücken.
+- **Morgulblumen:** erst einzelne große Blüten wie Aufkleber, dann so klein, dass bei 10× nur der Pfad blieb. Jetzt Büschel aus Kelchen. Die erste Stelle lag außerdem im Bereich Gondor.
+- **Helm:** sah aus wie eine Hütte mit Tür. Jetzt Augenschlitze und Nasensteg.
+- **Kankras Beute:** Ein Totenschädel mit Gesicht wirkte niedlich, ersetzt durch Rippen. Der Fels war zu hell.
+- **Stäbe:** Ein Kristall an der Spitze war Allerwelts-Fantasy, jetzt ein Knauf aus Wurzelholz.
 
 ## Prüfung
 
-Stand nach Schritt 3 (zweite Rückmeldung und zehn Entdeckungen).
+Stand nach Schritt 4 (dritte Rückmeldung und zehn weitere Entdeckungen).
 
 | Prüfung | Ergebnis |
 |---|---|
 | Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
 | `tools/bereiche.py pruefen mordor` | 0 Probleme |
-| `tools/pruefen.py` | 5 von 5 bestanden (prüft die Pygame-Version) |
-| Auf der Karte bei 10× in Papier, Farbe und Nacht | alle zehn neuen Entdeckungen, Minas Morgul, Schwarzes Tor, Rinder und Kornzug |
-| Dörfer um Umbar | bei 5× in Papier, Farbe und Nacht. Die übrigen Dörfer wurden nicht einzeln durchgesehen |
-| Anklicken | alle zehn neuen öffnen ihre Info-Karte. Das Heer ist an Tag 150 nicht da, an Tag 185 da. Die acht älteren wurden in diesem Schritt nicht erneut angeklickt |
-| Browser-Konsole | nur abgebrochene Anfragen beim schnellen Springen |
+| `tools/pruefen.py` | Im letzten Lauf 5 von 5. Zwei Läufe davor scheiterten an der Zeitmessung der Pygame-Version, einer davon mit 9,24 ms (Ziel unter 9,0) bei hoher Rechnerlast, danach 8,95 ms. Dieser Schritt ändert keine Pygame-Dateien |
+| Auf der Karte bei 10× in Papier, Farbe und Nacht | die zehn neuen, dazu Rinnsal und Heer |
+| Marschkolonne bei 8× | an den Tagen 179,1 bis 182,9 da, an Tag 178,5 und 183,5 nicht. Im Bild an 179,1, 179,5 und 182,9 (Farbe), 180,5 (Papier) und 181,5 (Nacht) |
+| Anklicken | die zehn neuen, die drei nachgebesserten und die acht ältesten öffnen ihre Info-Karte. Lager der Variags an Tag 180 und Äcker an Tag 100 sind nicht da. Die sieben übrigen aus Schritt 3 wurden nicht erneut angeklickt |
 | Nicht geprüft | andere Browser, Handy, Zoomen als Bewegung |
 
 ## Selbstbewertung
 
-Vorläufig, nach Schritt 3.
+Vorläufig, nach Schritt 4.
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
 | Zeichnung | 4 | Umbar, Mûmakil, Wagenburg und Schmieden tragen im Umriss, Heer und Marschkolonne sind kleinteilig |
 | Einbindung in die Karte | 4 | Dörfer passen zu Maßstab und Farbe, einzelne liegen auf Bächen, der Kornzug folgt keiner Straße |
 | Tolkien-Treue | 4 | Benannte Orte nach dem Buch, die Dörfer sind eigene Entwürfe nach dem Leitfaden |
-| Entdeckerfreude | 3 | Verstecktes fehlt noch |
+| Entdeckerfreude | 4 | Sechs versteckte Funde, vier Szenen hängen an Tagen der Reise |
 | Sauberkeit im Code | 4 | Bauteile, Dörfer und Figuren getrennt, viele Einzelzahlen in den Zeichnungen |
 
-- Beste drei: Schmieden von Gorgoroth, Wagenburg der Ostlinge, Horst der Flugtiere
-- Schwächste drei und warum: Marschkolonne (dunkle Figuren auf dunklem Boden, Frodo und Sam erst bei starkem Zoom zu erkennen). Rinnsal (der Fels ist gut zu sehen, das Wasser in Papier und Nacht kaum). Heer des Westens (nachts bleiben vor allem die Banner, die einzelnen Krieger verschwinden).
+- Beste drei: Werft der Korsaren, Schmieden von Gorgoroth, Wagenburg der Ostlinge
+- Schwächste drei und warum: Morgulblumen (bei 10× nur ein heller Streifen, man erkennt sie erst am Ort). Freie Äcker (in Papier heben sich die beiden Felder kaum voneinander ab). Zwei Stäbe (stehen allein auf weiter Fläche und sind leicht zu übersehen).
+- Kleine Funde der Stufe 4 sind größer gezeichnet als in Wirklichkeit, weil der Zoom bei 10× endet.
 - Figuren in Mûmakil, Schmieden und Kornhafen sind größer als im wahren Maßstab.
 - Dörfer: Um Umbar gibt es weiter ähnliche Bilder, weil die Karte sie teilt. Im tiefen Süden verdecken Bäume manche Hütten.
 - Säule von Umbar: Die Kuppe ist weiter flach.
-- Noch offen aus der Pflicht: 22 weitere Entdeckungen, 6 Streu-Elemente. Gebaut sind fünf freie, im Plan stehen noch drei, erlaubt sind acht. Für zwei gestrichene fehlt noch belegter Ersatz.
+- Noch offen aus der Pflicht: 12 weitere Entdeckungen, 6 Streu-Elemente. Gebaut sind fünf freie, im Plan stehen noch drei, erlaubt sind acht. Für zwei gestrichene fehlt noch belegter Ersatz.
 
 ## Wünsche an das Gemeinsame
 

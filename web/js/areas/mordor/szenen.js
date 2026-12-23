@@ -13,7 +13,7 @@ const GLUT = [0.5, 0.3].map((a) => fx({ soft: true, a })), HALB = fx({ a: 0.5 })
 
 // ---------------------------------------------------------------------------------------------- Tor und Gorgoroth
 /** Banner auf hoher Stange, das Tuch weht nach rechts. mark(at, l) malt das Zeichen in Tuchkoordinaten 0 bis 1. */
-function banner(p, x, y, h, w, tone, mark) {
+export function banner(p, x, y, h, w, tone, mark) {
   const at = (pts) => pts.map(([a, b]) => [x + a * w, y - h + b * w * 0.72 + Math.sin(a * 5) * w * 0.07]);
   p.group(); line(p, 0, T.BARK_D, [[x, y], [x, y - h - 0.7]], 0.26, 0.2); p.add(0, T.STONE_L, [[x - 0.22, y - h - 0.6], [x, y - h - 1.7], [x + 0.22, y - h - 0.6]]);
   shape(p, 1, tone, at([[0, 0], [0.25, 0], [0.5, 0], [0.75, 0], [1, 0], [0.93, 0.5], [1, 1], [0.75, 1], [0.5, 1], [0.25, 1], [0, 1]]), 0.16); p.add(3, T.SHADOW, at([[0.5, 0], [0.72, 0], [0.66, 1], [0.46, 1]]));
@@ -25,21 +25,22 @@ function horde(p, x, y, w, rows) {
   p.group();
   for (let r = 0; r < rows; r++) for (let i = 0; i < w; i++) {
     const u = x + (i - w / 2) * 0.86 + (r % 2) * 0.4 + between(p, -0.15, 0.15), v = y + r * 0.8 + between(p, -0.12, 0.12), l = r * 3;
-    if (p.rng() < 0.6) line(p, l, T.ROCK_D, [[u + 0.3, v], [u + 0.36 + between(p, -0.1, 0.1), v - 3.2 - p.rng()]], 0.11, 0.07);
-    p.add(l, T.INK, [[u - 0.42, v + 0.2], [u - 0.44, v - 1.1], [u - 0.16, v - 1.9], [u + 0.2, v - 1.9], [u + 0.46, v - 1.1], [u + 0.42, v + 0.2]]); p.add(l + 1, r === rows - 1 ? T.ROCK_D : T.MORD_M, [[u - 0.3, v], [u - 0.32, v - 1], [u - 0.1, v - 1.7], [u + 0.1, v - 1.6], [u, v]]);
+    if (p.rng() < 0.6) line(p, l, T.STONE, [[u + 0.3, v], [u + 0.36 + between(p, -0.1, 0.1), v - 3.2 - p.rng()]], 0.13, 0.09);
+    p.add(l, T.INK, [[u - 0.42, v + 0.2], [u - 0.44, v - 1.1], [u - 0.16, v - 1.9], [u + 0.2, v - 1.9], [u + 0.46, v - 1.1], [u + 0.42, v + 0.2]]); p.add(l + 1, r === rows - 1 ? T.STONE : T.ROCK_D, [[u - 0.3, v], [u - 0.32, v - 1], [u - 0.1, v - 1.7], [u + 0.1, v - 1.6], [u, v]]);
     if (r === rows - 1 && i % 3 === 0) p.add(l + 2, i % 2 ? T.ROOF_RD : T.STONE, oval(u, v - 0.6, 0.42, 0.48, 8));
   }
 }
 function slagHill(p, x, y, w, h) {
   p.group(); p.add(0, T.SHADOW, oval(x + 2, y + 0.2, w * 0.58, 1.3, 14));
-  shape(p, 1, T.ROCK_D, [[x - w * 0.52, y + 0.4], [x - w * 0.42, y - h * 0.42], [x - w * 0.3, y - h * 0.52], [x - w * 0.22, y - h * 0.9], [x - w * 0.05, y - h], [x + w * 0.16, y - h * 0.97], [x + w * 0.26, y - h * 0.7], [x + w * 0.36, y - h * 0.6], [x + w * 0.46, y - h * 0.24], [x + w * 0.54, y + 0.4], [x + w * 0.2, y + 1.2], [x - w * 0.24, y + 1.1]], 0.3);
-  p.add(3, T.MORD_M, [[x + w * 0.04, y + 1], [x + w * 0.1, y - h * 0.6], [x + w * 0.16, y - h * 0.96], [x + w * 0.26, y - h * 0.7], [x + w * 0.36, y - h * 0.6], [x + w * 0.46, y - h * 0.24], [x + w * 0.54, y + 0.4], [x + w * 0.2, y + 1.2]]);
-  p.add(3, T.STONE, [[x - w * 0.4, y - h * 0.4], [x - w * 0.29, y - h * 0.5], [x - w * 0.21, y - h * 0.87], [x - w * 0.12, y - h * 0.5], [x - w * 0.24, y - h * 0.2]]);
+  shape(p, 1, T.STONE, [[x - w * 0.52, y + 0.4], [x - w * 0.42, y - h * 0.42], [x - w * 0.3, y - h * 0.52], [x - w * 0.22, y - h * 0.9], [x - w * 0.05, y - h], [x + w * 0.16, y - h * 0.97], [x + w * 0.26, y - h * 0.7], [x + w * 0.36, y - h * 0.6], [x + w * 0.46, y - h * 0.24], [x + w * 0.54, y + 0.4], [x + w * 0.2, y + 1.2], [x - w * 0.24, y + 1.1]], 0.3);
+  p.add(3, T.ROCK_D, [[x + w * 0.04, y + 1], [x + w * 0.1, y - h * 0.6], [x + w * 0.16, y - h * 0.96], [x + w * 0.26, y - h * 0.7], [x + w * 0.36, y - h * 0.6], [x + w * 0.46, y - h * 0.24], [x + w * 0.54, y + 0.4], [x + w * 0.2, y + 1.2]]);
+  p.add(3, T.STONE_L, [[x - w * 0.4, y - h * 0.4], [x - w * 0.29, y - h * 0.5], [x - w * 0.21, y - h * 0.87], [x - w * 0.12, y - h * 0.5], [x - w * 0.24, y - h * 0.2]]);
   for (const [a, b, c] of [[-0.3, 0.3, 0.1], [-0.02, 0.62, 0.3], [0.2, 0.4, 0.05]]) line(p, 4, T.INK, [[x + a * w, y - h * b], [x + (a + 0.05) * w, y - h * c]], 0.2, 0.05);
+  line(p, 5, T.STONE_L, [[x - w * 0.22, y - h * 0.9], [x - w * 0.05, y - h], [x + w * 0.16, y - h * 0.97], [x + w * 0.26, y - h * 0.7]], 0.3, 0.16); // Kante im Licht
 }
 /** Heer des Westens auf den Schlackenhügeln, ringsum der Feind. */
 export function armyOfTheWest(p) {
-  soil(p, 0, 1, 21, 5, T.MORD_M); dust(p, -15, -3.4, 6, 2.4, T.ASH); dust(p, 15, -3.6, 6, 2.6, T.ASH);
+  soil(p, 0, 1, 21, 5, T.EARTH); dust(p, -15, -3.4, 6, 2.4, T.STONE); dust(p, 15, -3.6, 6, 2.6, T.STONE);
   horde(p, -15, -4.6, 8, 3); horde(p, 15.4, -4.8, 8, 3); horde(p, 0, -6, 7, 2);
   slagHill(p, -8.4, 1.4, 14, 6.4); slagHill(p, 8.8, 0.6, 13, 5.4);
   const top = (x) => (x < 0 ? -4.9 + Math.abs(x + 8.8) * 0.32 : -4.7 + Math.abs(x - 8.6) * 0.34);
@@ -48,7 +49,7 @@ export function armyOfTheWest(p) {
   banner(p, 10.6, -3.6, 9.4, 5.2, T.LEAF_D, (at, l) => p.add(l, T.WHITE, at([[0.14, 0.72], [0.2, 0.46], [0.36, 0.42], [0.54, 0.42], [0.62, 0.2], [0.76, 0.18], [0.84, 0.34], [0.72, 0.36], [0.68, 0.54], [0.84, 0.7], [0.76, 0.76], [0.6, 0.62], [0.38, 0.6], [0.28, 0.82], [0.2, 0.82], [0.28, 0.58]])));
   banner(p, 5.4, -3.4, 8, 4.4, T.ROOF_B, (at, l) => p.add(l, T.WHITE, at(chaikin([[0.16, 0.6], [0.36, 0.74], [0.7, 0.72], [0.84, 0.46], [0.6, 0.54], [0.4, 0.52], [0.36, 0.3], [0.24, 0.22], [0.16, 0.32], [0.28, 0.36], [0.3, 0.5]], 1))));
   scene([...[-12.4, -10.8, -7.4, -5.8].map((x, i) => [top(x), () => soldier(p, x, top(x) + 0.5, 0.25, i < 2 ? -1 : 1, { spear: i % 2 === 0, sword: i % 2 === 1, shield: T.TOWER_D })]), ...[4, 7, 8.8, 12.2].map((x, i) => [top(x), () => soldier(p, x, top(x) + 0.5, 0.25, i < 2 ? -1 : 1, { spear: i % 2 === 1, coat: i > 1 ? T.LEAF_D : T.ROOF_BD, shield: i > 1 ? T.LEAF_D : T.ROOF_B })])]);
-  scene([...Array.from({ length: 9 }, (_, i) => { const x = -14 + i * 1.5, y = 1.9 + Math.sin(i * 0.4) * 1; return [y, () => soldier(p, x, y, 0.24, i < 5 ? -1 : 1, { spear: true, shield: i % 3 === 1 ? T.STONE : T.TOWER_D, coat: i % 2 ? T.TOWER_M : T.ROCK_D })]; }), ...Array.from({ length: 8 }, (_, i) => { const x = 3.6 + i * 1.5, y = 2.2 - Math.sin(i * 0.5) * 0.8; return [y, () => soldier(p, x, y, 0.24, i < 3 ? -1 : 1, { spear: true, shield: i % 2 ? T.LEAF_D : T.THATCH_D, coat: i % 2 ? T.EARTH : T.LEAF_D })]; })]);
+  scene([...Array.from({ length: 9 }, (_, i) => { const x = -14 + i * 1.5, y = 1.9 + Math.sin(i * 0.4) * 1; return [y, () => soldier(p, x, y, 0.24, i < 5 ? -1 : 1, { spear: true, shield: i % 3 === 1 ? T.STONE_L : T.TOWER_D, coat: i % 2 ? T.ASH : T.ROOF_BD })]; }), ...Array.from({ length: 8 }, (_, i) => { const x = 3.6 + i * 1.5, y = 2.2 - Math.sin(i * 0.5) * 0.8; return [y, () => soldier(p, x, y, 0.24, i < 3 ? -1 : 1, { spear: true, shield: i % 2 ? T.LEAF_D : T.THATCH_D, coat: i % 2 ? T.EARTH : T.LEAF_D })]; })]);
   p.group(); p.add(0, T.WHITE, chaikin([[-9.2, -4], [-9.1, -6], [-8.6, -6.7], [-8.1, -6], [-7.9, -4]], 1)); p.add(1, T.STONE_L, [[-8.5, -4], [-8.4, -6.2], [-8.1, -6], [-7.9, -4]]); p.add(1, T.BARK_L, oval(-8.45, -6.1, 0.24, 0.26, 7)); line(p, 1, T.BARK_L, [[-7.7, -4], [-7.6, -7]], 0.14); // einer in Weiß
   horde(p, -12, 5.6, 9, 2); horde(p, 11.4, 5.9, 9, 2);
 }
@@ -56,14 +57,11 @@ export function armyOfTheWest(p) {
 /** Rinnsal im Morgai: zwei Durstige unter der Felswand. */
 export function trickle(p) {
   soil(p, 0, 1, 7.6, 2.2, T.ROCK_D);
-  p.group();
-  const wall = [[-7.2, 0.9], [-7, -2.4], [-5.8, -3.4], [-5.4, -6.4], [-3.8, -7.2], [-3, -9.6], [-1.2, -10.2], [0.4, -8.8], [1.6, -9.4], [3.2, -7.4], [4, -5], [5.6, -4], [6.4, -1.4], [7.4, 0.2], [4, 0.9], [0.6, 0.2], [-3, 0.7]];
-  shape(p, 0, T.ROCK_D, wall, 0.32); p.add(2, T.MORD_M, [[0.2, 0.3], [0.5, -4], [-0.2, -6.6], [0.4, -8.8], [1.6, -9.4], [3.2, -7.4], [4, -5], [5.6, -4], [6.4, -1.4], [7.4, 0.2], [4, 0.9]]);
-  p.add(3, T.STONE, [[-6.8, -2.4], [-5.6, -3.2], [-5.2, -6.2], [-3.7, -6.9], [-4.2, -3.4], [-5, -0.6]]); p.add(3, T.STONE, [[-2.8, -9.4], [-1.3, -9.9], [-1.2, -6.4], [-2.4, -5.4]]); p.add(3, T.MORD_D, [[-1, -9.6], [0, -7], [-0.5, -4.6], [0.4, -2], [0.2, 0.2], [-0.7, 0.3], [-0.9, -3], [-1.3, -5]]);
-  for (const c of [[[-4.4, -5.8], [-3.6, -3.2], [-4, -0.6]], [[2.4, -7], [2, -4], [2.8, -1.2]], [[4.6, -3.8], [4.4, -1.2]]]) line(p, 4, T.INK, c, 0.2, 0.05);
-  line(p, 5, T.WATER, [[-0.6, -7.6], [-0.3, -5.8], [-0.7, -4], [-0.1, -2], [-0.3, 0.4]], 0.16, 0.3); line(p, 6, T.WATER_L, [[-0.35, -5.8], [-0.75, -4], [-0.15, -2], [-0.35, 0.2]], 0.06, 0.14);
-  p.group(); p.add(0, T.TOWER_D, chaikin([[-2, 1.1], [-1.2, 0.4], [0.6, 0.3], [1.7, 0.9], [1.2, 1.6], [-0.8, 1.8]], 2)); p.add(1, T.WATER, chaikin([[-1.6, 1.1], [-0.9, 0.6], [0.5, 0.5], [1.3, 0.9], [0.9, 1.4], [-0.6, 1.5]], 2), HALB); p.add(2, T.WATER_L, chaikin([[-0.8, 0.9], [0, 0.7], [0.7, 0.8], [0, 1]], 1)); // ölige Lache
-  line(p, 2, T.WATER, [[1.4, 1.2], [2.2, 1.7], [2.9, 1.7]], 0.14, 0.03, HALB); // versickert nach drei Schritten
+  crag(p, -4.2, 0.8, 4.4, 8.6, "mordor"); crag(p, 4.6, 0.8, 4.2, 7.6, "mordor"); crag(p, 0.6, 0.4, 3.6, 11, "mordor"); // derselbe Fels wie die Berge daneben
+  p.group(); p.add(0, T.INK, [[-1.4, 0.6], [-1.5, -3], [-0.9, -6.4], [-0.2, -8], [0.3, -6], [0.1, -3.4], [0.7, 0.6]]); // Kluft
+  line(p, 1, T.WATER_L, [[-0.4, -7.2], [-0.2, -5.6], [-0.7, -3.8], [-0.1, -1.8], [-0.3, 0.6]], 0.3, 0.6); line(p, 2, T.FOAM, [[-0.4, -7], [-0.2, -5.6], [-0.7, -3.8], [-0.1, -1.8], [-0.3, 0.5]], 0.12, 0.28);
+  p.group(); p.add(0, T.TOWER_D, chaikin([[-2, 1.1], [-1.2, 0.4], [0.6, 0.3], [1.7, 0.9], [1.2, 1.6], [-0.8, 1.8]], 2)); p.add(1, T.WATER_L, chaikin([[-1.7, 1.1], [-0.9, 0.55], [0.5, 0.45], [1.4, 0.9], [1, 1.45], [-0.6, 1.6]], 2)); p.add(2, T.FOAM, chaikin([[-0.9, 0.9], [0, 0.6], [0.8, 0.8], [0, 1.05]], 1)); // ölige Lache
+  line(p, 2, T.WATER_L, [[1.3, 1.2], [2.2, 1.8], [3, 1.8]], 0.24, 0.05); // versickert nach drei Schritten
   for (const [x, y, s] of [[-6.6, 1.2, 1], [5.6, 1.1, -1]]) { p.group(); for (let i = 0; i < 6; i++) { const a = 0.3 + i * 0.42, r = 1.8 + p.rng() * 1.2; line(p, 0, i % 2 ? T.BARK_D : T.TOWER_M, chaikin([[x, y], [x + Math.cos(a) * r * 0.5, y - Math.sin(a) * r * 0.8], [x + Math.cos(a) * r * 1.3 + s * 0.4, y - Math.sin(a) * r * 0.6]], 1, false), 0.2, 0.05); } }
   prints(p, [[-7.4, 3.2], [-5, 2.7], [-3, 1.9]], 0.7, 0.2, T.INK); prints(p, [[-7, 3.9], [-4, 3.4], [3, 2.9], [7.6, 3.6]], 0.7, 0.2, T.INK);
   halfling(p, -3, 1.9, 0.4, 1, { pose: "drink", cloak: T.STONE, hair: T.BARK_D }); halfling(p, 3.6, 2.6, 0.38, -1, { cloak: T.STONE_L, hair: T.THATCH_D });
@@ -72,15 +70,16 @@ export function trickle(p) {
 
 /** Marschkolonne nach Udûn. Zwei in der Reihe sind zu klein. */
 export function orcColumn(p) {
-  soil(p, 0, 1.2, 17, 3.2, T.ASH); // hebt die dunklen Leiber vom Boden ab
-  ruts(p, [[-17, 1.8], [-6, 1.4], [6, 2], [17, 0.8]], 2, 0.3, T.INK); dust(p, -10, 0.2, 7, 1.3, T.ASH); dust(p, 4, 0.4, 8, 1.2, T.ASH);
+  const licht = { coat: T.EARTH, edge: T.STONE_L };
+  soil(p, 0, 1.2, 18, 3.4, T.EARTH); ruts(p, [[-18, 1.8], [-6, 1.4], [6, 2], [18, 0.8]], 2, 0.3, T.BARK_D);
+  for (const [x, y, a, b] of [[-15, -1.8, 5, 2.6], [-8, -2.2, 6, 2.4], [0, -2, 6, 2], [7, -1.6, 5, 1.6]]) dust(p, x, y, a, b, T.STONE_L); // helle Staubfahne, zieht nach hinten
   const row = [];
-  for (let i = 0; i < 9; i++) { const x = 13.4 - i * 3, y = Math.sin(i * 0.7) * 0.4 - 0.5; if (i !== 5) row.push([y, () => orc(p, x, y, between(p, 0.3, 0.34), 1, { spear: i % 3 !== 1 })]); }
-  for (let i = 0; i < 9; i++) { const x = 12 - i * 3, y = 1.6 + Math.sin(i * 0.7) * 0.4; if (i !== 4 && i !== 5) row.push([y, () => orc(p, x, y, between(p, 0.3, 0.35), 1, { spear: i % 2 === 0 })]); }
-  row.push([1.7, () => halfling(p, 0.2, 1.9, 0.35, 1, { helm: true, cloak: T.ROCK_D })], [1.8, () => halfling(p, -2.6, 2, 0.35, 1, { helm: true, cloak: T.TOWER_M })]);
-  row.push([4, () => orc(p, -6.4, 4.4, 0.4, 1, { whip: true })]);
+  for (let i = 0; i < 9; i++) { const x = 13.4 - i * 3, y = Math.sin(i * 0.7) * 0.4 - 0.5; row.push([y, () => orc(p, x, y, between(p, 0.32, 0.36), 1, { ...licht, spear: i % 3 === 0, torch: i % 4 === 1 })]); }
+  for (let i = 0; i < 9; i++) { const x = 12 - i * 3, y = 1.6 + Math.sin(i * 0.7) * 0.4; if (i < 4 || i > 6) row.push([y, () => orc(p, x, y, between(p, 0.32, 0.37), 1, { ...licht, coat: i % 2 ? T.ROCK_D : T.EARTH, spear: i % 2 === 0 })]); }
+  row.push([4, () => halfling(p, -0.4, 4.2, 0.42, 1, { helm: true, cloak: T.STONE_L })], [4.1, () => halfling(p, -3.6, 4.4, 0.42, 1, { helm: true, cloak: T.THATCH_D })]); // am Rand, mit Abstand
+  row.push([4.6, () => orc(p, -8.8, 4.8, 0.42, 1, { ...licht, whip: true })]);
   scene(row);
-  p.group(); line(p, 0, T.BARK_D, [[14.8, 1], [14.6, -8]], 0.26, 0.2); shape(p, 1, T.TOWER_D, [[14.6, -8], [11, -7.6], [11.8, -6.4], [10.6, -5.2], [14.7, -4.8]], 0.16); p.add(3, T.ROOF_R, chaikin([[12, -6.4], [13, -7], [14, -6.4], [13, -5.8]], 1)); p.add(4, T.TOWER_D, [[12.85, -6.8], [13.15, -6.8], [13.15, -6], [12.85, -6]]);
+  p.group(); line(p, 0, T.BARK_L, [[15.4, 1], [15.2, -8]], 0.3, 0.24); shape(p, 1, T.ROOF_RD, [[15.2, -8], [11, -7.6], [11.8, -6.4], [10.6, -5.2], [15.3, -4.8]], 0.16); p.add(3, T.WHITE_D, chaikin([[11.9, -6.4], [13.2, -7.2], [14.5, -6.4], [13.2, -5.6]], 1)); p.add(4, T.TOWER_D, [[13, -7], [13.4, -7], [13.4, -5.8], [13, -5.8]]);
 }
 
 /** Esse: gemauerter Schlund mit schiefem Schlot. */
