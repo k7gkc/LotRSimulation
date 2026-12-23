@@ -3,6 +3,26 @@
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { MAT, ROOF, TAU, domeRing, fence, house, line, oval, rect, rubble, shape, tufts } from "../../hires_kit.js";
 
+/** Unregelmäßiger organischer Moosfleck (vermeidet gleichmäßige Sechsecke/Ovale). */
+function mossPatch(p, l, cx, cy, rx, ry, tone = T.MOSS) {
+  const n = 8 + Math.floor(p.rng() * 4), pts = [], rot = p.rng() * TAU;
+  for (let i = 0; i < n; i++) {
+    const a = rot + (i / n) * TAU + (p.rng() - 0.5) * 0.28;
+    const f = 0.55 + p.rng() * 0.72 + (i % 3 === 0 ? 0.16 : -0.08);
+    pts.push([cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f]);
+  }
+  p.add(l, tone, chaikin(pts, 1));
+  if (p.rng() < 0.72) {
+    const sa = p.rng() * TAU;
+    const sx = cx + Math.cos(sa) * rx * 0.92, sy = cy + Math.sin(sa) * ry * 0.85;
+    const sat = Array.from({ length: 7 }, (_, i) => {
+      const a = (i / 7) * TAU, f = 0.58 + p.rng() * 0.68;
+      return [sx + Math.cos(a) * rx * 0.35 * f, sy + Math.sin(a) * ry * 0.35 * f];
+    });
+    p.add(l, tone, chaikin(sat, 1));
+  }
+}
+
 // ---------------------------------------------------------------------------------------------- Probe: Stufe 1
 /** Zerbrochenes Schiff Arveduis im Packeis: geknickter Rumpf in Schräglage, geknickter Mast, zerfetztes Segel. */
 function forochelShipwreck(p) {
@@ -215,7 +235,7 @@ function bombadilsHouse(p) {
   house(p, 0, 0.4, 9.2, 4.3, MAT.stone, ROOF.thatch, { rh: 3.5, win: 2, door: 0, chimney: "smoke", beams: true });
   p.group();
   // Moosfleck am alten Dach & blaue Haustür
-  p.add(0, T.MOSS, oval(-2.4, -5.0, 1.4, 0.55, 7));
+  mossPatch(p, 0, -2.4, -5.0, 1.4, 0.58);
   shape(p, 1, T.ROOF_B, rect(-1.02, -2.5, 1.02, 0.4), 0.12);
   p.add(2, T.GOLD_D, oval(0.55, -1.05, 0.14, 0.14, 6));
   // Seerosen-Büschel am Wegesrand (dezenter)
@@ -249,7 +269,7 @@ function openBarrow(p) {
   shape(p, 2, T.STONE_L, [[-4.8, -4.8], [-4.2, -6.7], [4.0, -6.4], [4.9, -4.6]], 0.18);
   p.add(3, T.ROCK_D, [[0.8, -6.4], [4.0, -6.4], [4.9, -4.6], [0.6, -4.8]]);
   line(p, 3, T.INK, [[-0.8, -6.5], [-0.4, -5.4], [-0.9, -4.8]], 0.14, 0.08);
-  p.add(3, T.MOSS, oval(-3.4, -5.8, 0.9, 0.4, 6));
+  mossPatch(p, 3, -3.4, -5.8, 0.95, 0.45);
   p.add(2, T.MIST, chaikin([[-3.4, 0.8], [-1.6, -1.6], [1.4, -1.4], [3.8, 0.9], [1.0, 1.9], [-2.2, 1.6]], 2), fx({ soft: true, a: 0.45 }));
   line(p, 3, T.WHITE_D, [[0.2, 0.4], [-0.4, -2.5]], 0.28, 0.08);
   line(p, 3, T.GOLD_D, [[-0.95, -0.8], [0.65, -1.0]], 0.22, 0.18);
@@ -539,27 +559,42 @@ function gildorsCamp(p) {
 }
 
 // ---------------------------------------------------------------------------------------------- Paket B: Bree, Mückenwasser, Wetterberge, Trollhöhen, Bruchtal
-/** Die Flut an der Furt des Bruinen (Stilrunde): naturalistische Wasserrosse aus geballter Flussgischt. */
+/** Die Flut an der Furt des Bruinen: dynamische Wellenkämme, aus denen Pferdeköpfe und Mähnen hervorgehen. */
 function bruinenFlood(p) {
   p.group();
-  // Aufschäumender Flusskamm ohne harte Spielkontur
-  shape(p, 0, T.WATER, chaikin([[-13.2, 1.8], [-10.6, -2.6], [-4.8, -3.8], [1.4, -3.0], [7.8, -4.0], [12.4, -1.6], [13.4, 2.0]], 2), 0.16);
-  p.add(2, T.WATER_L, chaikin([[-11.6, 0.8], [-8.2, -2.6], [-2.2, -2.4], [5.8, -3.2], [11.2, -0.5], [10.4, 1.5], [-9.2, 1.5]], 2));
-  // Drei naturalistische Pferdeköpfe & Vorderläufe aus Gischt (ohne Punktaugen!)
-  for (const [hx, hy, s] of [[-5.6, -2.2, 0.9], [1.1, -3.1, 1.08], [7.0, -2.0, 0.88]]) {
+  // Dunkle unterschnittene Flusswoge von rechts oben nach links vorn (scharfe Wellenkämme)
+  const waveBack = chaikin([[-13.6, 2.2], [-10.8, -1.2], [-6.8, -2.6], [-2.8, -1.8], [1.4, -3.6], [6.2, -3.8], [10.6, -2.4], [13.8, -0.6], [13.6, 2.4]], 1);
+  shape(p, 0, T.WATER, waveBack, 0.14);
+  p.add(2, T.WATER_L, chaikin([[-12.2, 1.4], [-8.8, -1.6], [-4.2, -1.4], [0.6, -2.8], [5.8, -2.6], [11.4, -1.0], [11.8, 1.8], [-10.0, 1.8]], 1));
+  // Drei schlanke Wasserrosse direkt aus den schäumenden Wellenkämmen hervorbrechend (nach links)
+  const crestHorse = (hx, hy, s) => {
     const q = (dx, dy) => [hx + dx * s, hy + dy * s];
+    // Geschwungener Wellenkamm-Sockel unter Hals & Brust
+    p.add(2, T.WATER_L, chaikin([q(4.8, 2.8), q(2.4, -0.6), q(-0.8, -1.4), q(-3.4, 0.8), q(-4.4, 2.8)], 1));
+    // Schlanker Pferdekopf mit langem Nasenrücken, spitzen Ohren & gebogenem Hals (keine runden Klumpen!)
     shape(p, 3, T.WHITE, chaikin([
-      q(2.8, 2.4), q(1.9, -1.6), q(0.7, -4.6), q(-0.9, -6.4), q(-1.1, -7.5), q(-1.9, -6.2),
-      q(-3.6, -5.0), q(-4.4, -3.9), q(-3.8, -3.2), q(-2.4, -3.9), q(-1.7, -2.0),
-      q(-3.2, -0.5), q(-3.9, 1.2), q(-2.9, 1.6), q(-1.6, 0.1), q(-0.9, 2.4),
+      q(4.6, 2.5), q(3.0, -0.6), q(1.9, -2.8), q(0.6, -4.4),
+      q(-0.6, -5.6), q(-0.8, -6.7), q(-1.4, -5.6), // Ohren
+      q(-2.2, -5.2), q(-4.2, -3.7), q(-4.8, -2.9), q(-4.0, -2.4), q(-2.8, -2.9), q(-1.8, -2.4), // schlankes Maul & Ganasche
+      q(-1.6, -0.8), q(-2.6, 0.6), q(-4.0, 1.4), q(-3.4, 2.1), q(-1.9, 1.2), // ausgestreckter Gischt-Vorderlauf
+      q(-0.9, 2.5),
     ], 1), 0.14);
-    p.add(5, T.WATER_L, [q(-1.6, -4.5), q(-0.5, -5.5), q(0.8, -3.2), q(1.4, 1.6), q(-0.2, 1.8)]);
-    line(p, 5, T.FOAM, [q(0.1, -5.2), q(2.4, -5.9), q(4.2, -4.2)], 0.65 * s, 0.1 * s);
-    line(p, 5, T.FOAM, [q(0.7, -3.8), q(3.0, -4.2), q(4.5, -2.4)], 0.56 * s, 0.08 * s);
-  }
+    // Feine Wasser-Schattierung entlang Hals & Backe (gibt plastische Form statt weißer Fläche)
+    p.add(5, T.WATER_L, [q(-1.8, -4.4), q(-0.3, -4.7), q(1.6, -1.2), q(2.9, 2.2), q(0.8, 2.0), q(-0.6, -1.8)]);
+    // Gestreckte schaumweiße Mähnen- & Gischtschwaden im Sturm nach rechts wehend
+    line(p, 5, T.FOAM, [q(-0.2, -5.3), q(2.2, -6.1), q(4.4, -5.2), q(5.6, -4.0)], 0.52 * s, 0.08 * s);
+    line(p, 5, T.FOAM, [q(0.6, -4.0), q(3.2, -4.5), q(5.8, -3.2)], 0.44 * s, 0.07 * s);
+    line(p, 5, T.WHITE, [q(1.4, -2.5), q(4.1, -2.8), q(6.2, -1.4)], 0.34 * s, 0.06 * s);
+    // Scharfe Schaumspitze vorn an der Brustwelle
+    line(p, 6, T.FOAM, [q(-4.2, 1.5), q(-2.1, 0.8), q(0.4, 1.6)], 0.32 * s, 0.08 * s);
+  };
+  crestHorse(-6.2, -1.2, 0.92);
+  crestHorse(0.8, -2.3, 1.08);
+  crestHorse(7.2, -1.1, 0.88);
+  // Peitschende Gischt-Linien am Fuß der Woge
   for (let i = 0; i < 6; i++) {
-    const wx = -11 + i * 4.4, wy = 1.9 + (p.rng() - 0.5) * 0.9;
-    line(p, 6, T.FOAM, [[wx - 1.6, wy], [wx, wy - 0.28], [wx + 1.6, wy + 0.12]], 0.28, 0.06);
+    const wx = -11.4 + i * 4.5, wy = 2.0 + (p.rng() - 0.5) * 0.8;
+    line(p, 6, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.9, wy + 0.1], [wx - 0.2, wy - 0.32], [wx + 1.8, wy + 0.12]], 0.26, 0.06);
   }
 }
 
@@ -585,35 +620,12 @@ function rangerCamp(p) {
   for (const fx0 of [5.4, 5.65, 5.9]) line(p, 3, T.WHITE_D, [[fx0, -2.5], [fx0 + 0.18, -3.65]], 0.1, 0.05);
 }
 
-/** Wirtshaus-Szene Zum Tänzelnden Pony in Bree: Vordach, Laterne, Hofpferd & kleines Schild im Maßstab. */
-function ponySign(p) {
-  tufts(p, 0, 0.9, 6.2, 1.4, T.LEAF_D);
-  // Abgetretenes Hofpflaster
-  p.add(0, T.EARTH, chaikin([[-6.2, 0.9], [0, 0.4], [6.4, 0.9]], 1), fx({ soft: true, a: 0.6 }));
-  // Gedrungene Bree-Fassade mit Fachwerk, Vordach & warmem Rundbogen
-  p.group();
-  shape(p, 0, T.WHITE_D, rect(-5.2, -6.8, 3.6, 0.7), 0.16);
-  p.add(2, T.STONE, rect(1.2, -6.8, 3.6, 0.7));
-  for (const bx of [-5.0, -1.6, 3.4]) p.add(2, T.BARK_D, rect(bx - 0.14, -6.8, bx + 0.14, 0.7));
-  shape(p, 2, T.ROOF_RD, [[-5.7, -6.5], [-4.8, -8.8], [4.2, -8.6], [4.2, -6.5]], 0.18);
-  shape(p, 2, T.TOWER_D, [[-2.6, 0.7], [-2.5, -3.2], [-1.0, -4.4], [0.5, -3.2], [0.6, 0.7]], 0.12);
-  p.add(3, T.WINDOW, rect(-4.4, -4.8, -3.3, -3.6));
-  // Kleines Wirtshausschild am Ausleger (glaubwürdiger Maßstab!)
-  line(p, 3, T.INK, [[3.5, -5.8], [5.4, -5.8]], 0.16, 0.14);
-  shape(p, 4, T.GOLD_D, rect(3.9, -5.5, 5.2, -4.0), 0.12);
-  p.add(5, T.WHITE, oval(4.55, -4.75, 0.34, 0.42, 6));
-  // Fässer neben dem Tor & wartender Gast in Kapuze
-  shape(p, 4, T.BARK_L, oval(2.2, 0.2, 0.56, 0.72, 8), 0.12);
-  shape(p, 4, T.BARK, oval(3.2, 0.35, 0.52, 0.65, 8), 0.12);
-  eriadorFigure(p, -3.5, 0.75, 0.38, 1, T.BARK_D, { lean: 0.05 });
-}
-
 /** Schiefe, bemooste Torfhütte in den Mückenwassermooren. */
 function midgewaterHut(p) {
   tufts(p, 0, 0.9, 7.2, 2.0, T.MIRK_M);
   p.add(0, T.WATER, chaikin([[-6.4, 1.4], [-2.2, 1.0], [2.8, 1.7], [6.6, 1.1], [4.0, 2.3], [-4.8, 2.2]], 1), fx({ soft: true, a: 0.58 }));
   house(p, 0, 0.4, 6.4, 2.9, MAT.darkwood, ROOF.thatch, { rh: 3.0, win: 1, door: -0.25, lit: false });
-  p.add(2, T.MOSS, oval(-1.1, -3.9, 1.4, 0.5, 7));
+  mossPatch(p, 2, -1.1, -3.9, 1.4, 0.52);
   for (const rx of [-5.8, -4.7, 4.9, 5.9]) {
     line(p, 2, T.LEAF_D, [[rx, 1.4], [rx + (rx > 0 ? 0.3 : -0.3), -2.4]], 0.14, 0.06);
     p.add(3, T.BARK_D, oval(rx + (rx > 0 ? 0.25 : -0.25), -2.0, 0.24, 0.52, 6));
@@ -661,7 +673,7 @@ function weatherHillsPost(p) {
   shape(p, 0, T.STONE_L, [[-2.8, 0.9], [-2.4, -7.4], [-1.0, -8.8], [0.2, -6.9], [1.4, -8.0], [2.5, -5.4], [2.8, 0.9]], 0.18);
   p.add(2, T.ROCK_D, [[0.5, -7.2], [1.4, -8.0], [2.5, -5.4], [2.8, 0.9], [0.6, 0.9]]);
   p.add(3, T.TOWER_D, [[-0.8, 0.9], [-0.8, -2.4], [0.0, -3.2], [0.8, -2.4], [0.8, 0.9]]);
-  p.add(3, T.MOSS, oval(-2.0, -1.0, 0.65, 0.9, 6));
+  mossPatch(p, 3, -2.0, -1.0, 0.68, 0.92);
   for (let i = 0; i < 3; i++) line(p, 3, T.HATCH, [[-2.0, -1.5 - i * 1.8], [0.2, -1.5 - i * 1.8]], 0.12);
 }
 
@@ -673,7 +685,7 @@ function fornostTomb(p) {
   p.group();
   for (const s of [-1, 1]) shape(p, 0, s < 0 ? T.WHITE_D : T.STONE_L, rect(s * 3.8 - 0.72, -6.6, s * 3.8 + 0.72, 0.9), 0.16);
   shape(p, 1, T.STONE_L, [[-5.0, -6.4], [-3.8, -8.4], [3.6, -8.2], [4.9, -6.4]], 0.16);
-  p.add(2, T.MOSS, oval(-3.7, -1.2, 0.6, 0.9, 6));
+  mossPatch(p, 2, -3.7, -1.2, 0.64, 0.92);
   shape(p, 2, T.STONE_L, [[-2.0, 0.8], [-1.8, -1.6], [1.8, -1.6], [2.0, 0.8]], 0.16);
   line(p, 3, T.GOLD_D, [[-0.9, -1.0], [0.0, -1.85], [0.9, -1.0]], 0.18, 0.14);
 }
@@ -703,7 +715,7 @@ function bullroarerClub(p) {
   tufts(p, 0, 0.8, 5.2, 1.4, T.LEAF_D);
   shape(p, 1, T.STONE_L, [[-1.6, 0.5], [-1.45, -3.2], [-0.2, -4.3], [1.1, -3.0], [1.3, 0.5]], 0.16);
   p.add(3, T.ROCK_D, [[0.0, -3.9], [1.1, -3.0], [1.3, 0.5], [0.0, 0.5]]);
-  p.add(3, T.MOSS, oval(-0.8, -0.3, 0.65, 0.45, 6));
+  mossPatch(p, 3, -0.8, -0.3, 0.68, 0.48);
   // Alte verwitterte Eichenkeule tief ins Gras gesunken (nicht wie ein Symbol)
   line(p, 2, T.BARK_D, [[-3.6, 0.8], [-1.6, -0.6], [0.6, -1.2]], 0.38, 0.58);
   line(p, 3, T.BARK, [[-3.5, 0.72], [-1.6, -0.65], [0.55, -1.22]], 0.22, 0.34);
@@ -758,25 +770,38 @@ function midgewaterReeds(p, v) {
 }
 
 // ---------------------------------------------------------------------------------------------- Paket C: Lindon, Blaue Berge, Eregion, Dunland, Minhiriath, Angmar, Forochel
-/** Elben-Schwanenschiff im Golf von Lhûn: feine Takelage, gebrochenes Weiß-Silber. */
+/** Elben-Schwanenschiff im Golf von Lhûn: schlanker Rumpf & eleganter Schwanenhals am Bug (kein Holzschuh). */
 function lhunSwanShip(p) {
   for (let i = 0; i < 6; i++) {
-    const wx = -11 + i * 4.4, wy = 1.9 + (p.rng() - 0.5) * 1.1;
-    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.6, wy], [wx, wy - 0.25], [wx + 1.5, wy + 0.1]], 0.18, 0.05);
+    const wx = -11.5 + i * 4.6, wy = 1.85 + (p.rng() - 0.5) * 0.9;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.8, wy], [wx, wy - 0.22], [wx + 1.6, wy + 0.1]], 0.2, 0.05);
   }
+  // Lange, schlanke Wasserlinie & feines Kielwasser
+  line(p, 0, T.FOAM, [[-11.8, 0.95], [-6.8, 1.35], [5.8, 1.3], [9.6, 0.85]], 0.32, 0.08);
   p.group();
-  const hull = chaikin([[-10.4, -2.0], [-8.8, 1.5], [4.6, 1.6], [8.8, -1.6], [10.8, -5.8], [9.9, -6.9], [8.0, -5.8], [6.4, -3.2], [2.4, -1.8], [-6.6, -1.5], [-8.8, -3.2]], 1);
-  shape(p, 0, T.WHITE_D, hull, 0.18);
-  p.add(2, T.STONE_L, chaikin([[-8.6, 0.2], [4.4, 1.4], [8.2, -1.5], [6.0, -0.4], [-6.6, -0.3]], 1));
-  p.add(2, T.GOLD_D, [[-8.8, -1.5], [6.2, -1.7], [6.2, -1.15], [-8.8, -0.95]]);
+  // Schlanker, tief liegender Elben-Rumpf mit hohem, vorwärts blickendem S-Schwanenhals am Bug
+  const hull = chaikin([
+    [-11.6, -2.5], [-10.4, -0.5], [-7.4, 0.95], [5.4, 0.95], [8.8, -0.35],
+    [10.8, -2.5], [11.6, -4.7], [11.3, -6.6], [12.1, -7.1], [12.2, -7.8], [11.4, -8.3],
+    [10.6, -7.8], [10.3, -6.4], [10.5, -4.5], [9.5, -2.4], [7.6, -1.2],
+    [4.0, -0.9], [-7.2, -0.8], [-9.9, -1.9], [-10.8, -3.1],
+  ], 1);
+  shape(p, 0, T.WHITE_D, hull, 0.16);
+  // Schwanen-Schnabel nach vorn (Richtung offenes Meer) & dezenter Flügelrelief-Schwung
+  p.add(2, T.GOLD_D, [[12.0, -7.75], [13.0, -7.45], [12.0, -7.15]]);
+  p.add(2, T.STONE_L, chaikin([[-9.4, 0.1], [5.2, 0.9], [8.6, -0.4], [6.6, -0.05], [-7.8, -0.15]], 1));
+  line(p, 3, T.WHITE, [[-8.6, -0.9], [6.2, -0.95], [9.5, -2.5], [10.5, -4.8], [10.4, -6.6]], 0.22, 0.1);
+  // Flacher geschnitzter Schwanenflügel-Süllrand mittschiffs
+  line(p, 3, T.STONE, [[1.6, -1.0], [5.8, -2.1], [8.2, -1.4]], 0.42, 0.16);
+  // Schlanker Mast, feine Takelage & geblähtes elfenbein-graues Segel
   p.group();
-  shape(p, 0, T.BARK_L, rect(-0.3, -16.0, 0.3, -1.5), 0.12);
-  line(p, 1, T.INK, [[-0.2, -15.4], [-8.6, -2.4]], 0.1, 0.06);
-  line(p, 1, T.INK, [[0.2, -15.4], [6.8, -2.6]], 0.1, 0.06);
-  shape(p, 2, T.WHITE, chaikin([[0.2, -15.2], [6.8, -10.8], [5.8, -3.4], [0.2, -3.0], [1.6, -8.8]], 2), 0.14);
-  p.add(3, T.WHITE_D, chaikin([[3.2, -12.6], [6.6, -10.6], [5.6, -3.6], [3.0, -3.4]], 1));
-  shape(p, 2, T.ROOF_B, chaikin([[-0.4, -13.6], [-4.8, -7.8], [-3.8, -3.4], [-0.4, -3.2]], 1), 0.14);
-  line(p, 3, T.GOLD_D, [[0.1, -15.9], [2.6, -16.4], [1.8, -15.4], [0.1, -15.2]], 0.16, 0.1);
+  shape(p, 0, T.BARK_L, rect(-0.22, -16.4, 0.22, -0.9), 0.1);
+  line(p, 1, T.INK, [[-0.15, -15.8], [-10.2, -2.1]], 0.09, 0.05);
+  line(p, 1, T.INK, [[0.15, -15.8], [8.6, -2.0]], 0.09, 0.05);
+  shape(p, 2, T.WHITE, chaikin([[0.15, -15.4], [6.4, -10.8], [5.6, -3.2], [0.15, -2.8], [1.4, -8.8]], 2), 0.14);
+  p.add(3, T.WHITE_D, chaikin([[2.8, -12.6], [6.2, -10.5], [5.4, -3.4], [2.6, -3.1]], 1));
+  shape(p, 2, T.STONE_L, chaikin([[-0.25, -13.6], [-4.6, -7.8], [-3.8, -3.1], [-0.25, -2.9]], 1), 0.12);
+  line(p, 3, T.GOLD_D, [[0.1, -16.2], [2.6, -16.6], [1.9, -15.7], [0.1, -15.5]], 0.14, 0.08);
 }
 
 /** Schneemenschen-Lager der Lossoth: Schneehütten, weicherer Schnee, eigener Reisender & Kufenschlitten. */
@@ -828,7 +853,7 @@ function eregionForge(p) {
   p.group();
   for (const [x, h] of [[-5.4, 7.6], [-1.2, 9.4], [3.2, 6.0]]) shape(p, 0, T.WHITE_D, rect(x - 0.68, 0.9 - h, x + 0.68, 0.9), 0.15);
   line(p, 1, T.STONE_L, [[-5.4, -6.6], [-3.3, -9.2], [-1.2, -8.4]], 0.52, 0.42);
-  p.add(2, T.MOSS, oval(-5.4, -1.2, 0.55, 0.85, 6));
+  mossPatch(p, 2, -5.4, -1.2, 0.58, 0.88);
   shape(p, 2, T.ROCK_D, [[-3.6, 0.9], [-3.2, -2.0], [0.6, -2.0], [1.0, 0.9]], 0.16);
   p.add(3, T.PINE_D, chaikin(blob(5.4, -1.2, 2.2, 1.8, 8, p.rng, 0.2), 1));
   for (const [hx, hy] of [[4.8, -1.5], [5.8, -0.8], [5.2, -0.6]]) p.add(4, T.ROOF_RD, oval(hx, hy, 0.18, 0.16, 6));
@@ -879,20 +904,58 @@ function nenuialBoat(p) {
   line(p, 4, T.GOLD_D, [[0.2, -8.5], [2.4, -8.8], [1.6, -7.9]], 0.16, 0.1);
 }
 
-/** Zerbrochene Brücke von Tharbad im Gwathló mit verwitterten Bögen & Treibgut. */
+/** Zerbrochene Brücke von Tharbad im Gwathló: gebrochene Bögen mit Quader-Mauerwerk, Strompfeilern & Treibgut. */
 function tharbadBrokenBridge(p) {
   for (let i = 0; i < 7; i++) {
-    const wx = -10.5 + i * 3.5, wy = 1.6 + (p.rng() - 0.5) * 1.4;
-    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.5, wy], [wx, wy - 0.25], [wx + 1.4, wy + 0.1]], 0.18, 0.05);
+    const wx = -11.2 + i * 3.7, wy = 1.65 + (p.rng() - 0.5) * 1.1;
+    line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.6, wy], [wx, wy - 0.24], [wx + 1.5, wy + 0.1]], 0.2, 0.05);
   }
+  const courses = (x0, x1, yTop, yBot) => {
+    for (let y = yTop + 0.9; y < yBot - 0.3; y += 0.95) {
+      line(p, 3, T.HATCH, [[x0 + 0.25, y], [x1 - 0.25, y]], 0.1, 0.08);
+    }
+  };
   p.group();
-  shape(p, 0, T.STONE_L, [[-11.2, 1.2], [-11.2, -5.0], [-4.2, -5.4], [-2.2, -3.4], [-3.8, 1.2], [-5.2, 1.2], [-5.6, -2.6], [-8.8, -2.6], [-9.4, 1.2]], 0.18);
-  shape(p, 0, T.STONE, [[3.4, 1.2], [2.8, -3.2], [4.6, -5.2], [11.2, -4.8], [11.2, 1.2], [9.4, 1.2], [8.8, -2.4], [5.8, -2.4], [5.2, 1.2]], 0.18);
-  p.add(2, T.ROCK_D, [[7.8, -4.8], [11.2, -4.8], [11.2, 1.2], [9.4, 1.2], [8.8, -2.4], [7.8, -2.4]]);
-  p.add(3, T.MOSS, oval(-9.8, -4.6, 1.0, 0.45, 6));
-  // Treibgut & schäumende Lücke
-  line(p, 3, T.BARK_D, [[-1.8, 0.6], [0.8, 0.2]], 0.34, 0.18);
-  line(p, 3, T.FOAM, [[-2.6, 0.9], [0.0, 1.65], [2.8, 0.7]], 0.32, 0.1);
+  // Linker Brückenkopf: ganzer flacher Steinbogen + abgebrochener Mittelbogenansatz
+  shape(p, 0, T.STONE_L, [
+    [-12.2, 1.3], [-12.2, -4.6], [-11.4, -4.9], [-9.2, -4.8], [-6.0, -5.0],
+    [-4.1, -4.7], [-2.0, -5.4], [-1.3, -4.5], [-2.8, -3.5], [-3.8, -1.9], [-4.0, 1.3],
+    [-5.8, 1.3], [-6.1, -1.9], [-7.5, -3.2], [-9.0, -1.9], [-9.4, 1.3],
+  ], 0.18);
+  // Schattenseite & Strombrecher des linken Pfeilers
+  p.add(2, T.ROCK_D, [[-5.8, -4.9], [-4.1, -4.7], [-3.8, -1.9], [-4.0, 1.3], [-5.8, 1.3], [-5.9, -2.0]]);
+  shape(p, 2, T.STONE, [[-6.1, 1.3], [-5.9, -1.1], [-4.8, -1.8], [-3.9, -1.1], [-3.8, 1.3]], 0.12);
+  // Keilsteine (Voussoirs) am linken Bogen und am abgebrochenen Stumpf
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI - (i / 5) * Math.PI;
+    line(p, 3, T.INK, [[-7.55 + Math.cos(a) * 1.45, -1.7 + Math.sin(a) * 1.5], [-7.55 + Math.cos(a) * 2.05, -1.7 + Math.sin(a) * 2.05]], 0.1, 0.08);
+  }
+  line(p, 3, T.INK, [[-3.5, -2.7], [-2.6, -3.9], [-1.8, -4.7]], 0.12, 0.09);
+  courses(-12.0, -9.4, -4.7, 1.2);
+  courses(-5.8, -4.1, -4.6, 1.0);
+  // Rechter Brückenkopf: weiter auskragender, gebrochener Spitzbogen mit Quaderwerk
+  shape(p, 0, T.STONE, [
+    [1.6, -4.8], [3.6, -5.2], [7.2, -4.8], [10.6, -5.0], [12.2, -4.5], [12.2, 1.3],
+    [9.4, 1.3], [9.0, -1.8], [7.6, -3.1], [6.2, -1.8], [5.8, 1.3],
+    [3.8, 1.3], [3.7, -1.9], [2.7, -3.6], [1.1, -4.1],
+  ], 0.18);
+  p.add(2, T.ROCK_D, [[9.0, -4.9], [12.2, -4.5], [12.2, 1.3], [9.4, 1.3], [9.0, -1.8]]);
+  shape(p, 2, T.STONE_L, [[3.8, 1.3], [3.9, -1.0], [4.9, -1.7], [5.9, -1.0], [6.0, 1.3]], 0.12);
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI - (i / 5) * Math.PI;
+    line(p, 3, T.INK, [[7.6 + Math.cos(a) * 1.4, -1.6 + Math.sin(a) * 1.45], [7.6 + Math.cos(a) * 1.98, -1.6 + Math.sin(a) * 1.95]], 0.1, 0.08);
+  }
+  courses(9.4, 12.0, -4.7, 1.2);
+  courses(4.0, 5.7, -4.7, 1.0);
+  // Unregelmäßiges Moos auf dem feuchten Mauerwerk
+  mossPatch(p, 3, -10.2, -4.6, 1.05, 0.45);
+  mossPatch(p, 3, 10.6, -4.5, 0.88, 0.4);
+  // Eingestürzte Quaderblöcke, Treibgut & Gischt in der Lücke
+  for (const [bx, by, bw] of [[-2.0, 1.0, 0.8], [-0.2, 1.25, 0.65], [2.0, 0.95, 0.72]]) {
+    shape(p, 3, T.STONE_L, [[bx - bw, by + 0.3], [bx - bw * 0.7, by - 0.55], [bx + bw * 0.8, by - 0.4], [bx + bw, by + 0.3]], 0.12);
+  }
+  line(p, 4, T.BARK_D, [[-1.5, 0.45], [0.9, 0.15]], 0.28, 0.14);
+  line(p, 4, T.FOAM, [[-3.1, 1.1], [0.0, 1.85], [3.2, 0.95]], 0.28, 0.08);
 }
 
 /** Schwarm schwarzer Crebain (eigene gleitende Vogelsilhouetten, klarer Mondlicht-Saum für Nacht). */
@@ -916,10 +979,14 @@ function arveduiCave(p) {
   p.add(1, T.STONE, [[-6.6, 1.1], [-6.0, -4.7], [-2.1, -7.0], [2.3, -6.8], [5.8, -4.3], [6.6, 1.1]], foot);
   p.add(2, T.ROCK_D, [[1.2, -6.8], [5.8, -4.3], [6.6, 1.1], [1.2, 1.1]], foot);
   p.add(3, T.SNOW, chaikin([[-5.6, -4.4], [-2.1, -7.0], [1.8, -6.7], [-1.8, -4.8]], 1));
-  // Behauenes rechteckiges Zwergen-Stollenmundloch mit Schneeverwehungen
+  // Behauenes rechteckiges Zwergen-Stollenmundloch mit ruhigen Schneeverwehungen (keine „Zähne“!)
   shape(p, 2, T.STONE_L, [[-3.1, 1.0], [-3.1, -4.4], [3.1, -4.4], [3.1, 1.0]], 0.16);
   shape(p, 3, T.TOWER_D, [[-2.0, 1.0], [-2.0, -3.4], [2.0, -3.4], [2.0, 1.0]], 0.12);
-  for (const ix of [-1.0, 0.0, 1.0]) p.add(4, T.SNOW, [[ix - 0.2, -3.4], [ix + 0.2, -3.4], [ix, -1.9]]);
+  // Schmale asymmetrische Raureif- & Schneekante auf dem Sturz und links in der Schwelle
+  p.add(4, T.SNOW, chaikin([[-3.25, -4.3], [-1.8, -4.75], [0.8, -4.55], [3.2, -4.3], [2.6, -3.9], [-2.5, -3.95]], 1));
+  p.add(4, T.SNOW_S, chaikin([[-3.0, 1.05], [-2.6, -0.4], [-1.2, 0.25], [-0.4, 1.05]], 1));
+  p.add(4, T.SNOW, chaikin([[1.6, 1.05], [2.3, 0.1], [3.3, 0.35], [3.6, 1.05]], 1));
+  line(p, 4, T.STONE_L, [[-2.05, -3.42], [2.05, -3.42]], 0.16, 0.12); // feine frosthelle Sturzlinie
   p.add(4, T.GLOW, oval(0.0, 0.15, 0.58, 0.42, 8));
   p.add(5, T.WINDOW, oval(0.0, 0.22, 0.18, 0.15, 6));
 }
@@ -939,7 +1006,7 @@ function cardolanMarker(p) {
   rubble(p, 0, 0.7, 4.4, 5, MAT.stone);
   shape(p, 0, T.STONE_L, [[-1.6, 0.7], [-1.4, -4.4], [-0.4, -5.6], [1.0, -4.8], [1.5, 0.7]], 0.22);
   p.add(2, T.ROCK_D, [[0.2, -5.1], [1.0, -4.8], [1.5, 0.7], [0.2, 0.7]]);
-  p.add(3, T.MOSS, oval(-0.9, -0.6, 0.65, 0.85, 6));
+  mossPatch(p, 3, -0.9, -0.6, 0.68, 0.85);
   for (let i = 0; i < 2; i++) line(p, 3, T.HATCH, [[-0.8, -2.6 - i * 1.2], [0.0, -2.6 - i * 1.2]], 0.14);
 }
 
@@ -1034,8 +1101,8 @@ function shireSheepFlock(p) {
     const sx = -9.0 + i * 2.0, sy = -1.7 - Math.sin((i / 9) * Math.PI) * 0.6;
     shape(p, 0, i % 2 ? T.STONE : T.STONE_L, blob(sx, sy, 1.15, 0.62, 6, p.rng, 0.16), 0.12);
   }
-  p.add(2, T.MOSS, oval(-5.0, -2.0, 1.0, 0.35, 6));
-  p.add(2, T.MOSS, oval(4.4, -1.9, 0.9, 0.32, 6));
+  mossPatch(p, 2, -5.0, -2.0, 1.0, 0.38);
+  mossPatch(p, 2, 4.4, -1.9, 0.92, 0.35);
   // Vier natürlich proportionierte Schafe (verschiedene Größe & Haltung)
   eriadorSheep(p, -6.0, 0.9, 0.86, 1, true);
   eriadorSheep(p, -2.0, 0.5, 0.92, 1, false);
@@ -1174,10 +1241,16 @@ function arnorMilestone(p) {
   // Schiefer, abgebrochener Stein mit blassem Stern von Arnor
   shape(p, 1, T.STONE_L, [[-1.6, 0.7], [-1.4, -4.6], [-0.4, -5.8], [0.9, -4.5], [1.5, 0.7]], 0.22);
   p.add(3, T.ROCK_D, [[0.15, -5.2], [0.9, -4.5], [1.5, 0.7], [0.15, 0.7]]);
-  p.add(3, T.MOSS, oval(-0.9, -0.4, 0.62, 0.72, 6));
-  // Feiner siebenstrahliger Stern (angedeutet)
-  line(p, 4, T.WHITE, [[-0.5, -3.4], [-0.5, -2.0]], 0.14);
-  line(p, 4, T.WHITE, [[-1.1, -2.7], [0.1, -2.7]], 0.14);
+  mossPatch(p, 3, -0.9, -0.4, 0.65, 0.72);
+  // Eingravierter siebenstrahliger Stern der Dúnedain (kein Kreuz!)
+  const sx = -0.5, sy = -2.85;
+  p.add(4, T.ROCK_D, oval(sx, sy, 0.78, 0.78, 10));
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI / 2 + (i / 7) * TAU;
+    const len = i === 0 ? 0.92 : 0.72;
+    line(p, 5, T.WHITE, [[sx, sy], [sx + Math.cos(a) * len, sy + Math.sin(a) * len]], 0.15, 0.03);
+  }
+  p.add(5, T.WHITE, oval(sx, sy, 0.2, 0.2, 7));
 }
 
 // ---------------------------------------------------------------------------------------------- Ideenrunde (4 neue Streu-Elemente)
@@ -1200,14 +1273,14 @@ function minhiriathStumps(p, v) {
     const w = 1.25 + (kind % 2) * 0.35, h = 0.75 + kind * 0.2;
     shape(p, 0, T.BARK_D, [[-w, 0.5], [-w * 0.82, -h], [w * 0.82, -h + 0.1], [w, 0.5]], 0.12);
     p.add(2, T.BARK_L, oval(0, -h + 0.08, w * 0.76, 0.26, 7));
-    p.add(3, T.MOSS, oval(-w * 0.35, -h * 0.2, 0.85, 0.42, 6));
+    mossPatch(p, 3, -w * 0.35, -h * 0.2, 0.85, 0.44);
   } else if (kind < 5) {
     line(p, 0, T.BARK, [[-2.3, 0.5], [0.2, -0.05], [2.4, 0.45]], 0.52, 0.2);
-    p.add(1, T.MOSS, oval(-0.4, -0.2, 1.0, 0.34, 6));
+    mossPatch(p, 1, -0.4, -0.2, 1.0, 0.36);
   } else {
     for (const sx of [-1.25, 1.0]) {
       shape(p, 0, T.BARK_D, [[sx - 0.65, 0.5], [sx - 0.5, -0.65], [sx + 0.5, -0.58], [sx + 0.65, 0.5]], 0.1);
-      p.add(1, T.MOSS, oval(sx, -0.62, 0.5, 0.22, 6));
+      mossPatch(p, 1, sx, -0.62, 0.52, 0.24);
     }
   }
 }
@@ -1240,7 +1313,7 @@ function oldForestFloor(p, v) {
   } else if (kind === 1) { // Bemooster Baumstumpf
     shape(p, 0, T.BARK_D, [[-1.3, 0.5], [-1.0, -1.5], [1.0, -1.4], [1.4, 0.5]], 0.16);
     shape(p, 1, T.BARK_L, oval(0, -1.45, 1.0, 0.4, 8), 0.12);
-    p.add(2, T.MOSS, oval(-0.7, 0.1, 0.6, 0.32, 6));
+    mossPatch(p, 2, -0.7, 0.1, 0.65, 0.36);
   } else if (kind === 2) { // Fliegenpilz-Büschel
     for (const [mx, h] of [[-1.1, 1.0], [0.0, 1.45], [1.1, 0.9]]) {
       p.add(0, T.WHITE, rect(mx - 0.14, 0.4 - h, mx + 0.14, 0.4));
@@ -1277,7 +1350,7 @@ function barrowMenhirs(p, v) {
     shape(p, 1, T.STONE_L, [[-2.0, -1.9], [-1.8, -2.7], [1.9, -2.5], [2.0, -1.8]], 0.18);
   } else if (kind === 6) { // Umgestürzter Grenzstein mit Moos
     shape(p, 0, T.STONE, [[-2.1, 0.4], [-1.8, -0.6], [1.6, -0.5], [2.0, 0.5]], 0.16);
-    p.add(1, T.MOSS, oval(-0.7, -0.35, 0.7, 0.3, 6));
+    mossPatch(p, 1, -0.7, -0.35, 0.72, 0.34);
   } else { // Steinhaufen (Cairn)
     for (let i = 0; i < 5; i++) shape(p, i, i % 2 ? T.STONE_L : T.ROCK_M, oval((i - 2) * 0.48, 0.3 - (i === 2 ? 0.8 : i === 1 || i === 3 ? 0.35 : 0), 0.6, 0.38, 6), 0.12);
   }
@@ -1482,11 +1555,11 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt, passend zu den Dúnedain-Wachen in HdR Anhang A", draw: rangerCamp,
   },
   {
-    id: "eriador-pony-schild-bree", x: 3195, y: 1070, stage: 3, scale: 0.56, up: 9.2, down: 1.8, half: 7.2, clear: true, place: "Bree",
+    id: "eriador-pony-schild-bree", x: 3207, y: 1051, stage: 3, scale: 0.56, up: 6, down: 3.5, half: 6.8, on: "any", place: "Bree",
     name_de: "Schild des Tänzelnden Ponys", name_en: "Sign of the Prancing Pony",
     text_de: "Über dem Gasthofstor von Bree hängt das berühmte Wirtshausschild mit dem steigenden weißen Pony, ein sicherer Rastplatz für Reisende aus Ost und West.",
     text_en: "Above the inn doorway of Bree swings the painted sign of a rearing white pony, a welcome halt for travellers from east and west.",
-    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 9", draw: ponySign,
+    canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 9", draw: placeAnchor,
   },
   {
     id: "eriador-mueckenwasser-huette", x: 3260, y: 1020, stage: 3, scale: 0.58, up: 8, down: 2.5, half: 8.5, clear: true,
@@ -1553,7 +1626,7 @@ export const DETAILS = [
   },
   // --- Paket C ---
   {
-    id: "eriador-schwanenschiff-lhun", x: 2600, y: 1085, stage: 1, scale: 0.92, up: 18, down: 3.5, half: 12, on: "water",
+    id: "eriador-schwanenschiff-lhun", x: 2600, y: 1085, stage: 1, scale: 0.92, up: 18, down: 3.5, half: 14, on: "water",
     name_de: "Schwanenschiff im Golf von Lhûn", name_en: "Swan-ship in the Gulf of Lune",
     text_de: "Mit weißem Schwanenbug und geblähtem Segel gleitet ein Elbenschiff aus den Grauen Anfurten hinaus aufs offene Meer gen Westen.",
     text_en: "With white swan-prow and billowing sail an Elven ship glides out from the Grey Havens toward the open sea in the West.",

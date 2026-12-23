@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 00:46 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde abgeschlossen) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 10:30 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Nachbesserung Orte/Motive/Moos) |
 
 ## Plan
 
@@ -289,6 +289,30 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
     - `crebainFlock` war in *Nacht* zu dunkel → hellerer Mondlicht-Saum in `eriadorBird` verbreitert (etwas besser, bleibt nachts bewusst dezent).
   - **Protokoll-Bereinigung:** Zwei fehlende Zeilen in der Prüftabelle (`eriador-mueckenwasser-huette`, `eriador-nazgul-lager-wetterspitze`) ergänzt und die doppelte Bilanzzeile auf die exakte Zählung vereinheitlicht (**52 Entdeckungen: 8 `bleibt`, 35 `nachbessern`, 9 `neu`; 10 Streu-Elemente: 7 `bleibt`, 3 `nachbessern`**).
 
+- **Nachbesserung nach Stilrunde (2026-12-23 10:02–10:30, Basis `77b6a4d`):**
+  - Unverändert gelassen (freigegeben): *Schwarzer Reiter*, *Alter Weidenmann*, *Dunland-Weiler*, `village_shire`.
+  - **6 Orte in `places.js` neu gezeichnet** (Maße `scale`/`up`/`down` beibehalten):
+    - **Bruchtal (`rivendell`):** langes, offenes Talhaus mit abgestuften Terrassen, offenen Säulengalerien, warmem Herdschimmer und flachen Schiefer-/Kupferdächern (keine Burg, keine blauen Spitzdächer). Ratsrund `(0, -0.4)` und Westlaternen-Bogen `(-7.2, -1.6)` exakt erhalten.
+    - **Graue Anfurten (`greyHavens`), Forlond (`forlond`), Harlond (`harlondLindon`):** helle Steinkais mit Uferbögen (`stoneQuay`), niedrige graue Elbenhallen (`elvenPortHall`), offene Laternenpfeiler und schlanke graue Elbenschiffe (`harbourGreyShip`) — keine blauen Spitzdächer oder Kuppeln mehr.
+    - **Elostirion (`elostirion`):** ein schlanker weißer Turm ohne Spitzdach (flache Wehrplatte mit Palantír-Schimmer) und zwei kleinere weiße Begleittürme daneben.
+    - **Carn Dûm (`carnDum`):** schroffer dunkler Fels und gezackte Steintürme mit sparsamen Schneesimsen, ohne blaue Dächer.
+  - **Steintrolle (`stoneTrolls`) neu:** drei massige, gebückte, asymmetrische Gestalten aus verwittertem Fels mit Schattenfurche statt Augenpunkten/Mund, Rissen und unregelmäßigem Moos (keine Lebkuchenmänner).
+  - **Tänzelndes Pony in Bree eingebaut:** `ponySign` aus `details.js` entfernt; Wirtshausschild, Fässer und Laterne in `bree()` (`places.js`) sauber ausgearbeitet; `eriador-pony-schild-bree` liegt als reine Klickfläche (`placeAnchor`, `on: "any"`, `place: "Bree"`) direkt auf `(3207, 1051)`.
+  - **5 Einzelmotive in `details.js` überarbeitet:**
+    - *Flut an der Furt (`bruinenFlood`):* dynamische Wellenkämme mit drei schlanken Pferdeköpfen und wehenden Mähnen statt runder Klumpen.
+    - *Schwanenschiff (`lhunSwanShip`):* schlanker, tief liegender Rumpf mit hohem S-Schwanenhals am Bug (kein Holzschuh); Box auf `half: 14` erweitert.
+    - *Arveduis Zuflucht (`arveduiCave`):* drei symmetrische „Zähne“-Eiszapfen entfernt, durch asymmetrische Raureif- und Schneekanten ersetzt.
+    - *Meilenstein (`arnorMilestone`):* weißes Kreuz durch einen siebenstrahligen Stern der Dúnedain ersetzt.
+    - *Brücke von Tharbad (`tharbadBrokenBridge`):* gebrochene Bögen mit Quader-Mauerwerk, Keilsteinen, Strombrechern und Trümmerblöcken statt zweier Klötze.
+  - **Moos unregelmäßig:** neuer Helfer `mossPatch()` in `places.js` und `details.js` ersetzt alle gleichmäßigen `oval(..., T.MOSS)`-Sechsecke/Ovale.
+  - **Eigene Korrekturen nach Browser-Prüfung:**
+    - Box-Hinweis `eriador-schwanenschiff-lhun` (`half 13.3`) durch `half: 14` behoben.
+    - Bei `lhunSwanShip` und `harbourGreyShip` blickte der Schwanenkopf zunächst nach hinten zum Segel → Hals und goldenen Schnabel nach vorn (`+x`, Richtung Meer) gedreht und erneut bei 10× geprüft.
+  - **Prüfung (alle drei Stile *Papier*, *Farbe*, *Nacht*, 10×):**
+    - Schaukasten (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (ausschließlich die 5 gewollten `placeAnchor`-Klickflächen: Glorfindels Beryll, Pony-Schild in Bree, Ratsrund, Mühlenrad, Elbenlaternen).
+    - Klicktests auf der Karte: `(3649, 1063)` → `Entdeckung — Elronds Ratsrund`, `(3641, 1062)` → `Entdeckung — Elbenlaternen am Wasserfall`, `(3207, 1051)` → `Entdeckung — Schild des Tänzelnden Ponys`.
+    - Ehrliche Restnotizen: An Tag 31 verdeckt das grüne Gefährten-Blatt vorübergehend die Klickmitte von `Ratsrund`; *Flut an der Furt* und *Steintrolle* sind in *Papier* kontrastärmer als in *Farbe*/*Nacht*; `Zerbrochene Brücke von Tharbad` liegt bei `(3298, 1309)` knapp nördlich der beiden `Tharbad`-Türme (dadurch frei sichtbar); benachbarte namenlose `SMALL`-Lindon-Türme außerhalb der drei Häfen stammen aus der Basis.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -325,9 +349,9 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Abschluss Stilrunde (`v2.20.0`, `Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 4`** (`52 Entdeckungen, 10 Streu-Elemente`, `village_shire` & `ruin_arnor` je 3 Beispiele; nur die 4 gewollten `placeAnchor`-Hinweise) |
+| Schaukasten: Fehler / Hinweise | Nach Nachbesserung (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (`52 Entdeckungen, 10 Streu-Elemente`, `village_shire` & `ruin_arnor` je 3 Beispiele; nur die 5 gewollten `placeAnchor`-Hinweise inkl. `pony-schild-bree`) |
 | `tools/bereiche.py pruefen eriador` | bestanden (4 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | Stilrunden-Schwerpunkte bei `10×` in *Papier*, *Farbe* & *Nacht* (Schwarzer Reiter Tag 3, Elben-Pilger, `ponySign` an `(3195, 1070)`, `andurilForge` Tag 83, `swanfleetSwans`, `bruinenFlood` Tag 27, `shireSheepFlock`, `oldManWillow`, `bullroarerClub`, `dunlandHamlet`, `crebainFlock` Tag 106–108, `lhunGulls`, `lossothCamp`, `maggotsFarm`, `village_shire`, `ruin_arnor`); einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Auf der Karte angesehen: wie viele, welche Stile | Alle 13 geänderten Orte/Motive der Nachbesserung bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (Bruchtal inkl. Ratsrund-/Laternen-Klick, Bree inkl. Pony-Klick, Graue Anfurten, Forlond, Harlond, Elostirion, Carn Dûm, Steintrolle, Flut an der Furt Tag 27, Schwanenschiff, Arveduis Zuflucht, Meilenstein, Brücke von Tharbad) plus die früheren Stilrunden-Schwerpunkte; einziger Konsolenfehler: bekannter MapLibre-`DOMException` beim Stilwechsel |
 | Nicht geprüft | iPad; Leistungsmessung (FPS); `ground`-Farbexport; nicht alle übrigen 35 Detailstellen einzeln nach Pass 2 im Screenshot abgefahren (nur Schaukasten + oben genannte Schwerpunkte) |
 
 ## Selbstbewertung
