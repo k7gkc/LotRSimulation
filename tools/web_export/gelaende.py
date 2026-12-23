@@ -76,7 +76,10 @@ def ergaenzungen(vorhanden):
 
 
 def export_gelaende():
+    with open(GELAENDE_JSON, encoding="utf-8") as f:
+        weg = json.load(f)["weg"]
     features = [f for f in wege._lade("symbols.geojson") if not f["properties"].get("eigen")]
+    features = [f for f in features if not (f["properties"]["sprite"].startswith("mtn") and any(math.dist(proj.lnglat_to_data(*f["geometry"]["coordinates"]), w) < 3 for w in weg))]
     vorhanden = [(*proj.lnglat_to_data(*f["geometry"]["coordinates"]), f["properties"]["sprite"]) for f in features + wege._lade("symbols_detail.geojson")]
     neu = ergaenzungen(vorhanden)
     for x, y, sprite, scale in neu:

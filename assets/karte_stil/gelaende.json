@@ -1,5 +1,5 @@
 {
- "_beschreibung": "Eigene Ergänzungen zum Gelände der Web-Karte in Daten-Pixeln (8192 x 5632), gesetzt von tools/web_export/gelaende.py. berge: [x, y, Sprite, Maßstab]. flaechen: zufällig, aber immer gleich gefüllte Umrisse.",
+ "_beschreibung": "weg = Klippen der Kartendaten, die über dem Anduin lägen. Eigene Ergänzungen zum Gelände der Web-Karte in Daten-Pixeln (8192 x 5632), gesetzt von tools/web_export/gelaende.py. berge: [x, y, Sprite, Maßstab]. flaechen: zufällig, aber immer gleich gefüllte Umrisse.",
  "berge": [
   [4205, 1731, "mtn_mordor_3", 0.50], [4212, 1739, "mtn_mordor_6", 0.44], [4175, 1741, "mtn_mordor_1", 0.52], [4177, 1757, "mtn_mordor_5", 0.46],
   [4183, 1766, "mtn_mordor_2", 0.44], [4206, 1766, "mtn_mordor_0", 0.52], [4214, 1770, "mtn_mordor_7", 0.44], [4228, 1766, "mtn_mordor_4", 0.42],
@@ -20,6 +20,7 @@
   { "name": "Fangorn, junger Rand", "sprite": "tree_leaf_", "sorten": 8, "umriss": [[3584, 1500], [3604, 1488], [3612, 1560], [3626, 1604], [3660, 1612], [3684, 1590], [3690, 1604], [3660, 1624], [3616, 1614], [3594, 1568]], "abstand": 9, "luecke": 6.5, "massstab": [0.5, 0.72], "saat": 14 },
   { "name": "Totensümpfe", "sprite": "marsh_fallen_", "sorten": 6, "umriss": [[4106, 1572], [4150, 1552], [4206, 1562], [4222, 1590], [4212, 1640], [4180, 1664], [4126, 1660], [4100, 1625]], "abstand": 13, "luecke": 8, "massstab": [0.9, 1.15], "saat": 15 }
  ],
+ "weg": [[4043, 1591], [4044, 1622], [4062, 1582]],
  "frei": [
   [3628, 1528, 15], [3569, 1548, 18], [3639, 1553, 13], [4030, 1643, 19], [4011, 1611, 12]
  ]

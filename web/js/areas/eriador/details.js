@@ -1829,7 +1829,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt (belegt: Abendrotsee Nenuial in HdR Anhang A, I.iii; erfunden: dieses einzelne Segelboot)", draw: nenuialBoat,
   },
   {
-    id: "eriador-zerbrochene-bruecke-tharbad", x: 3298, y: 1309, stage: 2, scale: 0.66, up: 8, down: 3, half: 12.5, on: "water", place: "Tharbad",
+    id: "eriador-zerbrochene-bruecke-tharbad", x: 3299.5, y: 1331, stage: 2, scale: 0.66, up: 8, down: 3, half: 12.5, on: "water", place: "Tharbad",
     name_de: "Zerbrochene Brücke von Tharbad", name_en: "Broken Bridge of Tharbad",
     text_de: "Vom einst stolzen Übergang der Großen Straße über den Gwathló ragen nur noch zerbrochene Steinbögen aus der weißen Strömung.",
     text_en: "Of the once-proud crossing of the Great Road over the Gwathló, only shattered stone arches still stand in the white current.",

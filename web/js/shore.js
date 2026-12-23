@@ -13,9 +13,9 @@
 export const SHORE = Object.freeze({
   // Küste
   Umbar: { dx: -29, dy: -12 },
-  "Dol Amroth": {},
+  "Dol Amroth": { dx: -8 }, // Fels am Vorgebirge: Meerseite in der Bucht, Landseite auf der Wiese
   "Grey Havens": { dy: 20, boats: true },
-  Forlond: { dx: 26, dy: -2 },
+  Forlond: { dx: 26, dy: 1 },
   "Harlond (Lindon)": { dx: -6, dy: -13 },
   // Seen und Flüsse
   Pelargir: { dx: 2, dy: 11 },
@@ -23,6 +23,7 @@ export const SHORE = Object.freeze({
   Harlond: { dx: 6, dy: -8, boats: true },
   "Annúminas": { dx: -12, dy: -5 },
   Osgiliath: {},
+  "Ost-in-Edhil": { dy: -8 }, // am Nordufer, nicht mehr mitten im Fluss
   Argonath: { boats: true },
   Tharbad: { dx: 5, dy: 11 },
   Ethring: {},

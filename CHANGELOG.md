@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.32.0 (2026-12-24) Orte am Wasser folgen dem Ufer, Filmkamera für Leuchtfeuer und Schlachten
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Gezeichnete Orte an Küste und Flüssen sollen besser in die Landschaft passen. Im Film-Modus soll die Kamera auf die Leuchtfeuer gehen und aus Schlachten herauszoomen, danach wieder hinein, sobald die Gruppe weiterzieht oder der Film woanders hinwechselt.
+- **Warum:** Viele Häfen standen mit geradem Sockel quer über Wasser und Wiese. Die Filmkamera blieb immer nah an der Gruppe, dadurch war von einer Schlacht wenig und von den Leuchtfeuern nichts zu sehen.
+- **Änderung:**
+  - Neue Bausteine in `web/js/hires_harbour.js`: Kai, Böschung mit Kies und Schilf, Steg, Pflaster und Säulen im Wasser, alle entlang der echten Uferlinie.
+  - Neu gezeichnet: Pelargir (Stadt steigt mit dem Ufer an, der Bach fließt hindurch), Harlond, Osgiliath (Kaimauern an beiden Ufern), Dol Amroth (Fels am Vorgebirge, Brandung nur im Meer), Forlond, Harlond in Lindon (um das Ende der Bucht), Annúminas (Kuppelhalle am Ufer, Säulen im See) und Tharbad (Ruinen auf beiden Ufern).
+  - Ost-in-Edhil steht am Nordufer statt im Fluss, die zerbrochene Brücke von Tharbad liegt jetzt am Straßenübergang. Drei Klippen über dem Anduin beim Argonath sind entfernt (`weg` in `gelaende.json`).
+  - Film-Modus (`film_scenes.js`, `routes_follow.js`): Die Kamera fährt mit dem Feuer von Amon Dîn bis Halifirien. Bei Schlachten zoomt sie auf das ganze Feld heraus und danach auf den vorherigen Zoom zurück. Wer dabei selbst zoomt, behält seinen Zoom. Im Zeitraffer läuft die Zeit dort langsamer: 9 Sekunden für die Leuchtfeuer, mindestens 4 je Schlacht.
+  - Die Leuchtfeuer brennen ab Filmminute 532 statt 503, passend zur Szene im Film (`atmosphaere.json`, gilt auch für Pygame).
+- **Geprüft:** rauchtest, bilder, befunde, daten, karte_fest und leistung bestanden. Schaukasten Eriador und Gondor ohne Fehler. Alle geänderten Orte bei 10× in Farbe angesehen, vier davon auch in Papier oder Nacht. Kamerafahrten bei 120×, 240× und Show aufgezeichnet.
+- **Offen:** Auf dem iPad nicht geprüft. Die Szenenzeiten sind aus dem Gedächtnis gesetzt und nur auf einige Minuten genau. Im Zeitraffer „Show“ werden kurze Szenen weiter übersprungen, auch einzelne Schlachten.
+
 ## v2.31.0 (2026-12-23) Feste Wege und Routen, geschlossenes Schattengebirge, neue Sümpfe
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code).

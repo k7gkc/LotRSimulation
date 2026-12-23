@@ -48,7 +48,7 @@ import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
 
 const BATTLE_ACTIVE_BEFORE_DAYS = 1.5;
 const BATTLE_ACTIVE_AFTER_DAYS = 2.0;
-const BEACON_MIN_MINUTE = 503.0;
+const BEACON_MIN_MINUTE = 532.0;
 const BEACON_MAX_DAY = 175.5;
 const SEAL_GUARD_LAYERS = Object.freeze(["routes-seals", "routes-seals-halo"]);
 
