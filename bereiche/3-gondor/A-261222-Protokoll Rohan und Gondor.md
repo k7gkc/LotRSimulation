@@ -10,6 +10,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:19 | Ausbau, Stil-Umbau, Prüfung |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 00:25 | 23.12. 00:57 | Korrekturrunde nach Review |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. zweite Runde | 23.12. 10:16 | Letzte kleine Runde nach Review |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 11:28 | 23.12. 11:40 | Runde 3, Probe: König am Scheideweg, Baldors Gebeine, Quellhall |
 
 ## Plan
 
@@ -186,6 +187,35 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 - Beste drei Entdeckungen: Rauros-Fälle, Grond vor dem Tor, schwarze Schiffe.
 - Schwächste drei und warum: Elbenspange (maßstäblich winzig), Waldläufer im Versteck (verschwimmt mit dem Buschwerk), König am Scheideweg (ähnelt in Kartengröße den Ruinen um Osgiliath).
 - Ethring und Linhir heben sich weniger von der Standard-Stadt ab als Calembel: Furt und Kai sind bei 8× kaum zu lesen.
+
+## Runde 3: Plan zur Probe
+
+Anlass ist `A-261223-Rückmeldung Rohan und Gondor.md`. Zuerst nur drei Stücke, dann drei Bilder und Antwort abwarten. Dörfer, der leere Westen und die Lesbarkeit folgen danach.
+
+| Stück | Problem | Vorgehen |
+|---|---|---|
+| König am Scheideweg | liest sich als Roboter | sitzende Figur auf hohem Steinsitz, Gewand mit senkrechten Falten, Hände auf den Knien; loser Block schief auf dem Halsstumpf, rotes Auge verschmiert statt rund; das alte Haupt als Profil am Straßenrand mit Kranz aus weißen Sternen |
+| Baldors Gebeine | Strichskelett vor Sechseck | gewachsene Felswand mit Klüften, darin eine hohe Steintür; davor ein kniendes Gerippe im Kettenhemd, von schräg hinten, die Finger im Spalt, Helm matt vergoldet, schartiges Schwert daneben |
+| Quellhall | zwei leuchtende Scheiben | Felsbucht unter dem Hang, Wasser als Vorhang aus feinen Strähnen vor der Nische, zwei bauchige Steingefäße auf Füßen, eines golden und eines grün beschienen, Bäume als zwei Reihen |
+
+### Runde 3: Ergebnis der Probe
+
+- König am Scheideweg: Thron auf Stufen, sitzende Figur im Faltengewand, schief aufgesetzter Block mit verschmiertem Auge, rotes Geschmier am Sockel, ein Wegstück, davor das Haupt im Profil mit Ranke, weißen Sternen und Mauerpfeffer.
+- Baldors Gebeine: Felswand aus `cliff()`, Steintür in tiefer Laibung, Kratzspuren, kniendes Gerippe im Kettenhemd mit mattem Goldhelm, schartiges Schwert.
+- Quellhall: Felsbucht mit Nische, Wasservorhang, Becken und Abfluss, zwei Schalen auf Füßen mit goldenem und grünem Schein, zwei Reihen Stämme mit Kronendach; der Ent bleibt links daneben.
+- Verworfen: Arme als dicke Striche (lasen sich wie ein Brustgurt), breite Lehne im Figurenton (Figur ging darin unter), verschränkte Beinknochen (Zickzack), kleines Haupt (las sich als Stein mit Blumen).
+- Maße geändert: Scheideweg `up 14.5, down 3.5, half 12`; Baldor `scale 0.8, up 12, half 8`; Quellhall `scale 0.8, down 4.5`.
+
+| Prüfung (Probe) | Ergebnis |
+|---|---|
+| Schaukasten | 0 Fehler, 3 Hinweise (die gewollten Klickflächen), Sichtbarkeit geprüft |
+| `tools/bereiche.py pruefen gondor` | 0 Probleme |
+| `tools/pruefen.py` | 5 von 5 bestanden |
+| Karte | alle drei Stücke bei 10× in Farbe, Papier und Nacht angesehen; Haupt und grüner Schein danach noch nachgezogen und nur in Farbe erneut angesehen |
+| Klick | alle drei öffnen ihre eigene Info-Karte |
+| Nicht geprüft | doppelte Pixeldichte, englische Karten |
+
+Noch schwach: Das Haupt bleibt bei 10× klein, sein Profil erkennt man erst beim zweiten Hinsehen. Die Kronen von Quellhall gehen im Wald unter. Am Sockel des Königs liegt ein goldener Wegpunkt der Karte.
 
 ## Wünsche an das Gemeinsame
 

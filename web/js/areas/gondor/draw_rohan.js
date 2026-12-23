@@ -1,7 +1,7 @@
 /** Zeichnungen für Isengart, Fangorn, Rohan und die Emyn Muil. */
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
-import { cliff, domeRing, line, oval, rect, rubble, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
+import { cliff, domeRing, line, oval, rect, ROCK_OF, rubble, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
 import { blossoms, cart, folk, log, mound, rider, steed, stump, oldStone } from "./figures.js";
 
 const VEIL = fx({ a: 0.55, soft: true });
@@ -233,30 +233,57 @@ export function freshBarrow(p) {
   oldStone(p, -9.4, 1.2, 1, 0.3);
 }
 
-/** Quellhall: zwei Reihen alter Stämme, deren Kronen sich zum Dach schließen, darin die leuchtenden Krüge. */
+/** Quellhall: eine Felsbucht unter dem Hang, Wasser fällt als Vorhang davor, zwei Steinschalen leuchten. */
 export function wellingHall(p) {
-  tufts(p, 0, 1.6, 13, 3);
-  p.group(); p.add(0, T.ROCK_D, chaikin([[-8.6, 1], [-8, -7], [0, -9.6], [8, -7], [8.6, 1], [0, 2.4]], 1), fx({ a: 0.5, soft: true }));
-  const trunk = (x, y, h, w) => {
-    p.group();
-    shape(p, 0, T.BARK, [[x - w, y], [x - w * 0.55, y - 1], [x - w * 0.45, y - h], [x + w * 0.45, y - h], [x + w * 0.55, y - 1], [x + w, y]], 0.22);
-    p.add(2, T.BARK_D, [[x + w * 0.1, y - 0.6], [x + w * 0.05, y - h], [x + w * 0.45, y - h], [x + w * 0.55, y - 1], [x + w, y]]);
-  };
-  for (const [x, y, h] of [[-5.4, -2.6, 7], [5.4, -2.6, 7], [-2.4, -3.6, 7.6], [2.4, -3.6, 7.6]]) trunk(x, y, h, 0.9);
-  p.group(); // Quelle aus dem Fels im Hintergrund
-  shape(p, 0, T.STONE, [[-2, -3.2], [-1.4, -5.4], [0.2, -6], [1.6, -5], [2, -3.2]], 0.22);
-  line(p, 2, T.WATER_L, chaikin([[0, -5.2], [0.3, -3.4], [-0.4, -1.4], [0.6, 0.4], [0, 2.6]], 2, false), 0.5, 1.3);
-  for (const x of [-4.2, 4.2]) { // die Ent-Krüge
-    p.group(); p.add(0, T.GLOW, oval(x, -1.6, 2.2, 2.2));
-    shape(p, 1, T.STONE_L, chaikin([[x - 0.6, 0], [x - 1.1, -1], [x - 0.7, -1.9], [x - 0.4, -2.2], [x + 0.4, -2.2], [x + 0.7, -1.9], [x + 1.1, -1], [x + 0.6, 0]], 1), 0.18);
-    p.add(3, T.GOLD, oval(x, -2.2, 0.55, 0.22, 8));
+  cliff(p, [[-10.6, 0.4], [-10, -5], [-7.6, -9], [-3.6, -10.6], [0.6, -9.8], [5, -10.8], [8.6, -8.2], [10.4, -3.8], [10.8, 0.4]], 1, ROCK_OF.rock);
+  p.group(); // Grasnarbe und Gesträuch auf dem Hang
+  for (const [x, y, rx] of [[-7.8, -8.8, 2.2], [-4.4, -10.5, 2.4], [-0.6, -10.2, 1.8], [3.6, -10.7, 2.3], [7.6, -9, 2.2]]) shape(p, 0, T.MOSS, blob(x, y, rx, 0.9, 11, p.rng, 0.25), 0.14);
+  p.group(); // die Nische
+  shape(p, 0, T.ROCK_D, chaikin([[-5.6, 0.2], [-5.4, -4.6], [-3.4, -7.4], [0, -8.2], [3.4, -7.4], [5.4, -4.6], [5.6, 0.2]], 1), 0.14);
+  p.add(2, T.SHADOW, chaikin([[-4.4, 0.2], [-4.2, -4.2], [-2.4, -6.4], [0.4, -6.9], [3.2, -5.8], [4.4, -3], [4.4, 0.2]], 1));
+  line(p, 3, T.ROCK_L, chaikin([[-4.6, -7], [-2, -8], [0.6, -8.3], [4.4, -7.2]], 2, false), 0.6, 0.3); // die Lippe
+  p.group(); // der Wasservorhang
+  p.add(0, T.WATER_L, [[-4.2, -7.6], [-2, -8.1], [0.6, -8.3], [3.8, -7.5], [4, -0.4], [-4.4, -0.4]], fx({ a: 0.38 }));
+  for (let i = 0; i < 26; i++) {
+    const f = (i + p.rng() * 0.8) / 26, x = -4.1 + f * 8, top = -8 + Math.abs(f - 0.55) * 1.3, s = p.rng() * 0.45, len = 0.35 + p.rng() * 0.6;
+    const a = lerp(top, -0.4, s), b = lerp(top, -0.4, Math.min(1, s + len));
+    line(p, 1, i % 3 ? T.WATER_L : T.FOAM, [[x, a], [x + (f - 0.5) * 0.16, (a + b) / 2], [x + (f - 0.5) * 0.34, b]], i % 3 ? 0.2 : 0.14, 0.06);
   }
-  for (const [x, y, h] of [[-9, 1, 8.6], [9, 1, 8.6]]) trunk(x, y, h, 1.3);
-  p.group();
-  const crown = [[-10.4, -8], [-8, -10.6], [-5, -11.8], [-1.8, -12.8], [1.8, -12.8], [5, -11.8], [8, -10.6], [10.4, -8], [-6.6, -8.8], [6.6, -8.8], [-3, -10.4], [3, -10.4], [0, -11]];
-  crown.forEach(([x, y], i) => shape(p, i < 8 ? 0 : 2, [T.LEAF_D, T.LEAF_M, T.MOSS][i % 3], blob(x, y, 2.5, 1.9, 10, p.rng, 0.18), 0.22));
-  for (const [x, y] of [[-8, -11], [-2, -13.4], [4, -12.2]]) p.add(4, T.LEAF_L, blob(x, y, 1.2, 0.8, 9, p.rng, 0.2));
-  ent(p, -12.6, 3.4, 0.7);
+  p.group(); // Becken und Abfluss
+  shape(p, 0, T.WATER, chaikin([[-5.2, -0.3], [-2, -1.1], [2, -1.1], [5, -0.3], [2.4, 0.5], [0.8, 0.6], [1.6, 2], [3, 3.8], [1.2, 3.8], [-0.2, 2], [-0.8, 0.7], [-3.4, 0.5]], 1), 0.1);
+  for (let i = 0; i < 16; i++) p.add(2, T.FOAM, blob(-4 + p.rng() * 8, -0.7 + p.rng() * 0.6, 0.25 + p.rng() * 0.45, 0.16 + p.rng() * 0.2, 8, p.rng, 0.2));
+  line(p, 3, T.WATER_L, [[0, 0.4], [0.8, 2], [2, 3.6]], 0.2, 0.08);
+  const trunk = (x, y, h, w, lean) => { // alter Stamm mit Wurzeln und einem Ast ins Dach
+    p.group();
+    const top = x + lean;
+    line(p, 0, T.INK, [[top, y - h * 0.62], [top + lean * 1.3, y - h * 0.9], [top + lean * 2.4, y - h]], w * 0.9, 0.3);
+    line(p, 1, T.BARK, [[top, y - h * 0.62], [top + lean * 1.3, y - h * 0.9], [top + lean * 2.4, y - h]], w * 0.6, 0.14);
+    shape(p, 2, T.BARK, [[x - w * 1.3, y + 0.2], [x - w * 0.5, y - 1], [x - w * 0.34 + lean * 0.5, y - h * 0.55], [top - w * 0.3, y - h * 0.86], [top + w * 0.35, y - h * 0.86], [x + w * 0.45 + lean * 0.5, y - h * 0.55], [x + w * 0.55, y - 1], [x + w * 1.4, y + 0.3], [x + w * 0.3, y - 0.1]], 0.16);
+    p.add(4, T.BARK_D, [[x + w * 0.05, y - 0.8], [x + lean * 0.5 + w * 0.05, y - h * 0.55], [top + w * 0.35, y - h * 0.86], [x + w * 0.45 + lean * 0.5, y - h * 0.55], [x + w * 0.55, y - 1], [x + w * 1.4, y + 0.3]]);
+    line(p, 5, T.HATCH, [[x - w * 0.2, y - 1.2], [x - w * 0.1 + lean * 0.5, y - h * 0.5]], 0.14);
+  };
+  trunk(-7, -0.6, 10, 1, 0.5); trunk(7, -0.6, 10, 1, -0.5);
+  trunk(-10.2, 1.6, 10.8, 1.3, 0.6); trunk(10.2, 1.6, 10.8, 1.3, -0.6);
+  p.group(); // die Kronen beugen sich von beiden Seiten zum Dach
+  const crown = [[-12, -9.6], [-9.6, -11.6], [-6.8, -11.8], [-4.2, -12.8], [12, -9.6], [9.6, -11.6], [6.8, -11.8], [4.2, -12.8], [-1.4, -13.2], [1.6, -13.4], [-7.8, -9.8], [7.8, -9.8]];
+  crown.forEach(([x, y], i) => shape(p, i < 10 ? 0 : 2, [T.LEAF_D, T.LEAF_M, T.MOSS][i % 3], blob(x, y, 2.2, 1.6, 11, p.rng, 0.22), 0.14));
+  for (const [x, y] of [[-10, -12.4], [-5.2, -13.6], [0, -14], [5.6, -12.8], [9.2, -12.2]]) p.add(4, T.LEAF_L, blob(x, y, 1, 0.6, 9, p.rng, 0.3));
+  const bowl = (x, y, glow, light) => { // weite Schale auf gedrungenem Fuß, das Wasser darin leuchtet
+    p.group();
+    p.add(0, glow, oval(x, y + 0.3, 3.6, 1.2), fx({ a: 0.8, soft: true }));
+    for (const [w, h, a] of [[2, 3.2, 0.5], [1.5, 4.8, 0.4], [1, 6.2, 0.3]]) p.add(0, glow, [[x - 1.5, y - 2.9], [x - w, y - 2.9 - h * 0.6], [x - w * 0.3, y - 2.9 - h], [x + w * 0.4, y - 2.9 - h * 0.85], [x + w, y - 2.9 - h * 0.5], [x + 1.5, y - 2.9]], fx({ a, soft: true }));
+    p.group();
+    shape(p, 0, T.STONE, [[x - 1.1, y + 0.2], [x - 0.7, y - 0.4], [x - 0.6, y - 1.1], [x + 0.6, y - 1.1], [x + 0.7, y - 0.4], [x + 1.1, y + 0.2]], 0.16);
+    shape(p, 2, T.STONE_L, chaikin([[x - 2.3, y - 2.9], [x - 1.9, y - 1.6], [x - 0.8, y - 0.9], [x + 0.8, y - 0.9], [x + 1.9, y - 1.6], [x + 2.3, y - 2.9]], 1, false), 0.16);
+    p.add(4, T.STONE, chaikin([[x + 0.8, y - 2.8], [x + 2.2, y - 2.8], [x + 1.9, y - 1.6], [x + 0.8, y - 0.95]], 1));
+    line(p, 5, T.HATCH, [[x - 1.9, y - 2.1], [x, y - 1.8], [x + 1.9, y - 2.1]], 0.14);
+    shape(p, 6, T.STONE, oval(x, y - 2.9, 2.35, 0.62, 16), 0.12);
+    p.add(8, light, oval(x, y - 2.9, 1.8, 0.4, 14));
+    p.add(9, T.WHITE, oval(x - 0.4, y - 2.95, 0.8, 0.14, 8));
+  };
+  bowl(-4.6, 2.4, T.GLOW, T.GOLD); bowl(5, 2.4, T.GHOST_D, T.GHOST);
+  tufts(p, 0, 2.6, 11, 1.4);
+  ent(p, -13.4, 3.4, 0.7);
 }
 
 /** Treibgut vor dem zerbrochenen Tor, obenauf zwei Hobbits beim Rauchen. */

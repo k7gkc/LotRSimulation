@@ -68,7 +68,7 @@ export const ROHAN = [
     canon: "film", source: "Film „Die zwei Türme“", draw: R.freshBarrow,
   },
   {
-    id: "gondor-quellhall", x: 3644, y: 1568, stage: 3, scale: 0.75, up: 15, down: 4, half: 16, clear: true,
+    id: "gondor-quellhall", x: 3644, y: 1568, stage: 3, scale: 0.8, up: 15, down: 4.5, half: 16, clear: true,
     name_de: "Quellhall", name_en: "Wellinghall",
     text_de: "Baumbarts Haus: Stämme als Pfosten, Kronen als Dach, eine Quelle und große Krüge, die im Dunkeln leuchten. Von hier ziehen die Ents zum Isen und stauen ihn.",
     text_en: "Treebeard's house: trunks for posts, boughs for a roof, a spring and great jars that glow in the dark. From here the Ents march to dam the Isen.",

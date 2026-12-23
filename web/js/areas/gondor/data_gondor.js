@@ -5,7 +5,7 @@ import { inPlace } from "./figures.js";
 
 export const GONDOR = [
   {
-    id: "gondor-scheideweg", x: 4157, y: 1876, stage: 3, scale: 0.95, up: 12, down: 2.5, half: 8, clear: true,
+    id: "gondor-scheideweg", x: 4157, y: 1876, stage: 3, scale: 0.95, up: 14.5, down: 3.5, half: 12, clear: true,
     name_de: "Der König am Scheideweg", name_en: "The King at the Cross-roads",
     text_de: "Orks haben dem steinernen König den Kopf abgeschlagen und einen groben Klotz mit rotem Auge aufgesetzt. Das alte Haupt liegt im Gras, und Ranken haben es bekränzt.",
     text_en: "Orcs struck off the stone king's head and set a rough lump with a red eye in its place. The old head lies in the grass, and trailing flowers have crowned it.",
@@ -110,7 +110,7 @@ export const GONDOR = [
     canon: "frei", source: "Frei ergänzt: stilles Leben in der Wehrmauer", draw: G.owlNest,
   },
   {
-    id: "gondor-baldor", x: 3648, y: 1786, stage: 4, scale: 0.75, up: 7, down: 3, half: 5, clear: true, place: "Paths of the Dead",
+    id: "gondor-baldor", x: 3648, y: 1786, stage: 4, scale: 0.8, up: 12, down: 2.5, half: 8, clear: true, place: "Paths of the Dead",
     name_de: "Baldors Gebeine", name_en: "The Bones of Baldor",
     text_de: "Vor einer verschlossenen Tür unter dem Berg liegt ein Gerippe mit vergoldetem Helm. Der Königssohn wagte die Pfade und kam nie zurück.",
     text_en: "A skeleton with a gilded helm lies before a shut door beneath the mountain. The king's son dared the Paths and never returned.",
