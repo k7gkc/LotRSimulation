@@ -17,7 +17,6 @@ function eagle(p) {
   shape(p, 6, T.BARK_D, oval(0,-4.4,1.6,3));
   shape(p, 8, T.THATCH, chaikin([[-1.1,-5], [-1.5,-9.5], [.4,-10.4], [2,-9.8], [2,-8.3], [.5,-5.5]], 1));
   shape(p, 10, T.GOLD, [[1.6,-9.6], [3.4,-9], [3.1,-7.9], [2.6,-8.6], [1.4,-8.6]], .2);
-  p.add(12, T.INK, oval(.9,-9.2,.3,.3));
 }
 
 // Bein mit wechselnder Breite, eigene Hilfsform für Tiere.
@@ -107,21 +106,21 @@ function spider(p) {
   for (const x of [-.8,.8]) p.add(9,T.GOLD,oval(x,-4.5,.4,.4));
 }
 
-// Gestreifte Markise und zwei kleine Segel.
+// Marktstand in Thal: gestreiftes Dach, zwei kleine Boote, Kisten daneben.
 function toys(p) {
-  tufts(p, 0, 0, 5, .8);
-  for (const x of [-4,4]) line(p, 0, T.BARK_D, [[x,0],[x,-8]], .52);
-  shape(p, 1, T.BARK_L, rect(-4.7,-2.6,4.7,-.6));
-  shape(p, 3, T.ROOF_R, [[-5.6,-6.9],[-4,-10],[4,-10],[5.6,-6.9]]);
-  for (const i of [-1,0,1]) {
-    p.add(5,T.WHITE,[[3*i-1,-6.9],[2.2*i-.65,-10],[2.2*i+.65,-10],[3*i+1,-6.9]]);
+  tufts(p, 0, 0.2, 5.4, 0.8);
+  for (const x of [-3.6, 3.6]) line(p, 0, T.BARK_D, [[x, 0.1], [x, -7.4]], 0.28, 0.16);
+  shape(p, 1, T.BARK, [[-4.4, -0.1], [-4.4, -2.5], [4.4, -2.5], [4.4, -0.1]], 0.16);
+  p.add(2, T.BARK_D, [[1.2, -0.1], [1.2, -2.5], [4.4, -2.5], [4.4, -0.1]]);
+  shape(p, 3, T.ROOF_R, [[-5.2, -6.6], [-3.6, -9.2], [3.6, -9.2], [5.2, -6.6]], 0.14);
+  for (const i of [-1, 0, 1]) p.add(5, T.WHITE_D, [[2.6 * i - 0.7, -6.6], [1.8 * i - 0.45, -9.2], [1.8 * i + 0.45, -9.2], [2.6 * i + 0.7, -6.6]]);
+  for (const x of [-1.7, 1.6]) {
+    shape(p, 6, T.BARK_L, [[x - 1.35, -2.55], [x + 1.35, -2.55], [x + 0.95, -3.15], [x - 0.95, -3.15]], 0.1);
+    line(p, 7, T.BARK_D, [[x - 0.2, -3.15], [x - 0.2, -5.3]], 0.12, 0.06);
+    shape(p, 8, T.WHITE, [[x - 0.1, -5.15], [x + 1.05, -3.4], [x - 0.1, -3.4]], 0.08);
   }
-  // Zwei kleine Segelschiffe auf der Verkaufstheke.
-  for (const x of [-2,2]) {
-    shape(p, 6, T.ROOF_BD, [[x-1.8,-3.5],[x+1.8,-3.5],[x+1,-2.7],[x-1,-2.7]], .18);
-    line(p, 8, T.INK, [[x-.5,-3.5],[x-.5,-6.3]], .26);
-    shape(p, 9, T.WHITE, [[x-.4,-6.2],[x+1.3,-3.9],[x-.4,-3.9]], .2);
-  }
+  shape(p, 2, T.BARK_D, rect(4.6, -1.5, 6.1, -0.1), 0.1);
+  withy(p, -4.8, 0.15);
 }
 
 // Gebrochene Spitze, schattige rechte Flanke.
@@ -275,14 +274,17 @@ function bigBee(p) {
   bee(-1.4, -3.7, 1); bee(1.9, -4.1, 0.85); bee(0.3, -3.3, 0.7);
 }
 
-// Honigkuchen auf einem Brett.
+// Brett mit Honigkuchen auf einem niedrigen Tisch vor dem Hof.
 function honeyCakes(p) {
-  tufts(p, 0, 0.2, 3, 0.6);
-  shape(p, 0, T.BARK_L, [[-3.2,0],[-3.2,-0.7],[3.2,-0.7],[3.2,0]], 0.2);
-  for (const x of [-1.7, 0, 1.7]) {
-    shape(p, 2, T.THATCH, oval(x, -1.35, 0.85, 0.55, 9), 0.16);
-    p.add(4, T.GOLD, oval(x, -1.4, 0.28, 0.18, 6));
+  tufts(p, 0, 0.2, 4.2, 0.7);
+  for (const x of [-2.4, 2.4]) line(p, 0, T.BARK_D, [[x, 0.15], [x, -1.15]], 0.16, 0.1);
+  shape(p, 1, T.BARK_L, [[-3.4, -1.05], [-3.4, -1.7], [3.4, -1.7], [3.4, -1.05]], 0.16);
+  shape(p, 2, T.BARK, [[-2.8, -1.7], [-2.8, -2.15], [2.8, -2.15], [2.8, -1.7]], 0.12);
+  for (const x of [-1.5, 0.1, 1.6]) {
+    shape(p, 3, T.THATCH, oval(x, -2.55, 0.72, 0.42, 9), 0.12);
+    p.add(4, T.THATCH_D, oval(x + 0.15, -2.5, 0.28, 0.16, 7));
   }
+  withy(p, -3.6, 0.2);
 }
 
 // Hohe gelbe Schwertlilien im Ried.
@@ -330,14 +332,24 @@ function silkBundle(p) {
   line(p, 4, T.WHITE, [[-1.1,-3.6],[1.1,-2.6]], 0.18);
 }
 
-// Weißer Hirsch mit Geweih.
+// Weißer Hirsch am Waldrand, Geweih im Schatten, Spuren im Moos.
 function whiteDeer(p) {
-  for (const x of [-1.6, -0.6, 1.1, 2]) line(p, 0, T.WHITE_D, [[x,-2.2],[x+0.1,0]], 0.38, 0.2);
-  shape(p, 1, T.WHITE, [[-2.4,-2],[ -1.2,-3.1],[1.6,-3],[2.6,-2.2],[2.2,-1.3],[-1.8,-1.2]], 0.22);
-  shape(p, 3, T.WHITE, [[1.8,-2.8],[2.6,-4.4],[3.5,-4.1],[3.2,-3.2],[2.2,-2.2]], 0.18);
-  line(p, 4, T.THATCH, [[2.7,-4.3],[2.2,-5.6],[1.5,-5.2]], 0.22, 0.08);
-  line(p, 4, T.THATCH, [[3.1,-4.2],[3.6,-5.5],[4.3,-5]], 0.22, 0.08);
-  p.add(5, T.INK, oval(3.15, -3.7, 0.16, 0.16, 6));
+  tufts(p, 0, 0.2, 5.4, 0.8, T.LEAF_D);
+  p.add(0, T.SHADOW, oval(0.2, 0.1, 3.4, 0.4, 10));
+  for (const [x, lean] of [[-1.7, -0.15], [-0.7, 0.05], [1.15, -0.05], [2.05, 0.12]]) {
+    shape(p, 1, T.WHITE_D, limb([[x, -2.35, 0.42], [x + lean, -1.15, 0.28], [x + lean * 0.4, 0, 0.32]]), 0.08);
+  }
+  shape(p, 2, T.WHITE, chaikin([
+    [-2.55, -2.15], [-1.7, -3.35], [0.4, -3.55], [1.85, -3.15], [2.35, -2.45],
+    [2.15, -1.55], [0.6, -1.35], [-1.5, -1.45], [-2.45, -1.85],
+  ], 1), 0.12);
+  shape(p, 3, T.WHITE, chaikin([[1.7, -3.05], [2.15, -4.15], [2.85, -4.55], [3.35, -4.15], [3.15, -3.45], [2.35, -2.85]], 1), 0.1);
+  line(p, 4, T.THATCH_D, [[2.85, -4.45], [2.35, -5.7], [1.55, -5.35]], 0.16, 0.06);
+  line(p, 4, T.THATCH_D, [[2.55, -5.15], [2.05, -5.85]], 0.1, 0.04);
+  line(p, 4, T.THATCH_D, [[3.15, -4.25], [3.75, -5.55], [4.45, -5.15]], 0.16, 0.06);
+  line(p, 4, T.THATCH_D, [[3.55, -5.05], [4.15, -5.7]], 0.1, 0.04);
+  p.add(1, T.LEAF_D, oval(-3.3, 0.35, 0.28, 0.16, 6));
+  p.add(1, T.LEAF_D, oval(-4.1, 0.55, 0.24, 0.14, 6));
 }
 
 // Dunkles Boot am Ufer, ohne eigenen Teich.
@@ -369,37 +381,48 @@ function cellarDoor(p) {
   line(p, 7, T.BARK_L, [[1.7,-0.75],[3.6,-0.75]], 0.14);
 }
 
-// Fass im Fluss.
+// Mehrere leere Fässer treiben am Ufer des Waldflusses.
 function floatingBarrel(p) {
-  shape(p, 0, T.BARK, oval(0, -0.2, 2.3, 1.15, 12), 0.24);
-  line(p, 2, T.BARK_D, [[-1.6,-0.2],[1.6,-0.2]], 0.18);
-  line(p, 2, T.BARK_L, [[-1.3,-0.7],[1.3,-0.7]], 0.14);
-  p.add(3, T.FOAM, oval(-2.4, 0.3, 0.7, 0.18, 7));
+  const barrel = (x, y, s, tone) => {
+    shape(p, 0, tone, oval(x, y, 1.7 * s, 0.85 * s, 12), 0.14);
+    line(p, 2, T.BARK_D, [[x - 1.15 * s, y], [x + 1.15 * s, y]], 0.12, 0.08);
+    line(p, 2, T.BARK_L, [[x - 0.9 * s, y - 0.35 * s], [x + 0.9 * s, y - 0.35 * s]], 0.08, 0.05);
+    p.add(3, T.FOAM, oval(x - 1.7 * s, y + 0.35 * s, 0.45 * s, 0.12 * s, 6));
+  };
+  barrel(-2.4, 0.15, 1, T.BARK);
+  barrel(0.6, -0.25, 1.1, T.BARK_D);
+  barrel(3.1, 0.2, 0.85, T.BARK);
 }
 
-// Rauch und dunkle Speere vor der Feste.
+// Dunkle Schar vor der Feste: Speere, ein zerfetztes Zeichen, Rauch über dem Hang.
 function dolSally(p) {
-  const figure = (x, banner) => {
-    line(p, 0, T.INK, [[x - 0.35, 0], [x - 0.2, -1.5]], 0.28, 0.16);
-    line(p, 0, T.INK, [[x + 0.35, 0], [x + 0.15, -1.5]], 0.28, 0.16);
-    shape(p, 1, T.TOWER_D, [[x - 0.7, -1.4], [x - 0.55, -3.1], [x + 0.55, -3.1], [x + 0.7, -1.4]], 0.16);
-    p.add(3, T.INK, oval(x, -3.45, 0.38, 0.38, 8));
+  tufts(p, 0, 0.3, 6.5, 0.7, T.LEAF_D);
+  const figure = (x, y, h, banner) => {
+    shape(p, 1, T.TOWER_D, [[x - 0.45, y], [x - 0.35, y - h * 0.55], [x + 0.4, y - h * 0.55], [x + 0.5, y]], 0.1);
+    shape(p, 2, T.INK, oval(x, y - h * 0.72, 0.32, 0.38, 8), 0.06);
+    line(p, 3, T.BARK_D, [[x + 0.35, y - 0.2], [x + 0.55, y - h - 0.4]], 0.12, 0.06);
     if (banner) {
-      line(p, 2, T.BARK_D, [[x + 0.7, -1.2], [x + 0.7, -4.6]], 0.16);
-      shape(p, 4, T.TOWER_M, [[x + 0.7, -4.5], [x + 2.3, -4.1], [x + 0.7, -3.5]], 0.12);
+      shape(p, 4, T.TOWER_M, [[x + 0.55, y - h - 0.3], [x + 2.1, y - h + 0.15], [x + 0.55, y - h + 0.55]], 0.08);
     }
   };
-  figure(-3.2, false); figure(-0.6, true); figure(2.2, false);
-  p.add(5, T.SMOKE, oval(0.4, -5.2, 2.2, 1, 10));
+  figure(-3.4, 0.1, 3.1, false);
+  figure(-1.1, -0.15, 3.4, true);
+  figure(1.4, 0.05, 3.0, false);
+  figure(3.5, 0.2, 2.7, false);
+  p.add(5, T.SMOKE, oval(-0.2, -5.4, 2.6, 1.05, 10));
+  p.add(6, T.SMOKE, oval(1.6, -6.2, 1.6, 0.7, 9));
 }
 
-// Gesprengte Kette am Boden.
+// Gesprengte Kette an einem geborstenen Pfahl vor der Feste.
 function brokenChain(p) {
-  for (let i = 0; i < 5; i++) {
-    const x = -3 + i * 1.15;
-    shape(p, 0, T.ROCK_D, oval(x, -0.3 - (i%2)*0.25, 0.55, 0.32, 8), 0.14);
+  rubble(p, 0, 0.3, 4.2, 7, MAT.stone);
+  shape(p, 1, T.ROCK_D, [[-0.55, 0.1], [-0.45, -3.4], [0.35, -3.6], [0.55, 0.1]], 0.12);
+  line(p, 2, T.INK, [[-0.2, -3.2], [0.15, -2.4]], 0.1, 0.04);
+  for (let i = 0; i < 4; i++) {
+    const x = 0.7 + i * 0.95, y = -2.6 + i * 0.55;
+    shape(p, 3, T.ROCK_D, oval(x, y, 0.48, 0.28, 8), 0.1);
   }
-  line(p, 2, T.STONE, [[1.6,-0.8],[3.4,-1.6]], 0.22);
+  line(p, 4, T.STONE, [[4.2, -0.7], [5.3, -1.35]], 0.16, 0.08);
 }
 
 // Schmale Tür in der Felswand, Schlüsselstein darüber.
@@ -412,21 +435,24 @@ function secretDoor(p) {
   shape(p, 5, T.STONE_L, [[-2.4,-0.4],[-1.6,-1.5],[-0.6,-0.6]], 0.14);
 }
 
-// Drossel auf einem Stein, Schnecke daneben.
+// Drossel auf einem Stein an der Bergflanke, Schnecke und Splitter daneben.
 function thrush(p) {
-  shape(p, 0, T.STONE, oval(0, -0.4, 2.2, 0.7, 9), 0.18);
-  shape(p, 2, T.BARK, [[-0.8,-0.8],[-0.2,-2.3],[1.3,-2.1],[1.5,-1.2],[0.4,-0.7]], 0.18);
-  shape(p, 4, T.THATCH, [[1.1,-2],[2.1,-1.7],[1.2,-1.45]], 0.12);
-  p.add(5, T.INK, oval(0.9, -1.9, 0.14, 0.14, 6));
-  p.add(3, T.STONE_L, oval(-1.3, -0.7, 0.35, 0.22, 7));
+  rubble(p, 0.2, 0.3, 3.4, 6, MAT.stone);
+  shape(p, 1, T.STONE, [[-2.4, 0.15], [-1.8, -0.85], [1.6, -0.95], [2.5, -0.15], [1.4, 0.35], [-1.6, 0.3]], 0.14);
+  p.add(2, T.ROCK_D, [[0.4, 0.2], [0.8, -0.85], [1.6, -0.95], [2.5, -0.15], [1.4, 0.35]]);
+  shape(p, 3, T.BARK, chaikin([[-0.9, -1.05], [-0.35, -2.15], [0.7, -2.35], [1.45, -1.85], [1.15, -1.15], [0.15, -0.95]], 1), 0.1);
+  shape(p, 4, T.THATCH, [[1.25, -1.95], [2.15, -1.75], [1.3, -1.55]], 0.08);
+  line(p, 4, T.BARK_D, [[-0.7, -1.15], [-1.15, -0.55]], 0.1, 0.04);
+  p.add(5, T.STONE_L, oval(-1.45, -0.85, 0.32, 0.2, 7));
 }
 
-// Rabe auf einem Felszacken.
+// Rabe auf einem Felszacken unter dem Berg, Flügel angelegt.
 function raven(p) {
-  shape(p, 0, T.ROCK_M, [[-2.4,0],[-1.6,-1.6],[1.8,-1.4],[2.5,0]], 0.2);
-  shape(p, 2, T.INK, [[-0.8,-1.5],[-0.2,-3.1],[1.5,-2.8],[1.7,-1.8],[0.3,-1.4]], 0.16);
-  shape(p, 4, T.TOWER_D, [[1.3,-2.7],[2.3,-2.4],[1.4,-2.15]], 0.1);
-  p.add(5, T.GOLD, oval(1.15, -2.55, 0.12, 0.12, 5));
+  shape(p, 0, T.ROCK_M, [[-2.6, 0.1], [-1.8, -1.7], [1.5, -1.55], [2.7, 0.05], [1.2, 0.4], [-1.5, 0.35]], 0.14);
+  p.add(2, T.ROCK_D, [[0.3, 0.2], [0.7, -1.5], [1.5, -1.55], [2.7, 0.05], [1.2, 0.4]]);
+  shape(p, 3, T.INK, chaikin([[-1.05, -1.7], [-0.45, -3.15], [0.85, -3.35], [1.7, -2.75], [1.35, -1.85], [0.15, -1.6]], 1), 0.1);
+  shape(p, 4, T.TOWER_D, [[1.45, -2.85], [2.45, -2.55], [1.5, -2.35]], 0.08);
+  line(p, 4, T.INK, [[-0.85, -1.75], [-1.35, -1.15]], 0.12, 0.05);
 }
 
 // Verwitterte Schilde an einem Pfahl.
@@ -573,7 +599,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: spider,
   },
   {
-    id: "rhovanion-spielzeug", x: 4349, y: 904, place: "Dale", stage: 4, scale: .46, up: 11, down: 1, half: 6,
+    id: "rhovanion-spielzeug", x: 4349, y: 904, place: "Dale", stage: 4, scale: .46, up: 11, down: 1, half: 7,
     name_de: "Spielzeug aus Thal", name_en: "Toys from Dale",
     text_de: "Spielzeug aus Thal gelangte bis ins Auenland. Hier hat ein Händler zwei kleine Segelboote unter seinem gestreiften Dach ausgestellt.",
     text_en: "Toys from Dale reached even the Shire. Here a trader displays two little sailing boats under a striped awning.",
@@ -673,7 +699,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 7", draw: bigBee,
   },
   {
-    id: "rhovanion-honigkuchen", x: 4006, y: 1020, stage: 4, scale: 0.9, up: 3, down: 1, half: 4,
+    id: "rhovanion-honigkuchen", x: 4006, y: 1020, stage: 4, scale: 0.9, up: 3.6, down: 1, half: 4.4,
     name_de: "Honigkuchen", name_en: "Honey cakes",
     text_de: "Beorn gab den Reisenden haltbare Kuchen mit, in denen Honig war. Ein Brett davon steht noch am Hof.",
     text_en: "Beorn gave the travellers lasting cakes made with honey. A board of them still stands by the hall.",
@@ -708,7 +734,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: silkBundle,
   },
   {
-    id: "rhovanion-weisser-hirsch", x: 4112, y: 1062, stage: 2, scale: 0.99, up: 7, down: 1, half: 6, clear: true,
+    id: "rhovanion-weisser-hirsch", x: 4112, y: 1062, stage: 2, scale: 0.99, up: 7, down: 1, half: 6.4, clear: true,
     name_de: "Weißes Wild", name_en: "White deer",
     text_de: "Im Düsterwald zog weißes Wild an den hungrigen Zwergen vorbei. Sie schossen und trafen nichts.",
     text_en: "In Mirkwood white deer passed the hungry dwarves. They shot and hit nothing.",
@@ -729,28 +755,28 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: elfFires,
   },
   {
-    id: "rhovanion-kellertor", x: 4264, y: 924, stage: 3, scale: 0.8, up: 6, down: 1, half: 5, place: "Elvenking's Halls",
+    id: "rhovanion-kellertor", x: 4264, y: 924, stage: 3, scale: 1, up: 6, down: 3, half: 5, place: "Elvenking's Halls", on: "any",
     name_de: "Kellertor", name_en: "Cellar door",
     text_de: "Unter den Hallen des Elbenkönigs liegt ein Keller. Durch sein Tor schaffte Bilbo die Zwerge in leere Fässer.",
     text_en: "Under the Elvenking’s halls lies a cellar. Through its door Bilbo got the dwarves into empty barrels.",
-    canon: "buch", source: "Der Hobbit, Kapitel 9", draw: cellarDoor,
+    canon: "buch", source: "Der Hobbit, Kapitel 9", draw: placeMark,
   },
   {
-    id: "rhovanion-fass", x: 4221, y: 948, stage: 4, scale: 0.94, up: 2.5, down: 1, half: 3, on: "water",
+    id: "rhovanion-fass", x: 4221, y: 948, stage: 4, scale: 0.94, up: 2.5, down: 1.2, half: 5.2, on: "water",
     name_de: "Fass auf dem Waldfluss", name_en: "Barrel on the forest river",
     text_de: "Leere Fässer treiben den Waldfluss hinab zur Seestadt. In solchen Fässern entkamen die Zwerge.",
     text_en: "Empty barrels float down the forest river to Lake-town. In such barrels the dwarves escaped.",
     canon: "buch", source: "Der Hobbit, Kapitel 9", draw: floatingBarrel,
   },
   {
-    id: "rhovanion-dol-ausfall", x: 4062, y: 1286, stage: 1, scale: 1.01, up: 7, down: 1, half: 6, days: [171, 183],
+    id: "rhovanion-dol-ausfall", x: 4062, y: 1286, stage: 1, scale: 1.01, up: 7.4, down: 1, half: 6.4, days: [171, 183],
     name_de: "Ausfall aus Dol Guldur", name_en: "Sally from Dol Guldur",
     text_de: "Im März ziehen dunkle Scharen aus Dol Guldur gegen Lórien und das Waldlandreich. Die Angriffe werden zurückgeschlagen.",
     text_en: "In March dark hosts come out of Dol Guldur against Lórien and the Woodland Realm. The attacks are driven back.",
     canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: dolSally,
   },
   {
-    id: "rhovanion-kette", x: 4050, y: 1338, stage: 4, scale: 1.15, up: 2.5, down: 1, half: 4, clear: true,
+    id: "rhovanion-kette", x: 4050, y: 1338, stage: 4, scale: 1.15, up: 4.2, down: 1, half: 5.6, clear: true,
     name_de: "Gesprengte Kette", name_en: "Broken chain",
     text_de: "Eine gesprengte Kette liegt bei Dol Guldur. Gandalf fand dort Thráin als Gefangenen. Die Kette selbst ist frei ergänzt.",
     text_en: "A broken chain lies by Dol Guldur. Gandalf found Thráin held captive there. The chain itself is freely added.",
@@ -764,14 +790,14 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 11", draw: secretDoor,
   },
   {
-    id: "rhovanion-drossel", x: 4300, y: 884, stage: 4, scale: 0.9, up: 3.5, down: 1, half: 3,
+    id: "rhovanion-drossel", x: 4300, y: 884, stage: 4, scale: 0.9, up: 3.5, down: 1, half: 3.6,
     name_de: "Drossel auf dem Stein", name_en: "Thrush on the stone",
     text_de: "Eine Drossel klopft eine Schnecke auf den Stein. Daran erinnert sich Bilbo an das Rätsel der Karte.",
     text_en: "A thrush knocks a snail against the stone. That reminds Bilbo of the riddle on the map.",
     canon: "buch", source: "Der Hobbit, Kapitel 11", draw: thrush,
   },
   {
-    id: "rhovanion-rabe", x: 4330, y: 902, stage: 4, scale: 0.87, up: 4, down: 1, half: 3,
+    id: "rhovanion-rabe", x: 4328, y: 894, stage: 4, scale: 0.87, up: 4, down: 1, half: 3.4,
     name_de: "Rabe am Berg", name_en: "Raven by the mountain",
     text_de: "Die Raben des Erebor bringen Nachrichten. Einer sitzt auf einem Stein unter dem Rabenberg.",
     text_en: "The ravens of Erebor carry news. One sits on a stone below Ravenhill.",

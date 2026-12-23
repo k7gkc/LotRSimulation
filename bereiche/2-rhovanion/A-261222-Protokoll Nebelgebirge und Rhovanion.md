@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Rückmeldung zu Probe 2 eingearbeitet. Dorf und Pony freigegeben. Bienenstände, Steinriesen, Carrock-Stufen, Westtor, Drossel und Geheimtür korrigiert. Schaukasten 0 Fehler. Rest der Stilrunde folgt.
+Zwischenstand: Stilrunde nach Probe 2. Tiere, Szenen, Kellertor und `village_dwarf` gezeichnet. Schaukasten 0 Fehler. Offen bleiben Schneewall, Elbenboote und weiße Steine unter 60 %.
 
 ## Wer
 
@@ -9,7 +9,7 @@ Zwischenstand: Rückmeldung zu Probe 2 eingearbeitet. Dorf und Pony freigegeben.
 | GPT-6.3 Astra · Denkstufe unbekannt (nicht angezeigt) · Grok Build | 22.12.2026, Uhrzeit unbekannt | 22.12.2026, vor 22:30 | Plan und Probe |
 | Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
 | Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
-| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 00:56 | Stilrunde, Probe, Probe 2, Ortsbindung, Korrektur nach Probe 2 |
+| Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 01:02 | Stilrunde, Probe 2, Korrektur, Rest der Stilrunde |
 
 ## Plan
 
@@ -328,6 +328,27 @@ Freigegeben: `village_north` und das Pony. Das Dorf ist der Maßstab für Aufbau
 - Drossel nach 4300, 884 an die verborgene Tür. Geheimtür nach 4308, 882 auf die sichtbare linke Flanke des Erebor. Sichtbar 100 % und 90 %. Beide Klicks öffnen die jeweilige Karte.
 - Geprüft: Schaukasten 0 Fehler, 6 Hinweise. Die 0 % bei Carrock-Stufen und Westtor-Bruch sind die Klickflächen unter dem Ort. Übrig: Kellertor 43 %, Schneewall 29 %, Elbenboote 48 %, weiße Steine 41 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. Pony, Bienenstände, Carrock, Steinriesen und Westtor bei 10× in Papier, Farbe und Nacht angesehen. Schneewall auf der Karte nicht gesehen, weil die Prüfung im Sommer lief und der Tag danach auf den 22. Januar gestellt wurde, ohne den Wall erneut aufzusuchen. `tools/pruefen.py` 5/5. Konsole nicht gesondert ausgelesen.
 
+### Rest der Stilrunde
+
+Nach der Freigabe von Dorf und Pony ohne neue Probe weitergezeichnet. Maßstab bleibt `village_north`: ruhige Gruppen, wenig Beiwerk, Umriss vor Detail.
+
+- Weißes Wild: Hirsch ohne Auge, Geweih, Spuren im Moos. Bei 10× in Papier, Farbe und Nacht als helles Tier im dunklen Wald lesbar.
+- Drossel und Rabe: Vogel auf Stein, Schnabel, kein Auge. Drossel bleibt an der Geheimtür. Rabe nach 4328, 894, damit er weder den Schildpfahl noch Thal überdeckt.
+- Adler: das Punktauge ist weg, der Hakenschnabel bleibt.
+- Ausfall aus Dol Guldur: vier dunkle Gestalten mit Speeren, ein zerfetztes Zeichen, Rauch. Am 15. März 3019 nördlich der Feste gesehen.
+- Honigkuchen auf einem Tisch, Fässer zu dritt auf dem Waldfluss, Kette an einem geborstenen Pfahl, Spielzeugstand mit Kiste und Flechtstrich. Die Fässer und der Kuchentisch sind auf der Karte klein.
+- Kellertor in `elvenkingHalls()` links am Hang, mit Fass. Die Entdeckung ist die Klickfläche, `place: "Elvenking's Halls"`. Schaukasten 0 %, gewollt.
+- Zweite Sorte: `village_dwarf` für die Eisenberge. Kantige Steinhallen, Stufen, mal Giebel, mal flaches Dach. Auf der Karte bei den Eisenbergen als graue Steinhäuser zu sehen, anders als die Bohlendörfer am Anduin.
+- Schneewall am 12. Januar 3019 aufgesucht. Er bleibt bei 29 %, verdeckt vom Grat. Ein freierer Platz auf dem Pass wurde nicht gefunden.
+- Nicht auf der Karte in allen drei Stilen angesehen: Fässer, Kette, Spielzeug, Drossel, Rabe, Zwergendorf in Papier und Nacht, Ausfall in Papier und Nacht. Klick auf das Kellertor nicht wiederholt.
+- Geprüft: Schaukasten 0 Fehler, 6 Hinweise. Davon 0 % bei den drei Klickflächen unter Carrock, Westtor und Hallen. Übrig: Schneewall 29 %, Elbenboote 48 %, weiße Steine 41 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` in diesem Schritt nicht erneut gelaufen.
+
 ## Eigene Handschrift
 
-Start: 22.12.2026, 23:54. Ende: offen, bis die Rückmeldung zur Probe da ist und der Rest gezeichnet ist.
+Die Zeichnung hält sich an den Hof der Nordmenschen: wenige Dinge, Abstand, Gebrauchsspuren. Leitmotiv sind drei kurze Flechtstriche an Pfosten, Zäunen und Standbrettern. Tiere und Leute kommen ohne Gesicht und ohne Punktauge aus; der Umriss soll die Arbeit tun.
+
+Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Sie las sich als Figur und ging im Schnee unter. Ebenso die liegenden Bienenkörbe, die auf der Karte wie Fässer wirkten.
+
+Ein anderes Modell hätte die Steinriesen vielleicht als ganze Gestalten mit Armen gezeichnet oder die Motive neben die Orte gestellt, statt sie in die Ortszeichnung zu legen. Hier liegen Stufen, Torbruch und Kellertor im Ort, und die Entdeckung ist nur die Klickfläche.
+
+Start: 22.12.2026, 23:54. Ende: 23.12.2026, 01:02.

@@ -75,6 +75,11 @@ function elvenkingHalls(p) {
   p.group(); for (const s of [-1, 1]) for (const x of [4.4, 7.8, 11.2]) { column(p, s * x, 1.4, 1.2, 8.4 - x * 0.35, MAT.stone); for (const k of [-1, 1]) line(p, 1, T.BARK_L, [[s * x, 1.4 - 6 + x * 0.3], [s * x + k * 1.5, -7.4 + x * 0.35]], 0.5, 0.15); }
   water(p, ribbon(chaikin([[-20, 4.6], [-7, 3.6], [6, 4.8], [20, 3.8]], 2, false), 3.8, 3.8), 0, 4.2, 17, 1.4);
   bridge(p, -4, 4, 2.6, 2.6, 1, MAT.stone, { rise: 0.8 }); nature(p, "tree_mirkwood_1", -17, 7, 6, 9); nature(p, "tree_mirkwood_2", 17, 7, 6, 9);
+  p.group(); // Kellertor am Hang, davor ein Fass
+  shape(p, 0, T.STONE, [[-16.4, 3.2], [-16.1, -0.6], [-12.2, -0.8], [-11.8, 3.2]], 0.16);
+  p.add(2, T.ROCK_D, [[-13.6, 3.2], [-13.4, -0.7], [-12.2, -0.8], [-11.8, 3.2]]);
+  shape(p, 3, T.INK, [[-15.2, 3.1], [-15.2, 0.6], [-13.2, 0.6], [-13.2, 3.1]], 0.12);
+  shape(p, 4, T.BARK, oval(-11.2, 2.6, 1.15, 0.7, 10), 0.12);
 }
 
 function dwarvenGate(p, west) {
@@ -229,6 +234,29 @@ function villageNorth(p) {
   path(p, [[-1.4, 1.2], [0.6, 3.4], [-0.8, 5.6], [1.8, 7.2]], 0.7, 1.15);
 }
 
+// Eisenberge: kantige Steinhäuser, Stufen, wenig Schmuck.
+function villageDwarf(p) {
+  tufts(p, 0, 1.4, 13.5, 4.2);
+  const halls = [
+    { x: -6.8 + (p.rng() - 0.5) * 1.4, y: -1.6 + (p.rng() - 0.5) * 0.6, w: 8.4 + p.rng() * 1.2, h: 4.0 + p.rng() * 0.6, peak: p.rng() < 0.5 },
+    { x: 6.2 + (p.rng() - 0.5) * 1.4, y: 0.2 + (p.rng() - 0.5) * 0.6, w: 7.2 + p.rng() * 1.1, h: 3.4 + p.rng() * 0.5, peak: p.rng() < 0.55 },
+    { x: -0.4 + (p.rng() - 0.5) * 1.2, y: 3.4 + (p.rng() - 0.5) * 0.4, w: 6.4 + p.rng(), h: 3.0 + p.rng() * 0.5, peak: p.rng() < 0.4 },
+  ];
+  if (p.rng() < 0.5) halls.push({ x: 9.4, y: 3.6, w: 4.6 + p.rng() * 0.6, h: 2.6, peak: false });
+  halls.sort((a, b) => a.y - b.y);
+  for (const h of halls) {
+    p.group();
+    shape(p, 0, T.STONE, [[h.x - h.w / 2, h.y], [h.x - h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y]], 0.16);
+    p.add(2, T.ROCK_D, [[h.x + h.w * 0.12, h.y], [h.x + h.w * 0.16, h.y - h.h], [h.x + h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y]]);
+    if (h.peak) shape(p, 3, T.STONE_L, [[h.x - h.w / 2 - 0.3, h.y - h.h], [h.x, h.y - h.h - 1.7], [h.x + h.w / 2 + 0.3, h.y - h.h]], 0.12);
+    else shape(p, 3, T.STONE_L, [[h.x - h.w / 2 - 0.2, h.y - h.h], [h.x - h.w / 2 + 0.4, h.y - h.h - 0.7], [h.x + h.w / 2 - 0.2, h.y - h.h - 0.55], [h.x + h.w / 2 + 0.25, h.y - h.h]], 0.12);
+    p.add(4, T.INK, [[h.x - 0.45, h.y], [h.x - 0.45, h.y - 1.5], [h.x + 0.4, h.y - 1.5], [h.x + 0.4, h.y]]);
+    for (let i = 0; i < 3; i++) shape(p, 5, i % 2 ? T.STONE : T.STONE_L, rect(h.x - 1.3, h.y + 0.15 + i * 0.35, h.x + 1.3, h.y + 0.45 + i * 0.35), 0.06);
+  }
+  withy(p, -11.2, 3.8); withy(p, 11.0, 4.2);
+  path(p, [[-0.4, 1.4], [0.8, 3.6], [-0.2, 5.8]], 0.7, 1.1);
+}
+
 function oldFord(p) {
   for (let i = 0; i < 7; i++) {
     const x = -8.4 + i * 2.8, y = (i % 2) * 0.45;
@@ -256,4 +284,5 @@ export const PLACES = {
 
 export const SMALL = {
   village_north: villageNorth,
+  village_dwarf: villageDwarf,
 };
