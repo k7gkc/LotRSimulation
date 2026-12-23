@@ -9,7 +9,7 @@ import { between, hearth, palisade } from "../../areas/mordor/bau.js";
 import { placed, steppeHorse, tube } from "../../areas/mordor/wesen.js";
 
 const SCALE = 0.8; // Maßstab aller vier Orte, siehe index.js
-const GRAVEL = fx({ soft: true, a: 0.55 }), WORN = fx({ a: 0.7 }), PAINT = fx({ a: 0.75 }), FOOT = fx({ a: 0.55 });
+const GRAVEL = fx({ soft: true, a: 0.55 }), WORN = fx({ a: 0.7 }), FOOT = fx({ a: 0.55 });
 const run = (pts) => pts.map(([x, y]) => [x / SCALE, y / SCALE]);
 const RIVER = {
   isen: run([[2.6, -13.9], [2.5, -11.3], [2, -9.3], [1.1, -7.9], [-1.1, -6.4], [-2, -4.9], [-1.9, -3.5], [-0.3, -1.9], [0.4, -0.1], [0.7, 2.2], [0.3, 4.1], [-1.3, 5.8], [-2.7, 6.3], [-3.9, 10.1]]),
@@ -92,18 +92,21 @@ export function fordsOfIsen(p) {
   tufts(p, -10, 5, 7, 1); tufts(p, 7.6, -2.8, 4, 1);
 }
 
-/** Bruinen-Furt: weiße Platten im Fluss, dahinter das Steilufer. Oben hält ein Elbenbogen eine Laterne über den Weg. */
+/**
+ * Bruinen-Furt: flache helle Platten im Fluss, dahinter das Steilufer mit der Wegleuchte der Elben.
+ * An den Tagen 26 bis 29 liegt die Flut (eriador-bruinen-flut) nördlich von y = 2. Übergang, Kies und Wegstein liegen deshalb südlich davon.
+ */
 export function fordOfBruinen(p) {
   const R = RIVER.bruinen;
-  gravel(p, R, 0.3, 0.95, 3.6, 40);
+  gravel(p, R, 0.68, 0.98, 3.2, 34);
   // Steilufer: ein langer, gestufter Absatz, der nach Osten ins Gelände ausläuft
   cliff(p, [[6, 1.4], [7.4, -2.4], [9, -5], [12.4, -6.2], [16, -5.6], [19.6, -6.4], [23, -4.2], [25, -1], [27, 1.6]], 14.6, ROCK_OF.rock);
   p.group(); p.add(0, T.HILL_M, chaikin([[8.4, -4.6], [9.4, -5.8], [12.4, -6.8], [16, -6.2], [19.6, -7], [23, -4.8], [21, -4.8], [18.4, -5], [15, -4], [12, -4.6], [10, -3.6]], 1));
   cliff(p, [[4.2, 4], [5.2, 1.6], [7, 0], [8.4, 0.8], [9.4, 3.8]], 6.4, ROCK_OF.rock); cliff(p, [[11.4, 4.4], [12.2, 0.8], [14.6, -0.8], [18, 0], [21, 1.8], [23.4, 4.4]], 15.6, ROCK_OF.rock);
-  // Weg: von den Platten durch einen Einschnitt nach oben
-  p.group(); const way = chaikin([[2.8, 1.2], [5.6, 4.4], [9, 4.2], [10.6, 1.6], [9.6, -0.6], [11.6, -2.8], [13.4, -5.4]], 2, false); line(p, 0, T.INK, way, 1.7, 1, FOOT); line(p, 1, T.SAND, way, 1.3, 0.7);
-  for (const [x, y] of [[10.2, 2.6], [10.4, 1.4], [10, 0.2], [10.2, -1.2], [11.2, -2.4]]) line(p, 2, T.STONE_L, [[x - 0.7, y], [x + 0.7, y - 0.1]], 0.28); // Stufen
-  for (const [x, y, r] of [[-5.6, -1.9, 1.3], [-3.4, -1, 1], [-1.2, -0.7, 1.4], [1.1, 0.4, 1.1], [3, 1, 1.35]]) slab(p, x, y, r, r * 0.46, 0.4, MAT.white);
+  // Weg: ausgetretene Erde, in einem Bogen durch den Einschnitt nach oben
+  p.group(); const way = chaikin([[0.8, 5.5], [4.6, 5.5], [8, 4.8], [10, 2.8], [10.9, 0], [11.8, -2.8], [13.2, -5.2]], 2, false); line(p, 0, T.EARTH, way, 1.1, 0.5, WORN);
+  for (const [x, y] of [[10.3, 2.3], [10.6, 1.1], [10.9, -0.1], [11.3, -1.4]]) line(p, 2, T.STONE, [[x - 0.45, y], [x + 0.45, y - 0.06]], 0.2); // Stufen
+  for (const [x, y, r] of [[-5.9, 4.1, 0.9], [-4.4, 4.5, 1.05], [-2.6, 4.7, 1.15], [-0.8, 5.2, 1]]) slab(p, x, y, r, r * 0.42, 0.16, MAT.white);
   // Wegleuchte der Elben: ein schlanker Hals, der sich über den Weg neigt, unten Blätter aus Silber
   p.group(); const neck = [[15.6, -5, 0.95], [16, -8.4, 0.72], [15.4, -12, 0.56], [13.6, -14.2, 0.46], [11.8, -13.8, 0.36], [11.6, -12.8, 0.14]];
   shape(p, 0, T.WHITE, tube(neck, 2), 0.24); p.add(2, T.WHITE_D, tube(neck.slice(0, 5).map(([x, y, w]) => [x + w * 0.26, y + w * 0.1, w * 0.42]), 2));
@@ -112,13 +115,13 @@ export function fordOfBruinen(p) {
   line(p, 4, T.INK, [[11.6, -12.8], [11.6, -11.8]], 0.12); shape(p, 5, T.WINDOW, [[11.6, -12], [12.2, -11.2], [12, -9.8], [11.6, -9.4], [11.2, -9.8], [11, -11.2]], 0.2); p.add(7, T.GLOW, oval(11.6, -10.8, 2.2, 2.2, 14), fx({ soft: true, a: 0.6 }));
   nature(p, "tree_leaf_1", 20.4, -5, 3.6, 5.6);
   // Westufer: Treibholz der letzten Flut, gebleicht, mit dem Wurzelteller talab
-  p.group(); p.add(0, T.SHADOW, oval(-9.6, 4.6, 5, 0.6, 12), FOOT);
-  shape(p, 1, T.STONE_L, tube([[-15, 2.2, 0.5], [-11, 3.2, 1.2], [-7.4, 4.2, 1.7], [-5.8, 4.6, 2]], 1), 0.26); line(p, 3, T.STONE, [[-13, 3], [-9, 4.1], [-6, 5.1]], 0.4, 0.5);
-  for (const [a, b, c, d] of [[-6, 3.8, -4.4, 1.6], [-5.4, 4.2, -3.2, 3], [-5.4, 5, -3.4, 5.8], [-6, 5.4, -5, 7], [-11.4, 3, -12.6, 0.4], [-9.4, 3.4, -8.8, 1.4]]) shape(p, 2, T.STONE_L, tube([[a, b, 0.7], [(a + c) / 2 + 0.2, (b + d) / 2, 0.45], [c, d, 0.12]], 1), 0.18);
-  p.group(); line(p, 0, T.WHITE_D, [[-12.8, 5.6], [-9.4, 6.6], [-8, 6.4]], 0.44, 0.2);
+  const log = (pts) => pts.map(([x, y, ...w]) => [x - 3.4, y + 2.6, ...w]);
+  p.group(); p.add(0, T.SHADOW, log(oval(-9.6, 4.6, 5, 0.6, 12)), FOOT);
+  shape(p, 1, T.STONE_L, tube(log([[-15, 2.2, 0.5], [-11, 3.2, 1.2], [-7.4, 4.2, 1.7], [-5.8, 4.6, 2]]), 1), 0.26); line(p, 3, T.STONE, log([[-13, 3], [-9, 4.1], [-6, 5.1]]), 0.4, 0.5);
+  for (const [a, b, c, d] of [[-6, 3.8, -4.4, 1.6], [-5.4, 4.2, -3.2, 3], [-5.4, 5, -3.4, 5.8], [-6, 5.4, -5, 7], [-11.4, 3, -12.6, 0.4], [-9.4, 3.4, -8.8, 1.4]]) shape(p, 2, T.STONE_L, tube(log([[a, b, 0.7], [(a + c) / 2 + 0.2, (b + d) / 2, 0.45], [c, d, 0.12]]), 1), 0.18);
   // Alter Wegstein, die Zeichen zum Fluss gekehrt
-  p.group(); shape(p, 0, T.STONE, [[-9.4, -1.8], [-9.6, -5.4], [-8.7, -6.8], [-7.8, -5.4], [-7.6, -1.8]], 0.26); p.add(2, T.ROCK_D, [[-8.4, -1.8], [-8.4, -6.4], [-7.8, -5.4], [-7.6, -1.8]]); line(p, 3, T.INK, [[-9, -3.4], [-8.7, -4.6], [-8.6, -3.6], [-9, -5.2]], 0.14);
-  rubble(p, 3.4, 4.2, 1.8, 5); tufts(p, -9, 1, 6, 2); tufts(p, 12, 3.4, 7, 1);
+  p.group(); shape(p, 0, T.STONE, [[-9.6, 3.4], [-9.7, 0.6], [-9, -0.6], [-8.2, 0.6], [-8, 3.4]], 0.24); p.add(2, T.ROCK_D, [[-8.7, 3.4], [-8.7, -0.2], [-8.2, 0.6], [-8, 3.4]]); line(p, 3, T.INK, [[-9.3, 2.2], [-9, 1.2], [-8.9, 2], [-9.3, 0.7]], 0.13);
+  rubble(p, 3.6, 3.6, 1.2, 4); tufts(p, -11, 4, 5, 1.4); tufts(p, 13, 4, 6, 1);
 }
 
 /** Sarn-Furt: ein steiniger Übergang zwischen Findlingen, dahinter versteckt die Wache der Waldläufer. */
@@ -144,7 +147,7 @@ export function sarnFord(p) {
   tufts(p, -4, 3.6, 8, 2, T.HILL_D); tufts(p, 6, -2.6, 6, 1.4, T.HILL_D);
 }
 
-/** Übergänge des Poros: Grenztor Gondors. Der östliche Pfeiler ist in den Fluss gestürzt, über seine Trommeln geht man jetzt. */
+/** Übergänge des Poros: Grenztor Gondors. Der östliche Pfeiler ist gebrochen und liegt mit Nische und Spitze quer über dem Fluss. */
 export function crossingsOfPoros(p) {
   const R = RIVER.poros;
   gravel(p, R, 0.02, 0.85, 3.2, 36, T.SAND);
@@ -170,10 +173,18 @@ export function crossingsOfPoros(p) {
   });
   // Östlicher Pfeiler: Stumpf, Schaft quer durch den Fluss gebrochen
   pylon(5, -4, 4, [[3.2, -8.4], [4, -9.6], [4.8, -8], [5.6, -8.4], [6.7, -6.4]], null);
-  const drum = (x, y, a, len, r) => { const c = Math.cos(a), d = Math.sin(a), at = (q) => q.map(([u, v]) => [x + u * c - v * d, y + u * d * 0.8 + v * c]); p.group(); p.add(0, T.SHADOW, at([[-0.4, r], [len, r], [len + 0.6, r + 0.7], [0, r + 0.7]]), FOOT); shape(p, 1, T.STONE, at([[0, -r], [len, -r * 0.94], [len + 0.3, 0], [len, r], [0, r], [-0.3, 0]]), 0.3); p.add(3, T.STONE_L, at([[0, -r], [len, -r * 0.94], [len + 0.2, -r * 0.2], [-0.25, -r * 0.2]])); line(p, 4, T.HATCH, at([[len * 0.5, -r], [len * 0.52, r]]), 0.16); return at; };
-  drum(5.6, -2.4, 1.05, 4.4, 1.75); drum(8.2, 1.8, 0.95, 4.2, 1.65); const tip = drum(11.4, 5.6, 0.5, 4, 1.5);
-  p.group(); p.add(0, T.ROOF_R, tube([[0.4, 0.6, 0.3], [1, -0.7, 0.42], [1.8, 0.6, 0.42], [2.6, -0.7, 0.42], [3.4, 0.3, 0.12]].map(([u, v, w]) => [...tip([[u, v]])[0], w]), 2), PAINT); // rote Schlange, auf den Stein geschmiert
-  p.group(); shape(p, 0, T.STONE_L, [[0.4, 6.2], [1.2, 3.8], [3.6, 5.4], [2.8, 6.8]], 0.26); p.add(2, T.STONE, [[1.2, 3.8], [3.6, 5.4], [2.8, 6.8], [2, 5.6]]); // Spitze des Pfeilers
+  // u läuft am Schaft entlang, v quer dazu: v < 0 ist die Oberseite im Licht, v > 0 die Vorderseite mit der Nische
+  const lying = (x, y, a) => (pts) => pts.map(([u, v, ...w]) => [x + u * Math.cos(a) - v * 0.28, y + u * Math.sin(a) + v, ...w]);
+  const shaft = (at, len, w, open) => { // open: Ende ohne Bruchkante, weil dort die Krone sitzt
+    const end = open ? [[len, -1.1], [len, w]] : [[len - 0.3, -1.1], [len + 0.6, -0.5], [len - 0.2, 0.3], [len + 0.9, 1.1], [len + 0.1, w * 0.7], [len + 0.5, w]], start = [[0.2, w], [-0.5, w * 0.72], [0.4, w * 0.45], [-0.4, 0.1], [0.3, -0.4], [-0.1, -1.1]];
+    p.group(); p.add(0, T.SHADOW, at([[-0.4, w], [len + 0.4, w], [len + 1.4, w + 0.9], [0.4, w + 0.8]]), FOOT);
+    shape(p, 1, T.STONE, at([...end, ...start]), 0.32); p.add(3, T.STONE_L, at([[-0.1, -1.1], [len - (open ? 0 : 0.3), -1.1], [len + (open ? 0 : 0.3), -0.1], [0, -0.1]])); line(p, 4, T.WHITE, at([[0.1, -0.1], [len - 0.2, -0.1]]), 0.2, 0.14);
+  };
+  const low = lying(7.4, -1.6, 0.46), high = lying(14, 2.2, 0.62);
+  shaft(low, 6, 2.6, false);
+  p.add(4, T.TOWER_M, low([[1, 0.4], [3.9, 0.4], [4.8, 1.25], [3.9, 2.1], [1, 2.1]])); line(p, 5, T.WHITE, low([[1.1, 1.25], [4, 1.25]]), 0.32, 0.18); for (const s of [-1, 1]) for (const u of [2.1, 3]) line(p, 5, T.WHITE, low([[u, 1.25], [u + 0.8, 1.25 + s * 0.6]]), 0.2, 0.08); // Nische mit dem Baum, nun auf der Seite
+  shaft(high, 2.6, 2.5, true); line(p, 5, T.HATCH, high([[1.5, 0], [1.5, 2.4]]), 0.16); line(p, 5, T.HATCH, high([[2, 0], [2, 2.4]]), 0.16);
+  p.group(); shape(p, 0, T.STONE, high([[3.7, -0.9], [6.1, 1], [3.7, 3]]), 0.28); p.add(2, T.STONE_L, high([[3.7, -0.9], [6.1, 1], [3.7, 0.6]])); shape(p, 3, T.STONE, high([[2.6, -1.7], [3.8, -1.7], [3.8, 3.2], [2.6, 3.2]]), 0.28); p.add(5, T.STONE_L, high([[2.6, -1.7], [3.8, -1.7], [3.8, -0.4], [2.6, -0.4]])); // Krone und Spitze
   // Straßenplatten vor und hinter dem Wasser
   for (const [x, y] of [[0.6, -4.6], [-0.8, -3.2], [-2.2, -1.6], [-4.4, 3.2], [-4.4, 4.9], [-4.2, 6.7]]) slab(p, x, y, 1.25, 0.6, 0.25);
   // Südufer: Standarten der Haradrim, eine davon frisch
@@ -183,6 +194,6 @@ export function crossingsOfPoros(p) {
     shape(p, 2, T.ROOF_R, torn ? [[a - 1.7, b + 1], [a + 1.7, b + 0.9], [a + 1.3, b + 2.8], [a + 0.7, b + 2.2], [a, b + 4], [a - 0.7, b + 2.8], [a - 1.5, b + 3.4]] : [[a - 1.7, b + 1], [a + 1.7, b + 0.9], [a + 1.8, b + 5.6], [a + 0.8, b + 4.9], [a, b + 6.2], [a - 0.9, b + 5], [a - 1.8, b + 5.8]], 0.2);
     if (!torn) p.add(4, T.INK, tube([[a - 0.9, b + 4.4, 0.24], [a + 0.7, b + 3.8, 0.36], [a - 0.7, b + 2.8, 0.36], [a + 0.5, b + 1.8, 0.4], [a + 1, b + 2.1, 0.1]], 2)); // schwarze Schlange
   };
-  standard(3.6, 9, 9.4, 0.3, false); standard(-10, 9, 6.4, -0.7, true);
-  rubble(p, 6, 4.6, 1.8, 6); tufts(p, -9, -2.8, 5, 1.4, T.HILL_D); tufts(p, 6, 7, 7, 1.2, T.THATCH_D);
+  standard(-0.2, 9.4, 7, 0.2, false); standard(-10, 9, 6.4, -0.7, true);
+  rubble(p, 13.4, 1.8, 0.9, 5); rubble(p, 8, -0.4, 1.2, 4); tufts(p, -9, -2.8, 5, 1.4, T.HILL_D); tufts(p, 6, 7, 7, 1.2, T.THATCH_D);
 }

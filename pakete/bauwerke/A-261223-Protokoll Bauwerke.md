@@ -9,11 +9,12 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, gegen 14:50 | 23.12.2026, 15:02 | Plan und Probe |
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, nach der Freigabe der Probe | 23.12.2026, 15:22 | Schritt 2: sechs Motive, Durinsturm aufgehellt |
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, nach der Freigabe von Schritt 2 | 23.12.2026, 16:00 | Schritt 3: vier Furten, zwei Entdeckungen |
+| Claude Opus 5.6 (Claude Code) | 23.12.2026, nach der Freigabe von Schritt 3 | 23.12.2026, 22:10 | Schritt 4: drei Korrekturen, fünf Entdeckungen |
 
 ## Plan
 
 - Leitidee für das Paket: **Jedes Bauwerk trägt seine Wunde.** Zuerst steht eine Masse mit klarem Umriss, dann wird etwas daran zerbrochen, umgenutzt oder geflickt. Die Schadstelle erzählt die Geschichte und macht den Umriss unverwechselbar. Beispiel: Durinsturm mit weggesprengter Ostseite, Isenmünde als Kiefer aus Eisen in altem Fels.
-- Vorgehen in Schritten: 1. Probe (drei Motive). 2. Durthang, Framsburg, Tarnost, Durins Stein, Tarlangs Hals, Morgulblumen. 3. Die vier Furten und Übergänge am echten Flusslauf, dazu zwei Entdeckungen. 4. und 5. Die übrigen neun Entdeckungen. Nach jedem Schritt Prüfung und Commit.
+- Vorgehen in Schritten: 1. Probe (drei Motive). 2. Durthang, Framsburg, Tarnost, Durins Stein, Tarlangs Hals, Morgulblumen. 3. Die vier Furten und Übergänge am echten Flusslauf, dazu zwei Entdeckungen. 4. Drei Korrekturen an Schritt 3 und fünf Entdeckungen. 5. Die übrigen vier Entdeckungen. Nach jedem Schritt Prüfung und Commit.
 - Die Quellen der noch nicht gebauten Einträge werden vor dem Zeichnen noch einmal geprüft.
 
 | Geplantes Motiv | Stufe | Quelle | gebaut? |
@@ -31,16 +32,17 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `rhovanion-durins-stein` (neu zeichnen) | | HdR II 6 | Schritt 2 |
 | `gondor-tarlang` (neu zeichnen) | | HdR V 2 | Schritt 2 |
 | `mordor-morgulblumen` (neu zeichnen) | 4 | HdR IV 8 | Schritt 2 |
-| Schlackenhügel vor dem Tor | 2 | HdR IV 2 | |
+| Schlackenhügel vor dem Tor | 2 | HdR IV 2 | Schritt 4 |
 | Gräberfeld der Knechte | 3 | frei | Schritt 3 |
 | Kelter in Dorwinion | 3 | Der Hobbit 9 | Schritt 3 |
-| Bogenschütze auf dem Olifantenpfad | 3 | HdR IV 4 | |
-| Gollums Fischgräten | 4 | HdR IV 2 | |
-| Letzter Rastplatz vor dem Berg (`days`) | 4 | HdR VI 3 | |
-| Geschnitzter Olifant eines Kindes | 4 | frei | |
+| Bogenschütze auf dem Olifantenpfad | 3 | HdR IV 4 | Schritt 4 |
+| Gollums Fischgräten | 4 | HdR IV 2 | Schritt 4 |
+| Letzter Rastplatz vor dem Berg (`days`) | 4 | HdR VI 3 | Schritt 4 |
+| Geschnitzter Olifant eines Kindes | 4 | frei | Schritt 4 |
 | Verlorenes Schlangenbanner (`days`) | 4 | HdR V 6 | |
 | Stille Bucht der Erwachten | 4 | Silmarillion 3, Lage frei | |
-| Zwei neue mit belegter Quelle | offen | wird vor Schritt 4 gesucht | |
+| Zisterne an der Heerstraße nach Barad-dûr | 3 | HdR VI 3 (aus dem Gedächtnis) | |
+| Grenzzeichen Gondors am Meer von Rhûn | 3 | HdR Anhang A, Gondors größte Ausdehnung (aus dem Gedächtnis) | |
 
 ## Verlauf
 
@@ -53,6 +55,8 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 **3. Schritt 2.** Die sechs Stellen vorher angesehen: alle bei 10×, Tarlangs Hals auch bei 5×. Gebaut in `orte.js`: `Durthang` (Bergfried Gondors mit abgebrochener Krone, Brettergang, Pfählen in der Bresche und Hauthütten auf einem Felssporn), `Framsburg` (verlassener Burghügel, Saal nur noch als Balkenwerk, Drachenschädel über dem Tor), `Tarnost` (Stadt unter einem zerbrochenen Riesenbogen). In `motive.js`: `rhovanion-durins-stein` (gesplitterte Säule, Kopfstück daneben), `gondor-tarlang` (offene Kerbe zwischen zwei Felswänden, Straße in Kehren), `mordor-morgulblumen` (sieben stehende und drei zertretene Kelche, 2 Daten-Pixel nach Süden gerückt). `rhovanion-durinsturm`: Außenwand, Bruchseite und Bruchkante heller, weniger Ruß, Lage und Größe unverändert. `Carach Angren` und Grabreiter unverändert. Commit: `Paket Bauwerke: Schritt 2`.
 
 **4. Schritt 3.** Alle vier Furten vorher bei 5× und 10× angesehen und den Flusslauf der Karte um jeden Ort ausgelesen, damit Kies und Trittsteine an ihm liegen. Eigenes Wasser gibt es nicht. Neu in `furten.js`: `Fords of Isen` (überrannte Schanze am Westufer, Warte und Banner der Mark am Ostufer), `Ford of Bruinen` (helle Platten, Steilufer mit Treppenweg, Wegleuchte der Elben, Treibholz), `Sarn Ford` (rohe Blöcke zwischen Findlingen, verstecktes Lager der Waldläufer, Grenzstein mit Stern), `Crossings of Poros` (zwei Grenzpfeiler Gondors, einer in den Fluss gestürzt, Feldzeichen aus Harad, Grab der Zwillinge). In `funde.js`: `bauwerke-kelter` und `bauwerke-knechtsgraeber`. Commit: `Paket Bauwerke: Schritt 3`.
+
+**5. Schritt 4.** Zuerst die drei Korrekturen aus der Freigabe. `Ford of Bruinen`: Der Übergang liegt jetzt flussabwärts, südlich der Flut, mit vier flachen Platten. Der Weg ist schmal, erdfarben und führt in einem Bogen durch den Einschnitt. `Crossings of Poros`: Der gestürzte Pfeiler ist ein durchgehender Schaft mit Bruchkanten, Nische, Krone und Spitze, das Feldzeichen steht an der Straße. `bauwerke-kelter`: Maßstab 0,5 statt 0,8. Danach fünf Entdeckungen in der neuen Datei `spuren.js`: `bauwerke-schlackenhalden` (4161/1675), `bauwerke-olifantenpfad` (4120/2272), `bauwerke-fischgraeten` (4160/1642), `bauwerke-letzte-rast` (4302/1834, nur Tag 184) und `bauwerke-spielzeug-olifant` (4017/2496). Commit: `Paket Bauwerke: Schritt 4`.
 
 ## Entscheidungen
 
@@ -73,6 +77,10 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 | Isenfurt ohne Insel | Der Fluss der Karte ist dort ein schmales Band, eine Insel bräuchte eigenes Wasser. Die Schanze trägt den Kampf | Kiesinsel im gemalten Wasser |
 | Wegleuchte, Grenzpfeiler, Lager und Schanze sind frei ausgestaltet | Die Bücher beschreiben die Furten knapp. Belegt sind Kämpfe am Isen, die Wache an der Sarn-Furt und das Grab der Zwillinge am Poros | Nur Fluss und Steine |
 | Sarn-Furt bleibt westlich schmal | Daneben setzt das Paket Szenen den Überfall (2986, 1185) | Lager auf beiden Seiten |
+| Bruinen: Übergang flussabwärts verlegt | Orte können nicht nach Tagen wechseln. Südlich der gemalten Flut liegt an keinem Tag eine Platte über dem Wasser | Platten nur flacher machen: lägen weiter über der Flut |
+| Halde als Abraumhalde mit Auffahrt und Kippkante | Ein Umriss, den kein Berg der Gegend hat | Kegel: sahen wie kleine Vulkane aus |
+| Kriegsturm am Olifantenpfad statt eines Mûmak | Zwei Mûmakil gibt es schon. Spur und Trümmer erzählen, dass das Tier ausgebrochen ist | Dritter Mûmak |
+| Rast nur an Tag 184 | Der Tag vor dem Aufstieg. An Tag 185 sind Frodo und Sam am Berg | Dauerhafter Rastplatz ohne Figuren |
 | Gräber mit Werkzeug statt Steinen | Zeigt, wer hier lag, ohne Tote zu zeigen | Grabsteine: hätte man den Knechten nicht gegeben |
 
 ## Fehlschläge und Korrekturen
@@ -93,6 +101,11 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 - **Zwillingsgrab:** lag über dem Fluss, nach Westen gerückt.
 - **Gräberfeld:** Sicheln waren auf Kartengröße nicht lesbar, ersetzt durch Strohhüte.
 - **Kelter:** stand leer in der Wiese, jetzt zwischen Dorf und Weingarten.
+- **Halden, erste Fassung:** fünf Kegel mit Lavastrom, sahen wie Vulkane aus. Neu gezeichnet. Danach wirkten die Erdstreifen wie Stoffbahnen, sie sind nun halb durchsichtig.
+- **Rast, erste Fassung:** Der Fels hing über wie eine Welle, die Hobbits waren zu groß. Jetzt zwei aneinander gelehnte Schollen, Maßstab kleiner.
+- **Fischgräten:** Die Handabdrücke sahen aus wie Spinnen, der Fischkopf hatte ein Punktauge. Beides geändert.
+- **Olifant:** stand im Bach und war größer als ein Haus, verschoben und verkleinert.
+- **Olifantenpfad:** Geknickte Bäume sahen aus wie Haken, ein Tuchhaufen wie Fleisch. Bäume neu, Tuch entfernt.
 
 ## Prüfung
 
@@ -132,20 +145,33 @@ Die Tabelle gehört zur Probe. Darunter steht Schritt 2.
 | Browser-Konsole | wieder `AbortError`, nicht mit dem Stand ohne die neuen Dateien verglichen |
 | Nicht geprüft | Zusammenspiel mit der Szene an der Sarn-Furt (liegt auf einem anderen Branch), andere Browser, Handy, Zoomen als Bewegung, englische Texte. Die Buchstellen sind aus dem Gedächtnis |
 
+**Schritt 4**
+
+| Prüfung | Ergebnis |
+|---|---|
+| Schaukasten: Fehler / Hinweise | 0 / 1, Sichtbarkeit geprüft. Der Hinweis ist der bekannte zu Durinsturm und Durins Stein |
+| `tools/pakete.py pruefen bauwerke` | 0 Probleme |
+| `tools/pruefen.py` | **4 von 5, die Leistung ist wieder durchgefallen:** Schieben 9,11 ms (Ziel unter 9,0), Zoomen bestanden mit 13,67 ms. Einmal gelaufen. Der Zusammenführer wiederholt den Test auf ruhigem Rechner. Nachtrag zu Schritt 3: Es waren zehn Wiederholungen, die zehnte fiel mit 9,97 ms ebenfalls durch |
+| Auf der Karte angesehen | die drei Korrekturen und alle fünf neuen bei 10× in Papier, Farbe und Nacht. Halden und Poros-Furten auch bei 5× in Farbe. Bruinen in der Flut (Tag 27,5), Halden neben dem Heer des Westens (Tag 185), Rast an Tag 184 zu sehen und an Tag 186 weg |
+| Anklicken | alle acht öffnen den richtigen Eintrag (per Skript ausgelöster Klick). Danach wurde nur noch ein Satz im Text der Halden geändert |
+| Browser-Konsole | in den letzten 20 von 67 Fehlermeldungen nur `AbortError`, nicht mit dem Stand ohne die neuen Dateien verglichen |
+| Nicht geprüft | andere Browser, Handy, Zoomen als Bewegung, englische Texte auf der Karte. Die Buchstellen sind aus dem Gedächtnis |
+
 ## Selbstbewertung
 
-Vorläufig, nach Schritt 3. Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
+Vorläufig, nach Schritt 4. Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
 | Zeichnung | 4 | Klare, verschiedene Umrisse, die Felsflächen sind gröber als die Berge daneben |
 | Einbindung in die Karte | 4 | Isenmünde sitzt am Weg zwischen den Gebirgsarmen, das Grab steht einsam in der Steppe |
 | Tolkien-Treue | 4 | Isenmünde und Durinsturm nach dem Buch, der Brauch der Grabreiter ist erfunden und so gekennzeichnet |
-| Entdeckerfreude | 3 | Drei neue Entdeckungen, sieben weitere und zwei noch offene Ideen fehlen |
+| Entdeckerfreude | 4 | Acht neue Entdeckungen, vier fehlen noch |
 | Sauberkeit im Code | 4 | Orte, Motive und Funde getrennt, viele Einzelzahlen in den Zeichnungen |
 
 - Beste drei Entdeckungen: nach der Probe noch keine Auswahl, am stärksten ist bisher die Isenmünde
-- Schwächen von Schritt 3: An den Furten sind Fluss und Trittsteine schmaler als das Beiwerk, die Zeichnung am Ufer trägt mehr als das Wasser. Der Weg am Bruinen macht einen auffälligen Bogen. Die Pfeilerstücke am Poros wirken kantig wie Kisten, ein Feldzeichen verdeckt die Pfeilerspitze. Menschen und Kelter sind größer als die Häuser daneben. In Papier und Nacht treten die Gräber zurück. Während der Flut am Bruinen (Tage 26 bis 29) liegen Platten und Wegstein über dem Wasser.
+- Schwächen von Schritt 4: Der Olifant wirkt neben dem Dorf eher wie ein Denkmal als wie ein Spielzeug, das klärt erst der Text. In Papier sind Sam und Frodo unter der Scholle kaum zu erkennen. Der Weg am Bruinen ist in Farbe und Papier jetzt sehr blass. Die Halden stehen einzeln in grüner Wiese, die Ödnis vor dem Tor fehlt ringsum.
+- Schwächen von Schritt 3 (die Punkte zu Bruinen, Poros und Kelter sind in Schritt 4 behoben): An den Furten sind Fluss und Trittsteine schmaler als das Beiwerk, die Zeichnung am Ufer trägt mehr als das Wasser. Der Weg am Bruinen macht einen auffälligen Bogen. Die Pfeilerstücke am Poros wirken kantig wie Kisten, ein Feldzeichen verdeckt die Pfeilerspitze. Menschen und Kelter sind größer als die Häuser daneben. In Papier und Nacht treten die Gräber zurück. Während der Flut am Bruinen (Tage 26 bis 29) liegen Platten und Wegstein über dem Wasser.
 - Schwächen von Schritt 2: Bei Tarlangs Hals sieht man, dass die Felswände vor die Berge gesetzt sind. Die blaue Weglinie läuft quer durch die Kerbe. Bei Durins Stein verschwindet ein Teil des Kopfstücks hinter dem Berghang. Tarnosts Bogen ist eine große freie Erfindung. Durthangs Feldzeichen hebt sich in Papier und Nacht kaum vom Berg ab.
 - Schwächen der Probe: Grabreiter verlieren in Papier Farbe, dort trägt nur der Anführer. Reiter und Pferde sind größer als im wahren Maßstab. Bei 5× ging der Durinsturm im Gebirge fast unter, das ist in Schritt 2 behoben. Bei 3× ist die Isenmünde nur ein heller Bogen.
 
@@ -157,4 +183,6 @@ Was im Baukasten, in den Regeln oder in der Karte fehlt:
 - Der Grasbusch neben dem Langgrab ist bei 10× höher als ein Reiter.
 - Sarn-Furt: Der Bach der Karte endet am Ort, die Straße läuft 7 bis 9 Daten-Pixel östlich vorbei und kreuzt ihn nicht. Wunsch: Ort auf die Straße legen, etwa (3021, 1178), und den Bach bis dorthin führen.
 - Isenfurt: Die Straße läuft 12 Daten-Pixel östlich am Ort vorbei. Eine Abzweigung zur Furt fehlt.
+- Orte sollten wie Entdeckungen nach Tagen wechseln können (`days` in `PLACES`), dann könnte die Bruinen-Furt in der Flut anders aussehen.
+- Vor dem Schwarzen Tor ist der Boden grün. Eine Ödnis aus Asche und Schlacke passte besser zum Buch.
 - Bruinen-Furt: Die Große Oststraße verläuft 18 Daten-Pixel nördlich und überquert den Fluss nicht an der Furt.

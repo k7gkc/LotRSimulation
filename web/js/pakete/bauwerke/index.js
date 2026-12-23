@@ -2,6 +2,7 @@
 
 import { graveRiders, thrallGraves, winePress } from "./funde.js";
 import { crossingsOfPoros, fordOfBruinen, fordsOfIsen, sarnFord } from "./furten.js";
+import { carvedOliphaunt, fishBones, lastRest, slagMounds, trailArcher } from "./spuren.js";
 import { durinsStone, durinsTower, morgulFlowers, tarlangNeck } from "./motive.js";
 import { carachAngren, durthang, framsburg, tarnost } from "./orte.js";
 
@@ -14,7 +15,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Brauch und Ort. Die Kriegszüge der Ostlinge nach Westen: Der Herr der Ringe, Anhang A", draw: graveRiders,
   },
   {
-    id: "bauwerke-kelter", x: 4901, y: 1228, stage: 3, scale: 0.8, up: 14, down: 5.5, half: 17, clear: true,
+    id: "bauwerke-kelter", x: 4901, y: 1228, stage: 3, scale: 0.5, up: 14, down: 5.5, half: 17, clear: true,
     name_de: "Baumkelter in Dorwinion", name_en: "Beam press in Dorwinion",
     text_de: "Ein ganzer Eichenstamm drückt die Trauben aus, ein Stein am freien Ende zieht ihn herab. Der starke Wein geht in Fässern den Fluss hinauf, bis in die Keller des Elbenkönigs.",
     text_en: "A whole oak trunk presses the grapes, drawn down by a stone at its free end. The strong wine goes up the river in barrels, as far as the Elvenking's cellars.",
@@ -26,6 +27,41 @@ export const DETAILS = [
     text_de: "Steine bekommen die Knechte von Nurn nicht. Also steckt man ihnen Hacke oder Gabel ans Grab, manchem auch ein geschnitztes Zeichen der Heimat. In der Mitte steht ein Joch, das niemand mehr trägt.",
     text_en: "The thralls of Nurn are given no stones. So a hoe or fork is set at the grave, and for some a carved sign of home. In the middle stands a yoke that no one bears any more.",
     canon: "frei", source: "Frei ergänzt. Die Felder der Knechte am Núrnen-Meer: Der Herr der Ringe, Buch VI, Kapitel 2", draw: thrallGraves,
+  },
+  {
+    id: "bauwerke-schlackenhalden", x: 4161, y: 1675, stage: 2, scale: 0.85, up: 13.5, down: 6.5, half: 21.5, clear: true,
+    name_de: "Halden vor dem Schwarzen Tor", name_en: "Spoil heaps before the Black Gate",
+    text_de: "Was Mordors Gruben und Öfen ausspeien, kippt man vor das Tor: Schlacke, Asche, giftige Erde. Hier wächst nichts mehr, auch nicht im Frühling. Zwischen solchen Halden lagen Frodo und Sam, als sie das Tor verschlossen fanden.",
+    text_en: "What Mordor's pits and furnaces spew out is tipped before the gate: slag, ash, poisoned earth. Nothing grows here any more, not even in spring. Among heaps like these Frodo and Sam lay when they found the gate shut.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 2 und 3. Kippbühne und Karren sind frei ergänzt", draw: slagMounds,
+  },
+  {
+    id: "bauwerke-olifantenpfad", x: 4120, y: 2272, stage: 3, scale: 0.8, up: 12.5, down: 8, half: 20.5, clear: true,
+    name_de: "Bogenschütze am Olifantenpfad", name_en: "Archer on the oliphaunt trail",
+    text_de: "Wo ein Mûmak ging, bleibt eine Schneise. Dieser hier warf seinen Kriegsturm ab und lief weiter. Ein Bogenschütze aus Harad hält auf den Trümmern Ausschau, ob das Tier zurückkommt. Oder die Waldläufer.",
+    text_en: "Where a mûmak has walked, a swathe remains. This one threw off its war-tower and ran on. An archer of Harad keeps watch on the wreck, in case the beast comes back. Or the Rangers do.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 4: ein Mûmak bricht aus. Ort, Turm und Schütze sind frei ergänzt", draw: trailArcher,
+  },
+  {
+    id: "bauwerke-fischgraeten", x: 4160, y: 1642, stage: 4, scale: 0.8, up: 7, down: 4.5, half: 9.5, clear: true,
+    name_de: "Gollums Mahlzeit", name_en: "Gollum's meal",
+    text_de: "Sauber abgenagt und der Größe nach hingelegt. Elbenbrot bekam Gollum nicht hinunter, von Fisch sang er den ganzen Weg. Die nassen Abdrücke führen vom Stein zurück in den Sumpf.",
+    text_en: "Picked clean and laid out by size. Gollum could not swallow elven bread, but he sang of fish the whole way. The wet prints lead from the stone back into the marsh.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 2: Gollums Hunger und sein Lied. Der Fund ist frei ergänzt", draw: fishBones,
+  },
+  {
+    id: "bauwerke-letzte-rast", x: 4302, y: 1834, stage: 4, scale: 0.62, up: 9.5, down: 4, half: 10.5, clear: true, off_mountain: true, days: [184, 185],
+    name_de: "Letzte Rast vor dem Berg", name_en: "Last rest before the Mountain",
+    text_de: "Das Wasser ist aus, der Weg fast zu Ende. Frodo schläft unter beiden Mänteln, Sam sitzt wach daneben und streitet mit sich selbst, ob es noch Hoffnung gibt. Am Morgen wird er Frodo tragen.",
+    text_en: "The water is gone, the road almost at its end. Frodo sleeps under both cloaks. Sam sits awake beside him, arguing with himself whether any hope is left. In the morning he will carry Frodo.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 3. Der Unterschlupf und die beiden Mäntel sind frei ergänzt", draw: lastRest,
+  },
+  {
+    id: "bauwerke-spielzeug-olifant", x: 4017, y: 2496, stage: 4, scale: 0.55, up: 10.5, down: 3.5, half: 10, clear: true,
+    name_de: "Geschnitzter Olifant", name_en: "Carved oliphaunt",
+    text_de: "Ein Bein ist durch einen Zweig ersetzt, der Stoßzahn mit rotem Garn geflickt. Der Vater schnitzte ihn, bevor er mit den Olifanten nach Norden zog. Jeden Abend stellt ihn jemand auf die Mauer, den Rüssel zur Straße.",
+    text_en: "One leg is replaced by a twig, the tusk mended with red yarn. The father carved it before he went north with the oliphaunts. Every evening someone sets it on the wall, its trunk towards the road.",
+    canon: "frei", source: "Frei ergänzt. Die Olifanten der Haradrim: Der Herr der Ringe, Buch IV, Kapitel 4", draw: carvedOliphaunt,
   },
 ];
 export const SCATTER = [];
@@ -42,7 +78,7 @@ export const PLACES = {
   Durthang: { draw: durthang, scale: 0.72, up: 29, down: 7, half: 18 },
   Framsburg: { draw: framsburg, scale: 1.15, up: 12.8, down: 4.6, half: 18 },
   "Fords of Isen": { draw: fordsOfIsen, scale: 0.8, up: 16.5, down: 6.5, half: 19 },
-  "Ford of Bruinen": { draw: fordOfBruinen, scale: 0.8, up: 15.5, down: 7, half: 26 },
+  "Ford of Bruinen": { draw: fordOfBruinen, scale: 0.8, up: 15.5, down: 10, half: 26 },
   "Sarn Ford": { draw: sarnFord, scale: 0.8, up: 12.5, down: 7, half: 14 },
   "Crossings of Poros": { draw: crossingsOfPoros, scale: 0.8, up: 20.5, down: 9.8, half: 19 },
   Tarnost: { draw: tarnost, scale: 0.68, up: 26, down: 7, half: 18 },
