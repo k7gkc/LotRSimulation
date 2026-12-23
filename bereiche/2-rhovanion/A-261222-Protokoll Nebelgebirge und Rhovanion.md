@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Nachzeichnung nach 48fe1b8. Boote, Tiere, Szenen, Streu, Dörfer, Thal und Caras Galadhon neu. Schaukasten 0 Fehler. Offen: Elbenboote 45 %, weiße Steine 57 %, Dörfer bei 6× noch ähnlich.
+Zwischenstand: Runde 4, Probe. Schwanenschiff, Elbenboote und Lastkahn in Seitenansicht. Warte auf Rückmeldung. Freigegebene Motive bleiben.
 
 ## Wer
 
@@ -11,6 +11,7 @@ Zwischenstand: Nachzeichnung nach 48fe1b8. Boote, Tiere, Szenen, Streu, Dörfer,
 | Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
 | Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 01:13 | Stilrunde, Probe 2, Korrektur, Rest der Stilrunde |
 | Grok 4.7 · Grok Build | 23.12.2026, 10:02 | 23.12.2026, 10:25 | Nachzeichnung: Boote, Tiere, Szenen, Dörfer, Thal, Caras Galadhon |
+| Grok 4.7 · Grok Build | 23.12.2026, 11:29 | 23.12.2026, 11:38 | Runde 4, Probe: Schwanenschiff, Elbenboote, Lastkahn |
 
 ## Plan
 
@@ -370,12 +371,23 @@ Rückmeldung: Viele Motive sind noch Symbole aus wenigen Flächen. Reihenfolge: 
 - Geprüft: Schaukasten 0 Fehler, 4 Hinweise. Davon 0 % bei den Klickflächen unter Carrock und Hallen. Elbenboote 45 %, weiße Steine 57 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Schaukasten groß für Boote, Tiere, Szenen, Streu, Dörfer und Orte. Karte bei 10× für Hirsch, Waldfluss, Boote am Tag 146, Caras Galadhon und Thal. Hirsch und Thal auch in Papier und Nacht. Konsole nicht gesondert ausgelesen.
 - Nicht in allen drei Stilen auf der Karte angesehen: Lastkahn, Knochen, Fässer, Kette, Spielzeug, Ausfall, Cerin Amroth, Elbenfeuer, Zwergendörfer.
 
+### Runde 4, Probe, Start 23.12.2026, 11:29
+
+Grundlage v2.23.1 und die Rückmeldung vom 23.12.2026. Zuerst nur die Probe: Schwanenschiff, Elbenboote, Lastkahn. Seitenansicht mit Bordwand, Planken, Bug und Heck. Schwanenhals mit Schwung aus dem Rumpf. Elbenboote nebeneinander, Bug nach Westen zum Ufer von Lórien, eines tiefer im Wasser.
+
+Der Lastkahn zuerst auf etwa ein Drittel verkleinert. Auf der Karte bei 10× war er dann nur ein Fleck. Danach wieder etwas größer, aber klar kleiner als die Seestadt.
+
+Freigegeben und unberührt: Adler, Pony, Bienenkörbe, Steinriesen, Drossel, Rabe, Wachtflett, Cerin Amroth, `village_north`, Carrock, Caras Galadhon, Thal.
+
+- Geprüft: Schaukasten 0 Fehler, 2 Hinweise. Kellertor 0 % unter den Hallen, weiße Steine 57 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Die drei Boote im Schaukasten groß und auf der Karte bei 10× in Papier, Farbe und Nacht. Schwanenschiff und Elbenboote am Tag 146. Kartenfehler: keiner. Konsole nicht gesondert ausgelesen.
+- Offen: Planken der Elbenboote auf Kartengröße schwach. Ein Mallorn deckt einen Teil der Boote. Lastkahn auf der Karte klein. Warte auf Rückmeldung zur Probe.
+
 ## Eigene Handschrift
 
 Die Zeichnung hält sich an den Hof der Nordmenschen: wenige Dinge, Abstand, Gebrauchsspuren. Leitmotiv sind drei kurze Flechtstriche an Pfosten, Zäunen und Standbrettern. Tiere und Leute kommen ohne Gesicht und ohne Punktauge aus; der Umriss soll die Arbeit tun.
 
-Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Ebenso die flachen Sechseck-Boote und die Vögel als Klumpen mit Schnabel. Der Torbruch im Ort selbst bleibt verworfen, weil er sonst schon im Sommer zu sehen wäre.
+Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Ebenso die flachen Sechseck-Boote und die Vögel als Klumpen mit Schnabel. Der Torbruch im Ort selbst bleibt verworfen, weil er sonst schon im Sommer zu sehen wäre. In Runde 4 verworfen: die Draufsicht der Boote und der Lastkahn auf ein Drittel, weil er auf der Karte verschwand.
 
-Ein anderes Modell hätte die Boote vielleicht als Seitenansicht mit Mast gezeichnet oder die Dörfer stärker durcheinandergewürfelt. Hier tragen die Boote eine sichtbare Innenseite, und die Dörfer wechseln zwischen vier festen Anlagen.
+Ein anderes Modell hätte die Boote vielleicht mit Mast und Ruder gezeichnet oder die Dörfer stärker durcheinandergewürfelt. Hier tragen die Boote eine sichtbare Bordwand, und die Dörfer wechseln zwischen vier festen Anlagen.
 
-Start: 23.12.2026, 10:02. Ende: 23.12.2026, 10:25.
+Start: 23.12.2026, 11:29. Ende: 23.12.2026, 11:38.
