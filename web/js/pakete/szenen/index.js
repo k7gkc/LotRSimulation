@@ -2,6 +2,7 @@
 
 import { druedainWatch, gandalfWeathertop, sarnGebirShot } from "./scenes.js";
 import * as E from "./eriador.js";
+import * as R from "./rhovanion.js";
 
 export const DETAILS = [
   {
@@ -45,7 +46,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch I, Kapitel 6", draw: E.tomAtTheWillow,
   },
   {
-    id: "szenen-lutz-pony", x: 3255, y: 1067, stage: 3, scale: 0.62, up: 10, down: 5, half: 18,
+    id: "szenen-lutz-pony", x: 3255, y: 1067, stage: 3, scale: 0.62, up: 11, down: 5, half: 23,
     clear: true, days: [7, 8],
     name_de: "Mit Lutz aus Bree hinaus", name_en: "Out of Bree with Bill",
     text_de: "Sam führt das magere Pony, das sie teuer bezahlen mussten, und nennt es Lutz. Sein früherer Herr lehnt an der Hecke und spottet ihnen nach.",
@@ -61,7 +62,7 @@ export const DETAILS = [
     canon: "buch", source: "Nachrichten aus Mittelerde, Die Jagd nach dem Ring", draw: E.sarnFord,
   },
   {
-    id: "szenen-gildor-zug", x: 3043, y: 1074, stage: 3, scale: 0.6, up: 16, down: 5, half: 17,
+    id: "szenen-gildor-zug", x: 3048, y: 1076, stage: 3, scale: 0.6, up: 16, down: 5, half: 17,
     clear: true, days: [1, 2],
     name_de: "Lieder im Waldende", name_en: "Songs in the Woody End",
     text_de: "Elben aus dem Hause Finrods ziehen mit Laternen durch das Waldende. Ein Hobbit duckt sich ins Gebüsch und horcht, bis sie ihn beim Namen grüßen.",
@@ -83,6 +84,70 @@ export const DETAILS = [
     text_de: "Am Abend des 25. Dezember verlassen die Gefährten Bruchtal. Gandalf geht voran, Sam führt Lutz mit dem Gepäck. Keine Hörner, kein Geleit.",
     text_en: "On the evening of 25 December the Company leaves Rivendell. Gandalf leads, Sam walks Bill with the baggage. No horns, no escort.",
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: E.fellowshipLeaves,
+  },
+  {
+    id: "szenen-waelfe-hulsten", x: 3517, y: 1297, stage: 3, scale: 0.6, up: 17, down: 6, half: 18,
+    clear: true, days: [111, 112],
+    name_de: "Wölfe im Steinkreis", name_en: "Wolves in the Stone Ring",
+    text_de: "Auf einem Hügel mit alten Steinen lagern die Gefährten, als die Wölfe kommen. Gandalf reißt einen brennenden Ast hoch, Legolas legt an.",
+    text_en: "The Company camps on a hill ringed with old stones when the wolves come. Gandalf catches up a burning branch, Legolas takes aim.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 4", draw: R.wargsInHollin,
+  },
+  {
+    id: "szenen-caradhras-schnee", x: 3632, y: 1181, stage: 3, scale: 0.6, up: 13, down: 6, half: 17,
+    clear: true, days: [110, 111],
+    name_de: "Ein Weg durch den Schnee", name_en: "A Way through the Snow",
+    text_de: "Der Berg hat den Pass zugeschneit. Boromir bricht mit Brust und Armen eine Gasse, Aragorn folgt und trägt einen Hobbit auf dem Rücken.",
+    text_en: "The mountain has buried the pass. Boromir breaks a lane with chest and arms, Aragorn follows with a hobbit on his back.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 3", draw: R.snowOnCaradhras,
+  },
+  {
+    id: "szenen-augenbinde", x: 3764, y: 1360, stage: 3, scale: 0.6, up: 9, down: 5, half: 15,
+    clear: true, days: [115, 117],
+    name_de: "Mit verbundenen Augen", name_en: "Blindfolded",
+    text_de: "Weil kein Zwerg Lórien sehen soll, lassen sich alle die Augen verbinden. Haldir führt sie am Seil durch den Wald.",
+    text_en: "Since no Dwarf may look on Lórien, all of them agree to be blindfolded. Haldir leads them through the wood by a rope.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: R.blindfolded,
+  },
+  {
+    id: "szenen-gwaihir-gipfel", x: 3702, y: 1366, stage: 3, scale: 0.6, up: 19, down: 8, half: 20,
+    clear: true, days: [122, 124],
+    name_de: "Vom Gipfel getragen", name_en: "Borne from the Peak",
+    text_de: "Nach dem Kampf mit dem Balrog liegt Gandalf auf dem Berg. Gwaihir, der Herr der Winde, findet ihn und trägt ihn nach Lórien.",
+    text_en: "After the battle with the Balrog, Gandalf lies on the mountain. Gwaihir the Windlord finds him and bears him to Lórien.",
+    canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 5", draw: R.gwaihirLifts,
+  },
+  {
+    id: "szenen-galadriel-gimli", x: 3864, y: 1408, stage: 3, scale: 0.6, up: 13, down: 5, half: 12,
+    clear: true, days: [146, 147],
+    name_de: "Drei goldene Haare", name_en: "Three Golden Hairs",
+    text_de: "Beim Abschied wagt Gimli nur eine Bitte: ein einziges Haar der Herrin. Galadriel schenkt ihm drei.",
+    text_en: "At the parting Gimli dares to ask one thing only: a single hair of the Lady. Galadriel gives him three.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 8", draw: R.galadrielGift,
+  },
+  {
+    id: "szenen-gollum-stamm", x: 3993, y: 1454, stage: 3, scale: 0.6, up: 8, down: 4, half: 16,
+    on: "water", clear: true, days: [148, 153],
+    name_de: "Ein Stamm mit Augen", name_en: "A Log with Eyes",
+    text_de: "Hinter den Booten treibt ein Stück Holz den Anduin hinab. Darauf liegt Gollum, paddelt mit der Hand und lässt die Gefährten nicht aus den Augen.",
+    text_en: "Behind the boats a piece of wood drifts down the Anduin. Gollum lies on it, paddling with one hand, never losing sight of the Company.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 9", draw: R.gollumOnLog,
+  },
+  {
+    id: "szenen-dain-brand", place: "Dale", x: 4355, y: 890, stage: 3, scale: 0.6, up: 14, down: 6, half: 21,
+    clear: true, days: [177, 179],
+    name_de: "Über dem gefallenen König", name_en: "Over the Fallen King",
+    text_de: "König Brand von Thal fällt vor dem Tor des Erebor. Dáin Eisenfuß stellt sich mit der Axt über ihn und kämpft, bis auch er fällt.",
+    text_en: "King Brand of Dale falls before the Gate of Erebor. Dáin Ironfoot stands over him with his axe and fights until he too falls.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: R.dainOverBrand,
+  },
+  {
+    id: "szenen-galadriel-dol-guldur", x: 4026, y: 1353, stage: 3, scale: 0.6, up: 14, down: 6, half: 19,
+    clear: true, days: [188, 190],
+    name_de: "Die Mauern fallen", name_en: "The Walls Come Down",
+    text_de: "Nach drei abgewehrten Angriffen setzt Lórien über den Anduin. Galadriel wirft die Mauern von Dol Guldur nieder und legt seine Gruben offen.",
+    text_en: "After three assaults repelled, Lórien crosses the Anduin. Galadriel throws down the walls of Dol Guldur and lays bare its pits.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang B", draw: R.galadrielAtDolGuldur,
   },
 ];
 export const SCATTER = [];

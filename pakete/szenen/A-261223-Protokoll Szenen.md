@@ -8,6 +8,7 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 |---|---|---|---|
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, 14:45 | 23.12.2026, 15:05 | Plan und Probe |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe der Probe | 23.12.2026, 15:25 | Korrekturen der Probe und Schritt 1 |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe von Schritt 1 | 23.12.2026 | Drei Nachträge und Schritt 2 |
 
 ## Plan
 
@@ -29,6 +30,14 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `szenen-gildor-zug`: Gildors Elben mit Licht unterwegs. Tag 1 | 3 | Buch I, Kapitel 3 | ja (Schritt 1) |
 | `szenen-arwen-ritt`: Ritt zur Furt, ein Reiter dahinter. Tage 25 bis 26 | 3 | Film: Die Gefährten (`canon: film`) | ja (Schritt 1) |
 | `szenen-aufbruch-bruchtal`: Die Gemeinschaft verlässt Bruchtal. Tage 93 bis 94 | 3 | Buch II, Kapitel 3 | ja (Schritt 1) |
+| `szenen-waelfe-hulsten`: Wölfe im Steinkreis. Tag 111 | 3 | Buch II, Kapitel 4 | ja (Schritt 2) |
+| `szenen-caradhras-schnee`: Boromir bahnt den Weg, neben dem vorhandenen Schneewall. Tag 110 | 3 | Buch II, Kapitel 3 | ja (Schritt 2) |
+| `szenen-augenbinde`: Mit verbundenen Augen durch Lórien. Tage 115 bis 116 | 3 | Buch II, Kapitel 6 | ja (Schritt 2) |
+| `szenen-gwaihir-gipfel`: Gwaihir trägt Gandalf. Tage 122 bis 123 | 3 | Buch III, Kapitel 5 | ja (Schritt 2) |
+| `szenen-galadriel-gimli`: Die drei Haare. Tag 146 | 3 | Buch II, Kapitel 8 | ja (Schritt 2) |
+| `szenen-gollum-stamm`: Gollum auf dem Stamm. Tage 148 bis 152 | 3 | Buch II, Kapitel 9 | ja (Schritt 2) |
+| `szenen-dain-brand`: Dáin über König Brand. Tage 177 bis 178 | 3 | Anhang B | ja (Schritt 2) |
+| `szenen-galadriel-dol-guldur`: Die Mauern fallen. Tage 188 bis 189 | 3 | Anhang B | ja (Schritt 2) |
 
 ## Verlauf
 
@@ -65,6 +74,20 @@ Geändert: alle sieben Szenen um die Hälfte vergrößert (Maßstab 0,6, Lutz 0,
 Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme. Schaukasten 0 Fehler, 1 gewollter Hinweis (Tom überschneidet den Weidenmann). Alle sieben bei 10× in Papier, Farbe und Nacht angesehen. `tools/pruefen.py` mit `../.venv/bin/python`: A.1, A.2, A.4, A.5 bestanden, A.3 Leistung fehlgeschlagen (Schieben im Mittel 40,4 ms bei Lastwert um 17, beim zweiten Lauf 11,3 ms bei Lastwert um 9; Ziel unter 9,0; gemessen wird nur die Pygame-Version, die das Paket nicht ändert). Nicht geprüft: Zoomstufen unter 10×, Anklicken, englische Info-Karte.
 
 Schwach: Nachts heben sich die schwarzen Reiter (Sarn-Furt, Maggot) und die Gestalten vor Krickloch nur wenig ab. In Krickloch ist der flüchtende Hobbit sehr klein, und eine große Eiche der Lichtung steht dicht daneben. Gildors Zug liegt auf einem Bachlauf.
+
+### Schritt 1 freigegeben, drei Nachträge
+
+Schritt 1 (Commit 5d7b3ae) wurde freigegeben, der Maßstab gilt. Nachgetragen: Nachts haben die Reiter an Sarn-Furt und Maggot und die Gestalten vor Krickloch hellere, breitere Kanten und einen schwachen Dunst dahinter. Gildors Zug ist vom Bach weggerückt (3048, 1076) und steht weiter zwischen den Bäumen; der Bach läuft noch dicht links vorbei. Die Hecke bei Lutz ist eine lockere Reihe einzelner Büsche.
+
+### Schritt 2: acht Szenen in Rhovanion
+
+Gebaut: `rhovanion.js` (acht Zeichnungen), die Einträge, `walk` und `hobbit` nach `figures.js` verschoben. Maßstab wie in Schritt 1 (0,6). Angesehen: Schaukasten, alle acht auf der Karte bei 10× in Papier, Farbe und Nacht, angeklickt Dol Guldur, Gollum und Dáin (Info-Karte öffnet mit Titel, Text und Vorlage). Nachgebessert: Wölfe lagen hinter Bergzeichen (nach 3517, 1297), Dol Guldur unter dem Ortsnamen (nach 4026, 1353), Fußpunkte von Gildor, Augenbinde und Gollum lagen auf falschem Grund, Gimli vergrößert. Das Bauwerke-Paket hat Durins Stein und Turm neu gezeichnet; dort steht keine Szene dieses Schritts.
+
+Geprüft: `tools/pakete.py pruefen szenen` 0 Probleme. Schaukasten 0 Fehler, 2 Hinweise: Tom am Weidenmann (gewollt) und `szenen-gildor-zug` über `eriador-bauernhof-maggot` (Kästen berühren sich, Gildor steht an Tag 1, der Maggot-Reiter an Tag 2). `tools/pruefen.py` 5 von 5 bestanden (A.3 Schieben im Mittel 8,43 ms). Nicht geprüft: Zoomstufen unter 10×, englische Info-Karte, die übrigen Info-Karten.
+
+Schwach: Gandalf unter Gwaihir und die Figuren im Schneefeld sind klein. Die schwarzen Reiter bleiben nachts die am schwersten lesbaren Figuren, getragen nur von Kante und Dunst. Gollum ist in der Nacht blass. Im Papierstil verschwindet Galadriel in Weiß fast im Grund.
+
+Stand zum Auftrag: 9 von 12 neuen Szenen in Eriador, 9 von 12 östlich davon, 18 mit `days`, keine mit `canon: frei`, 1 von 5 `REDRAW`.
 
 ## Entscheidungen
 

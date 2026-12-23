@@ -55,9 +55,24 @@ export function man(p, x, y, k, j, o = {}) {
   }
 }
 
+/** Gelenkpunkte für eine stehende oder schreitende Gestalt; s spiegelt, step ist die Schrittweite. */
+export function walk(s = 1, step = 1, lean = 0, arms = [[[-1.4, -4], [-1.6, -2.6]], [[1.4, -4], [1.7, -2.8]]]) {
+  const m = ([a, b]) => [a * s, b];
+  return {
+    feet: [[-1.1 * step, 0], [1.2 * step, 0]].map(m), knees: [[-0.8 * step, -1.6], [0.9 * step, -1.7]].map(m),
+    hip: m([lean * 0.2, -3.1]), neck: m([lean * 0.6, -5.7]), head: m([lean * 0.9, -6.7]),
+    arms: arms.map((a) => a.map(m)),
+  };
+}
+
+/** Hobbit: kurz, barfuß, mit Lockenkopf. Größe etwa fünf Einheiten. */
+export function hobbit(p, x, y, j, o = {}) {
+  man(p, x, y, 0.64, j, { cloak: T.PINE_M, leg: T.BARK, hair: T.BARK_D, rimW: 1.5, w: 1.3, ...o });
+}
+
 /**
  * Schwarzer Reiter zu Pferd, Blick nach s (1 rechts, -1 links). rear: Pferd steigt.
- * Ursprung am Boden unter der Mitte, etwa 9 hoch.
+ * Ursprung am Boden unter der Mitte, etwa 9 hoch. o.edge verbreitert die helle Kante, o.tone färbt sie (für die Nacht).
  */
 export function blackRider(p, x, y, k, s, o = {}) {
   const lift = o.rear ? 1 : 0;
@@ -68,6 +83,7 @@ export function blackRider(p, x, y, k, s, o = {}) {
   };
   const q = ([a, b]) => [x + a * s * k, y + b * k];
   const r = ([a, b]) => q(rot(a, b));
+  const e = o.edge ?? 1, pale = o.tone ?? T.STONE_L;
   p.group();
   limb(p, T.SHADOW, [q([-2.3, -2.9]), q([-2.9, -1.5]), q([-2.4, 0])], 0.6 * k, 0.28 * k);
   limb(p, T.TOWER_D, [q([-1.7, -2.8]), q([-1.6, -1.4]), q([-1.1, 0])], 0.6 * k, 0.28 * k);
@@ -79,14 +95,14 @@ export function blackRider(p, x, y, k, s, o = {}) {
   shape(p, 3, T.TOWER_D, [r([2.9, -6.2]), r([2.9, -7]), r([3.4, -6.3])], 0.12);
   line(p, 4, T.INK, [r([1.2, -4.1]), r([2.4, -6.1]), r([3, -6.6])], 0.55 * k, 0.2 * k);
   line(p, 4, T.INK, [q([-2.8, -3.8]), q([-4, -3.2]), q([-4.2, -1])], 0.8 * k, 0.1 * k);
-  rim(p, [r([-2.6, -3.6]), r([-1.1, -4.15]), r([0.8, -3.9])], 0.28 * k);
-  rim(p, [r([2, -5]), r([2.9, -6.4]), r([4.3, -5])], 0.24 * k);
+  rim(p, [r([-2.6, -3.6]), r([-1.1, -4.15]), r([0.8, -3.9])], 0.28 * e * k, pale);
+  rim(p, [r([2, -5]), r([2.9, -6.4]), r([4.3, -5])], 0.24 * e * k, pale);
   p.group(); // Reiter: schwarze Kutte mit leerer Kapuze, Mantel weht zurück
   const cloak = [[0.4, -7.1], [1, -6.2], [0.9, -4], [0.2, -3], [-0.6, -3.8], [-1.6, -3.4], [-3.6, -4.4], [-2.4, -4.9], [-3.4, -5.8], [-1, -6.1]];
   shape(p, 0, T.INK, cloak.map(r), 0.14);
   shape(p, 2, T.INK, [r([-0.4, -6.8]), r([-0.1, -8.1]), r([0.7, -8.5]), r([1.5, -7.7]), r([1.3, -6.9]), r([0.4, -6.6])], 0.14);
-  rim(p, [r([-0.2, -7]), r([0, -8]), r([0.7, -8.4])], 0.28 * k);
-  rim(p, [r([-0.3, -6.6]), r([-1.2, -5.9]), r([-3.1, -5.6])], 0.24 * k);
+  rim(p, [r([-0.2, -7]), r([0, -8]), r([0.7, -8.4])], 0.28 * e * k, pale);
+  rim(p, [r([-0.3, -6.6]), r([-1.2, -5.9]), r([-3.1, -5.6])], 0.24 * e * k, pale);
   const tip = o.sword ?? [3.6, -7.6];
   line(p, 7, T.INK, [r([0.7, -5.6]), r([1.8, -5.4])], 0.55 * k, 0.4 * k);
   line(p, 8, T.STONE_L, [r([1.8, -5.4]), r(tip)], 0.26 * k, 0.08 * k);

@@ -2,24 +2,9 @@
 
 import { TONE as T, blob, chaikin, fx } from "../../hires_art.js";
 import { line, oval, rect, rubble, shape, smoke, soil } from "../../hires_kit.js";
-import { blackRider, limb, man, rim, tracks } from "./figures.js";
+import { blackRider, hobbit, limb, man, rim, tracks, walk } from "./figures.js";
 
 const GLOWING = fx({ soft: true, a: 0.75 });
-
-/** Gelenkpunkte für eine stehende oder schreitende Gestalt; s spiegelt, step ist die Schrittweite. */
-function walk(s = 1, step = 1, lean = 0, arms = [[[-1.4, -4], [-1.6, -2.6]], [[1.4, -4], [1.7, -2.8]]]) {
-  const m = ([a, b]) => [a * s, b];
-  return {
-    feet: [[-1.1 * step, 0], [1.2 * step, 0]].map(m), knees: [[-0.8 * step, -1.6], [0.9 * step, -1.7]].map(m),
-    hip: m([lean * 0.2, -3.1]), neck: m([lean * 0.6, -5.7]), head: m([lean * 0.9, -6.7]),
-    arms: arms.map((a) => a.map(m)),
-  };
-}
-
-/** Hobbit: kurz, barfuß, mit Lockenkopf. Größe etwa fünf Einheiten. */
-function hobbit(p, x, y, j, o = {}) {
-  man(p, x, y, 0.64, j, { cloak: T.PINE_M, leg: T.BARK, hair: T.BARK_D, rimW: 1.5, w: 1.3, ...o });
-}
 
 /** Pferd oder Pony ohne Reiter, Blick nach s. o: gallop, pack, mane */
 function horse(p, x, y, k, s, coat, o = {}) {
@@ -59,7 +44,8 @@ export function crickhollow(p) {
   shape(p, 1, T.WINDOW, oval(3.4, -2.2, 1, 1, 10), 0.18); line(p, 3, T.BARK_D, [[3.4, -3.2], [3.4, -1.2]], 0.18);
   p.group(); p.add(0, T.GLOW, blob(3.4, -2, 2.6, 2, 12, p.rng, 0.2), GLOWING);
   // zwei Schwarze vor der Tür: einer hämmert mit erhobener Faust, einer steht mit blankem Schwert
-  const black = { cloak: T.INK, leg: T.INK, hood: T.INK, rim: T.STONE_L, rimW: 1.8, w: 1.4 };
+  const black = { cloak: T.INK, leg: T.INK, hood: T.INK, rim: T.WHITE, rimW: 3, w: 1.4 };
+  p.group(); p.add(0, T.MIST, blob(-7.6, -2.6, 5.2, 3.8, 16, p.rng, 0.25), GLOWING);
   p.group();
   man(p, -5.2, 1.6, 1.04, walk(1, 1.2, 1.4, [[[-0.8, -4.4], [-1.2, -3]], [[2, -6], [3.2, -7.2]]]), { ...black, flare: [-2, -0.8] });
   man(p, -10.2, 2.8, 1, walk(1, 1.1, 0.2, [[[-1.6, -4], [-2, -2.4]], [[2, -4.2], [3, -3.6]]]), { ...black, flare: [-2.2, -0.8] });
@@ -71,7 +57,8 @@ export function crickhollow(p) {
 
 /** Bauer Maggot mit Forke und Hunden gegen den Reiter auf dem Hofweg. */
 export function maggotRider(p) {
-  p.group(); blackRider(p, -8.6, 1.8, 1, 1, { sword: [1.4, -4] });
+  p.group(); p.add(0, T.MIST, blob(-8.4, -3.6, 5.4, 4, 16, p.rng, 0.25), GLOWING); // Dunst, damit der Reiter nachts steht
+  p.group(); blackRider(p, -8.6, 1.8, 1, 1, { sword: [1.4, -4], edge: 3, tone: T.WHITE });
   // zwei Hunde: geduckt, Zähne nach vorn
   const dog = (x, y, k) => {
     p.group();
@@ -101,8 +88,14 @@ export function tomAtTheWillow(p) {
 
 /** Aufbruch aus Bree: Sam führt das Pony Lutz, Lutz Farning lehnt grinsend an seiner Hecke. */
 export function leavingBree(p) {
-  p.group(); // Hecke und Tor
-  for (let i = 0; i < 9; i++) shape(p, 0, i % 2 ? T.LEAF_D : T.PINE_M, blob(9 + (i % 5) * 1.9, -1.4 - (i > 4 ? 1.7 : 0), 1.7, 1.5, 9, p.rng, 0.3), 0.18);
+  p.group(); // lockere Hecke: einzelne Büsche mit Lücken und ein schiefer Zaunpfahl
+  for (const [x, r] of [[8.6, 1.7], [12.6, 2.2], [16.8, 1.4], [20, 1.9]]) {
+    limb(p, T.BARK_D, [[x, 1.2], [x + 0.2, -r * 0.6]], 0.5, 0.3);
+    shape(p, 2, T.PINE_M, blob(x, -r, r, r * 0.95, 11, p.rng, 0.4), 0.18);
+    p.add(3, T.LEAF_M, blob(x - r * 0.3, -r * 1.3, r * 0.5, r * 0.4, 8, p.rng, 0.45));
+  }
+  limb(p, T.BARK_L, [[14.8, 1.4], [15.3, -3.2]], 0.5, 0.38);
+  line(p, 2, T.BARK, [[10, -1], [18.6, -1.6]], 0.3);
   p.group(); // Lutz Farning: auf die Ellbogen gelehnt, ein Apfel in der Hand
   man(p, 9.6, 1.6, 1.08, walk(-1, 0.6, 1.4, [[[1.6, -4], [3.2, -4.4]], [[1.2, -5], [2.6, -6.4]]]), { cloak: T.TOWER_M, leg: T.BARK_D, hair: T.INK, rimW: 1.5, w: 1.35 });
   p.add(9, T.ROOF_R, oval(6.6, -5.6, 0.7, 0.7, 8));
@@ -118,8 +111,8 @@ export function sarnFord(p) {
   p.group(); // aufspritzendes Wasser
   for (const [x, y, w] of [[-9, 1.6, 5], [-3, 2.6, 4], [1, 1.2, 3]]) line(p, 0, T.WATER_L, [[x - w / 2, y], [x, y - 0.5], [x + w / 2, y]], 0.6, 0.2);
   rubble(p, 0, 3, 3, 5);
-  p.group(); blackRider(p, -10, -1, 0.96, 1);
-  p.group(); blackRider(p, -3.6, 2, 1, 1, { rear: true, sword: [4.4, -7.8] });
+  p.group(); blackRider(p, -10, -1, 0.96, 1, { edge: 3, tone: T.WHITE });
+  p.group(); blackRider(p, -3.6, 2, 1, 1, { rear: true, sword: [4.4, -7.8], edge: 3, tone: T.WHITE });
   p.group();
   for (let i = 0; i < 7; i++) p.add(0, T.FOAM, blob(-6 + p.rng() * 5, 1.4 + p.rng() * 1.4, 0.56, 0.32, 7, p.rng, 0.3));
   p.group(); // der Waldläufer: rücklings, Klinge hoch
