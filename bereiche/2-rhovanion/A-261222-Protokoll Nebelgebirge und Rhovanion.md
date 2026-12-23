@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Runde 4, zweite Probe. Nur Schwanenschiff, Elbenboote und Lastkahn. Warte auf Rückmeldung.
+Zwischenstand: Runde 4, zweite Probe freigegeben. Korrektur der Boote, danach Knochen und erste Motive aus Abschnitt 2. Halt nach den ersten zwei Paketen.
 
 ## Wer
 
@@ -13,6 +13,7 @@ Zwischenstand: Runde 4, zweite Probe. Nur Schwanenschiff, Elbenboote und Lastkah
 | Grok 4.7 · Grok Build | 23.12.2026, 10:02 | 23.12.2026, 10:25 | Nachzeichnung: Boote, Tiere, Szenen, Dörfer, Thal, Caras Galadhon |
 | Grok 4.7 · Grok Build | 23.12.2026, 11:29 | 23.12.2026, 11:38 | Runde 4, Probe: Schwanenschiff, Elbenboote, Lastkahn |
 | Grok 4.7 · Grok Build | 23.12.2026, 13:07 | 23.12.2026, 13:18 | Runde 4, zweite Probe: dieselben drei Boote |
+| Grok 4.7 · Grok Build | 23.12.2026, 13:28 | 23.12.2026, 14:13 | Runde 4: Bootskorrektur, Knochen, erste Motive |
 
 ## Plan
 
@@ -393,6 +394,22 @@ Rückmeldung: Seitenansicht und Größe des Lastkahns stimmen. Die drei Boote le
 - Geprüft: Schaukasten 0 Fehler, 2 Hinweise. Kellertor 0 %, weiße Steine 57 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Jedes Boot im Schaukasten groß und auf der Karte bei 10× in Papier, Farbe und Nacht. Schwanenschiff und Elbenboote am Tag 146. Kartenfehler: keiner. Konsole nicht gesondert ausgelesen.
 - Offen: Flügel am Schwanenschiff auf Kartengröße schwach. Elbenboote auf der Karte klein. Warte auf Rückmeldung.
 
+### Runde 4, Bootskorrektur und erste Pakete, Start 23.12.2026, 13:28
+
+Zweite Probe freigegeben. Zuerst die zwei Lagekorrekturen, dann Knochen und fünf Motive aus Abschnitt 2. Halt danach, wie verlangt. Freigegebene Motive unberührt. Nichts gestrichen, keine neue Entdeckung.
+
+- Schwanenschiff: 3868, 1393 lag im Strom, war aber zu 40 % von `tree_mallorn_6` gedeckt. Deshalb 3875, 1394, wenige Schritte flussab, weiter im Wasser. Bei 10× in Papier, Farbe und Nacht liegt das Schiff im Strom, nicht halb am Ufer.
+- Elbenboote: zwei Rümpfe ans linke Ufer gezogen, verschieden gedreht, einer bleibt im Wasser. Lage 3907, 1398. Kein Mallorn davor. Auf der Karte klein, die Anordnung ist aber zu sehen.
+- Knochen: weiße Fischgräte und eigener Teich entfernt. Brustkorb mit hängenden Rippen, langer Schädel, dunkler Ton. Lage von 4368, 972 nach 4364, 948, nördlich der Seestadt. Bei 10× in allen drei Stilen abseits der Stadt zu sehen.
+- Schneewall: verwehte Kämme, Mulden, Spur hindurch. Am 12. Januar bei 10× auf dem Pass.
+- Westtor: gesplitterte Türflügel, Reste der Zeichnung, entwurzelte Stechpalme davor. Am 16. Februar vor dem Tor.
+- Seil: zwei Bäume, zwei Seile, eine Gestalt. 3780, 1356 überschnitt den Wachtflett; 3804, 1356 Caras Galadhon; 3783, 1362 ein Mallorn. Jetzt 3794, 1358. In Papier und Farbe lesbar, in der Nacht schwächer.
+- Weißes Wild: Hirsch im Schritt, Hals, Brust, Geweih mit Enden. Im Wald bei 10× als helles Tier zu sehen.
+- Elbenfeuer: ein Feuer mit Glut, vier sitzende Gestalten, kein Teller darunter. Im Wald als kleines Feuer zu sehen.
+- Verworfen: Schwanenschiff genau auf 3868, 1393, weil der Mallorn es deckte. Erste Knochenfassung mit Teich und aufrechten Rippen, weil sie wieder wie eine Gräte wirkte. Seilbäume als glatte Kugeln.
+- Geprüft: Schaukasten 0 Fehler, 2 Hinweise. Kellertor 0 %, weiße Steine 57 %, beide schon vorher. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Jedes geänderte Motiv im Schaukasten groß und auf der Karte bei 10× in Papier, Farbe und Nacht. Konsole nicht gesondert ausgelesen. Klick auf die Motive nicht einzeln wiederholt, weil Zeichen der Gefährten und Namen darüberliegen können.
+- Offen: Elbenboote auf der Karte klein. Seilbäume noch nah an Kugelkronen. Schädel der Knochen noch rundlich. Feuer auf Kartengröße klein. Rest von Abschnitt 2, Dörfer und Streu stehen noch aus.
+
 ## Eigene Handschrift
 
 Die Zeichnung hält sich an den Hof der Nordmenschen: wenige Dinge, Abstand, Gebrauchsspuren. Leitmotiv sind drei kurze Flechtstriche an Pfosten, Zäunen und Standbrettern. Tiere und Leute kommen ohne Gesicht und ohne Punktauge aus; der Umriss soll die Arbeit tun.
@@ -401,4 +418,4 @@ Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Ebenso die
 
 Ein anderes Modell hätte die Boote vielleicht mit Mast und Ruder gezeichnet oder die Dörfer stärker durcheinandergewürfelt. Hier tragen die Boote eine sichtbare Bordwand, und die Dörfer wechseln zwischen vier festen Anlagen.
 
-Start: 23.12.2026, 13:07. Ende: 23.12.2026, 13:18.
+Start: 23.12.2026, 13:28. Ende: 23.12.2026, 14:13.
