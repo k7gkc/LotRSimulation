@@ -65,19 +65,20 @@ function toBlobUrl(features) {
 }
 
 async function init(origin, peaks, names) {
-  const [, ground, dims, roads, coastline, lakes, ...files] = await Promise.all([
+  const [, ground, dims, roads, coastline, lakes, rivers, ...files] = await Promise.all([
     loadRegions(),
     loadGround(`${origin}/data/ground.bin`),
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
     getJSON(`${origin}/data/roads.geojson`),
     getJSON(`${origin}/data/coastline.geojson`),
     getJSON(`${origin}/data/lakes.geojson`),
+    getJSON(`${origin}/data/rivers.geojson`),
     getJSON(`${origin}/data/symbols.geojson`),
     getJSON(`${origin}/data/symbols_detail.geojson`),
   ]);
   if (ground) {
-    const { coast, lakeShore, sea } = joinWater(coastline, lakes, ground);
-    postMessage({ type: "water", urls: { coastline: toBlobUrl(coast), "lake-shore": toBlobUrl(lakeShore), sea: toBlobUrl(sea) } });
+    const { coast, lakeShore, sea, rivers: ended } = joinWater(coastline, lakes, rivers, ground);
+    postMessage({ type: "water", urls: { coastline: toBlobUrl(coast), "lake-shore": toBlobUrl(lakeShore), sea: toBlobUrl(sea), rivers: toBlobUrl(ended) } });
   }
   const mordor = [];
   const dunes = [];

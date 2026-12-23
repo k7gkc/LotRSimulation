@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.23.3 (2026-12-23) Flüsse enden sauber an der Küste
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Flüsse sollen nicht mehr als Striche ins Meer oder in andere Flüsse ragen. Danach Rückmeldung an die vier Bereiche.
+- **Warum:** Im Export laufen Flüsse ein Stück ins Meer weiter, und sie wurden über dem Wasser gezeichnet. Jeder Nebenfluss brachte seinen dunklen Rand bis in den größeren Fluss mit.
+- **Änderung:**
+  - `web/js/map_styles.js`: Flüsse liegen jetzt unter Meer und Seen. Erst werden alle Ränder gezeichnet, dann alles Wasser, die breiten Flüsse zuletzt.
+  - `web/js/hires_water.js`, `web/js/hires_worker.js`: Flüsse werden beim Laden an der Küste abgeschnitten, damit auch weiter draußen nichts ins Meer ragt.
+  - `bereiche/A-261223-Rückmeldung 2 alle Bereiche.md`: Ergebnis der Durchsicht und Korrekturen je Bereich.
+- **Geprüft:** Farbe von 1× bis 10×, Papier und Nacht bei 4× und 8×, vor allem Meer von Rhûn, Umbar, Harnen, Anduin-Mündung, Golf von Lhûn und Nindalf. Alle fünf Tests bestanden. Das Abschneiden kostet beim Laden etwa 0,2 Sekunden im Hintergrund.
+- **Offen:** Bis die Küste berechnet ist, sind die Striche beim Laden in mittleren Zoomstufen kurz zu sehen. Im Nindalf ist das Ufer des Anduin durch die vielen Zuflüsse stark unterbrochen.
+
+---
+
 ## v2.23.2 (2026-12-23) Graue Anfurten an der Mündung des Lhûn
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code), mit den Hallen und Schiffen von Gemini Helium (Antigravity)

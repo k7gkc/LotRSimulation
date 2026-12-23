@@ -699,7 +699,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
     },
   };
 
-  const riverLayers = [];
+  // Erst alle Säume, dann alle Ufer, dann alles Wasser: So fließen Nebenflüsse ohne Strich ineinander
+  const riverGlows = [], riverCasings = [], riverCores = [];
   for (const rt of RIVER_TIERS) {
     const fadeExpr = rt.minzoom <= 2.0
       ? 1.0
@@ -708,7 +709,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       ? 0.22
       : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 0.22];
 
-    riverLayers.push(
+    riverGlows.push(
       {
         id: `rivers-t${rt.tier}-glow`,
         type: "line",
@@ -723,6 +724,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
           "line-opacity": glowOpacityExpr,
         },
       },
+    );
+    riverCasings.push(
       {
         id: `rivers-t${rt.tier}-casing`,
         type: "line",
@@ -736,6 +739,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
           "line-opacity": fadeExpr,
         },
       },
+    );
+    riverCores.push(
       {
         id: `rivers-t${rt.tier}-core`,
         type: "line",
@@ -774,32 +779,6 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "raster-fade-duration": 180,
       },
     },
-
-    // 2b. Meer in der Farbe der Seen und Flüsse, damit Mündungen ohne Farbkante auslaufen
-    {
-      id: "sea-fill",
-      type: "fill",
-      source: "sea",
-      paint: {
-        "fill-color": pal.lakeFill,
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], ...pal.seaOpacity],
-        "fill-antialias": false,
-      },
-    },
-
-    // 3. 5 gestaffelte Kupferstich-Küstenwellen im Meer
-    ...COAST_WAVES.map((w) => ({
-      id: w.id,
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], w.kind],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.waveColor,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
-        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
-      },
-    })),
 
     // 4. Subtile warme innere Küstenschattierung auf der Landmasse
     {
@@ -937,6 +916,37 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
+    // 7b. Flüsse in 3 Lagen, unter Meer und Seen, damit kein Strich ins Wasser ragt
+    ...riverGlows,
+    ...riverCasings,
+    ...riverCores.reverse(), // breite Flüsse zuletzt, ihr Wasser deckt die Enden der schmalen
+
+    // 7c. Meer in der Farbe der Seen und Flüsse. Liegt über den Flüssen und verdeckt ihre Enden im Wasser
+    {
+      id: "sea-fill",
+      type: "fill",
+      source: "sea",
+      paint: {
+        "fill-color": pal.lakeFill,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], ...pal.seaOpacity],
+        "fill-antialias": false,
+      },
+    },
+
+    // 7d. 5 gestaffelte Kupferstich-Küstenwellen im Meer
+    ...COAST_WAVES.map((w) => ({
+      id: w.id,
+      type: "line",
+      source: "coastline",
+      filter: ["==", ["get", "kind"], w.kind],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": pal.waveColor,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
+        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
+      },
+    })),
+
     // 8. Seen & breite Flussmündungen
     {
       id: "lakes-fill",
@@ -957,9 +967,6 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.45, 6.0, 0.9, 9.5, 1.55],
       },
     },
-
-    // 9. 3-Lagen-Aquarell-Flüsse (glow + casing + core, width_tier 4..1)
-    ...riverLayers,
 
     // 10. Doppel-Küstenlinie (weicher Außenrand + präzise Tinte / mattes Altgold in 'nacht')
     {
