@@ -7,6 +7,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, gegen 14:50 | 23.12.2026, 15:02 | Plan und Probe |
+| Claude Opus 5.6 (Claude Code) | 23.12.2026, nach der Freigabe der Probe | 23.12.2026, 15:22 | Schritt 2: sechs Motive, Durinsturm aufgehellt |
 
 ## Plan
 
@@ -19,16 +20,16 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `Carach Angren` (Ort) | | HdR VI 2: Wall, Graben und eine einzige Brücke zwischen zwei Gebirgsarmen (aus dem Gedächtnis, nicht am Text geprüft) | Probe |
 | `rhovanion-durinsturm` (neu zeichnen) | 2 | HdR III 5 | Probe |
 | Reihe der Grabreiter in der Steppe | 2 | frei | Probe |
-| `Durthang` (Ort) | | HdR VI 2, Burg Gondors, von Orks besetzt | |
-| `Framsburg` (Ort) | | HdR Anhang A, Éothéod | |
-| `Tarnost` (Ort) | | Ort der Karte, keine Beschreibung bei Tolkien | |
+| `Durthang` (Ort) | | HdR VI 2, Burg Gondors, von Orks besetzt | Schritt 2 |
+| `Framsburg` (Ort) | | HdR Anhang A, Éothéod | Schritt 2 |
+| `Tarnost` (Ort) | | Ort der Karte, keine Beschreibung bei Tolkien | Schritt 2 |
 | `Fords of Isen` (Ort) | | Nachrichten aus Mittelerde III 5 | |
 | `Ford of Bruinen` (Ort) | | HdR I 12 | |
 | `Sarn Ford` (Ort) | | Nachrichten aus Mittelerde III 4 | |
 | `Crossings of Poros` (Ort) | | HdR Anhang A | |
-| `rhovanion-durins-stein` (neu zeichnen) | | HdR II 6 | |
-| `gondor-tarlang` (neu zeichnen) | | HdR V 2 | |
-| `mordor-morgulblumen` (neu zeichnen) | 4 | HdR IV 8 | |
+| `rhovanion-durins-stein` (neu zeichnen) | | HdR II 6 | Schritt 2 |
+| `gondor-tarlang` (neu zeichnen) | | HdR V 2 | Schritt 2 |
+| `mordor-morgulblumen` (neu zeichnen) | 4 | HdR IV 8 | Schritt 2 |
 | Schlackenhügel vor dem Tor | 2 | HdR IV 2 | |
 | Gräberfeld der Knechte | 3 | frei | |
 | Kelter in Dorwinion | 3 | Der Hobbit 9 | |
@@ -48,6 +49,8 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 
 **2. Probe.** `Carach Angren` (`orte.js`): zwei Warten auf Felsarmen, dazwischen ein durchhängender Wall mit Eisenzähnen, davor Graben, Gegenzähne und die eine Brücke. `rhovanion-durinsturm` (`motive.js`): eigener Felsgipfel, darauf der Turm mit stehender Westwand, offener Wendeltreppe und Sturzbahn nach Osten. `bauwerke-grabreiter` (`funde.js`, 5190/1752): leere Rüstungen auf Pferdehäuten über einem Langgrab. Drei Fassungen, siehe „Fehlschläge“. Commit: `Paket Bauwerke: Probe`.
 
+**3. Schritt 2.** Die sechs Stellen vorher angesehen: alle bei 10×, Tarlangs Hals auch bei 5×. Gebaut in `orte.js`: `Durthang` (Bergfried Gondors mit abgebrochener Krone, Brettergang, Pfählen in der Bresche und Hauthütten auf einem Felssporn), `Framsburg` (verlassener Burghügel, Saal nur noch als Balkenwerk, Drachenschädel über dem Tor), `Tarnost` (Stadt unter einem zerbrochenen Riesenbogen). In `motive.js`: `rhovanion-durins-stein` (gesplitterte Säule, Kopfstück daneben), `gondor-tarlang` (offene Kerbe zwischen zwei Felswänden, Straße in Kehren), `mordor-morgulblumen` (sieben stehende und drei zertretene Kelche, 2 Daten-Pixel nach Süden gerückt). `rhovanion-durinsturm`: Außenwand, Bruchseite und Bruchkante heller, weniger Ruß, Lage und Größe unverändert. `Carach Angren` und Grabreiter unverändert. Commit: `Paket Bauwerke: Schritt 2`.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -59,6 +62,10 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 | Reiter sind leere Rüstungen, keine Toten | Ernst und unheimlich ohne Schockbild, passt zu einem Totengedenken | Skelette im Sattel: Allerwelts-Fantasy |
 | Grabreiter als dritte Probe | Der schwierigste Umriss der Liste und eine leere Gegend | Schlackenhügel: dort steht zeitweise schon `mordor-schlackenhuegel` |
 | Ork und Schlauch-Baustein aus `areas/mordor/wesen.js` übernommen | Vom selben Modell gezeichnet, nur eingebunden, nicht geändert | Kopie im Paket |
+| Durthang aus hellem Stein mit Rundbögen und Gesims, ohne Eisen | Steht neben der Isenmünde und soll als Burg Gondors kenntlich bleiben | Dunkle Orkfestung: wäre eine zweite Isenmünde |
+| Framsburg als Ruine | Die Éothéod sind lange fortgezogen. Drachenschädel und Zustand sind frei ergänzt, angelehnt an Fram und den Wurm Scatha | Bewohnte Halle: sähe aus wie Rohan |
+| Tarnost unter einem Riesenbogen | Bei Tolkien gibt es keine Beschreibung. Der Bogen ist frei erfunden und macht die Stadt unverwechselbar | Weitere weiße Stadt mit Turm |
+| Tarlangs Hals ohne Berg im Sattel | Nur eine offene Kerbe mit heller Straße liest sich bei 5× als Pass | Niedrigerer Berg in der Mitte: füllte die Lücke |
 
 ## Fehlschläge und Korrekturen
 
@@ -67,8 +74,16 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 - **Durinsturm, erste Fassung:** zu schmal und zu klein gegliedert, die Spitze sah aus wie ein Kreuz, der Schutt wie Papierblätter. Breiter, mit klarer Bruchkante und Quadern mit drei Seiten.
 - **Grabreiter, erste Fassung:** fünf gleiche Reiter in einer Reihe auf einem Hügel in Linsenform, goldene Tonnen als Rüstung. Jetzt vier Reiter in verschiedener Höhe und Neigung, einer zusammengefallen, schmale Rüstungen, matte Bronze.
 - **Grabhügel bei Nacht:** hob sich als grüne Linse ab. Fläche halb durchsichtig, Fuß läuft länger aus.
+- **Durthang, erste Fassung:** Vogelhaus am Turm, glatte Zeltdreiecke, fast weißer Stein. Jetzt ungleiche Bretter, zerrissene Häute, grauer Stein mit Schmutz am Fuß.
+- **Framsburg, erste Fassung:** Der Schädel war größer als das Tor und wirkte wie eine Comicfigur. Verkleinert, flacher, Augenhöhle nur noch als Loch im Knochen.
+- **Tarnost, erste Fassung:** acht gleich große Häuser in zwei Reihen. Jetzt kleinere, ungleiche Häuser in drei Stufen.
+- **Tarlangs Hals:** Die Felswände standen wie Findlinge im Gras, die Straße endete stumpf und breit. Matten am Fuß, Straße in der Breite der Kartenstraße.
+- **Morgulblumen, zweite Fassung:** Die eingerollten Blätter sahen auf Kartengröße wie springende Tiere aus. Jetzt Kelche wie Lilien. Danach ragte die hintere Reihe in den Bach, sie ist nun niedriger.
+- **Aufnahmen:** Eine Reihe war unbrauchbar, weil die Kartenfläche nach dem Neuladen die alte Größe hatte (8,5× statt 10×). Nach `map.resize()` neu aufgenommen.
 
 ## Prüfung
+
+Die Tabelle gehört zur Probe. Darunter steht Schritt 2.
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -80,20 +95,33 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 | Browser-Konsole | nur `AbortError` beim Stilwechsel, bei gleichem Ablauf ohne die neuen Dateien genauso |
 | Nicht geprüft | andere Browser, Handy, Zoomen als Bewegung, andere Tage als 150, die englischen Texte auf der Karte. Die Buchstellen wurden nicht nachgeschlagen |
 
+**Schritt 2**
+
+| Prüfung | Ergebnis |
+|---|---|
+| Schaukasten: Fehler / Hinweise | 0 / 1, Sichtbarkeit geprüft. Hinweis: Die Rahmen von `rhovanion-durinsturm` und `rhovanion-durins-stein` überschneiden sich, die Zeichnungen auf der Karte nicht |
+| `tools/pakete.py pruefen bauwerke` | 0 Probleme |
+| `tools/pruefen.py` | 5 von 5 bestanden. Ein früherer Lauf neben der Browserprüfung fiel bei der Leistung durch (Schieben 9,88 ms, Ziel unter 9,0). Ohne Nebenlast viermal bestanden mit 8,80 bis 8,93 ms, also knapp |
+| Auf der Karte angesehen | alle sechs und der Durinsturm bei 10× in Papier, Farbe und Nacht. Tarlangs Hals, Durinsturm und Durthang auch bei 5× in Farbe und Nacht (alles an Tag 172) |
+| Anklicken | alle sieben öffnen den richtigen Eintrag (per Skript ausgelöster Klick) |
+| Browser-Konsole | wieder `AbortError` beim Stilwechsel, wie in der Probe. Diesmal nicht noch einmal mit dem Stand ohne die neuen Dateien verglichen |
+| Nicht geprüft | andere Browser, Handy, Zoomen als Bewegung, andere Tage, englische Texte. Die Buchstellen sind aus dem Gedächtnis |
+
 ## Selbstbewertung
 
-Vorläufig, nach der Probe. Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
+Vorläufig, nach Schritt 2. Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | 4 | Drei klare Umrisse, die Felsflächen sind gröber als die Berge daneben |
+| Zeichnung | 4 | Klare, verschiedene Umrisse, die Felsflächen sind gröber als die Berge daneben |
 | Einbindung in die Karte | 4 | Isenmünde sitzt am Weg zwischen den Gebirgsarmen, das Grab steht einsam in der Steppe |
 | Tolkien-Treue | 4 | Isenmünde und Durinsturm nach dem Buch, der Brauch der Grabreiter ist erfunden und so gekennzeichnet |
 | Entdeckerfreude | 3 | Erst eine neue Entdeckung |
 | Sauberkeit im Code | 4 | Orte, Motive und Funde getrennt, viele Einzelzahlen in den Zeichnungen |
 
 - Beste drei Entdeckungen: nach der Probe noch keine Auswahl, am stärksten ist bisher die Isenmünde
-- Schwächen der Probe: Grabreiter verlieren in Papier Farbe, dort trägt nur der Anführer. Reiter und Pferde sind größer als im wahren Maßstab. Bei 5× geht der Durinsturm im Gebirge fast unter. Bei 3× ist die Isenmünde nur ein heller Bogen.
+- Schwächen von Schritt 2: Bei Tarlangs Hals sieht man, dass die Felswände vor die Berge gesetzt sind. Die blaue Weglinie läuft quer durch die Kerbe. Bei Durins Stein verschwindet ein Teil des Kopfstücks hinter dem Berghang. Tarnosts Bogen ist eine große freie Erfindung. Durthangs Feldzeichen hebt sich in Papier und Nacht kaum vom Berg ab.
+- Schwächen der Probe: Grabreiter verlieren in Papier Farbe, dort trägt nur der Anführer. Reiter und Pferde sind größer als im wahren Maßstab. Bei 5× ging der Durinsturm im Gebirge fast unter, das ist in Schritt 2 behoben. Bei 3× ist die Isenmünde nur ein heller Bogen.
 
 ## Wünsche an das Gemeinsame
 
