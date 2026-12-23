@@ -3,6 +3,7 @@
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { MAT, domeRing, line, oval, rect, rubble, shape, soil, tufts } from "../../hires_kit.js";
 import { pileVillage } from "./doerfer.js";
+import { armyOfTheWest, blackTomb, eastDwarfHall, forges, grainQuay, milestone, orcColumn, trickle, wagonFort, wildOliphaunts } from "./szenen.js";
 import { aurochs, camel, dust, orc, ox, placed, prints, ruts, southron, thrall, tube, turned } from "./wesen.js";
 
 /** Uraltes Kriegstier mit Turm, Bogenschützen und Fußvolk. */
@@ -312,7 +313,7 @@ function fallenPillar(p) {
 // ---------------------------------------------------------------------------------------------- Rhûn
 function kineOfAraw(p) {
   prints(p, [[-19, 4.6], [-9, 3], [0, 3.8], [9, 2.4], [18, 3.2]], 1.1, 0.36); prints(p, [[-17, 0.2], [-4, 1.4], [8, -0.4]], 1.1, 0.3); // Herdenpfad, quer zu allen Straßen
-  tufts(p, 0, 1, 17, 4);
+  soil(p, -1, 0.8, 18, 5.4, T.BARK_L); tufts(p, 0, 1, 17, 4);
   aurochs(p, 13.6, -3.4, 0.25, -1, { pose: "graze", cow: true });
   aurochs(p, -5.4, -3, 0.27, 1, { pose: "lie", cow: true });
   dust(p, -4.6, 0.8, 3, 1, T.THATCH_D);
@@ -339,7 +340,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2", draw: grainTrain,
   },
   {
-    id: "mordor-araws-rinder", x: 4893, y: 1484, stage: 2, scale: 0.95, up: 9.5, down: 5.5, half: 20, clear: true,
+    id: "mordor-araws-rinder", x: 4893, y: 1484, stage: 2, scale: 0.95, up: 9.5, down: 6.5, half: 22, clear: true,
     name_de: "Araws weiße Rinder", name_en: "The Kine of Araw",
     text_de: "Wilde weiße Rinder am Meer von Rhûn. Man sagt, der Jäger Araw habe ihre Ahnen über das Meer gebracht. Aus einem ihrer Hörner ließ Vorondil das Horn machen, das zuletzt Boromir trug.",
     text_en: "Wild white oxen by the Sea of Rhûn. Araw the hunter is said to have brought their forebears over the sea. Vorondil had a horn made from one of theirs, last borne by Boromir.",
@@ -379,6 +380,76 @@ export const DETAILS = [
     text_de: "Orkhelm, Schild und Kettenhemd wurden zu schwer. Sam gab auch sein Kochgeschirr her, das er vom Auenland bis hierher getragen hatte. Zwei Fährten gehen leichter weiter.",
     text_en: "Orc helm, shield and mail had grown too heavy. Sam even gave up the cooking gear he had carried all the way from the Shire. Two trails go on, lighter than before.",
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 3", draw: castOffGear,
+  },
+  {
+    id: "mordor-schlackenhuegel", x: 4272, y: 1652, stage: 1, scale: 0.95, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
+    name_de: "Heer des Westens auf den Schlackenhügeln", name_en: "Host of the West on the slag-hills",
+    text_de: "Knapp sechstausend stehen auf zwei Hügeln aus Schlacke und Schutt, ringsum ein Vielfaches an Feinden. Sie können hier nicht siegen. Sie sollen das Auge festhalten, solange zwei Hobbits den Berg hinaufsteigen.",
+    text_en: "Fewer than six thousand stand on two hills of slag and rubble, with many times their number around them. They cannot win here. They are to hold the Eye's gaze while two hobbits climb the Mountain.",
+    canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 10", draw: armyOfTheWest,
+  },
+  {
+    id: "mordor-rinnsal", x: 4253, y: 1784, stage: 3, scale: 0.72, up: 10.5, down: 4.5, half: 8, clear: true, days: [176, 180],
+    name_de: "Rinnsal im Morgai", name_en: "Trickle in the Morgai",
+    text_de: "Bitter und ölig, aber Wasser: Unter den Felsen des Morgai trinken Frodo und Sam zum ersten Mal in Mordor aus einem Bach. Danach führt ihr Weg nach Norden, wo unter Durthang Orks auf der Straße marschieren.",
+    text_en: "Bitter and oily, but water: under the rocks of the Morgai, Frodo and Sam drink from a stream for the first time in Mordor. From here they go north, where orcs march on the road below Durthang.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2", draw: trickle,
+  },
+  {
+    id: "mordor-marschkolonne", x: 4276, y: 1758, stage: 3, scale: 0.8, up: 9, down: 5.5, half: 19.5, clear: true, days: [179, 183], on: "any",
+    name_de: "Zwei zu kleine Orks", name_en: "Two orcs too small",
+    text_de: "Eine Kolonne aus Durthang drängt durch die Isenmünde. In der Mitte laufen zwei, denen Helm und Schild zu groß sind. Der Treiber hält sie für Drückeberger. Erst im Gedränge am Tor kommen Frodo und Sam frei und wenden sich zum Berg.",
+    text_en: "A column from Durthang pushes through the Isenmouthe. In its midst run two whose helms and shields are too large. The driver takes them for shirkers. Only in the crush at the gate do Frodo and Sam slip away and turn to the Mountain.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2", draw: orcColumn,
+  },
+  {
+    id: "mordor-schmieden", x: 4492, y: 1811, stage: 2, scale: 0.8, up: 24, down: 6, half: 19.5, clear: true,
+    name_de: "Schmieden von Gorgoroth", name_en: "Forges of Gorgoroth",
+    text_de: "Im Norden Mordors liegen Gruben und Schmieden dicht beieinander. Hier entstehen die Klingen für Saurons Heere, Tag und Nacht. Das Eisen kommt aus dem Aschengebirge, das Brot für die Arbeiter aus Nurn.",
+    text_en: "In the north of Mordor mines and forges lie close together. Here the blades for Sauron's armies are made, day and night. The iron comes from the Ash Mountains, the bread for the workers from Nurn.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2, Einzelheiten frei", draw: forges,
+  },
+  {
+    id: "mordor-kornhafen", x: 4591, y: 1999, stage: 2, scale: 0.8, up: 14, down: 9, half: 17, clear: true, on: "any",
+    name_de: "Kornhafen am Núrnen-Meer", name_en: "Grain quay on the Sea of Núrnen",
+    text_de: "Das Wasser ist bitter, die Erde ringsum trägt trotzdem Korn. Kähne sammeln die Ernte der Felder ein, Knechte tragen sie zum Speicher. Von dort rollt sie nach Norden, wo die Heere warten.",
+    text_en: "The water is bitter, yet the soil around it bears grain. Barges gather the harvest from the fields and slaves carry it to the storehouse. From there it rolls north, where the armies wait.",
+    canon: "frei", source: "Frei ergänzt: Die Felder der Knechte am Núrnen-Meer nennt Buch VI, Kapitel 2, den Hafen nicht", draw: grainQuay,
+  },
+  {
+    id: "mordor-meilenstein", x: 4070, y: 2305, stage: 3, scale: 0.8, up: 9.5, down: 4.5, half: 10, clear: true,
+    name_de: "Meilenstein in Harondor", name_en: "Milestone in Harondor",
+    text_de: "Gondor setzte ihn, als seine Straße noch bis zum Harnen bewacht war. Später fiel er um, jemand aus Harad richtete ihn auf und malte eine Schlange darüber. Wer vorbeikommt, legt trotzdem etwas für eine gute Reise hin.",
+    text_en: "Gondor set it up when its road was still guarded as far as the Harnen. Later it fell, and someone from Harad raised it again and painted a serpent over it. Those who pass still leave something for a safe journey.",
+    canon: "frei", source: "Frei ergänzt: Harondor als umstrittenes Land zwischen Gondor und Harad nennt Anhang A", draw: milestone,
+  },
+  {
+    id: "mordor-gruft", x: 3930, y: 2652, stage: 3, scale: 0.95, up: 11.5, down: 5, half: 15, clear: true,
+    name_de: "Gruft der Schwarzen Númenórer", name_en: "Tomb of the Black Númenóreans",
+    text_de: "Die Herren von Umbar kamen aus Númenor und hielten zu Sauron, auch als ihre Heimat versunken war. Ihre Namen sind aus der Wand gemeißelt, die Gesichter der Könige zerschlagen. Wer es tat, weiß hier niemand mehr.",
+    text_en: "The lords of Umbar came from Númenor and held to Sauron even after their homeland had drowned. Their names have been chiselled from the wall, the faces of the kings broken. No one here remembers who did it.",
+    canon: "frei", source: "Frei ergänzt: Die Schwarzen Númenórer von Umbar nennt Anhang A, die Gruft nicht", draw: blackTomb,
+  },
+  {
+    id: "mordor-wilde-muemakil", x: 4800, y: 3560, stage: 1, scale: 0.9, up: 24, down: 5.5, half: 32, clear: true,
+    name_de: "Wilde Mûmakil", name_en: "Wild Mûmakil",
+    text_de: "Ohne Turm und Tuch ziehen sie von Wasser zu Wasser, das Kalb in der Mitte. Ihre Pfade sind älter als die Straßen der Menschen. Im Norden halten viele sie für ein Märchen.",
+    text_en: "Without tower or trappings they wander from water to water, the calf between them. Their paths are older than the roads of men. In the north many think them a fable.",
+    canon: "buch", source: "Der Herr der Ringe, Buch IV, Kapitel 4, die Herde in Freiheit frei ergänzt", draw: wildOliphaunts,
+  },
+  {
+    id: "mordor-wagenburg", x: 5200, y: 1560, stage: 1, scale: 0.9, up: 15, down: 10, half: 23, clear: true,
+    name_de: "Wagenburg der Ostlinge", name_en: "Wagon fort of the Easterlings",
+    text_de: "Vor über tausend Jahren kamen die Wagenfahrer aus dem Osten und beherrschten lange das Land vor Mordor. Ihre Nachkommen leben noch so: Häuser auf Rädern, im Kreis gestellt, die Streitwagen außen, Herd und Herde innen.",
+    text_en: "Over a thousand years ago the Wainriders came out of the East and long held the lands before Mordor. Their descendants still live this way: houses on wheels set in a ring, chariots outside, hearth and herd within.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A, die heutigen Nachkommen frei ergänzt", draw: wagonFort,
+  },
+  {
+    id: "mordor-zwergenhalle", x: 5850, y: 1249, stage: 2, scale: 0.9, up: 21, down: 5.5, half: 17, clear: true,
+    name_de: "Zwergenhalle in den Orocarni", name_en: "Dwarf-hall in the Orocarni",
+    text_de: "Vier der sieben Zwergenvölker erwachten weit im Osten, paarweise an zwei Orten. Im Westen kennt man kaum ihre Namen. Ihre Tore stehen offen für Händler, und die Wächter aus Stein tragen andere Bärte als die von Khazad-dûm.",
+    text_en: "Four of the seven kindreds of the Dwarves awoke far in the East, in pairs at two places. In the West their names are hardly known. Their gates stand open to traders, and the stone guardians wear other beards than those of Khazad-dûm.",
+    canon: "buch", source: "The Peoples of Middle-earth, Kapitel Of Dwarves and Men, Halle selbst frei", draw: eastDwarfHall,
   },
 ];
 

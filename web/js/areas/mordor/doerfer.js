@@ -5,9 +5,9 @@
  * Grundriss, Seite, Maße und Farben (hires_stamps.js teilt Bilder nur innerhalb einer Gegend, feiner darf nichts am Ort hängen), die Lage o.x, o.y entscheidet über Rundhütten und die Richtung der Rillen.
  */
 
-import { TONE as T, chaikin, lerp } from "../../hires_art.js";
+import { TONE as T, chaikin, fx, lerp } from "../../hires_art.js";
 import { line, oval, rubble, shape, soil } from "../../hires_kit.js";
-import { KALK, LEHM, any, awning, between, block, hearth, hung, jars, longTent, longhouse, lowWall, palisade, palm, plume, rails, roundHut, scene, yurt } from "./bau.js";
+import { KALK, LEHM, any, awning, between, block, cast, hearth, hung, jars, longTent, longhouse, lowWall, palisade, palm, plume, rails, roundHut, scene, yurt } from "./bau.js";
 import { regionOf, rowAt } from "../../regions.js";
 import { camel, orc, ox, prints, ruts, southron, steppeHorse, thrall, tube } from "./wesen.js";
 
@@ -50,6 +50,33 @@ function granary(p, x, y, w, h, m = LEHM) {
   for (const [u, v] of [l, r, br]) shape(p, 2, m.l, [[u - 0.4, v + 0.1], [u, v - 1.3], [u + 0.4, v + 0.1]], 0.14); // Eckzinnen
 }
 
+/**
+ * Grundriss nach Lage: ein Schachbrett aus Feldern der Größe size, in dem Nachbarfelder verschiedene Nummern haben. Reiner Zufall
+ * setzte oft dreimal dasselbe Dorf nebeneinander. Die Zahlen sind so gewählt, dass sich in Sichtweite möglichst wenig wiederholt.
+ */
+const pick = (p, list, o, [size, a, b, ox, oy]) => (o ? list[(Math.floor((o.x + ox) / size) * a + Math.floor((o.y + oy) / size) * b) % list.length] : any(p, list));
+
+/** Herberge der Karawanen: vier Flügel um einen Hof, vorn das hohe Tor. */
+function caravanserai(p, far) {
+  const m = far ? ERDE : p.rng() < 0.4 ? KALK : LEHM, arch = (x, y, w, h) => { p.add(4, m.d, [[x - w * 0.7, y], [x - w * 0.7, y - h * 0.75], [x, y - h * 1.15], [x + w * 0.7, y - h * 0.75], [x + w * 0.7, y]]); p.add(5, T.BARK_D, [[x - w * 0.5, y], [x - w * 0.5, y - h * 0.68], [x, y - h], [x + w * 0.5, y - h * 0.68], [x + w * 0.5, y]]); };
+  block(p, 0.6, -4.4, 19, 3.6, m, { d: 3.4, door: false, beams: false, batter: 0.03 }); for (let i = 0; i < 7; i++) arch(-7.2 + i * 2.5, -4.4, 1.3, 2.4);
+  block(p, -9.4, 2, 3.2, 3.4, m, { d: 9.4, door: false, beams: false }); block(p, 10.2, 2, 3.2, 3.4, m, { d: 9.4, door: false, beams: false });
+  return () => {
+    for (const x of [-6, 6.8]) block(p, x, 3.4, 8.4, 2.9, m, { d: 2.2, door: false, beams: false, win: [[-0.3, 0.55], [0.05, 0.55], [0.36, 0.55]] });
+    block(p, 0.4, 4, 4.4, 5.6, m, { d: 2.6, door: false, beams: false, batter: 0.04 }); arch(0.4, 4, 2.2, 3.8);
+    p.group(); for (const u of [-1.6, -0.5, 0.6, 1.7]) shape(p, 0, m.l, [[0.4 + u - 0.36, -1.5], [0.4 + u, -2.7], [0.4 + u + 0.36, -1.5]], 0.12);
+    line(p, 1, T.ROOF_RD, [[-1.5, -0.7], [2.3, -0.7]], 0.3);
+  };
+}
+/** Taubenturm: runder Lehmkegel mit Fluglöchern und Sitzstangen. */
+function dovecote(p, x, y, w, h, m) {
+  p.group(); cast(p, x, y, w, h);
+  shape(p, 1, m.l, [[x - w * 0.52, y], [x - w * 0.4, y - h * 0.62], [x - w * 0.34, y - h * 0.86], [x - w * 0.42, y - h * 0.88], [x - w * 0.42, y - h * 0.94], [x + w * 0.42, y - h * 0.94], [x + w * 0.42, y - h * 0.88], [x + w * 0.34, y - h * 0.86], [x + w * 0.4, y - h * 0.62], [x + w * 0.52, y]], 0.2);
+  p.add(3, m.d, [[x + w * 0.12, y], [x + w * 0.1, y - h * 0.94], [x + w * 0.42, y - h * 0.94], [x + w * 0.42, y - h * 0.88], [x + w * 0.34, y - h * 0.86], [x + w * 0.4, y - h * 0.62], [x + w * 0.52, y]]);
+  for (const u of [-0.36, -0.12, 0.12, 0.36]) shape(p, 3, u > 0.1 ? m.d : m.l, [[x + u * w - 0.24, y - h * 0.93], [x + u * w - 0.18, y - h * 0.93 - 0.8], [x + u * w + 0.18, y - h * 0.93 - 0.8], [x + u * w + 0.24, y - h * 0.93]], 0.12);
+  for (const [f, n] of [[0.42, 4], [0.58, 3], [0.74, 2]]) for (let i = 0; i < n; i++) { const u = x + (i - (n - 1) / 2) * w * 0.2; p.add(4, T.BARK_D, oval(u, y - h * f, 0.2, 0.26, 7)); line(p, 5, T.BARK, [[u - 0.05, y - h * f + 0.36], [u - 0.5, y - h * f + 0.5]], 0.1); }
+  p.add(4, T.BARK_D, [[x - w * 0.2, y], [x - w * 0.18, y - 1.6], [x + w * 0.02, y - 1.6], [x + w * 0.03, y]]);
+}
 const HARAD = [
   // Höfe um den Brunnen
   (p, s, far) => scene([
@@ -99,17 +126,28 @@ const HARAD = [
     [0.6, () => { p.group(); [[0.4, -0.2, T.ROOF_RD], [3, 0.3, T.GOLD_D], [1.4, 1.3, T.ROOF_B]].forEach(([a, b, t]) => { shape(p, 0, T.STONE_L, oval(s * a + 0.6, b, 1.1, 0.5, 11), 0.14); p.add(2, t, oval(s * a + 0.6, b + 0.02, 0.8, 0.32, 10)); }); }],
     [0.7, () => man(p, s * 5.6, 1, -s, { pose: "reach" })], [2, () => jars(p, s * 7.4, 2.4, 5)], [4.8, () => home(p, far, s * 3, 5.4, 5.4, { h: 3.2 })], [3.2, () => man(p, -s * 8.4, 3.6, s)],
   ]),
+  // Herberge der Karawanen
+  (p, s, far) => {
+    const front = caravanserai(p, far), coat = far ? T.BARK_L : T.SAND_D;
+    scene([[-2.4, () => camel(p, -s * 4.4, -2, 0.25, s, { coat, pack: T.ROOF_RD })], [-1.4, () => camel(p, s * 3.8, -1, 0.25, -s, { coat, pose: "kneel" })], [-0.6, () => man(p, -s * 0.6, -0.8, s)], [3, front], [5, () => man(p, -s * 3.6, 5.2, s)], [5.4, () => camel(p, -s * 8, 5.8, 0.27, s, { coat, pack: T.EARTH })], [5.2, () => jars(p, s * 5, 5, 4)]]);
+  },
+  // Taubentürme und Dreschplatz
+  (p, s, far) => {
+    const m = far ? ERDE : LEHM;
+    p.group(); p.add(0, T.THATCH_D, oval(s * 3.6, 2, 5.2, 1.9, 20)); p.add(1, T.THATCH, oval(s * 3.6, 1.9, 4.6, 1.6, 20)); for (let i = 0; i < 16; i++) { const a = p.rng() * 6.28, d = p.rng(); line(p, 2, T.THATCH_D, [[s * 3.6 + Math.cos(a) * 4.2 * d, 1.9 + Math.sin(a) * 1.4 * d], [s * 3.6 + Math.cos(a) * 4.2 * d + 0.7, 1.8 + Math.sin(a) * 1.4 * d]], 0.12); }
+    scene([[-4.6, () => dovecote(p, -s * 3.4, -4.4, 4.4, 9, m)], [-3.8, () => dovecote(p, s * 1.6, -3.8, 3.8, 7.4, m)], [-5, () => home(p, far, s * 8.2, -4.8, 5)], [-1.4, () => home(p, far, -s * 9.4, -1, 5.2)], [1.4, () => ox(p, s * 2.4, 1.6, 0.25, s, { horns: "draft", coat: T.BARK_L, dark: T.BARK })], [1.8, () => man(p, s * 0.2, 2, s, { pose: "reach" })], [2.6, () => man(p, s * 7.6, 2.9, -s)], [4, () => home(p, far, -s * 5.6, 4.2, 5.4, { h: 3.2 })], [3.6, () => jars(p, s * 9.4, 3.6, 3)]]);
+  },
 ];
 export function haradVillage(p, v, o) {
   const s = p.rng() < 0.5 ? -1 : 1, far = Boolean(o) && regionOf(rowAt(o.x, o.y)) === regionOf(rowAt(4800, 4150)); // Gegend „Ferner Süden“
   soil(p, 0, 0.4, 12, 4.6, far ? T.EARTH : T.SAND_D);
   prints(p, [[-s * 14, 4.6], [-s * 6, 2.4], [0, 1.4], [s * 7, 2.2], [s * 14, 0.6]], 1.2, 0.3, T.BARK); // Pfad quer durch den Ort
-  any(p, HARAD)(p, s, far);
+  pick(p, HARAD, o, [62, 7, 3, 60, 31])(p, s, far);
 }
 
 // ---------------------------------------------------------------------------------------------- Rhûn und Khand
 /** Wohnwagen mit Filzhaube. */
-function wagon(p, x, y, s, felt, band) {
+export function wagon(p, x, y, s, felt, band) {
   const at = (pts) => pts.map(([a, b]) => [x + a * s, y + b]);
   p.group(); p.add(0, T.SHADOW, oval(x + 0.6, y, 4, 0.6, 10));
   shape(p, 1, felt, at(chaikin([[-3.1, -2], [-3.3, -4], [-2.4, -5.5], [0, -6], [2.4, -5.5], [3.3, -4], [3.1, -2]], 1)), 0.2);
@@ -120,7 +158,7 @@ function wagon(p, x, y, s, felt, band) {
   for (const a of [-2.1, 2.1]) { shape(p, 7, T.BARK_D, oval(x + a, y - 1.1, 1.15, 1.15, 13), 0.12); p.add(9, T.EARTH, oval(x + a, y - 1.1, 0.8, 0.8, 11)); for (const r of [0, 1.05, 2.1]) line(p, 10, T.BARK_D, [[x + a - Math.cos(r) * 0.9, y - 1.1 - Math.sin(r) * 0.9], [x + a + Math.cos(r) * 0.9, y - 1.1 + Math.sin(r) * 0.9]], 0.17); }
 }
 /** Rossschweif auf hoher Stange, darüber eine Bronzescheibe. */
-function tail(p, x, y, h) {
+export function tail(p, x, y, h) {
   p.group(); line(p, 0, T.BARK_D, [[x, y], [x, y - h]], 0.26); shape(p, 1, T.GOLD_D, oval(x, y - h, 0.62, 0.62, 10), 0.12); line(p, 2, T.BARK, [[x - 1.1, y - h + 1], [x + 1.1, y - h + 1]], 0.2);
   for (const [u, t] of [[-0.9, T.TOWER_M], [0.1, T.ROOF_RD], [0.95, T.TOWER_M]]) for (const d of [-0.22, 0, 0.24]) p.add(3, d ? t : T.BARK_D, tube([[x + u + d * 0.4, y - h + 1, 0.22], [x + u + d * 1.6 + 0.2, y - h + 2.6, 0.34], [x + u + d * 1.2 + 0.7, y - h + 4 + d, 0.06]]));
 }
@@ -135,6 +173,29 @@ function stilts(p, x, y, w, len, s) {
   shape(p, 1, T.STONE, [[x - w * 1.15, y - 2.1], [x + w * 0.55, y - 2.1], [x + w * 1.4, y - 3], [x - w * 0.4, y - 3]], 0.16); p.add(3, T.ROCK_D, [[x - w * 1.15, y - 2.1], [x + w * 0.55, y - 2.1], [x + w * 0.55, y - 1.75], [x - w * 1.15, y - 1.75]]);
   longhouse(p, x, y - 2.3, w, len, 2, 2.2, HOLZ, STROH, { patch: p.rng() < 0.5 ? T.THATCH : null });
   p.group(); for (const u of [0, 0.6]) line(p, 0, T.BARK, [[x - w * 0.9 + u - s * 0.8, y + 0.9], [x - w * 0.8 + u, y - 2.2]], 0.15);
+}
+/** Halb eingegrabenes Haus: nur der grasbewachsene First schaut heraus, vorn die Holzwand. */
+function sod(p, x, y, w) {
+  const h = w * 0.42, e = w * 0.3;
+  p.group(); p.add(0, T.SHADOW, oval(x + 0.8, y, w * 0.58, 0.8, 12));
+  shape(p, 1, T.MOSS, chaikin([[x - w * 0.5, y], [x - w * 0.36, y - h * 0.62], [x - e * 0.6, y - h], [x + w * 0.24, y - h * 1.06], [x + w * 0.44, y - h * 0.5], [x + w * 0.56, y]], 1), 0.2);
+  p.add(3, T.LEAF_D, chaikin([[x + w * 0.06, y], [x + w * 0.1, y - h * 0.8], [x + w * 0.24, y - h * 1.02], [x + w * 0.44, y - h * 0.5], [x + w * 0.56, y]], 1), SODE);
+  shape(p, 4, T.BARK_L, [[x - w * 0.42, y + 0.2], [x - w * 0.34, y - h * 0.5], [x - w * 0.16, y - h * 0.92], [x + w * 0.02, y - h * 0.5], [x + w * 0.08, y + 0.2]], 0.18); p.add(6, T.BARK_D, [[x - w * 0.24, y + 0.2], [x - w * 0.23, y - h * 0.52], [x - w * 0.09, y - h * 0.52], [x - w * 0.08, y + 0.2]]);
+  line(p, 6, T.BARK, [[x - w * 0.4, y - h * 0.3], [x - w * 0.16, y - h * 0.98], [x + w * 0.07, y - h * 0.3]], 0.34);
+  for (let i = 0; i < 7; i++) { const u = lerp(-0.1, 0.42, p.rng()), v = lerp(0.3, 0.9, p.rng()); line(p, 5, T.GRASS_L, [[x + u * w, y - h * v], [x + u * w + 0.15, y - h * v - 0.6]], 0.12, 0.04); }
+}
+const SODE = fx({ a: 0.5 });
+/** Heuschober um eine Stange. */
+function rick(p, x, y, w, h) {
+  p.group(); p.add(0, T.SHADOW, oval(x + 0.5, y, w * 0.6, 0.5, 10)); line(p, 0, T.BARK_D, [[x, y - h * 0.8], [x + 0.1, y - h - 1]], 0.2);
+  shape(p, 1, T.THATCH_D, chaikin([[x - w * 0.42, y], [x - w * 0.54, y - h * 0.4], [x - w * 0.3, y - h * 0.8], [x, y - h], [x + w * 0.3, y - h * 0.8], [x + w * 0.54, y - h * 0.4], [x + w * 0.42, y]], 1), 0.18);
+  p.add(3, T.THATCH, chaikin([[x - w * 0.4, y - h * 0.3], [x - w * 0.24, y - h * 0.76], [x, y - h * 0.94], [x - w * 0.04, y - h * 0.5], [x - w * 0.16, y - h * 0.12]], 1));
+  for (const u of [-0.2, 0.08, 0.3]) line(p, 4, T.HATCH, [[x + u * w * 0.4, y - h * 0.8], [x + u * w * 1.2, y - h * 0.2]], 0.1);
+}
+/** Ziehbrunnen: Gabelpfosten, langer Schwingbaum mit Gegengewicht. */
+function sweep(p, x, y, s) {
+  p.group(); line(p, 0, T.BARK_D, [[x, y], [x, y - 5]], 0.4, 0.3); line(p, 1, T.BARK, [[x - s * 3.4, y - 2.6], [x + s * 5, y - 8]], 0.36, 0.2); shape(p, 2, T.STONE, oval(x - s * 3.3, y - 2.4, 0.7, 0.6, 8), 0.12);
+  line(p, 1, T.BARK_D, [[x + s * 4.9, y - 7.9], [x + s * 4.8, y - 1.2]], 0.1); shape(p, 2, T.BARK_L, [[x + s * 4.8 - 1.2, y + 0.4], [x + s * 4.8 - 1.2, y - 0.9], [x + s * 4.8 + 1.2, y - 0.9], [x + s * 4.8 + 1.2, y + 0.4]], 0.16); p.add(4, T.BARK_D, oval(x + s * 4.8, y - 0.9, 0.95, 0.26, 10));
 }
 const RHUN = [
   // Wagenburg
@@ -152,12 +213,14 @@ const RHUN = [
   },
   // Filzzelte um das Feldzeichen
   (p, s) => scene([[-5.2, () => yurt(p, -s * 5, -5, 3.2, any(p, FELTS), any(p, BANDS))], [-4.6, () => yurt(p, s * 3.6, -5.4, 2.8, T.STONE_L, any(p, BANDS))], [-1, () => yurt(p, s * 9.6, -1.6, 3.2, any(p, FELTS), any(p, BANDS))], [1.6, () => yurt(p, -s * 9, 1.4, 2.9, T.STONE_L, any(p, BANDS))], [-1.2, () => tail(p, 0, -1.2, 8.4)], [0.4, () => hearth(p, s * 2, 0.6, 0.7)], [0.6, () => rider(p, s * 4.6, 0.8, -s, { pose: "sit" })], [1.4, () => rider(p, -s * 1, 1.6, s)], [2.4, () => rider(p, -s * 3, 2.6, s, { spear: true })], [4.6, () => nag(p, s * 6.4, 4.4, s, { pose: "graze" })], [5.2, () => wagon(p, -s * 3.6, 6, s, T.THATCH_D, any(p, BANDS))]]),
+  // Grubenhäuser unter Grassoden, Ziehbrunnen, Heuschober
+  (p, s) => scene([[-4.8, () => sod(p, -s * 5.6, -4.4, 8)], [-3.8, () => sod(p, s * 5.4, -3.6, 7.2)], [2.4, () => sod(p, -s * 7.6, 2.6, 7)], [-0.8, () => sweep(p, s * 0.6, -0.4, s)], [0.2, () => rider(p, s * 2.8, 0.4, -s, { pose: "reach" })], [1.6, () => rick(p, s * 7.8, 1.8, 3.2, 4.4)], [2.8, () => rick(p, s * 4.4, 3, 2.6, 3.4)], [3.6, () => ox(p, -s * 0.6, 4, 0.26, s, { pose: "graze", horns: "draft", coat: T.EARTH, dark: T.BARK })], [3.2, () => rider(p, s * 9.8, 3.6, -s)]]),
 ];
 export function rhunVillage(p, v, o) {
   const s = p.rng() < 0.5 ? -1 : 1;
   soil(p, 0, 0.6, 11, 4, T.EARTH);
   tribute(p, o, 13, s * 2, 2.6);
-  any(p, RHUN)(p, s);
+  pick(p, RHUN, o, [70, 4, 3, 44, 17])(p, s);
 }
 /** Fischer am Meer von Rhûn: Häuser auf Pfählen, links im Wasser, rechts am Ufer. */
 export function pileVillage(p) {
@@ -198,7 +261,7 @@ const NURN = [
 export function nurnVillage(p, v, o) {
   soil(p, 0, 0.4, 11, 3.8, T.EARTH);
   tribute(p, o, 14, 0, 0); // nach Norden, zum Turm
-  any(p, NURN)(p, p.rng() < 0.5 ? -1 : 1);
+  pick(p, NURN, o, [58, 2, 1, 25, 4])(p, p.rng() < 0.5 ? -1 : 1);
 }
 
 // ---------------------------------------------------------------------------------------------- Orklager
@@ -227,5 +290,5 @@ const ORCS = [
 ];
 export function orcLager(p, v, o) {
   const a = p.rng() * 6.28, c = Math.cos(a), b = Math.sin(a) * 0.6; // Lager liegen rings um den Turm, die Rille darf überallhin laufen
-  soil(p, 0, 0.4, 11, 4, T.TOWER_D); ruts(p, [[-c * 4, 1 - b * 4], [c * 6 - b, 1 + b * 6 + c * 0.6], [c * 14, 1 + b * 14]], 1.1, 0.3, T.INK); any(p, ORCS)(p, p.rng() < 0.5 ? -1 : 1);
+  soil(p, 0, 0.4, 11, 4, T.TOWER_D); ruts(p, [[-c * 4, 1 - b * 4], [c * 6 - b, 1 + b * 6 + c * 0.6], [c * 14, 1 + b * 14]], 1.1, 0.3, T.INK); pick(p, ORCS, o, [62, 1, 2, 2, 36])(p, p.rng() < 0.5 ? -1 : 1);
 }

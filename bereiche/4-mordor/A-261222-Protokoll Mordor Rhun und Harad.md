@@ -8,6 +8,7 @@ Wird während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 |---|---|---|---|
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, gegen 10:05 | 23.12.2026, 10:22 (Probe) | Plan und Probe |
 | Claude Opus 5.6 (Claude Code) | 23.12.2026, Uhrzeit unbekannt | 23.12.2026, 11:44 | Probe nachgezogen, Umbar, Minas Morgul, Schwarzes Tor und Mûmak neu, eigene Dörfer und Orklager, Pfahlbauten |
+| Claude Opus 5.6 (Claude Code) | 23.12.2026, nach 11:50 | 23.12.2026, 13:17 | Zweite Rückmeldung: Minas Morgul, Schwarzes Tor, Dorfmischung und Rinder nachgebessert, zehn neue Entdeckungen |
 
 ## Plan
 
@@ -21,30 +22,30 @@ Der Plan darf sich nach der Rückmeldung des Nutzers ändern. Quellen der nicht 
 |---|---|---|---|
 | Kornzug aus Nurn | 1 | buch, HdR VI 2 | Probe |
 | Mûmak der Haradrim | 1 | buch, HdR IV 4 | Schritt 2, neu gezeichnet |
-| Heer des Westens auf den Schlackenhügeln (`days`) | 1 | buch, HdR V 10 | |
-| Wagenburg der Ostlinge | 1 | buch, HdR Anhang A | |
-| Wilde Mûmakil mit Jungen | 1 | buch, HdR IV 4 | |
+| Heer des Westens auf den Schlackenhügeln (`days`) | 1 | buch, HdR V 10 | Schritt 3 |
+| Wagenburg der Ostlinge | 1 | buch, HdR Anhang A | Schritt 3 |
+| Wilde Mûmakil mit Jungen | 1 | buch, HdR IV 4 | Schritt 3 |
 | Araws weiße Rinder | 2 | buch, HdR V 1 und Anhang A | Probe |
 | Horst der Flugtiere | 2 | buch, HdR V 6 | Probe |
-| Kornhafen am Núrnen-Meer | 2 | buch, HdR VI 2 | |
-| Schmieden von Gorgoroth | 2 | buch, HdR VI 2 | |
+| Kornhafen am Núrnen-Meer | 2 | frei (die Felder nennt HdR VI 2, den Hafen nicht) | Schritt 3 |
+| Schmieden von Gorgoroth | 2 | buch, HdR VI 2 | Schritt 3 |
 | Schlackenhügel vor dem Tor | 2 | buch, HdR IV 2 | |
 | Werft der Korsaren | 2 | buch, HdR V 9 und Anhang A | |
 | Weinflöße aus Dorwinion | 2 | buch, Der Hobbit 9 | |
 | Lager der Variags von Khand (`days`) | 2 | buch, HdR V 6 | |
-| Zwergenhalle in den Orocarni | 2 | buch, The Peoples of Middle-earth | |
+| Zwergenhalle in den Orocarni | 2 | buch, The Peoples of Middle-earth | Schritt 3 |
 | Reihe der Grabreiter in der Steppe | 2 | frei | |
 | Gestürzte Säule von Umbar | 3 | buch, HdR Anhang A | Probe |
 | Brunnen an der Haradstraße | 3 | frei | Probe |
-| Rinnsal im Morgai, wo Frodo und Sam trinken (`days`) | 3 | buch, HdR VI 2 | |
+| Rinnsal im Morgai, wo Frodo und Sam trinken (`days`) | 3 | buch, HdR VI 2 | Schritt 3 |
 | Streit zweier Orks über die Fährte (`days`) | 3 | buch, HdR VI 2 | |
-| Marschkolonne zur Isenmünde (`days`) | 3 | buch, HdR VI 2 | |
-| Meilenstein Gondors in Harondor | 3 | frei | |
+| Marschkolonne zur Isenmünde (`days`) | 3 | buch, HdR VI 2 | Schritt 3 |
+| Meilenstein Gondors in Harondor | 3 | frei | Schritt 3 |
 | Gräberfeld der Knechte | 3 | frei | |
 | Kelter in Dorwinion | 3 | buch, Der Hobbit 9 | |
-| Rossmarkt der Ostlinge | 3 | frei | |
+| ~~Rossmarkt der Ostlinge~~ | 3 | frei | gestrichen, siehe Entscheidungen |
 | Pfahlbauten am Meer von Rhûn (statt Salzbrecher) | 2 | frei | Schritt 2 |
-| Gruft eines Schwarzen Númenórers | 3 | buch, HdR Anhang A | |
+| Gruft der Schwarzen Númenórer | 3 | frei (das Volk nennt HdR Anhang A, die Gruft nicht) | Schritt 3 |
 | Freie Äcker in Nurn (`days`, nach dem Krieg) | 3 | buch, HdR VI 5 | |
 | Bogenschütze auf dem Olifantenpfad | 3 | buch, HdR IV 4 | |
 | Abgelegte Orkrüstung und Sams Pfannen (`days`) | 4 | buch, HdR VI 3 | Probe |
@@ -56,7 +57,7 @@ Der Plan darf sich nach der Rückmeldung des Nutzers ändern. Quellen der nicht 
 | Geschnitzter Olifant eines Kindes | 4 | frei | |
 | Verlorenes Schlangenbanner (`days`) | 4 | buch, HdR V 6 | |
 | Stern über den Wolken, gespiegelt im Wasserloch | 4 | buch, HdR VI 2 | |
-| Kerbholz eines Knechts | 4 | frei | |
+| ~~Kerbholz eines Knechts~~ | 4 | frei | gestrichen, siehe Entscheidungen |
 | Helm aus dem Letzten Bündnis | 4 | buch, HdR IV 2 | |
 | Stille Bucht der Erwachten | 4 | buch, Silmarillion 3, Lage frei | |
 
@@ -73,6 +74,10 @@ Streu-Elemente: Dornen des Morgai (Probe), Knochen (Schritt 2, neu gezeichnet), 
 Lage der Probe (Daten-Pixel): Kornzug 4524/1946, Rinder 4893/1484, Flugtier 4406/1825, Säule 3712/2630, Brunnen 3950/2549, Rüstung 4286/1796 ab Tag 183.
 
 **3. Rückmeldung umgesetzt (Abschnitt 1 bis 3).** Probe: Kornzug größer, Rinder als eigene Figur mit Buckel, Mähne und laufendem Leitstier, Dornen als niedriges Gestrüpp, Kristall fast farblos, Ausrüstung auseinandergezogen. Alte Grundfassungen: Mûmak, Knochen (drei Fassungen), Umbar, Minas Morgul und Schwarzes Tor neu. Dörfer über `SMALL`: Harad mit sechs Grundrissen (Brunnenhof, Zeltlager, Speicher, Palmgarten, Marktgasse, Färber und Töpfer), Rhûn mit vier (Wagenburg, Langhäuser, Koppel, Filzzelte), Nurn mit drei (Zählplatz, Kornspeicher, Feldarbeit), Orklager mit drei (Pferch, Schmiede, Marschlager). Im fernen Süden stehen Rundhütten statt Lehmblöcken. Neue Dateien `bau.js` (Bauteile) und `doerfer.js`, dazu Wildrind und Steppenpferd in `wesen.js`.
+
+**4. Zweite Rückmeldung.** Minas Morgul eine Stufe dunkler, grüner Schatten vom Mauerfuß her, Leichenlicht in Fenstern und Fugen mit schwachem Schein auf dem Stein daneben. Schwarzes Tor mit genieteten Eisenplatten, hellen Kanten und größeren Wachfeuern. Rinder mit kräftigerer Kontur, dunklerem Bauch und Schatten. Dörfer: zwei neue Grundrisse für Harad (Karawanen-Herberge, Taubentürme) und einer für Rhûn (Grubenhäuser), dazu wählt ein Schachbrett nach Lage statt der reine Zufall. In einer Simulation sank der Wert für gleiche Nachbarn in Harad von 70 auf 36, in Rhûn von 13 auf 5, in Nurn von 13 auf 4, bei den Orklagern von 31 auf 19.
+
+Danach zehn Entdeckungen in der neuen Datei `szenen.js`, mit vier neuen Figuren in `wesen.js` (Krieger des Westens, Hobbit, Zwerg, Mûmak ohne Geschirr). Lage (Daten-Pixel): Schlackenhügel 4272/1652 (Tag 184 bis 186), Rinnsal 4253/1784 (176 bis 180), Marschkolonne 4276/1758 (179 bis 183), Schmieden 4492/1811, Kornhafen 4591/1999, Meilenstein 4070/2305, Gruft 3930/2652, wilde Mûmakil 4800/3560, Wagenburg 5200/1560, Zwergenhalle 5850/1249. Rinnsal und Marschkolonne sind die ersten Stationen von Frodos und Sams Weg, ihre Texte weisen auf die nächste Station.
 
 ## Entscheidungen
 
@@ -93,6 +98,10 @@ Lage der Probe (Daten-Pixel): Kornzug 4524/1946, Rinder 4893/1484, Flugtier 4406
 | Umbar: schwarze Festung, darunter Lehmhäuser, Rippen eines Schiffs auf der Helling | Zwei Völker und zwei Zeitalter in einem Umriss | Kuppeln und Minarette: Märchenbild, passt nicht zu Númenor |
 | Minas Morgul in drei Mauerringen | Man soll die Schwester von Minas Tirith erkennen. Licht nur in Fenstern und Fugen | Einzelner Turm: wäre austauschbar |
 | Rillen der Orklager in beliebiger Richtung | Die Lager liegen rings um Barad-dûr und teilen sich Bilder, eine feste Richtung wäre oft falsch | Richtung je Lager berechnen |
+| Kornhafen und Gruft als `frei` gekennzeichnet | Belegt sind nur die Felder in Nurn und das Volk der Schwarzen Númenórer | `buch` mit Zusatz: würde mehr behaupten, als dasteht |
+| Rossmarkt und Kerbholz gestrichen | Sonst wären es zehn freie Entdeckungen, erlaubt sind acht. Zwei belegte müssen dafür noch gefunden werden | Kornhafen streichen: der erklärt aber, wohin die Ernte geht |
+| Frodo und Sam als kleinste Figuren der Marschkolonne, in einer Lücke | Der Blick findet sie, ohne dass ein Pfeil nötig ist | Beide am Rand: dann liest man nur eine Kolonne |
+| Zwergenhalle am Fuß der Orocarni statt frei in der Steppe | Ein Tor braucht einen Berg | Erste Stelle 5600/1400, lag in der Ebene |
 
 ## Fehlschläge und Korrekturen
 
@@ -109,44 +118,50 @@ Lage der Probe (Daten-Pixel): Kornzug 4524/1946, Rinder 4893/1484, Flugtier 4406
 - **Rundhütten:** Der Sandton folgt der Grasfarbe und war im Süden grün, jetzt roter Lehm. Einige Dörfer blieben zuerst Lehmblöcke, weil die Karte Bilder teilt. Entscheidend ist jetzt die Gegend, nicht die Koordinate.
 - **Ausrüstung:** stand in der zweiten Fassung in Reihe wie im Regal, jetzt verstreut und gekippt.
 - **Messfehler:** Die ersten Bilder der Einblendstufen entstanden mit falscher Fensterbreite, also zu hohem Zoom. Wiederholt.
+- **Zwergenhalle:** Der Fels war erst ein glatter orangefarbener Klotz, die Wächter sahen aus wie Schachfiguren. Jetzt Gipfel aus dem gemeinsamen Felsbaustein und Wächter mit Helm, Zöpfen und Hammer.
+- **Rinnsal:** war ein leuchtend blauer Wasserfall mit Badeteich. Jetzt dünner Faden und dunkle Lache.
+- **Meilenstein:** stand erst weit neben der Straße, dann auf dem Fluss. Jetzt westlich der Straße kurz hinter der Brücke.
+- **Marschkolonne und Heer:** gingen im dunklen Boden und nachts unter. Aschestreifen unter der Kolonne, heller Saum an den Bannern.
+- **Kornhafen:** Das erste Boot lag halb auf dem Ufer, verschoben.
+- **Morgul:** Der grüne Schatten hatte erst eine harte senkrechte Kante, das Licht in den Fugen sah aus wie Blitze.
 
 ## Prüfung
 
-Stand nach Schritt 2 (Rückmeldung umgesetzt).
+Stand nach Schritt 3 (zweite Rückmeldung und zehn Entdeckungen).
 
 | Prüfung | Ergebnis |
 |---|---|
 | Schaukasten: Fehler / Hinweise | 0 / 0, Sichtbarkeit geprüft |
-| `tools/bereiche.py pruefen mordor` | sauber |
+| `tools/bereiche.py pruefen mordor` | 0 Probleme |
 | `tools/pruefen.py` | 5 von 5 bestanden (prüft die Pygame-Version) |
-| Auf der Karte bei 10× in Papier, Farbe und Nacht | Mûmak, Kornzug, Rinder, Ausrüstung, Pfahlbauten, Umbar, Minas Morgul, Schwarzes Tor, je ein bis zwei Dörfer aus Harad, Rhûn und Nurn, Orklager |
-| Nur in Farbe auf der Karte | Säule in der neuen Fassung. Flugtier und Brunnen sind unverändert und wurden in der Probe in allen Stilen angesehen |
-| Nur groß als Einzelbild | Grundrisse, die an den angesehenen Stellen nicht vorkamen, zum Beispiel Zeltlager und Wagenburg. Die über 300 Dörfer wurden nicht einzeln durchgesehen |
-| Anklicken | alle 8 öffnen ihre Info-Karte. Rüstung an Tag 150 nicht da, an Tag 186 da |
+| Auf der Karte bei 10× in Papier, Farbe und Nacht | alle zehn neuen Entdeckungen, Minas Morgul, Schwarzes Tor, Rinder und Kornzug |
+| Dörfer um Umbar | bei 5× in Papier, Farbe und Nacht. Die übrigen Dörfer wurden nicht einzeln durchgesehen |
+| Anklicken | alle zehn neuen öffnen ihre Info-Karte. Das Heer ist an Tag 150 nicht da, an Tag 185 da. Die acht älteren wurden in diesem Schritt nicht erneut angeklickt |
 | Browser-Konsole | nur abgebrochene Anfragen beim schnellen Springen |
 | Nicht geprüft | andere Browser, Handy, Zoomen als Bewegung |
 
 ## Selbstbewertung
 
-Vorläufig, nach Schritt 2.
+Vorläufig, nach Schritt 3.
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | 4 | Umbar, Morgul und Mûmak tragen im Umriss, Minas Morgul ist innen kleinteilig |
+| Zeichnung | 4 | Umbar, Mûmakil, Wagenburg und Schmieden tragen im Umriss, Heer und Marschkolonne sind kleinteilig |
 | Einbindung in die Karte | 4 | Dörfer passen zu Maßstab und Farbe, einzelne liegen auf Bächen, der Kornzug folgt keiner Straße |
 | Tolkien-Treue | 4 | Benannte Orte nach dem Buch, die Dörfer sind eigene Entwürfe nach dem Leitfaden |
 | Entdeckerfreude | 3 | Verstecktes fehlt noch |
 | Sauberkeit im Code | 4 | Bauteile, Dörfer und Figuren getrennt, viele Einzelzahlen in den Zeichnungen |
 
-- Beste drei: Umbar, Horst der Flugtiere, Mûmak
-- Schwächste drei und warum: Araws Rinder (Fell bei 10× kaum zu sehen). Fortgeworfene Ausrüstung (lesbar, aber deutlich größer als im wahren Maßstab). Schwarzes Tor (Torflügel wirken eher wie ein Gitter als wie Eisenplatten, in Nacht sehr dunkel).
-- Dörfer: Innerhalb einer Gegend wiederholen sich Bilder, weil die Karte sie teilt. Im tiefen Süden verdecken Bäume manche Hütten.
+- Beste drei: Schmieden von Gorgoroth, Wagenburg der Ostlinge, Horst der Flugtiere
+- Schwächste drei und warum: Marschkolonne (dunkle Figuren auf dunklem Boden, Frodo und Sam erst bei starkem Zoom zu erkennen). Rinnsal (der Fels ist gut zu sehen, das Wasser in Papier und Nacht kaum). Heer des Westens (nachts bleiben vor allem die Banner, die einzelnen Krieger verschwinden).
+- Figuren in Mûmakil, Schmieden und Kornhafen sind größer als im wahren Maßstab.
+- Dörfer: Um Umbar gibt es weiter ähnliche Bilder, weil die Karte sie teilt. Im tiefen Süden verdecken Bäume manche Hütten.
 - Säule von Umbar: Die Kuppe ist weiter flach.
-- Noch offen aus der Pflicht: 32 weitere Entdeckungen, 6 Streu-Elemente. Im Plan stehen genau 8 freie Entdeckungen, mehr sind nicht erlaubt.
+- Noch offen aus der Pflicht: 22 weitere Entdeckungen, 6 Streu-Elemente. Gebaut sind fünf freie, im Plan stehen noch drei, erlaubt sind acht. Für zwei gestrichene fehlt noch belegter Ersatz.
 
 ## Wünsche an das Gemeinsame
 
 - Eine Straße von Nurn nach Gorgoroth in den Kartendaten, damit der Nachschub auf einem Weg fährt.
 - Büschel im Gras bei Umbar sind bei 10× sehr groß und wirken neben Figuren wie Zelte.
-- Dorfbilder nach Lage unterscheiden können, etwa am Ufer. Bisher teilt `hires_stamps.js` Bilder innerhalb einer ganzen Gegend.
+- Dorfbilder nach Lage unterscheiden können, etwa am Ufer. Bisher teilt `hires_stamps.js` Bilder innerhalb einer ganzen Gegend. Um Umbar teilen sich so neun Dörfer zwei Bilder. Helfen würde, Bilder nach räumlichen Nachbarn zu verteilen oder kleinen Gegenden mehr Bilder zu geben. Mehr Gegenden sind kein Ausweg, die 252 Farbzeilen sind voll.
 - Einzelne namenlose Dörfer liegen in den Kartendaten auf Bächen.
