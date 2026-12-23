@@ -41,6 +41,23 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.21.0 (2026-12-23) Häfen an der echten Küste, feinere Wege
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Städte am Wasser sollen ohne blaues Fundament an der Küste stehen, etwa Umbar und Pelargir. Die Schiffe sollen weiter draußen im Meer zu sehen sein. Die Wege sollen feiner und detaillierter werden. Außerdem eine 3D-Karte als spätere Ausbaustufe merken.
+- **Warum:** Rund 20 Orte brachten eine eigene Wasserfläche mit, obwohl das Wasser der Karte daneben lag. Die Straßen waren schnurgerade, gleichmäßig gestrichelt und sahen aus wie Bahnlinien.
+- **Änderung:**
+  - Neu `web/js/shore.js`: legt je Ort fest, wie er am echten Wasser steht. Umbar, Pelargir, Linhir, Graue Anfurten, Forlond, Harlond, Annúminas, Tharbad und andere rücken samt Schrift ans Ufer. Cair Andros und der Carrock liegen als Inseln im Fluss, Bruchtal und Minas Morgul haben einen Bach statt eines Beckens. `water()` und `boat()` in `web/js/hires_kit.js` richten sich danach, die Bereichsordner bleiben unverändert.
+  - Neu `web/js/hires_ships.js`: 13 Schiffe im offenen Wasser. Korsaren westlich von Umbar, Schiffe Gondors vor Dol Amroth, Kähne auf dem Anduin, Elbenschiffe in Lindon.
+  - Neu `web/js/hires_roads.js`: gewundene Wege mit ungleichem Rand, Wagenspuren, Pflasterresten in Arnor und Gondor, Gras, Steinen und Meilensteinen. Pfade sind schmale Trittspuren, die Rammas ist eine Mauer. Die Übersicht (`web/js/map_styles.js`) zeigt dieselben Windungen als dünne Linien.
+  - `web/js/hires_small.js`: Furten sind seichte Stellen im Fluss statt blauer Scheiben.
+  - `bereiche/`: neue Regel „Orte bekommen kein eigenes Wasser“, neue Datei zur Ausbaustufe 3D-Karte.
+- **Entfernt oder reduziert:** gestrichelte Straßenlinien. Dörfer, die im neuen Platz einer versetzten Stadt stünden, fallen weg.
+- **Geprüft:** in einer Test-Zusammenstellung mit den Ständen aller vier Bereiche. Rund 20 Orte in Farbe bei 10×, dazu 1× und 3×, Papier und Nacht je zwei Ausschnitte bei 8×. Alle Schiffe liegen im Wasser, Wege bleiben sichtbar, wenn die Ebene Symbole aus ist. Schaukasten in allen vier Bereichen 0 Fehler, `tools/pruefen.py` 5/5.
+- **Offen:** Die Pygame-Version zeigt weiter die alten Wege und Häfen. Harlond in Lindon steht mit dem Rücken zum Meer. Umbar hat noch die goldenen Märchenkuppeln. Bei Henneth Annûn läuft die Straße ein Stück hinter den Bergen. Nicht auf dem iPad geprüft.
+
+---
+
 ## v2.20.1 (2026-12-23) Leuchtfeuer wieder am Weißen Gebirge
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

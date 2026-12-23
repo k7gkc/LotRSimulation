@@ -12,7 +12,7 @@ import { beaconPeaks } from "./hires_art.js";
 import { paletteRow, loadRegions, rowCount } from "./regions.js";
 import { STAGE_FADE, STAGE_ZOOM } from "./hires_details.js";
 import { initPaperGrain, NOISE } from "./paper_grain.js";
-import { BARAD_DUR_FALL_DAY, HIRES_FULL_ZOOM, HIRES_MIN_ZOOM } from "./map_styles.js";
+import { BARAD_DUR_FALL_DAY, HIRES_FULL_ZOOM, HIRES_MIN_ZOOM, setRoadsDrawn } from "./map_styles.js";
 
 const LAYER_ID = "hires-gl";
 const BEFORE_ID = "hires-beacon-peaks";
@@ -109,6 +109,7 @@ export function initHiresLayer(map) {
   let requested = null; // { box, zoom } der letzten Anfrage
   let mesh = null;      // { box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
+  let roadsUrl = null;
   let dayEdges = [];
   const stampSets = {};  // Stil -> { url, images }, Bilder für die Übersicht
   const stats = { objects: 0, places: 0, features: 0, triangles: 0, ms: 0, looks: 0, placeExtents: null, error: null, refresh };
@@ -237,6 +238,7 @@ export function initHiresLayer(map) {
     if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
     map.addLayer(layer, map.getLayer(BEFORE_ID) ? BEFORE_ID : undefined);
     if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
+    if (roadsUrl) map.getSource("roads")?.setData(roadsUrl);
   }
 
   worker.onmessage = ({ data }) => {
@@ -247,6 +249,9 @@ export function initHiresLayer(map) {
       dayEdges = data.dayEdges;
       stats.placeExtents = data.extents;
       map.getSource("hires-landmarks")?.setData(placesUrl);
+    } else if (data.type === "roads") {
+      roadsUrl = data.url;
+      map.getSource("roads")?.setData(roadsUrl);
     } else if (data.type === "ready") {
       stats.objects = data.count;
     } else if (data.type === "built") {
@@ -262,6 +267,7 @@ export function initHiresLayer(map) {
     } else if (data.type === "error") {
       stats.error = data.message;
       requested = null;
+      setRoadsDrawn(map, false);
       console.warn("[hires_art] Vektor-Kunst nicht verfügbar:", data.message);
     }
   };

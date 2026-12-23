@@ -36,6 +36,7 @@ import {
   BARAD_DUR_LAYER_ID,
   BARAD_DUR_FALL_DAY,
   LAYER_GROUPS,
+  setRoadsDrawn,
   INTERACTIVE_HIT_LAYERS,
   warFillOpacity,
 } from "./map_styles.js";
@@ -285,6 +286,7 @@ function applyAllLayersVisibility() {
       }
     }
   }
+  setRoadsDrawn(mapInstance, Boolean(appState.layers?.symbols) && !appState.hiresStats?.error);
   lastBaradDurVisible = Boolean(appState.layers?.symbols) && Number(appState.day ?? 0) < BARAD_DUR_FALL_DAY;
   lastBeaconsVisible = beaconsVisible;
 }

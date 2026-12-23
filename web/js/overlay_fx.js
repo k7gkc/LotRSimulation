@@ -2219,9 +2219,9 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     const art = appState.hiresStats?.placeExtents?.[c.nameDe];
     if (art && mapRef.getZoom() >= PLACES_MIN_ZOOM) {
       const px = cssPxPerDataUnit(mapRef.getZoom());
-      dx = 0;
+      dx = (art.dx ?? 0) * px;
       align = "center";
-      dy = c.labelPos === "top" ? -(art.up * px + sz) : art.down * px + sz;
+      dy = (art.dy ?? 0) * px + (c.labelPos === "top" ? -(art.up * px + sz) : art.down * px + sz);
     }
     // Stehen Reisende am Ort, rückt der Name über oder unter ihre Zeichen
     for (const spot of appState.sealSpots || []) {

@@ -52,6 +52,8 @@ Felder: `id`, `stage`, `scale`, `up`, `half`, `flat`, `draw(p, v)`, dazu `shapes
 `PLACES` ordnet einem Bild aus dem Export oder dem englischen Namen eines Ortes eine Zeichnung zu. Orte ohne Eintrag haben eine Standard-Zeichnung aus `hires_places.js`. Ein Eintrag mit dem englischen Namen, etwa `"Bywater"`, ersetzt sie.
 `scale`, `up` und `down` bestehender Einträge bleiben, wie sie sind: Der Export hat danach Platz geschaffen.
 
+Häfen und Flussstädte liegen am Wasser der Karte: Steht ein Ort in `web/js/shore.js`, zeichnen `water()`, `pond()` und meist auch `boat()` dort nichts. Neue Orte bitte ohne eigene Wasserfläche entwerfen.
+
 ## Eigene Dörfer, Ruinen und Gräber (`SMALL` in `places.js`)
 
 Namenlose Dörfer, Ruinen, Hügelgräber, Steinkreise und Orklager haben eine Standardfassung. Jeder Bereich kann sie in seinem Gebiet durch eigene ersetzen:

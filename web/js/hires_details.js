@@ -7,6 +7,7 @@
 import { dataToLngLat } from "./proj.js";
 import { hashXY, placeFx } from "./hires_art.js";
 import { Pen } from "./hires_kit.js";
+import { shoreOf } from "./shore.js";
 
 /** Kartenzoom, ab dem Stufe 1 bis 4 eingeblendet wird. */
 export const STAGE_ZOOM = Object.freeze([3, 4.5, 6.5, 8.5]);
@@ -23,6 +24,7 @@ export const inDays = (d, day) => !d.days || (day >= d.days[0] && day < d.days[1
 /** Zeichnet einen Eintrag in lokalen Koordinaten, (0, 0) ist die Mitte der Grundlinie. */
 export function drawDetail(d, seed, v = seed % 97) {
   const pen = new Pen(seed);
+  pen.shore = shoreOf(d.id);
   d.draw(pen, v);
   return [...pen.items.values()].sort((a, b) => a.sk - b.sk);
 }

@@ -18,6 +18,7 @@ export class Pen {
     this.base = 0;
     this.top = -1;
     this.items = new Map();
+    this.shore = null; // Lage am echten Wasser, siehe shore.js
     this.range = null; // Bergform der Gegend, siehe crag() und cliff()
   }
   group() { this.base = this.top + 1; return this; }
@@ -324,6 +325,7 @@ const SOIL_FX = fx({ soft: true, a: 0.55 });
 
 /** Wasserfläche mit Wellenstrichen. Ohne ink läuft das Ufer weich aus, statt als Scheibe unter dem Ort zu liegen. */
 export function water(p, ring, x, y, rx, ry, ink = 0) {
+  if (p.shore) { stream(p, p.shore.stream); return; } // hier liegt schon das Wasser der Karte
   p.group();
   if (ink) shape(p, 0, T.WATER, ring, ink);
   else p.add(1, T.WATER, offset(ring, -Math.min(0.9, ry * 0.25)), fx({ feather: Math.min(2.2, ry * 0.6), a: 0.8 }));
@@ -331,6 +333,20 @@ export function water(p, ring, x, y, rx, ry, ink = 0) {
     const a = p.rng() * TAU, d = Math.sqrt(p.rng()) * 0.82;
     const wx = x + Math.cos(a) * rx * d, wy = y + Math.sin(a) * ry * d, l = 0.6 + p.rng() * 1.2;
     line(p, 2, i % 4 ? T.WATER_L : T.FOAM, [[wx - l, wy], [wx - l * 0.4, wy - 0.18], [wx + l * 0.3, wy + 0.05], [wx + l, wy - 0.1]], 0.16, 0.05);
+  }
+}
+/** Flussbett zwischen zwei Uferlinien, die Enden bleiben offen und gehen in den Fluss der Karte über. */
+function stream(p, banks) {
+  if (!banks || p.streamed) return;
+  p.streamed = true;
+  p.group();
+  const [a, b] = banks.map((q) => chaikin(q, 2, false));
+  p.add(0, T.WATER, a.concat(b.slice().reverse()));
+  for (const bank of [a, b]) line(p, 1, T.INK, bank, 0.24, 0.24);
+  for (let i = 0; i < 9; i++) {
+    const k = Math.floor((0.1 + p.rng() * 0.75) * (a.length - 2)), f = 0.2 + p.rng() * 0.6;
+    const at = (n) => [lerp(a[n][0], b[n][0], f), lerp(a[n][1], b[n][1], f)];
+    line(p, 2, i % 3 ? T.WATER_L : T.FOAM, [at(k), at(k + 1), at(k + 2)], 0.16, 0.05);
   }
 }
 export function pond(p, x, y, rx, ry) { water(p, chaikin(blob(x, y, rx, ry, 18, p.rng, 0.05), 1), x, y, rx, ry); }
@@ -454,6 +470,7 @@ export function fence(p, x0, x1, y, h = 1.2) {
 }
 
 export function boat(p, x, y, s, sail = T.WHITE) {
+  if (p.shore && !p.shore.boats) return;
   p.group();
   const q = (dx, dy) => [x + dx * s, y + dy * s];
   shape(p, 0, T.BARK_L, [q(-3, -0.9), q(-2, 0.4), q(1.8, 0.4), q(3.4, -1.7), q(2.2, -0.7)], 0.18);

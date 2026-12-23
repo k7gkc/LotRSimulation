@@ -118,8 +118,6 @@ const STYLE_PALETTES = Object.freeze({
     selectLine: "#8a5a18",
     roadHauptCasing: "#47301b",
     roadHauptBed: "#eadab4",
-    roadHaupt: "#6a4522",
-    roadNebenBed: "rgba(218, 194, 146, 0.72)",
     roadNeben: "#704a24",
     roadPath: "#5e3f20",
     roadDashed: "#543b22",
@@ -172,8 +170,6 @@ const STYLE_PALETTES = Object.freeze({
     selectLine: "#a87018",
     roadHauptCasing: "#3e2b18",
     roadHauptBed: "#f0e1be",
-    roadHaupt: "#6b431e",
-    roadNebenBed: "rgba(226, 200, 152, 0.72)",
     roadNeben: "#6f4822",
     roadPath: "#583c1e",
     roadDashed: "#503920",
@@ -226,8 +222,6 @@ const STYLE_PALETTES = Object.freeze({
     selectLine: "#e8be62",
     roadHauptCasing: "#141a24",
     roadHauptBed: "#9f8454",
-    roadHaupt: "#e4c478",
-    roadNebenBed: "rgba(42, 38, 30, 0.70)",
     roadNeben: "#c8a362",
     roadPath: "#b89658",
     roadDashed: "#a48a5a",
@@ -503,6 +497,34 @@ export function applyMoriaZoom(map) {
     map.setPaintProperty(id, `${type}-opacity`, moriaFade(now[now.length - 1]));
     if (type === "circle") map.setPaintProperty(id, "circle-stroke-opacity", moriaFade(1));
   }
+}
+
+/** Wege-Ebenen: [id, Art, Farbe, erscheint ab, Breite je Zoom, Deckkraft, Strichmuster]. */
+const ROADS = [
+  ["roads-fort-wall", "fort_wall", "roadFortWall", 5.8, [5.8, 0.9, 8.2, 1.8, 10.5, 3], 0.9],
+  ["roads-dashed", "dashed", "roadDashed", 5.6, [5.6, 0.5, 8.2, 0.8, 10.5, 1.1], 0.5, [1.5, 4]],
+  ["roads-path", "path", "roadPath", 5.2, [5.2, 0.6, 7.6, 1.2, 10.5, 2], 0.7, [3.5, 1.8]],
+  ["roads-neben-bed", "neben", "roadNeben", 5.0, [5.0, 0.8, 7.4, 2.1, 10.5, 4.4], 0.72],
+  ["roads-neben", "neben", "roadHauptBed", 5.6, [5.6, 0.4, 7.4, 1.2, 10.5, 3.2], 0.8],
+  ["roads-haupt-casing", "haupt", "roadHauptCasing", 4.4, [4.4, 0.9, 6.0, 1.9, 7.4, 3.3, 10.5, 7], 0.85],
+  ["roads-haupt-bed", "haupt", "roadHauptBed", 4.4, [4.4, 0.4, 6.0, 1.1, 7.4, 2.1, 10.5, 5.4], 0.92],
+];
+/** Im Nahzoom blenden die Linien aus, weil dort die Zeichnung liegt. Ist sie abgeschaltet (drawn = false), bleiben sie. */
+const roadOpacity = ([, kind, , from, , alpha], drawn) => ["interpolate", ["linear"], ["zoom"], from, 0, from + 0.4, alpha,
+  ...(drawn && kind !== "dashed" ? [Math.max(from + 0.41, HIRES_MIN_ZOOM), alpha, HIRES_FULL_ZOOM, 0] : [])];
+
+function roadLayers(pal) {
+  return ROADS.map((r) => ({
+    id: r[0], type: "line", source: "roads", minzoom: r[3],
+    filter: ["==", ["get", "kind"], r[1]],
+    layout: { "line-cap": r[6] ? "butt" : "round", "line-join": "round" },
+    paint: { "line-color": pal[r[2]], "line-width": ["interpolate", ["linear"], ["zoom"], ...r[4]], "line-opacity": roadOpacity(r, true), ...(r[6] ? { "line-dasharray": r[6] } : {}) },
+  }));
+}
+
+/** Schaltet die Linien im Nahzoom ein, wenn die gezeichneten Wege nicht zu sehen sind. */
+export function setRoadsDrawn(map, drawn) {
+  for (const r of ROADS) if (map.getLayer(r[0])) map.setPaintProperty(r[0], "line-opacity", roadOpacity(r, drawn));
 }
 
 const TERRAIN_CATS = [
@@ -940,115 +962,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 11. Deutlich sichtbare, edle Tolkien-/Josh-Straßen (Doppel-Tinte + warmes Pergament-Bett)
-    {
-      id: "roads-fort-wall",
-      type: "line",
-      source: "roads",
-      minzoom: 5.8,
-      filter: ["==", ["get", "kind"], "fort_wall"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadFortWall,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.8, 1.4, 8.2, 2.5, 10.5, 3.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.8, 0.0, 6.2, 0.92],
-      },
-    },
-    {
-      id: "roads-dashed",
-      type: "line",
-      source: "roads",
-      minzoom: 5.6,
-      filter: ["==", ["get", "kind"], "dashed"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadDashed,
-        "line-dasharray": [2.8, 2.2],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.6, 1.0, 8.2, 2.0, 10.5, 3.2],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 0.0, 6.0, 0.80],
-      },
-    },
-    {
-      id: "roads-path",
-      type: "line",
-      source: "roads",
-      minzoom: 5.2,
-      filter: ["==", ["get", "kind"], "path"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadPath,
-        "line-dasharray": [2.2, 2.2],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.2, 1.2, 7.6, 2.6, 10.5, 4.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.2, 0.0, 5.6, 0.78],
-      },
-    },
-    {
-      id: "roads-neben-bed",
-      type: "line",
-      source: "roads",
-      minzoom: 5.0,
-      filter: ["==", ["get", "kind"], "neben"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadNebenBed,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 0.8, 7.4, 2.8, 10.5, 6.5],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.4, 0.82],
-      },
-    },
-    {
-      id: "roads-neben",
-      type: "line",
-      source: "roads",
-      minzoom: 5.0,
-      filter: ["==", ["get", "kind"], "neben"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadNeben,
-        "line-dasharray": [2.8, 2.0],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5.0, 0.5, 7.4, 1.5, 10.5, 3.1],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.0, 0.0, 5.4, 0.88],
-      },
-    },
-    {
-      id: "roads-haupt-casing",
-      type: "line",
-      source: "roads",
-      minzoom: 4.4,
-      filter: ["==", ["get", "kind"], "haupt"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadHauptCasing,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 1.5, 6.0, 3.0, 7.4, 6.2, 10.5, 12.6],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.90],
-      },
-    },
-    {
-      id: "roads-haupt-bed",
-      type: "line",
-      source: "roads",
-      minzoom: 4.4,
-      filter: ["==", ["get", "kind"], "haupt"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadHauptBed,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 0.9, 6.0, 2.1, 7.4, 4.8, 10.5, 10.5],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.88],
-      },
-    },
-    {
-      id: "roads-haupt-dash",
-      type: "line",
-      source: "roads",
-      minzoom: 4.4,
-      filter: ["==", ["get", "kind"], "haupt"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.roadHaupt,
-        "line-dasharray": [3.4, 2.4],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4.4, 0.4, 6.0, 0.8, 7.4, 1.7, 10.5, 3.1],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 4.4, 0.0, 4.8, 0.90],
-      },
-    },
+    // 11. Wege: in der Übersicht feine gewundene Linien, im Nahzoom gezeichnet (hires_roads.js)
+    ...roadLayers(pal),
 
     // 13. High-Res GPU-Sprites: Meer-Illustrationen & Vignetten (weltgekoppelt, überlappend)
     {

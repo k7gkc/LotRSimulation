@@ -332,8 +332,9 @@ function watermill(p, v, o) {
 }
 
 /** Furt: Trittsteine im flachen Wasser. */
+const SHALLOW = fx({ feather: 1.6, a: 0.6 });
 export function ford(p, dir = 0) {
-  p.group(); p.add(0, T.WATER_L, chaikin(blob(0, 0, 9, 4.4, 14, p.rng, 0.08), 2)); p.add(1, T.WATER, chaikin(blob(0, 0, 7.4, 3.3, 14, p.rng, 0.1), 2));
+  p.group(); p.add(0, T.WATER_L, chaikin(blob(0, 0, 5.6, 2.8, 14, p.rng, 0.16), 2), SHALLOW); // seichte Stelle im Fluss der Karte
   for (let i = 0; i < 8; i++) { const x = span(p, -6, 6), y = span(p, -2.6, 2.6); line(p, 2, T.FOAM, [[x - 1, y], [x, y - 0.2], [x + 1, y]], 0.17, 0.05); }
   const c = Math.cos(dir), s = Math.sin(dir); for (let i = 0; i < 7; i++) { const f = -8.4 + i * 2.8, x = c * f + span(p, -0.4, 0.4), y = s * f * 0.7 + span(p, -0.4, 0.4); const b = blob(x, y, 1.1, 0.66, 7, p.rng, 0.12); p.add(3, T.FOAM, offset(b, 0.42)); shape(p, 4, T.STONE, b, 0.16); p.add(6, T.STONE_L, blob(x - 0.2, y - 0.18, 0.6, 0.28, 6, p.rng, 0.12)); }
   for (const k of [-1, 1]) { p.group(); const x = c * 10 * k, y = s * 7 * k - 0.6; shape(p, 0, T.STONE, [[x - 0.7, y + 1], [x - 0.5, y - 2.4], [x + 0.4, y - 2.6], [x + 0.7, y + 1]], 0.2); } reeds(p, -5, -3, 4, 2.4); reeds(p, 6, 3.6, 4, 2.4);
