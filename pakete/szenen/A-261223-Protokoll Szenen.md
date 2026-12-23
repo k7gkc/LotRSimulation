@@ -75,6 +75,7 @@ Stand zum Auftrag: 9 von 12 neuen Szenen in Eriador, 1 von 12 östlich davon, 10
 ### Nach Schritt 1
 
 - Schaukasten 0 / 0, `tools/pakete.py pruefen szenen` 0 Probleme.
+- `tools/pruefen.py` erneut: A.1, A.2, A.4, A.5 bestanden, A.3 wieder fehlgeschlagen (Schieben im Mittel 9,99 ms statt unter 9,0; gemessen wird nur die Pygame-Version).
 - Alle zehn neuen Szenen bei 10× in Papier angeklickt. Nachts angesehen: alle acht aus Schritt 1, Wetterspitze und Sarn Gebir. In Farbe nur im Schaukasten.
 - Beim Einblenden (6,6×) sind Stufe-3-Szenen kaum zu sehen, ab etwa 7,6× lesbar.
 - Nicht geprüft: Farbe auf der Karte, englische Info-Karte, andere Fenstergrößen. Die Drúedain nach der Korrektur nicht erneut in der Nacht.
