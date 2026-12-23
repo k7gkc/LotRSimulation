@@ -29,6 +29,12 @@ export function tube(pts, soft = 1) {
   return left.concat(right.reverse());
 }
 
+/** Zeichnung verschoben, gedreht und skaliert auf denselben Stift. */
+export function turned(p, x, y, a, k, fn) {
+  const c = Math.cos(a) * k, s = Math.sin(a) * k;
+  fn({ add: (l, t, r, f) => p.add(l, t, r.map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), f), group: () => p.group(), rng: () => p.rng() });
+}
+
 // ---------------------------------------------------------------------------------------------- Spuren, das Leitmotiv
 const TRACK_FX = fx({ a: 0.5 }), DUST_FX = fx({ soft: true, a: 0.5 });
 const along = (pts, step) => { // Punkte mit Richtung in gleichem Abstand
@@ -136,6 +142,59 @@ export function ox(p, x, y, k, s, o = {}) {
   p.add(2, dark, h([[9.9, -7.6], [10.6, -6.4], [10.4, -5.4], [9.2, -5.1], [9, -6]])); // Maul
   shape(p, 2, dark, h([[7, -9.8], [5.2, -9.2], [5.4, -8.4], [6.8, -8.8]]), w * 0.5); // Ohr
   if (o.horns !== false) shape(p, 3, T.WHITE, h(tube(o.horns === "araw" ? [[7.7, -10.2, 1.1], [7.4, -12.6, 0.9], [8.6, -14.9, 0.65], [10.8, -15.6, 0.35], [12, -15, 0.08]] : [[7.6, -10.2, 0.9], [7.5, -11.8, 0.6], [8.5, -13, 0.12]], 2)), w * 0.6);
+}
+
+/** Zotteln: hängende Spitzen entlang einer Linie. */
+function locks(p, l, tone, at, pts, len, step) {
+  along(pts, step).forEach(([x, y], i) => { const h = len * (0.6 + p.rng() * 0.7), b = [0.35, -0.25, 0.1][i % 3]; p.add(l, tone, at(ribbon([[x, y - 0.4], [x + b, y + h * 0.5], [x + b * 0.4, y + h]], 0.62, 0.08))); });
+}
+
+/** Wildrind aus Araws Herde: hoher Schulterbuckel, Mähne, tief getragener Kopf. o: pose ("stand" | "graze" | "run" | "lie"), cow */
+export function aurochs(p, x, y, k, s, o = {}) {
+  const at = placed(x, y, k, s), w = nib(k), pose = o.pose ?? "stand", run = pose === "run", lie = pose === "lie", low = lie ? 3.3 : 0;
+  const hump = o.cow ? 1.3 : 0, d = { stand: 0, graze: 3.6, run: 1.6, lie: -0.6 }[pose], q = (pts) => at(pts.map(([a, b, ...c]) => [a, b + low, ...c]));
+  const coat = T.WHITE_D, light = T.WHITE, dark = T.STONE_L, deep = T.STONE;
+  p.group(); shade(p, x, y, k, 9.5);
+  const near = run ? [[[4.4, -5, 2.6], [7.4, -3.4, 1.4], [8, -1.6, 0.9], [9.2, -1.2, 1]], [[-6, -6, 3.6], [-8.2, -3.6, 1.6], [-11, -1.6, 0.9], [-11.8, -0.6, 1]]] : [[[3.8, -5, 2.7], [3.7, -2.4, 1.5], [3.4, -0.5, 1], [4, 0, 1.3]], [[-6.2, -6, 3.8], [-6.9, -3, 1.6], [-7.4, -0.5, 1], [-6.8, 0, 1.3]]];
+  const far = run ? [[[5, -5, 2.4], [5.6, -2.8, 1.3], [3.6, -1, 0.9], [4.2, -0.2, 1]], [[-5, -6, 3], [-4.6, -3.2, 1.5], [-6.4, -0.8, 0.9], [-5.8, 0, 1]]] : [[[5.6, -5, 2.2], [6, -2.4, 1.3], [5.8, -0.6, 0.9], [6.4, -0.2, 1.2]], [[-4.6, -6, 3], [-4.3, -3, 1.5], [-4.6, -0.6, 0.9], [-4, -0.2, 1.2]]];
+  if (!lie) far.forEach((l) => shape(p, 0, deep, at(tube(l)), w * 0.7));
+  shape(p, 0, dark, q(tube(run ? [[-8.6, -8.4, 0.8], [-11, -9.6, 0.5], [-13.2, -8.6, 0.9], [-14.4, -7.4, 0.2]] : [[-8.6, -8.6, 0.8], [-9.9, -6.6, 0.45], [-9.7, -3.4, 0.9], [-9.8, -2, 0.2]])), w * 0.6);
+  p.group();
+  if (!lie) near.forEach((l) => shape(p, 0, coat, at(tube(l)), w));
+  else for (const l of [[[4, -1.7, 2], [7, -0.6, 1.2], [4.8, -0.3, 1]], [[-5.6, -2, 3], [-2.6, -0.6, 1.4], [-5.2, -0.3, 1]]]) shape(p, 0, coat, at(tube(l)), w);
+  const poll = [8.6, -10.2 + d];
+  shape(p, 0, coat, q(chaikin([[-9.2, -7.2], [-8.6, -9.2], [-6.4, -9.9], [-2.6, -9.3], [0.4, -10.8 + hump * 0.4], [2.6, -13 + hump], [4.8, -12.9 + hump], [6.8, -11.6 + d * 0.4], [poll[0], poll[1] - 0.6], [9.4, -7.8 + d], [7.8, -5 + d * 0.35], [6.2, -3.4], [3.4, -3.1], [-1, -4], [-5, -4.6], [-8.6, -5.2]], k > 0.35 ? 2 : 1)), w);
+  p.add(2, dark, q(chaikin([[-9, -6.6], [-4, -6], [1, -5.6], [5, -7], [8.6, -7.6 + d], [7.8, -5 + d * 0.35], [6.2, -3.4], [3.4, -3.1], [-1, -4], [-5, -4.6], [-8.6, -5.2]], 1)));
+  p.add(2, light, q(chaikin([[-8, -8.8], [-6, -9.6], [-2.6, -9], [0.8, -10.4 + hump * 0.4], [2.8, -12.6 + hump], [4.4, -12.4 + hump], [2.6, -10.4], [-0.6, -8.6], [-5, -8.2]], 1)));
+  for (const c of [[[1, -10], [1.9, -7.8], [1.6, -5.4]], [[-5, -8.4], [-4.4, -6.6], [-5, -5]], [[-7.6, -8.6], [-7.2, -6.6]]]) p.add(3, deep, q(ribbon(c, 0.26, 0.05))); // Muskeln unter dem Fell
+  locks(p, 3, deep, q, [[3, -3.6], [6.2, -3.8], [8.2, -5.4 + d * 0.4]], 1.7, 0.75); // Brustmähne
+  locks(p, 3, dark, q, [[2.4, -11.8 + hump], [3.8, -10.6 + hump * 0.6], [5.4, -9]], 1.5, 0.8); locks(p, 3, deep, q, [[4.6, -11.4 + hump], [6.2, -9.6 + d * 0.3], [7, -7.4 + d * 0.4]], 1.5, 0.85);
+  // Gehörn: weit ausladend, dunkle Spitzen
+  const [hx, hy] = poll, horn = (far, l) => { const c = (far ? [[0.7, -0.4, 0.95], [1.4, -2.4, 0.9], [3.2, -3.9, 0.62], [4.9, -5, 0.3], [5, -6.4, 0.08]] : [[-0.5, 0, 1.15], [-0.9, -2, 1.05], [0.9, -3.4, 0.8], [3.4, -3.2, 0.5], [5.6, -4.4, 0.26], [5.8, -5.6, 0.08]]).map(([a, b, e]) => [hx + a, hy + b, e]); shape(p, l, T.STONE_L, q(tube(c, k > 0.35 ? 2 : 1)), w * 0.7); p.add(l + 2, T.BARK_D, q(tube(c.slice(-2), 1))); };
+  p.group(); horn(true, 0);
+  p.group();
+  shape(p, 0, coat, q(chaikin([[hx - 1.6, hy - 0.6], [hx + 0.6, hy - 1.1], [hx + 1.9, hy + 0.6], [hx + 2.9, hy + 3.7], [hx + 2.7, hy + 5], [hx + 1.4, hy + 5.1], [hx + 0.2, hy + 3.2], [hx - 1.4, hy + 1.8]], 1)), w * 0.9);
+  p.add(2, deep, q([[hx + 2.4, hy + 3.2], [hx + 2.9, hy + 3.9], [hx + 2.6, hy + 5], [hx + 1.4, hy + 5], [hx + 1.3, hy + 4.1]]));
+  p.add(2, dark, q([[hx + 1, hy + 0.8], [hx + 1.9, hy + 0.8], [hx + 2.4, hy + 3], [hx + 1.4, hy + 3.4]]));
+  locks(p, 3, dark, q, [[hx - 0.8, hy - 0.6], [hx + 1.2, hy - 0.3]], 1.4, 0.55); // Stirnlocke
+  shape(p, 3, dark, q([[hx - 0.7, hy + 0.5], [hx - 2, hy + 1.1], [hx - 2.2, hy + 1.9], [hx - 0.7, hy + 1.5]]), w * 0.5);
+  if (lie) p.group();
+  horn(false, 4);
+}
+
+/** Steppenpferd aus Rhûn: gedrungen, schwerer Kopf, Stehmähne. o: coat, dark, pose ("stand" | "graze"), rug */
+export function steppeHorse(p, x, y, k, s, o = {}) {
+  const at = placed(x, y, k, s), w = nib(k), coat = o.coat ?? T.BARK_L, dark = o.dark ?? T.BARK_D, graze = o.pose === "graze";
+  p.group(); shade(p, x, y, k, 6);
+  for (const l of [[[3.4, -5, 1.8], [3.8, -2.6, 0.9], [3.6, -0.5, 0.6], [4.1, 0, 0.9]], [[-3.6, -5.4, 2.4], [-3.5, -2.8, 1], [-4, -0.5, 0.6], [-3.5, 0, 0.9]]]) shape(p, 0, dark, at(tube(l)), w * 0.6);
+  shape(p, 0, dark, at(tube([[-5.6, -8, 0.8], [-6.8, -6.4, 1.1], [-6.9, -3.4, 0.9], [-6.6, -1.8, 0.2]])), w * 0.6);
+  p.group();
+  for (const l of [[[2.4, -5.2, 2], [2.4, -2.6, 1], [2.1, -0.5, 0.65], [2.7, 0, 0.95]], [[-4.8, -5.8, 2.8], [-5.2, -2.9, 1.1], [-5.6, -0.5, 0.65], [-5.1, 0, 0.95]]]) shape(p, 0, coat, at(tube(l)), w);
+  const neck = graze ? [[4.4, -8.4], [7, -6.4], [8.2, -3.8], [8.6, -2.6], [9, -0.8], [8, -0.4], [7, -2.2], [6.2, -3.8], [5, -5]] : [[4, -9.6], [5.6, -12.2], [6.6, -13.6], [7.4, -13], [9.6, -10.4], [9.4, -9.5], [8.4, -9.5], [6.8, -10.4], [5.8, -8.2], [4.8, -5.4]];
+  shape(p, 0, coat, at(chaikin([[-6.2, -7], [-5.4, -8.6], [-3.4, -9], [-0.8, -8.3], [2.2, -9], ...neck, [2.6, -4.3], [-1.4, -4.3], [-4.8, -5]], 1)), w);
+  p.add(2, T.SHADOW, at([[-5.8, -6], [0, -5.8], [4.6, -6.6], [4.6, -5.2], [2.6, -4.3], [-1.4, -4.3], [-4.8, -5]]));
+  shape(p, 2, dark, at(graze ? [[3.2, -9.1], [6.6, -7.4], [8, -4.4], [7, -4.8], [5.6, -7], [3.4, -8.4]] : [[2.6, -9.2], [5, -12.6], [6.4, -14], [6.5, -13], [5.2, -10.4], [3.6, -8.4]]), w * 0.5);
+  if (o.rug !== undefined) { shape(p, 3, o.rug, at([[-2.2, -8.8], [1.6, -8.9], [1.9, -5.6], [-2.4, -5.6]]), w * 0.7); p.add(5, T.GOLD_D, at([[-2.3, -6.6], [1.8, -6.6], [1.85, -6.1], [-2.35, -6.1]])); }
 }
 
 /** Lastkamel. o: pack (Ton der Last), pose ("stand" | "drink" | "kneel") */
