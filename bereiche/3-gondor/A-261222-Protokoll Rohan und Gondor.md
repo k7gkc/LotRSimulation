@@ -9,6 +9,7 @@ Während der Arbeit geführt. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. 23:22 | 22.12. 23:30 | Plan und Probe |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 22.12. nach der Probe (etwa 23:35) | 23.12. 00:19 | Ausbau, Stil-Umbau, Prüfung |
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. 00:25 | 23.12. 00:57 | Korrekturrunde nach Review |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12. zweite Runde | 23.12. 10:16 | Letzte kleine Runde nach Review |
 
 ## Plan
 
@@ -120,6 +121,14 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 - `placeAnchor` aus der Vorgabe gehört nicht zur Grundlage (vom Zusammenführer bestätigt). Weißer Baum, Heilergarten und Grotten stehen im Bild ihres Ortes; die Entdeckung mit `place` liegt an derselben Stelle und zeichnet nur eine winzige verdeckte Fläche (`inPlace` in `figures.js`). Im Schaukasten zeigen ihre Karten fast nichts, und er meldet drei Hinweise „0 % zu sehen“: **so gewollt.** Mit echtem Klick geprüft: Alle drei öffnen die Karte der Entdeckung, nicht die des Ortes.
 - Beim Setzen gemerkt: benannte Orte werden 8 Daten-Pixel unter ihrer Koordinate gezeichnet (`GROUND_DY` in `hires_places.js`).
 
+**Letzte kleine Runde (23.12.).** Fünf Punkte aus dem Review zum Stand `aab74eb`, laut Weitergabe vom Nutzer freigegeben.
+
+- Calembel, Ethring, Linhir: Türme mit flachem Zinnendach statt blauer Spitzhaube, Häuser aus grauem Stein mit flachen, Schiefer- oder Reetdächern. Harlond hat eine eigene Fassung in `places.js`. Auch der Weiler in den Gondor-Dörfern hat jetzt ein Schieferdach.
+- Grabhügel: neue Form in `figures.js` mit ungleichem Umriss, Grashalmen und Simbelmynë in Büscheln, ohne Glanzfleck. Sie gilt für alle Hügel des Bereichs, dazu eine eigene Fassung von Eorls Hügel, die Hügel in Edoras und die namenlosen Gräberreihen Rohans (`SMALL.barrow_rohan`). Erster Versuch war zu zackig und sah nach Fels aus.
+- Reis im Schnee: ein breiter, ungleicher Grat mit Schnee in Rinnen statt zweier Felsblöcke.
+- Grond: Feuerschein hinter dem Heer, helle Kanten an Türmen, Dach und Bock, größere Feuer.
+- Gollum: dunklere Gestalt mit kräftiger Kontur auf hellem Stein, etwas größer.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -152,15 +161,15 @@ Die Texte zeigen jeweils auf die nächste Stelle, die Zeitfenster folgen der Han
 
 ## Prüfung
 
-Stand nach der Korrekturrunde.
+Stand nach der letzten Runde.
 
 | Prüfung | Ergebnis |
 |---|---|
 | Schaukasten: Fehler / Hinweise | 0 / 3, Sichtbarkeit geprüft; die drei Hinweise sind die gewollten Klickflächen in Minas Tirith und Helms Klamm |
 | `tools/bereiche.py pruefen gondor` | 0 Probleme |
 | `tools/pruefen.py` | 5 von 5 bestanden |
-| Auf der Karte angesehen | Die geänderten Stellen bei 10× in Papier, Farbe und Nacht als kleine Ausschnitte; die Klickflächen von Weißem Baum, Heilergarten und Grotten öffnen ihre Karte |
-| Nicht geprüft | Die Ansicht in doppelter Pixeldichte (der eingebaute Browser zeigt 1×, Feinheiten sind dort kaum zu beurteilen, das geschah in einer Großansicht); Info-Karten auf Englisch; die unveränderten Fundorte wurden nicht erneut angesehen |
+| Auf der Karte angesehen | Die geänderten Stellen bei 10× in Farbe, Papier und Nacht als kleine Ausschnitte, Grond an Tag 174, Gollum an Tag 168 |
+| Nicht geprüft | Ansicht in doppelter Pixeldichte; die anderen Grabhügel-Entdeckungen nicht einzeln erneut auf der Karte angesehen; Gondor-Weiler mit Schieferdach nur im Code geändert; Info-Karten auf Englisch |
 
 ## Selbstbewertung
 
@@ -189,9 +198,10 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../A-261222-Vergleich 
 
 ## Offen
 
+- Neben Eorls Hügel liegt ein runder, glänzender Busch, der nicht aus diesem Bereich stammt.
 - Der Mindolluin ragt links über den Kasten hinaus, den `places.js` für Minas Tirith angibt. Der Kasten bleibt wie im Export; wer in der Nähe etwas Neues setzt, sieht das erst an der Sichtbarkeitsprüfung.
 - In den Zoomstufen, in denen noch die Bilder aus dem Export gezeigt werden, kann die alte Stadt mit altem Berg erscheinen. Nicht geprüft.
 - Ideenrunde (bis zu 12 weitere Entdeckungen, 4 Streu-Elemente) nicht gemacht.
 - Die Schafe in Lamedon sieht man kaum: Die Bäume aus dem Export verdrängen fast alle, und bei 10× sind sie nur wenige Pixel groß.
-- Grond liegt in den Tagen der Belagerung unter der Dunkelheit und ist auch bei 10× nur als Umriss zu erkennen.
+- Grond bleibt in den Tagen der Belagerung gedämpft: Die Dunkelheit liegt über allem, auch über dem Feuerschein.
 - Die Dörfer und Figuren sind in Kartengröße klein; die Unterschiede sieht man erst ganz nah.

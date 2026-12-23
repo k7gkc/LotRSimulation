@@ -2,7 +2,7 @@
 
 import { TONE as T, blob, chaikin } from "../../hires_art.js";
 import { house, line, merlons, oval, rect, shape, smoke, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
-import { folk, oldStone, steed } from "./figures.js";
+import { folk, mound, oldStone, simbelmyne, steed } from "./figures.js";
 
 /** Langhaus der Mark, schräg gesehen: hohes Strohdach, Bohlenwand, gekreuzte Giebelhölzer. */
 function longhouse(p, x, y, w, k) {
@@ -41,12 +41,12 @@ function rohanVillage(p, v) {
 }
 
 /** Steinhaus Gondors: flaches Dach mit Brüstung, Rundbogentür, schmale Fenster. */
-export function stoneHouse(p, x, y, w, h) {
+export function stoneHouse(p, x, y, w, h, [face, shade, cap] = [T.WHITE, T.WHITE_D, T.STONE_L]) {
   p.group();
-  shape(p, 0, T.WHITE, rect(x - w / 2, y - h, x + w / 2, y), 0.14);
-  p.add(2, T.WHITE_D, rect(x + w * 0.18, y - h, x + w / 2, y));
-  shape(p, 3, T.STONE_L, rect(x - w / 2 - 0.25, y - h - 0.45, x + w / 2 + 0.25, y - h), 0.12);
-  for (let a = x - w / 2; a < x + w / 2 - 0.3; a += 0.95) p.add(5, T.WHITE_D, rect(a, y - h - 0.85, a + 0.45, y - h - 0.45));
+  shape(p, 0, face, rect(x - w / 2, y - h, x + w / 2, y), 0.14);
+  p.add(2, shade, rect(x + w * 0.18, y - h, x + w / 2, y));
+  shape(p, 3, cap, rect(x - w / 2 - 0.25, y - h - 0.45, x + w / 2 + 0.25, y - h), 0.12);
+  for (let a = x - w / 2; a < x + w / 2 - 0.3; a += 0.95) p.add(5, shade, rect(a, y - h - 0.85, a + 0.45, y - h - 0.45));
   const d = x - w * 0.2;
   p.add(5, T.BARK_D, [[d - 0.45, y], [d - 0.45, y - 1], [d - 0.25, y - 1.35], [d, y - 1.45], [d + 0.25, y - 1.35], [d + 0.45, y - 1], [d + 0.45, y]]);
   for (let a = x + 0.4; a < x + w / 2 - 0.4; a += 1) p.add(5, p.rng() < 0.35 ? T.WINDOW : T.INK, rect(a, y - h + 0.6, a + 0.28, y - h + 1.3));
@@ -72,10 +72,12 @@ function garthWall(p, pts) {
   line(p, 0, T.INK, pts, 0.95); line(p, 1, T.STONE, pts, 0.7); line(p, 2, T.STONE_L, pts.map(([x, y]) => [x, y - 0.3]), 0.22);
 }
 
+const SLATE = { l: T.STONE, d: T.ROCK_D };
+
 /** Gehöft: Wohnhaus mit steilem Dach, Scheune und Ummauerung, dahinter Obstbäume. */
 function farmstead(p, f) {
   for (let i = 0; i < 4; i++) garthTree(p, f * (-9.4 + i * 2.6 + p.rng()), -4 - (i % 2), 0.85, false);
-  house(p, f * -2.4, -1.4, 6.4, 2.8, MAT.white, { l: T.STONE, d: T.ROCK_D }, { rh: 2.2, win: 2 });
+  house(p, f * -2.4, -1.4, 6.4, 2.8, MAT.white, SLATE, { rh: 2.2, win: 2 });
   house(p, f * 5, 0, 4.4, 2.2, MAT.stone, ROOF.thatch, { rh: 1.8, win: 0, door: true, gable: true });
   garthTree(p, f * 9.4, 0.4, 0.9, true);
   garthWall(p, [[f * -8.6, 0], [f * -8.2, 3], [f * -1.6, 3.8]]); garthWall(p, [[f * 1.2, 3.8], [f * 8, 3], [f * 8.6, 1]]);
@@ -87,7 +89,7 @@ function farmstead(p, f) {
 function lane(p, f) {
   p.group(); line(p, 0, T.EARTH, chaikin([[f * -11, 3.8], [f * -4, 1.2], [f * 2, 1.8], [f * 10.6, -1.8]], 2, false), 1.2, 0.8);
   stoneHouse(p, f * -7, -0.4, 4.2 + p.rng(), 2.4);
-  house(p, f * -0.6, -1.8, 4.6, 2.4, MAT.white, ROOF.blue, { rh: 1.5, win: 2, gable: p.rng() < 0.5 });
+  house(p, f * -0.6, -1.8, 4.6, 2.4, MAT.white, SLATE, { rh: 1.5, win: 2, gable: p.rng() < 0.5 });
   stoneHouse(p, f * 6.2, -3, 4, 2.2);
   stoneHouse(p, f * 3.6, 4.6, 3.8, 2);
   for (const x of [-10, 3.4, 9.6]) garthTree(p, f * x, x > 0 && x < 5 ? -2.6 : -1, 0.8, true);
@@ -103,7 +105,7 @@ function terraces(p, f) {
     p.group(); for (let x = -w + 0.9; x < w - 0.6; x += 1.35) p.add(0, r % 2 ? T.LEAF_M : T.LEAF_D, blob(f * x, y - 0.8, 0.5, 0.4, 7, p.rng, 0.3));
   }
   stoneHouse(p, f * -1.6, -1.6, 5.4, 2.8);
-  house(p, f * 3.4, -1.8, 2.8, 2, MAT.white, { l: T.STONE, d: T.ROCK_D }, { rh: 1.4, win: 1, door: false, gable: true });
+  house(p, f * 3.4, -1.8, 2.8, 2, MAT.white, SLATE, { rh: 1.4, win: 1, door: false, gable: true });
   garthTree(p, f * -6.4, -0.8, 1, true); garthTree(p, f * 6.6, -0.6, 0.9, false);
   folk(p, f * 2, 3.4, 0.7, T.THATCH_D);
 }
@@ -125,4 +127,14 @@ function gondorVillage(p, v) {
   if (p.rng() < 0.2) oldStone(p, -flip * 11.6, 3.6, 0.9);
 }
 
-export const SMALL = { village_rohan: rohanVillage, village_gondor: gondorVillage };
+/** Reihe alter Königs- und Reitergräber in Rohan. */
+function barrows(p) {
+  const n = 3 + Math.floor(p.rng() * 3);
+  for (let i = 0; i < n; i++) {
+    const x = -11 + (i * 22) / (n - 1) + (p.rng() - 0.5) * 1.6, y = (i % 2 ? 2.4 : -0.8) + (p.rng() - 0.5) * 1.2;
+    const rx = 3.6 + p.rng() * 2, ry = rx * (0.46 + p.rng() * 0.14);
+    mound(p, x, y, rx, ry); simbelmyne(p, x, y, rx, ry, 2 + Math.floor(p.rng() * 2));
+  }
+}
+
+export const SMALL = { village_rohan: rohanVillage, village_gondor: gondorVillage, barrow_rohan: barrows };

@@ -119,12 +119,31 @@ export function log(p, x, y, len, a, k = 1) {
   shape(p, 3, T.THATCH, oval(x, y, 0.42 * k, 0.66 * k, 9), 0.12);
 }
 
-/** Grasbewachsener Hügel, rechte Flanke im Schatten, Fuß im Gelände. */
+/** Grasbewachsener Grabhügel: ungleicher, weicher Umriss, Schatten rechts, Halme statt Glanzfleck. */
 export function mound(p, x, y, rx, ry, tone = T.GRASS) {
+  const lean = (p.rng() - 0.5) * 0.36, bump = [0.62 + p.rng() * 0.24, 0.86 + p.rng() * 0.2, 0.9 + p.rng() * 0.18, 0.55 + p.rng() * 0.28];
+  const crest = chaikin([[x - rx, y], [x - rx * (0.76 - lean * 0.3), y - ry * bump[0]], [x + rx * (lean - 0.3), y - ry * bump[1]], [x + rx * (lean + 0.22), y - ry * bump[2]], [x + rx * (0.76 + lean * 0.2), y - ry * bump[3]], [x + rx, y]], 3, false);
+  const hill = [...crest, ...chaikin([[x + rx, y], [x + rx * 0.45, y + ry * 0.14], [x - rx * 0.1, y + ry * 0.07], [x - rx * 0.62, y + ry * 0.15], [x - rx, y]], 2, false)];
+  const top = (q) => crest.reduce((a, c) => (Math.abs(c[0] - q) < Math.abs(a[0] - q) ? c : a))[1];
   p.group();
-  shape(p, 0, tone, domeRing(x, y, rx, ry, 16), 0.2);
-  p.add(2, T.HILL_D, domeRing(x, y, rx, ry, 16).filter(([q]) => q > x + rx * 0.3).concat([[x + rx * 0.45, y]]));
-  p.add(3, T.GRASS_L, chaikin([[x - rx * 0.75, y - ry * 0.35], [x - rx * 0.4, y - ry * 0.85], [x + rx * 0.1, y - ry * 0.9], [x - rx * 0.3, y - ry * 0.55]], 2));
+  shape(p, 0, tone, hill, 0.09);
+  p.add(2, T.HILL_D, [...crest.filter(([q]) => q > x + rx * 0.3), ...chaikin([[x + rx, y], [x + rx * 0.45, y + ry * 0.12], [x + rx * 0.55, y - ry * 0.28], [x + rx * 0.34, y - ry * 0.56]], 2, false)]);
+  const blade = (bx, by, t, h) => line(p, 3, t, [[bx, by], [bx + (p.rng() - 0.5) * 0.45, by - h]], 0.17, 0.04);
+  for (let i = 0; i < rx * 5; i++) { const q = x + (p.rng() - 0.5) * rx * 1.7, t = top(q); blade(q, t + (y - t) * p.rng() + 0.3, p.rng() < 0.55 ? T.HILL_D : T.GRASS_L, 0.4 + p.rng() * 0.5); }
+  for (let i = 0; i < rx * 1.6; i++) { const q = x + (p.rng() - 0.5) * rx * 1.9; blade(q, top(q) + 0.25, T.LEAF_D, 0.45 + p.rng() * 0.35); blade(q + 0.3, y + ry * 0.12 + p.rng() * 0.3, T.LEAF_D, 0.5 + p.rng() * 0.45); }
+}
+
+/** Simbelmynë: Polster aus Laub mit kleinen weißen Sternen, in Büscheln statt gleichmäßig getupft. */
+export function simbelmyne(p, x, y, rx, ry, clumps = 4) {
+  p.group();
+  for (let c = 0; c < clumps; c++) {
+    const cx = x + (p.rng() - 0.5) * rx * 1.4, cy = y - ry * (0.12 + p.rng() * 0.55) * Math.max(0.3, 1 - Math.abs(cx - x) / rx);
+    for (let i = 0; i < 5; i++) line(p, 0, T.LEAF_M, [[cx + (p.rng() - 0.5) * 1.6, cy + 0.4], [cx + (p.rng() - 0.5) * 2, cy - 0.2 - p.rng() * 0.3]], 0.2, 0.05);
+    for (let i = 0; i < 4 + Math.floor(p.rng() * 4); i++) {
+      const fx = cx + (p.rng() - 0.5) * 1.7, fy = cy + (p.rng() - 0.6) * 0.8, a = p.rng();
+      for (let k = 0; k < 3; k++) { const w = a + (k * Math.PI) / 3; line(p, 1, T.WHITE, [[fx - Math.cos(w) * 0.22, fy - Math.sin(w) * 0.22], [fx + Math.cos(w) * 0.22, fy + Math.sin(w) * 0.22]], 0.09); }
+    }
+  }
 }
 
 /** Weiße Sternblumen, locker gestreut. */

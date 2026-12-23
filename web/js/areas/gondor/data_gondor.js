@@ -26,7 +26,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 6", draw: G.snowmanesHowe,
   },
   {
-    id: "gondor-grond", x: 4123, y: 1869, stage: 1, scale: 0.4, up: 19, down: 6, half: 24, clear: true, place: "Minas Tirith", days: [173, 175],
+    id: "gondor-grond", x: 4123, y: 1869, stage: 1, scale: 0.4, up: 20.3, down: 6, half: 24, clear: true, place: "Minas Tirith", days: [173, 175],
     name_de: "Grond vor den Toren", name_en: "Grond at the Gates",
     text_de: "Mordors Heer belagert die Stadt. Türme rollen heran, und in ihrer Mitte der große Rammbock mit dem Wolfskopf, den sie Grond nennen.",
     text_en: "The host of Mordor besieges the city. Siege towers roll forward, and among them the great wolf-headed ram they call Grond.",
@@ -117,7 +117,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 2", draw: G.baldor,
   },
   {
-    id: "gondor-setzling", x: 4080, y: 1896, stage: 4, scale: 0.95, up: 7, down: 2, half: 5, clear: true, place: "Minas Tirith",
+    id: "gondor-setzling", x: 4080, y: 1896, stage: 4, scale: 0.95, up: 7, down: 2, half: 6.4, clear: true, place: "Minas Tirith",
     name_de: "Ein Reis im Schnee", name_en: "A Sapling in the Snow",
     text_de: "Hoch am Hang, wo niemand sucht, wächst ein junges Bäumchen mit weißer Blüte. Sein Ahn steht verdorrt am Brunnen der Veste.",
     text_en: "High on the slope where no one looks, a young tree bears a white blossom. Its forebear stands withered by the citadel fountain.",
@@ -131,7 +131,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 5", draw: G.wose,
   },
   {
-    id: "gondor-gollum", x: 4146.5, y: 1790, stage: 4, scale: 0.75, up: 5, down: 3, half: 5, on: "any", clear: true, days: [167, 169],
+    id: "gondor-gollum", x: 4146.5, y: 1790, stage: 4, scale: 0.95, up: 5, down: 3, half: 5, on: "any", clear: true, days: [167, 169],
     name_de: "Fisch im Mondlicht", name_en: "Fish by Moonlight",
     text_de: "Auf einem Stein hockt etwas Dürres mit einem Fisch in den Händen. Es murmelt und ahnt nicht, dass Bogen auf es gerichtet sind.",
     text_en: "Something skinny squats on a stone with a fish in its hands. It mutters to itself, unaware of the bows trained upon it.",

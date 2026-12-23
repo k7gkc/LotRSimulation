@@ -6,12 +6,11 @@ import {
   ringWall, house, smoke, tufts, soil, water, pond, waterfall, cliff, clip, crag, nature, column, ruinWall, merlons,
   rubble, path, fence, boat, bridge, ROCK_OF,
 } from "../../hires_kit.js";
-import { eorlsMound, harlond } from "../../hires_small.js";
 import { buildMassif } from "../../hires_mountains.js";
 import { TOWNS } from "./towns.js";
 import { courtTree, flame, healGarden } from "./draw_gondor.js";
 import { caveGlint } from "./draw_rohan.js";
-import { folk } from "./figures.js";
+import { folk, mound, simbelmyne } from "./figures.js";
 
 function minasTirith(p) {
   // Mindolluin im Westen, in der Form des Weißen Gebirges: Ausläufer zur Kette, Gipfel, Sattel zur Stadt
@@ -255,12 +254,7 @@ function edoras(p) {
   }
   for (const s of [-1, 1]) tower(p, s * 2.3, 6.4, 1.7, 4.4, MAT.wood, { roof: ROOF.thatch, roofH: 1.8, win: 1, flag: T.DOOR });
   // Hügelgräber mit Simbelmynë
-  for (const x of [-15.4, -11.4, 11.6, 15.6]) {
-    p.group();
-    shape(p, 0, T.GRASS, domeRing(x, 8, 1.7, 1.5, 9), 0.18);
-    p.add(2, T.LEAF_D, domeRing(x, 8, 1.7, 1.5, 9).filter(([q]) => q > x + 0.3).concat([[x + 0.5, 8]]));
-    for (let i = 0; i < 9; i++) p.add(3, T.WHITE, oval(x - 1.1 + p.rng() * 2.2, 7.3 + p.rng() * 0.6, 0.16, 0.14, 5));
-  }
+  for (const [x, y, rx, ry] of [[-15.6, 8.2, 2.1, 1.6], [-11.2, 7.6, 1.6, 1.2], [11.4, 7.8, 1.8, 1.4], [15.8, 8.3, 2.2, 1.7]]) { mound(p, x, y, rx, ry); simbelmyne(p, x, y, rx, ry, 2); }
 }
 
 function helmsDeep(p) {
@@ -437,6 +431,35 @@ function cairAndros(p) {
   cliff(p, [[-11, 1], [-7, -5], [0, -7], [7, -5], [11, 1], [6, 4.4], [0, 6.4], [-6, 4.4]], 3); for (const x of [-8, 8.2]) nature(p, "tree_leaf_1", x, 0.4, 4, 5.4);
   wall(p, -7.4, 7.4, 0.6, 4, MAT.white, {}); tower(p, 0, -3, 4, 8.6, MAT.white, { lit: true, flag: T.INK }); for (const x of [-7.2, 7.2]) tower(p, x, 1.2, 2.6, 6.6, MAT.white, {}); p.group(); opening(p, 0, 0, 0.6, 1.8, 2.6, T.BARK_D, false, T.WHITE_D);
   p.group(); for (let i = 0; i < 9; i++) p.add(0, T.FOAM, blob(-7 + i * 1.8, 6.2 - Math.abs(i - 4) * 0.5, 0.9, 0.25, 8, p.rng, 0.15)); boat(p, 11.4, 6, 0.5);
+}
+
+/** Eorls Hügel: der große Grabhügel im Norden mit verwittertem Stein, ringsum kleinere Hügel. */
+function eorlsMound(p) {
+  mound(p, 0, 0.6, 19, 9.4);
+  p.group(); const stone = [[-1.5, -7.4], [-1.3, -11.6], [-0.6, -13.8], [0.5, -13.2], [1.3, -11.8], [1.7, -7.2]];
+  shape(p, 0, T.STONE_L, stone, 0.2); p.add(2, T.STONE, [[0.5, -13.2], [1.3, -11.8], [1.7, -7.2], [0.5, -7.3]]);
+  for (const y of [-11.4, -10.2, -9]) line(p, 3, T.HATCH, [[-0.8, y], [-0.1, y - 0.4], [0.5, y]], 0.14);
+  p.add(3, T.MOSS, blob(-0.8, -8, 0.9, 0.8, 8, p.rng, 0.3));
+  simbelmyne(p, 0, 0.6, 19, 9.4, 11);
+  for (const [x, y, rx, ry] of [[-17.6, 3.4, 6.4, 3.4], [-6.6, 4.8, 5, 2.7], [8.4, 4.4, 5.8, 3], [18, 2.8, 5.2, 2.9]]) { mound(p, x, y, rx, ry); simbelmyne(p, x, y, rx, ry, 3); }
+  tufts(p, 0, 6, 21, 2);
+}
+
+/** Der Landeplatz Harlond: steinerne Speicher, Kai mit Stegen, flache und schiefergedeckte Dächer. */
+function harlond(p) {
+  const slate = { l: T.STONE, d: T.ROCK_D };
+  tufts(p, -4, -1.6, 15, 4);
+  water(p, chaikin(blob(3, 4, 15, 4, 18, p.rng, 0.05), 1), 3, 4, 15, 3.6);
+  house(p, -10.6, -0.4, 6, 2.6, MAT.stone, slate, { rh: 2, win: 1, door: false, gable: false });
+  p.group(); shape(p, 0, T.STONE_L, rect(-6.8, -4.6, -1.6, -0.4), 0.16); p.add(2, T.STONE, rect(-3, -4.6, -1.6, -0.4)); merlons(p, 4, MAT.stone, -6.9, -1.5, -4.6, 0.8);
+  p.group(); opening(p, 0, -4.6, -0.4, 1.8, 2.4, T.BARK_D, false, T.STONE);
+  house(p, 1.8, -0.4, 5.6, 2.4, MAT.stone, ROOF.thatch, { rh: 2, win: 1, door: true, gable: false });
+  house(p, 8, -0.4, 4.4, 2.2, MAT.stone, slate, { rh: 2, win: 0, door: true, gable: true });
+  p.group(); shape(p, 0, T.STONE_L, rect(-14, 0.4, 11, 2.4), 0.22); p.add(2, T.STONE, rect(-14, 1.4, 11, 2.4));
+  for (let x = -13; x < 11; x += 2.2) line(p, 3, T.HATCH, [[x, 0.5], [x, 2.3]], 0.1);
+  p.group(); for (const x of [-9, 3]) { shape(p, 0, T.BARK_L, rect(x - 0.9, 1.6, x + 0.9, 7.4), 0.16); for (let i = 0; i < 7; i++) p.add(2, T.BARK_D, rect(x - 0.9, 2.2 + i * 0.75, x + 0.9, 2.36 + i * 0.75)); }
+  p.group(); for (const [x, y] of [[-12.4, 0.6], [-11.4, 1], [6.6, 0.7]]) { shape(p, 0, T.BARK, oval(x, y, 0.55, 0.65, 10), 0.12); line(p, 2, T.BARK_D, [[x - 0.55, y], [x + 0.55, y]], 0.12); }
+  boat(p, -3.4, 5.4, 0.9, T.SAND); boat(p, 9, 6.4, 1.05, T.WHITE_D);
 }
 
 /** Schlüssel: Bild aus dem Export oder englischer Name eines Ortes, der sonst eine Standard-Zeichnung hätte. */
