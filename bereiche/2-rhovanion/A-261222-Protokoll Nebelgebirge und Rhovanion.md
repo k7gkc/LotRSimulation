@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Runde 4, Probe. Schwanenschiff, Elbenboote und Lastkahn in Seitenansicht. Warte auf Rückmeldung. Freigegebene Motive bleiben.
+Zwischenstand: Runde 4, zweite Probe. Nur Schwanenschiff, Elbenboote und Lastkahn. Warte auf Rückmeldung.
 
 ## Wer
 
@@ -12,6 +12,7 @@ Zwischenstand: Runde 4, Probe. Schwanenschiff, Elbenboote und Lastkahn in Seiten
 | Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 01:13 | Stilrunde, Probe 2, Korrektur, Rest der Stilrunde |
 | Grok 4.7 · Grok Build | 23.12.2026, 10:02 | 23.12.2026, 10:25 | Nachzeichnung: Boote, Tiere, Szenen, Dörfer, Thal, Caras Galadhon |
 | Grok 4.7 · Grok Build | 23.12.2026, 11:29 | 23.12.2026, 11:38 | Runde 4, Probe: Schwanenschiff, Elbenboote, Lastkahn |
+| Grok 4.7 · Grok Build | 23.12.2026, 13:07 | 23.12.2026, 13:18 | Runde 4, zweite Probe: dieselben drei Boote |
 
 ## Plan
 
@@ -382,12 +383,22 @@ Freigegeben und unberührt: Adler, Pony, Bienenkörbe, Steinriesen, Drossel, Rab
 - Geprüft: Schaukasten 0 Fehler, 2 Hinweise. Kellertor 0 % unter den Hallen, weiße Steine 57 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Die drei Boote im Schaukasten groß und auf der Karte bei 10× in Papier, Farbe und Nacht. Schwanenschiff und Elbenboote am Tag 146. Kartenfehler: keiner. Konsole nicht gesondert ausgelesen.
 - Offen: Planken der Elbenboote auf Kartengröße schwach. Ein Mallorn deckt einen Teil der Boote. Lastkahn auf der Karte klein. Warte auf Rückmeldung zur Probe.
 
+### Runde 4, zweite Probe, Start 23.12.2026, 13:07
+
+Rückmeldung: Seitenansicht und Größe des Lastkahns stimmen. Die drei Boote lesen sich noch als einfache Formen. Nur diese drei neu: Schwanenhals als Fortsetzung des Bugs, Flügel an der Bordwand, Schiff kürzer. Elbenboote lang und schlank, mit Rudern und Bündeln, weg vom Mallorn. Lastkahn mit gebogenem Rumpf, Fässern, Ballen und Rahsegel.
+
+- Schwanenschiff: Bug und Hals in einer Kurve, Hals dick am Rumpf, schmal am Kopf. Flügel als Striche an der Bordwand. Kürzer, damit es auf dem schmalen Fluss bleibt.
+- Elbenboote: drei lange, niedrige Rümpfe, etwa fünfmal so lang wie hoch, Ruder und Bündel darin. Lage von 3884, 1396 nach 3910, 1398, weil ein Mallorn die alte Stelle deckte.
+- Lastkahn: gebogener Rumpf, zwei Fässer, zwei Ballen, Rahsegel. Größe bleibt.
+- Geprüft: Schaukasten 0 Fehler, 2 Hinweise. Kellertor 0 %, weiße Steine 57 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Jedes Boot im Schaukasten groß und auf der Karte bei 10× in Papier, Farbe und Nacht. Schwanenschiff und Elbenboote am Tag 146. Kartenfehler: keiner. Konsole nicht gesondert ausgelesen.
+- Offen: Flügel am Schwanenschiff auf Kartengröße schwach. Elbenboote auf der Karte klein. Warte auf Rückmeldung.
+
 ## Eigene Handschrift
 
 Die Zeichnung hält sich an den Hof der Nordmenschen: wenige Dinge, Abstand, Gebrauchsspuren. Leitmotiv sind drei kurze Flechtstriche an Pfosten, Zäunen und Standbrettern. Tiere und Leute kommen ohne Gesicht und ohne Punktauge aus; der Umriss soll die Arbeit tun.
 
-Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Ebenso die flachen Sechseck-Boote und die Vögel als Klumpen mit Schnabel. Der Torbruch im Ort selbst bleibt verworfen, weil er sonst schon im Sommer zu sehen wäre. In Runde 4 verworfen: die Draufsicht der Boote und der Lastkahn auf ein Drittel, weil er auf der Karte verschwand.
+Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Ebenso die flachen Sechseck-Boote und die Vögel als Klumpen mit Schnabel. Der Torbruch im Ort selbst bleibt verworfen, weil er sonst schon im Sommer zu sehen wäre. In Runde 4 verworfen: die Draufsicht der Boote, der Lastkahn auf ein Drittel, und der angesteckte Schwanenhals der ersten Probe.
 
 Ein anderes Modell hätte die Boote vielleicht mit Mast und Ruder gezeichnet oder die Dörfer stärker durcheinandergewürfelt. Hier tragen die Boote eine sichtbare Bordwand, und die Dörfer wechseln zwischen vier festen Anlagen.
 
-Start: 23.12.2026, 11:29. Ende: 23.12.2026, 11:38.
+Start: 23.12.2026, 13:07. Ende: 23.12.2026, 13:18.

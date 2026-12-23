@@ -273,17 +273,32 @@ function sideHull(p, x, y, len, h, tone, dark, inner, dir = 1) {
   p.add(4, T.FOAM, oval(x - dir * len * 0.02, y + h * 0.22, len * 0.26, h * 0.07, 7));
 }
 
-// Schwanenhals mit Schwung aus dem Rumpf, schmaler weißer Rumpf auf dem Fluss.
+// Kurzer weißer Rumpf: der Bug steigt auf und wird in einer Kurve zum Hals.
 function swanShip(p) {
-  sideHull(p, -0.6, 0.2, 12.4, 1.7, T.WHITE_D, T.STONE, T.WHITE);
-  shape(p, 6, T.WHITE, chaikin([
-    [4.35, -0.95], [4.7, -2.15], [5.5, -3.15], [6.6, -3.85], [7.7, -3.7],
-    [8.15, -3.15], [7.55, -2.75], [6.7, -3.05], [5.9, -2.45], [5.35, -1.45], [4.85, -0.7],
-  ], 1), 0.1);
-  p.add(7, T.WHITE_D, chaikin([[5.5, -2.9], [6.5, -3.45], [7.4, -3.35], [6.8, -2.85], [5.9, -2.55]], 1));
-  shape(p, 8, T.GOLD, [[7.95, -3.25], [9.15, -2.95], [8.0, -2.7]], 0.07);
-  shape(p, 5, T.WHITE, chaikin([[-1.6, -0.7], [-3.0, -2.5], [-0.4, -1.6], [2.2, -2.6], [1.0, -0.7]], 1), 0.09);
-  line(p, 6, T.GOLD_D, [[-4.4, -0.55], [3.0, -0.62]], 0.08, 0.05);
+  shape(p, 0, T.WHITE_D, chaikin([
+    [-3.7, -0.15], [-3.85, -1.05], [-3.15, -0.72], [-1.4, -0.55], [0.6, -0.58],
+    [2.05, -0.95], [2.55, -2.05], [2.85, -3.15], [3.55, -3.95], [4.45, -4.05],
+    [4.95, -3.5], [4.35, -3.15], [3.55, -3.4], [3.15, -2.45], [2.95, -1.35],
+    [2.45, -0.25], [1.3, 0.22], [-0.4, 0.38], [-2.4, 0.22], [-3.55, -0.05],
+  ], 2), 0.1);
+  p.add(1, T.STONE, chaikin([
+    [0.4, -0.35], [2.2, -0.55], [2.7, -1.35], [2.35, -0.15], [1.1, 0.18], [0.2, 0.05],
+  ], 1));
+  p.add(2, T.WHITE, chaikin([
+    [-3.15, -0.62], [-1.2, -0.42], [0.8, -0.45], [2.15, -0.72], [2.55, -1.35],
+    [2.15, -0.95], [0.6, -0.28], [-1.3, -0.22], [-2.9, -0.38],
+  ], 1));
+  for (const y of [-0.28, -0.02, 0.18]) {
+    line(p, 3, T.STONE, [[-3.1, y - 0.08], [1.6, y - 0.02]], 0.04, 0.025);
+  }
+  // Geschnitzte Flügel an der Bordwand, keine Schale auf dem Deck.
+  for (const [x0, y0] of [[-2.5, -0.38], [-1.35, -0.36], [-0.2, -0.36], [0.95, -0.4]]) {
+    line(p, 4, T.WHITE, [[x0, y0], [x0 + 0.7, y0 - 0.38], [x0 + 1.25, y0 - 0.12]], 0.09, 0.04);
+    line(p, 4, T.GOLD_D, [[x0 + 0.1, y0 + 0.1], [x0 + 0.85, y0 - 0.16]], 0.04, 0.022);
+  }
+  line(p, 5, T.GOLD_D, [[-3.2, -0.58], [1.9, -0.72]], 0.06, 0.035);
+  shape(p, 6, T.GOLD, [[4.75, -3.6], [5.7, -3.32], [4.75, -3.08]], 0.06);
+  p.add(7, T.FOAM, oval(-0.3, 0.32, 2.1, 0.1, 7));
 }
 
 // Gespanntes Seil mit einem hellen Knoten.
@@ -293,13 +308,40 @@ function ropeSpan(p) {
   p.add(2, T.WHITE, oval(0, -2.4, 0.45, 0.38, 8));
 }
 
-// Drei schlanke graue Boote nebeneinander, Bug zum westlichen Ufer, eines liegt im Wasser.
+// Langes schlankes Elbenboot, etwa fünfmal so lang wie hoch, Bug nach links.
+function elfHull(p, x, y, len, tone, inner) {
+  const h = len / 5;
+  const bow = x - len * 0.5, stern = x + len * 0.46;
+  shape(p, 0, tone, chaikin([
+    [stern, y - h * 0.12], [stern - len * 0.04, y - h * 0.42], [x + len * 0.18, y - h * 0.32],
+    [x - len * 0.12, y - h * 0.3], [bow + len * 0.06, y - h * 0.48], [bow, y - h * 0.08],
+    [bow + len * 0.08, y + h * 0.22], [x, y + h * 0.32], [stern - len * 0.06, y + h * 0.16],
+  ], 2), 0.08);
+  p.add(1, T.STONE, chaikin([
+    [x + len * 0.05, y - h * 0.18], [stern - len * 0.08, y - h * 0.28],
+    [stern - len * 0.1, y + h * 0.08], [x + len * 0.08, y + h * 0.18],
+  ], 1));
+  p.add(2, inner, chaikin([
+    [stern - len * 0.1, y - h * 0.28], [x, y - h * 0.2], [bow + len * 0.12, y - h * 0.32],
+    [bow + len * 0.16, y - h * 0.12], [x, y - h * 0.06], [stern - len * 0.12, y - h * 0.1],
+  ], 1));
+  line(p, 3, T.STONE, [[stern - len * 0.12, y - h * 0.08], [bow + len * 0.14, y - h * 0.12]], 0.03, 0.02);
+  p.add(4, T.FOAM, oval(x, y + h * 0.28, len * 0.22, h * 0.06, 7));
+}
+
+// Drei lange graue Boote am Anleger, Ruder und Bündel darin, eines liegt im Wasser.
 function greyBoats(p) {
-  sideHull(p, -4.5, -0.7, 4.4, 1.45, T.WHITE_D, T.STONE, T.INK, -1);
-  sideHull(p, 0.0, -0.2, 4.6, 1.5, T.STONE_L, T.STONE, T.ROCK_D, -1);
-  sideHull(p, 4.4, 0.7, 4.0, 1.35, T.WHITE_D, T.STONE, T.INK, -1);
-  line(p, 6, T.BARK_D, [[-6.8, -1.35], [-6.6, -2.7]], 0.12, 0.07);
-  line(p, 7, T.BARK, [[-6.6, -2.3], [-5.2, -0.85]], 0.06, 0.035);
+  elfHull(p, -0.4, -1.15, 6.6, T.WHITE_D, T.INK);
+  elfHull(p, 0.3, 0.05, 6.9, T.STONE_L, T.ROCK_D);
+  elfHull(p, -0.1, 1.2, 6.2, T.WHITE_D, T.INK);
+  line(p, 5, T.BARK_D, [[-2.6, -1.35], [1.8, -0.95]], 0.06, 0.035);
+  line(p, 5, T.BARK, [[-2.3, -0.12], [2.1, 0.22]], 0.06, 0.035);
+  line(p, 5, T.BARK_D, [[-2.0, 1.02], [1.7, 1.38]], 0.055, 0.03);
+  p.add(6, T.THATCH_D, oval(-0.5, -1.22, 0.48, 0.2, 7));
+  p.add(6, T.BARK_L, oval(0.85, 0.02, 0.52, 0.22, 7));
+  p.add(6, T.THATCH, oval(-0.15, 1.16, 0.44, 0.18, 7));
+  line(p, 7, T.BARK_D, [[-3.6, -1.55], [-3.45, -2.55]], 0.1, 0.06);
+  line(p, 8, T.BARK, [[-3.45, -2.2], [-2.3, -1.35]], 0.05, 0.03);
 }
 
 // Winzige Klickfläche: das Motiv selbst steht in der Ortszeichnung.
@@ -569,13 +611,37 @@ function shieldPost(p) {
   withy(p, 0.15, 0.05);
 }
 
-// Beladener Lastkahn vor der Seestadt, Seitenansicht, kleiner als die Stadt.
+// Lastkahn mit gebogenem Rumpf, Fässern, Ballen und Rahsegel.
 function barge(p) {
-  sideHull(p, 0, 0.15, 7.2, 1.55, T.BARK_D, T.INK, T.BARK);
-  shape(p, 6, T.BARK, [[-1.9, -0.6], [-1.75, -1.45], [-0.55, -1.45], [-0.4, -0.6]], 0.08);
-  shape(p, 6, T.THATCH_D, [[-0.2, -0.65], [-0.05, -1.55], [1.15, -1.55], [1.3, -0.65]], 0.08);
-  line(p, 7, T.BARK, [[0.2, -1.3], [0.25, -2.9]], 0.11, 0.06);
-  shape(p, 8, T.WHITE_D, [[0.3, -2.7], [1.85, -1.4], [0.3, -1.4]], 0.08);
+  shape(p, 0, T.BARK_D, chaikin([
+    [-3.3, -0.15], [-3.45, -0.95], [-2.7, -0.7], [-1.2, -0.55], [0.8, -0.58],
+    [2.5, -0.72], [3.35, -1.15], [3.55, -0.35], [3.15, 0.15], [1.4, 0.38],
+    [-0.6, 0.42], [-2.5, 0.22], [-3.25, -0.02],
+  ], 2), 0.1);
+  p.add(1, T.INK, chaikin([[0.6, -0.4], [2.6, -0.55], [3.15, -0.15], [2.4, 0.22], [0.8, 0.18]], 1));
+  p.add(2, T.BARK, chaikin([
+    [-2.7, -0.62], [-0.8, -0.42], [1.2, -0.45], [2.6, -0.62], [2.85, -0.95],
+    [2.2, -0.55], [0.4, -0.28], [-1.4, -0.25], [-2.6, -0.4],
+  ], 1));
+  line(p, 3, T.INK, [[-2.8, -0.28], [2.6, -0.32]], 0.04, 0.025);
+  line(p, 3, T.INK, [[-2.7, -0.02], [2.5, -0.05]], 0.035, 0.02);
+  const barrel = (x, y) => {
+    shape(p, 4, T.BARK, chaikin([
+      [x - 0.32, y], [x - 0.42, y - 0.4], [x - 0.3, y - 0.82], [x + 0.3, y - 0.82], [x + 0.42, y - 0.4], [x + 0.32, y],
+    ], 1), 0.07);
+    p.add(5, T.BARK_D, chaikin([[x + 0.04, y], [x + 0.1, y - 0.78], [x + 0.38, y - 0.4], [x + 0.3, y]], 1));
+    line(p, 6, T.INK, [[x - 0.36, y - 0.28], [x + 0.36, y - 0.28]], 0.04, 0.025);
+    line(p, 6, T.INK, [[x - 0.34, y - 0.58], [x + 0.34, y - 0.58]], 0.035, 0.02);
+  };
+  barrel(-1.7, -0.35);
+  barrel(-0.7, -0.32);
+  shape(p, 4, T.THATCH_D, chaikin([[0.15, -0.35], [0.05, -0.95], [0.45, -1.2], [1.15, -1.15], [1.4, -0.7], [1.25, -0.32]], 1), 0.07);
+  line(p, 5, T.BARK, [[0.35, -0.85], [1.15, -0.8]], 0.04, 0.025);
+  shape(p, 4, T.THATCH, chaikin([[1.45, -0.32], [1.4, -0.85], [1.85, -1.05], [2.35, -0.85], [2.3, -0.3]], 1), 0.07);
+  line(p, 7, T.BARK, [[0.15, -0.7], [0.2, -2.85]], 0.1, 0.05);
+  line(p, 7, T.BARK_D, [[-0.85, -2.55], [1.25, -2.55]], 0.07, 0.04);
+  shape(p, 8, T.WHITE_D, [[-0.8, -2.5], [1.2, -2.5], [1.15, -1.35], [-0.75, -1.35]], 0.08);
+  p.add(9, T.FOAM, oval(0, 0.38, 1.8, 0.1, 7));
 }
 
 // Riesiges Drachengerippe im See: Schädel, Wirbel, Rippen, Flügelknochen.
@@ -778,7 +844,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Karren; Eisenberge: Der Herr der Ringe, Anhang A", draw: ironCart,
   },
   {
-    id: "rhovanion-schwanenschiff", x: 3864, y: 1388, stage: 2, scale: 1.01, up: 5.6, down: 1.4, half: 8.6, on: "water", days: [145, 148],
+    id: "rhovanion-schwanenschiff", x: 3864, y: 1388, stage: 2, scale: 1.01, up: 5.2, down: 1.2, half: 6.2, on: "water", days: [145, 148],
     name_de: "Schwanenschiff", name_en: "Swan ship",
     text_de: "Zum Abschied kommt ein Schiff mit Schwanenhals den Fluss herab. Celeborn und Galadriel bringen den Gefährten Geschenke.",
     text_en: "At the farewell a ship with a swan neck comes down the river. Celeborn and Galadriel bring gifts to the Company.",
@@ -792,7 +858,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: ropeSpan,
   },
   {
-    id: "rhovanion-elbenboote", x: 3884, y: 1396, stage: 3, scale: 1.15, up: 3.6, down: 1.6, half: 8.4, on: "water", days: [145, 147],
+    id: "rhovanion-elbenboote", x: 3910, y: 1398, stage: 3, scale: 1.05, up: 3.2, down: 2.0, half: 4.6, on: "water", days: [145, 147],
     name_de: "Graue Elbenboote", name_en: "Grey Elven boats",
     text_de: "Am Anleger liegen drei schmale graue Boote. In ihnen fahren die Gefährten den Anduin hinab.",
     text_en: "Three narrow grey boats lie at the landing. In them the Company travels down the Anduin.",
