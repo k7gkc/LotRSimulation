@@ -9,42 +9,40 @@ import { ravenhill } from "../../hires_small.js";
 
 function lothlorien(p) {
   tufts(p, 0, 2, 20, 6.6);
-    const tree = (x, y, h, w, flet) => {
-    p.group(); p.add(0, T.SHADOW, oval(x + 1, y, w * 0.4, 0.8));
-    const tr = [[x - 1.7, y + 0.3], [x - 0.75, y - 2], [x - 0.55, y - h * 0.84], [x + 0.55, y - h * 0.84], [x + 0.75, y - 2], [x + 1.7, y + 0.3], [x, y - 0.4]];
-    shape(p, 0, T.MALL_BARK, tr); p.add(2, T.STONE, [[x + 0.15, y - 0.4], [x + 0.15, y - h * 0.84], [x + 0.55, y - h * 0.84], [x + 0.75, y - 2], [x + 1.7, y + 0.3]]);
-    for (const s of [-1, 1]) { line(p, 0, T.INK, [[x, y - h * 0.5], [x + s * w * 0.3, y - h * 0.72]], 0.8, 0.5); line(p, 1, T.MALL_BARK, [[x, y - h * 0.5], [x + s * w * 0.3, y - h * 0.72]], 0.5, 0.25); }
+  const tree = (x, y, h, w, decks) => {
+    p.group(); p.add(0, T.SHADOW, oval(x + 1, y, w * 0.35, 0.7));
+    const tr = [[x - 1.5, y + 0.3], [x - 0.7, y - 2.2], [x - 0.5, y - h * 0.86], [x + 0.5, y - h * 0.86], [x + 0.7, y - 2.2], [x + 1.5, y + 0.3], [x, y - 0.35]];
+    shape(p, 0, T.MALL_BARK, tr); p.add(2, T.STONE, [[x + 0.12, y - 0.35], [x + 0.12, y - h * 0.86], [x + 0.5, y - h * 0.86], [x + 0.7, y - 2.2], [x + 1.5, y + 0.3]]);
+    for (const s of [-1, 1]) { line(p, 0, T.INK, [[x, y - h * 0.48], [x + s * w * 0.28, y - h * 0.7]], 0.7, 0.4); line(p, 1, T.MALL_BARK, [[x, y - h * 0.48], [x + s * w * 0.28, y - h * 0.7]], 0.42, 0.2); }
     p.group();
     const bl = [];
-    for (let i = 0; i < 11; i++) bl.push([x + (p.rng() - 0.5) * w * 0.85, y - h * (0.72 + p.rng() * 0.26), w * (0.17 + p.rng() * 0.08)]);
+    for (let i = 0; i < 12; i++) bl.push([x + (p.rng() - 0.5) * w * 0.9, y - h * (0.7 + p.rng() * 0.28), w * (0.16 + p.rng() * 0.08)]);
     bl.sort((a, b) => a[1] - b[1]);
-    const rings = bl.map(([bx, by, r]) => chaikin(blob(bx, by, r, r * 0.72, 10, p.rng, 0.14), 1));
-    rings.forEach((r) => p.add(0, T.INK, offset(r, 0.25)));
+    const rings = bl.map(([bx, by, r]) => chaikin(blob(bx, by, r, r * 0.7, 10, p.rng, 0.14), 1));
+    rings.forEach((r) => p.add(0, T.INK, offset(r, 0.22)));
     rings.forEach((r) => p.add(1, T.MALL_M, r));
-    bl.forEach(([bx, by, r]) => { p.add(2, T.GOLD_D, chaikin(blob(bx + r * 0.25, by + r * 0.35, r * 0.6, r * 0.25, 9, p.rng, 0.15), 1)); p.add(3, T.MALL_L, chaikin(blob(bx - r * 0.22, by - r * 0.24, r * 0.52, r * 0.26, 9, p.rng, 0.18), 1)); });
-    for (let i = 0; i < 26; i++) { const lx = x + (p.rng() - 0.5) * w, ly = y - h * (0.62 + p.rng() * 0.4); p.add(4, i % 2 ? T.MALL_L : T.GOLD_D, [[lx, ly - 0.24], [lx + 0.16, ly], [lx, ly + 0.24], [lx - 0.16, ly]]); }
-    if (flet) {
-      for (const [f, fw] of flet) {
+    bl.forEach(([bx, by, r]) => { p.add(2, T.GOLD_D, chaikin(blob(bx + r * 0.22, by + r * 0.32, r * 0.55, r * 0.22, 9, p.rng, 0.15), 1)); p.add(3, T.MALL_L, chaikin(blob(bx - r * 0.2, by - r * 0.22, r * 0.48, r * 0.24, 9, p.rng, 0.18), 1)); });
+    if (decks) {
+      for (const [f, fw] of decks) {
         const fy = y - h * f;
         p.group();
-        shape(p, 0, T.WHITE_D, chaikin([[x - fw, fy], [x + fw, fy], [x + fw * 0.8, fy + 0.7], [x - fw * 0.8, fy + 0.7]], 1), 0.2);
-        for (let i = 0; i <= 6; i++) p.add(2, T.WHITE, rect(x - fw + (i / 6) * fw * 2 - 0.07, fy - 0.8, x - fw + (i / 6) * fw * 2 + 0.07, fy));
-        p.add(2, T.WHITE, rect(x - fw, fy - 0.9, x + fw, fy - 0.75));
-        house(p, x, fy, fw * 1.05, 1.7, MAT.white, ROOF.blue, { gable: true, rh: 1.4, win: 0, door: 0 });
-        p.group(); for (const s of [-1, 1]) { p.add(0, T.GLOW, oval(x + s * fw * 0.8, fy + 1.5, 0.6, 0.6, 12)); p.add(1, T.WINDOW, oval(x + s * fw * 0.8, fy + 1.5, 0.24, 0.3, 9)); }
+        shape(p, 0, T.WHITE_D, chaikin([[x - fw, fy], [x + fw, fy], [x + fw * 0.85, fy + 0.55], [x - fw * 0.85, fy + 0.55]], 1), 0.14);
+        p.add(2, T.WHITE, rect(x - fw, fy - 0.18, x + fw, fy));
+        shape(p, 3, T.WHITE, [[x - fw * 0.7, fy], [x - fw * 0.55, fy - 1.5], [x + fw * 0.55, fy - 1.5], [x + fw * 0.7, fy]], 0.1);
+        p.add(4, T.WHITE_D, [[x + 0.1, fy], [x + 0.15, fy - 1.5], [x + fw * 0.55, fy - 1.5], [x + fw * 0.7, fy]]);
+        p.add(5, T.GLOW, oval(x + fw * 0.75, fy + 0.7, 0.35, 0.35, 8));
       }
+      p.group();
+      for (let i = 0; i < 10; i++) { const yy = y - 1.1 - (i * h * decks[0][0]) / 11; line(p, 0, T.WHITE, [[x - 0.85, yy], [x + 0.85, yy - 0.75]], 0.18); }
     }
-    // Wendeltreppe
-    if (flet) { p.group(); for (let i = 0; i < 9; i++) { const yy = y - 1 - (i * h * flet[0][0]) / 10; line(p, 0, T.WHITE, [[x - 0.95, yy], [x + 0.95, yy - 0.9]], 0.24); } }
   };
-  tree(-12.6, -3, 17, 10); tree(12.4, -3, 18, 10.6);
-  tree(-6.4, -0.6, 21, 11, [[0.42, 2.6]]); tree(8, 0, 19, 10.6, [[0.45, 2.5]]);
-  tree(0.6, 1.4, 27, 14, [[0.3, 2.8], [0.52, 3.6]]);
-  // Galadriels Spiegel
+  tree(-12.8, -3.2, 20, 10.4); tree(12.6, -3.0, 21, 11);
+  tree(-6.2, -0.4, 24, 11.2, [[0.38, 2.8]]); tree(8.2, 0.2, 22, 10.8, [[0.4, 2.6]]);
+  tree(0.4, 1.6, 30, 14.2, [[0.28, 3.0], [0.5, 3.8]]);
   p.group();
   shape(p, 0, T.STONE, [[-7.6, 6.4], [-7.2, 4.4], [-5.2, 4.4], [-4.8, 6.4]]); p.add(2, T.ROCK_D, [[-6, 6.4], [-6, 4.4], [-5.2, 4.4], [-4.8, 6.4]]);
   p.group(); p.add(0, T.INK, oval(-6.2, 4.2, 2.4, 0.85)); p.add(1, T.STONE_L, oval(-6.2, 4.2, 2.15, 0.68)); p.add(2, T.WATER, oval(-6.2, 4.2, 1.7, 0.46)); p.add(3, T.FOAM, oval(-6.6, 4.1, 0.7, 0.13));
-  p.group(); for (let i = 0; i < 26; i++) { const x = -17 + p.rng() * 34, y = 2.6 + p.rng() * 4.6; p.add(0, i % 2 ? T.WHITE : T.GOLD, oval(x, y, 0.2, 0.17, 5)); }
+  p.group(); for (let i = 0; i < 18; i++) { const x = -16 + p.rng() * 32, y = 2.8 + p.rng() * 4.2; p.add(0, i % 2 ? T.WHITE : T.GOLD_D, oval(x, y, 0.16, 0.14, 5)); }
 }
 
 function dolGuldur(p) {
@@ -107,17 +105,34 @@ function star(x, y, r, n = 5) {
   return Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * TAU - Math.PI / 2, q = i % 2 ? r * 0.42 : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; });
 }
 
-function dale(p) { // steht direkt im Gelände: kein Hügel, kein geschlossener Mauerring
-  tower(p, 0, -6, 3, 9.4, MAT.sand, { roof: ROOF.red, roofH: 4.4, lit: true, flag: T.GOLD });
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 5 + r; i++) { const x = (i - (4 + r) / 2) * 3.9 + (p.rng() - 0.5) * 0.8; if (r === 0 && Math.abs(x) < 1.6) continue; house(p, x, -5 + r * 2.6, 3.4, 2.4 + p.rng() * 0.6, p.rng() < 0.6 ? MAT.sand : MAT.white, p.rng() < 0.7 ? ROOF.red : ROOF.blue, { rh: 2, win: 2, gable: p.rng() < 0.45, chimney: p.rng() < 0.25 ? "smoke" : false, door: p.rng() - 0.5 }); }
-  for (const s of [-1, 1]) { // Stadtmauer nur nach vorn, in geraden Stücken
-    p.group(); shape(p, 0, MAT.sand.l, [[s * 2, 2], [s * 11.5, 0.4], [s * 11.5, 3.4], [s * 2, 5]]); p.add(2, MAT.sand.d, [[s * 2, 4.3], [s * 11.5, 2.7], [s * 11.5, 3.4], [s * 2, 5]]);
-    for (let i = 0; i < 7; i++) { const x = s * (3 + i * 1.3), y = 2 - (Math.abs(x) - 2) * 0.168; shape(p, 3, MAT.sand.l, rect(x - 0.35, y - 0.6, x + 0.35, y + 0.1), 0.12); }
-    tower(p, s * 12, 3.6, 2.3, 5, MAT.sand, { roof: ROOF.red, roofH: 2.4 });
+function dale(p) { // Steinstadt am Fluss, dunkle Schieferdächer, Kai nach vorn
+  const stoneHouse = (x, y, w, h) => {
+    p.group();
+    shape(p, 0, T.STONE, [[x - w / 2, y], [x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y]], 0.12);
+    p.add(2, T.ROCK_D, [[x + w * 0.12, y], [x + w * 0.16, y - h], [x + w / 2, y - h], [x + w / 2, y]]);
+    shape(p, 3, T.TOWER_D, [[x - w / 2 - 0.25, y - h + 0.1], [x, y - h - 1.5], [x + w / 2 + 0.25, y - h + 0.1]], 0.1);
+    p.add(4, T.INK, [[x - 0.28, y], [x - 0.28, y - 1.15], [x + 0.28, y - 1.15], [x + 0.28, y]]);
+    p.add(5, T.WINDOW, rect(x - w * 0.28, y - h * 0.62, x - w * 0.12, y - h * 0.38));
+  };
+  shape(p, 0, T.STONE, [[-2.2, -5.4], [-2.2, -11.2], [2.2, -11.2], [2.2, -5.4]], 0.14);
+  shape(p, 2, T.TOWER_D, [[-2.6, -11.0], [0, -13.4], [2.6, -11.0]], 0.12);
+  p.add(3, T.WINDOW, rect(-0.4, -9.4, 0.4, -8.2));
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 4 + r; i++) {
+    const x = (i - (3 + r) / 2) * 4.1 + (p.rng() - 0.5) * 0.5;
+    if (r === 0 && Math.abs(x) < 2.2) continue;
+    stoneHouse(x, -4.4 + r * 2.4, 3.6, 2.1 + p.rng() * 0.4);
   }
-  tufts(p, 0, 5.4, 15, 9);
-  for (const s of [-1, 1]) tower(p, s * 2.2, 5.2, 2.2, 5, MAT.sand, { roof: ROOF.red, roofH: 2.6 }); p.group(); opening(p, 0, 0, 5, 2, 2.7, T.BARK_D, false, T.SAND_D);
-  p.group(); for (let i = 0; i < 9; i++) { const x = -8 + i * 2; line(p, 0, T.INK, [[x, -0.4], [x, 0.1]], 0.05); p.add(1, [T.ROOF_R, T.GOLD, T.ROOF_B][i % 3], [[x - 0.3, -0.4], [x + 0.3, -0.4], [x, 0.3]]); }
+  for (const s of [-1, 1]) {
+    p.group(); shape(p, 0, T.STONE_L, [[s * 2.2, 2.2], [s * 11.2, 0.6], [s * 11.2, 3.2], [s * 2.2, 4.8]]);
+    p.add(2, T.ROCK_D, [[s * 2.2, 4.1], [s * 11.2, 2.5], [s * 11.2, 3.2], [s * 2.2, 4.8]]);
+    tower(p, s * 11.6, 3.4, 2.1, 4.8, MAT.stone, { roof: ROOF.dark, roofH: 2.1 });
+  }
+  tufts(p, 0, 5.6, 15, 8.5);
+  for (const s of [-1, 1]) tower(p, s * 2.1, 5.0, 2.0, 4.8, MAT.stone, { roof: ROOF.dark, roofH: 2.2 });
+  p.group(); opening(p, 0, 0, 4.8, 1.9, 2.5, T.BARK_D, false, T.STONE_L);
+  p.group();
+  shape(p, 0, T.STONE, [[-9.5, 6.2], [9.5, 6.2], [8.6, 7.4], [-8.6, 7.4]], 0.12);
+  for (let x = -8; x <= 8; x += 2.2) p.add(2, T.FOAM, oval(x, 7.6, 0.7, 0.16, 6));
 }
 
 /** Pfahlstadt im Langen See: kein eigenes Wasser, die Pfähle stehen im See der Karte, ein Steg führt ans Westufer. */
@@ -184,15 +199,35 @@ function withy(p, x, y) {
   line(p, 6, T.BARK_L, [[x - 0.26, y - 0.55], [x + 0.32, y - 0.7]], 0.07, 0.04);
 }
 
-// Nordmenschen am Anduin: Hofgruppe, Bohlenbau, Grasdach, schlichtes Giebelkreuz.
+// Nordmenschen am Anduin: vier Anlagen, Bohlenbau, Grasdach, schlichtes Giebelkreuz.
 function villageNorth(p) {
   tufts(p, 0, 1.8, 15.2, 5.6);
-  const houses = [
-    { x: -7.6 + (p.rng() - 0.5) * 0.8, y: -2.0 + (p.rng() - 0.5) * 0.5, long: true, w: 9.0 + p.rng() * 0.8 },
-    { x: 7.0 + (p.rng() - 0.5) * 0.8, y: -1.0 + (p.rng() - 0.5) * 0.5, long: p.rng() < 0.5, w: 7.0 + p.rng() },
-    { x: -1.0 + (p.rng() - 0.5) * 0.7, y: 2.8 + (p.rng() - 0.5) * 0.4, long: true, w: 8.2 + p.rng() * 0.7 },
+  const plan = Math.floor(p.rng() * 4);
+  const layouts = [
+    [
+      { x: -7.8, y: -2.4, long: true, w: 10.0 },
+      { x: 7.2, y: 1.4, long: false, w: 5.4 },
+      { x: -1.2, y: 3.2, long: true, w: 7.2 },
+    ],
+    [
+      { x: -6.8, y: -0.2, long: false, w: 6.2 },
+      { x: 0.2, y: -2.6, long: false, w: 6.6 },
+      { x: 7.0, y: -0.4, long: false, w: 6.0 },
+      { x: -0.4, y: 3.0, long: true, w: 8.4 },
+    ],
+    [
+      { x: -8.4, y: -1.6, long: true, w: 7.6 },
+      { x: 0.4, y: -1.8, long: true, w: 7.4 },
+      { x: 8.2, y: -1.2, long: true, w: 6.8 },
+    ],
+    [
+      { x: -7.0, y: -2.6, long: false, w: 5.6 },
+      { x: 6.6, y: -2.2, long: false, w: 5.8 },
+      { x: -6.4, y: 2.8, long: true, w: 7.0 },
+      { x: 5.8, y: 3.0, long: true, w: 6.6 },
+    ],
   ];
-  if (p.rng() < 0.55) houses.push({ x: 8.8 + (p.rng() - 0.5) * 0.5, y: 3.1, long: false, w: 5.2 + p.rng() * 0.6 });
+  const houses = layouts[plan].map((h) => ({ ...h, x: h.x + (p.rng() - 0.5) * 0.4, y: h.y + (p.rng() - 0.5) * 0.25 }));
   houses.sort((a, b) => a.y - b.y);
   for (const h of houses) {
     const wallH = 2.3 + p.rng() * 0.35, rh = 2.6 + p.rng() * 0.45;
@@ -227,24 +262,46 @@ function villageNorth(p) {
   path(p, [[-1.4, 1.2], [0.6, 3.4], [-0.8, 5.6], [1.8, 7.2]], 0.7, 1.15);
 }
 
-// Eisenberge: kantige Steinhäuser, Stufen, wenig Schmuck.
+// Eisenberge: vier Anlagen, behauene Tore, Stufen, Schornsteine.
 function villageDwarf(p) {
   tufts(p, 0, 1.4, 13.5, 4.2);
-  const halls = [
-    { x: -6.8 + (p.rng() - 0.5) * 1.4, y: -1.6 + (p.rng() - 0.5) * 0.6, w: 8.4 + p.rng() * 1.2, h: 4.0 + p.rng() * 0.6, peak: p.rng() < 0.5 },
-    { x: 6.2 + (p.rng() - 0.5) * 1.4, y: 0.2 + (p.rng() - 0.5) * 0.6, w: 7.2 + p.rng() * 1.1, h: 3.4 + p.rng() * 0.5, peak: p.rng() < 0.55 },
-    { x: -0.4 + (p.rng() - 0.5) * 1.2, y: 3.4 + (p.rng() - 0.5) * 0.4, w: 6.4 + p.rng(), h: 3.0 + p.rng() * 0.5, peak: p.rng() < 0.4 },
+  const plan = Math.floor(p.rng() * 4);
+  const layouts = [
+    [
+      { x: -7.2, y: -1.8, w: 9.2, h: 4.4, peak: true },
+      { x: 6.8, y: 1.6, w: 6.4, h: 3.2, peak: false },
+    ],
+    [
+      { x: -5.8, y: -0.4, w: 6.6, h: 3.4, peak: false },
+      { x: 0.4, y: -2.4, w: 7.2, h: 3.8, peak: true },
+      { x: 6.6, y: -0.2, w: 6.2, h: 3.3, peak: false },
+      { x: 0.2, y: 3.2, w: 5.8, h: 2.8, peak: true },
+    ],
+    [
+      { x: -8.0, y: 0.6, w: 7.0, h: 3.6, peak: true },
+      { x: 1.0, y: -2.2, w: 9.4, h: 4.4, peak: false },
+      { x: 8.0, y: 2.4, w: 5.2, h: 2.6, peak: true },
+    ],
+    [
+      { x: -6.4, y: -2.4, w: 6.4, h: 3.5, peak: false },
+      { x: 6.2, y: -2.0, w: 6.6, h: 3.6, peak: true },
+      { x: -7.0, y: 2.8, w: 5.6, h: 2.8, peak: true },
+      { x: 5.4, y: 3.0, w: 7.4, h: 3.2, peak: false },
+    ],
   ];
-  if (p.rng() < 0.5) halls.push({ x: 9.4, y: 3.6, w: 4.6 + p.rng() * 0.6, h: 2.6, peak: false });
+  const halls = layouts[plan].map((h) => ({ ...h, x: h.x + (p.rng() - 0.5) * 0.35, y: h.y + (p.rng() - 0.5) * 0.2 }));
   halls.sort((a, b) => a.y - b.y);
   for (const h of halls) {
     p.group();
-    shape(p, 0, T.STONE, [[h.x - h.w / 2, h.y], [h.x - h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y]], 0.16);
+    shape(p, 0, T.STONE, [[h.x - h.w / 2, h.y], [h.x - h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y]], 0.14);
     p.add(2, T.ROCK_D, [[h.x + h.w * 0.12, h.y], [h.x + h.w * 0.16, h.y - h.h], [h.x + h.w / 2, h.y - h.h], [h.x + h.w / 2, h.y]]);
-    if (h.peak) shape(p, 3, T.STONE_L, [[h.x - h.w / 2 - 0.3, h.y - h.h], [h.x, h.y - h.h - 1.7], [h.x + h.w / 2 + 0.3, h.y - h.h]], 0.12);
-    else shape(p, 3, T.STONE_L, [[h.x - h.w / 2 - 0.2, h.y - h.h], [h.x - h.w / 2 + 0.4, h.y - h.h - 0.7], [h.x + h.w / 2 - 0.2, h.y - h.h - 0.55], [h.x + h.w / 2 + 0.25, h.y - h.h]], 0.12);
-    p.add(4, T.INK, [[h.x - 0.45, h.y], [h.x - 0.45, h.y - 1.5], [h.x + 0.4, h.y - 1.5], [h.x + 0.4, h.y]]);
-    for (let i = 0; i < 3; i++) shape(p, 5, i % 2 ? T.STONE : T.STONE_L, rect(h.x - 1.3, h.y + 0.15 + i * 0.35, h.x + 1.3, h.y + 0.45 + i * 0.35), 0.06);
+    if (h.peak) shape(p, 3, T.STONE_L, [[h.x - h.w / 2 - 0.3, h.y - h.h], [h.x, h.y - h.h - 1.6], [h.x + h.w / 2 + 0.3, h.y - h.h]], 0.1);
+    else shape(p, 3, T.STONE_L, [[h.x - h.w / 2 - 0.2, h.y - h.h], [h.x - h.w / 2 + 0.4, h.y - h.h - 0.65], [h.x + h.w / 2 - 0.2, h.y - h.h - 0.5], [h.x + h.w / 2 + 0.25, h.y - h.h]], 0.1);
+    shape(p, 4, T.STONE_L, [[h.x - 0.85, h.y], [h.x - 0.7, h.y - 1.7], [h.x + 0.7, h.y - 1.7], [h.x + 0.85, h.y]], 0.08);
+    p.add(5, T.INK, [[h.x - 0.4, h.y], [h.x - 0.4, h.y - 1.35], [h.x + 0.4, h.y - 1.35], [h.x + 0.4, h.y]]);
+    shape(p, 5, T.ROCK_D, rect(h.x + h.w * 0.22, h.y - h.h - 1.5, h.x + h.w * 0.22 + 0.55, h.y - h.h + 0.1), 0.08);
+    if (p.rng() < 0.7) p.add(6, T.SMOKE, oval(h.x + h.w * 0.28, h.y - h.h - 2.0, 0.55, 0.35, 7));
+    for (let i = 0; i < 3; i++) shape(p, 6, i % 2 ? T.STONE : T.STONE_L, rect(h.x - 1.25, h.y + 0.12 + i * 0.32, h.x + 1.25, h.y + 0.4 + i * 0.32), 0.05);
   }
   withy(p, -11.2, 3.8); withy(p, 11.0, 4.2);
   path(p, [[-0.4, 1.4], [0.8, 3.6], [-0.2, 5.8]], 0.7, 1.1);

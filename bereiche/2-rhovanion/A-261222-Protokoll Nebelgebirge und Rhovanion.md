@@ -1,6 +1,6 @@
 # Protokoll Bereich 2: Nebelgebirge und Rhovanion
 
-Zwischenstand: Stilrunde nach Probe 2. Westtor-Bruch wieder nur an seinen Tagen, Schneewall versetzt. Schaukasten 0 Fehler. Offen bleiben Elbenboote 44 % und weiße Steine 57 %.
+Zwischenstand: Nachzeichnung nach 48fe1b8. Boote, Tiere, Szenen, Streu, Dörfer, Thal und Caras Galadhon neu. Schaukasten 0 Fehler. Offen: Elbenboote 45 %, weiße Steine 57 %, Dörfer bei 6× noch ähnlich.
 
 ## Wer
 
@@ -10,6 +10,7 @@ Zwischenstand: Stilrunde nach Probe 2. Westtor-Bruch wieder nur an seinen Tagen,
 | Grok 4.7 · high (vom Nutzer angegeben) · Grok Build | 22.12.2026, 22:33 | 22.12.2026, 22:44 | Nachbesserung, Weiterbau, Ortszeichnungen |
 | Grok 4.7 · Grok Build | 22.12.2026, 22:51 | 22.12.2026, 23:39 | Korrekturrunde, Sichtprüfung, Protokoll |
 | Grok 4.7 · Grok Build | 22.12.2026, 23:54 | 23.12.2026, 01:13 | Stilrunde, Probe 2, Korrektur, Rest der Stilrunde |
+| Grok 4.7 · Grok Build | 23.12.2026, 10:02 | 23.12.2026, 10:25 | Nachzeichnung: Boote, Tiere, Szenen, Dörfer, Thal, Caras Galadhon |
 
 ## Plan
 
@@ -355,12 +356,26 @@ Die vier Punkte der Rückmeldung und der Rest der Stilrunde waren schon gezeichn
 - Geprüft: Schaukasten 0 Fehler, 4 Hinweise. Davon 0 % bei den Klickflächen unter Carrock und Hallen. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Hof mit Pony und Bienenkörben sowie Schneewall in Papier, Farbe und Nacht. Westtor im Sommer und am 22. Januar. Boote und Schwanenschiff am Tag 146. Konsole nicht gesondert ausgelesen.
 - Offen: Elbenboote und weiße Steine unter 60 %. Nicht jede Zeichnung der Stilrunde in allen drei Stilen erneut angesehen.
 
+### Nachzeichnung, Start 23.12.2026, 10:02
+
+Rückmeldung: Viele Motive sind noch Symbole aus wenigen Flächen. Reihenfolge: zuerst Boote und Tiere, groß im Schaukasten, dann der Rest. Lieber wenige gut als alle halb. Freigegeben bleiben Dorf, Bienenkörbe, Steinriesen, Westtor, Carrock und Pony.
+
+- Boote: gemeinsamer Rumpf mit gebogenem Rand, Bug, Heck, Planken und dunkler Innenseite. Schwanenschiff mit Hals und Segel. Elbenboote schlank und grau. Lastkahn breit, mit Kisten. Waldboot dunkel. Im Schaukasten ohne Text als Boote lesbar. Erste Fassung war zu flach und wurde nachgezogen.
+- Tiere: Rabe und Drossel mit Kopf, Brust, Flügel, Schwanz und Beinen, ohne Auge. Hirsch mit schlankerem Hals und dünneren Beinen. Bei 10× in Papier, Farbe und Nacht als helles Tier im Wald zu sehen.
+- Fässer mit Dauben und Reifen, Kette mit Gliedern, Drachenknochen als Gerippe mit Schädel und Rippen. Spielzeugstand ohne gestreiftes Dach.
+- Cerin Amroth als Hügel mit Baumringen und hohem Flett. Ausfall mit gehenden Gestalten. Elbenfeuer mit sitzenden Figuren.
+- Klee als niedrige Blattgruppen. Elanor und Treibholz im Schaukasten nicht mehr abgeschnitten.
+- `village_north` und `village_dwarf`: je vier Anlagen. Zwergendorf mit behauenem Tor, Stufen und Schornstein. Bei 6× im Osten wirken die Gruppen trotzdem noch ähnlich, weil die Häuser klein bleiben.
+- Thal als Steinstadt mit dunklen Dächern am Fluss. Caras Galadhon mit hohen Mallorn und Plattformen, ohne Vogelhaus-Häuschen. Bei 10× in Papier, Farbe und Nacht angesehen.
+- Geprüft: Schaukasten 0 Fehler, 4 Hinweise. Davon 0 % bei den Klickflächen unter Carrock und Hallen. Elbenboote 45 %, weiße Steine 57 %. `tools/bereiche.py pruefen rhovanion` 0 Probleme. `tools/pruefen.py` 5/5. Schaukasten groß für Boote, Tiere, Szenen, Streu, Dörfer und Orte. Karte bei 10× für Hirsch, Waldfluss, Boote am Tag 146, Caras Galadhon und Thal. Hirsch und Thal auch in Papier und Nacht. Konsole nicht gesondert ausgelesen.
+- Nicht in allen drei Stilen auf der Karte angesehen: Lastkahn, Knochen, Fässer, Kette, Spielzeug, Ausfall, Cerin Amroth, Elbenfeuer, Zwergendörfer.
+
 ## Eigene Handschrift
 
 Die Zeichnung hält sich an den Hof der Nordmenschen: wenige Dinge, Abstand, Gebrauchsspuren. Leitmotiv sind drei kurze Flechtstriche an Pfosten, Zäunen und Standbrettern. Tiere und Leute kommen ohne Gesicht und ohne Punktauge aus; der Umriss soll die Arbeit tun.
 
-Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Sie las sich als Figur und ging im Schnee unter. Ebenso die liegenden Bienenkörbe, die auf der Karte wie Fässer wirkten. Der Torbruch im Ort selbst wurde wieder verworfen, weil er sonst schon im Sommer zu sehen wäre.
+Verworfen wurde die erste Steinriesen-Fassung aus einzelnen Blöcken. Ebenso die flachen Sechseck-Boote und die Vögel als Klumpen mit Schnabel. Der Torbruch im Ort selbst bleibt verworfen, weil er sonst schon im Sommer zu sehen wäre.
 
-Ein anderes Modell hätte die Steinriesen vielleicht als ganze Gestalten mit Armen gezeichnet oder die Motive neben die Orte gestellt, statt sie in die Ortszeichnung zu legen. Hier liegen die Carrock-Stufen und das Kellertor im Ort, und die Entdeckung ist nur die Klickfläche. Der Westtor-Bruch bleibt eine Entdeckung, damit die Tage gelten.
+Ein anderes Modell hätte die Boote vielleicht als Seitenansicht mit Mast gezeichnet oder die Dörfer stärker durcheinandergewürfelt. Hier tragen die Boote eine sichtbare Innenseite, und die Dörfer wechseln zwischen vier festen Anlagen.
 
-Start: 22.12.2026, 23:54. Ende: 23.12.2026, 01:13.
+Start: 23.12.2026, 10:02. Ende: 23.12.2026, 10:25.

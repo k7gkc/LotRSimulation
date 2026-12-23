@@ -106,18 +106,18 @@ function spider(p) {
   for (const x of [-.8,.8]) p.add(9,T.GOLD,oval(x,-4.5,.4,.4));
 }
 
-// Marktstand in Thal: gestreiftes Dach, zwei kleine Boote, Kisten daneben.
+// Marktstand in Thal: schlichtes Schindeldach, zwei kleine Boote, Kisten daneben.
 function toys(p) {
   tufts(p, 0, 0.2, 5.4, 0.8);
-  for (const x of [-3.6, 3.6]) line(p, 0, T.BARK_D, [[x, 0.1], [x, -7.4]], 0.28, 0.16);
-  shape(p, 1, T.BARK, [[-4.4, -0.1], [-4.4, -2.5], [4.4, -2.5], [4.4, -0.1]], 0.16);
+  for (const x of [-3.6, 3.6]) line(p, 0, T.BARK_D, [[x, 0.1], [x, -6.6]], 0.22, 0.12);
+  shape(p, 1, T.BARK, [[-4.4, -0.1], [-4.4, -2.5], [4.4, -2.5], [4.4, -0.1]], 0.14);
   p.add(2, T.BARK_D, [[1.2, -0.1], [1.2, -2.5], [4.4, -2.5], [4.4, -0.1]]);
-  shape(p, 3, T.ROOF_R, [[-5.2, -6.6], [-3.6, -9.2], [3.6, -9.2], [5.2, -6.6]], 0.14);
-  for (const i of [-1, 0, 1]) p.add(5, T.WHITE_D, [[2.6 * i - 0.7, -6.6], [1.8 * i - 0.45, -9.2], [1.8 * i + 0.45, -9.2], [2.6 * i + 0.7, -6.6]]);
+  shape(p, 3, T.THATCH_D, [[-5.0, -6.2], [-3.4, -8.1], [3.4, -8.1], [5.0, -6.2]], 0.12);
+  p.add(4, T.THATCH, [[-4.4, -6.3], [-3.1, -7.8], [0.2, -7.8], [-0.6, -6.3]]);
   for (const x of [-1.7, 1.6]) {
-    shape(p, 6, T.BARK_L, [[x - 1.35, -2.55], [x + 1.35, -2.55], [x + 0.95, -3.15], [x - 0.95, -3.15]], 0.1);
-    line(p, 7, T.BARK_D, [[x - 0.2, -3.15], [x - 0.2, -5.3]], 0.12, 0.06);
-    shape(p, 8, T.WHITE, [[x - 0.1, -5.15], [x + 1.05, -3.4], [x - 0.1, -3.4]], 0.08);
+    shape(p, 6, T.BARK_L, [[x - 1.2, -2.55], [x + 1.2, -2.55], [x + 0.85, -3.05], [x - 0.85, -3.05]], 0.08);
+    line(p, 7, T.BARK_D, [[x - 0.15, -3.05], [x - 0.15, -4.7]], 0.1, 0.05);
+    shape(p, 8, T.WHITE_D, [[x - 0.05, -4.55], [x + 0.9, -3.2], [x - 0.05, -3.2]], 0.06);
   }
   shape(p, 2, T.BARK_D, rect(4.6, -1.5, 6.1, -0.1), 0.1);
   withy(p, -4.8, 0.15);
@@ -137,10 +137,10 @@ function durinsStone(p) {
 
 // Lockere Elanor-Sterne und Niphredil-Kelche auf kurzen Stielen.
 function elanor(p, v) {
-  const count = 4 + v % 3;
+  const count = 3 + v % 2;
   for (let i = 0; i < count; i++) {
-    const x = (i - (count - 1) / 2) * 1.7 + (p.rng() - 0.5) * 0.4;
-    const y = -1.1 - p.rng() * 0.8;
+    const x = (i - (count - 1) / 2) * 1.15 + (p.rng() - 0.5) * 0.25;
+    const y = -0.85 - p.rng() * 0.45;
     line(p, 0, T.LEAF_D, [[x, 0], [x + 0.1, y]], 0.12, 0.06);
     if ((v + i) % 3 === 0) {
       shape(p, 2, T.WHITE, [[x - 0.28, y + 0.1], [x - 0.12, y - 0.28], [x + 0.22, y - 0.22], [x + 0.26, y + 0.12], [x, y + 0.2]], 0.08);
@@ -197,25 +197,53 @@ function wolfTracks(p) {
   line(p, 3, T.STONE, [[2.2,-2.5],[4.6,-3.1]], 0.22, 0.08);
 }
 
-// Zwei Baumringe und ein heller Flett auf dem Hügel.
+// Hügel mit zwei Baumringen und einem hohen Flett.
 function cerinAmroth(p) {
-  tufts(p, 0, 0.6, 8, 1.6);
-  shape(p, 0, T.GRASS, [[-8,0.8],[-6,-2.4],[0,-3.4],[6.4,-2.2],[8,0.8]], 0.2);
-  for (const x of [-4.2, -1.4, 1.6, 4.4]) {
-    line(p, 2, T.MALL_BARK, [[x,0.2],[x,-5.4]], 0.7, 0.35);
-    shape(p, 3, T.MALL_M, oval(x, -6.4, 2.1, 1.5, 8), 0.18);
-    p.add(5, T.MALL_L, oval(x-0.4, -6.7, 0.9, 0.55, 7));
-  }
-  shape(p, 6, T.WHITE, [[-2.2,-8.2],[2.2,-8.2],[1.6,-7.3],[-1.6,-7.3]], 0.2);
+  tufts(p, 0, 0.7, 8.4, 1.7);
+  shape(p, 0, T.GRASS, chaikin([[-8.2, 0.9], [-6.4, -1.6], [-2.2, -3.2], [2.4, -3.4], [6.6, -1.8], [8.2, 0.9]], 1), 0.16);
+  p.add(1, T.GRASS_L, chaikin([[-4.2, -0.4], [-1.4, -2.2], [2.2, -2.0], [4.0, -0.2], [1.2, 0.4], [-2.4, 0.3]], 1));
+  const mallorn = (x, y, h) => {
+    line(p, 2, T.MALL_BARK, [[x, y], [x + 0.1, y - h]], 0.38, 0.18);
+    shape(p, 3, T.MALL_M, oval(x, y - h - 0.7, 1.55, 1.15, 8), 0.12);
+    p.add(4, T.MALL_L, oval(x - 0.35, y - h - 0.95, 0.7, 0.45, 7));
+  };
+  for (const [x, y, h] of [[-5.4, 0.2, 4.6], [-3.6, -1.6, 5.0], [-0.6, -2.4, 5.2], [2.6, -1.8, 4.8], [5.2, 0.1, 4.5], [3.4, 0.6, 4.2], [-2.8, 0.7, 4.3]]) mallorn(x, y, h);
+  for (const [x, y, h] of [[-2.2, -0.6, 6.4], [0.4, -1.0, 6.8], [2.0, -0.2, 6.2]]) mallorn(x, y, h);
+  shape(p, 6, T.WHITE_D, [[-1.5, -8.6], [1.7, -8.6], [1.3, -7.7], [-1.2, -7.7]], 0.12);
+  line(p, 7, T.WHITE, [[-1.3, -7.85], [1.4, -7.85]], 0.08, 0.05);
 }
 
-// Schwanenhals am Bug, schmales Boot auf dem Fluss.
+// Rumpf mit gebogenem Rand, Bug, Heck, Planken und sichtbarer Innenseite.
+function hull(p, x, y, len, beam, tone, dark, inner) {
+  const bow = x + len * 0.5, stern = x - len * 0.48;
+  shape(p, 0, tone, chaikin([
+    [stern, y - beam * 0.18], [stern + len * 0.1, y - beam * 0.72], [x - len * 0.08, y - beam * 0.95],
+    [x + len * 0.16, y - beam * 0.78], [bow, y - beam * 0.08], [bow - len * 0.05, y + beam * 0.28],
+    [x + len * 0.1, y + beam * 0.72], [x - len * 0.14, y + beam * 0.82], [stern + len * 0.08, y + beam * 0.52],
+    [stern, y + beam * 0.1],
+  ], 1), 0.12);
+  p.add(2, dark, chaikin([
+    [x + len * 0.02, y + beam * 0.08], [bow - len * 0.08, y + beam * 0.14],
+    [x + len * 0.08, y + beam * 0.64], [x - len * 0.1, y + beam * 0.7], [x - len * 0.04, y + beam * 0.22],
+  ], 1));
+  p.add(3, inner, chaikin([
+    [stern + len * 0.14, y - beam * 0.08], [x - len * 0.06, y - beam * 0.48], [x + len * 0.12, y - beam * 0.4],
+    [bow - len * 0.16, y - beam * 0.02], [x + len * 0.06, y + beam * 0.28], [x - len * 0.1, y + beam * 0.34],
+    [stern + len * 0.12, y + beam * 0.08],
+  ], 1));
+  for (const k of [-0.34, 0.02, 0.32]) {
+    line(p, 4, dark, [[stern + len * 0.16, y + beam * k], [bow - len * 0.18, y + beam * (k - 0.05)]], 0.06, 0.035);
+  }
+  p.add(5, T.FOAM, oval(x - len * 0.04, y + beam * 0.62, len * 0.28, beam * 0.08, 7));
+}
+
+// Schwanenhals am Bug, schmaler weißer Rumpf auf dem Fluss.
 function swanShip(p) {
-  shape(p, 0, T.WHITE_D, [[-7.2,0.3],[-5.6,-1.2],[4.2,-1.3],[6.2,0.1],[4.4,1.15],[-5.4,1.05]], 0.26);
-  shape(p, 2, T.WHITE, [[-1.2,-1.1],[-3.4,-3.6],[-0.4,-2.2],[2.6,-3.8],[1.2,-1.2]], 0.2);
-  line(p, 3, T.WHITE, [[5.4,-1.1],[6.2,-3.2],[7.6,-4.4],[8.4,-3.6]], 0.7, 0.28);
-  shape(p, 4, T.GOLD, [[8.1,-3.8],[9.2,-3.5],[8.2,-3.15]], 0.12);
-  line(p, 3, T.GOLD, [[-4.2,-1],[3.4,-1.05]], 0.2);
+  hull(p, -0.4, 0.15, 13.2, 1.85, T.WHITE_D, T.STONE, T.INK);
+  shape(p, 6, T.WHITE, chaikin([[-1.4, -0.55], [-3.2, -2.7], [-0.2, -1.7], [2.4, -2.9], [1.1, -0.55]], 1), 0.1);
+  line(p, 7, T.WHITE, [[5.6, -0.35], [6.3, -2.5], [7.5, -3.7], [8.3, -3.15]], 0.42, 0.18);
+  shape(p, 8, T.GOLD, [[8.15, -3.35], [9.05, -3.05], [8.2, -2.85]], 0.08);
+  line(p, 7, T.GOLD_D, [[-4.6, -0.35], [3.2, -0.42]], 0.1, 0.06);
 }
 
 // Gespanntes Seil mit einem hellen Knoten.
@@ -225,17 +253,13 @@ function ropeSpan(p) {
   p.add(2, T.WHITE, oval(0, -2.4, 0.45, 0.38, 8));
 }
 
-// Drei schmale graue Boote am Anleger, eins quer, ein Pfahl mit Tau.
+// Drei schlanke graue Boote am Anleger, ein Pfahl mit Tau.
 function greyBoats(p) {
-  const boat = (x, y, s, tilt) => {
-    shape(p, 0, T.WHITE_D, [[x - 2.3 * s, y], [x - 1.5 * s, y - 0.65 * s + tilt], [x + 1.6 * s, y - 0.55 * s], [x + 2.3 * s, y + 0.05], [x + 1.4 * s, y + 0.5 * s], [x - 1.4 * s, y + 0.45 * s]], 0.16);
-    line(p, 2, T.BARK, [[x - 0.7 * s, y - 0.1], [x + 0.8 * s, y - 0.05]], 0.12);
-  };
-  boat(-3.8, 0.35, 1, 0);
-  boat(0.2, -0.15, 1.05, 0.08);
-  boat(3.6, 0.55, 0.9, -0.05);
-  line(p, 3, T.BARK_D, [[-6.2, 0.8], [-6.0, -1.6]], 0.16, 0.1);
-  line(p, 4, T.BARK, [[-6.0, -1.2], [-4.6, 0.1]], 0.08, 0.04);
+  hull(p, -3.7, 0.4, 5.2, 1.05, T.WHITE_D, T.STONE, T.INK);
+  hull(p, 0.3, -0.15, 5.6, 1.12, T.STONE_L, T.STONE, T.ROCK_D);
+  hull(p, 4.0, 0.5, 4.6, 0.98, T.WHITE_D, T.STONE, T.INK);
+  line(p, 6, T.BARK_D, [[-6.6, 0.85], [-6.4, -1.55]], 0.14, 0.08);
+  line(p, 7, T.BARK, [[-6.4, -1.15], [-4.8, 0.15]], 0.07, 0.04);
 }
 
 // Winzige Klickfläche: das Motiv selbst steht in der Ortszeichnung.
@@ -336,40 +360,51 @@ function silkBundle(p) {
   line(p, 4, T.WHITE, [[-1.1,-3.6],[1.1,-2.6]], 0.18);
 }
 
-// Weißer Hirsch am Waldrand, Geweih im Schatten, Spuren im Moos.
+// Weißer Hirsch: schlanker Hals, dünne Beine, Geweih, Spuren im Moos.
 function whiteDeer(p) {
-  tufts(p, 0, 0.2, 5.4, 0.8, T.LEAF_D);
-  p.add(0, T.SHADOW, oval(0.2, 0.1, 3.4, 0.4, 10));
-  for (const [x, lean] of [[-1.7, -0.15], [-0.7, 0.05], [1.15, -0.05], [2.05, 0.12]]) {
-    shape(p, 1, T.WHITE_D, limb([[x, -2.35, 0.42], [x + lean, -1.15, 0.28], [x + lean * 0.4, 0, 0.32]]), 0.08);
-  }
-  shape(p, 2, T.WHITE, chaikin([
-    [-2.55, -2.15], [-1.7, -3.35], [0.4, -3.55], [1.85, -3.15], [2.35, -2.45],
-    [2.15, -1.55], [0.6, -1.35], [-1.5, -1.45], [-2.45, -1.85],
-  ], 1), 0.12);
-  shape(p, 3, T.WHITE, chaikin([[1.7, -3.05], [2.15, -4.15], [2.85, -4.55], [3.35, -4.15], [3.15, -3.45], [2.35, -2.85]], 1), 0.1);
-  line(p, 4, T.THATCH_D, [[2.85, -4.45], [2.35, -5.7], [1.55, -5.35]], 0.16, 0.06);
-  line(p, 4, T.THATCH_D, [[2.55, -5.15], [2.05, -5.85]], 0.1, 0.04);
-  line(p, 4, T.THATCH_D, [[3.15, -4.25], [3.75, -5.55], [4.45, -5.15]], 0.16, 0.06);
-  line(p, 4, T.THATCH_D, [[3.55, -5.05], [4.15, -5.7]], 0.1, 0.04);
-  p.add(1, T.LEAF_D, oval(-3.3, 0.35, 0.28, 0.16, 6));
-  p.add(1, T.LEAF_D, oval(-4.1, 0.55, 0.24, 0.14, 6));
+  tufts(p, 0, 0.2, 5.6, 0.8, T.LEAF_D);
+  p.add(0, T.SHADOW, oval(0.15, 0.08, 3.2, 0.32, 10));
+  const far = T.WHITE_D, coat = T.WHITE, ink = 0.08;
+  shape(p, 1, far, limb([[-1.85, -2.55, 0.28], [-2.05, -1.35, 0.18], [-1.9, -0.45, 0.14], [-1.75, 0, 0.2]]), ink);
+  shape(p, 1, far, limb([[1.35, -2.45, 0.26], [1.55, -1.25, 0.16], [1.4, -0.4, 0.13], [1.55, 0, 0.18]]), ink);
+  shape(p, 2, coat, limb([[-1.45, -2.65, 0.3], [-1.35, -1.4, 0.18], [-1.5, -0.5, 0.14], [-1.35, 0, 0.2]]), ink);
+  shape(p, 2, coat, limb([[1.05, -2.55, 0.28], [0.9, -1.3, 0.17], [1.05, -0.45, 0.13], [0.9, 0, 0.18]]), ink);
+  shape(p, 3, coat, chaikin([
+    [-2.45, -2.35], [-1.85, -3.45], [0.15, -3.65], [1.55, -3.25], [2.05, -2.55],
+    [1.75, -1.85], [0.35, -1.7], [-1.55, -1.8], [-2.35, -2.15],
+  ], 1), ink);
+  shape(p, 4, coat, chaikin([
+    [1.55, -3.15], [1.85, -4.35], [2.15, -5.15], [2.55, -5.35], [2.85, -4.95],
+    [2.55, -4.35], [2.25, -3.55], [1.85, -3.05],
+  ], 1), ink);
+  line(p, 5, T.THATCH_D, [[2.55, -5.25], [2.15, -6.35], [1.45, -6.05]], 0.1, 0.04);
+  line(p, 5, T.THATCH_D, [[2.25, -5.85], [1.85, -6.45]], 0.07, 0.03);
+  line(p, 5, T.THATCH_D, [[2.75, -5.15], [3.25, -6.25], [3.85, -5.9]], 0.1, 0.04);
+  line(p, 5, T.THATCH_D, [[3.15, -5.75], [3.55, -6.35]], 0.07, 0.03);
+  p.add(1, T.LEAF_D, oval(-3.15, 0.3, 0.22, 0.12, 6));
+  p.add(1, T.LEAF_D, oval(-3.85, 0.48, 0.18, 0.1, 6));
 }
 
-// Dunkles Boot am Ufer, ohne eigenen Teich.
+// Dunkles Boot am Waldfluss, ohne eigenen Teich.
 function elfBoat(p) {
-  shape(p, 0, T.BARK_D, [[-4.2,0.2],[-3.2,-0.8],[3.4,-0.7],[4.3,0.2],[3.1,0.9],[-3.2,0.85]], 0.24);
-  line(p, 2, T.BARK, [[-2.2,-0.2],[2.4,-0.15]], 0.18);
-  line(p, 3, T.THATCH, [[0.2,-0.7],[0.2,-2.6]], 0.2);
+  hull(p, 0, 0.15, 8.4, 1.45, T.BARK_D, T.INK, T.BARK);
+  line(p, 6, T.BARK_L, [[0.3, -0.35], [0.15, -2.35]], 0.12, 0.06);
 }
 
-// Kleine Feuer im Kreis, Funken darüber.
+// Feuer im Wald, sitzende Gestalten darum.
 function elfFires(p) {
-  for (const [x,y] of [[-3,0],[0,-0.6],[3.1,0.2],[-1.4,1.3],[1.8,1.2]]) {
-    p.add(0, T.GLOW, oval(x, y-0.4, 0.7, 0.45, 8));
-    shape(p, 1, T.LAVA, [[x-0.28,y],[x,y-1.15],[x+0.28,y]], 0.12);
-    p.add(3, T.LAVA_H, [[x-0.1,y-0.15],[x,y-0.7],[x+0.1,y-0.15]]);
-  }
+  const fire = (x, y) => {
+    p.add(0, T.GLOW, oval(x, y - 0.45, 0.85, 0.5, 8));
+    shape(p, 1, T.LAVA, [[x - 0.32, y], [x, y - 1.35], [x + 0.32, y]], 0.08);
+    p.add(2, T.LAVA_H, [[x - 0.12, y - 0.15], [x, y - 0.85], [x + 0.12, y - 0.15]]);
+  };
+  const sit = (x, y, face) => {
+    shape(p, 3, T.MIRK_D, [[x - 0.48, y], [x - 0.38, y - 1.15], [x + 0.42, y - 1.15], [x + 0.5, y]], 0.07);
+    shape(p, 4, T.BARK_D, oval(x + face * 0.06, y - 1.55, 0.28, 0.32, 7), 0.05);
+    line(p, 4, T.MIRK_D, [[x - 0.2, y - 0.2], [x - 0.75, y + 0.2]], 0.12, 0.06);
+  };
+  fire(-1.6, -0.2); fire(1.5, 0.15); fire(0.1, 1.15);
+  sit(-3.1, 0.15, 1); sit(-0.2, -1.35, 1); sit(2.9, -0.35, -1); sit(0.8, 2.05, -1);
 }
 
 // Steintor im Hang, davor ein Fass.
@@ -385,48 +420,56 @@ function cellarDoor(p) {
   line(p, 7, T.BARK_L, [[1.7,-0.75],[3.6,-0.75]], 0.14);
 }
 
-// Mehrere leere Fässer treiben am Ufer des Waldflusses.
+// Leere Fässer mit Dauben und Reifen, treibend auf dem Waldfluss.
 function floatingBarrel(p) {
   const barrel = (x, y, s, tone) => {
-    shape(p, 0, tone, oval(x, y, 1.7 * s, 0.85 * s, 12), 0.14);
-    line(p, 2, T.BARK_D, [[x - 1.15 * s, y], [x + 1.15 * s, y]], 0.12, 0.08);
-    line(p, 2, T.BARK_L, [[x - 0.9 * s, y - 0.35 * s], [x + 0.9 * s, y - 0.35 * s]], 0.08, 0.05);
-    p.add(3, T.FOAM, oval(x - 1.7 * s, y + 0.35 * s, 0.45 * s, 0.12 * s, 6));
+    shape(p, 0, tone, [
+      [x - 1.55 * s, y - 0.55 * s], [x - 1.15 * s, y - 0.85 * s], [x + 1.15 * s, y - 0.85 * s],
+      [x + 1.55 * s, y - 0.55 * s], [x + 1.55 * s, y + 0.15 * s], [x + 1.15 * s, y + 0.42 * s],
+      [x - 1.15 * s, y + 0.42 * s], [x - 1.55 * s, y + 0.15 * s],
+    ], 0.1);
+    p.add(1, T.BARK_L, oval(x - 1.35 * s, y - 0.2 * s, 0.28 * s, 0.48 * s, 8));
+    p.add(2, T.BARK_D, [[x + 0.2 * s, y - 0.8 * s], [x + 1.15 * s, y - 0.8 * s], [x + 1.5 * s, y - 0.5 * s], [x + 1.5 * s, y + 0.12 * s], [x + 1.1 * s, y + 0.38 * s], [x + 0.25 * s, y + 0.38 * s]]);
+    for (const dx of [-0.7, -0.25, 0.2, 0.65]) line(p, 3, T.BARK_D, [[x + dx * s, y - 0.78 * s], [x + dx * s, y + 0.32 * s]], 0.05, 0.03);
+    line(p, 4, T.ROCK_D, [[x - 1.35 * s, y - 0.42 * s], [x + 1.35 * s, y - 0.42 * s]], 0.08, 0.05);
+    line(p, 4, T.ROCK_D, [[x - 1.4 * s, y + 0.02 * s], [x + 1.4 * s, y + 0.02 * s]], 0.08, 0.05);
+    p.add(5, T.FOAM, oval(x - 1.5 * s, y + 0.32 * s, 0.32 * s, 0.1 * s, 6));
   };
-  barrel(-2.4, 0.15, 1, T.BARK);
-  barrel(0.6, -0.25, 1.1, T.BARK_D);
-  barrel(3.1, 0.2, 0.85, T.BARK);
+  barrel(-2.5, 0.2, 1, T.BARK);
+  barrel(0.5, -0.15, 1.08, T.BARK_D);
+  barrel(3.15, 0.25, 0.86, T.BARK);
 }
 
-// Dunkle Schar vor der Feste: Speere, ein zerfetztes Zeichen, Rauch über dem Hang.
+// Dunkle Schar vor der Feste: gehende Gestalten, Speere, zerfetztes Zeichen, Rauch.
 function dolSally(p) {
   tufts(p, 0, 0.3, 6.5, 0.7, T.LEAF_D);
-  const figure = (x, y, h, banner) => {
-    shape(p, 1, T.TOWER_D, [[x - 0.45, y], [x - 0.35, y - h * 0.55], [x + 0.4, y - h * 0.55], [x + 0.5, y]], 0.1);
-    shape(p, 2, T.INK, oval(x, y - h * 0.72, 0.32, 0.38, 8), 0.06);
-    line(p, 3, T.BARK_D, [[x + 0.35, y - 0.2], [x + 0.55, y - h - 0.4]], 0.12, 0.06);
-    if (banner) {
-      shape(p, 4, T.TOWER_M, [[x + 0.55, y - h - 0.3], [x + 2.1, y - h + 0.15], [x + 0.55, y - h + 0.55]], 0.08);
-    }
+  const figure = (x, y, h, stride, banner) => {
+    line(p, 1, T.TOWER_D, [[x - 0.15, y - h * 0.42], [x - 0.35 - stride, y]], 0.16, 0.08);
+    line(p, 1, T.TOWER_D, [[x + 0.12, y - h * 0.42], [x + 0.4 + stride, y]], 0.16, 0.08);
+    shape(p, 2, T.TOWER_D, [[x - 0.38, y - h * 0.4], [x - 0.28, y - h * 0.78], [x + 0.32, y - h * 0.78], [x + 0.4, y - h * 0.4]], 0.07);
+    shape(p, 3, T.INK, oval(x + 0.02, y - h * 0.9, 0.22, 0.26, 7), 0.05);
+    line(p, 4, T.BARK_D, [[x + 0.28, y - h * 0.35], [x + 0.55, y - h - 0.55]], 0.08, 0.04);
+    if (banner) shape(p, 5, T.TOWER_M, [[x + 0.55, y - h - 0.45], [x + 1.9, y - h - 0.05], [x + 0.55, y - h + 0.35]], 0.06);
   };
-  figure(-3.4, 0.1, 3.1, false);
-  figure(-1.1, -0.15, 3.4, true);
-  figure(1.4, 0.05, 3.0, false);
-  figure(3.5, 0.2, 2.7, false);
-  p.add(5, T.SMOKE, oval(-0.2, -5.4, 2.6, 1.05, 10));
-  p.add(6, T.SMOKE, oval(1.6, -6.2, 1.6, 0.7, 9));
+  figure(-3.6, 0.15, 3.0, 0.15, false);
+  figure(-1.3, -0.1, 3.35, -0.1, true);
+  figure(1.2, 0.2, 2.9, 0.2, false);
+  figure(3.4, 0.05, 2.6, -0.05, false);
+  p.add(6, T.SMOKE, oval(-0.4, -5.5, 2.4, 0.95, 10));
+  p.add(7, T.SMOKE, oval(1.5, -6.3, 1.5, 0.65, 9));
 }
 
-// Gesprengte Kette an einem geborstenen Pfahl vor der Feste.
+// Gesprengte Kette mit einzelnen Gliedern an einem geborstenen Pfahl.
 function brokenChain(p) {
   rubble(p, 0, 0.3, 4.2, 7, MAT.stone);
-  shape(p, 1, T.ROCK_D, [[-0.55, 0.1], [-0.45, -3.4], [0.35, -3.6], [0.55, 0.1]], 0.12);
-  line(p, 2, T.INK, [[-0.2, -3.2], [0.15, -2.4]], 0.1, 0.04);
-  for (let i = 0; i < 4; i++) {
-    const x = 0.7 + i * 0.95, y = -2.6 + i * 0.55;
-    shape(p, 3, T.ROCK_D, oval(x, y, 0.48, 0.28, 8), 0.1);
+  shape(p, 1, T.ROCK_D, [[-0.55, 0.1], [-0.45, -3.4], [0.35, -3.6], [0.55, 0.1]], 0.1);
+  line(p, 2, T.INK, [[-0.2, -3.2], [0.15, -2.4]], 0.08, 0.04);
+  for (let i = 0; i < 5; i++) {
+    const x = 0.55 + i * 0.85, y = -2.55 + i * 0.42;
+    shape(p, 3, T.ROCK_D, oval(x, y, 0.42, 0.26, 10), 0.07);
+    p.add(4, T.STONE, oval(x, y, 0.22, 0.12, 8));
   }
-  line(p, 4, T.STONE, [[4.2, -0.7], [5.3, -1.35]], 0.16, 0.08);
+  line(p, 5, T.STONE, [[4.5, -0.55], [5.4, -1.2]], 0.12, 0.06);
 }
 
 // Schmale Tür in der Felswand, Schlüsselstein darüber.
@@ -439,24 +482,40 @@ function secretDoor(p) {
   shape(p, 5, T.STONE_L, [[-2.4,-0.4],[-1.6,-1.5],[-0.6,-0.6]], 0.14);
 }
 
-// Drossel auf einem Stein an der Bergflanke, Schnecke und Splitter daneben.
+// Drossel auf einem Stein: Kopf, Brust, Flügel, Schwanz und Beine.
 function thrush(p) {
   rubble(p, 0.2, 0.3, 3.4, 6, MAT.stone);
-  shape(p, 1, T.STONE, [[-2.4, 0.15], [-1.8, -0.85], [1.6, -0.95], [2.5, -0.15], [1.4, 0.35], [-1.6, 0.3]], 0.14);
+  shape(p, 1, T.STONE, [[-2.4, 0.15], [-1.8, -0.85], [1.6, -0.95], [2.5, -0.15], [1.4, 0.35], [-1.6, 0.3]], 0.12);
   p.add(2, T.ROCK_D, [[0.4, 0.2], [0.8, -0.85], [1.6, -0.95], [2.5, -0.15], [1.4, 0.35]]);
-  shape(p, 3, T.BARK, chaikin([[-0.9, -1.05], [-0.35, -2.15], [0.7, -2.35], [1.45, -1.85], [1.15, -1.15], [0.15, -0.95]], 1), 0.1);
-  shape(p, 4, T.THATCH, [[1.25, -1.95], [2.15, -1.75], [1.3, -1.55]], 0.08);
-  line(p, 4, T.BARK_D, [[-0.7, -1.15], [-1.15, -0.55]], 0.1, 0.04);
-  p.add(5, T.STONE_L, oval(-1.45, -0.85, 0.32, 0.2, 7));
+  line(p, 3, T.BARK_D, [[-0.05, -1.15], [-0.25, -0.2]], 0.07, 0.04);
+  line(p, 3, T.BARK_D, [[0.4, -1.1], [0.6, -0.15]], 0.07, 0.04);
+  shape(p, 4, T.BARK, chaikin([
+    [-1.85, -1.25], [-2.15, -1.7], [-1.55, -1.95], [-0.85, -1.7],
+    [-0.15, -2.15], [0.35, -2.85], [0.95, -3.05], [1.35, -2.65],
+    [1.15, -2.15], [0.55, -1.85], [0.85, -1.25], [0.25, -1.05],
+    [-0.55, -1.15], [-1.15, -1.05],
+  ], 1), 0.08);
+  p.add(5, T.THATCH, chaikin([[-0.15, -1.85], [0.25, -2.35], [0.7, -2.15], [0.45, -1.55], [-0.05, -1.45]], 1));
+  p.add(6, T.BARK_D, chaikin([[-0.35, -2.05], [0.15, -2.55], [0.55, -2.25], [0.15, -1.85]], 1));
+  shape(p, 7, T.THATCH_D, [[1.2, -2.75], [1.95, -2.5], [1.25, -2.3]], 0.06);
+  p.add(5, T.STONE_L, oval(-1.55, -0.85, 0.28, 0.18, 7));
 }
 
-// Rabe auf einem Felszacken unter dem Berg, Flügel angelegt.
+// Rabe auf einem Felszacken: Kopf, Brust, angelegter Flügel, Schwanz, Beine.
 function raven(p) {
-  shape(p, 0, T.ROCK_M, [[-2.6, 0.1], [-1.8, -1.7], [1.5, -1.55], [2.7, 0.05], [1.2, 0.4], [-1.5, 0.35]], 0.14);
+  shape(p, 0, T.ROCK_M, [[-2.6, 0.1], [-1.8, -1.7], [1.5, -1.55], [2.7, 0.05], [1.2, 0.4], [-1.5, 0.35]], 0.12);
   p.add(2, T.ROCK_D, [[0.3, 0.2], [0.7, -1.5], [1.5, -1.55], [2.7, 0.05], [1.2, 0.4]]);
-  shape(p, 3, T.INK, chaikin([[-1.05, -1.7], [-0.45, -3.15], [0.85, -3.35], [1.7, -2.75], [1.35, -1.85], [0.15, -1.6]], 1), 0.1);
-  shape(p, 4, T.TOWER_D, [[1.45, -2.85], [2.45, -2.55], [1.5, -2.35]], 0.08);
-  line(p, 4, T.INK, [[-0.85, -1.75], [-1.35, -1.15]], 0.12, 0.05);
+  line(p, 3, T.INK, [[-0.05, -1.7], [-0.3, -0.25]], 0.08, 0.04);
+  line(p, 3, T.INK, [[0.45, -1.65], [0.7, -0.2]], 0.08, 0.04);
+  shape(p, 4, T.INK, chaikin([
+    [-2.15, -1.75], [-2.55, -2.35], [-1.85, -2.65], [-1.05, -2.35],
+    [-0.25, -2.85], [0.25, -3.65], [0.95, -3.9], [1.45, -3.4],
+    [1.2, -2.8], [0.55, -2.45], [0.9, -1.75], [0.25, -1.5],
+    [-0.65, -1.6], [-1.35, -1.5],
+  ], 1), 0.08);
+  p.add(5, T.TOWER_D, chaikin([[-0.35, -2.45], [0.15, -3.05], [0.7, -2.75], [0.4, -2.05], [-0.15, -1.95]], 1));
+  p.add(6, T.INK, chaikin([[-0.55, -2.7], [0.05, -3.25], [0.55, -2.9], [0.1, -2.4]], 1));
+  shape(p, 7, T.TOWER_D, [[1.3, -3.5], [2.25, -3.2], [1.35, -2.95]], 0.06);
 }
 
 // Verwitterte Schilde am Pfahl, einer liegt im Gras.
@@ -470,18 +529,30 @@ function shieldPost(p) {
   withy(p, 0.15, 0.05);
 }
 
-// Lastkahn mit dunklem Segel.
+// Breiter beladener Lastkahn vor der Seestadt.
 function barge(p) {
-  shape(p, 0, T.BARK_D, [[-5,0.2],[-3.8,-1],[4.2,-0.9],[5.2,0.3],[3.6,1.1],[-3.6,1]], 0.24);
-  line(p, 2, T.BARK, [[0,-0.9],[0,-4.4]], 0.28);
-  shape(p, 3, T.WHITE_D, [[0.2,-4.2],[2.8,-1.3],[0.2,-1.3]], 0.16);
+  hull(p, 0, 0.2, 10.4, 2.35, T.BARK_D, T.INK, T.BARK);
+  shape(p, 6, T.BARK, [[-2.5, -0.15], [-2.35, -1.15], [-0.85, -1.15], [-0.7, -0.15]], 0.1);
+  line(p, 7, T.BARK_D, [[-2.3, -0.65], [-0.9, -0.65]], 0.07, 0.04);
+  shape(p, 6, T.THATCH_D, [[-0.45, -0.2], [-0.3, -1.25], [1.15, -1.25], [1.3, -0.2]], 0.1);
+  shape(p, 6, T.BARK_L, oval(2.15, -0.55, 0.7, 0.42, 8), 0.08);
+  line(p, 7, T.BARK, [[-0.2, -0.85], [-0.15, -3.6]], 0.16, 0.08);
+  shape(p, 8, T.WHITE_D, [[0.05, -3.4], [2.3, -1.15], [0.05, -1.15]], 0.1);
 }
 
-// Helle Rippen im Wasser.
+// Riesiges Drachengerippe im See: Schädel, Wirbel, Rippen, Flügelknochen.
 function dragonBones(p) {
-  line(p, 0, T.WHITE, [[-4,0.1],[3.6,-0.2]], 0.45, 0.25);
-  for (let i = 0; i < 5; i++) line(p, 1, T.WHITE_D, [[-2.6+i*1.2,-0.1],[-2.3+i*1.2,-1.7]], 0.28, 0.1);
-  shape(p, 2, T.WHITE, [[3.2,-0.3],[4.6,-1.1],[5.2,-0.2],[4.2,0.4]], 0.16);
+  line(p, 0, T.WHITE_D, [[-4.6, 0.15], [2.8, -0.05]], 0.22, 0.12);
+  for (let i = 0; i < 6; i++) p.add(1, T.WHITE, oval(-3.8 + i * 1.05, 0.05 - i * 0.03, 0.28, 0.18, 7));
+  for (let i = 0; i < 5; i++) {
+    const x = -3.2 + i * 1.05;
+    line(p, 2, T.WHITE, [[x, 0.0], [x - 0.15, -1.55]], 0.12, 0.05);
+    line(p, 2, T.WHITE_D, [[x, 0.05], [x + 0.2, 1.15]], 0.1, 0.04);
+  }
+  shape(p, 3, T.WHITE, chaikin([[2.6, -0.15], [3.3, -1.15], [4.5, -1.35], [5.3, -0.55], [4.8, 0.25], [3.4, 0.35]], 1), 0.1);
+  p.add(4, T.INK, oval(4.15, -0.55, 0.22, 0.16, 6));
+  line(p, 2, T.WHITE_D, [[-1.4, -0.2], [-2.6, -2.15], [-0.6, -1.7]], 0.1, 0.04);
+  line(p, 2, T.WHITE_D, [[0.6, -0.15], [1.8, -2.05], [2.4, -1.35]], 0.1, 0.04);
 }
 
 // Verlassener Stollenmund mit Geröll.
@@ -525,20 +596,20 @@ function screeMark(p, v) {
   line(p, 2, T.INK, [[-1.2,-0.2],[1.1,-0.8]], 0.16);
 }
 function clover(p, v) {
-  for (let i = 0; i < 3; i++) {
-    const x = (i-1)*1.1;
-    line(p, 0, T.LEAF_D, [[x,0],[x,-0.8]], 0.14);
-    p.add(1, T.LEAF_M, oval(x, -1.05, 0.45, 0.28, 7));
+  for (let i = 0; i < 4 + v % 2; i++) {
+    const x = (i - 1.6) * 0.7 + (v % 3) * 0.05, y = -0.08 - (i % 2) * 0.12;
+    for (const a of [0.4, 2.3, 4.2]) {
+      p.add(1, i % 2 ? T.LEAF_M : T.LEAF_D, oval(x + Math.cos(a) * 0.16, y + Math.sin(a) * 0.1, 0.18, 0.12, 6));
+    }
   }
-  if (v % 2) p.add(2, T.WHITE, oval(0.2, -1.3, 0.22, 0.18, 6));
 }
 function silkBits(p, v) {
   line(p, 0, T.WHITE, [[-1.6,-0.2],[0.2,-1.4-v%2],[1.8,-0.4]], 0.16, 0.08);
   line(p, 1, T.WHITE_D, [[-0.8,-0.6],[0.6,-0.1]], 0.12);
 }
 function driftwood(p, v) {
-  line(p, 0, T.BARK, [[-2.2,0],[1.8,-0.3-(v%2)*0.2]], 0.55, 0.28);
-  line(p, 1, T.BARK_L, [[-1.4,-0.15],[0.6,-0.35]], 0.16);
+  line(p, 0, T.BARK, [[-1.15, 0.05], [1.05, -0.15 - (v % 2) * 0.1]], 0.28, 0.14);
+  line(p, 1, T.BARK_L, [[-0.7, -0.05], [0.35, -0.18]], 0.08);
 }
 function oreHeap(p, v) {
   shape(p, 0, T.ROCK_D, [[-2.2,0],[-1.2,-1.3],[0.4,-1.6],[2.1,-0.7],[1.8,0]], 0.2);
@@ -607,8 +678,8 @@ export const DETAILS = [
   {
     id: "rhovanion-spielzeug", x: 4349, y: 904, place: "Dale", stage: 4, scale: .46, up: 11, down: 1, half: 7,
     name_de: "Spielzeug aus Thal", name_en: "Toys from Dale",
-    text_de: "Spielzeug aus Thal gelangte bis ins Auenland. Hier hat ein Händler zwei kleine Segelboote unter seinem gestreiften Dach ausgestellt.",
-    text_en: "Toys from Dale reached even the Shire. Here a trader displays two little sailing boats under a striped awning.",
+    text_de: "Spielzeug aus Thal gelangte bis ins Auenland. Hier hat ein Händler zwei kleine Segelboote unter einem schlichten Schindeldach ausgestellt.",
+    text_en: "Toys from Dale reached even the Shire. Here a trader displays two little sailing boats under a plain shingle roof.",
     canon: "frei", source: "Frei ergänzt: Stand und Boote; Spielzeug aus Thal: Der Herr der Ringe, Buch I, Kapitel 1", draw: toys,
   },
   {
@@ -655,7 +726,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Spuren; Gundabad und der Krieg: Der Hobbit, Kapitel 17", draw: wolfTracks,
   },
   {
-    id: "rhovanion-cerin-amroth", x: 3802, y: 1302, stage: 1, scale: 1.01, up: 10, down: 1.5, half: 9, clear: true,
+    id: "rhovanion-cerin-amroth", x: 3802, y: 1302, stage: 1, scale: 1.01, up: 10.4, down: 1.5, half: 9.2, clear: true,
     name_de: "Cerin Amroth", name_en: "Cerin Amroth",
     text_de: "Auf dem Hügel stehen zwei Baumringe. Haldir führte Frodo und Sam auf das hohe Flett, von dem sie weit über Lórien sahen.",
     text_en: "Two rings of trees stand on the hill. Haldir led Frodo and Sam onto the high flet, from which they looked out across Lórien.",
@@ -669,7 +740,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Karren; Eisenberge: Der Herr der Ringe, Anhang A", draw: ironCart,
   },
   {
-    id: "rhovanion-schwanenschiff", x: 3864, y: 1388, stage: 2, scale: 1.01, up: 5, down: 1.5, half: 9, on: "water", days: [145, 148],
+    id: "rhovanion-schwanenschiff", x: 3864, y: 1388, stage: 2, scale: 1.01, up: 5.2, down: 1.5, half: 9.2, on: "water", days: [145, 148],
     name_de: "Schwanenschiff", name_en: "Swan ship",
     text_de: "Zum Abschied kommt ein Schiff mit Schwanenhals den Fluss herab. Celeborn und Galadriel bringen den Gefährten Geschenke.",
     text_en: "At the farewell a ship with a swan neck comes down the river. Celeborn and Galadriel bring gifts to the Company.",
@@ -683,7 +754,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 6", draw: ropeSpan,
   },
   {
-    id: "rhovanion-elbenboote", x: 3884, y: 1396, stage: 3, scale: 0.9, up: 2.5, down: 1.2, half: 8, on: "water", days: [145, 147],
+    id: "rhovanion-elbenboote", x: 3884, y: 1396, stage: 3, scale: 0.9, up: 3.2, down: 1.6, half: 8.2, on: "water", days: [145, 147],
     name_de: "Graue Elbenboote", name_en: "Grey Elven boats",
     text_de: "Am Anleger liegen drei schmale graue Boote. In ihnen fahren die Gefährten den Anduin hinab.",
     text_en: "Three narrow grey boats lie at the landing. In them the Company travels down the Anduin.",
@@ -740,21 +811,21 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: silkBundle,
   },
   {
-    id: "rhovanion-weisser-hirsch", x: 4112, y: 1062, stage: 2, scale: 0.99, up: 7, down: 1, half: 6.4, clear: true,
+    id: "rhovanion-weisser-hirsch", x: 4112, y: 1062, stage: 2, scale: 0.99, up: 7.4, down: 1, half: 6.6, clear: true,
     name_de: "Weißes Wild", name_en: "White deer",
     text_de: "Im Düsterwald zog weißes Wild an den hungrigen Zwergen vorbei. Sie schossen und trafen nichts.",
     text_en: "In Mirkwood white deer passed the hungry dwarves. They shot and hit nothing.",
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: whiteDeer,
   },
   {
-    id: "rhovanion-waldboot", x: 4194, y: 1002, stage: 3, scale: 0.87, up: 3, down: 1, half: 5, on: "water",
+    id: "rhovanion-waldboot", x: 4194, y: 1002, stage: 3, scale: 0.87, up: 3.2, down: 1.2, half: 5.2, on: "water",
     name_de: "Boot am Waldfluss", name_en: "Boat on the forest river",
     text_de: "Ein dunkler Fluss kreuzt den Pfad. Am anderen Ufer lag ein Boot, mit dem die Schar übersetzte.",
     text_en: "A dark river crosses the path. A boat lay on the far bank, and the company used it to cross.",
     canon: "buch", source: "Der Hobbit, Kapitel 8", draw: elfBoat,
   },
   {
-    id: "rhovanion-elbenfeuer", x: 4208, y: 948, stage: 4, scale: 1.01, up: 3, down: 1, half: 5, clear: true,
+    id: "rhovanion-elbenfeuer", x: 4208, y: 948, stage: 4, scale: 1.01, up: 3.4, down: 2.2, half: 5.2, clear: true,
     name_de: "Feuer der Waldelben", name_en: "Wood-elf fires",
     text_de: "Nachts brannten Feuer im Wald, und die Elben feierten. Sobald die Zwerge den Kreis betraten, erloschen die Lichter. Weiter geht es zu den Fässern.",
     text_en: "At night fires burned in the wood and the Elves feasted. As soon as the dwarves entered the ring, the lights went out. The barrels come next.",
@@ -768,7 +839,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 9", draw: placeMark,
   },
   {
-    id: "rhovanion-fass", x: 4221, y: 948, stage: 4, scale: 0.94, up: 2.5, down: 1.2, half: 5.2, on: "water",
+    id: "rhovanion-fass", x: 4221, y: 948, stage: 4, scale: 0.94, up: 2.8, down: 1.2, half: 5.2, on: "water",
     name_de: "Fass auf dem Waldfluss", name_en: "Barrel on the forest river",
     text_de: "Leere Fässer treiben den Waldfluss hinab zur Seestadt. In solchen Fässern entkamen die Zwerge.",
     text_en: "Empty barrels float down the forest river to Lake-town. In such barrels the dwarves escaped.",
@@ -796,14 +867,14 @@ export const DETAILS = [
     canon: "buch", source: "Der Hobbit, Kapitel 11", draw: secretDoor,
   },
   {
-    id: "rhovanion-drossel", x: 4300, y: 884, stage: 4, scale: 0.9, up: 3.5, down: 1, half: 3.6,
+    id: "rhovanion-drossel", x: 4300, y: 884, stage: 4, scale: 0.9, up: 4.2, down: 1, half: 4,
     name_de: "Drossel auf dem Stein", name_en: "Thrush on the stone",
     text_de: "Eine Drossel klopft eine Schnecke auf den Stein. Daran erinnert sich Bilbo an das Rätsel der Karte.",
     text_en: "A thrush knocks a snail against the stone. That reminds Bilbo of the riddle on the map.",
     canon: "buch", source: "Der Hobbit, Kapitel 11", draw: thrush,
   },
   {
-    id: "rhovanion-rabe", x: 4328, y: 894, stage: 4, scale: 0.87, up: 4, down: 1, half: 3.4,
+    id: "rhovanion-rabe", x: 4328, y: 894, stage: 4, scale: 0.87, up: 4.8, down: 1, half: 3.8,
     name_de: "Rabe am Berg", name_en: "Raven by the mountain",
     text_de: "Die Raben des Erebor bringen Nachrichten. Einer sitzt auf einem Stein unter dem Rabenberg.",
     text_en: "The ravens of Erebor carry news. One sits on a stone below Ravenhill.",
@@ -817,14 +888,14 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Pfahl und Schilde; Schlacht der Fünf Heere: Der Hobbit, Kapitel 17", draw: shieldPost,
   },
   {
-    id: "rhovanion-lastkahn", x: 4366, y: 978, stage: 3, scale: 0.84, up: 5, down: 1.2, half: 6, on: "water",
+    id: "rhovanion-lastkahn", x: 4366, y: 978, stage: 3, scale: 0.84, up: 5, down: 1.4, half: 6.4, on: "water",
     name_de: "Lastkahn vor der Seestadt", name_en: "Barge off Lake-town",
     text_de: "Ein Kahn liegt vor der Pfahlstadt. Von hier geht der Weg den Fluss hinauf zum Berg.",
     text_en: "A barge lies off the lake town. From here the way goes up the river to the mountain.",
     canon: "buch", source: "Der Hobbit, Kapitel 10", draw: barge,
   },
   {
-    id: "rhovanion-drachenknochen", x: 4368, y: 972, stage: 4, scale: 0.9, up: 3, down: 1, half: 6, on: "water",
+    id: "rhovanion-drachenknochen", x: 4368, y: 972, stage: 4, scale: 0.9, up: 3.2, down: 1.6, half: 6.2, on: "water",
     name_de: "Knochen im Langen See", name_en: "Bones in the Long Lake",
     text_de: "Wo der Drache in den See stürzte, liegen helle Knochen im Wasser.",
     text_en: "Where the dragon crashed into the lake, pale bones lie in the water.",
@@ -862,13 +933,13 @@ export const DETAILS = [
 ];
 
 export const SCATTER = [
-  { id: "rhovanion-elanor", stage: 3, every: 13, scale: 0.45, up: 2.2, half: 3.2, shapes: [[3824, 1322, 26, 18]], variants: 6, draw: elanor },
+  { id: "rhovanion-elanor", stage: 3, every: 13, scale: 0.45, up: 2.2, half: 3.4, shapes: [[3824, 1322, 26, 18]], variants: 6, draw: elanor },
 
   { id: "rhovanion-schilf", stage: 3, every: 14, scale: 0.7, up: 3.2, half: 2.4, shapes: [[3972, 1120, 28, 40]], variants: 6, draw: reeds },
   { id: "rhovanion-passmale", stage: 4, every: 10, scale: 0.55, up: 1.6, half: 2.4, shapes: [[3840, 1040, 48, 32]], variants: 5, draw: screeMark },
   { id: "rhovanion-klee", stage: 4, every: 10, scale: 0.62, up: 1.6, half: 2.2, shapes: [[4016, 1040, 22, 16]], variants: 5, draw: clover },
   { id: "rhovanion-seide", stage: 4, every: 11, scale: 0.6, up: 2, half: 2.2, shapes: [[4155, 990, 30, 24]], variants: 5, draw: silkBits },
-  { id: "rhovanion-treibholz", stage: 4, every: 8, scale: 0.55, up: 1.2, half: 1.4, on: "water", shapes: [[4365, 968, 12, 14]], variants: 5, draw: driftwood },
+  { id: "rhovanion-treibholz", stage: 4, every: 8, scale: 0.55, up: 1.2, half: 1.6, on: "water", shapes: [[4365, 968, 12, 14]], variants: 5, draw: driftwood },
   { id: "rhovanion-erzhalde", stage: 3, every: 16, scale: 0.62, up: 2, half: 2.6, shapes: [[4620, 860, 70, 40]], variants: 5, draw: oreHeap },
   { id: "rhovanion-duerrhalm", stage: 3, every: 15, scale: 0.6, up: 2.2, half: 2, shapes: [[4300, 1440, 36, 24]], variants: 5, draw: dryStalks },
 ];
