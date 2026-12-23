@@ -168,14 +168,14 @@ the Ring borders.
    python3 middle_earth_hud.py --map wikimedia
    ```
 
-### Working on the web map in four areas
+### Working on the web map in packages
 
-The web map is split into four areas (Eriador, Rhovanion, Rohan & Gondor, Mordor & the East), so several AI models can work in parallel. Each area has its own files in `web/js/areas/` and its own brief and log in `bereiche/` (German).
+Several AI models can work on the web map in parallel. Each package is a task across the whole map (scenes, buildings, landscape, polish) with its own code in `web/js/pakete/` and its own brief and log in `pakete/` (German). The finished split into four areas lives in `web/js/areas/` and `bereiche/`.
 
-- `python tools/bereiche.py start <area|alle>` creates a separate folder and branch per area next to this repo.
-- `python tools/bereiche.py pruefen <area>` checks that only the area's own files changed.
-- `/bereich.html?area=<area>` on the web map server shows all drawings of an area and checks their data.
-- `/modelle.html` shows which AI model built what: areas, steps, logs and shared versions. `python tools/modelle.py` prints the same.
+- `python tools/pakete.py start <package|alle>` creates a separate folder and branch per package next to this repo.
+- `python tools/pakete.py pruefen <package>` checks that only the package's own files changed.
+- `/bereich.html?area=<area or package>` on the web map server shows all its drawings and checks their data.
+- `/modelle.html` shows which AI model built what: packages, areas, steps, logs and shared versions. `python tools/modelle.py` prints the same.
 - If scattered details are missing after an update, run `python tools/web_export/export_ground.py` once.
 
 ## Automated test suite (Prüfstand)

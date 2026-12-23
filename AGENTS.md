@@ -17,9 +17,9 @@ Jede Änderung, die im Repo landet, bekommt einen Eintrag in [CHANGELOG.md](CHAN
 4. **Commit-Nachricht** mit einer Zeile am Ende: `Modell: <Modell> (<Werkzeug>)`.
 5. **Unfertiges** wird nicht committet. Wird die Arbeit unterbrochen, etwa durch ein Limit, kommt ein Eintrag „in Arbeit“ mit dem Zwischenstand in den Changelog, und die Karte muss lauffähig bleiben.
 
-## Arbeit an einem Bereich der Web-Karte
+## Arbeit an einem Paket der Web-Karte
 
-Die Web-Karte ist in vier Bereiche geteilt, an denen mehrere Modelle gleichzeitig arbeiten können. Wer einen Auftrag aus `bereiche/` hat, hält sich an `bereiche/A-261222-Gemeinsame Regeln.md`: nur eigene Ordner ändern, Protokoll statt Changelog-Eintrag führen, auf dem Branch `bereich/<name>` committen. Den Changelog schreibt der Zusammenführer.
+An der Web-Karte arbeiten mehrere Modelle gleichzeitig, jedes in einem Paket mit eigener Aufgabe: Szenen, Bauwerke, Landschaft, Feinschliff. Wer einen Auftrag aus `pakete/` hat, hält sich an `pakete/A-261223-Regeln für Pakete.md`: nur eigene Ordner ändern, Protokoll statt Changelog-Eintrag führen, auf dem Branch `paket/<name>` committen. Den Changelog schreibt der Zusammenführer. Die Aufteilung nach vier Gegenden in `bereiche/` ist abgeschlossen, ihre Unterlagen bleiben als Nachweis.
 
 Wer was gebaut hat, zeigt `/modelle.html` auf dem Kartenserver des Hauptordners. Die Seite liest die Tabelle „Wer“ im Protokoll, die Commits und „Gebaut von“ im Changelog. Im Feld „Gebaut von“ stehen im ersten Satz nur die Modelle, die gebaut haben. Plan, Review und Analyse kommen in eigene Sätze dahinter.
 

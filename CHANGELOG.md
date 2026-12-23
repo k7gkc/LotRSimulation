@@ -41,6 +41,19 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.28.0 (2026-12-23) Arbeit in Paketen statt Gegenden
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Stärken der Modelle gezielt nutzen, mit eigenen Arbeitsordnern dafür.
+- **Warum:** Bisher durfte jedes Modell nur in seiner Gegend zeichnen. Wer gut Szenen oder Bauwerke zeichnet, konnte das auf dem Rest der Karte nicht einbringen.
+- **Änderung:**
+  - Vier Pakete: Szenen, Bauwerke, Landschaft, Feinschliff. Regeln, Aufträge und Protokolle unter `pakete/`, Code unter `web/js/pakete/`.
+  - `web/js/areas/index.js` führt Bereiche und Pakete zusammen. Ein Paket ergänzt Neues oder ersetzt vorhandene Motive, Orte und Dörfer, ohne die Dateien der Bereiche zu ändern.
+  - Schaukasten: Pakete wählbar, Fehler bei unbekannten oder doppelt vergebenen Motiven.
+  - `tools/pakete.py` ersetzt `tools/bereiche.py`. `/modelle.html` zeigt die Pakete zusätzlich zu den Bereichen.
+- **Geprüft:** Schaukasten aller vier Bereiche unverändert mit 0 Fehlern. Testlauf mit Probemotiven in einer Kopie: Neues, Ersatz, Ort und Dorf erscheinen, ein unbekanntes und ein doppelt vergebenes Motiv werden gemeldet. Alle fünf Tests bestanden. Mit echten Zeichnungen sind die Pakete noch nicht erprobt.
+- **Offen:** Überschneidungen zwischen neuen Motiven zweier Pakete fallen erst beim Zusammenführen auf. Die Aufträge nennen deshalb getrennte Gegenden.
+
 ## v2.27.1 (2026-12-23) Handschuh als Mauszeiger
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

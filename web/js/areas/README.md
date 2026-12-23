@@ -10,6 +10,8 @@ Jeder Ordner gehört genau einem Bereich. Umrisse: `list.js`. Regeln und Aufträ
 
 `list.js`, `index.js` und `check.js` sind gemeinsam und werden nur vom Zusammenführer geändert.
 
+Seit v2.28.0 läuft neue Arbeit in Paketen, siehe `web/js/pakete/README.md`. Die Dateien der Bereiche bleiben dann unverändert.
+
 ## Koordinaten
 
 - Karte: Daten-Pixel, 8192 × 5632, x nach Osten, y nach Süden. Hobbingen liegt bei 2986, 1024, Minas Tirith bei 4102, 1876.

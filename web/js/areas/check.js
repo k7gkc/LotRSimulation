@@ -1,10 +1,10 @@
 /**
- * Prüft die Dateien der Bereiche: Pflichtfelder, Lage, Größe, Überschneidungen, Aufwand.
+ * Prüft die Dateien der Bereiche und Pakete: Pflichtfelder, Lage, Größe, Überschneidungen, Aufwand.
  * Läuft im Schaukasten (web/bereich.html). Liefert Klartext, damit auch ein Modell das Ergebnis lesen kann.
  */
 
 import { areaAt } from "./list.js";
-import { DETAILS, SCATTER, SMALL_BY_AREA } from "./index.js";
+import { belongs, CONFLICTS, DETAILS, SCATTER, smallOf } from "./index.js";
 import { OWN_KINDS } from "../hires_small.js";
 import { detailBox, drawDetail, MIN_EVERY, STAGE_ZOOM } from "../hires_details.js";
 import { hashXY } from "../hires_art.js";
@@ -27,7 +27,7 @@ const HIDDEN = 0.25, PARTLY = 0.6; // sichtbarer Anteil: darunter Fehler, darunt
 
 /** rows: Ergebnis der Karte ({ id, seen, by, place, mountain }), siehe hires_cover.js. */
 export function checkCover(area, rows) {
-  const errors = [], warnings = [], mine = new Map(DETAILS.filter((d) => d.area === area).map((d) => [d.id, d]));
+  const errors = [], warnings = [], mine = new Map(DETAILS.filter((d) => belongs(d, area)).map((d) => [d.id, d]));
   for (const { id, seen, by, place, mountain } of rows) {
     if (!mine.has(id)) continue;
     const d = mine.get(id);
@@ -42,10 +42,10 @@ export function checkCover(area, rows) {
 
 /** places: [{ name, box }] der benannten Orte, ground(x, y) aus loadGround. Rückgabe: { errors, warnings, count }. */
 export function checkArea(area, places, ground) {
-  const errors = [], warnings = [];
-  const mine = DETAILS.filter((d) => d.area === area), rows = [...mine, ...SCATTER.filter((d) => d.area === area)];
+  const errors = CONFLICTS.filter((c) => c.pack === area).map((c) => c.text), warnings = [];
+  const mine = DETAILS.filter((d) => belongs(d, area)), rows = [...mine, ...SCATTER.filter((d) => belongs(d, area))];
   const ids = [...DETAILS, ...SCATTER].map((d) => d.id);
-  for (const [kind, draw] of Object.entries(SMALL_BY_AREA[area])) {
+  for (const [kind, draw] of smallOf(area)) {
     if (!OWN_KINDS.includes(kind)) { errors.push(`SMALL: "${kind}" gibt es nicht, möglich sind ${OWN_KINDS.join(", ")}`); continue; }
     try {
       const m = measure({ draw }, 1);
@@ -55,7 +55,7 @@ export function checkArea(area, places, ground) {
   }
   for (const d of rows) {
     const err = (t) => errors.push(`${d.id}: ${t}`), warn = (t) => warnings.push(`${d.id}: ${t}`);
-    if (!String(d.id).startsWith(`${area}-`)) err(`id muss mit "${area}-" beginnen`);
+    if (![d.area, d.pack].some((home) => String(d.id).startsWith(`${home}-`))) err(`id muss mit "${d.pack ?? d.area}-" beginnen`);
     if (ids.filter((i) => i === d.id).length > 1) err("id ist doppelt");
     if (![1, 2, 3, 4].includes(d.stage)) { err("stage muss 1, 2, 3 oder 4 sein"); continue; }
     if (!(d.up > 0 && d.half > 0)) err("up und half fehlen");
@@ -74,12 +74,12 @@ export function checkArea(area, places, ground) {
     const px = Math.max(2 * d.half, d.up) * (d.scale ?? 1) * REF_PX * STAGE_ZOOM[d.stage - 1];
     if (d.shapes) {
       if (!(d.every >= MIN_EVERY[d.stage - 1])) err(`every muss in Stufe ${d.stage} mindestens ${MIN_EVERY[d.stage - 1]} sein`);
-      for (const [cx, cy] of d.shapes) if (areaAt(cx, cy) !== area) err(`Mitte ${cx},${cy} liegt nicht im Bereich`);
+      for (const [cx, cy] of d.shapes) if (d.pack ? !areaAt(cx, cy) : areaAt(cx, cy) !== area) err(`Mitte ${cx},${cy} liegt nicht im Bereich`);
       continue;
     }
     if (px < MIN_PX) warn(`beim Einblenden nur ${px.toFixed(0)} px groß: größer zeichnen oder spätere Stufe`);
     if (px > MAX_PX) warn(`beim Einblenden schon ${px.toFixed(0)} px groß: frühere Stufe oder kleiner`);
-    if (areaAt(d.x, d.y) !== area) err(`Lage ${d.x},${d.y} gehört zu ${areaAt(d.x, d.y)}`);
+    if (d.pack ? !d.area : areaAt(d.x, d.y) !== area) err(`Lage ${d.x},${d.y} gehört zu ${areaAt(d.x, d.y)}`);
     for (const k of ["name_de", "name_en", "text_de", "text_en", "source"]) if (!String(d[k] ?? "").trim()) err(`${k} fehlt`);
     for (const k of ["text_de", "text_en"]) if (String(d[k] ?? "").length > MAX_TEXT) warn(`${k} ist länger als ${MAX_TEXT} Zeichen`);
     if (!CANON.includes(d.canon)) err(`canon muss ${CANON.join(", ")} sein`);

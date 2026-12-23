@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Arbeit an den vier Bereichen der Web-Karte (siehe bereiche/).
+"""Arbeit an den Paketen der Web-Karte (siehe pakete/).
 
-  bereiche.py start <bereich|alle>   eigener Ordner und Branch je Bereich, neben diesem Repo
-  bereiche.py pruefen <bereich>      nur eigene Dateien geändert? Protokoll ausgefüllt?
+  pakete.py start <paket|alle>   eigener Ordner und Branch je Paket, neben diesem Repo
+  pakete.py pruefen <paket>      nur eigene Dateien geändert? Protokoll ausgefüllt?
 """
 
 import argparse
@@ -13,7 +13,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "ck3-karte"
-AREAS = {"eriador": 1, "rhovanion": 2, "gondor": 3, "mordor": 4}
+PACKS = {"szenen": 1, "bauwerke": 2, "landschaft": 3, "feinschliff": 4}
+PORT = 8780
 FORBIDDEN = re.compile(r"#[0-9a-fA-F]{6}\b|rgba?\(|Math\.random")
 
 
@@ -24,39 +25,35 @@ def git(*args, cwd=REPO, check=True):
     return r.stdout.strip()
 
 
-def start(area):
+def start(pack):
     main_repo = os.path.dirname(os.path.realpath(os.path.join(REPO, git("rev-parse", "--git-common-dir"))))
-    target = os.path.join(os.path.dirname(main_repo), f"LotRSimulation-{area}")
-    branch = f"bereich/{area}"
+    target = os.path.join(os.path.dirname(main_repo), f"LotRSimulation-{pack}")
+    branch = f"paket/{pack}"
     if os.path.exists(target):
-        print(f"{area}: Ordner gibt es schon, nichts geändert: {target}")
+        print(f"{pack}: Ordner gibt es schon, nichts geändert: {target}")
         return
     exists = git("branch", "--list", branch)
     git("worktree", "add", *([target, branch] if exists else ["-b", branch, target, BASE]))
     os.symlink(os.path.realpath(os.path.join(main_repo, ".mapcache")), os.path.join(target, ".mapcache"))
-    port = 8770 + AREAS[area]
-    print(f"{area}: {target}\n  Branch {branch}, Karte: ../.venv/bin/python web/server.py --port {port} --no-open")
+    print(f"{pack}: {target}\n  Branch {branch}, Karte: ../.venv/bin/python web/server.py --port {PORT + PACKS[pack]} --no-open")
 
 
-def check(area):
-    nr = AREAS[area]
-    docs = f"bereiche/{nr}-{area}/"
-    allowed = (f"web/js/areas/{area}/", docs)
+def check(pack):
+    code, docs = f"web/js/pakete/{pack}/", f"pakete/{pack}/"
     base = git("merge-base", BASE, "HEAD")
     changed = set(git("diff", "--name-only", base).splitlines()) | set(git("ls-files", "--others", "--exclude-standard").splitlines())
     changed = {c for c in changed if c and not c.endswith(".DS_Store")}
-    problems = [f"fremde Datei geändert: {c}" for c in sorted(changed) if not c.startswith(allowed)]
-    if git("diff", "--name-only", base, "--", docs + "A-261222-Auftrag*"):
-        problems.append("der Auftrag selbst wurde geändert")
-    for name in ("details.js", "places.js"):
-        with open(os.path.join(REPO, "web", "js", "areas", area, name), encoding="utf-8") as f:
-            for n, text in enumerate(f, 1):
-                if FORBIDDEN.search(text):
-                    problems.append(f"{name}:{n}: feste Farbe oder Math.random, bitte TONE und p.rng")
-    folder = os.path.join(REPO, docs)
-    for name in os.listdir(folder):
-        if "Protokoll" in name:
+    problems = [f"fremde Datei geändert: {c}" for c in sorted(changed) if not c.startswith((code, docs))]
+    problems += [f"der Auftrag selbst wurde geändert: {c}" for c in sorted(changed) if c.startswith(docs) and "Auftrag" in c]
+    for folder, _, names in os.walk(os.path.join(REPO, code)):
+        for name in sorted(n for n in names if n.endswith(".js")):
             with open(os.path.join(folder, name), encoding="utf-8") as f:
+                for n, text in enumerate(f, 1):
+                    if FORBIDDEN.search(text):
+                        problems.append(f"{name}:{n}: feste Farbe oder Math.random, bitte TONE und p.rng")
+    for name in os.listdir(os.path.join(REPO, docs)):
+        if "Protokoll" in name:
+            with open(os.path.join(REPO, docs, name), encoding="utf-8") as f:
                 empty = f.read().count("(ausfüllen)")
             if empty:
                 problems.append(f"Protokoll: {empty} Stellen noch offen")
@@ -64,24 +61,24 @@ def check(area):
         commit, _, model = line.partition("\t")
         if not model.strip():
             problems.append(f"Commit {commit}: Zeile „Modell: …“ fehlt am Ende der Nachricht")
-    print(f"Bereich {nr} {area}: {len(changed)} geänderte Dateien, {len(problems)} Probleme")
+    print(f"Paket {pack}: {len(changed)} geänderte Dateien, {len(problems)} Probleme")
     for p in problems:
         print(f"  {p}")
-    print(f"Dazu im Browser prüfen: http://127.0.0.1:{8770 + nr}/bereich.html?area={area}")
+    print(f"Dazu im Browser prüfen: http://127.0.0.1:{PORT + PACKS[pack]}/bereich.html?area={pack}")
     return 1 if problems else 0
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("befehl", choices=["start", "pruefen"])
-    ap.add_argument("bereich", choices=[*AREAS, "alle"])
+    ap.add_argument("paket", choices=[*PACKS, "alle"])
     a = ap.parse_args()
-    todo = list(AREAS) if a.bereich == "alle" else [a.bereich]
+    todo = list(PACKS) if a.paket == "alle" else [a.paket]
     if a.befehl == "start":
-        for area in todo:
-            start(area)
+        for pack in todo:
+            start(pack)
         return 0
-    return max(check(area) for area in todo)
+    return max(check(pack) for pack in todo)
 
 
 if __name__ == "__main__":

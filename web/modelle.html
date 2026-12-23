@@ -20,6 +20,8 @@
 <body>
 <h1>Wer hat was gebaut?</h1>
 <p class="quiet">Wird bei jedem Aufruf neu aus Protokollen, Commits und Changelog gelesen. <a href="/">Zur Karte</a></p>
+<h2>Pakete, laufende Arbeit</h2>
+<div id="packs" class="grid"></div>
 <h2>Die vier Bereiche</h2>
 <div id="areas" class="grid">lädt …</div>
 <h2>Nach Modell</h2>
@@ -36,7 +38,7 @@ const fill = (id, nodes) => document.getElementById(id).replaceChildren(...nodes
 function areaCard(a) {
   const state = a.open ? el("span", { className: "open", textContent: `Noch nicht committet: ${a.open} ${a.open === 1 ? "Datei" : "Dateien"}${a.changed ? `, zuletzt geändert ${a.changed}` : ""}` })
     : el("span", { textContent: a.commits.length ? `Letzter Commit ${a.commits[0].date}` : "Noch nicht begonnen" });
-  const card = el("article", {}, el("h3", { textContent: `${a.nr} ${a.name}` }), el("p", {}, state, a.commits.length || a.workers.length ? ` · ${a.details} Entdeckungen` : ""));
+  const card = el("article", {}, el("h3", { textContent: a.pack ? a.name : a.label.replace("Bereich ", "") + " " + a.name }), el("p", {}, state, a.commits.length || a.workers.length ? ` · ${a.details} Entdeckungen` : ""));
   if (a.workers.length) card.append(el("ul", {}, ...a.workers.map((w) => el("li", {}, ...chips(w.models), w.part === "100 %" ? "Alles" : w.part, el("br"), el("small", { textContent: `${w.model} · ${w.from} bis ${w.to}` })))));
   if (a.commits.length) {
     card.append(el("details", {}, el("summary", { textContent: `${a.commits.length} ${a.commits.length === 1 ? "Schritt" : "Schritte"} im Einzelnen` }),
@@ -47,7 +49,7 @@ function areaCard(a) {
 }
 
 function modelCard(name, data) {
-  const parts = data.areas.flatMap((a) => a.workers.filter((w) => w.models.includes(name)).map((w) => `Bereich ${a.nr} ${a.name}: ${w.part === "100 %" ? "alles" : w.part}`));
+  const parts = data.areas.flatMap((a) => a.workers.filter((w) => w.models.includes(name)).map((w) => `${a.label}${a.pack ? "" : ` ${a.name}`}: ${w.part === "100 %" ? "alles" : w.part}`));
   const built = data.versions.filter((v) => v.built.includes(name)), helped = data.versions.filter((v) => v.helped.includes(name));
   if (!parts.length && !built.length && !helped.length) return null;
   const list = (title, rows) => rows.length ? el("details", {}, el("summary", { textContent: `${title}: ${rows.length} ${rows.length === 1 ? "Version" : "Versionen"}` }), el("ul", {}, ...rows.map((v) => el("li", { textContent: `${v.version} ${v.title}` })))) : null;
@@ -59,7 +61,8 @@ try {
   const res = await fetch("/api/modelle");
   if (!res.ok) throw new Error(`Server antwortet mit ${res.status}. Bitte neu starten.`);
   const data = await res.json();
-  fill("areas", data.areas.map(areaCard));
+  fill("packs", data.areas.filter((a) => a.pack).map(areaCard));
+  fill("areas", data.areas.filter((a) => !a.pack).map(areaCard));
   fill("models", data.models.map((m) => modelCard(m, data)).filter(Boolean));
   fill("versions", data.versions.map((v) => el("tr", {}, el("td", { textContent: v.version }), el("td", {}, v.title, el("br"), el("small", { textContent: v.date })),
     el("td", {}, ...chips(v.built), ...chips(v.helped, true), el("br"), el("small", { textContent: v.by })))));
