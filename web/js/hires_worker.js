@@ -3,11 +3,11 @@
  * Kartenausschnitt, lässt hires_art.js und hires_small.js die Polygone zeichnen und zerlegt sie in
  * Dreiecke. Die fertigen Puffer gehen ohne Kopie an hires_layer.js, die Oberfläche bleibt frei.
  *
- * Eingang: { type: "init", origin, peaks, labels, cities } | { type: "build", id, box: [x0, y0, x1, y1], zoom, tower, day, k }
+ * Eingang: { type: "init", origin, peaks, labels, cities } | { type: "build", id, quick, box: [x0, y0, x1, y1], zoom, tower, day, k }
+ *          quick = kleinerer Kasten ohne Rand, der vorab fertig wird, oder nichts
  *        | { type: "stamps", style } | { type: "cover" } (nur Schaukasten: Sichtbarkeit der Entdeckungen)
  * Ausgang: { type: "places", url, count, extents, details, dayEdges } | { type: "ready", count }
  *        | { type: "roads", url } (Wege mit ihren Windungen, für die Übersicht)
- *        | { type: "water", urls: { coastline, "lake-shore", sea } } (Ufer ohne Nahtstellen, hires_water.js)
  *        | { type: "labels", cities, rivers, spots } (fester Platz jeder Schrift, hires_labels.js)
  *        | { type: "stamps", style, url, images } (Übersichts-Bilder, siehe hires_stamps.js)
  *        | { type: "cover", rows: [{ id, seen, by, place }] }
@@ -32,7 +32,6 @@ import { chooseLooks, paintLooks } from "./hires_stamps.js";
 import { rangeAt } from "./ranges.js";
 import { shoreShift } from "./shore.js";
 import { roadObjects, windRoads } from "./hires_roads.js";
-import { joinWater } from "./hires_water.js";
 import { placeLabels } from "./hires_labels.js";
 import { shipObjects } from "./hires_ships.js";
 
@@ -47,6 +46,7 @@ const footDy = (sprite, h) => (/^(mtn_|detail_alpine)/.test(sprite) ? h * MTN_FO
 const SOFT_TONES = new Set([TONE.SHADOW, TONE.MIST, TONE.GLOW, TONE.SMOKE]);
 const SOFT = { soft: true };
 const VERTEX_BYTES = 16; // x, y, dann Ton, Stufe, Deckkraft, Abstand über dem Fuß, Farbzeile
+const KEEP_PARTS = 100000; // so viele fertige Flächen bleiben für den nächsten Ausschnitt liegen
 const FOOT_STEPS = 40; // Stufen je Auslauf-Länge, der Shader rechnet damit zurück
 const scratch = new Uint32Array(4096);
 const grid = new Map();
@@ -65,21 +65,14 @@ function toBlobUrl(features) {
 }
 
 async function init(origin, peaks, names) {
-  const [, ground, dims, roads, coastline, lakes, rivers, ...files] = await Promise.all([
+  const [, ground, dims, roads, ...files] = await Promise.all([
     loadRegions(),
     loadGround(`${origin}/data/ground.bin`),
     getJSON(`${origin}/sprites/papier/sprite@2x.json`), // Maße sind in allen Stilen gleich
     getJSON(`${origin}/data/roads.geojson`),
-    getJSON(`${origin}/data/coastline.geojson`),
-    getJSON(`${origin}/data/lakes.geojson`),
-    getJSON(`${origin}/data/rivers.geojson`),
     getJSON(`${origin}/data/symbols.geojson`),
     getJSON(`${origin}/data/symbols_detail.geojson`),
   ]);
-  if (ground) {
-    const { coast, lakeShore, sea, rivers: ended } = joinWater(coastline, lakes, rivers, ground);
-    postMessage({ type: "water", urls: { coastline: toBlobUrl(coast), "lake-shore": toBlobUrl(lakeShore), sea: toBlobUrl(sea), rivers: toBlobUrl(ended) } });
-  }
   const mordor = [];
   const dunes = [];
   const objects = [];
@@ -239,7 +232,27 @@ function eachPart(o, visit) {
     q.parts ??= collectParts(q);
     for (const p of q.parts) visit(p.sk + up, p, o.x - q.x * k, o.y - q.y * k, k, q.row ?? o.row);
   } else {
-    for (const p of o.d ? (o.parts ??= collectParts(o)) : collectParts(o)) visit(p.sk, p, 0, 0, 1, o.row);
+    for (const p of o.d ? (o.parts ??= collectParts(o)) : ownParts(o)) visit(p.sk, p, 0, 0, 1, o.row);
+  }
+}
+
+const kept = new Map(); // Objekt -> Nummer des Ausschnitts, der es zuletzt brauchte
+let keptParts = 0, turn = 0;
+
+/** Flächen eines Einzelstücks. Beim Verschieben der Karte bleibt das meiste im Bild und muss nicht neu entstehen. */
+function ownParts(o) {
+  if (!kept.has(o)) { o.parts = collectParts(o); keptParts += o.parts.length; }
+  kept.set(o, turn);
+  return o.parts;
+}
+
+function forgetParts() {
+  if (keptParts <= KEEP_PARTS) return;
+  for (const [o, last] of kept) {
+    if (last === turn) continue;
+    keptParts -= o.parts.length;
+    o.parts = undefined;
+    kept.delete(o);
   }
 }
 
@@ -293,8 +306,10 @@ function collectParts(o) {
   return parts.sort((a, b) => a.sk - b.sk);
 }
 
-function stamps(style) {
-  const images = paintLooks(looks, collectParts, (o) => paletteRow(style, o.row));
+const pause = () => new Promise((r) => setTimeout(r));
+
+async function stamps(style) {
+  const images = await paintLooks(looks, collectParts, (o) => paletteRow(style, o.row), pause);
   postMessage({ type: "stamps", style, url: overviewUrl, images }, images.map((im) => im.data.buffer));
 }
 
@@ -314,6 +329,7 @@ function rimOf(ring, f) {
  * Ton, Stufe, Deckkraft, Abstand über dem Fuß, Farbzeile (Bytes). */
 function build(id, [x0, y0, x1, y1], zoom, tower, day, k) {
   const t0 = performance.now();
+  turn++;
   let list = [];
   for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
     for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
@@ -351,8 +367,8 @@ function build(id, [x0, y0, x1, y1], zoom, tower, day, k) {
   let v = 0, n = 0;
   for (const [, { ring, rim, f, tone, tris }, ox, oy, k, late, row] of parts) {
     const first = v, m = ring.length, a = Math.round((f?.a ?? 1) * 255), foot = f?.foot;
-    const vertex = ([x, y], alpha) => {
-      const b = v * VERTEX_BYTES;
+    const vertex = (q, alpha) => {
+      const x = q[0], y = q[1], b = v * VERTEX_BYTES;
       f32[v * 4] = ox + x * k - x0; f32[v * 4 + 1] = oy + y * k - y0;
       u8[b + 8] = tone; u8[b + 9] = late; u8[b + 10] = alpha;
       u8[b + 11] = foot ? Math.max(0, Math.min(254, ((foot.y - y) / foot.len) * FOOT_STEPS)) : 255;
@@ -374,6 +390,7 @@ function build(id, [x0, y0, x1, y1], zoom, tower, day, k) {
     type: "built", id, box: [x0, y0, x1, y1], verts: buf, index: used.buffer, features: parts.length,
     ms: Math.round(performance.now() - t0),
   }, [buf, used.buffer]);
+  forgetParts();
 }
 
 let ready = null;
@@ -384,10 +401,13 @@ onmessage = async ({ data }) => {
     if (data.type === "build") latest = data.id;
     await ready;
     if (data.type === "build") {
-      await new Promise((r) => setTimeout(r)); // neuere Anfragen vorlassen
-      if (data.id === latest) build(data.id, data.box, data.zoom, data.tower, data.day, data.k);
+      for (const box of [data.quick, data.box]) {
+        if (!box) continue;
+        await pause(); // neuere Anfragen vorlassen
+        if (data.id === latest) build(data.id, box, data.zoom, data.tower, data.day, data.k);
+      }
     }
-    if (data.type === "stamps") stamps(data.style);
+    if (data.type === "stamps") await stamps(data.style);
     if (data.type === "cover") cover();
   } catch (err) {
     postMessage({ type: "error", message: String(err?.message || err) });

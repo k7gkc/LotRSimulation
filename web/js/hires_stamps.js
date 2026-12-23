@@ -15,6 +15,7 @@ const SIZE_STEPS = 3;     // Vertreter je Größe, damit Striche beim Vergröße
 /** Bildpunkte je Karteneinheit: fein für Stufe 5 und 6, grob darunter (dort würde Feines flimmern). */
 export const RATIOS = Object.freeze({ "": 2, "~s": 0.9 });
 const PEN = 0.8;          // mittlere Deckkraft der Feder, wie im Shader von hires_layer.js
+const SLICE = 40;         // Millisekunden am Stück, dann kommen andere Anfragen dran
 const FOOT_BANDS = 6;     // Auslauf am Fuß als Verlauf mit so vielen Stufen
 
 /** Wählt Vertreter und trägt bei jedem Objekt `look` (Vertreter) ein. group(o) trennt, was verschieden aussieht. */
@@ -98,10 +99,15 @@ function paint(parts, x, y, ratio, palette) {
   return { width: w, height: h, data: new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer) };
 }
 
-/** Malt alle Vertreter. collect(o) liefert die Flächen eines Objekts, palette(o) seine Farbtafel. */
-export function paintLooks(looks, collect, palette) {
+/**
+ * Malt alle Vertreter. collect(o) liefert die Flächen eines Objekts, palette(o) seine Farbtafel.
+ * pause() wird zwischendurch aufgerufen, damit eine Anfrage für die Nahansicht nicht warten muss.
+ */
+export async function paintLooks(looks, collect, palette, pause) {
   const images = [];
+  let since = performance.now();
   for (const o of looks) {
+    if (performance.now() - since > SLICE) { await pause(); since = performance.now(); }
     const parts = collect(o);
     for (const [suffix, ratio] of Object.entries(RATIOS)) {
       images.push({ id: o.lookId + suffix, pixelRatio: ratio, ...paint(parts, o.x, o.y, ratio, palette(o)) });

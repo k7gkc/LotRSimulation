@@ -17,8 +17,9 @@ import { BARAD_DUR_FALL_DAY, HIRES_FULL_ZOOM, HIRES_MIN_ZOOM, setRoadsDrawn } fr
 const LAYER_ID = "hires-gl";
 const BEFORE_ID = "hires-beacon-peaks";
 const PAD = 0.45;          // Rand je Seite, damit Schieben nichts Neues braucht
+const QUICK_PAD = 0.04;    // fehlt der sichtbare Teil ganz, kommt er zuerst und der Rand danach
 const EDGE = 0.12;         // ab hier wird schon während der Bewegung nachbestellt
-const PRELOAD_ZOOM = 0.6;  // vor dem Einblenden rechnen
+const PRELOAD_ZOOM = 1;    // vor dem Einblenden rechnen
 const MORE_ZOOM = [6.5, 7.1]; // Einzelbäume, Hügel und Felder zwischen den Objekten der Übersicht
 const LATE_ZOOM = [7.1, 7.7]; // Steine, Büsche und Gras kommen zuletzt dazu
 
@@ -105,9 +106,10 @@ const ramp = (z, a, b) => Math.max(0, Math.min(1, (z - a) / (b - a)));
 
 export function initHiresLayer(map) {
   const worker = new Worker(new URL("./hires_worker.js", import.meta.url), { type: "module" });
+  const waterWorker = new Worker(new URL("./water_worker.js", import.meta.url), { type: "module" });
   let requestId = 0;
   let requested = null; // { box, zoom } der letzten Anfrage
-  let mesh = null;      // { box, verts, index } vom Hintergrund-Prozess
+  let mesh = null;      // { id, box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
   let roadsUrl = null;
   let waterUrls = {};
@@ -134,6 +136,8 @@ export function initHiresLayer(map) {
     return [cx - hw, cy - hh, cx + hw, cy + hh];
   }
 
+  const inside = (v, box) => v[0] >= box[0] && v[1] >= box[1] && v[2] <= box[2] && v[3] <= box[3];
+
   function refresh() {
     const zoom = map.getZoom();
     if (zoom < HIRES_MIN_ZOOM - PRELOAD_ZOOM) return;
@@ -141,12 +145,11 @@ export function initHiresLayer(map) {
     const day = Number(appState.day ?? 0), tower = day < BARAD_DUR_FALL_DAY;
     const phase = dayPhase(day);
     if (r && r.tower === tower && r.phase === phase) {
-      const v = viewBox(EDGE);
-      const inside = v[0] >= r.box[0] && v[1] >= r.box[1] && v[2] <= r.box[2] && v[3] <= r.box[3];
-      if (inside && zoom - r.zoom < 0.9) return; // näher dran kommen feinere Striche dazu
+      if (inside(viewBox(EDGE), r.box) && zoom - r.zoom < 0.9) return; // näher dran kommen feinere Striche dazu
     }
     requested = { box: viewBox(PAD), zoom, tower, phase };
-    worker.postMessage({ type: "build", id: ++requestId, box: requested.box, zoom, tower, day, k: mapZoomToKarteZoom(zoom, map.getContainer().clientWidth) });
+    const quick = mesh && inside(viewBox(0), mesh.box) ? null : viewBox(QUICK_PAD);
+    worker.postMessage({ type: "build", id: ++requestId, quick, box: requested.box, zoom, tower, day, k: mapZoomToKarteZoom(zoom, map.getContainer().clientWidth) });
   }
 
   const layer = {
@@ -257,17 +260,15 @@ export function initHiresLayer(map) {
     } else if (data.type === "roads") {
       roadsUrl = data.url;
       map.getSource("roads")?.setData(roadsUrl);
-    } else if (data.type === "water") {
-      waterUrls = data.urls;
-      joinWater();
     } else if (data.type === "labels") {
       stats.labelSpots = data;
       map.triggerRepaint();
     } else if (data.type === "ready") {
       stats.objects = data.count;
     } else if (data.type === "built") {
-      if (data.id !== requestId) return; // schon überholt
-      mesh = { box: data.box, verts: data.verts, index: new Uint32Array(data.index) };
+      // Auch ein schon überholter Ausschnitt zeigt beim Schieben mehr als der alte
+      if (mesh && data.id < mesh.id) return;
+      mesh = { id: data.id, box: data.box, verts: data.verts, index: new Uint32Array(data.index) };
       stats.features = data.features;
       stats.triangles = mesh.index.length / 3;
       stats.ms = data.ms;
@@ -282,6 +283,13 @@ export function initHiresLayer(map) {
       console.warn("[hires_art] Vektor-Kunst nicht verfügbar:", data.message);
     }
   };
+  // Nicht beenden: Mit dem Prozess verfallen auch seine Blob-Adressen, und jeder Stilwechsel lädt sie neu
+  waterWorker.onmessage = ({ data }) => {
+    if (data.error) console.warn("[hires_water] Ufer bleiben wie im Export:", data.error);
+    waterUrls = data.urls ?? {};
+    joinWater();
+  };
+  waterWorker.onerror = (e) => console.warn("[hires_water] Hintergrund-Prozess fehlgeschlagen:", e.message);
   worker.onerror = (e) => {
     stats.error = e.message || "Worker-Fehler";
     console.warn("[hires_art] Hintergrund-Prozess fehlgeschlagen:", stats.error);
@@ -292,6 +300,7 @@ export function initHiresLayer(map) {
     layer.palette = null;
     map.triggerRepaint();
   }).catch((err) => console.warn("[hires_art] Gegenden nicht geladen:", err.message));
+  waterWorker.postMessage({ origin: window.location.origin });
   worker.postMessage({ type: "init", origin: window.location.origin, peaks: beaconPeaks(appState.world), labels: appState.world?.labels, cities: appState.world?.cities });
   map.on("move", refresh);
   map.on("moveend", refresh);

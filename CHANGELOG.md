@@ -41,6 +41,24 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.24.0 (2026-12-23) Schnelleres Nachladen und neues Tempo
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Auf dem iPad laden Bergketten und Elemente zum Teil langsam nach. Der Film wirkt streckenweise zu langsam, dazu soll es eine höhere Geschwindigkeit als Show geben, 30× und 60× liegen zu nah beieinander.
+- **Warum:** Fertige Ausschnitte wurden verworfen, sobald beim Schieben eine neuere Anfrage lief. Jeder Ausschnitt entstand ganz neu, auch wenn das meiste schon im Bild war. Im Film steht der Kalender in den ersten 40 Minuten still, und um Helms Klamm vergeht in 105 Minuten nur ein Tag. Auf langsamen Geräten verlor er zusätzlich Zeit.
+- **Änderung:**
+  - `web/js/hires_layer.js`: Zwischenstände werden beim Schieben gezeigt. Fehlt der sichtbare Teil, kommt er zuerst und der Rand danach. Beim Hineinzoomen wird früher vorgerechnet.
+  - `web/js/hires_worker.js`: Fertige Zeichnungen bleiben für den nächsten Ausschnitt liegen, bis zu 100.000 Flächen.
+  - `web/js/hires_stamps.js`: Die Bilder der Übersicht entstehen in kleinen Portionen, eine Anfrage für die Nahansicht wartet nicht mehr darauf.
+  - `web/js/hires_forest.js`: Plätze für neue Bäume werden erst aussortiert und dann der Reihe nach gefüllt.
+  - `web/js/water_worker.js` (neu): Ufer, Meer und Flussenden entstehen in einem eigenen Prozess.
+  - `web/js/timeline.js`, `web/js/bus.js`: Tempo 120×, 240×, 480× und „Show“ (960×), Start mit 120×. Strecken, in denen der Kalender kaum vorankommt, laufen bis zu 4× schneller.
+- **Entfernt oder reduziert:** Tempo 15×, 30× und 60×.
+- **Geprüft:** Rechenzeit auf dem Mac: Start der Zeichnungen 1,9 auf 0,8 Sekunden. Ein leicht verschobener Ausschnitt braucht 29 statt 76 Millisekunden, derselbe Ausschnitt bei 2,5× 58 statt 281. An fünf Ausschnitten sind die Dreiecke mit altem und neuem Verfahren gleich. Alle vier Tempi nachgemessen, „Show“ läuft in 26 Sekunden durch. Karte in iPad-Größe in Papier, Farbe und Nacht angesehen, Schaukasten Gondor 0 Fehler. Vier von fünf Tests bestanden. `tests/leistung.py` fiel in drei Läufen durch (Schieben im Mittel 9,4 bis 17,5 statt unter 9,0 ms): Die Pygame-Dateien sind unverändert, der Rechner war durch andere Programme ausgelastet.
+- **Offen:** `tests/leistung.py` auf ruhigem Rechner wiederholen. Nicht auf einem echten iPad gemessen. Große Ausschnitte um 2,5× haben weiter viele Dreiecke, das Hochladen kostet dort am meisten. Beim Filmtempo gilt die Zahl nur für zügige Strecken, die Uhr des Films läuft in ruhigen schneller.
+
+---
+
 ## v2.23.3 (2026-12-23) Flüsse enden sauber an der Küste
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

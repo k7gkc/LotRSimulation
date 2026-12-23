@@ -6,10 +6,15 @@
 import { bus, appState, EV } from "./bus.js";
 import { t, dayToDateStr, isPrologueMinute, formatTimecode, FILM_COLORS, STYLE_ORDER, pickLocalized } from "./i18n.js";
 
-export const SPEED_PRESETS = Object.freeze([15, 30, 60, 120, 240]);
+export const SPEED_PRESETS = Object.freeze([120, 240, 480, 960]);
+const SHOW_SPEED = 960; // ganze Trilogie in unter einer Minute, die Taste heißt „Show“
+const LIVELY = 0.25;  // Tage je Filmminute, ab denen auf der Karte genug passiert
+const MAX_PACE = 4;   // so viel schneller laufen Strecken, in denen sie fast stillsteht
+const MAX_FRAME = 0.5; // längste angerechnete Pause zwischen zwei Bildern in Sekunden
 
 let rafId = null;
 let lastTs = 0;
+let pace = 1;
 let initialized = false;
 let scrubbing = false;
 let scrubTooltipTimer = null;
@@ -34,6 +39,16 @@ export function minuteToDay(minute, world = appState.world) {
     }
   }
   return Number(last.day);
+}
+
+/** Faktor auf das gewählte Tempo: 1 bei zügiger Handlung, bis MAX_PACE, wenn der Tag kaum vorankommt. */
+export function paceAt(minute, world = appState.world) {
+  const evs = world?.events;
+  if (!evs?.length || minute >= evs[evs.length - 1].minute) return 1;
+  const next = evs.findIndex((e) => e.minute > minute);
+  const a = evs[next - 1], b = evs[next];
+  const rate = a ? (b.day - a.day) / Math.max(1e-6, b.minute - a.minute) : 0; // vor dem ersten Ereignis steht der Tag
+  return Math.min(MAX_PACE, Math.max(1, Math.sqrt(LIVELY / Math.max(1e-6, rate))));
 }
 
 export function currentEvent(minute = appState.minute, world = appState.world) {
@@ -141,7 +156,7 @@ export function togglePlay(force = null) {
 }
 
 export function setSpeed(newSpeed) {
-  const spd = Number(newSpeed) || 60;
+  const spd = Number(newSpeed) || SPEED_PRESETS[0];
   appState.speed = spd;
   bus.emit(EV.SPEED_CHANGE, { speed: spd });
 }
@@ -178,6 +193,7 @@ export function jumpToFilm(filmIndex) {
 function startPlaybackLoop() {
   if (rafId !== null) return;
   lastTs = performance.now();
+  pace = paceAt(appState.minute);
   rafId = requestAnimationFrame(playbackLoop);
 }
 
@@ -192,12 +208,13 @@ function playbackLoop(ts) {
   rafId = null;
   if (!appState.playing) return;
 
-  const dt = Math.min(0.08, Math.max(0.001, (ts - lastTs) / 1000));
+  const dt = Math.min(MAX_FRAME, Math.max(0.001, (ts - lastTs) / 1000));
   lastTs = ts;
 
   if (appState.world && !scrubbing) {
     const maxMin = totalRuntime();
-    let next = appState.minute + (appState.speed / 60.0) * dt;
+    pace += (paceAt(appState.minute) - pace) * Math.min(1, dt * 3); // ohne Sprung in die nächste Strecke
+    let next = appState.minute + (appState.speed / 60.0) * pace * dt;
     let reachedEnd = false;
     if (next >= maxMin) {
       next = maxMin;
@@ -313,7 +330,8 @@ function renderSpeedButtons() {
     btn.type = "button";
     btn.className = `tl-speed-btn${Math.abs(appState.speed - spd) < 0.5 ? " active" : ""}`;
     btn.dataset.speed = String(spd);
-    btn.textContent = `${spd}×`;
+    btn.textContent = spd === SHOW_SPEED ? "Show" : `${spd}×`;
+    if (spd === SHOW_SPEED) btn.title = `${spd}×`;
     btn.setAttribute("aria-pressed", String(Math.abs(appState.speed - spd) < 0.5));
     btn.addEventListener("click", () => setSpeed(spd));
     wrap.appendChild(btn);

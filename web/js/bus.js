@@ -31,7 +31,7 @@ export const appState = {
   playing: false,
   minute: 0.0,
   day: 0.0,
-  speed: 60.0,            // Filmminuten pro Echtzeitminute (60 = 1 Filmmin/s)
+  speed: 120.0,           // Filmminuten pro Echtzeitminute (120 = 2 Filmmin/s), ruhige Strecken laufen schneller (paceAt in timeline.js)
   kZoom: 1.0,             // Kartenzoom (0.3 .. 12.0)
   mapZoom: 5.2,           // MapLibre-Zoom
   camX: 3630.0,

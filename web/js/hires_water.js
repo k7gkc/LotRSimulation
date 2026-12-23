@@ -1,5 +1,5 @@
 /**
- * Wasser ohne Nahtstellen (hires_water.js, läuft in hires_worker.js). Im Export sind breite Flüsse Seen und
+ * Wasser ohne Nahtstellen (hires_water.js, läuft in water_worker.js). Im Export sind breite Flüsse Seen und
  * die Mündungen Meer, beide mit eigener Uferlinie quer durch den Strom. Hier fallen die Linien weg, auf deren
  * beiden Seiten Wasser liegt, und das Meer bekommt eine eigene Fläche in der Farbe der Seen und Flüsse.
  * Flüsse enden an der Küste, im Export laufen sie als Strich ins Meer weiter.

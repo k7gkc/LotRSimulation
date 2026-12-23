@@ -16,35 +16,43 @@ const FOREST = /^tree_/;
 export function growForest(objects, free) {
   const cells = new Map();
   const key = (x, y) => Math.floor(x / REACH) * 4096 + Math.floor(y / REACH);
-  const add = (t) => { const k = key(t.x, t.y); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); };
+  const young = new Map();
+  const add = (map, t) => { const k = key(t.x, t.y); if (!map.has(k)) map.set(k, []); map.get(k).push(t); };
   const trees = objects.filter((o) => FOREST.test(o.sprite));
-  trees.forEach(add);
-  const around = (x, y) => {
-    const out = [];
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) out.push(...(cells.get(key(x + i * REACH, y + j * REACH)) ?? []));
-    return out;
+  for (const t of trees) add(cells, t);
+  const around = (map, x, y, visit) => { // hört auf, sobald visit true liefert
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const cell = map.get(key(x + i * REACH, y + j * REACH));
+      if (cell) for (const t of cell) if (visit(t)) return true;
+    }
+    return false;
   };
+  const distance = (t, x, y) => Math.hypot(t.x - x, (t.y - y) * 1.25); // hintereinander darf es enger sein als nebeneinander
+  const tight = (t, d) => d < Math.max(5, t.w * 0.5);
   const spots = new Set();
   for (const t of trees) {
     const gx = Math.floor(t.x / STEP), gy = Math.floor(t.y / STEP), n = Math.ceil(REACH * 0.7 / STEP);
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) spots.add((gx + i) * 4096 + gy + j);
   }
-  const order = [...spots].map((k) => [hashXY(k, 7, 0x2c1b), k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const grown = [];
-  for (const [h, k] of order) {
-    const rng = mulberry32(h), x = (Math.floor(k / 4096) + rng()) * STEP, y = ((k % 4096) + rng()) * STEP;
-    let near = null, best = Infinity, count = 0, tight = false;
-    for (const t of around(x, y)) {
-      const d = Math.hypot(t.x - x, (t.y - y) * 1.25); // hintereinander darf es enger sein als nebeneinander
-      if (d < Math.max(5, t.w * 0.5)) { tight = true; break; }
-      if (t.stage) continue;
+  // Erst alles aussortieren, was schon am alten Bestand scheitert, dann die wenigen übrigen Plätze der Reihe nach füllen
+  const open = [];
+  for (const k of spots) {
+    const h = hashXY(k, 7, 0x2c1b), rng = mulberry32(h), x = (Math.floor(k / 4096) + rng()) * STEP, y = ((k % 4096) + rng()) * STEP;
+    let near = null, best = Infinity, count = 0;
+    const blocked = around(cells, x, y, (t) => {
+      const d = distance(t, x, y);
       if (d < REACH) count++;
       if (d < best) { best = d; near = t; }
-    }
-    if (tight || count < NEIGHBOURS || !free(x, y, near.w * 0.25)) continue;
-    const size = 0.72 + rng() * 0.34;
+      return tight(t, d);
+    });
+    if (!blocked && count >= NEIGHBOURS && free(x, y, near.w * 0.25)) open.push({ h, k, x, y, near, size: 0.72 + rng() * 0.34 });
+  }
+  open.sort((a, b) => a.h - b.h || a.k - b.k);
+  const grown = [];
+  for (const { x, y, near, size } of open) {
+    if (around(young, x, y, (t) => tight(t, distance(t, x, y)))) continue;
     const tree = { x, y, sprite: near.sprite, scale: near.scale * size, w: near.w * size, h: near.h * size, tier: 3, stage: grown.length % 2 ? SECOND : FIRST };
-    add(tree);
+    add(young, tree);
     grown.push(tree);
   }
   return grown;
