@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 10:30 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Nachbesserung Orte/Motive/Moos) |
+| Gemini Helium (High) (Antigravity) | 2026-12-22 21:45 | 2026-12-23 11:35 | 100 % (Plan, 52 Entd., 10 Streu, Korrekturen, Ideenrunde, Stilrunde, Nachbesserung, Runde-4-Probe) |
 
 ## Plan
 
@@ -312,6 +312,18 @@ Die Karte von Eriador folgt der Stimmung einer späten Herbstreise durch altes, 
     - Schaukasten (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (ausschließlich die 5 gewollten `placeAnchor`-Klickflächen: Glorfindels Beryll, Pony-Schild in Bree, Ratsrund, Mühlenrad, Elbenlaternen).
     - Klicktests auf der Karte: `(3649, 1063)` → `Entdeckung — Elronds Ratsrund`, `(3641, 1062)` → `Entdeckung — Elbenlaternen am Wasserfall`, `(3207, 1051)` → `Entdeckung — Schild des Tänzelnden Ponys`.
     - Ehrliche Restnotizen: An Tag 31 verdeckt das grüne Gefährten-Blatt vorübergehend die Klickmitte von `Ratsrund`; *Flut an der Furt* und *Steintrolle* sind in *Papier* kontrastärmer als in *Farbe*/*Nacht*; `Zerbrochene Brücke von Tharbad` liegt bei `(3298, 1309)` knapp nördlich der beiden `Tharbad`-Türme (dadurch frei sichtbar); benachbarte namenlose `SMALL`-Lindon-Türme außerhalb der drei Häfen stammen aus der Basis.
+
+- **Runde 4 — Probe (2026-12-23 11:28–11:35, Basis `v2.23.1` / `6df0f1e`):**
+  - Rückmeldung `A-261223-Rückmeldung Eriador.md` und `A-261222-Stilleitfaden Mittelerde.md` vollständig gelesen; `ranges.js` und `hires_mountains.js` als Stilvorbild angesehen (nichts kopiert).
+  - **Drei Probe-Felsen in `details.js` neu gezeichnet** (gebrochener Umriss, dünne Kammkontur, 7–9 Flächen in 4 Tönen, Klüfte, Schichtfugen, Geröll, regionsspezifische Gestaltung):
+    1. **Felsinsel Himling (`himlingIsland`):** vom Meer benagte, steile Klippeninsel mit dunkler nasser Flutkante, Brandungsschaum, 8+ kantigen Felsfacetten, vertikalen Brandungsklüften, Moos-/Graskante, verwitterten Mauerresten und zwei kleinen Möwen.
+    2. **Die Trollhöhle (`trollCave`):** zerklüfteter Felsaufbruch im bewachsenen, abfallenden Hang (Graskappe, Moosüberhang, Baumwurzeln, kleiner Busch), 7+ Felsflächen, tiefe dunkle Nische mit schräg angelehnter Steintür, Kessel und Geröll.
+    3. **Zwergenhallen der Blauen Berge (`blueMountainsHall`):** gebrochene Bergsilhouette mit Nebengipfel, 9+ Facetten in 4 Tönen, Schieferschichten, Klüften, sparsamen Schneerinnen, Geröllhalden und tief eingeschnittener kantiger Zwergenfassade mit Stufenverdachung, Winkelband, abgestufter Laibung, Laternen-Nischen und breiten Steinstufen.
+  - **Prüfung:**
+    - `tools/bereiche.py pruefen eriador`: **`0 Probleme`**.
+    - Schaukasten (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 5`** (nur die 5 gewollten `placeAnchor`-Klickflächen; keine Box-Hinweise auf den drei Probe-Felsen).
+    - 10×-Kartenprüfung in *Papier*, *Farbe* und *Nacht*: alle drei deutlich plastischer neben den Gebirgen. **Eigene ehrliche Selbstkritik für den Ausbau nach Freigabe:** *Himling* hat noch eine recht gerade dunkle Unterkante auf der grünen Insel; die *Trollhöhle* wirkt im Außenumriss noch etwas symmetrisch/kuppelig (Wurzeln und Geröll dürfen noch etwas markanter sein); die *Zwergenhallen* sind im Fels etwas wärmer braungrau als die kühlen blaugrauen Gipfel der Blauen Berge daneben, und die warmen Laternen-Nischen sind nachts noch sehr dezent.
+  - **Stand:** Drei Probe-Bilder an den Nutzer übergeben; warte auf Freigabe vor dem Umbau der übrigen Punkte aus Runde 4.
 
 ## Entscheidungen
 
