@@ -40,7 +40,7 @@ export const GONDOR = [
     canon: "buch", source: "Der Herr der Ringe, Buch V, Kapitel 1", draw: G.rammas,
   },
   {
-    id: "gondor-halifirien", x: 3870, y: 1743, stage: 2, scale: 0.75, up: 9, down: 4, half: 11, clear: true,
+    id: "gondor-halifirien", x: 3837, y: 1779, stage: 2, scale: 0.55, up: 9, down: 4, half: 11, clear: true,
     name_de: "Das leere Grab auf dem Halifirien", name_en: "The Empty Tomb on Halifirien",
     text_de: "Auf diesem Berg ruhte einst Elendil, und hier schworen Cirion und Eorl ihren Bund. Die Gebeine sind längst nach Minas Tirith gebracht.",
     text_en: "Elendil once lay on this hill, and here Cirion and Eorl swore their oath. His remains were long ago carried to Minas Tirith.",

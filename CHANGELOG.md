@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.23.0 (2026-12-23) Alle vier Bereiche in einer Karte
+
+- **Gebaut von:** Gemini Helium (Antigravity) für Eriador, Grok 4.7 (Grok Build) für Rhovanion, Claude Sonnet 5.6 (Claude Code) für Rohan und Gondor, Claude Opus 5.6 (Claude Code) für Mordor. Zusammenführung: Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Die Arbeit aller vier Bereiche in einer Karte zusammenbringen und danach mit diesem Stand weiterarbeiten.
+- **Warum:** Die Bereiche lagen bisher auf eigenen Branches, die Hauptkarte zeigte keine der neuen Entdeckungen und Ortszeichnungen.
+- **Änderung:**
+  - `bereich/eriador`, `bereich/rhovanion`, `bereich/gondor` und `bereich/mordor` in `ck3-karte` zusammengeführt, ohne Konflikte. Geändert sind nur `web/js/areas/<bereich>/` und die Protokolle unter `bereiche/`.
+  - Die Karte hat jetzt 148 Entdeckungen: Eriador 52, Rhovanion 40, Rohan und Gondor 49, Mordor 7. Dazu kommen 28 Streu-Elemente und neue Zeichnungen vieler Orte.
+  - `web/js/areas/gondor/data_gondor.js`: Das leere Grab liegt am Fuß des Halifirien. Es lag noch in der Ebene, weil der Berg inzwischen versetzt wurde.
+- **Geprüft:** Farbe an sieben Ausschnitten, Papier und Nacht an je einem, keine Fehler. Schaukasten aller Bereiche 0 Fehler, `tools/pruefen.py` 5/5.
+- **Offen:** Der letzte Stand von Eriador und Rhovanion ist noch nicht im Einzelnen begutachtet. Mordor, Rhûn und Harad stehen erst bei der Probe, Umbar und Minas Morgul sind noch die alten Zeichnungen. Der Schaukasten gibt 11 Hinweise auf verdeckte Entdeckungen, die meisten davon sind in Orte hineingezeichnet.
+
+---
+
 ## v2.22.0 (2026-12-23) Anduin ohne Kante, Schrift am richtigen Platz
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
