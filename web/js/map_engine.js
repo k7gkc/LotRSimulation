@@ -13,6 +13,7 @@
  * Exklusiver Dateibesitz: web/js/map_engine.js & web/js/map_styles.js
  */
 
+import { initMapCursor } from "./map_cursor.js";
 import { bus, appState, EV } from "./bus.js";
 import {
   JOURNEY_CX,
@@ -580,7 +581,7 @@ function handleMapMouseMove(e) {
 
   const lid = hit.layer?.id;
   const props = hit.properties || {};
-  if (canvas) canvas.style.cursor = "pointer";
+  if (canvas) canvas.style.cursor = lid === "counties-fill" ? "" : "pointer"; // Gegenden liegen überall, dort bleibt der Handschuh
 
   if (lid === "counties-fill") {
     const nextId = hit.id ?? null;
@@ -801,6 +802,7 @@ export function initMapEngine() {
   const viewW = getContainerWidth();
   const startZoom = Math.max(3.0, karteZoomToMapZoom(1.0, viewW));
 
+  initMapCursor();
   window.maplibregl.setWorkerCount?.(3); // Küsten, Grenzen und Symbole nebeneinander statt nacheinander zerlegen
   const map = new window.maplibregl.Map({
     container: "map-container",

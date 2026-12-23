@@ -41,6 +41,14 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.27.1 (2026-12-23) Handschuh als Mauszeiger
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Der Mauszeiger soll über der Karte wieder der Kettenhandschuh sein und beim Ziehen zugreifen.
+- **Warum:** Den Handschuh gab es nur in der Pygame-Version. In der Web-Karte stand über jedem Land der Zeigefinger, weil Gegenden anklickbar sind, und überdeckte auch die Greifhand.
+- **Änderung:** `web/js/map_cursor.js` (neu) zeichnet offene Hand und Faust mit den Formen aus `middle_earth_hud.py`, auch scharf auf Retina-Bildschirmen. `web/js/map_engine.js`: Der Zeigefinger erscheint nur noch über Orten, Entdeckungen und Figuren, nicht über Gegenden.
+- **Geprüft:** Im Browser offene Hand, Faust beim Ziehen und Rückkehr beim Loslassen. Safari (WKWebView) übernimmt die Angabe. `rauchtest`, `befunde`, `daten` und `bilder` bestanden. `leistung.py` nicht wiederholt, die Pygame-Karte ist unverändert.
+
 ## v2.27.0 (2026-12-23) Alle vier Bereiche zusammengeführt
 
 - **Gebaut von:** Gemini Helium (Antigravity), Grok 4.7 (Grok Build), Claude Sonnet 5.6 (Claude Code), Claude Opus 5.6 (Claude Code). Eriador von Helium, Nebelgebirge und Rhovanion von Grok, Rohan und Gondor von Sonnet, Mordor, Rhûn und Harad von Opus. Durchsicht, Zusammenführung und die Korrekturen unten: Claude Opus 5.6.
