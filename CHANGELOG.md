@@ -41,6 +41,18 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.30.0 (2026-12-23) Paket Szenen auf der Karte
+
+- **Gebaut von:** Claude Sonnet 5.6 (Claude Code) in einer eigenen Sitzung. Zusammenführung und Review: Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Das fertige Paket Szenen in die Hauptkarte übernehmen.
+- **Änderung:** Paket Szenen (`web/js/pakete/szenen/`): 23 neue Augenblicke aus der Geschichte, etwa Gandalfs Kampf an der Wetterspitze, der Schuss bei Sarn Gebir, Gwaihir auf dem Gipfel und Gollum auf dem Stamm. Die meisten stehen nur an ihren Tagen auf der Karte. Dazu fünf Motive in Gondor neu gezeichnet.
+- **Geprüft:**
+  - Schaukasten Szenen: 28 Entdeckungen, 0 Fehler, 3 Hinweise (Tom am Alten Weidenmann, Gildor nahe Maggots Hof, Arwen an der Bruinen-Furt). Alle drei sind gewollte Nachbarschaft.
+  - Nach dem Zusammenführen in Farbe angesehen: Sarn-Furt, Bruinen-Furt, Auenland bis Bree, Carrock. Papier und Nacht nur vorher im Paket.
+- **Offen:**
+  - Beorninger, Anfalas-Zug und Hügelgrab sind nachts schwach lesbar.
+  - Szenen mit festen Tagen findet man nur, wenn man den Tag trifft.
+
 ## v2.29.0 (2026-12-23) Paket Bauwerke auf der Karte, Ödnis vor dem Schwarzen Tor
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code). Das Paket entstand in einer eigenen Sitzung, Zusammenführung und gemeinsame Änderungen in der Hauptsitzung mit demselben Modell. Zwei Hinweise kamen von Gemini „Helium“ (Antigravity).
