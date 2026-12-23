@@ -6,7 +6,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
-| Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 16:04 | Plan, Probe (korrigiert) & Schritt 1 (5 Streu, 3 Forodwaith) |
+| Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 22:15 | Plan, Probe, Schritt 1 (korr.) & Schritt 2 (alle 10 Streu, 9/18 Entd.) |
 
 ## Plan
 
@@ -34,19 +34,19 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `landschaft-forodwaith-flechtenfels` | 3 | frei: arktischer Felsbewuchs | gebaut (Schritt 1) |
 | `landschaft-minhiriath-heide` | 3 | frei: Heideland nach Entwaldung (NaM) | gebaut (Schritt 1) |
 | `landschaft-minhiriath-hecken` | 3 | frei: verwilderte Grenzhecken | gebaut (Schritt 1) |
-| `landschaft-braune-lande-rinnen` | 3 | buch: ausgedörrter Boden, HdR Buch II, Kap. 9 | geplant |
-| `landschaft-ostebene-steppengras` | 3 | frei: weite Steppe östlich des Düsterwalds | geplant |
-| `landschaft-rhun-kraniche` | 3 | frei: Steppen- und Ufervögel in Rhûn | geplant |
+| `landschaft-braune-lande-rinnen` | 3 | buch: ausgedörrter Boden, HdR Buch II, Kap. 9 | gebaut (Schritt 2) |
+| `landschaft-ostebene-steppengras` | 3 | frei: weite Steppe östlich des Düsterwalds | gebaut (Schritt 2) |
+| `landschaft-rhun-kraniche` | 3 | frei: Steppen- und Ufervögel in Rhûn | gebaut (Schritt 2) |
 | `landschaft-harad-schirmbaeume` (**Probe**) | 2 | frei: Vegetation der heißen Savanne Harads | korrigiert (Gruppen) |
-| `landschaft-harad-termitenhuegel` | 3 | frei: Landschaftselement des fernen Südens | geplant |
-| **Entdeckungen (18):** `landschaft-forodwaith-gletscherspalte` (`3620, 540`) | 2 | frei: Permafrost-Spalte in Forodwaith (Anhang A, I.iii) | gebaut (Schritt 1) |
-| `landschaft-forodwaith-rentierzug` (`4380, 570`) | 1 | frei: Rentierzug in der Nordöde (Lossoth belegt, Tiere frei) | gebaut (Schritt 1) |
-| `landschaft-forodwaith-eiswall-kueste` (`3200, 515`) | 3 | buch: vereiste Küste der Eisbucht, HdR Anhang A, I.iii | gebaut (Schritt 1) |
-| `landschaft-minhiriath-kahlhieb` (`3060, 1420`) | 2 | buch: Abholzung Minhiriaths, NaM | geplant |
-| `landschaft-enedwaith-salzsumpf` (`3235, 1555`) | 3 | buch: Küstenmarschen Enedwaiths, NaM | geplant |
-| `landschaft-minhiriath-wildwechsel` (`3320, 1410`) | 4 | frei: verlassener Wildwechsel & Karrenspur | geplant |
-| `landschaft-braune-lande-terrassen` (`4165, 1465`) | 2 | buch: Gärten der Entfrauen, HdR Buch III, Kap. 4 | geplant |
-| `landschaft-braune-lande-rissboden` (`4345, 1485`) | 3 | buch: Braune Lande, HdR Buch II, Kap. 9 | geplant |
+| `landschaft-harad-termitenhuegel` | 3 | frei: Landschaftselement des fernen Südens | gebaut (Schritt 2) |
+| **Entdeckungen (18):** `landschaft-forodwaith-gletscherspalte` (`3620, 540`) | 2 | frei: Permafrost-Spalte in Forodwaith (Anhang A, I.iii) | korrigiert (Riss) |
+| `landschaft-forodwaith-rentierzug` (`4380, 570`) | 1 | frei: Rentierzug in der Nordöde (Lossoth belegt, Tiere frei) | freigegeben |
+| `landschaft-forodwaith-eiswall-kueste` (`3175, 548`) | 3 | buch: vereiste Küste der Eisbucht, HdR Anhang A, I.iii | korrigiert (Wall) |
+| `landschaft-minhiriath-kahlhieb` (`3060, 1420`) | 2 | buch: Abholzung Minhiriaths, NaM | gebaut (Schritt 2) |
+| `landschaft-enedwaith-salzsumpf` (`3235, 1555`) | 3 | buch: Küstenmarschen Enedwaiths, NaM | gebaut (Schritt 2) |
+| `landschaft-minhiriath-wildwechsel` (`3320, 1410`) | 4 | frei: verlassener Wildwechsel & Karrenspur | gebaut (Schritt 2) |
+| `landschaft-braune-lande-terrassen` (`4165, 1465`) | 2 | buch: Gärten der Entfrauen, HdR Buch III, Kap. 4 | gebaut (Schritt 2) |
+| `landschaft-braune-lande-rissboden` (`4345, 1485`) | 3 | buch: Braune Lande, HdR Buch II, Kap. 9 | gebaut (Schritt 2) |
 | `landschaft-ostebene-wildpferde` (`4550, 1210`) | 2 | frei: Steppenpferde östlich des Düsterwalds | geplant |
 | `landschaft-ostebene-birkensenke` (`4710, 1130`) | 3 | frei: feuchte Birkensenke in der Ebene | geplant |
 | `landschaft-rhun-felstuerme` (`5120, 1220`) | 1 | frei: verwitterte Zeugenberge in Rhûn | geplant |
@@ -102,6 +102,26 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
   - In `Minhiriath` sind `Heide` und `Hecken` in *Farbe* gut erkennbar, in *Nacht* (und teils *Papier*) eher dunkel und zurückhaltend.
 - **Stand:** Commit folgt; drei frische Bilder (`final_step_545.png`, `final_step_566.png`, `final_step_596.png`) an den Nutzer übergeben, warte auf Antwort vor Schritt 2.
 
+### 2026-12-23 22:15 — Korrekturen Schritt 1 & Schritt 2 (alle 10 Streu, 9/18 Entdeckungen)
+- **Vier Korrekturen aus Schritt 1:**
+  1. **`landschaft-forodwaith-gletscherspalte` (`3620, 540`):** aufragende weiße Zähne und Teich komplett entfernt; neu als langer, gezackter dunkler Bodenriss (`flat: true`) mit heller Nordkante und feinen Nebenrissen.
+  2. **`landschaft-forodwaith-eiswall-kueste` (`3175, 548`):** an die freie Ostküste der Eisbucht gerückt (weg von vorhandenen Eisschollen); neu als niedriger, breiter Wall aus verkeilten grau-weißen Schollenplatten (ohne blaue „Segel“).
+  3. **`landschaft-minhiriath-heide` & `landschaft-minhiriath-hecken`:** keine dunkelgrünen Würste mehr; Heide als flache ausgefranste Flecken in gedämpftem Violettbraun, Erde und Ocker (`T.ROOF_RD`, `T.EARTH`, `T.THATCH_D`, `T.ROCK_L`), Hecken lückenhaft mit krummen Ästen und hellen Lesesteinresten — beide auch in *Nacht* gut lesbar.
+  4. **`landschaft-forodwaith-schneewehen`:** Ursache für Rotton in *Papier* gefunden (`T.TOWER_M` ist in *Papier* warm-rötlich `#4b4140`!) → ersetzt durch reine kühle Grau-/Schneetöne (`T.SNOW_S`, `T.STONE_L`, `T.SNOW`, `T.WHITE`), größere weiche Bögen.
+- **Schritt 2 (4 neue Streu-Elemente + 5 neue Entdeckungen = 10/10 Streu, 9/18 Entdeckungen):**
+  - Neue Helfer & eigene Tierfigur in `nature.js`: **`drawCrane`** (ruhige Steppenkraniche ohne Gesicht/Punktaugen: `stand`, `wade`, `preen`, `fly`), **`drawSteppeGrass`**, **`drawTermiteMound`**, **`drawDryGully`**.
+  - **4 Streu-Elemente:** `landschaft-braune-lande-rinnen` (Stufe 3, `flat: true`, 6 Var.), `landschaft-ostebene-steppengras` (Stufe 3, 6 Var.), `landschaft-rhun-kraniche` (Stufe 3, 5 Var.), `landschaft-harad-termitenhuegel` (Stufe 3, 6 Var.).
+  - **5 Entdeckungen (`canon` streng geprüft):** `landschaft-minhiriath-kahlhieb` (`3060, 1420`, Stufe 2, `buch`: Abholzung Minhiriaths, NaM), `landschaft-enedwaith-salzsumpf` (`3235, 1555`, Stufe 3, `buch`: Küsten-/Flussmarschen Enedwaiths, NaM), `landschaft-minhiriath-wildwechsel` (`3320, 1410`, Stufe 4, `frei`), `landschaft-braune-lande-terrassen` (`4165, 1465`, Stufe 2, `buch`: Gärten der Entfrauen, HdR III, 4), `landschaft-braune-lande-rissboden` (`4345, 1485`, Stufe 3, `buch`: leblose Braune Lande, HdR II, 9).
+  - **Aktueller `canon`-Stand (9 Entdeckungen):** **`5 × buch, 4 × frei`** (Obergrenze `frei ≤ 9` voll im Blick!).
+- **Prüfung (zuerst bei 10× auf der Karte in Papier, Farbe & Nacht, dann Schaukasten):**
+  - `tools/pakete.py pruefen landschaft`: **`0 Probleme`**.
+  - Schaukasten (`Sichtbarkeit auf der Karte: geprüft`): **`Fehler: 0, Hinweise: 0`** (9 Entdeckungen, 10 Streu-Elemente, 1 Ort).
+- **Ehrliche Restschwächen (selbst bei 10× auf der Karte erkannt):**
+  - **`landschaft-minhiriath-kahlhieb` (`final_step_795.png`):** Die 4 Baumstümpfe wirken auf der Karte noch etwas gleichmäßig kegelig/glatt (fast wie kleine braune Vulkankegel) — sollten in der nächsten Runde flacher, breiter, unregelmäßig ausgebrochen und graubrauner werden!
+  - **`landschaft-forodwaith-eiswall-kueste`:** Eine einzelne Tannenspitze streift unten knapp die Wallkante; beim Einzelklick bei 10× auf `(670, 635)` öffnete sich keine Info-Karte.
+  - **`terrassen` / `rissboden` (Braune Lande):** Klicks trafen die darunterliegenden Gebietskarten (`Tiringon`, `Morangol`, `Südliche Untiefen`) statt der Entdeckung (bekannte Klick-Priorität der Basis).
+- **Stand:** Drei saubere 10×-Bilder (`final_step_761.png`, `final_step_776.png`, `final_step_795.png`) an den Nutzer übergeben; warte auf Antwort vor Schritt 3.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -117,15 +137,16 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 - Probe-Prüfung (erster Lauf): Bei 5 `driftPatch`-Aufrufen in `index.js` fehlte das erste `layer`-Argument (`0`). Dadurch wurden `T.SAND_D`/`T.EARTH` (`60`/`62`) als `ry` interpretiert (großer dunkler senkrechter Streifen in `Longbottom` und `landschaft-harad-oasenquelle`) und `0.58`/`0.56` als unbekannter Farbton gemeldet (`Fehler: 1, Hinweise: 1`). Sofort behoben; zusätzlich Tierspuren leicht verstärkt und Boxgröße von `landschaft-harad-oasenquelle` auf `up: 15, down: 6.5, half: 17.5` angepasst → **`Fehler: 0, Hinweise: 0`**.
 - Schritt 1 (erster Schaukasten-Lauf): 3 Boxgrößen-Hinweise (`landschaft-forodwaith-gletscherspalte`, `landschaft-forodwaith-rentierzug`, `landschaft-minhiriath-heide`). Alle drei großzügig angepasst (`up/down/half`) → **`Fehler: 0, Hinweise: 0`**.
 - `canon`-Ehrlichkeit: `landschaft-harad-oasenquelle` (Oase nicht in Buch IV, 3–4 belegt) und `landschaft-forodwaith-rentierzug` (Rentiere nicht namentlich in Anhang A, I.iii) auf `frei` korrigiert; `eiswall-kueste` auf die echte Küste `(3200, 515)` gelegt statt ins Inland `(4920, 505)`.
+- Schritt 1 → 2: Rotton bei `schneewehen` in *Papier* auf `T.TOWER_M` (`#4b4140`) zurückgeführt und durch reine Schneetöne/Schiefergrau (`T.SNOW_S`, `T.STONE_L`) ersetzt. `gletscherspalte` und `eiswall-kueste` komplett neu gezeichnet (Riss ohne Zähne bzw. flacher Plattenwall bei `3175, 548`); `heide` und `hecken` mit helleren Tönen für *Nacht* neu aufgebaut.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`Sichtbarkeit auf der Karte: geprüft`, 4 Entdeckungen, 6 Streu-Elemente, 1 Ort `Longbottom`) |
+| Schaukasten: Fehler / Hinweise | **`Fehler: 0, Hinweise: 0`** (`Sichtbarkeit auf der Karte: geprüft`, 9 Entdeckungen, 10 Streu-Elemente, 1 Ort `Longbottom`) |
 | `tools/pakete.py pruefen landschaft` | bestanden (3 geänderte Dateien, 0 Probleme) |
-| Auf der Karte angesehen: wie viele, welche Stile | alle 3 Probe-Korrekturen + alle 8 neuen Motive aus Schritt 1 in *Papier*, *Farbe* & *Nacht* geprüft (inkl. Klick-Test aller 4 Entdeckungen); keine JS-Konsolenfehler |
-| Nicht geprüft | iPad; Leistung (FPS); übrige 38 Motive noch nicht gebaut |
+| Auf der Karte angesehen: wie viele, welche Stile | alle 4 Korrekturen + alle 9 neuen Motive aus Schritt 2 bei `10×` in *Papier*, *Farbe* & *Nacht* geprüft (inkl. Klick-Tests); nur bekannter MapLibre-`DOMException` beim Stilwechsel |
+| Nicht geprüft | iPad; Leistung (FPS); übrige 9 Entdeckungen, 10 `REDRAW` und 10 Dörfer noch nicht gebaut |
 
 ## Selbstbewertung
 
@@ -144,4 +165,5 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-26122
 
 ## Wünsche an das Gemeinsame
 
-Noch keine.
+- **Klick-Priorität für Entdeckungen:** Bei Klicks auf `landschaft-braune-lande-terrassen` und `landschaft-braune-lande-rissboden` öffneten sich die darunterliegenden Gebietskarten (`Tiringon`, `Morangol`, `Südliche Untiefen`) statt der Entdeckung.
+- Hinweis für *Papier*-Schnee: `T.TOWER_M` ist in *Papier* warm-rötlich (`#4b4140`), nicht kühl-grau.
