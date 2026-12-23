@@ -274,27 +274,29 @@ export function drawLichenRock(p, cx, cy, w = 4.2, h = 2.8, tilt = 0) {
 }
 
 /**
- * Heideflecken (Minhiriath / Enedwaith — Korrektur 2):
- * Kräftiger und etwa doppelt so groß, aber weiter flach, ausgefranst und weich im Boden auslaufend.
- * Gedämpftes Violettbraun, Erde und Ocker (auch in Papier & Nacht klar lesbar).
+ * Heideflecken (Minhiriath / Enedwaith — Korrektur 3):
+ * Größe beibehalten, aber deutlich entsättigt: gedecktes Purpurbraun/Graubraun mit etwas Grün
+ * dazwischen — kein Rot mehr, keine Glut!
  */
-export function drawHeatherPatch(p, cx, cy, rx = 5.4, ry = 2.6, tone = T.ROOF_RD) {
+export function drawHeatherPatch(p, cx, cy, rx = 5.4, ry = 2.6, tone = T.MORD_M) {
   const base = chaikin(blob(cx, cy, rx * 1.12, ry * 0.78, 10, p.rng, 0.34), 1);
-  p.add(0, T.EARTH, base, fx({ soft: true, a: 0.64 }));
+  p.add(0, T.EARTH, base, fx({ soft: true, a: 0.52 }));
   const lobes = 3 + Math.floor(p.rng() * 2);
   for (let i = 0; i < lobes; i++) {
     const lx = cx + (i - (lobes - 1) * 0.5) * rx * 0.56 + (p.rng() - 0.5) * 1.1;
     const ly = cy + (p.rng() - 0.5) * ry * 0.65;
     const pr = 1.45 + p.rng() * 0.85;
-    p.add(1, i % 2 ? tone : T.THATCH_D, chaikin(blob(lx, ly, pr * 1.38, pr * 0.62, 8, p.rng, 0.36), 1), fx({ soft: true, a: 0.74 }));
-    p.add(2, i % 2 ? T.ROOF_R : T.EARTH, chaikin(blob(lx - pr * 0.18, ly - pr * 0.12, pr * 0.86, pr * 0.42, 7, p.rng, 0.32), 1), fx({ soft: true, a: 0.66 }));
-    for (let d = 0; d < 6; d++) {
+    // Abwechseln zwischen gedecktem Purpurbraun/Graubraun und ruhigem Grün/Moos
+    const bodyTone = i % 3 === 0 ? T.MOSS : (i % 2 ? tone : T.ASH);
+    p.add(1, bodyTone, chaikin(blob(lx, ly, pr * 1.38, pr * 0.62, 8, p.rng, 0.36), 1), fx({ soft: true, a: 0.62 }));
+    p.add(2, i % 2 ? T.LEAF_D : T.ROCK_M, chaikin(blob(lx - pr * 0.16, ly - pr * 0.12, pr * 0.84, pr * 0.4, 7, p.rng, 0.32), 1), fx({ soft: true, a: 0.5 }));
+    for (let d = 0; d < 5; d++) {
       const dx = lx + (p.rng() - 0.5) * pr * 2.1;
-      const dy = ly + (p.rng() - 0.5) * pr * 0.78;
-      p.add(3, d % 3 === 0 ? T.ROCK_L : (d % 2 ? T.SAND : tone), oval(dx, dy, 0.24, 0.15, 5), fx({ soft: true, a: 0.84 }));
+      const dy = ly + (p.rng() - 0.5) * pr * 0.76;
+      p.add(3, d % 3 === 0 ? T.ROCK_L : (d % 2 ? T.THATCH_D : T.ASH), oval(dx, dy, 0.22, 0.14, 5), fx({ soft: true, a: 0.68 }));
     }
   }
-  windTufts(p, 3, cx, cy + 0.2, rx * 0.88, 5, T.THATCH_D, 0.42, 1.05);
+  windTufts(p, 3, cx, cy + 0.2, rx * 0.88, 5, T.LEAF_D, 0.42, 1.0);
 }
 
 /**
@@ -373,4 +375,57 @@ export function drawDryGully(p, cx, cy, len = 7.4, bend = 0.6) {
   // Feine abzweigende Trockenrisse
   line(p, 2, T.BARK_D, [[pts[1][0], pts[1][1]], [pts[1][0] - 0.5, pts[1][1] + 1.05]], 0.1, 0.04);
   line(p, 2, T.BARK_D, [[pts[2][0], pts[2][1]], [pts[2][0] + 0.6, pts[2][1] - 0.95]], 0.1, 0.04);
+}
+
+/**
+ * Eigene Tierfigur: Wildpferd der Oststeppe (Ebene östlich des Düsterwalds).
+ * Nicht aus hires_figures.js übernommen. Kein Gesicht, keine Punktaugen.
+ */
+export function drawSteppeHorse(p, cx, cy, s = 1, o = {}) {
+  const dir = o.dir ?? 1;
+  const k = s;
+  const map = (pts) => pts.map(([x, y]) => [cx + x * dir * k, cy + y * k]);
+  const coat = o.coat ?? T.THATCH_D;
+  const mane = T.BARK_D;
+  const inkW = Math.min(0.11, 0.055 + k * 0.045);
+
+  p.add(0, T.SHADOW, oval(cx + 0.15 * k, cy + 0.1 * k, 2.3 * k, 0.36 * k, 8), fx({ soft: true, a: 0.38 }));
+  // Dunkle Beine (hinten leicht versetzt)
+  for (const [bx, fx0] of [[-1.35, -1.55], [1.1, 1.25]]) {
+    line(p, 1, mane, map([[bx, -1.65], [bx - 0.08, -0.85], [fx0, 0.05]]), 0.24 * k, 0.13 * k);
+  }
+  for (const [bx, fx0] of [[-1.02, -0.92], [1.38, 1.15]]) {
+    line(p, 2, coat, map([[bx, -1.65], [bx + 0.08, -0.82], [fx0, 0.05]]), 0.26 * k, 0.14 * k);
+    line(p, 2, mane, map([[fx0, -0.35], [fx0, 0.05]]), 0.16 * k, 0.13 * k);
+  }
+  // Kurzer dunkler Schweif
+  line(p, 1, mane, map([[-1.75, -2.3], [-2.25, -1.65], [-2.35, -0.85]]), 0.28 * k, 0.1 * k);
+  // Gedrungener Steppenpferd-Rumpf & kräftiger Hals
+  const neck = o.graze
+    ? [[1.75, -2.4], [2.4, -1.85], [2.85, -0.9], [3.1, -0.65], [2.85, -0.35], [2.3, -0.52], [1.7, -1.4]]
+    : [[1.6, -2.65], [2.25, -3.28], [2.95, -3.05], [3.15, -2.65], [2.65, -2.42], [2.05, -2.1], [1.7, -1.5]];
+  const body = chaikin([
+    [-1.72, -2.4], [-0.85, -2.75], [0.4, -2.62], [1.35, -2.72], ...neck,
+    [1.1, -1.38], [-0.2, -1.32], [-1.25, -1.45], [-1.85, -1.9],
+  ], 1);
+  shape(p, 2, coat, map(body), inkW);
+  p.add(3, T.SHADOW, map([[-1.45, -1.7], [-0.15, -1.45], [1.1, -1.48], [1.35, -1.75], [0.1, -1.88]]));
+  // Dunkle Stehmähne & Aalstrich
+  line(p, 3, mane, map(o.graze ? [[1.2, -2.55], [2.15, -1.9], [2.75, -1.0]] : [[1.1, -2.65], [1.9, -3.15], [2.38, -3.22]]), 0.28 * k, 0.18 * k);
+}
+
+/** Schlanke Birke mit heller Rinde und luftiger Krone (Ebene östlich des Düsterwalds). */
+export function drawBirch(p, cx, cy, h = 7.8, s = 1, lean = 0.14) {
+  const hs = h * s, tx = cx + hs * lean, ty = cy - hs;
+  driftPatch(p, 0, cx + 1.1 * s, cy + 0.2 * s, 2.2 * s, 0.48 * s, T.SHADOW, 0.34);
+  line(p, 1, T.WHITE, [[cx, cy + 0.15 * s], [lerp(cx, tx, 0.5), lerp(cy, ty, 0.5)], [tx, ty + 1.2 * s]], 0.42 * s, 0.18 * s);
+  line(p, 2, T.BARK_D, [[cx + 0.16 * s, cy + 0.05 * s], [lerp(cx, tx, 0.5) + 0.1 * s, lerp(cy, ty, 0.5)]], 0.14 * s, 0.08 * s);
+  for (let i = 1; i <= 4; i++) {
+    const t = i / 5;
+    const rx = lerp(cx, tx, t), ry = lerp(cy, ty + 1.2 * s, t);
+    line(p, 2, T.INK, [[rx - 0.18 * s, ry], [rx + 0.18 * s, ry - 0.05 * s]], 0.07 * s, 0.05 * s);
+  }
+  const crown = chaikin(blob(tx + 0.3 * s, ty + 0.6 * s, 2.1 * s, 2.3 * s, 8, p.rng, 0.28), 1);
+  p.add(3, T.LEAF_M, crown, fx({ soft: true, a: 0.86 }));
+  p.add(4, T.LEAF_Y, chaikin(blob(tx - 0.25 * s, ty + 0.05 * s, 1.45 * s, 1.4 * s, 7, p.rng, 0.26), 1), fx({ soft: true, a: 0.78 }));
 }
