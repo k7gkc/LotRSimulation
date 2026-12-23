@@ -41,6 +41,17 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.28.1 (2026-12-23) Beorns Ponys neu gezeichnet
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Die ersetzte Fassung stammte von Grok 4.7 (Grok Build).
+- **Wunsch des Nutzers:** Das Pony bei Beorn wirkte wie von einem Kind gezeichnet.
+- **Warum:** Der Rumpf war ein Klotz, der Kopf hing ohne Hals herab, und das Tier stand zwischen Bienenkörben und Honigkuchen eingeklemmt.
+- **Änderung:**
+  - `web/js/areas/rhovanion/details.js`: zwei Ponys statt einem, eines grast, das andere hebt den Kopf. Neue Lage auf der freien Wiese nördlich des Hofs (3991, 1011), Titel „Beorns Ponys“.
+  - `web/js/hires_figures.js`: `horse()` kennt die Option `pony` mit kurzen Beinen, kräftigem Hals und Behang. Pferde ohne diese Option bleiben unverändert.
+- **Geprüft:** Schaukasten Rhovanion 0 Fehler, die 3 Hinweise betreffen andere Motive. Karte bei 10× in Papier, Farbe und Nacht angesehen, Info-Karte öffnet sich. `rauchtest`, `bilder`, `befunde` und `daten` bestanden. `leistung` lag im ersten Lauf mit 9,33 ms über dem Ziel von 9,0 ms, im zweiten bei 8,98 ms, beide Male neben anderen laufenden Programmen. Die Änderung betrifft nur die Web-Karte.
+- **Offen:** Das Zugpony am Erzkarren im Paket Feinschliff hat noch eine eigene Zeichnung und könnte dieselbe Form nutzen.
+
 ## v2.28.0 (2026-12-23) Arbeit in Paketen statt Gegenden
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

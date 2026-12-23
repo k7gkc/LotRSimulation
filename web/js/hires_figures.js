@@ -50,9 +50,12 @@ const HEADS = {
   graze: { neck: [[4.9, -6.8], [5.6, -5.8], [6.3, -4], [6.7, -2.9]], face: [[6.6, -1.9], [6.6, -0.6], [6.9, -0.2], [7.5, -0.2], [7.9, -0.8], [8.3, -2.6], [8.4, -3.7], [8.9, -4.6], [8.1, -4.6]], crest: [[7.4, -5.8], [6.1, -8], [4.5, -9.4]], mane: [[8.2, -4.7], [7.6, -6], [6.3, -8.3], [4.2, -9.9], [4.2, -8.8], [5.5, -7.2], [6.4, -5.6], [7.2, -4.4]], cheek: [[6.8, -2.6], [7.1, -1.4], [7.9, -2.6], [7.7, -3.9]] },
 };
 
-/** Pferd. o: pose ("stand" | "walk" | "run"), graze, mane (Ton), dark (Schattenton), tack (Zaumzeug und Satteldecke in diesem Ton) */
+/** Pony: dieselbe Anatomie, aber kurze Beine unter tiefem Rumpf und ein kürzerer, kräftiger Hals. Der Widerrist liegt bei 8,6 statt 10. */
+const stocky = ([a, b]) => [a > 5 && b < -8 ? 4.85 + (a - 5) * 0.92 : a * 0.97, b > -5.2 ? b * 0.73 : b > -10 ? b + 1.4 : -8.6 + (b + 10) * 0.72];
+
+/** Pferd. o: pose ("stand" | "walk" | "run"), graze, pony (kurzbeinig, Behang), mane (Ton), dark (Schattenton), tack (Zaumzeug und Satteldecke in diesem Ton) */
 export function horse(p, x, y, k, s, coat, o = {}) {
-  const at = placed(x, y, k, s), legs = LEGS[o.pose ?? "stand"], head = HEADS[o.graze ? "graze" : "up"], w = ink(k);
+  const base = placed(x, y, k, s), at = o.pony ? (pts) => base(pts.map(stocky)) : base, legs = LEGS[o.pose ?? "stand"], head = HEADS[o.graze ? "graze" : "up"], w = ink(k);
   const mane = o.mane ?? T.BARK_D, dark = o.dark ?? T.BARK_D;
   p.group();
   if (o.pose !== "run") p.add(0, T.SHADOW, oval(x + 0.5 * k, y, 6.4 * k, 0.8 * k, 12));
@@ -67,7 +70,12 @@ export function horse(p, x, y, k, s, coat, o = {}) {
   p.add(2, T.SHADOW, at(chaikin([[-5, -6.4], [-3, -6.2], [0.5, -5.8], [3.6, -6.6], [4.4, -5.6], [2.8, -5], [0.8, -4.6], [-1.6, -5], [-3.4, -5.2]], 1)));
   p.add(2, T.SHADOW, at(head.cheek));
   if (coat !== T.BARK_D && coat !== T.TOWER_D) for (const i of [0, 2]) p.add(2, dark, at(limb(legs[i].slice(-3)))); // dunkle Fesseln
+  if (o.pony) p.add(2, T.THATCH_D, at(chaikin([[-4.6, -9.1], [-3.2, -9.7], [-1.4, -9.1], [1, -8.9], [2.6, -9.7], [1, -8.6], [-1.4, -8.8], [-3.2, -9.3]], 1)));
   shape(p, 3, mane, at(chaikin(head.mane, 1)), w * 0.5);
+  if (o.pony) for (const i of [0, 2]) { // Behang über den Hufen
+    const [hx, hy] = legs[i].at(-2);
+    shape(p, 3, mane, at(chaikin([[hx - 0.5, hy - 1.3], [hx + 0.35, hy - 1.2], [hx + 0.75, hy + 0.2], [hx - 0.75, hy + 0.35]], 1)), w * 0.4);
+  }
   if (o.tack !== undefined) {
     shape(p, 5, o.tack, at([[-0.8, -9.5], [2.2, -9.9], [2.5, -7], [-0.6, -6.6]]), w * 0.7);
     if (!o.graze) for (const l of [[[6.9, -13.4], [8.1, -10.3]], [[8.4, -10.3], [9.1, -11.4]], [[8.6, -10.6], [5.4, -9.4], [2.4, -10.4]]]) line(p, 6, T.INK, at(l), 0.24 * k);
