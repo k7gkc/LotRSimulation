@@ -9,10 +9,10 @@ const MOONLIT = fx({ soft: true, a: 0.7 });
 
 /** Zackiger Blitz oder Lichtstrahl: breiter Schein, darin ein weißer Kern. */
 function bolt(p, pts, w) {
-  line(p, 0, T.GLOW, pts, w * 4, w * 1.4);
-  line(p, 1, T.INK, pts, w * 2.3, w * 0.8); // dunkler Saum, sonst verschwindet der Blitz im Papier
-  line(p, 2, T.GOLD, pts, w * 1.7, w * 0.6);
-  line(p, 3, T.WHITE, pts, w * 0.8, w * 0.25);
+  line(p, 0, T.GLOW, pts, w * 5, w * 2);
+  line(p, 1, T.INK, pts, w * 3.3, w * 1.4); // dunkler Saum, sonst verschwindet der Blitz im Papier
+  line(p, 2, T.GOLD, pts, w * 2.1, w * 0.8);
+  line(p, 3, T.WHITE, pts, w * 1.1, w * 0.4);
 }
 
 /** Gandalf wehrt sich auf einer Felsklippe gegen die Reiter: Stab erhoben, weißes Licht bricht aus. */
@@ -69,23 +69,24 @@ function fellBeast(p, x, y, k) {
 /** Legolas schießt aus dem Boot auf den Schatten über den Schnellen. */
 export function sarnGebirShot(p) {
   p.group(); // Kielwasser führt ins Bild
-  for (const [x, y, w] of [[-13, 2.2, 3.4], [-10, 0.6, 3.8], [8, 2.8, 3], [-5, 3.4, 2.4]]) line(p, 0, T.FOAM, [[x - w / 2, y], [x, y - 0.4], [x + w / 2, y]], 0.34, 0.14);
+  for (const [x, y, w] of [[-9.6, 2.2, 2.6], [-7.4, 0.6, 2.8], [6, 2.8, 2.2], [-3.8, 3.4, 1.8]]) line(p, 0, T.FOAM, [[x - w / 2, y], [x, y - 0.4], [x + w / 2, y]], 0.34, 0.14);
   // Boot: flacher grauer Elbenkahn, Bug aufgezogen
   p.group();
-  const hull = [[-8.6, -2.4], [-7, -0.5], [-3.6, 0.6], [2.6, 0.7], [6.6, -0.4], [9, -3.2], [6.2, -1.7], [2, -1.2], [-3.4, -1.2], [-6.4, -1.6]];
+  const slim = (pts) => pts.map(([a, b]) => [a * 0.74, b]); // Kahn schmal halten, der Anduin ist hier eng
+  const hull = slim([[-8.6, -2.4], [-7, -0.5], [-3.6, 0.6], [2.6, 0.7], [6.6, -0.4], [9, -3.2], [6.2, -1.7], [2, -1.2], [-3.4, -1.2], [-6.4, -1.6]]);
   shape(p, 0, T.STONE, chaikin(hull, 1), 0.3);
-  p.add(2, T.ROCK_D, chaikin([[-7, -0.5], [-3.6, 0.6], [2.6, 0.7], [6.6, -0.4], [2.4, 0], [-3.4, -0.1]], 1));
-  line(p, 3, T.WHITE, [[-8.2, -2.2], [-6.4, -1.5], [-3.4, -1.1], [2, -1.1], [6.2, -1.6], [8.8, -3]], 0.28, 0.2);
+  p.add(2, T.ROCK_D, chaikin(slim([[-7, -0.5], [-3.6, 0.6], [2.6, 0.7], [6.6, -0.4], [2.4, 0], [-3.4, -0.1]]), 1));
+  line(p, 3, T.WHITE, slim([[-8.2, -2.2], [-6.4, -1.5], [-3.4, -1.1], [2, -1.1], [6.2, -1.6], [8.8, -3]]), 0.28, 0.2);
   // Ruderer: tief geduckt, die Stange quer
-  man(p, -4.4, -0.8, 0.82, {
+  man(p, -3.1, -0.8, 0.82, {
     feet: [[-1, 0], [1.2, 0]], knees: [[0, -1.6], [2, -1.4]], hip: [-0.4, -1.3], neck: [0.8, -3.4], head: [1.3, -4.2],
     arms: [[[1.8, -2], [2.6, -1.4]], [[0.2, -1.8], [1.6, -0.9]]],
   }, { cloak: T.PINE_D, hair: T.BARK_D, flare: [0.8, -0.2] });
-  line(p, 9, T.INK, [[-2.6, -1.8], [-7.6, 2.6]], 0.5);
-  line(p, 10, T.BARK_L, [[-2.6, -1.8], [-7.6, 2.6]], 0.26);
+  line(p, 9, T.INK, [[-1.4, -1.8], [-5.8, 2.6]], 0.5);
+  line(p, 10, T.BARK_L, [[-1.4, -1.8], [-5.8, 2.6]], 0.26);
   // Legolas: aufrecht, zurückgelehnt, Bogen gespannt nach links oben
   p.group();
-  man(p, 3, -0.6, 1.18, {
+  man(p, 2.6, -0.6, 1.18, {
     feet: [[-1.4, 0], [1.3, 0]], knees: [[-1, -1.7], [1, -1.6]], hip: [0.2, -3.1], neck: [0.5, -5.7], head: [0.3, -6.8],
     arms: [[[-1.4, -6.1], [-2.9, -7]], [[2.2, -5.2], [0.5, -5.6]]],
   }, { cloak: T.PINE_M, leg: T.BARK_D, hair: T.GOLD, flare: [2.8, -2.2], rim: T.WHITE });
@@ -119,16 +120,16 @@ export function druedainWatch(p) {
   line(p, 3, T.ROCK_D, [[0.05, -2.2], [-0.1, 0.2]], 0.3);
   p.add(4, T.MOSS, blob(-3, -0.2, 1.5, 0.8, 9, p.rng, 0.4)); p.add(4, T.MOSS, blob(-2.6, -5.2, 1, 0.55, 8, p.rng, 0.4));
   // Drúadan links: steht, Gewicht auf dem Stab, späht hinaus
-  const wose = (x, y, s, j) => man(p, x, y, 1.2, {
+  const wose = (x, y, s, j) => man(p, x, y, 1.55, {
     ...j, feet: j.feet.map(([a, b]) => [a * s, b]), knees: j.knees.map(([a, b]) => [a * s, b]), hip: [j.hip[0] * s, j.hip[1]],
     neck: [j.neck[0] * s, j.neck[1]], head: [j.head[0] * s, j.head[1]], arms: j.arms.map((a) => a.map(([c, d]) => [c * s, d])),
-  }, { cloak: T.BARK_D, leg: T.BARK, hair: T.INK, skin: T.BARK_L, flare: [1.3 * s, -0.8], rim: T.THATCH });
+  }, { cloak: T.BARK_D, leg: T.BARK_D, hair: T.INK, skin: T.SAND, flare: [1.3 * s, -0.8], rim: T.WHITE_D, rimW: 1.7 });
   p.group();
-  wose(-8.2, 2.4, 1, { feet: [[-1, 0], [1.1, 0]], knees: [[-1.1, -1], [1, -1]], hip: [0, -1.9], neck: [-0.2, -4], head: [-0.6, -4.6], arms: [[[-2, -2.8], [-1.7, -3.9]], [[1.2, -2.6], [0.8, -1.8]]] });
-  line(p, 9, T.INK, [[-10.4, 2.4], [-10.2, -6.4]], 0.66); line(p, 10, T.BARK_L, [[-10.4, 2.4], [-10.2, -6.4]], 0.36);
+  wose(-9.6, 2.6, 1, { feet: [[-1, 0], [1.1, 0]], knees: [[-1.1, -1], [1, -1]], hip: [0, -1.9], neck: [-0.2, -4], head: [-0.6, -4.6], arms: [[[-2, -2.8], [-1.7, -3.9]], [[1.2, -2.6], [0.8, -1.8]]] });
+  line(p, 9, T.INK, [[-12.4, 2.6], [-12.2, -8.4]], 0.76); line(p, 10, T.BARK_L, [[-12.4, 2.6], [-12.2, -8.4]], 0.42);
   // Drúadan rechts: hockt am Feuer und legt nach
   p.group();
-  wose(8, 2.6, -1, { feet: [[-0.9, 0], [1.1, 0]], knees: [[0.8, -1.9], [1.8, -1.4]], hip: [-0.9, -0.9], neck: [0.1, -2.9], head: [0.6, -3.5], arms: [[[1.2, -1.6], [2.4, -1.3]], [[-0.6, -1.4], [0.6, -0.6]]] });
+  wose(9.6, 2.8, -1, { feet: [[-0.9, 0], [1.1, 0]], knees: [[0.8, -1.9], [1.8, -1.4]], hip: [-0.9, -0.9], neck: [0.1, -2.9], head: [0.6, -3.5], arms: [[[1.2, -1.6], [2.4, -1.3]], [[-0.6, -1.4], [0.6, -0.6]]] });
   p.group(); p.add(0, T.GLOW, blob(2.6, 1.4, 3.4, 2.4, 14, p.rng, 0.2), GLOWING);
   p.group();
   for (const [a, b] of [[1.2, 3], [2.4, 3.3], [3.6, 2.9]]) shape(p, 0, T.STONE_L, oval(a, b, 0.62, 0.4, 8), 0.14);

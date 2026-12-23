@@ -7,6 +7,7 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, 14:45 | 23.12.2026, 15:05 | Plan und Probe |
+| Claude Sonnet 5.6 (`claude-sonnet-5-6`), Claude Code in der Desktop-App | 23.12.2026, nach der Freigabe der Probe | 23.12.2026, 15:25 | Korrekturen der Probe und Schritt 1 |
 
 ## Plan
 
@@ -20,6 +21,14 @@ Während der Arbeit führen.  Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `szenen-gandalf-wetterspitze`: Gandalf auf der Klippe unter der Wetterspitze, drei Reiter dringen ein, Blitz. Tage 10 bis 11 | 3 | Der Herr der Ringe, Buch II, Kapitel 2 | ja (Probe) |
 | `szenen-schuss-sarn-gebir`: Schuss aus dem Boot auf das Flugtier. Tage 153 bis 154 | 3 | Der Herr der Ringe, Buch II, Kapitel 9 | ja (Probe) |
 | `gondor-druedain-wache` neu (`REDRAW`) | 4 | wie bisher | ja (Probe) |
+| `szenen-krickloch`: Die Reiter vor dem Haus in Krickloch, ein Fliehender hinten. Tage 6 bis 8 | 3 | Der Herr der Ringe, Buch I, Kapitel 11 | ja (Schritt 1) |
+| `szenen-maggot-reiter`: Ein Reiter am Hoftor von Bauer Maggot. Tag 2 | 3 | Buch I, Kapitel 4 | ja (Schritt 1) |
+| `szenen-tom-weide`: Tom Bombadil vor dem Weidenmann. Tag 3 | 3 | Buch I, Kapitel 6 | ja (Schritt 1) |
+| `szenen-lutz-pony`: Aufbruch aus Bree mit dem Pony Lutz. Tag 7 | 3 | Buch I, Kapitel 11 | ja (Schritt 1) |
+| `szenen-sarn-furt`: Reiter brechen durch die Wacht der Waldläufer. Tag 0 | 3 | Nachrichten aus Mittelerde, Die Jagd nach dem Ring | ja (Schritt 1) |
+| `szenen-gildor-zug`: Gildors Elben mit Licht unterwegs. Tag 1 | 3 | Buch I, Kapitel 3 | ja (Schritt 1) |
+| `szenen-arwen-ritt`: Ritt zur Furt, ein Reiter dahinter. Tage 25 bis 26 | 3 | Film: Die Gefährten (`canon: film`) | ja (Schritt 1) |
+| `szenen-aufbruch-bruchtal`: Die Gemeinschaft verlässt Bruchtal. Tage 93 bis 94 | 3 | Buch II, Kapitel 3 | ja (Schritt 1) |
 
 ## Verlauf
 
@@ -28,6 +37,16 @@ Je Schritt ein Absatz: was gebaut, was angesehen, was verbessert, Commit.
 ### Probe
 
 Gebaut: eigene Figuren (`figures.js`: Gelenkfigur `man`, `blackRider`, Trittspur), drei Zeichnungen (`scenes.js`) und die Einträge (`index.js`). Angesehen: Schaukasten und Karte bei 10× in Papier, Farbe und Nacht, jede Szene einmal angeklickt. Nachgebessert: Reiter und Flugtier waren nachts fast unsichtbar (breitere Lichtkante, heller Wolkenfetzen), Blitze im Papierstil zu blass (dunkler Saum), Drúedain verschmolzen mit den Tannen (Tannenwand schmaler, Männer nach außen), Boot lag neben dem Fluss (versetzt), Bootsszene beim Einblenden zu groß (Maßstab 0,85).
+
+### Korrekturen der Probe
+
+Gandalf steht jetzt am Fuß der Wetterspitze (3362,1077) statt auf halbem Weg nach Bree, der Blitz hat einen dunklen Saum und ist breiter. Das Boot vor Sarn Gebir ist etwa ein Viertel schmaler. Die zwei Wächter der Drúedain sind größer, mit heller Haut und breiter Lichtkante.
+
+### Schritt 1: acht Szenen in Eriador
+
+Gebaut: `eriador.js` (acht Zeichnungen, Hobbits und Pferde) und die Einträge. Angesehen: Schaukasten, Karte in Papier bei 6,6×, 7,6× und 10×, jede Szene einmal angeklickt, danach alle bei 10× in der Nacht. Nachgebessert: Überschneidungen mit vorhandenen Motiven (Lagen und Maßstäbe verschoben), Elben und weißes Pferd zu blass (dunkler gezeichnet), kleine Figuren zu schwach (vergrößert), Text von Krickloch an die gezeichnete Figurenzahl angepasst. Sarn-Furt steht knapp westlich des Orts auf trockenem Grund: Die Furt der Karte liegt nicht auf dem gezeichneten Brandywein.
+
+Stand zum Auftrag: 9 von 12 neuen Szenen in Eriador, 1 von 12 östlich davon, 10 mit `days`, keine mit `canon: frei`, 1 von 5 `REDRAW`.
 
 ## Entscheidungen
 
@@ -47,11 +66,19 @@ Gebaut: eigene Figuren (`figures.js`: Gelenkfigur `man`, `blackRider`, Trittspur
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | 0 / 0 |
+| Schaukasten: Fehler / Hinweise | 0 / 0 (11 Entdeckungen) |
 | `tools/pruefen.py` (Pygame) | A.1, A.2, A.4, A.5 bestanden; A.3 Leistung fehlgeschlagen (Schieben im Mittel 9,93 ms statt unter 9,0). Das Paket ändert nur die Web-Karte |
 | `tools/pakete.py pruefen szenen` | ohne Probleme (vor dem Commit) |
 | Auf der Karte angesehen: wie viele, welche Stile | 3 von 3 bei 10×, Papier, Farbe, Nacht; jede angeklickt. Nach den letzten kleinen Änderungen (Blitzsaum, Maßstab Boot) nur noch in Papier |
 | Nicht geprüft | Zoomstufen unter 10× auf der Karte (Einblenden bei 6,5× und 8,5×); englische Info-Karte; ob die `AbortError`-Meldungen der Konsole auch ohne das Paket auftreten; andere Fenstergrößen |
+
+### Nach Schritt 1
+
+- Schaukasten 0 / 0, `tools/pakete.py pruefen szenen` 0 Probleme.
+- Alle zehn neuen Szenen bei 10× in Papier angeklickt. Nachts angesehen: alle acht aus Schritt 1, Wetterspitze und Sarn Gebir. In Farbe nur im Schaukasten.
+- Beim Einblenden (6,6×) sind Stufe-3-Szenen kaum zu sehen, ab etwa 7,6× lesbar.
+- Nicht geprüft: Farbe auf der Karte, englische Info-Karte, andere Fenstergrößen. Die Drúedain nach der Korrektur nicht erneut in der Nacht.
+- Schwach: Elben, Gemeinschaft und Lutz sind kleine, dünne Figuren, am schwächsten nachts beim Aufbruch. Spielsteine der Karte liegen an Arwen, Lutz und Gildor dicht an der Szene oder darüber.
 
 ## Selbstbewertung
 
