@@ -41,6 +41,19 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.41.0 (2026-12-24) Schlacht am Schwarzen Tor, Figuren und Heere passen zu den Filmszenen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Mordors Heer soll sich am Schwarzen Tor sammeln, wenn Aragorn dorthin marschiert, damit Frodos Weg zum Schicksalsberg frei wird. Außerdem sollen die Zeiten von Film, Figuren und Heeren insgesamt zusammenpassen.
+- **Warum:** Am Schwarzen Tor stand nur das Heer des Westens, und es kam erst drei Tage nach der Filmszene an. Ein Abgleich der Szenen aus Film 2 und 3 zeigte weitere Lücken, weil die Wegdaten Tolkiens Kalender folgen: Frodo war knapp vier Tage zu spät am Schwarzen Tor und nie in Osgiliath, Aragorn war bei der Szene in Edoras schon in Helms Klamm, die Ents standen vor ihrem Rat schon in Isengart.
+- **Änderung:**
+  - `web/js/film_times.js` (neu): Eine Tabelle legt für 13 Wege fest, wann wer wo ist. Sie ersetzt die Zeiten, die bisher in `armies.js` standen. Die Daten selbst sind unverändert.
+  - `web/js/armies.js`: Drei Heere Mordors ziehen aus Gorgoroth, von Barad-dûr und aus Udûn zum Tor. Dahinter ist die Ebene leer. Sie schließen das Heer des Westens ein und fliehen, wenn der Ring vergeht. Isengarts Heer marschiert jetzt zur Filmszene und erreicht Helms Klamm nach Aragorn. Das Morgul-Heer nimmt Osgiliath früher und hält es, bis die Belagerung beginnt.
+  - `web/js/overlay_fx.js`: Während der Schlacht blickt Saurons Auge auf das Schwarze Tor.
+  - Im Film-Modus geht die Kamera auch bei dieser Schlacht näher heran.
+- **Geprüft:** Für alle Szenen der Filme 2 und 3, die einer Figur folgen, den Ort der Figur mit der Szene verglichen, dazu auf Sprünge in den Wegen geprüft. Zehn Zeitpunkte im Browser angesehen, in Farbe. Film-Modus am Schwarzen Tor 50 Bilder je Sekunde. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden.
+- **Offen:** Datum und Chroniktexte kommen weiter aus dem Kalender. Bei „In den Totensümpfen“, „Wiedersehen in Isengart“, „Vor dem Schwarzen Tor“ und „Ithilien & Faramir“ zeigt die Karte deshalb schon den Stand des Films. Die Filmminuten der Szenen sind nur auf einige Minuten genau. Die Pygame-Version behält die Kalenderzeiten.
+
 ## v2.40.2 (2026-12-24) Saurons Auge sieht auch in Ruhe wie ein Auge aus
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

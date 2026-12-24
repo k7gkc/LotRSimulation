@@ -9,9 +9,10 @@ import { dataToLngLat, karteZoomToMapZoom, lngLatToData, mapZoomToKarteZoom } fr
 import { currentEvent } from "./timeline.js";
 import { beaconProgress } from "./overlay_fx.js";
 import { filmScene, filmShot } from "./film_scenes.js";
+import { atFilmPace } from "./film_times.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
-import { prepareArmies, rideToBattle, STAGED } from "./armies.js";
+import { prepareArmies, STAGED } from "./armies.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
 
 /**
@@ -495,7 +496,7 @@ function prepareWorld(world) {
     const kfs = (tr.keyframes || [])
       .map((k) => [Number(k[0]), Number(k[1]), Number(k[2])])
       .sort((a, b) => a[0] - b[0]);
-    const dense = samplePolyline(rideToBattle(tr.name, kfs), 12);
+    const dense = samplePolyline(atFilmPace(tr.name, kfs), 12);
     return {
       ...tr,
       _dense: dense,
@@ -513,7 +514,7 @@ function prepareWorld(world) {
       .filter((k) => Array.isArray(k.pos_1x) && k.pos_1x.length >= 2)
       .map((k) => [Number(k.day), Number(k.pos_1x[0]), Number(k.pos_1x[1])])
       .sort((a, b) => a[0] - b[0]);
-    const dense = samplePolyline(rideToBattle(p.id, kfs), 12);
+    const dense = samplePolyline(atFilmPace(p.id, kfs), 12);
     const preAnchors = (p.keyframes || [])
       .filter((k) => k.film_minute != null)
       .map((k) => [Number(k.film_minute), Number(k.day)])

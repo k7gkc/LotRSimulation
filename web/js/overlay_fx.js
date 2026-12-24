@@ -474,7 +474,9 @@ function prepareWorld(world) {
   const eyeCfg = atm.eye_of_sauron || {};
   const bdRaw = eyeCfg.barad_dur_1x || [4380.0, 1802.0];
   const baradCrown = [Number(bdRaw[0]), Number(bdRaw[1]) - BARAD_DUR_CROWN_DY];
-  const eyeMoments = (eyeCfg.moments || []).map((m) => {
+  // Die Ablenkung: Während der Schlacht starrt das Auge auf das Schwarze Tor und nicht auf Frodo
+  const gate = { id: "morannon", start_day: 182, end_day: 184.4, pos_1x: [4200, 1684] };
+  const eyeMoments = [...(eyeCfg.moments || []), gate].map((m) => {
     const px = Number(m.pos_1x[0]);
     const py = Number(m.pos_1x[1]);
     const d0 = Number(m.start_day != null ? m.start_day : m.day || 0);
@@ -741,7 +743,7 @@ function updateAtmosphereState(minute, day, playing, forcedJump, now) {
 }
 
 /**
- * Spätestens nach so vielen Filmminuten brennt das letzte Feuer, auch im schnellen Lauf. Danach bricht Rohan auf (MUSTER in armies.js).
+ * Spätestens nach so vielen Filmminuten brennt das letzte Feuer, auch im schnellen Lauf. Danach bricht Rohan auf (MUSTER in film_times.js).
  */
 const CHAIN_MINUTES = 4.4;
 /** Sekunden seit dem ersten Feuer. */

@@ -14,27 +14,36 @@ import { appState } from "./bus.js";
 import { paintParts } from "./map_tokens.js";
 import { cssPxPerDataUnit, dataToLngLat } from "./proj.js";
 import { ringRadius, sizeAt as tokenSize } from "./map_groups.js";
+import { MUSTER } from "./film_times.js";
 
-// Tag, an dem das letzte Leuchtfeuer brennt (RdK 1:13, siehe CHAIN_MINUTES in overlay_fx.js). Erst dann bricht Rohan auf.
-const MUSTER = 170.82;
+// Schwarzes Tor: Straße von Carach Angren durch Udûn, danach schließt sich der Ring um das Heer des Westens
+const THROUGH_UDUN = [[4247, 1758.4], [4238.4, 1754.3], [4237, 1743], [4227.3, 1733.4], [4216.4, 1725], [4215.6, 1710]];
+const RING = { at: [4200, 1684], turn: 1.2, arc: 3.14, south: 1701, press: 0.12, from: 181.85, to: 182.5, rout: [185.02, 185.45] };
 /**
  * kind: Truppe, ranks/files: längste Kolonne und Reihen nebeneinander, after: so viele Tage steht das Heer noch in der Schlacht.
  * lead: Name der Reisegruppe oder id des Weges, dem das Heer folgt, from/to: in welchen Tagen, heads: so viele Zeichen reiten vorn.
+ * points: eigener Weg [x, y] statt eines Weges aus den Daten.
  * camp: Das Heer belagert den Ort at in Bögen, Halbmesser r (Karteneinheiten), turn = Richtung der Mitte. from..to: Aufmarsch.
+ *   arc: halber Bogen in Bogenmaß, out: Blick nach außen, south: weiter südlich steht niemand, press: So weit rücken die Bögen
+ *   bis zum Ende zusammen, rout: In dieser Zeit fliehen sie, quiet: ohne Namen.
  */
 const ARMIES = {
-  isengard_to_hornburg: { kind: "isengard", ranks: 24, files: 5, after: 1.15, battle: "hornburg", camp: { at: [3571, 1649], r: [9, 27], turn: -1.05, from: 162.9, to: 163.15 } },
+  isengard_to_hornburg: { kind: "isengard", ranks: 24, files: 5, from: 163.28, to: 163.72, after: 0.45, battle: "hornburg", camp: { at: [3571, 1649], r: [9, 27], turn: -1.05, from: 163.67, to: 163.8 } },
   rohirrim_to_pelennor: { kind: "rohan", ranks: 18, files: 4, after: 1.2, battle: "pelennor", lead: "theoden_eowyn", from: MUSTER, to: 173.72, heads: 3 },
-  riders_of_eomer: { kind: "rohan", ranks: 6, files: 3, after: 0, battle: "hornburg", lead: "eomer", from: 157.3, to: 166.4, heads: 1, name: { de: "Éomers Reiter", en: "Éomer's riders" } },
-  host_of_the_west: { kind: "gondor", ranks: 20, files: 5, after: 0.3, battle: "morannon", lead: "Aragorn, Legolas & Gimli", from: 178, to: 185, heads: 4 },
-  morgul_host: { kind: "morgul", ranks: 24, files: 5, after: 0, battle: "osgiliath_rammas", lead: "morgul_host", from: 170, to: 174.72, heads: 2, camp: { at: [4107, 1884], r: [10, 45], turn: 0.05, from: 172.2, to: 173, battle: "pelennor" }, name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
+  riders_of_eomer: { kind: "rohan", ranks: 6, files: 3, after: 0, battle: "hornburg", lead: "eomer", from: 157.3, to: 168.25, heads: 1, name: { de: "Éomers Reiter", en: "Éomer's riders" } },
+  host_of_the_west: { kind: "gondor", ranks: 20, files: 5, after: 3.6, battle: "morannon", lead: "Aragorn, Legolas & Gimli", from: 178, to: 181.8, heads: 4, camp: { at: [4200, 1684], r: [4, 12], turn: -1.57, arc: 3.14, out: true, south: 1701, from: 181.6, to: 182 } },
+  morgul_host: { kind: "morgul", ranks: 24, files: 5, after: 0, battle: "osgiliath_rammas", lead: "morgul_host", from: 170, to: 174.72, heads: 2, camp: { at: [4107, 1884], r: [10, 45], turn: 0.05, from: 172, to: 172.6, battle: "pelennor" }, name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
   uruk_hai: { kind: "isengard", ranks: 7, files: 3, after: 0, battle: "amon_hen", lead: "uruk_hai", heads: 1, name: { de: "Uruk-hai Isengarts", en: "Uruk-hai of Isengard" } },
+  // Sauron zieht seine Heere aus Gorgoroth und Udûn am Tor zusammen. Die Ebene ist leer, wenn Frodo zum Schicksalsberg geht
+  host_of_barad_dur: { kind: "mordor", ranks: 15, files: 7, from: 178, to: 180.6, after: 4.7, battle: "morannon", points: [[4380, 1802], [4367.5, 1812], [4363, 1807.6], [4352, 1796], [4342.5, 1782], [4330, 1773.7], [4313, 1769.5], [4294, 1764], [4283, 1760.4], [4266, 1762], ...THROUGH_UDUN], camp: { ...RING, r: [16, 23] }, name: { de: "Heere Mordors", en: "Armies of Mordor" } },
+  host_of_gorgoroth: { kind: "mordor", ranks: 15, files: 7, from: 176.9, to: 179.3, after: 6, battle: "morannon", points: [[4352, 1886], [4338, 1858], [4322, 1836], [4300, 1829], [4274.5, 1820], [4269, 1799], [4258, 1776.5], ...THROUGH_UDUN], camp: { ...RING, turn: 2.5, r: [23.5, 30], quiet: true }, name: { de: "Heer aus Gorgoroth", en: "Host of Gorgoroth" } },
+  garrison_of_udun: { kind: "mordor", ranks: 12, files: 4, from: 179.6, to: 180.9, after: 4.4, battle: "morannon", points: [[4194, 1756], [4203, 1750], [4212, 1741], [4216, 1727], [4215.6, 1710]], camp: { ...RING, turn: 3.7, r: [30.5, 36], quiet: true }, name: { de: "Besatzung von Udûn", en: "Garrison of Udûn" } },
   // Auf den Schiffen von Pelargir an ist das Geisterheer nicht zu sehen
   army_of_the_dead: { kind: "dead", ranks: 16, files: 4, after: 0, battle: "pelargir", lead: "Aragorn, Legolas & Gimli", from: 172.38, to: 172.95, heads: 1, name: { de: "Heer der Toten", en: "Army of the Dead" } },
 };
 /**
  * Angriffe: Eine breite Linie zieht von way[0] nach way[1] und überrennt das Lager des Heeres over. from..to: Angriff,
- * gone: die Linie löst sich auf. of: Kolonne, die sich dafür auffächert. Die Anführer reiten denselben Weg (BATTLE_RIDES).
+ * gone: die Linie löst sich auf. of: Kolonne, die sich dafür auffächert. Die Anführer reiten denselben Weg (film_times.js).
  */
 const CHARGES = [
   { kind: "rohan", over: "morgul_host", of: "rohirrim_to_pelennor", way: [[4120, 1849], [4129, 1886]], from: 173.72, to: 174.15, gone: [174.72, 174.95], width: 44, deep: 17, battle: "pelennor" },
@@ -42,37 +51,8 @@ const CHARGES = [
   { kind: "rohan", over: "isengard_to_hornburg", of: "riders_of_eomer", way: [[3606, 1650], [3558, 1632]], from: 163.9, to: 164.08, gone: [164.14, 164.3], width: 30, deep: 9, battle: "hornburg" },
 ];
 /** Schlachten, in denen Heere aufeinandertreffen. */
-export const STAGED = new Set(CHARGES.map((c) => c.battle));
-/**
- * Ritte der Anführer in den Schlachten. Die Wege aus den Daten erreichen das Feld erst, wenn der Film die Schlacht schon hinter
- * sich hat, und verlassen Edoras vor den Leuchtfeuern. warp: Stützpunkte [alter Tag, neuer Tag], dazwischen gleichmäßig. ride ersetzt die Punkte von cut[0] bis cut[1].
- */
-const TO_DUNHARROW = [[166.5, 166.5], [169.2, MUSTER], [169.6, 171.5]];
-const PELENNOR = { warp: [...TO_DUNHARROW, [169.9, 172.1], [170, 172.2], [174.66, 173.66]], cut: [174.66, 174.999], ride: [[173.72, 4120, 1849], [174.15, 4129, 1886], [174.74, 4129, 1886]] };
-const HARLOND = [[173.2, 173.2], [174.77, 174.44]];
-export const BATTLE_RIDES = {
-  theoden_eowyn: PELENNOR,
-  Merry: PELENNOR,
-  eomer: { ...PELENNOR, more: { cut: [163.85, 164.14], ride: [[163.9, 3606, 1650], [164.08, 3558, 1632]] } },
-  "Aragorn, Legolas & Gimli": { warp: [...TO_DUNHARROW, [169.9, 172.1], [170.5, 172.36], [173, 172.95], ...HARLOND], cut: [174.77, 174.999], ride: [[174.48, 4111, 1930], [174.7, 4126, 1888], [174.78, 4126, 1888]] },
-  corsair_fleet: { warp: HARLOND, cut: [174.77, 176], ride: [[175, 4101, 1911]] },
-};
-/** kfs: [Tag, x, y] nach Tagen sortiert. */
-export function rideToBattle(key, kfs) {
-  const plan = BATTLE_RIDES[key];
-  if (!plan) return kfs;
-  const { warp } = plan, last = warp.length - 1;
-  const moved = (d) => {
-    if (d <= warp[0][0] || d > warp[last][0]) return d;
-    const i = warp.findIndex(([old]) => d <= old), [a, a2] = warp[i - 1], [b, b2] = warp[i];
-    return a2 + ((d - a) / (b - a)) * (b2 - a2);
-  };
-  const swap = (list, { cut, ride }) => [...list.filter(([d]) => d < cut[0] || d > cut[1]), ...ride];
-  let out = kfs.filter(([d]) => d < plan.cut[0] || d > plan.cut[1]).map(([d, x, y]) => [moved(d), x, y]).concat(plan.ride);
-  if (plan.more) out = swap(out, plan.more);
-  return out.sort((p, q) => p[0] - q[0]);
-}
-const COLOR = { isengard: "#54405f", rohan: "#4c7a3a", gondor: "#3d5f8c", morgul: "#4d6b58", dead: "#7fb79b" };
+export const STAGED = new Set([...CHARGES.map((c) => c.battle), "morannon"]);
+const COLOR = { isengard: "#54405f", rohan: "#4c7a3a", gondor: "#3d5f8c", morgul: "#4d6b58", dead: "#7fb79b", mordor: "#5a2f29" };
 const SIZE = [[3.5, 0.24], [5.2, 0.33], [6.5, 0.48], [8.3, 0.72]]; // Zoom, Größe eines Kriegers
 const BANNER = 1.6; // so viel größer ist der Bannerträger, damit man das Wappen erkennt
 const COMPANY = 8; // nach so vielen Reihen folgt das nächste Banner
@@ -185,10 +165,11 @@ const DEVICE = {
   isengard: [flat("M4 -11H9.200V-8C9.200 -5.200 4 -5.200 4 -8Z", "#e9e2cf"), line("M4.600 -10.500V-15M6 -10.500V-16.300M7.400 -10.500V-16.300M8.700 -10.500V-15M4.300 -8L2.200 -11", "#e9e2cf", 1.15)],
   rohan: [flat("M1 -7.500C1.500 -11.500 5 -12.500 8 -12.300L10 -17L11 -15.500L13.300 -13L12.300 -11.800L10.800 -12.200C10.500 -10 9.800 -8.700 11.500 -6L10.300 -5.500L8 -9H5L3 -5.200L1.800 -5.700L3 -9.500Z", "#f0ead6")],
   gondor: [line("M6.500 -5V-13.500M6.500 -8.500L3 -11.800M6.500 -8.500L10 -11.800M6.500 -12L4 -15.500M6.500 -12L9 -15.500M4.300 -5C5.500 -5.800 7.500 -5.800 8.700 -5", "#f0ecdf", 1.1), flat(disc(6.5, -18.300, 0.7) + disc(3, -17.300, 0.6) + disc(10, -17.300, 0.6) + disc(1.2, -14.500, 0.6) + disc(11.800, -14.500, 0.6), "#f0ecdf")],
+  mordor: [flat("M0.500 -12C3.500 -17 10 -17 13 -12C10 -7.500 3.500 -7.500 0.500 -12Z", "#b8321f"), flat("M6.700 -15.600L7.900 -12L6.700 -8.600L5.500 -12Z", "#1c1012")],
   dead: [f("M1.500 -8L0.800 -15.500L3.800 -12L6.500 -17L9.200 -12L12.200 -15.500L11.500 -8Z", "#eaf8ee")],
   morgul: [flat("M9 -17.500A6 6 0 1 0 9 -6.500A7.200 7.200 0 0 1 9 -17.500Z", "#cfe0b6")],
 };
-const CLOTH = { isengard: ["#332b2c", "#241e20"], rohan: ["#4f7a3d", "#3c602f"], gondor: ["#23282f", "#171b21"], morgul: ["#43524a", "#303c36"], dead: ["#8fbfa6", "#6fa389"] };
+const CLOTH = { isengard: ["#332b2c", "#241e20"], rohan: ["#4f7a3d", "#3c602f"], gondor: ["#23282f", "#171b21"], morgul: ["#43524a", "#303c36"], dead: ["#8fbfa6", "#6fa389"], mordor: ["#2a2022", "#1c1517"] };
 const banner = (kind) => [
   line("M17.800 28V-23", "#6b4d33", 1.6, true),
   f("M17.800 -28L19.500 -24L17.800 -21.500L16.100 -24Z", "#c9b06a"),
@@ -202,11 +183,12 @@ const IMAGES = {};
 for (const step of [0, 1]) {
   IMAGES[`isengard_${step}`] = uruk(step);
   IMAGES[`morgul_${step}`] = orc(step);
+  IMAGES[`mordor_${step}`] = orc(step);
   IMAGES[`gondor_${step}`] = guard(step);
   IMAGES[`rohan_${step}`] = rider(step);
   IMAGES[`knight_${step}`] = knight(step);
   IMAGES[`troll_${step}`] = troll(step);
-  for (const kind of ["isengard", "morgul", "gondor"]) IMAGES[`${kind}_banner_${step}`] = [...FOOT[kind](step).filter((p) => !p.edge && p.fill !== "#c4cac6"), ...banner(kind)];
+  for (const kind of ["isengard", "morgul", "mordor", "gondor"]) IMAGES[`${kind}_banner_${step}`] = [...(FOOT[kind] || FOOT.morgul)(step).filter((p) => !p.edge && p.fill !== "#c4cac6"), ...banner(kind)];
   IMAGES[`dead_${step}`] = pale(guard(step));
   IMAGES[`dead_banner_${step}`] = [...pale(guard(step).filter((p) => !p.edge && p.fill !== "#c4cac6")), ...banner("dead")];
   IMAGES[`rohan_banner_${step}`] = [...banner("rohan"), ...rider(step).filter((p) => p.d !== "M9.500 15.500L31 -2" && !p.d.startsWith("M33.500"))];
@@ -252,7 +234,8 @@ export function prepareArmies(world, paths) {
       const all = paths.find((p) => p.key === conf.lead)?.dense || [];
       const way = all.filter((q) => q.d >= (conf.from ?? -Infinity) && q.d <= (conf.to ?? Infinity));
       if (way.length > 1) armies.push({ ...base, points: way.map((q) => [q.x, q.y]), days: way.map((q) => q.d), from: way[0].d, to: way[way.length - 1].d });
-    } else if (march?.points_1x?.length > 1) armies.push({ ...base, points: march.points_1x, from: Number(march.start_day), to: Number(march.end_day), days: null });
+    } else if (conf.points) armies.push({ ...base, days: null });
+    else if (march?.points_1x?.length > 1) armies.push({ from: Number(march.start_day), to: Number(march.end_day), ...base, points: march.points_1x, days: null });
   }
   for (const a of armies) Object.assign(a, { s: measure(a.points), stride: 0, walked: null, at: 0, place: 0 });
 }
@@ -377,7 +360,7 @@ export function drawArmies(map, ctx, ratio, wide, high) {
       for (let j = 0; j < (flag ? 1 : a.files); j++) {
         const seed = k * 7 + j * 3 + a.id.length;
         const side = flag ? 0 : (((j - (a.files - 1) / 2) * (riders ? 15 : 13) + (noise(seed + 9) - 0.5) * 3) * size) / px;
-        const kind = flag ? `${a.kind}_banner` : a.kind === "gondor" && k % 5 === 2 ? "knight" : a.kind === "morgul" && k % 6 === 4 && j === 2 ? "troll" : a.kind;
+        const kind = flag ? `${a.kind}_banner` : a.kind === "gondor" && k % 5 === 2 ? "knight" : (a.kind === "morgul" || a.kind === "mordor") && k % 6 === 4 && j === 2 ? "troll" : a.kind;
         // Quer zum Weg, in der Senkrechten gestaucht, weil die Karte schräg von oben gezeichnet ist
         put(q.x - q.uy * side, q.y + q.ux * side * 0.8, kind, { flag, pace: (stride + (seed % 2)) % 2, facing: way.ux < 0 ? -1 : 1, alpha: alpha * seen, battle, uy: q.uy });
       }
@@ -393,30 +376,34 @@ export function drawArmies(map, ctx, ratio, wide, high) {
 
     // Lager: Bögen um die Stadt. Wer von einem Angriff erreicht wird, fällt
     if (camp > 0) {
-      const { at, r: [r0, r1], turn } = a.camp, rings = lattice((17 * size) / px), top = { y: Infinity };
+      const { at, r: [r0, r1], turn, arc = 1.05, out, south = Infinity, press = 0, rout } = a.camp, rings = lattice((17 * size) / px), top = { y: Infinity };
       const waves = charges.concat(CHARGES.filter((c) => day >= c.gone[1]).map((c) => ({ c, done: true }))).filter(({ c }) => c.over === a.id);
       const place = (r, angle, seed, seen, flag) => {
-        const x = at[0] + Math.cos(turn + angle) * r, y = at[1] + Math.sin(turn + angle) * r * 0.85, come = Math.min(1, Math.max(0, camp * 1.25 - noise(seed + 3)) * 4);
+        const flee = rout ? smooth((day - rout[0]) / (rout[1] - rout[0]) - noise(seed + 11) * 0.25) : 0, closed = 1 + press * (0.5 - smooth((day - a.camp.to) / (a.to + a.after - a.camp.to)));
+        const far = r * closed * (1 + flee * (0.6 + noise(seed + 7) * 0.8));
+        const x = at[0] + Math.cos(turn + angle) * far, y = at[1] + Math.sin(turn + angle) * far * 0.85;
+        if (y > south && !flee) return;
+        const come = Math.min(1, Math.max(0, camp * 1.25 - noise(seed + 3)) * 4);
         let hit = 0;
         for (const w of waves) {
           if (w.done) { hit = 1; break; }
           const past = (w.x - x) * w.ux + (w.y - y) * w.uy - Math.abs((x - w.x) * w.uy - (y - w.y) * w.ux) * 0.18;
           hit = Math.max(hit, smooth((past + 2) / 9));
         }
-        const see = alpha * seen * come * (1 - smooth((hit - 0.35) / 0.65));
+        const see = alpha * seen * come * (1 - smooth((hit - 0.35) / 0.65)) * (1 - smooth((flee - 0.45) / 0.55));
         if (see <= 0.02) return;
-        const kind = flag ? `${a.kind}_banner` : a.kind === "morgul" && noise(seed + 5) > 0.97 ? "troll" : a.kind;
-        put(x, y, kind, { flag, facing: Math.cos(turn + angle) > 0 ? -1 : 1, alpha: see, lie: Math.min(1, hit * 2.2) * (noise(seed) > 0.5 ? 1 : -1), pace: hit > 0 ? 1 : 0, battle });
+        const kind = flag ? `${a.kind}_banner` : (a.kind === "morgul" || a.kind === "mordor") && noise(seed + 5) > 0.97 ? "troll" : a.kind;
+        put(x, y, kind, { flag, facing: (Math.cos(turn + angle) > 0) === Boolean(out || flee) ? 1 : -1, alpha: see, lie: Math.min(1, hit * 2.2) * (noise(seed) > 0.5 ? 1 : -1), pace: flee ? Math.floor(flee * 12 + seed) & 1 : hit > 0 ? 1 : 0, battle });
         const u = units[units.length - 1];
         if (flag && u.y < top.y) Object.assign(top, u);
       };
       for (let i = 0; r0 + i * GRID <= r1; i += rings.every) {
-        const r = r0 + i * GRID, slots = lattice((12 * size) / px), half = Math.floor((r * 1.05) / GRID / slots.every) * slots.every;
+        const r = r0 + i * GRID, slots = lattice((12 * size) / px), half = Math.floor((r * arc) / GRID / slots.every) * slots.every;
         for (let j = -half; j <= half; j += slots.every) place(r + (noise(i * 3 + j) - 0.5) * 0.9, (j * GRID) / r, i * 31 + j * 17 + 900, shown(rings, i) * shown(slots, j), false);
       }
-      const flags = [[0.55, -0.72], [0.8, 0.7], [0.9, -0.2], [0.35, 0.25]];
+      const flags = [[0.55, -0.72], [0.8, 0.7], [0.9, -0.2], [0.35, 0.25]].map(([share, angle]) => [share, angle * (arc > 2 ? 2.6 : 1)]);
       for (const [share, angle] of flags.slice(0, r1 > 30 ? 4 : 2)) place(r0 + (r1 - r0) * share, angle, 40 + share * 100, 1, true);
-      if (camp > 0.6 && top.alpha > 0.3) names.push([a, top, top.alpha * (1 - smooth(Math.max(0, ...waves.map((w) => (w.done ? 1 : (w.run || 0) / 12)))))]);
+      if (camp > 0.6 && top.alpha > 0.3 && !a.camp.quiet) names.push([a, top, top.alpha * (1 - smooth(Math.max(0, ...waves.map((w) => (w.done ? 1 : (w.run || 0) / 12)))))]);
     }
   }
 
