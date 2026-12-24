@@ -107,7 +107,7 @@ export function silkBundle(p) {
 
 // ---------------------------------------------------------------------------------------------- Gartenwall
 /** Trockenmauer von a nach b, Höhe je Stelle aus hs. Steine in Lagen, oben ausgebrochen. */
-function dryWall(p, a, b, hs) {
+export function dryWall(p, a, b, hs) {
   const h = (t) => { const q = t * (hs.length - 1), i = Math.min(hs.length - 2, q | 0); return lerp(hs[i], hs[i + 1], q - i); };
   const at = (t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(len / 0.55);
   const top = [], low = [];

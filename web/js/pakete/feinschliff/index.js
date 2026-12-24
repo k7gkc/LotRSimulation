@@ -4,6 +4,8 @@ import { fordWatch, greyAdit, ironCart, passCave, rhosgobel } from "./motive.js"
 import { celebrantRope, elfBoats, elfFire } from "./elben.js";
 import { dolSally, shieldPost, toys } from "./thal.js";
 import { gardenWall, secretDoor, silkBundle, whiteStones } from "./verborgen.js";
+import { brokenBridgeFord, packTracks } from "./furt.js";
+import { dwarfTown } from "./zwerge.js";
 
 export const DETAILS = [];
 export const SCATTER = [];
@@ -24,8 +26,11 @@ export const REDRAW = {
   "rhovanion-netzbuendel": { draw: silkBundle, scale: 0.9, up: 13.4, down: 1.4, half: 10.6, clear: true },
   "rhovanion-gartenwall": { draw: gardenWall, x: 4279.5, y: 1462.5, scale: 0.9, up: 7.6, down: 3, half: 8.6, clear: true },
   "rhovanion-weisse-steine": { draw: whiteStones, x: 3907.5, y: 1410, scale: 0.8, up: 4.4, down: 2.6, half: 7.6, clear: true },
+  "rhovanion-gundabad-spur": { draw: packTracks, scale: 0.85, up: 8, down: 3, half: 12.2, clear: true },
 };
 /** Benannte Orte, wie in areas/<bereich>/places.js. */
-export const PLACES = {};
+export const PLACES = {
+  "Old Ford": { draw: brokenBridgeFord, scale: 1.15, up: 3, down: 3, half: 11 },
+};
 /** Namenlose Dörfer und Ruinen je Bereich: { rhovanion: { village_dwarf: (p, v) => {} } }. */
-export const SMALL = {};
+export const SMALL = { rhovanion: { village_dwarf: dwarfTown } };

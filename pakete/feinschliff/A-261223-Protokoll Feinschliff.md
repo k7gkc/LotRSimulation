@@ -7,7 +7,7 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Grok 4.7 (Grok Build) | 23.12.2026, 14:51 | 23.12.2026, 15:53 | Plan, Probe, Korrektur, Schritt 2 |
-| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 18:48 | Schritte 3 bis 5, verborgene Tür neu gezeichnet |
+| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 20:33 | Schritte 3 bis 6, verborgene Tür neu gezeichnet, Bewertung des ganzen Pakets |
 
 ## Plan
 
@@ -31,9 +31,9 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | `rhovanion-netzbuendel`: eingesponnene Gestalt zwischen Fäden | 3 | Der Hobbit, Kapitel 8 | ja, Schritt 5 |
 | `rhovanion-gartenwall`: überwucherte Mauerreste der Entfrauen | 3 | frei, Braune Lande | ja, Schritt 5 |
 | `rhovanion-weisse-steine`: Lage darf geändert werden, sonst vom Mallorn verdeckt | 4 | Der Herr der Ringe, Buch II, Kapitel 8 | ja, Schritt 5 |
-| `rhovanion-gundabad-spur`: Fährten im Schnee, zerbrochener Speer | 4 | frei, Gundabad Der Hobbit 17 | nein |
-| `Old Ford` (`PLACES`): alte Furt mit Resten der Brücke | Ort | Alte Furt, Waldweg | nein |
-| `village_dwarf` in `rhovanion` (`SMALL`): Zwergensiedlung am Berg, mindestens vier Grundrisse | Dorf | Zwerge in Rhovanion | nein |
+| `rhovanion-gundabad-spur`: Fährten im Schnee, zerbrochener Speer | 4 | frei, Gundabad Der Hobbit 17 | ja, Schritt 6 |
+| `Old Ford` (`PLACES`): alte Furt mit Resten der Brücke | Ort | Alte Furt, Waldweg | ja, Schritt 6 |
+| `village_dwarf` in `rhovanion` (`SMALL`): Zwergensiedlung am Berg, mindestens vier Grundrisse | Dorf | Zwerge in Rhovanion | ja, Schritt 6 |
 
 ### Probe, Schritt 1
 
@@ -82,6 +82,14 @@ Freigabe von Schritt 4 durch den Nutzer am 24.12.2026, dazu der Auftrag, die ver
 - **Gartenwall** (4288, 1455): Ein neu geführter Fluss läuft mitten durch die Zeichnung. Lage auf freies Land südlich davon (4279,5, 1462,5). Neu: Mauerreste um ein verwildertes Beet, Torsteine, toter Obstbaum, dürres Gras.
 - **Weiße Steine** (3884, 1410): hinter einem Mallorn und weit weg vom Wasser. Lage an das Ufer des Anduin (3907,5, 1410), direkt unter die Elbenboote. Neu: abgetretene helle Steinplatten bis zum Wasser, weiße Blöcke, Pflock mit Tau.
 
+### Schritt 6
+
+Freigabe von Schritt 5 durch den Nutzer am 24.12.2026. Stellen auf der Karte vergrößert angesehen, Fluss und Straße aus den Kartendaten gemessen:
+
+- **Spuren bei Gundabad** (3787, 791): grüne Wiese am Hangfuß, dahinter die weißen Zacken des Gundabad. Die alte Fassung waren vier Kleckse und ein Stab. Neu: ein Schneefeld, das vom Hang herunterreicht und am Rand taut, darin die Fährte eines Wolfsrudels mit Ballen und Zehen, daneben Stiefelspuren, zertretener Schnee und ein in zwei Teile zerbrochener Speer. Lage bleibt.
+- **Alte Furt** (3955,4, 1088,1): Der Anduin ist hier 3,5 Daten-Pixel breit und fließt schräg von rechts oben nach links unten, der Waldweg kreuzt ihn genau am Ort. Die Kette aus sieben Steinen lag zur Hälfte auf dem Trockenen. Neu: flache, steinige Stelle im Fluss mit Strömung und ausgefahrenen Ufern, stromauf die Reste einer Steinbrücke: Widerlager mit abgebrochenem Bogen, ein Pfeilerstumpf im Wasser, ein eingestürztes Widerlager gegenüber. `scale`, `up` und `down` bleiben.
+- **Zwergensiedlungen** (4571, 884), (4665, 921), (4616, 845), (4489, 853), (4748, 969): alle fünf am Fuß der Eisenhügel. Die alte Fassung waren graue Kästen. Neu: gedrungene Steinhäuser mit Treppengiebel und Schieferdach in Schrägansicht, dazu je Grundriss ein eigener Mittelpunkt: Torhalle im Fels, Häuser auf Stützmauern, Schmiedehof, Stollen mit Abraum, dazu eine Treppengasse mit Turm.
+
 ## Verlauf
 
 Plan geschrieben, bevor gezeichnet wurde. Danach die drei Probenmotive in `web/js/pakete/feinschliff/motive.js` und `index.js`. Erste Fassungen im Schaukasten: Stollen zu rund, Karren zu klein, Hütte zu kastig. Nachgezogen: kantigere Felswand, größeres Gespann, Anbau an der Hütte. Schaukasten danach 0 Fehler, 0 Hinweise, Sichtbarkeit geprüft. Auf der Karte alle drei bei 10× in Papier, Farbe und Nacht angesehen und angeklickt. Commit: Probe.
@@ -93,6 +101,8 @@ Schritt 3 (Claude Opus 5.6): Zuerst Flusslauf und Uferlinien aus den Kartendaten
 Schritt 4 (Claude Opus 5.6): Alle drei Zeichnungen stehen in `web/js/pakete/feinschliff/thal.js`. Käufer und Kind nutzen die Gestalt aus `gestalten.js`, für die Orks gibt es eine eigene Form mit krummem Rücken, drei Schrittstellungen und wechselnder Bewaffnung. Drei Durchgänge im Schaukasten und auf der Karte. Abweichung vom Plan: Der Drache hängt nicht am Faden, der Käufer hält ihn.
 
 Schritt 5 und verborgene Tür (Claude Opus 5.6): Alle vier Zeichnungen stehen in `web/js/pakete/feinschliff/verborgen.js`, die alte Fassung der Tür ist aus `motive.js` entfernt. Für die Tür Umriss und Lage des Vorbergs auf der Karte abgelesen und den Grat so gelegt, dass er dahinter verschwindet. Drei Durchgänge im Schaukasten und auf der Karte.
+
+Schritt 6 (Claude Opus 5.6): Spuren und Furt stehen in `web/js/pakete/feinschliff/furt.js`, die Siedlungen in `zwerge.js`. Abweichung vom Plan: Die Karte zeigt an den Eisenhügeln nur vier verschiedene Zeichnungen für die fünf Siedlungen, weil sie Dörfer als wiederverwendete Bilder behandelt. Die Treppengasse mit Turm wäre nie erschienen und ist wieder entfernt. (4571, 884) und (4665, 921) haben beide den Schmiedehof.
 
 ## Entscheidungen
 
@@ -121,6 +131,11 @@ Schritt 5 und verborgene Tür (Claude Opus 5.6): Alle vier Zeichnungen stehen in
 | Gartenwall auf (4279,5, 1462,5) verschoben, etwa 11 Daten-Pixel | Der neu geführte Fluss lief durch die Mauer | Mauer links und rechts des Flusses zeichnen |
 | Weiße Steine auf (3907,5, 1410) verschoben, etwa 24 Daten-Pixel | Der Text nennt den Anleger, die alte Stelle lag im Wald hinter einem Mallorn | Mallorn wegräumen, Steine im Wald lassen |
 | Tote Bäume beim Netzbündel gehören zur Zeichnung | Der Ast der alten Fassung hing in der Luft | Einen Baum der Karte als Halt suchen |
+| Schneefeld statt einzelner Abdrücke | Ohne Schnee sind Fährten auf der grünen Wiese nur Kleckse; das Feld schließt an den weißen Hang des Gundabad an | Dunkle Abdrücke im Gras |
+| Pfoten und Speer größer als in Wirklichkeit | Maßstabsgetreu wären sie kleiner als ein Bildpunkt | Weniger, aber echte Größe |
+| Brückenreste stromauf, Furt auf der Straße | So bleibt der Weg frei, und nichts verdeckt die flache Stelle | Brückenreste davor |
+| Grundriss hängt an der Lage | Jede der vier Zeichnungen bekommt einen eigenen, und was ein Berg verdeckt, ist Beiwerk | Zufall, der zwei gleiche Nachbarn erlaubt |
+| Fels der Siedlungen in `ROCK`-Tönen, Mauern in `STONE`-Tönen | Der Fels nimmt so die Farbe der Eisenhügel an, die Häuser heben sich ab | Alles in einem Grau |
 
 ## Fehlschläge und Korrekturen
 
@@ -148,36 +163,52 @@ Schritt 5 und verborgene Tür (Claude Opus 5.6): Alle vier Zeichnungen stehen in
 - Der Gartenwall berührte an der ersten neuen Stelle noch den Fluss. Weiter nach Südwesten gerückt.
 - Türfugen und Schlüsselloch waren zu deutlich. Dünner gezeichnet.
 - Breite des Netzbündels im Eintrag war zu knapp angegeben, der Schaukasten wies darauf hin. Berichtigt.
+- Schritt 6: Das erste Schneefeld lag mit glattem Rand wie ein Blatt Papier auf der Wiese. Neu mit ausgefranstem, weichem Rand und dünner Decke zur Wiese hin. Kleine Schneereste ringsum sahen wie Krümel aus und sind bis auf zwei weg.
+- Speer: Beide Teile kreuzten sich wie ein Zeichen. Jetzt getrennt.
+- Moos auf den Widerlagern waren grüne Ovale. Hängt jetzt über die Kante.
+- Hausfronten waren zu hell, Schatten im Farbton des Berges ließen sie rosa wirken. Beides geändert.
+- Zwei Siedlungen zeigten denselben Grundriss, obwohl fünf gezeichnet waren. Ursache siehe Verlauf.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Schritt 5: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
-| `tools/pakete.py pruefen feinschliff` | 7 geänderte Dateien, 0 Probleme |
-| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt. Schritt 4: ebenso 3 Motive, der Ausfall zusätzlich nachts bei 3,6×. Schritt 5 und verborgene Tür: ebenso 4 Motive, dazu die Drossel angeklickt und die Steine am Tag der Elbenboote angesehen |
+| Schaukasten: Fehler / Hinweise | Ganzes Paket nach Schritt 6: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
+| `tools/pakete.py pruefen feinschliff` | 9 geänderte Dateien, 0 Probleme |
+| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt. Schritt 4: ebenso 3 Motive, der Ausfall zusätzlich nachts bei 3,6×. Schritt 5 und verborgene Tür: ebenso 4 Motive, dazu die Drossel angeklickt und die Steine am Tag der Elbenboote angesehen. Schritt 6: Spuren, Furt und alle fünf Siedlungen bei 10× in Papier, Farbe und Nacht, außer (4489, 853), dort vergrößert in Farbe und bei 10× nur am Bildrand, und (4748, 969), dort Farbe nur vergrößert; Furt und Siedlungen zusätzlich bei 5× in Farbe; Spuren und Furt angeklickt. Für die Gesamtbewertung Stollen, Karren, Furtwache, Rhosgobel und Passhöhle noch einmal bei 10× in Farbe und Nacht angesehen, nicht noch einmal angeklickt |
 | Browser-Konsole | Nur „AbortError“ bei schnellen Sprüngen der Kamera; Herkunft nicht untersucht |
-| Nicht geprüft | Safari, iPad; Überblendung der Motive aus Schritt 3 bis 5 beim langsamen Hineinzoomen; Schritt 6 noch nicht gezeichnet |
+| Nicht geprüft | Safari, iPad; Überblendung der Motive aus Schritt 3 bis 6 beim langsamen Hineinzoomen; Siedlungen nicht angeklickt; Fensterbreiten über 1024 Pixel |
 
 ## Selbstbewertung
 
-Stand nach Schritt 2, von Grok 4.7. Wird nach Schritt 6 für das ganze Paket neu ausgefüllt. Zu Schritt 3 vorab: Am schwächsten sind die Wartenden am Celebrant, nachts bleiben sie blass. Zu Schritt 4 vorab: Am schwächsten ist die Bude, bei 10× sind Käufer und Spielzeug kaum zu unterscheiden, nachts sieht man vor allem Dach und Laterne. Zu Schritt 5 vorab: Am schwächsten ist der Gartenwall, bei 10× zerfällt das Mauerwerk in kleine helle Flecken. Bei der verborgenen Tür ist auf Kartengröße der Sims zu sehen, die Tür selbst fast nur nachts.
+Für das ganze Paket nach Schritt 6, von Claude Opus 5.6. Sie ersetzt die Bewertung von Grok 4.7 nach Schritt 2 (Zeichnung, Einbindung, Tolkien-Treue und Entdeckerfreude je 3, Code 4).
 
 Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
 
 | Kriterium | Punkte | Begründung |
 |---|---|---|
-| Zeichnung | 3 | Die drei Motive sind erkennbar und schwerer als zuvor, bleiben aber hinter Schmieden und Schwarzem Reiter zurück |
-| Einbindung in die Karte | 3 | Lage und Fuß stimmen, der Stollen wirkt neben den Grauen Bergen noch etwas aufgesetzt |
-| Tolkien-Treue | 3 | Orte und Quellen der alten Einträge bleiben, die Szenen sind frei ergänzt wie zuvor |
-| Entdeckerfreude | 3 | Beim Hineinzoomen ist mehr zu sehen als der graue Kasten, die Texte sind unverändert |
-| Sauberkeit im Code | 4 | Nur eigene Dateien, Töne aus `TONE`, Zufall über `p.rng()`, Prüfung ohne Farbwerte |
+| Zeichnung | 3 | Siedlungen, Tür, Furt und Netzbündel haben Masse und Alter, aber mehrere kleine Motive zerfallen bei 10× in Einzelheiten, und Hütte, Stollen und Rhosgobel bleiben einfacher |
+| Einbindung in die Karte | 4 | Boote, Seil, Furt und Tür folgen Fluss, Weg und Berg; Stollen und Bodenstreifen unter Karren und Hütte wirken noch aufgesetzt |
+| Tolkien-Treue | 4 | Orte, Texte und Quellen bleiben, Zwerge, Elben und Nordmenschen haben eigene Bauweisen; vieles ist frei ergänzt und so gekennzeichnet |
+| Entdeckerfreude | 3 | Beim Hineinzoomen erzählen die meisten Motive etwas, bei 10× ist manches davon kaum zu erkennen |
+| Sauberkeit im Code | 4 | Nur eigene Dateien, Töne aus `TONE`, Zufall über `p.rng()`, gemeinsame Gestalten in `gestalten.js`; `motive.js` nutzt eigene Bausteine neben denen der späteren Schritte |
 
-- Beste drei Entdeckungen: Karren mit gewendetem Pony; Passhöhle mit Spalt im Fels; verborgene Tür, weil Sims und Wand den Ort tragen, ohne die Tür laut zu machen
-- Schwächste drei und warum: Rhosgobel, weil Haus und Bäume auf der Karte noch klein im Wald stehen; Hütte, weil sie trotz Schaden nah am Holzhaus bleibt; Stollen, weil die Wand neben den Grauen Bergen kompakt bleibt
+- Beste drei: Zwergensiedlungen, weil jede einen eigenen Mittelpunkt hat und der Fels die Farbe der Eisenhügel annimmt; verborgene Tür, weil der Grat jetzt zum Berg gehört; Alte Furt, weil sie Fluss, Weg und Brückenreste verbindet
+- Schwächste drei: weiße Steine, weil sie eher wie Kiesel in der Wiese als wie Steine am Ufer wirken; Gartenwall, weil das Mauerwerk kleinteilig zerfällt; Rhosgobel, weil das Haus klein und ordentlich unter fremden Bäumen steht und kaum mit ihnen verwachsen ist
+
+Weitere bekannte Schwächen:
+
+- Das Netz der eingesponnenen Beute wirkt etwas wie ein Rahmen zwischen zwei Pfosten.
+- Der Grat der verborgenen Tür ist etwas heller als der Erebor.
+- Der Schnee bei Gundabad ist bei 10× ein heller Fleck mit Punkten, Pfoten und Speer liest man erst vergrößert. Er liegt auf einer sonst grünen Wiese.
+- Beim Schmiedehof auf (4571, 884) verdeckt ein Berghang die rechte Hofmauer, beim Stollen auf (4489, 853) den Abraum. Das rechte Haus der Torhalle steht auf einem Bach.
+- Die Wartenden am Celebrant und die Bude in Thal sind auf Kartengröße kaum zu lesen.
+- Der Karren der Eisenberge ist nachts sehr dunkel.
 
 ## Wünsche an das Gemeinsame
 
 Was im Baukasten, in den Regeln oder in der Karte fehlt: nichts, das die Probe blockiert. `cliff()` eignet sich schlecht für kleine, freistehende Stollenwände, weil der Umriss zu stark verrundet.
 
 Aufgefallen in Schritt 3: In einem 2200 Pixel breiten Fenster endete der Zoom nach „Nur Karte“ bei 8,49×. Motive der Stufe 4 erscheinen erst ab 8,5× und blieben dort unsichtbar. Einmal beobachtet, Ursache nicht untersucht.
+
+Aufgefallen in Schritt 6: Dörfer teilen sich auf der Karte wenige Bilder (`chooseLooks` in `hires_stamps.js`). Wer mehrere Grundrisse zeichnet, sieht deshalb nicht alle. Ein Satz dazu in `web/js/areas/README.md` würde helfen.
