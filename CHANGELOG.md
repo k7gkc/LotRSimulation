@@ -41,6 +41,29 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.35.1 (2026-12-24) Branch heißt high-res-karte
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Die Karte und ihr Branch sollen High-Res-Karte heißen, nicht CK3-Karte.
+- **Änderung:** Branch `ck3-karte` in `high-res-karte` umbenannt. `tools/pakete.py` vergleicht die Pakete jetzt mit dem neuen Namen, auch in den vier Paket-Branches. Ältere Protokolle und Notizen behalten den alten Namen.
+- **Geprüft:** `tools/pakete.py pruefen` findet in allen vier Paketen den neuen Branch. Einzige Meldung ist die Anpassung an `tools/pakete.py` selbst.
+- **Offen:** Die Meldung verschwindet, sobald die Pakete diesen Stand übernehmen. Auf GitHub liegt noch der alte Branch, bis der neue veröffentlicht und der alte dort gelöscht ist.
+
+## v2.35.0 (2026-12-24) Paket Landschaft auf der High-Res-Karte
+
+- **Gebaut von:** Gemini Helium (Antigravity), letzte Korrekturen Claude Opus 5.6 (Claude Code). Review und Zusammenführung: Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Heliums offene Korrekturen übernehmen und das Paket Landschaft in die Hauptkarte bringen. Die Karte heißt ab jetzt High-Res-Karte.
+- **Warum:** Große Gegenden abseits der Handlung waren fast leer. Vier Motive waren nach dem Review noch nicht gut genug.
+- **Änderung:** Paket Landschaft (`web/js/pakete/landschaft/`), Leitidee „Die stille Seite Mittelerdes“:
+  - 13 neue Entdeckungen in Forodwaith, Minhiriath, Enedwaith, den Braunen Landen, der Ebene östlich des Düsterwalds, Rhûn, Khand und Harad. Vier haben eine Buchvorlage, neun sind frei ergänzt und so gekennzeichnet.
+  - 10 Streu-Elemente, etwa Rentiere, Schneewehen, Heide, Steppengras, Kraniche und Schirmbäume.
+  - Langgrund im Auenland mit Tabakscheune neu gezeichnet.
+  - Von Opus neu gezeichnet: Terrassen der Braunen Lande, Birkensenke, Felstürme in Rhûn und Salzsenke in Khand. Dazu verschmierte Striche bei Wildwechsel, Rissboden und Erdrinnen berichtigt.
+  - Beim Zusammenführen den Kahlhieb in Minhiriath neben den Bach gerückt.
+- **Geprüft:** Rauchtest, Befunde, Daten, `karte_fest.py` und `tools/pruefen.py` bestanden. Schaukasten für Landschaft, alle vier Bereiche, Szenen und Bauwerke: 0 Fehler. Nach dem Zusammenführen neun Motive und die Übersicht in Farbe angesehen, die vier neuen von Opus vorher im Paket auch in Papier und Nacht.
+- **Nicht geprüft:** iPad und Leistung der Web-Karte mit dem neuen Paket.
+- **Offen:** Der Rissboden ist schlicht, sein heller Fleck fällt in der Nacht auf. Aus dem Auftrag fehlen noch fünf Entdeckungen, zehn neu gezeichnete Motive und zehn Dörfer.
+
 ## v2.34.0 (2026-12-24) Routen auf echten Wegen, Straßen durchs Tor, ruhigere Orte und Feuer
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code). Den Klickfehler hat Gemini Helium gefunden.
