@@ -41,6 +41,16 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.39.1 (2026-12-24) Im Vollbild zurück zum Film
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Auch im Vollbild mit ausgeblendeter Bedienung soll ein Knopf zurück zum Film führen.
+- **Warum:** Wer die Karte verschiebt, verlässt die Filmkamera. Im Vollbild gab es keinen Weg zurück, ohne die Bedienung wieder einzublenden.
+- **Änderung:** Neben Pause und Filmzeit steht „Zum Film“, sobald die Kamera nicht mehr der Filmszene folgt. Der Knopf bringt nur die Kamera zurück, Filmzeit und Pause bleiben unverändert (`timecode.js`). Die Leiste erscheint im Vollbild jetzt auch am Rechner.
+- **Geprüft:** im Browser bei 844 × 340 und 375 × 640: Karte im angehaltenen Film weggezogen, Knopf erscheint, Kamera steht danach wieder genau am alten Platz. Alle Tests und `tools/pruefen.py` bestanden. Nicht geprüft: echtes iPhone und iPad.
+
+---
+
 ## v2.39.0 (2026-12-24) Vollbild, Filmzeit und kleinere Zeichen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

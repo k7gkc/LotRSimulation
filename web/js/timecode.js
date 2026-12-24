@@ -4,6 +4,7 @@
  */
 
 import { appState, bus, EV } from "./bus.js";
+import { cutScene } from "./film_scenes.js";
 import { formatTimecode, t } from "./i18n.js";
 import { setMinute, setSpeed, splitMinute, togglePlay } from "./timeline.js";
 
@@ -56,6 +57,14 @@ export function openTimecode() {
   $("tc-input").select();
 }
 
+/** Kamera zurück zur Szene, die gerade im Film läuft. Zeit und Pause bleiben, wie sie sind. */
+function backToFilm() {
+  cutScene();
+  appState.followTarget = "film";
+  appState.followActive = true;
+  bus.emit(EV.FOLLOW_CHANGE, { active: true, target: "film", reason: "film" });
+}
+
 function jump(run) {
   const minute = parseTimecode($("tc-input").value, films()[film].runtime);
   if (minute === null) { render(true); $("tc-input").focus(); return; }
@@ -63,11 +72,8 @@ function jump(run) {
   $("tc-dialog").close();
   setMinute(before + minute, "timecode", !run);
   if (!run) return;
-  // Neben dem Film: Echtzeit, die Kamera folgt der laufenden Szene
-  setSpeed(1);
-  appState.followTarget = "film";
-  appState.followActive = true;
-  bus.emit(EV.FOLLOW_CHANGE, { active: true, target: "film", reason: "film" });
+  setSpeed(1); // Echtzeit neben dem Film
+  backToFilm();
   if (!appState.playing) togglePlay(true);
 }
 
@@ -76,6 +82,7 @@ const PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5
 
 function syncBar() {
   if (!films().length) return;
+  $("zen-film").hidden = appState.followActive && appState.followTarget === "film";
   const now = splitMinute(), text = `${appState.lang === "en" ? now.film.short_en : now.film.short_de} ${formatTimecode(now.tif)}`;
   if ($("zen-tc").textContent !== text) $("zen-tc").textContent = text;
   const play = $("zen-play"), state = `${appState.playing}|${appState.lang}`;
@@ -90,11 +97,14 @@ function label() {
     $(id).title = t("tc_open", appState.lang);
     if (id === "btn-timecode") $(id).setAttribute("aria-label", t("tc_open", appState.lang));
   }
+  $("zen-film-lbl").textContent = t("zen_film", appState.lang);
+  $("zen-film").title = t("zen_film_title", appState.lang);
   syncBar();
 }
 
 export function initTimecode() {
   for (const id of ["btn-timecode", "zen-tc", "tl-timecode", "ev-tc"]) $(id).addEventListener("click", openTimecode);
+  $("zen-film").addEventListener("click", backToFilm);
   $("zen-play").addEventListener("click", () => togglePlay());
   $("tc-form").addEventListener("submit", (e) => { e.preventDefault(); jump(true); });
   $("tc-hold").addEventListener("click", () => jump(false));
@@ -103,6 +113,7 @@ export function initTimecode() {
   $("tc-input").addEventListener("input", (e) => { e.target.value = pretty(digits(e.target.value).replace(/^0+(?=\d)/, "")); render(); });
   bus.on(EV.TIME_CHANGE, syncBar);
   bus.on(EV.PLAY_TOGGLE, syncBar);
+  bus.on(EV.FOLLOW_CHANGE, syncBar);
   bus.on(EV.WORLD_READY, label);
   bus.on(EV.LANG_CHANGE, label);
   label();

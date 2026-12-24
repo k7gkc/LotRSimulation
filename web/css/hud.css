@@ -2443,6 +2443,29 @@ body[data-style="nacht"] #tc-run {
   font-variant-numeric: tabular-nums;
 }
 
+body.zen-mode #zen-bar {
+  display: inline-flex;
+}
+
+#zen-film {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+#zen-film[hidden] {
+  display: none;
+}
+
+#zen-film + #zen-play {
+  border-left: 1px solid transparent;
+}
+
+#zen-film:not([hidden]) + #zen-play {
+  border-left-color: var(--border-strong);
+}
+
 #zen-play {
   display: inline-flex;
   align-items: center;
@@ -2470,10 +2493,6 @@ body[data-style="nacht"] #tc-run {
 }
 
 @media (pointer: coarse), (max-width: 1099px) {
-  body.zen-mode #zen-bar {
-    display: inline-flex;
-  }
-
   #lbl-zen-exit {
     display: none;
   }
