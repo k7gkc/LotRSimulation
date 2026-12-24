@@ -41,6 +41,32 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.37.1 (2026-12-24) Kleinere Krieger, größere Heere
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Orks und Reiter kleiner zeichnen, dafür mehr davon, damit es nach mehr Einheiten aussieht, vor allem bei 1- bis 2-fachem Zoom.
+- **Änderung:** Die Krieger sind je nach Zoom rund 30 bis 50 Prozent kleiner. Die Kolonnen haben bis zu 24 statt 10 Reihen und bis zu 5 statt 3 Krieger nebeneinander. Die Bannerträger sind etwas größer als ihre Krieger, alle acht Reihen folgt ein weiteres Banner. Weit draußen gibt es eigene kleine Bilder mit dünnerer Feder, damit die Krieger nicht flimmern. Der Name eines Heeres findet mehr freie Plätze neben den Zeichen der Reisenden (`web/js/armies.js`).
+- **Geprüft:** Farbe bei 1,1-fach, 2-fach und 6,5-fach, Papier und Nacht bei 2-fach. Bildrate bei laufendem Tag mit 100 Kriegern im Bild rund 46 Bilder je Sekunde, vorher 44 mit weniger Kriegern. Alle Tests und `tools/pruefen.py` bestanden. Nicht geprüft: iPad.
+- **Offen:** Unter dem Schatten aus Mordor und im Regen bei Helms Klamm sind die Heere weiterhin dunkler. Auf kurzen Wegen, etwa von Isengart zur Hornburg, passen bei kleinem Zoom weniger Reihen auf den Weg.
+
+---
+
+## v2.37.0 (2026-12-24) Heere auf dem Marsch, neue Zeichen und Höhenzüge
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Armeen und ihre Wege sind auf der Karte nicht mehr zu sehen. Sie sollen wieder erscheinen und als Heer zu erkennen sein. Das Zeichen von Merry und Pippin mit den Bierkrügen soll etwas Passenderem weichen. Die ganze Karte soll noch einmal auf Unstimmigkeiten durchgesehen werden.
+- **Warum:** Den wandernden Pfeil gab es nur in der Pygame-Version (`schlachten.py`). Die High-Res-Karte zeigte von den Heereszügen nur eine blasse Strichlinie, und die erst ab der zweiten Zoomstufe.
+- **Änderung:**
+  - **Heere:** neues Modul `web/js/armies.js`. Ein Heer ist eine Kolonne gezeichneter Krieger hinter ihrem Bannerträger, dahinter läuft der zurückgelegte Weg als Pinselstrich mit Pfeilspitze. Es gibt Uruks mit der Weißen Hand, Reiter Rohans, Krieger und Reiter Gondors mit dem Weißen Baum sowie Orks und Trolle aus Minas Morgul. Dargestellt sind fünf Züge: Isengart zur Hornburg, der Ritt der Rohirrim, das Heer des Westens, das Heer von Minas Morgul und die Uruk-hai auf dem Weg zum Amon Hen. Die Heere sind in jeder Zoomstufe zu sehen, ein Klick zeigt die zugehörige Schlacht, der Schalter „Schlachten“ blendet sie aus. Ortsnamen weichen Banner und Heeresnamen aus (`overlay_fx.js`).
+  - **Merry und Pippin:** zwei gekreuzte Klingen aus dem Hügelgrab hinter der Blattspange aus Lórien (`map_tokens.js`).
+  - **Höhenzüge:** Wetterberge, Hügelgräberhöhen, Weiße Höhen, Grüne Hügel, Trollhöhen, Pinnath Gelin und Emyn Arnen trugen einen Namen, hatten aber keine Hügel. Jetzt stehen dort welche (`EXTRA_HILLS` in `hires_worker.js`).
+  - **Flüsse:** Der Harnen war dreimal unterbrochen und läuft jetzt durch. Die trüben, fast schwarzen Bäche gibt es nur noch in Mordor und auf der Dagorlad, nicht mehr in Khand und Nah-Harad (`tools/web_export/wasser.py`).
+  - **Schrift im Papier-Stil:** Unter dem Schatten aus Mordor wurden Gegendnamen bis nach Rohan hell mit dunklem Rand, auch wo es noch hell war. Sie richten sich jetzt nach dem Teil des Schattens, der am jeweiligen Tag zu sehen ist (`overlay_fx.js`).
+- **Geprüft:** Karte in 2,6-fachem Zoom in zwölf Ausschnitten durchgesehen, auffällige Stellen bis 10-fach. Heere in Farbe, Papier und Nacht von 0,9-fach bis 8,7-fach, dazu Klick, Schalter und Sprachwechsel. Rauchtest, Befunde, Daten, Bilder, Karte und `tools/pruefen.py` bestanden. Bildrate bei laufendem Tag mit zwei Heeren im Bild: rund 44 Bilder je Sekunde auf dem Mac, ohne Vergleichswert von vorher. Nicht geprüft: iPad.
+- **Offen:** Die Ebene östlich von Mordor ist noch sehr leer. Unter dem Schatten aus Mordor sind die Heere von Rohan und Minas Morgul dunkler und schlechter zu lesen. Weitere Kriegszüge, etwa gegen Lórien und Thal, haben keine Wegdaten und fehlen deshalb. `water.geojson` muss mit `wasser.py` neu gebaut werden, ältere Kartenpakete haben den alten Stand.
+
+---
+
 ## v2.36.0 (2026-12-24) Flüsse aus einem Guss, Holzplatz östlich von Isengart
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code).

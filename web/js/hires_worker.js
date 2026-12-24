@@ -52,6 +52,18 @@ const mountainFeature = ([x, foot, tall], i) => {
   const scale = tall / 34.2, y = foot - 38 * scale * MTN_FOOT;
   return { type: "Feature", geometry: { type: "Point", coordinates: dataToLngLat(x, y) }, properties: { sprite: `mtn_mordor_${(i * 3) % 8}`, cat: "mountain", tier: 1, min_zoom_k: 0.75, max_zoom_k: 12, scale, priority: 64, sort_key: 20000 + Math.round(foot) } };
 };
+/** Höhenzüge, die einen Namen tragen, im Mod aber flach sind: [x, y, Maßstab] in Daten-Pixeln. */
+const EXTRA_HILLS = [
+  [3322, 1030, 1], [3307, 1021, 1.15], [3318, 1008, 1.2], [3303, 996, 1], [3316, 984, 1.25], [3304, 970, 1.1], [3314, 957, 0.95], [3302, 945, 0.85], // Wetterberge
+  [3136, 1052, 0.85], [3158, 1056, 0.95], [3145, 1090, 0.9], [3168, 1088, 1], [3186, 1074, 0.8], [3126, 1084, 0.75], // Hügelgräberhöhen
+  [2884, 1044, 0.85], [2876, 1058, 0.75], [2930, 1038, 0.75], // Weiße Höhen
+  [3040, 1070, 0.75], [3052, 1079, 0.8], [3010, 1088, 0.75], [3030, 1112, 0.8], // Grüne Hügel
+  [3494, 984, 0.95], [3484, 996, 0.85], [3542, 976, 1.05], [3560, 984, 0.9], [3500, 1014, 0.9], [3536, 1016, 1.05], [3556, 1006, 0.9], // Trollhöhen
+  [3392, 1918, 1], [3408, 1910, 1.15], [3426, 1908, 1.2], [3444, 1914, 1.05], [3400, 1946, 0.95], [3420, 1950, 1.1], [3440, 1944, 1], [3460, 1930, 0.9], // Pinnath Gelin
+  [4140, 1910, 0.85], [4156, 1905, 1.05], [4146, 1938, 0.9], [4163, 1941, 1], [4153, 1950, 0.85], // Emyn Arnen
+];
+const hillFeature = ([x, y, scale], i) => (
+  { type: "Feature", geometry: { type: "Point", coordinates: dataToLngLat(x, y) }, properties: { sprite: `hill_${(i * 3) % 8}`, cat: "terrain", tier: 1, min_zoom_k: 0.75, max_zoom_k: 12, scale, green: true, priority: 36, sort_key: 20000 + Math.round(y) } });
 /** Was unmittelbar hinter und neben einem Ort nur stört. Bäume weichen knapp, Netze und Trümmer weit. */
 const NOISY = [[/^(tree|dead_tree|bush|detail_tall_pine|detail_.*tree)/, 1.12], [/^(spiderweb|ruin_)/, 2.7], [/^(marsh_|rock|mordor_|orc_camp|hill)/, 1.55]];
 /** Schlachtebenen, auf denen kein Laub steht: [x, y, rx, ry]. Einzelne Bäume bleiben als tote Stämme. */
@@ -98,7 +110,7 @@ async function init(origin, peaks, names) {
   const heroes = {}; // Platz für die Schrift über und unter den großen Bergen
   const cleared = clearedBy(DETAILS);
   const gone = new Set();
-  files[0].features.push(...EXTRA_MOUNTAINS.map(mountainFeature));
+  files[0].features.push(...EXTRA_MOUNTAINS.map(mountainFeature), ...EXTRA_HILLS.map(hillFeature));
   const all = files.flatMap((gj) => gj.features);
   const crowds = crowding(all);
   const settled = movedPlaces(all); // Orte, die ans Ufer gerückt sind
@@ -159,7 +171,7 @@ async function init(origin, peaks, names) {
   for (const o of objects) {
     // Bäume bleiben grün: die stehen nicht in Mordor, sondern am Rand in Ithilien
     if (/^(hill|bush|grass|rock)/.test(o.sprite)) {
-      o.wasteland = close(mordor, o, WASTE_RADIUS);
+      o.wasteland = !o.f?.properties.green && close(mordor, o, WASTE_RADIUS); // Emyn Arnen bleibt grün
       o.arid = !o.wasteland && /^(hill|bush|grass)/.test(o.sprite) && close(dunes, o, WASTE_RADIUS);
     }
     if (/^marsh_\d/.test(o.sprite) && close(mordor, o, WASTE_RADIUS * 0.6)) continue; // keine Seerosen in Mordor

@@ -2059,14 +2059,22 @@ function drawLabelText({
 }
 
 // --- Kontrast-Helfer für dunkle Regionen / aktiven Mordor-Schatten / Sturm ---
-function isPointInMordorOrShadow(x, y, style, shadowAlpha, stormBox, stormAlpha) {
+/** Liegt der Punkt im dunklen Kern des Schattens, der am Tag wirklich zu sehen ist? Er wächst von Mordor nach Westen. */
+function underShadow(x, y, [reach, alpha]) {
+  if (alpha < 0.45) return false;
+  const bs = prepared.msCfg.bbox_1x_start || [4210, 1710, 4490, 1940], bp = prepared.msCfg.bbox_1x_peak || [3480, 1520, 4690, 2210];
+  const [x0, y0, x1, y1] = bs.map((v, i) => v + (bp[i] - v) * reach);
+  return Math.hypot((x - (x0 + (x1 - x0) * 0.65)) / (x1 - x0), (y - (y0 + y1) / 2) / (y1 - y0)) < 0.3; // der Kern liegt im Osten
+}
+
+function isPointInMordorOrShadow(x, y, style, shadow, stormBox, stormAlpha) {
   if (style === "nacht") return false; // Nacht-Stil nutzt ohnehin helle Schrift
   // Mordor / Gorgoroth / Nurn im Farbe-Stil
   if (style === "farbe" && x >= 4160 && x <= 4820 && y >= 1660 && y <= 2120) {
     return true;
   }
   // Aktiver Schatten aus Mordor im Papier-Stil
-  if (style === "papier" && shadowAlpha >= 0.45 && x >= 3700 && x <= 4690 && y >= 1560 && y <= 2180) {
+  if (style === "papier" && underShadow(x, y, shadow)) {
     return true;
   }
   // Aktiver Sturmregen über Helms Klamm / Isengart
@@ -2092,7 +2100,11 @@ function zoomBandAlpha(kZoom, minZ, maxZ, fadeIn = 0.22, fadeOut = 0.35) {
 function drawTypographyLayer(day, kZoom, style, lang) {
   if (!getLayerVisible("labels") || !prepared) return;
 
-  const placed = [];
+  // Namen und Banner der Heere (armies.js) bleiben frei
+  const placed = (appState.armyBoxes || []).map(({ lngLat, box }) => {
+    const [x, y] = projectLngLat(lngLat);
+    return [x + box[0], y + box[1], x + box[2], y + box[3]];
+  });
   const sch = prepared.stilSchrift || {};
   const tiersCfg = sch.tiers || {};
   const stPal = (sch.styles && sch.styles[style]) || {};
@@ -2110,7 +2122,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
   const fgStadt = stPal.stadt_fg || [36, 24, 14];
   const haloStadt = stPal.stadt_halo || [220, 206, 178];
 
-  const [, shadowAlpha] = mordorShadowState(day);
+  const shadow = mordorShadowState(day);
   const [stormReach, stormAlpha] = helmsDeepStormState(day);
   let stormBox = null;
   if (stormAlpha > 0.3) {
@@ -2131,7 +2143,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     const fade = forceMinZoom > 0.8 ? smoothstep((kZoom - forceMinZoom) / 0.18) : 1;
     const onDark = (
       (style === "farbe" && ON_DARK_FARBE_CITIES.has(c.nameDe)) ||
-      (style === "papier" && shadowAlpha >= 0.45 && ON_DARK_SHADOW_CITIES.has(c.nameDe)) ||
+      (style === "papier" && ON_DARK_SHADOW_CITIES.has(c.nameDe) && underShadow(c.x, c.y, shadow)) ||
       (stormBox && stormAlpha >= 0.55 && pointInBox(c.x, c.y, stormBox, 10))
     );
     const fg = onDark ? fgDark : fgStadt;
@@ -2294,7 +2306,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
 
     const onDark = style !== "nacht" && (
       Boolean(lb.on_dark) ||
-      (typ !== "meer" && isPointInMordorOrShadow(lb.x, lb.y, style, shadowAlpha, stormBox, stormAlpha))
+      (typ !== "meer" && isPointInMordorOrShadow(lb.x, lb.y, style, shadow, stormBox, stormAlpha))
     );
 
     let fg = fgBase;

@@ -44,6 +44,7 @@ import {
 } from "./map_styles.js";
 import { buildHeroFeatures } from "./hires_art.js";
 import { initHiresLayer } from "./hires_layer.js";
+import { ARMY_UNITS } from "./armies.js";
 import { STAGE_ZOOM } from "./hires_details.js";
 import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
 
@@ -520,8 +521,8 @@ function handleMapClick(e) {
     }
   }
 
-  if (lid === "battles-points") {
-    const battle = lookupMaps.battles.get(props.id);
+  if (lid === "battles-points" || lid === ARMY_UNITS) {
+    const battle = lookupMaps.battles.get(props.battle ?? props.id);
     setCountySelectedState(null);
     if (battle) {
       bus.emit(EV.SELECT_FEATURE, { kind: "battle", data: battle, lngLat: lngLatArr });
@@ -610,8 +611,8 @@ function handleMapMouseMove(e) {
   if (lid === "beacons-hit") {
     const peak = lookupMaps.beacons.get(props.id);
     bus.emit(EV.HOVER_FEATURE, peak ? { kind: "beacon", data: peak, x: e.point.x, y: e.point.y } : null);
-  } else if (lid === "battles-points") {
-    const battle = lookupMaps.battles.get(props.id);
+  } else if (lid === "battles-points" || lid === ARMY_UNITS) {
+    const battle = lookupMaps.battles.get(props.battle ?? props.id);
     bus.emit(EV.HOVER_FEATURE, battle ? { kind: "battle", data: battle, x: e.point.x, y: e.point.y } : null);
   } else if (lid === "fundstuecke-points") {
     const item = lookupMaps.fundstuecke.get(props.id);

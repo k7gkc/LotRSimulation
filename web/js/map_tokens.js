@@ -40,17 +40,22 @@ const ICONS = {
     { d: "M14.700 22H17.300V28.500H14.700Z", fill: "#4d4038", rot: 42 },
     { d: disc(16, 29.5, 1.8), fill: "#5f7f9d", rot: 42 },
   ],
-  merry_pippin: [ // Zwei Krüge, die anstoßen
-    { d: "M8.500 14.500C2.500 13 1.200 24 9.500 24.500", line: "#7a5636", w: 2.2, edge: true, rot: 10 },
-    { d: "M7 11.500H17V28.500H8Z", fill: "#a97a48", rot: 10 },
-    { d: "M13 11.500H17V28.500H13Z", fill: "#87592f", flat: true, rot: 10 },
-    { d: "M7.300 16H17M7.700 24.500H17", line: "#d9b878", w: 1.3, rot: 10 },
-    { d: "M6 12.500C4.500 9.500 7 7.500 9 8.500C10 5.800 14 5.800 15 8.200C17.800 7.800 19 10.800 17.300 12.500Z", fill: "#f1e8d0", rot: 10 },
-    { d: "M23.500 14.500C29.500 13 30.800 24 22.500 24.500", line: "#6b4a30", w: 2.2, edge: true, rot: -10 },
-    { d: "M15 11.500H25L24 28.500H15Z", fill: "#94673b", rot: -10 },
-    { d: "M20.500 11.500H25L24 28.500H20.500Z", fill: "#744b29", flat: true, rot: -10 },
-    { d: "M15 16H24.700M15 24.500H24.300", line: "#cfae70", w: 1.3, rot: -10 },
-    { d: "M14.700 12.500C13 10.800 14.200 7.800 17 8.200C18 5.800 22 5.800 23 8.500C25 7.500 27.500 9.500 26 12.500Z", fill: "#e6dbbe", rot: -10 },
+  merry_pippin: [ // Die beiden Klingen aus dem Hügelgrab, davor die Blattspange aus Lórien
+    { d: "M16 -1C18.400 3.500 19.300 8 18 13L17.700 19H14.300L14 13C12.700 8 13.600 3.500 16 -1Z", fill: "#cdd2cc", rot: -46, fine: true },
+    { d: "M16 -1C18.400 3.500 19.300 8 18 13L17.700 19H16Z", fill: "#98a4a8", rot: -46, flat: true },
+    { d: "M16 5L16.900 8L16 11L15.100 8ZM16 12L16.700 14.500L16 17L15.300 14.500Z", fill: "#a4513c", rot: -46, flat: true },
+    { d: "M10.800 18.600C13 19.800 19 19.800 21.200 18.600L21.600 21C19 22.300 13 22.300 10.400 21Z", fill: "#c39a48", rot: -46, fine: true },
+    { d: "M14.600 21.800H17.400L17 28.500H15Z", fill: "#5b3d2c", rot: -46, fine: true },
+    { d: disc(16, 29.800, 1.900), fill: "#c39a48", rot: -46, fine: true },
+    { d: "M16 -1C18.400 3.500 19.300 8 18 13L17.700 19H14.300L14 13C12.700 8 13.600 3.500 16 -1Z", fill: "#cdd2cc", rot: 46, fine: true },
+    { d: "M16 -1C18.400 3.500 19.300 8 18 13L17.700 19H16Z", fill: "#98a4a8", rot: 46, flat: true },
+    { d: "M16 5L16.900 8L16 11L15.100 8ZM16 12L16.700 14.500L16 17L15.300 14.500Z", fill: "#a4513c", rot: 46, flat: true },
+    { d: "M10.800 18.600C13 19.800 19 19.800 21.200 18.600L21.600 21C19 22.300 13 22.300 10.400 21Z", fill: "#c39a48", rot: 46, fine: true },
+    { d: "M14.600 21.800H17.400L17 28.500H15Z", fill: "#5b3d2c", rot: 46, fine: true },
+    { d: disc(16, 29.800, 1.900), fill: "#c39a48", rot: 46, fine: true },
+    { d: "M16 4.500C22 8.500 24.500 14 22.500 19.500C21.300 23 18.800 25.300 16 27C13.200 25.300 10.700 23 9.500 19.500C7.500 14 10 8.500 16 4.500Z", fill: "#5f8a52" },
+    { d: "M16 4.500C22 8.500 24.500 14 22.500 19.500C21.300 23 18.800 25.300 16 27Z", fill: "#43693f", flat: true },
+    { d: "M16 7V30.500M16 12.500L20 10.500M16 12.500L12 10.500M16 17L21.300 14.300M16 17L10.700 14.300M16 21.500L20.500 19M16 21.500L11.500 19", line: "#dfe4d3", w: 0.95 },
   ],
   pippin: [ // Schild der Turmwache mit dem Weißen Baum
     { d: "M5 3.500C9 4.500 13 4 16 2C19 4 23 4.500 27 3.500V15C27 23 22 28 16 31C10 28 5 23 5 15Z", fill: "#3f4950" },
@@ -169,6 +174,34 @@ const DRAW_RATIO = 4;
 const BOX = 36; // etwas Rand für die Umrisse
 export const TOKEN_HALF = 16;
 
+/** Malt eine Zeichnung aus Teilen: Saum aus Pergament, dann die Feder, dann die Flächen. seam und ink sind Strichbreiten. */
+export function paintParts(ctx, parts, style, { seam = 3.6, ink = 1.9, dim = true } = {}) {
+  ctx.lineJoin = ctx.lineCap = "round";
+  const list = parts.map((p) => ({ ...p, path: pathOf(p) }));
+  for (const [color, extra, alpha] of [[style === "nacht" ? "#d8c79c" : PARCHMENT, seam, 0.85], [INK, ink, 1]]) {
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    for (const p of list) if (p.fill && !p.flat || p.edge) { ctx.lineWidth = (p.w || 0) + (p.fine ? extra * 0.62 : extra); ctx.stroke(p.path); }
+  }
+  for (const p of list) {
+    if (p.fill) {
+      if (!p.flat) { ctx.strokeStyle = INK; ctx.lineWidth = p.fine ? 0.6 : 1.5; ctx.stroke(p.path); }
+      ctx.fillStyle = p.fill;
+      ctx.fill(p.path, p.hole ? "evenodd" : "nonzero");
+    } else {
+      ctx.strokeStyle = p.line;
+      ctx.lineWidth = p.w;
+      ctx.stroke(p.path);
+    }
+  }
+  if (dim && style === "nacht") { // im Nachtstil etwas zurücknehmen
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = "rgba(20, 24, 38, 0.2)";
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  }
+}
+
 /** Trägt alle Zeichen als Bilder "seal_*" in die Karte ein (nach jedem Stilwechsel neu). */
 export function addTokenImages(map, style) {
   const px = BOX * DRAW_RATIO;
@@ -179,30 +212,7 @@ export function addTokenImages(map, style) {
     canvas.width = canvas.height = px;
     const ctx = canvas.getContext("2d");
     ctx.setTransform(DRAW_RATIO, 0, 0, DRAW_RATIO, 2 * DRAW_RATIO, 2 * DRAW_RATIO);
-    ctx.lineJoin = ctx.lineCap = "round";
-    const list = parts.map((p) => ({ ...p, path: pathOf(p) }));
-    // Saum aus Pergament, dann die Feder, dann die Flächen
-    for (const [color, extra, alpha] of [[style === "nacht" ? "#d8c79c" : PARCHMENT, 3.6, 0.85], [INK, 1.9, 1]]) {
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = alpha;
-      for (const p of list) if (p.fill && !p.flat || p.edge) { ctx.lineWidth = (p.w || 0) + (p.fine ? extra * 0.62 : extra); ctx.stroke(p.path); }
-    }
-    for (const p of list) {
-      if (p.fill) {
-        if (!p.flat) { ctx.strokeStyle = INK; ctx.lineWidth = p.fine ? 0.6 : 1.5; ctx.stroke(p.path); }
-        ctx.fillStyle = p.fill;
-        ctx.fill(p.path, p.hole ? "evenodd" : "nonzero");
-      } else {
-        ctx.strokeStyle = p.line;
-        ctx.lineWidth = p.w;
-        ctx.stroke(p.path);
-      }
-    }
-    if (style === "nacht") { // im Nachtstil etwas zurücknehmen
-      ctx.globalCompositeOperation = "source-atop";
-      ctx.fillStyle = "rgba(20, 24, 38, 0.2)";
-      ctx.fillRect(-2, -2, BOX, BOX);
-    }
+    paintParts(ctx, parts, style);
     map.addImage(id, ctx.getImageData(0, 0, px, px), { pixelRatio: DRAW_RATIO });
   }
 }

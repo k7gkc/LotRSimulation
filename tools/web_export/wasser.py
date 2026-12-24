@@ -38,8 +38,11 @@ PAD = 2          # trockener Rahmen, damit sich das Meer am Kartenrand schließt
 SPRING = 34.0    # so lang wird ein Bach von der Quelle an breiter
 RIPPLES = ((0.82, 1), (0.965, 2))  # Höhe im geglätteten Feld: rund 1,6 und 3,1 Pixel vom Ufer
 
-# Trübe Bäche in Mordor und auf der Dagorlad [x0, y0, x1, y1]
-BITTER = ((4290, 1700, 5060, 2330), (4270, 1560, 4570, 1740))
+# Trübe Bäche: Mordor innerhalb seiner Gebirge und die Dagorlad
+BITTER = tuple(np.array(area, dtype=float) for area in (
+    ((4290, 1690), (4690, 1735), (4920, 1700), (4892, 1760), (4890, 1900), (4862, 1990), (4800, 2060), (4735, 2145), (4640, 2205), (4480, 2238), (4250, 2238), (4250, 1890), (4290, 1890)),
+    ((4270, 1560), (4570, 1560), (4570, 1740), (4270, 1740)),
+))
 
 # Totes Wasser: Punkt im See und wie er heißt. "bitter" bekommt Salzränder
 BITTER_LAKES = ((4640, 2020, "bitter"), (4400, 1616, "lake"))
@@ -51,6 +54,9 @@ COURSES = (
      (4077, 1745, 5.2), (4091, 1750, 4.6), (4101, 1756, 3.4), (4109, 1763, 2)),
     # Isen am Ende des breiten Unterlaufs
     ((3336, 1648, 3.6), (3345, 1646.5, 3.9), (3354, 1641.5, 3.5), (3366, 1641, 3), (3380, 1644, 2.4), (3391, 1641, 1.9), (3403, 1631, 1.3), (3412, 1628, 0.9)),
+    # Harnen, im Export dreimal unterbrochen
+    ((4202, 2455, 2), (4208, 2460, 1.9), (4213, 2465, 1.6), (4220, 2467, 1.4), (4236, 2468.6, 1.5), (4245, 2469.6, 1.5), (4252, 2468, 1.4), (4261, 2461.5, 1.4),
+     (4268, 2454.5, 1.4), (4274, 2451.4, 1.4), (4282, 2453, 1.4), (4289, 2453.4, 1.4), (4297, 2448.5, 1.5)),
 )
 
 
@@ -393,7 +399,7 @@ def main():
     streams = collections.defaultdict(list)
     for tier, run in netz.runs:
         xy = netz.xy[run]
-        bitter = sum(any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in BITTER) for x, y in xy) * 2 > len(xy)
+        bitter = sum(any(innen(area, x, y) for area in BITTER) for x, y in xy) * 2 > len(xy)
         part, key = [], None
         for i, k in enumerate(run):
             now = None if wetness[k] > 0.86 else (tier, float(wq[k]), float(cq[k]), bitter)
