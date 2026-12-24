@@ -7,6 +7,7 @@ import { bus, appState, EV } from "./bus.js";
 import { cssPxPerDataUnit } from "./proj.js";
 import { TOKEN_OF, tokenOf, tokenSvg } from "./map_tokens.js";
 import { filmScene } from "./film_scenes.js";
+import { initTimecode } from "./timecode.js";
 import { currentEvent, splitMinute, stepEvent } from "./timeline.js";
 import {
   t,
@@ -195,7 +196,8 @@ function syncFilmMode(minute, meta) {
   btn?.classList.toggle("active", on);
   btn?.setAttribute("aria-pressed", String(on));
   chip?.classList.toggle("hidden", !scene);
-  keepAwake(on && appState.playing);
+  document.body.classList.toggle("film-on", Boolean(scene));
+  keepAwake(appState.playing && (on || appState.speed <= 1)); // neben dem Film nicht einschlafen
   if (!scene) return;
   const put = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
   put("film-who", meta.label);
@@ -335,6 +337,7 @@ function renderShortcutsModal() {
     ["1 / 2 / 3", t("sc_films", lang)],
     ["F", t("sc_follow", lang)],
     ["K", t("sc_film", lang)],
+    ["T", t("sc_timecode", lang)],
     ["0", t("sc_unfollow", lang)],
   ];
   const viewRows = [
@@ -934,9 +937,36 @@ function wireSheetDrag() {
   handle.addEventListener("pointercancel", end);
 }
 
+/**
+ * Auf Handy und Tablet verschwinden im Vollbild auch die Leisten des Browsers. Safari auf dem iPhone erlaubt das
+ * einer Webseite nicht, dort hilft nur der Start vom Home-Bildschirm. Darauf weist die Karte einmal hin.
+ */
+function syncFullscreen(on) {
+  const root = document.documentElement, active = document.fullscreenElement || document.webkitFullscreenElement;
+  if (!on) {
+    document.getElementById("zen-hint")?.classList.add("hidden");
+    if (active) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+    return;
+  }
+  if (active || !window.matchMedia("(pointer: coarse)").matches) return;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (enter) {
+    try { enter.call(root)?.catch?.(() => {}); } catch { /* dann eben mit Browserleisten */ }
+    return;
+  }
+  const standalone = navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+  if (standalone || localStorage.getItem("zenHint")) return;
+  localStorage.setItem("zenHint", "1");
+  const hint = document.getElementById("zen-hint");
+  hint.textContent = t("zen_hint", appState.lang);
+  hint.classList.remove("hidden");
+  setTimeout(() => hint.classList.add("hidden"), 9000);
+}
+
 function toggleZenMode(force = null) {
   const next = force === null ? !document.body.classList.contains("zen-mode") : Boolean(force);
   document.body.classList.toggle("zen-mode", next);
+  syncFullscreen(next);
   const btnZen = document.getElementById("btn-zen");
   if (btnZen) btnZen.setAttribute("aria-pressed", String(next));
 
@@ -1013,6 +1043,12 @@ function wireControls() {
   // Zen / Map-Only mode toggle
   document.getElementById("btn-zen")?.addEventListener("click", () => toggleZenMode());
   document.getElementById("btn-zen-exit")?.addEventListener("click", () => toggleZenMode(false));
+  // Vollbild über eine Geste des Geräts verlassen
+  for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
+    document.addEventListener(name, () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && document.body.classList.contains("zen-mode")) toggleZenMode(false);
+    });
+  }
   window.addEventListener("lotr:zen-toggle", (e) => {
     const force = e?.detail?.force;
     toggleZenMode(force === undefined ? null : force);
@@ -1074,6 +1110,7 @@ function wireControls() {
 export function initHUD() {
   if (initialized) return;
   initialized = true;
+  initTimecode();
 
   document.body.dataset.style = appState.style || "papier";
   applyStaticLabels();

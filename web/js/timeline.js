@@ -3,6 +3,7 @@
  * Touch-Scrubbing & Tastaturkürzel.
  */
 
+import { openTimecode } from "./timecode.js";
 import { bus, appState, EV } from "./bus.js";
 import { cutScene, shotPace, switchMinute } from "./film_scenes.js";
 import { t, dayToDateStr, isPrologueMinute, formatTimecode, FILM_COLORS, STYLE_ORDER, pickLocalized } from "./i18n.js";
@@ -508,6 +509,9 @@ function wireKeyboard() {
       bus.emit(EV.FOLLOW_CHANGE, { active: appState.followActive, target: appState.followTarget, reason: "shortcut" });
     } else if (lower === "k") {
       toggleFilmMode();
+    } else if (lower === "t") {
+      e.preventDefault();
+      openTimecode();
     } else if (lower === "l") {
       appState.lang = appState.lang === "de" ? "en" : "de";
       bus.emit(EV.LANG_CHANGE, { lang: appState.lang });

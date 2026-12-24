@@ -41,6 +41,22 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.39.0 (2026-12-24) Vollbild, Filmzeit und kleinere Zeichen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Ein Vollbild auf dem iPhone. Die eingeblendeten Ereignisse sollen unten links stehen und schlanker sein, damit man auf dem kleinen Bildschirm viel Karte sieht. Man soll einen Timecode eingeben können, um die Karte nach einer Pause im Film anzuhalten oder an die richtige Stelle zu bringen. Die Zeichen der Reisenden sollen kleiner werden, vor allem wenn mehrere gemeinsam reisen.
+- **Änderung:**
+  - **Filmzeit:** neues Modul `web/js/timecode.js`. Film wählen, Zeit vom Player abtippen (Ziffern genügen), dann „Springen und anhalten“ oder „Mit dem Film mitlaufen“ (Echtzeit, die Kamera folgt der Szene). Erreichbar über das Uhrsymbol, die Zeitanzeige oder die Taste T. Zeiten, die es im Film nicht gibt, werden abgelehnt.
+  - **Vollbild:** „Nur Karte“ heißt jetzt Vollbild und zeigt auf Handy und Tablet unten rechts Pause und Filmzeit. Wo der Browser es erlaubt, verschwinden auch dessen Leisten. Safari auf dem iPhone erlaubt das Webseiten nicht, dort weist die Karte einmal auf den Start vom Home-Bildschirm hin. Dafür gibt es ein eigenes App-Symbol (`web/css/app-icon.png`).
+  - **Einblendung:** Auf dem iPhone steht die laufende Szene als schmale Zeile unten links. Zoomknöpfe und Maßstab treten im Film-Modus zurück.
+  - **Zeichen:** rund ein Viertel kleiner, in Gruppen rund ein Drittel, mit engerem Ring, auf dem iPhone noch etwas kleiner (`map_groups.js`).
+  - **Bildschirm wach:** Der Bildschirm bleibt auch bei 1× ohne Film-Modus an, solange die Karte läuft.
+- **Entfernt oder reduziert:** Auf dem iPhone fehlen in der Einblendung die Pfeile zur vorigen und nächsten Gruppe.
+- **Geprüft:** im Browser bei 375 × 640, 667 × 330, 844 × 340 und 1180 × 760: Eingabe, Sprung, Mitlaufen, Pause im Vollbild, ungültige Zeiten. Alle Tests und `tools/pruefen.py` bestanden. Nicht geprüft: echtes iPhone und iPad, also auch das Browser-Vollbild auf dem iPad, die Zahlentastatur und der Start vom Home-Bildschirm mit dem selbst erzeugten Zertifikat.
+- **Offen:** Die Zeiten gelten für die Extended Edition in einem Stück. Bei Ausgaben auf zwei Scheiben je Film muss die Laufzeit der ersten Scheibe dazugerechnet werden.
+
+---
+
 ## v2.38.0 (2026-12-24) Heere folgen ihren Anführern, Karte fürs iPhone
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

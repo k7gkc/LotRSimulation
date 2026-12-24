@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mittelerde" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#161822" />
+  <link rel="apple-touch-icon" href="/css/app-icon.png" />
   <title>Mittelerde · Der Ringkrieg</title>
   <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
   <link rel="stylesheet" href="/css/hud.css" />
@@ -58,10 +59,14 @@
 
         <button type="button" id="btn-lang" class="hud-btn hud-btn-icon">DE</button>
         <button type="button" id="btn-help" class="hud-btn hud-btn-icon">?</button>
+        <button type="button" id="btn-timecode" class="hud-btn hud-btn-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.6" /><path d="M12 7v5.2l3.4 2" />
+          </svg>
+        </button>
         <button type="button" id="btn-zen" class="hud-btn hud-btn-icon" aria-pressed="false" title="Nur Karte (H)" aria-label="Nur Karte (H)">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2.2 12s3.6-6.2 9.8-6.2 9.8 6.2 9.8 6.2-3.6 6.2-9.8 6.2S2.2 12 2.2 12z" />
-            <circle cx="12" cy="12" r="2.8" />
+            <path d="M9 3.5H3.5V9M15 3.5h5.5V9M9 20.5H3.5V15M15 20.5h5.5V15" />
           </svg>
         </button>
         <button type="button" id="btn-drawer-toggle" class="hud-btn hud-btn-icon" aria-expanded="true" aria-controls="folio-panel" aria-label="Seitenleiste umschalten">
@@ -141,7 +146,7 @@
           </div>
           <div class="ev-meta-row">
             <span id="ev-film-badge">Die Gefährten</span>
-            <span id="ev-tc">0:00:00 / 3:48:00</span>
+            <button type="button" id="ev-tc">0:00:00 / 3:48:00</button>
           </div>
           <div class="ev-prog-track"><div id="ev-prog-fill"></div></div>
           <div class="ev-date-row">
@@ -253,7 +258,7 @@
       <div class="tl-right">
         <div class="tl-time-info">
           <span id="tl-day-label">Sommer 3018</span>
-          <span id="tl-timecode">0:00:00 / 11:23:00</span>
+          <button type="button" id="tl-timecode">0:00:00 / 11:23:00</button>
         </div>
         <div class="tl-speed-row">
           <button type="button" id="btn-film" class="tl-speed-btn" aria-pressed="false">Film-Modus</button>
@@ -267,11 +272,32 @@
   <!-- Dezenter Rückkehr-Button im „Nur Karte“-Zen-Modus -->
   <button type="button" id="btn-zen-exit" aria-label="HUD einblenden (H)" title="HUD einblenden (H)">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M2.2 12s3.6-6.2 9.8-6.2 9.8 6.2 9.8 6.2-3.6 6.2-9.8 6.2S2.2 12 2.2 12z" />
-      <circle cx="12" cy="12" r="2.8" />
+      <path d="M9 3.5V9H3.5M15 3.5V9h5.5M9 20.5V15H3.5M15 20.5V15h5.5" />
     </svg>
     <span id="lbl-zen-exit">HUD einblenden (H)</span>
   </button>
+
+  <!-- Vollbild auf Handy und Tablet: Pause und Filmzeit -->
+  <div id="zen-bar">
+    <button type="button" id="zen-play"></button>
+    <button type="button" id="zen-tc"></button>
+  </div>
+  <div id="zen-hint" class="hidden" role="status"></div>
+
+  <!-- Filmzeit eingeben (web/js/timecode.js) -->
+  <dialog id="tc-dialog" aria-labelledby="tc-title">
+    <form method="dialog" id="tc-form">
+      <h2 id="tc-title"></h2>
+      <div id="tc-films" role="group"></div>
+      <input id="tc-input" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" maxlength="9" aria-describedby="tc-note" />
+      <p id="tc-note"></p>
+      <div class="tc-actions">
+        <button type="button" id="tc-hold"></button>
+        <button type="submit" id="tc-run"></button>
+      </div>
+      <button type="button" id="tc-close" aria-label="Schließen">×</button>
+    </form>
+  </dialog>
 
   <!-- Tastenkürzel-Modal -->
   <div id="shortcuts-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">

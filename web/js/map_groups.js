@@ -8,10 +8,11 @@ import { cssPxPerDataUnit, dataToLngLat } from "./proj.js";
 import { TOKEN_HALF } from "./map_tokens.js";
 
 /** Größe eines Zeichens je Zoomstufe: [Zoom, Faktor]. */
-export const TOKEN_SIZE = [[3.5, 0.6], [5.2, 0.72], [6.5, 0.86], [8.3, 1.02]];
-export const IN_GROUP = 0.84;   // in der Runde etwas kleiner
+const PHONE = Boolean(window.matchMedia?.("(max-width: 500px), (max-height: 480px)").matches);
+export const TOKEN_SIZE = [[3.5, 0.46], [5.2, 0.54], [6.5, 0.64], [8.3, 0.78]].map(([z, s]) => [z, s * (PHONE ? 0.88 : 1)]);
+export const IN_GROUP = 0.76;   // in der Runde etwas kleiner
 const TOGETHER = 7.5;           // so nah (Karteneinheiten) gilt als gemeinsam unterwegs
-const GAP = 31;                 // Abstand zweier Nachbarn in der Runde, vor der Skalierung
+const GAP = 28;                 // Abstand zweier Nachbarn in der Runde, vor der Skalierung
 const ENEMIES = new Set(["black_riders", "witch_king", "morgul_host", "uruk_hai"]);
 /** Unfreiwillige oder zwielichtige Begleiter. */
 const ODD_PAIRS = new Set(["Frodo & Sam|gollum", "Pippin|uruk_hai"]);
