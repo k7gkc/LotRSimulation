@@ -468,7 +468,7 @@ function hennethAnnun(p) {
 
 /** Lange Felsinsel in Form eines Schiffes: der Bug steht gegen den Strom, die Festung sitzt mittschiffs. */
 function cairAndros(p) {
-  water(p, [], 0, 0, 1, 1); // beide Flussarme, siehe shore.js
+  water(p, [], 0, 0, 1, 1); // keine eigene Wasserfläche, siehe shore.js
   const hull = chaikin([[-1.4, -24], [1.6, -19], [5.6, -12], [8.6, -3], [9, 6], [7.4, 14], [4.4, 20], [2, 20.6], [-2.6, 15], [-6.4, 7], [-7.6, -2], [-6, -11], [-3.4, -19]], 2);
   p.group(); // Brandung, Felssockel, Wiese
   p.add(0, T.WATER_L, offset(hull, 1.1), fx({ a: 0.55, feather: 1 }));

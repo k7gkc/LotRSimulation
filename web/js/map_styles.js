@@ -103,10 +103,8 @@ const STYLE_PALETTES = Object.freeze({
     lakeFill: "#c3bda5",
     bitterFill: "#8f8468", bitterDeep: "#4d4230", bitterStream: "#8f8468", bitterBank: "#4d4230", bitterSalt: "#e0d5b4", deadLand: "#7d6644",
     seaOpacity: [4, 0.5, 6.5, 0.88], // Zoom, Deckkraft
-    lakeLine: "rgba(72, 58, 40, 0.62)",
-    riverGlow: "rgba(108, 90, 62, 0.20)",
-    riverCasing: "#66583f",
-    riverCore: "#c6c0a9",
+    damp: "rgba(112, 98, 62, 0.30)", sand: "#efe3c2", bankShade: "#54452f", bankLight: "#8d7c5b", shallow: "#ded7bd", ripple: "#8a7f66",
+    riverCore: "#bdb698",
     countyOutline: "rgba(92, 68, 42, 0.11)",
     duchyOutline: "rgba(82, 58, 34, 0.14)",
     warFillOpacity: 0.13,
@@ -157,10 +155,8 @@ const STYLE_PALETTES = Object.freeze({
     lakeFill: "#6f9aa6",
     bitterFill: "#4d5f60", bitterDeep: "#2e3533", bitterStream: "#4d5f60", bitterBank: "#2e3533", bitterSalt: "#b9b094", deadLand: "#5d4a38",
     seaOpacity: [6.2, 0, 7.3, 0.88], // Zoom, Deckkraft
-    lakeLine: "rgba(56, 76, 82, 0.50)",
-    riverGlow: "rgba(62, 88, 96, 0.26)",
-    riverCasing: "#48707c",
-    riverCore: "#8db8c0",
+    damp: "rgba(54, 92, 50, 0.34)", sand: "#ddd0a2", bankShade: "#33504f", bankLight: "#6c8a7c", shallow: "#a3c4c1", ripple: "#c3dcdd",
+    riverCore: "#83adb3",
     countyOutline: "rgba(74, 56, 36, 0.11)",
     duchyOutline: "rgba(62, 46, 30, 0.14)",
     warFillOpacity: 0.30,
@@ -211,10 +207,8 @@ const STYLE_PALETTES = Object.freeze({
     lakeFill: "#1a2d40",
     bitterFill: "#1e2d35", bitterDeep: "#070b0f", bitterStream: "#4a6470", bitterBank: "#1f2d36", bitterSalt: "#4a4c4e", deadLand: "#120f12",
     seaOpacity: [6.2, 0, 7.3, 0.92], // Zoom, Deckkraft
-    lakeLine: "rgba(128, 164, 194, 0.42)",
-    riverGlow: "rgba(14, 24, 36, 0.48)",
-    riverCasing: "#27445e",
-    riverCore: "#6da0c4",
+    damp: "rgba(8, 16, 20, 0.50)", sand: "#4c5a5c", bankShade: "#0e1822", bankLight: "#4f7086", shallow: "#355672", ripple: "#5f86a6",
+    riverCore: "#3f6580",
     countyOutline: "rgba(198, 170, 116, 0.11)",
     duchyOutline: "rgba(208, 178, 120, 0.14)",
     warFillOpacity: 0.24,
@@ -528,7 +522,7 @@ const worldWidth = (w) => ["interpolate", ["exponential", 2], ["zoom"], 0, (w * 
 /** Ufer des Núrnen-Meers: Salzkruste an Land (i = 0), im Wasser zwei feine Tiefenlinien. */
 function saltShore(pal, i) {
   return {
-    id: `bitter-shore-${i}`, type: "line", source: "lakes", filter: ["==", ["get", "kind"], "bitter"], layout: { "line-join": "round" },
+    id: `bitter-shore-${i}`, type: "line", source: "water", filter: ["==", ["get", "kind"], "bitter"], layout: { "line-join": "round" },
     paint: {
       "line-color": i ? pal.bitterDeep : pal.bitterSalt, "line-width": worldWidth([4.6, 0.5, 0.34][i]), "line-blur": worldWidth([2, 0.1, 0.1][i]),
       "line-offset": worldWidth([-0.8, 2, 4.4][i]), "line-opacity": [0.5, 0.42, 0.26][i],
@@ -628,16 +622,72 @@ const COAST_WAVES = [
   { id: "coast-wave-1", kind: "wave_1", opacity: 0.42, w0: 0.85, w1: 1.15 },
 ];
 
-/** Wasserfarbe schmaler Läufe: je breiter die Stufe, desto näher an der Farbe der Ströme und Seen. */
-const streamColor = (pal, tier, night) => mixHex(pal.riverCore, pal.lakeFill, [0, 0.4, 0.6, 0.8, 0.95][tier] * (night ? 0.35 : 1));
-const mixHex = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("")}`;
+// Bäche und Flüsse (tools/web_export/wasser.py): w ist die Breite von 0 bis 5, sie wächst stufenlos von der Quelle zur Mündung
+const STREAM_TIERS = [[4, 2.0], [3, 3.6], [2, 4.6], [1, 6.1]]; // Stufe, ab Zoom
+/** Breite eines Laufs in Bildpunkten: mal * Wasserbreite + plus, plus wächst im Nahzoom mit. */
+const streamWidth = (mal, plus) => ["interpolate", ["exponential", 1.5], ["zoom"], ...[[3, 0.3, 0.17], [5.2, 0.3, 0.33], [7.4, 0.35, 0.92], [8.5, 0.5, 1.6]]
+  .flatMap(([z, base, k]) => [z, ["+", (base * mal + plus * (z / 8.5) ** 2), ["*", k * mal, ["get", "w"]]]])];
+const ofKind = (...kinds) => ["in", ["get", "kind"], ["literal", kinds]];
 
-const RIVER_TIERS = [
-  { tier: 4, minzoom: 2.0, fadeEnd: 3.3, glow: [1.8, 3.6, 7.2, 12.0], casing: [1.25, 2.5, 5.2, 8.8], core: [0.75, 1.55, 3.4, 6.2] },
-  { tier: 3, minzoom: 3.6, fadeEnd: 4.1, glow: [1.5, 3.0, 6.0, 10.2], casing: [1.0, 2.0, 4.2, 7.2], core: [0.60, 1.25, 2.8, 5.0] },
-  { tier: 2, minzoom: 4.6, fadeEnd: 5.15, glow: [1.2, 2.2, 4.0, 6.8], casing: [0.80, 1.45, 2.7, 4.6], core: [0.48, 0.92, 1.85, 3.2] },
-  { tier: 1, minzoom: 6.1, fadeEnd: 6.6, glow: [0.95, 1.65, 2.8, 4.4], casing: [0.62, 1.05, 1.85, 2.9], core: [0.38, 0.68, 1.25, 2.0] },
-];
+function streamLayers(id, paint) {
+  return STREAM_TIERS.map(([tier, from]) => ({
+    id: `rivers-t${tier}-${id}`, type: "line", source: "water", minzoom: from,
+    filter: ["all", ofKind("stream"), ["==", ["get", "tier"], tier]],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { ...paint, "line-opacity": from <= 2 ? 1 : ["interpolate", ["linear"], ["zoom"], from, 0, from + 0.5, 1] },
+  }));
+}
+
+/** Linie am Ufer der verschmolzenen Wasserflächen. Das Wasser liegt rechts, ein positiver Versatz führt hinein. */
+const shoreLayer = (id, paint, minzoom = 0) => ({ id, type: "line", source: "water", minzoom, filter: ofKind("shore"), layout: { "line-cap": "round", "line-join": "round" }, paint });
+const RIVER = ["-", 1, ["get", "t"]]; // 1 am Fluss, 0 an der Meeresküste
+
+/** Alles Wasser von unten nach oben: feuchter Boden, Bäche, Flächen, flaches Wasser, Strömung, Uferlinie. */
+function waterLayers(pal) {
+  return [
+    shoreLayer("bank-damp", { "line-color": pal.damp, "line-width": worldWidth(6), "line-blur": worldWidth(3.4), "line-opacity": RIVER }, 4.5),
+    ...streamLayers("damp", { "line-color": pal.damp, "line-width": streamWidth(1.7, 5), "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 1, 8.5, 5] }),
+    ...streamLayers("bank", { "line-color": ["case", ["has", "bitter"], pal.bitterBank, mixHex(pal.bankShade, pal.bankLight, 0.45)], "line-width": streamWidth(1, 1.1), "line-blur": 0.35 }),
+    ...streamLayers("core", { "line-color": ["case", ["has", "bitter"], pal.bitterStream, ["interpolate", ["linear"], ["get", "c"], 0.4, pal.riverCore, 1, pal.lakeFill]], "line-width": streamWidth(1, 0) }).reverse(),
+    {
+      id: "sea-fill", type: "fill", source: "water", filter: ofKind("sea"),
+      paint: { "fill-color": pal.lakeFill, "fill-opacity": ["interpolate", ["linear"], ["zoom"], ...pal.seaOpacity], "fill-antialias": false },
+    },
+    // 5 gestaffelte Kupferstich-Küstenwellen im Meer
+    ...COAST_WAVES.map((w) => ({
+      id: w.id, type: "line", source: "coastline", filter: ["==", ["get", "kind"], w.kind], layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": pal.waveColor,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
+        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
+      },
+    })),
+    saltShore(pal, 0),
+    {
+      id: "lakes-fill", type: "fill", source: "water", filter: ofKind("lake", "river_body", "bitter"),
+      paint: { "fill-color": ["case", ["has", "bitter"], pal.bitterFill, pal.lakeFill], "fill-opacity": 0.94 },
+    },
+    softSpots("bitter-deep", pal.bitterDeep),
+    ...[1, 2].map((i) => saltShore(pal, i)),
+    shoreLayer("bank-shallow", { "line-color": pal.shallow, "line-width": worldWidth(1.5), "line-blur": worldWidth(1.1), "line-offset": worldWidth(0.6), "line-opacity": ["*", 0.75, RIVER] }, 5.6),
+    {
+      id: "river-ripples", type: "line", source: "water", minzoom: 6.2, filter: ofKind("ripple"), layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": pal.ripple, "line-width": ["interpolate", ["linear"], ["zoom"], 6.2, 0.5, 8.5, 1.1], "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.2, 0, 7, ["match", ["get", "n"], 1, 0.55, 0.4]] },
+    },
+    // Heller Kiesrand auf der Sonnenseite, Tinte und Böschung auf der Schattenseite
+    shoreLayer("bank-sand", { "line-color": pal.sand, "line-width": worldWidth(0.55), "line-blur": worldWidth(0.3), "line-offset": worldWidth(-0.36), "line-opacity": ["*", RIVER, ["-", 0.85, ["*", 0.75, ["get", "s"]]]] }, 6),
+    shoreLayer("coast-line-outer", { "line-color": pal.coastLineOuter, "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.8, 5.5, 2.9, 8.5, 4.2], "line-opacity": ["get", "t"] }),
+    shoreLayer("shore-line", {
+      "line-color": ["interpolate", ["linear"], ["get", "t"], 0, ["interpolate", ["linear"], ["get", "s"], 0, pal.bankLight, 1, pal.bankShade], 1, pal.coastLineInner],
+      "line-width": ["interpolate", ["linear"], ["zoom"],
+        3.0, ["+", 0.45, ["*", 0.4, ["get", "t"]]],
+        5.2, ["+", 0.5, ["*", 0.75, ["get", "t"]]],
+        8.5, ["+", ["+", 0.5, ["*", 1.5, ["get", "s"]]], ["*", ["get", "t"], ["-", 1.1, ["*", 1.5, ["get", "s"]]]]]],
+      "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 1, 7.2, ["+", 0.62, ["*", 0.2, RIVER]]],
+    }),
+  ];
+}
+const mixHex = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("")}`;
 
 /** Deckkraft der Reichsfarben. Nah dran zählt das Gelände, die Farbe bleibt dann nur als Saum an der Grenze. */
 export function warFillOpacity(styleName) {
@@ -671,25 +721,13 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "geojson",
       data: `${origin}/data/coastline.geojson`,
     },
-    lakes: {
+    // Meer, Seen, Flüsse und ihre Ufer aus tools/web_export/wasser.py
+    water: {
       type: "geojson",
-      data: `${origin}/data/lakes.geojson`,
+      data: `${origin}/data/water.geojson`,
     },
-    // Bis hires_water.js fertig ist, zeigt das Ufer die Seen aus dem Export, das Meer nur die Kacheln
     "dead-land": spotSource("dead-land"),
     "bitter-deep": spotSource("bitter-deep"),
-    "lake-shore": {
-      type: "geojson",
-      data: `${origin}/data/lakes.geojson`,
-    },
-    sea: {
-      type: "geojson",
-      data: EMPTY_GEOJSON,
-    },
-    rivers: {
-      type: "geojson",
-      data: `${origin}/data/rivers.geojson`,
-    },
     war_borders: {
       type: "geojson",
       data: `${origin}/data/war_borders.geojson`,
@@ -750,64 +788,6 @@ export function buildMapStyle(styleName = "papier", world = null) {
     },
   };
 
-  // Erst alle Säume, dann alle Ufer, dann alles Wasser: So fließen Nebenflüsse ohne Strich ineinander
-  const riverGlows = [], riverCasings = [], riverCores = [];
-  for (const rt of RIVER_TIERS) {
-    const fadeExpr = rt.minzoom <= 2.0
-      ? 1.0
-      : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 1.0];
-    const glowOpacityExpr = rt.minzoom <= 2.0
-      ? 0.22
-      : ["interpolate", ["linear"], ["zoom"], rt.minzoom, 0.0, rt.fadeEnd, 0.22];
-
-    riverGlows.push(
-      {
-        id: `rivers-t${rt.tier}-glow`,
-        type: "line",
-        source: "rivers",
-        minzoom: rt.minzoom,
-        filter: ["==", ["get", "width_tier"], rt.tier],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": pal.riverGlow,
-          "line-blur": 1.5,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.glow[0], 5.2, rt.glow[1], 7.4, rt.glow[2], 10.2, rt.glow[3]],
-          "line-opacity": glowOpacityExpr,
-        },
-      },
-    );
-    riverCasings.push(
-      {
-        id: `rivers-t${rt.tier}-casing`,
-        type: "line",
-        source: "rivers",
-        minzoom: rt.minzoom,
-        filter: ["==", ["get", "width_tier"], rt.tier],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": ["case", ["has", "bitter"], pal.bitterBank, pal.riverCasing],
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.casing[0], 5.2, rt.casing[1], 7.4, rt.casing[2], 10.2, rt.casing[3]],
-          "line-opacity": fadeExpr,
-        },
-      },
-    );
-    riverCores.push(
-      {
-        id: `rivers-t${rt.tier}-core`,
-        type: "line",
-        source: "rivers",
-        minzoom: rt.minzoom,
-        filter: ["==", ["get", "width_tier"], rt.tier],
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: {
-          "line-color": ["case", ["has", "bitter"], pal.bitterStream, streamColor(pal, rt.tier, safeStyle === "nacht")],
-          "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.core[0], 5.2, rt.core[1], 7.4, rt.core[2], 10.2, rt.core[3]],
-          "line-opacity": fadeExpr,
-        },
-      },
-    );
-  }
-
   const layers = [
     // 1. Hintergrund
     {
@@ -839,10 +819,11 @@ export function buildMapStyle(styleName = "papier", world = null) {
     {
       id: "coast-land-shadow",
       type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], "land"],
+      source: "water",
+      filter: ofKind("shore"),
       layout: { "line-join": "round" },
       paint: {
+        "line-opacity": ["get", "t"],
         "line-color": pal.coastLandShadow,
         "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 2.2, 5.5, 5.2, 9.2, 9.8],
         "line-blur": ["interpolate", ["linear"], ["zoom"], 3.0, 1.8, 6.0, 3.8, 9.2, 6.5],
@@ -971,98 +952,8 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 7b. Flüsse in 3 Lagen, unter Meer und Seen, damit kein Strich ins Wasser ragt
-    ...riverGlows,
-    ...riverCasings,
-    ...riverCores.reverse(), // breite Flüsse zuletzt, ihr Wasser deckt die Enden der schmalen
-
-    // 7c. Meer in der Farbe der Seen und Flüsse. Liegt über den Flüssen und verdeckt ihre Enden im Wasser
-    {
-      id: "sea-fill",
-      type: "fill",
-      source: "sea",
-      paint: {
-        "fill-color": pal.lakeFill,
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], ...pal.seaOpacity],
-        "fill-antialias": false,
-      },
-    },
-
-    // 7d. 5 gestaffelte Kupferstich-Küstenwellen im Meer
-    ...COAST_WAVES.map((w) => ({
-      id: w.id,
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], w.kind],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.waveColor,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
-        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
-      },
-    })),
-
-    // 8. Seen & breite Flussmündungen
-    saltShore(pal, 0),
-    {
-      id: "lakes-fill",
-      type: "fill",
-      source: "lakes",
-      paint: {
-        "fill-color": ["case", ["has", "bitter"], pal.bitterFill, pal.lakeFill],
-        "fill-opacity": safeStyle === "nacht" ? 0.92 : 0.88,
-      },
-    },
-    softSpots("bitter-deep", pal.bitterDeep),
-    ...[1, 2].map((i) => saltShore(pal, i)),
-    {
-      id: "lakes-outline",
-      type: "line",
-      source: "lake-shore",
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.lakeLine,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.45, 6.0, 0.9, 9.5, 1.55],
-      },
-    },
-
-    // 10. Doppel-Küstenlinie (weicher Außenrand + präzise Tinte / mattes Altgold in 'nacht')
-    {
-      id: "coast-line-outer",
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], "land"],
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.coastLineOuter,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.8, 5.5, 2.9, 8.5, 4.2, 10.5, 5.0],
-      },
-    },
-    {
-      id: "coast-line-inner",
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], "land"],
-      layout: { "line-join": "round" },
-      paint: {
-        "line-color": pal.coastLineInner,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.25, 7.5, 1.45, 10.5, 1.8],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 1.0, 7.2, 0.62],
-      },
-    },
-
-    // 10b. Flussufer: gleiche Tinte und Stärke wie an den schmalen Läufen, damit ein Bach ohne Bruch zum Strom wird
-    {
-      id: "river-banks",
-      type: "line",
-      source: "coastline",
-      filter: ["==", ["get", "kind"], "bank"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": safeStyle === "nacht" ? pal.lakeLine : pal.riverCasing,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.5, 5.2, 0.7, 7.4, 0.95, 10.2, 1.35],
-      },
-    },
+    // 7b. Meer, Seen, Flüsse und Ufer
+    ...waterLayers(pal),
 
     // 11. Wege: in der Übersicht feine gewundene Linien, im Nahzoom gezeichnet (hires_roads.js)
     ...roadLayers(pal),

@@ -41,6 +41,21 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.36.0 (2026-12-24) Flüsse aus einem Guss, Holzplatz östlich von Isengart
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Der Holzplatz bei Isengart war nicht mehr zu sehen, obwohl östlich Richtung Fangorn genug Platz ist. Flussläufe und Ufer sollen besser aussehen und mehr Teil der Karte sein.
+- **Warum:** Der Holzplatz erschien erst nach dem Prolog. Meer, Seen, Ströme und Bäche waren getrennte Formen mit eigenen harten Rändern. Außerdem hielt die Karte Bachmündungen für abgebrochene Flüsse und zeichnete dort breite, spitze Seitenarme, etwa am Anduin bei Minas Tirith.
+- **Änderung:**
+  - `tools/web_export/wasser.py` (neu, läuft in `build_all.py` mit) verschmilzt alles Wasser zu einer Form und schreibt `water.geojson`. Bäche beginnen dünn, werden stufenlos breiter und öffnen sich an der Mündung. Die falschen Seitenarme sind weg.
+  - `map_styles.js`: feuchter Boden am Ufer, heller Kies auf der Lichtseite, dunklere Böschung auf der Schattenseite, flaches Wasser am Rand und feine Strömungslinien statt einer harten Kontur. In der Nacht sind Bäche nicht mehr heller als die Ströme.
+  - `hires_water.js`, `water_worker.js`: Die Berechnung im Browser entfällt. Fehlt `water.geojson`, zeigt die Karte das Wasser aus den alten Dateien, schlichter gezeichnet.
+  - Cair Andros liegt als Insel im gemeinsamen Wasser. Der Bach vor Minas Morgul läuft dünn aus. Dafür zwei neue Wassertöne, die Farbtafel fasst jetzt 128 Töne.
+  - Holzplatz größer, weiter östlich und ab dem Prolog zu sehen, bis die Ents Isengart angreifen (Tag 163).
+- **Geprüft:** Rauchtest, Befunde, Daten, Bilder, `karte_fest.py` und `tools/pruefen.py` bestanden. Schaukasten für alle vier Bereiche, Szenen, Bauwerke und Landschaft: 0 Fehler. Auf der Karte in Farbe, Papier und Nacht zwischen 1,4× und 10× angesehen, dazu der Ersatz ohne `water.geojson`.
+- **Nicht geprüft:** iPad und Leistung der Web-Karte mit den neuen Wasserebenen.
+- **Offen:** Der Holzplatz erscheint wie andere Entdeckungen erst im Nahzoom. Ältere Kartendaten-ZIPs enthalten `water.geojson` noch nicht.
+
 ## v2.35.1 (2026-12-24) Branch heißt high-res-karte
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code).

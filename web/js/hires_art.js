@@ -29,6 +29,7 @@ export const TONE = Object.freeze({
   WHITE: 43, WHITE_D: 44, ROOF_R: 45, ROOF_RD: 46, ROOF_B: 47, ROOF_BD: 48, GOLD: 49, GOLD_D: 50,
   THATCH: 51, THATCH_D: 52, WATER: 53, WATER_L: 54, FOAM: 55, GHOST: 56, GHOST_D: 57, MIST: 58,
   SAND: 59, SAND_D: 60, DOOR: 61, EARTH: 62, SMOKE: 63,
+  RIVER: 64, RIVER_BANK: 65, // wie das flache Wasser und bankShade in map_styles.js, für Flussstücke, die an das Wasser der Karte anschließen
 });
 
 /** Reine Farben je Stil. Gezeichnet wird mit PALETTES, dort sind sie auf das Papier abgestimmt. */
@@ -43,7 +44,7 @@ const PIGMENTS = {
     38: "#e3b765", 39: "rgba(206,150,84,0.40)", 40: "rgba(84,60,38,0.40)", 41: "#a58257", 42: "#c9c1ae",
     43: "#f3ecda", 44: "#cbbfa3", 45: "#a85a3e", 46: "#7d3f2b", 47: "#5d7f92", 48: "#3f5d70", 49: "#d9ae45", 50: "#a87b2b",
     51: "#ceab60", 52: "#9a7a40", 53: "#7fa5a8", 54: "#aecbc8", 55: "#edf3ea", 56: "#9fd3ae", 57: "#5b9478", 58: "rgba(176,178,146,0.30)",
-    59: "#dcbd88", 60: "#ab8857", 61: "#48763f", 62: "#b09468", 63: "rgba(120,108,92,0.30)",
+    59: "#dcbd88", 60: "#ab8857", 61: "#48763f", 62: "#b09468", 63: "rgba(120,108,92,0.30)", 64: "#cdc7b0", 65: "#54452f",
   },
   farbe: {
     0: "rgba(66,50,34,0.84)", 1: "#766b66", 2: "#a39785", 3: "#d2c9b4", 4: "#fbfdff", 5: "#c3d0e2",
@@ -54,8 +55,8 @@ const PIGMENTS = {
     31: "#6c9a3c", 32: "#9a9486", 33: "#cdc8b8", 34: "#6fa84a", 35: "#9fd062", 36: "#262022", 37: "#473b3c",
     38: "#ffd65c", 39: "rgba(255,170,60,0.5)", 40: "rgba(66,50,34,0.40)", 41: "#b48c5c", 42: "#d6d3c8",
     43: "#fbf7ec", 44: "#c9c3b6", 45: "#b9502f", 46: "#84341f", 47: "#3f7fae", 48: "#285a82", 49: "#f0be3c", 50: "#b57f1e",
-    51: "#dcb255", 52: "#a27a33", 53: "#4f94bd", 54: "#8fc6df", 55: "#f4fbff", 56: "#8be8ac", 57: "#3f9a6e", 58: "rgba(120,235,165,0.28)",
-    59: "#e6c081", 60: "#b38648", 61: "#3a8a38", 62: "#ad8a58", 63: "rgba(110,104,100,0.32)",
+    51: "#dcb255", 52: "#a27a33", 53: "#5c97b0", 54: "#8fc6df", 55: "#f4fbff", 56: "#8be8ac", 57: "#3f9a6e", 58: "rgba(120,235,165,0.28)",
+    59: "#e6c081", 60: "#b38648", 61: "#3a8a38", 62: "#ad8a58", 63: "rgba(110,104,100,0.32)", 64: "#7fabb2", 65: "#33504f",
   },
   nacht: {
     0: "rgba(12,15,24,0.88)", 1: "#4a4a60", 2: "#6c6c86", 3: "#9494aa", 4: "#dde6f2", 5: "#9aa8c0",
@@ -67,7 +68,7 @@ const PIGMENTS = {
     38: "#ffcf66", 39: "rgba(255,160,60,0.45)", 40: "rgba(4,6,12,0.55)", 41: "#7a5e44", 42: "#a9a8b6",
     43: "#c9ccdc", 44: "#83869f", 45: "#7c4036", 46: "#542a26", 47: "#40607f", 48: "#293f59", 49: "#cfa23e", 50: "#8a6726",
     51: "#93773f", 52: "#65502b", 53: "#29475f", 54: "#4a7391", 55: "#b9cfe0", 56: "#7fe0a6", 57: "#357a5b", 58: "rgba(110,230,160,0.24)",
-    59: "#a08a66", 60: "#6d5b42", 61: "#356a3a", 62: "#5a4a3c", 63: "rgba(150,150,175,0.20)",
+    59: "#a08a66", 60: "#6d5b42", 61: "#356a3a", 62: "#5a4a3c", 63: "rgba(150,150,175,0.20)", 64: "#213a50", 65: "#0e1822",
   },
 };
 
@@ -79,7 +80,7 @@ const WASH = {
   farbe: { grey: 0.12, mix: 0.10, to: [190, 184, 142] },
   nacht: { grey: 0.24, mix: 0.18, to: [46, 56, 74] },
 };
-const PURE = new Set([TONE.INK, TONE.HATCH, TONE.SHADOW, TONE.LAVA, TONE.LAVA_H, TONE.GLOW, TONE.WINDOW, TONE.MIST, TONE.SMOKE]);
+const PURE = new Set([TONE.INK, TONE.HATCH, TONE.SHADOW, TONE.LAVA, TONE.LAVA_H, TONE.GLOW, TONE.WINDOW, TONE.MIST, TONE.SMOKE, TONE.RIVER, TONE.RIVER_BANK]);
 
 function washed(css, { grey, mix, to }) {
   const rgb = [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16));
@@ -261,7 +262,8 @@ export function placeFx(f, y, scale) {
 }
 
 /** Schlüssel, unter dem Flächen gleicher Ebene, Farbe und Art gesammelt werden. */
-export const itemKey = (sub, tone, f) => (f ? f.id : 0) * 1e7 + sub * 64 + tone;
+export const TONES = 128; // Platz in der Farbtafel
+export const itemKey = (sub, tone, f) => (f ? f.id : 0) * 1e7 + sub * TONES + tone;
 
 /** Stift, dessen Striche alle unten auslaufen: So wachsen Berge und Hügel aus dem Gelände. */
 export const footed = (acc, y, len) => {
