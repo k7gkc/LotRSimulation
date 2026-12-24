@@ -5,11 +5,11 @@
  */
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
-import { line, oval, rect, rubble, shape, tufts, MAT } from "../../hires_kit.js";
+import { line, offset, oval, rect, rubble, shape, tufts, MAT } from "../../hires_kit.js";
 import {
   drawAcacia, drawBirch, drawBrambleHedge, drawCaribou, drawCrane, drawDatePalm,
   drawDryGully, drawHeatherPatch, drawLichenRock, drawSteppeGrass,
-  drawSteppeHorse, drawTermiteMound, driftPatch, windTufts,
+  drawSteppeHorse, drawTermiteMound, driftPatch, taper, windTufts,
 } from "./nature.js";
 
 // ---------------------------------------------------------------------------------------------- Streu 1: Schirmbäume Harad (Probe, gruppiert)
@@ -484,77 +484,84 @@ function minhiriathTrail(p) {
   drawHeatherPatch(p, 5.8, -0.4, 4.2, 1.6, T.ASH);
   const rut1 = chaikin([[-12.2, 1.6], [-5.2, 0.8], [1.8, -0.2], [8.8, -0.8], [12.4, -1.6]], 1);
   const rut2 = rut1.map(([x, y]) => [x, y + 1.35]);
-  line(p, 1, T.EARTH, rut1, 0.95, 0.65, fx({ soft: true, a: 0.68 }));
-  line(p, 1, T.EARTH, rut2, 0.9, 0.6, fx({ soft: true, a: 0.64 }));
-  line(p, 2, T.BARK_D, rut1, 0.22, 0.12, fx({ soft: true, a: 0.55 }));
-  line(p, 2, T.BARK_D, rut2, 0.2, 0.1, fx({ soft: true, a: 0.5 }));
+  p.add(1, T.EARTH, taper(rut1, 0.95), fx({ a: 0.45 }));
+  p.add(1, T.EARTH, taper(rut2, 0.9), fx({ a: 0.42 }));
+  p.add(2, T.BARK_D, taper(rut1, 0.22), fx({ a: 0.5 }));
+  p.add(2, T.BARK_D, taper(rut2, 0.2), fx({ a: 0.46 }));
   shape(p, 2, T.STONE_L, [[-2.6, -1.2], [-2.1, -2.5], [-1.3, -2.4], [-1.1, -1.1]], 0.09);
   for (let i = 0; i < 6; i++) {
     p.add(2, T.BARK_D, oval(-7.2 + i * 2.5, 1.4 - i * 0.42, 0.22, 0.13, 5), fx({ soft: true, a: 0.55 }));
   }
 }
 
+// Hang der Terrassen: Umriss von links nach rechts, oben eine unregelmäßige Kuppe
+const TERRACE_SLOPE = chaikin([
+  [-19, 6.2], [-15.6, 3.4], [-12.8, -0.8], [-9.4, -4.2], [-5.4, -5.6], [-0.8, -6.6],
+  [4.6, -5.9], [8.6, -3.4], [12.8, 0.2], [15.4, 3.2], [19, 5.8],
+], 2, false);
+
+/** Schnittpunkt des Hangs mit der Höhe y, links (dir = 1) oder rechts (dir = -1). */
+function slopeX(y, dir) {
+  const pts = dir > 0 ? TERRACE_SLOPE : [...TERRACE_SLOPE].reverse();
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    if (y0 >= y && y1 < y) return lerp(x0, x1, (y0 - y) / (y0 - y1));
+  }
+  return 0;
+}
+
+const SLOPE_FOOT = fx({ foot: { y: 6.6, len: 5.2 } });
+const STEP_LIT = fx({ a: 0.6 }), STEP_DARK = fx({ a: 0.42 }), SLOPE_SHADE = fx({ a: 0.5, foot: { y: 6.2, len: 5 } });
+
 /**
- * Braune Lande: Terrassen der alten Gärten (Review-Korrektur — komplett neu!):
- * Ein zusammenhängender flacher Hang, darin 3 gebogene Stufen, die der Hangform folgen.
- * Niedrige, teils eingefallene Trockenmauern, dazwischen verdorrte Strünke in alten Pflanzreihen.
+ * Braune Lande: Terrassen der alten Gärten. Der Hang ist ein Körper mit Licht- und Schattenseite, die Stufen
+ * laufen um ihn herum und enden an seinem Umriss. Von den Trockenmauern stehen nur noch kurze Stücke.
  */
 function brownLandsTerraces(p) {
-  // Zusammenhängender flacher Hang (unten breiter, oben sanft gerundet)
-  const hill = chaikin([
-    [-16.2, 5.2], [-14.2, 0.2], [-9.4, -4.8], [-1.8, -6.8],
-    [6.8, -5.8], [13.4, -1.6], [16.2, 4.4], [8.2, 6.8], [-2.4, 7.0], [-11.8, 6.6],
-  ], 1);
-  p.add(0, T.EARTH, hill, fx({ soft: true, a: 0.72 }));
-  p.add(1, T.HILL_D, chaikin([[-13.2, 4.6], [-8.4, -3.6], [-1.6, -5.8], [6.2, -4.8], [11.8, -0.8], [13.8, 4.2], [2.4, 5.8]], 1), fx({ soft: true, a: 0.44 }));
-  // Sonnenhang oben links
-  p.add(1, T.SAND_D, chaikin([[-11.6, -0.6], [-7.4, -4.8], [-1.2, -6.0], [3.6, -4.6], [-4.8, -0.4]], 1), fx({ soft: true, a: 0.56 }));
+  const body = [...TERRACE_SLOPE, [12, 7], [-12, 7.2]];
+  p.add(0, T.INK, offset(body, 0.1), SLOPE_FOOT);
+  p.add(1, T.EARTH, body, SLOPE_FOOT);
+  // Schattenseite rechts, die Grenze springt an jeder Stufe
+  p.add(2, T.ROCK_D, [
+    ...TERRACE_SLOPE.filter(([x]) => x > 2.4), [12, 7], [6.4, 6.8], [7.6, 3.6], [5.2, 2.6], [6.2, -0.4], [3.6, -1.6], [4.2, -4.4],
+  ], SLOPE_SHADE);
 
-  // Drei gebogene, dem Hang folgende Terrassenstufen (oben → unten breiter)
-  const contours = [
-    [[-8.2, -2.4], [-3.2, -3.8], [2.8, -3.6], [7.8, -2.2]],
-    [[-12.2, 1.2], [-4.8, -0.4], [3.6, -0.2], [11.4, 1.4]],
-    [[-13.8, 4.6], [-5.2, 3.4], [4.2, 3.6], [12.8, 4.8]],
+  // Stufen: Höhe am Rand, Durchhang in der Mitte, Höhe der Böschung, erhaltene Mauerstücke [von, bis]
+  const steps = [
+    [-3.9, 1.0, 0.75, [[0.14, 0.34], [0.52, 0.6]]],
+    [-1.2, 1.6, 1.0, [[0.08, 0.2], [0.3, 0.52], [0.78, 0.86]]],
+    [1.6, 2.1, 1.1, [[0.2, 0.27], [0.42, 0.66]]],
   ];
-  contours.forEach((pts, idx) => {
-    const curve = chaikin(pts, 2);
-    const shade = curve.map(([x, y]) => [x, y + 1.15]);
-    const bench = curve.map(([x, y]) => [x, y - 0.85]);
-    // Helle flache Gartenterrasse + weiche Schattenkante der Stufe
-    p.add(2, T.SAND, [...curve, ...bench.slice().reverse()], fx({ soft: true, a: 0.48 }));
-    p.add(2, T.BARK_D, [...curve, ...shade.slice().reverse()], fx({ soft: true, a: 0.58 }));
-    // Niedrige, teils eingefallene Trockenmauer-Abschnitte (mit echter Lücke!)
-    const split = idx === 1 ? Math.floor(curve.length * 0.45) : -1;
-    const drawWallSeg = (seg) => {
-      if (seg.length < 2) return;
-      const wBot = seg.map(([x, y]) => [x, y + 0.55]);
-      p.add(3, T.STONE_L, [...seg, ...wBot.slice().reverse()]);
-      p.add(3, T.STONE, [...seg.map(([x, y]) => [x, y + 0.28]), ...wBot.slice().reverse()]);
-    };
-    if (split > 0) {
-      drawWallSeg(curve.slice(1, split));
-      drawWallSeg(curve.slice(split + 2, curve.length - 1));
-      rubble(p, curve[split + 1][0], curve[split + 1][1] + 0.5, 1.6, 3, MAT.stone);
-    } else {
-      drawWallSeg(curve.slice(1, Math.floor(curve.length * 0.72)));
-    }
-  });
-
-  // Verdorrte Obstbaum-Strünke in alten Pflanzreihen auf den Terrassen
-  const rows = [
-    [[-5.4, -3.2], [-1.2, -4.0], [3.2, -3.7]],
-    [[-8.6, 0.2], [-4.2, -0.8], [0.4, -0.7], [5.4, -0.3]],
-    [[-9.2, 3.6], [-4.0, 2.8], [1.6, 3.0], [7.2, 3.4]],
-  ];
-  for (const row of rows) {
-    for (const [tx, ty] of row) {
-      line(p, 4, T.BARK_D, [[tx, ty], [tx + 0.25, ty - 1.45]], 0.26, 0.09);
-      line(p, 4, T.ASH, [[tx + 0.12, ty - 0.9], [tx - 0.55, ty - 1.65]], 0.12, 0.04);
-      line(p, 4, T.BARK_D, [[tx + 0.18, ty - 1.1], [tx + 0.7, ty - 1.85]], 0.11, 0.04);
+  for (const [y, sag, h, walls] of steps) {
+    const x0 = slopeX(y, 1), x1 = slopeX(y, -1);
+    const at = (t) => [lerp(x0, x1, t), y + sag * (1 - (2 * t - 1) ** 2) + Math.sin(t * 17 + y) * 0.13];
+    const n = 18, edge = Array.from({ length: n + 1 }, (_, i) => at(i / n));
+    const swell = (i) => Math.sin((i / n) * Math.PI) ** 0.6;
+    p.add(3, T.SAND_D, [...edge, ...edge.map(([x, yy], i) => [x, yy - 0.95 * swell(i)]).reverse()], STEP_LIT);
+    p.add(3, T.BARK_D, [...edge, ...edge.map(([x, yy], i) => [x, yy + h * swell(i)]).reverse()], STEP_DARK);
+    for (const [a, b] of walls) {
+      const count = Math.max(2, Math.round(((b - a) * (x1 - x0)) / 0.8));
+      for (let i = 0; i <= count; i++) {
+        const [x, yy] = at(lerp(a, b, i / count));
+        const r = 0.36 + p.rng() * 0.14, end = i === 0 || i === count;
+        shape(p, 4, i % 3 === 1 ? T.ROCK_D : T.STONE, blob(x, yy + (end ? 0.55 : 0.3), r, r * 0.74, 6, p.rng, 0.18), 0.1);
+        if (!end && p.rng() < 0.55) shape(p, 6, T.STONE, blob(x + 0.3, yy - 0.18, r * 0.8, r * 0.6, 6, p.rng, 0.18), 0.1);
+      }
+      // Herabgefallene Steine unter dem Mauerende
+      const [fx0, fy0] = at(b);
+      shape(p, 4, T.ROCK_D, blob(fx0 + 0.7, fy0 + h + 0.25, 0.26, 0.2, 5, p.rng, 0.2), 0.08);
     }
   }
-  windTufts(p, 4, -10.8, 2.4, 2.2, 3, T.THATCH_D, 0.45, 0.78);
-  windTufts(p, 4, 9.6, 2.6, 2.0, 3, T.BARK_D, 0.45, 0.72);
+
+  // Letzte Strünke der Pflanzreihen, ungleich verteilt
+  p.group();
+  for (const [x, y, s, l] of [[-7.2, -3.5, 1.0, 0.3], [-1.4, -3.3, 0.72, -0.2], [-9.0, 0.0, 0.85, 0.1], [5.4, 0.1, 1.05, 0.35], [-2.8, 3.4, 0.8, -0.3]]) {
+    line(p, 0, T.BARK_D, [[x, y], [x + l * 0.4, y - 0.8 * s], [x + l, y - 1.7 * s]], 0.36 * s, 0.14 * s);
+    line(p, 0, T.BARK_D, [[x + l * 0.4, y - 0.8 * s], [x + l * 0.4 - 0.6 * s, y - 1.5 * s], [x + l * 0.4 - 0.75 * s, y - 2.1 * s]], 0.16 * s, 0.05);
+    line(p, 0, T.BARK_D, [[x + l * 0.8, y - 1.4 * s], [x + l + 0.65 * s, y - 2.0 * s]], 0.13 * s, 0.05);
+  }
+  windTufts(p, 1, -13.4, 4.6, 2.0, 3, T.THATCH_D, 0.45, 0.78);
+  windTufts(p, 1, 11.8, 4.2, 1.8, 3, T.THATCH_D, 0.45, 0.72);
 }
 
 /** Braune Lande: ausgedörrter Rissboden mit dürren Disteln (HdR II, 9). */
@@ -572,7 +579,7 @@ function brownLandsCrackedEarth(p) {
   for (const c of cracks) {
     line(p, 2, T.BARK_D, c, 0.34, 0.12);
     line(p, 3, T.INK, c, 0.14, 0.05);
-    line(p, 3, T.STONE_L, c.map(([x, y]) => [x, y - 0.22]), 0.14, 0.05, fx({ soft: true, a: 0.65 }));
+    line(p, 3, T.STONE_L, c.map(([x, y]) => [x, y - 0.24]), 0.12, 0.05, fx({ a: 0.55 }));
   }
   // Vereinzelte verdorrte Distelhalme im Wind
   windTufts(p, 3, -5.2, -1.2, 2.2, 4, T.BARK_D, 0.5, 1.05);
@@ -626,79 +633,115 @@ function eastPlainBirchHollow(p) {
 }
 
 /**
- * Rhûn: Sandstein-Zeugenberge (Review-Korrektur):
- * - KEIN T.ROOF_R mehr! Grundform in Sandstein/Erde, Licht & Schatten bis zum Boden.
- * - Jeder Turm individuell geformt: links breit/tafelförmig, Mitte schlank mit Überhang,
- *   rechts halb eingestürzt mit herabgefallenen Blöcken, ganz rechts kleiner Felszahn.
- * - Versetzt auf wirklich baumfreie Steppe bei (5660, 1830).
+ * Ein Zeugenberg: Umriss `ring`, Bodenhöhe `y`, gebrochene Felskante `ridge` von oben nach unten als Grenze
+ * zwischen Licht und Schatten. Unten löst sich alles in den Boden auf, auch die Tuschelinie.
  */
-function rhunRockTowers(p) {
-  const foot = fx({ foot: { y: 2.0, len: 2.0 } });
-  driftPatch(p, 0, 0, 1.8, 15.6, 3.2, T.SAND_D, 0.58);
-
-  // 1. Links: breiter, tafelförmiger Mesa-Fels
-  const mesa = [[-13.4, 2.0], [-12.2, -3.2], [-10.8, -6.8], [-5.2, -7.2], [-4.2, -3.0], [-3.4, 2.0]];
-  shape(p, 1, T.EARTH, mesa, 0.13);
-  p.add(2, T.SAND, [[-13.3, 1.9], [-12.2, -3.2], [-10.8, -6.8], [-8.0, -7.0], [-8.2, 1.9]], foot);
-  p.add(2, T.BARK_D, [[-8.0, -7.0], [-5.2, -7.2], [-4.2, -3.0], [-3.45, 1.9], [-8.2, 1.9]], foot);
-  line(p, 3, T.INK, [[-11.8, -4.4], [-4.8, -4.0]], 0.1, 0.05);
-  line(p, 3, T.INK, [[-12.4, -1.6], [-4.0, -1.2]], 0.09, 0.04);
-
-  // 2. Mitte: schlanker Felsturm mit deutlichem Überhang links/rechts
-  const spire = [
-    [-2.4, 2.0], [-1.8, -3.6], [-2.0, -8.8], [-3.2, -11.4], [-2.4, -14.2],
-    [1.6, -13.8], [2.4, -11.0], [1.2, -8.2], [1.6, -2.8], [2.4, 2.0],
-  ];
-  shape(p, 1, T.EARTH, spire, 0.14);
-  p.add(2, T.SAND, [[-2.3, 1.9], [-1.8, -3.6], [-2.0, -8.8], [-3.1, -11.4], [-2.35, -14.1], [-0.2, -13.9], [-0.3, 1.9]], foot);
-  p.add(2, T.BARK_D, [[-0.2, -13.9], [1.55, -13.7], [2.35, -11.0], [1.2, -8.2], [1.6, -2.8], [2.35, 1.9], [-0.3, 1.9]], foot);
-  line(p, 3, T.INK, [[-2.8, -10.8], [2.1, -10.4]], 0.12, 0.06);
-  line(p, 3, T.INK, [[-1.8, -6.2], [1.2, -5.8]], 0.1, 0.05);
-  line(p, 3, T.INK, [[-2.0, -2.2], [1.6, -1.8]], 0.09, 0.04);
-
-  // 3. Rechts: halb eingestürzter Block mit Abbruchkante & Schutthalde
-  const broken = [[3.8, 2.1], [4.6, -2.8], [6.2, -6.2], [8.8, -5.2], [10.4, -1.6], [11.6, 2.0]];
-  shape(p, 1, T.EARTH, broken, 0.13);
-  p.add(2, T.SAND, [[3.9, 2.0], [4.6, -2.8], [6.2, -6.2], [6.8, -1.2], [6.4, 2.0]], foot);
-  p.add(2, T.BARK_D, [[6.2, -6.2], [8.8, -5.2], [10.4, -1.6], [11.5, 1.9], [6.4, 2.0]], foot);
-  // Abgebrochene Quader neben dem Stumpf
-  shape(p, 3, T.SAND_D, [[9.6, 2.2], [10.6, 0.4], [12.4, 0.6], [12.8, 2.3]], 0.1);
-  rubble(p, 1.2, 2.2, 6.2, 6, MAT.stone);
-  rubble(p, -8.2, 2.2, 4.2, 4, MAT.stone);
+function rockTower(p, ring, y, ridge, bands) {
+  p.group();
+  const foot = fx({ foot: { y, len: 2.6 } }), shade = fx({ a: 0.34, foot: { y, len: 2.6 } });
+  p.add(0, T.INK, offset(ring, 0.085), foot);
+  p.add(1, T.SAND, ring, foot);
+  const [tx, ty] = ridge[0];
+  const right = ring.slice(ring.findIndex(([x, yy]) => x === tx && yy === ty));
+  p.add(2, T.SAND_D, [...right, ...ridge.slice().reverse()], foot);
+  // Dunklere Schattenseite, daneben ein schmaler Streifen Halbschatten entlang der Kante
+  p.add(3, T.BARK_D, [...right, ...ridge.map(([x, yy], i) => [x + 0.55 + (i % 2) * 0.5, yy]).reverse()], shade);
+  for (const b of bands) line(p, 4, T.BARK_D, b, 0.13, 0.05, fx({ a: 0.7 }));
 }
 
-/**
- * Khand: verkrustete Salzsenke (Review-Korrektur):
- * - Größer und mit ausgefranstem Rand (kein Oval!)
- * - Feines Netz aus Rissplatten statt einer dicken schwarzen Linie
- * - Gedämpfte Töne ohne T.WHITE (leuchtet in Nacht nicht wie eine Lampe!)
- */
+/** Rhûn: drei Zeugenberge aus Sandstein auf verschiedenen Höhen, dazwischen Schutt vom selben Stein. */
+function rhunRockTowers(p) {
+  const ground = fx({ feather: 1.6, a: 0.42 });
+  p.add(0, T.SAND_D, chaikin(blob(0.4, 2.1, 15.4, 2.3, 11, p.rng, 0.16), 2), ground);
+
+  // Hinten rechts: halb eingestürzter Block mit Abbruchkante
+  rockTower(p, [
+    [3.6, 0.9], [4.3, -1.9], [5.0, -3.4], [5.3, -5.6], [6.6, -6.5], [7.5, -5.4], [8.5, -5.1], [9.0, -3.3], [10.3, -2.2], [10.7, -0.6], [11.9, 0.9],
+  ], 1.0, [[6.6, -6.5], [6.9, -4.6], [6.1, -3.2], [7.2, -1.6], [6.6, 0.9]],
+  [[[5.2, -3.7], [6.2, -3.3], [8.8, -3.5]], [[4.6, -1.5], [6.9, -1.2], [10.2, -1.6]]]);
+
+  // Links: breiter Tafelberg
+  rockTower(p, [
+    [-14.6, 2.1], [-13.4, -0.4], [-12.9, -2.6], [-12.1, -3.4], [-11.7, -5.9], [-10.6, -6.9], [-8.2, -6.7], [-6.4, -7.3], [-5.3, -6.5], [-5.0, -4.2], [-4.2, -3.1], [-3.9, -0.8], [-2.7, 2.1],
+  ], 2.2, [[-8.2, -6.7], [-7.4, -4.9], [-8.4, -3.7], [-7.2, -1.9], [-7.9, 0.2], [-7.0, 2.1]],
+  [[[-11.9, -4.6], [-8.0, -4.3], [-5.0, -4.7]], [[-13.0, -2.2], [-10.2, -1.7], [-7.4, -1.9]], [[-7.2, -2.0], [-4.1, -2.3]]]);
+
+  // Vorn: hoher, schiefer Turm, die harte Deckschicht kragt nach rechts aus
+  rockTower(p, [
+    [-3.6, 3.5], [-2.7, 1.0], [-2.5, -1.8], [-1.7, -2.6], [-1.9, -5.4], [-1.2, -6.2], [-1.5, -9.4], [-2.2, -10.0], [-1.9, -12.1], [0.2, -12.9], [2.4, -12.4], [4.1, -12.7], [4.4, -11.2], [3.0, -10.3], [2.2, -8.6], [2.5, -6.0], [3.0, -5.0], [2.7, -2.4], [3.6, -1.2], [3.8, 1.2], [5.2, 3.5],
+  ], 3.6, [[0.2, -12.9], [0.8, -11.6], [0.1, -10.2], [0.9, -8.2], [0.2, -6.0], [1.1, -4.2], [0.4, -1.6], [1.3, 0.6], [0.8, 3.5]],
+  [[[-2.1, -10.4], [0.4, -10.1], [3.1, -10.4]], [[-1.8, -5.8], [0.4, -5.5], [2.6, -5.9]], [[-2.4, -2.1], [0.6, -1.6], [2.8, -2.0]]]);
+
+  // Abgebrochene Blöcke und Schutt im Ton des Felsens
+  p.group();
+  shape(p, 0, T.SAND, [[8.0, 2.7], [8.5, 1.3], [9.9, 1.0], [10.9, 1.9], [10.6, 2.8]], 0.11);
+  p.add(2, T.SAND_D, [[9.5, 2.75], [9.3, 1.7], [9.9, 1.0], [10.9, 1.9], [10.6, 2.8]]);
+  rubble(p, 6.0, 2.0, 2.6, 5, MAT.sand);
+  rubble(p, -5.6, 3.0, 2.4, 4, MAT.sand);
+  rubble(p, -12.4, 2.6, 1.8, 3, MAT.sand);
+  windTufts(p, 0, 12.6, 2.2, 1.4, 2, T.THATCH_D, 0.45, 0.75);
+}
+
+const SALT_RIM = fx({ feather: 0.9, a: 0.75 }), SALT_CRUST = fx({ feather: 0.7, a: 0.85 }), SALT_CRACK = fx({ a: 0.5 }), SALT_PLATE = fx({ a: 0.4 });
+
+/** Khand: Salzsenke mit klarem, gebuchtetem Rand. Die Kruste ist über die ganze Fläche in ungleiche Platten gerissen. */
 function khandSaltSteppe(p) {
-  driftPatch(p, 0, 0, 0.4, 16.5, 5.2, T.SAND_D, 0.5);
-  // Ausgefranste, mehrlappige Salzpfanne
   const pan = chaikin([
-    [-14.2, 0.8], [-11.8, -2.0], [-7.6, -1.4], [-3.8, -3.2], [1.4, -2.6],
-    [5.8, -3.4], [10.2, -1.6], [14.4, 0.2], [12.2, 2.6], [7.8, 2.2],
-    [3.4, 3.8], [-1.8, 3.0], [-6.8, 3.8], [-11.6, 2.4],
-  ], 1);
-  p.add(1, T.STONE, pan, fx({ soft: true, a: 0.62 }));
-  p.add(2, T.STONE_L, pan.map(([x, y]) => [lerp(0, x, 0.78), lerp(0.5, y, 0.74)]), fx({ soft: true, a: 0.58 }));
-  // Feines Polygon-Rissnetz (dünne Striche, kein dicker Balken!)
-  const net = [
-    [[-10.2, 0.4], [-6.4, -0.6], [-2.2, 0.4], [2.4, -0.8], [7.2, 0.2], [11.2, -0.4]],
-    [[-6.4, -0.6], [-5.2, 1.8], [-1.8, 2.2], [-2.2, 0.4]],
-    [[-2.2, 0.4], [-0.4, -2.0], [3.6, -2.0], [2.4, -0.8]],
-    [[2.4, -0.8], [3.8, 1.8], [7.6, 1.6], [7.2, 0.2]],
-    [[-6.4, -0.6], [-8.8, -1.8]],
-    [[7.2, 0.2], [9.4, -1.6]],
-    [[-5.2, 1.8], [-7.6, 2.8]],
-    [[3.8, 1.8], [2.2, 3.0]],
-  ];
-  for (const c of net) {
-    line(p, 3, T.BARK_D, c, 0.13, 0.06, fx({ soft: true, a: 0.64 }));
+    [-15.4, 0.9], [-12.6, -1.9], [-8.2, -1.7], [-4.4, -3.5], [1.2, -3.0],
+    [5.6, -3.9], [10.6, -2.1], [15.4, 0.1], [13.0, 2.7], [8.4, 2.6],
+    [3.6, 4.3], [-1.8, 3.4], [-7.0, 4.2], [-12.4, 2.8],
+  ], 2);
+  p.add(0, T.SAND_D, pan.map(([x, y]) => [x * 1.05, y * 1.13 + 0.05]), SALT_RIM);
+  p.add(1, T.STONE_L, pan, SALT_CRUST);
+
+  // Schollen wachsen um ungleich gestreute Kerne, die Risse liegen auf ihren Grenzen
+  const inside = (x, y) => {
+    let odd = false;
+    for (let i = 0, j = pan.length - 1; i < pan.length; j = i++) {
+      const [ax, ay] = pan[i], [bx, by] = pan[j];
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd;
+    }
+    return odd;
+  };
+  const FLAT = 1.7; // Die Fläche liegt schräg im Blick: senkrecht gestaucht
+  const seeds = [];
+  for (let r = -1; r < 7; r++) {
+    for (let c = -1; c < 13; c++) {
+      if (p.rng() < 0.16) continue; // fehlende Kerne geben große Platten
+      seeds.push([-15.2 + (c + (r % 2 ? 0.5 : 0)) * 2.6 + (p.rng() - 0.5) * 1.9, (-3.9 + r * 1.42 + (p.rng() - 0.5) * 0.95) * FLAT]);
+    }
   }
-  // Karges Dorngestrüpp an den trockenen Rändern
-  for (const [bx, by] of [[-11.8, 1.8], [11.2, -1.4], [-4.8, -2.4], [6.4, 2.6]]) {
+  seeds.forEach(([sx, sy], n) => {
+    let cell = [[sx - 5, sy - 5, -1], [sx + 5, sy - 5, -1], [sx + 5, sy + 5, -1], [sx - 5, sy + 5, -1]]; // x, y, Nachbar der folgenden Kante
+    seeds.forEach(([ox, oy], m) => {
+      if (m === n || Math.hypot(ox - sx, oy - sy) > 10) return;
+      const side = ([x, y]) => (x - (sx + ox) / 2) * (ox - sx) + (y - (sy + oy) / 2) * (oy - sy);
+      const next = [];
+      cell.forEach((a, i) => {
+        const b = cell[(i + 1) % cell.length], da = side(a), db = side(b), t = da / (da - db);
+        if (da <= 0) next.push(a);
+        if (da <= 0 !== db <= 0) next.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t), da <= 0 ? m : a[2]]);
+      });
+      cell = next;
+    });
+    const ring = cell.map(([x, y]) => [x, y / FLAT]);
+    if (ring.length > 2 && ring.every(([x, y]) => inside(x, y)) && p.rng() < 0.4) p.add(2, p.rng() < 0.6 ? T.SNOW_S : T.STONE, ring, SALT_PLATE);
+    cell.forEach(([, , m], i) => {
+      if (m <= n) return; // jede Grenze nur einmal
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      if (!inside(...a) && !inside(...b)) return;
+      let [q, w] = inside(...a) ? [a, b] : [b, a];
+      if (!inside(...w)) { // am Rand der Pfanne auslaufen
+        let t = 1;
+        while (t > 0 && !inside(lerp(q[0], w[0], t), lerp(q[1], w[1], t))) t -= 0.08;
+        w = [lerp(q[0], w[0], t), lerp(q[1], w[1], t)];
+      }
+      const mid = [(q[0] + w[0]) / 2 + (p.rng() - 0.5) * 0.3, (q[1] + w[1]) / 2 + (p.rng() - 0.5) * 0.18];
+      line(p, 3, T.BARK_D, [q, mid, w], 0.1 + p.rng() * 0.06, 0.06, SALT_CRACK);
+    });
+  });
+  // Karges Dorngestrüpp am Rand
+  for (const [bx, by] of [[-14.0, 2.4], [12.6, -1.9], [-6.2, -2.9], [6.8, 3.6]]) {
     line(p, 4, T.BARK_D, [[bx, by + 0.3], [bx - 0.6, by - 1.0]], 0.13, 0.04);
     line(p, 4, T.BARK_D, [[bx, by + 0.3], [bx + 0.75, by - 0.85]], 0.12, 0.04);
     windTufts(p, 4, bx, by + 0.2, 1.2, 3, T.THATCH_D, 0.42, 0.8);
@@ -833,15 +876,15 @@ export const DETAILS = [
     draw: minhiriathTrail,
   },
   {
-    id: "landschaft-braune-lande-terrassen", x: 4165, y: 1465, stage: 2, scale: 0.9, up: 10.5, down: 8.5, half: 19.5, clear: true,
+    id: "landschaft-braune-lande-terrassen", x: 4165, y: 1465, stage: 2, scale: 0.9, up: 10.5, down: 8, half: 19.5, clear: true,
     name_de: "Verwehte Terrassen", name_en: "Drifted Terraces",
-    text_de: "Niedrige, zerbrochene Erdstufen und zwei verdorrte Baumstümpfe zeugen von Gärten, die einst östlich des Anduin grünten, ehe die Entfrauen verschwanden.",
-    text_en: "Low, broken earthen steps and two withered stumps remain of gardens that once flourished east of the Anduin before the Entwives vanished.",
+    text_de: "Niedrige, zerbrochene Erdstufen und ein paar verdorrte Strünke zeugen von Gärten, die einst östlich des Anduin grünten, ehe die Entfrauen verschwanden.",
+    text_en: "Low, broken earthen steps and a few withered stumps remain of gardens that once flourished east of the Anduin before the Entwives vanished.",
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 4 (belegt: verlorene Gärten der Entfrauen in den Braunen Landen; konkrete Form frei ergänzt)",
     draw: brownLandsTerraces,
   },
   {
-    id: "landschaft-braune-lande-rissboden", x: 4345, y: 1485, stage: 3, scale: 0.8, up: 5.5, down: 6.0, half: 17.5, clear: true, flat: true,
+    id: "landschaft-braune-lande-rissboden", x: 4339, y: 1485, stage: 3, scale: 0.8, up: 5.5, down: 6.0, half: 17.5, clear: true, flat: true,
     name_de: "Ausgedörrter Rissboden", name_en: "Parched Cracked Earth",
     text_de: "Soweit das Auge reicht, klafft verdorrter, aufgebrochener Boden unter dem Wind. Nur einzelne dürre Disteln klammern sich an die kargen Risse.",
     text_en: "As far as the eye can see, withered ground splits beneath the dry wind. Only a few dead thistles cling to the barren cracks.",
@@ -857,7 +900,7 @@ export const DETAILS = [
     draw: eastPlainWildHorses,
   },
   {
-    id: "landschaft-ostebene-birkensenke", x: 4485, y: 1165, stage: 3, scale: 0.84, up: 13.5, down: 6.0, half: 16.5, clear: true,
+    id: "landschaft-ostebene-birkensenke", x: 4488, y: 1160, stage: 3, scale: 0.84, up: 13.5, down: 6.0, half: 16.5, clear: true,
     name_de: "Birkensenke in der Lichtung", name_en: "Birch Hollow in the Clearing",
     text_de: "In einer kleinen Lichtung am Rand der nördlichen Wälder sammelt eine Senke Regenwasser zwischen Schilf und mehrstämmigen Birken.",
     text_en: "In a small clearing near the northern woods, a shallow hollow gathers rainwater amid reeds and slender multi-stemmed birches.",

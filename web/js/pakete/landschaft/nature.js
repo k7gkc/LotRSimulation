@@ -21,6 +21,18 @@ export function windTufts(p, layer, cx, cy, rx, n, tone = T.THATCH_D, lean = 0.3
   }
 }
 
+/** Band entlang einer offenen Linie, das an beiden Enden spitz ausläuft (Rinne, Spur). */
+export function taper(pts, w) {
+  const c = chaikin(pts, 2, false), n = c.length - 1, up = [], low = [];
+  c.forEach(([x, y], i) => {
+    const [ax, ay] = c[Math.max(0, i - 1)], [bx, by] = c[Math.min(n, i + 1)], l = Math.hypot(bx - ax, by - ay) || 1;
+    const h = (w / 2) * Math.sin((i / n) * Math.PI) ** 0.5;
+    up.push([x - ((by - ay) / l) * h, y + ((bx - ax) / l) * h]);
+    low.push([x + ((by - ay) / l) * h, y - ((bx - ax) / l) * h]);
+  });
+  return [...up, ...low.reverse()];
+}
+
 /** Organischer weicher Bodenfleck (Sandverwehung, Feuchte, Moos, Trockenriss-Grund). */
 export function driftPatch(p, layer, cx, cy, rx, ry, tone, alpha = 0.62, tilt = 0) {
   const pts = blob(cx, cy, rx, ry, 9, p.rng, 0.22, tilt);
@@ -369,9 +381,9 @@ export function drawDryGully(p, cx, cy, len = 7.4, bend = 0.6) {
     [cx + len * 0.16, cy + bend * 0.45],
     [cx + len * 0.5, cy - 0.2],
   ];
-  line(p, 0, T.EARTH, pts, 1.35, 0.75, fx({ soft: true, a: 0.55 }));
-  line(p, 1, T.BARK_D, pts, 0.36, 0.18, fx({ soft: true, a: 0.68 }));
-  line(p, 2, T.STONE_L, [[pts[0][0] + 0.4, pts[0][1] - 0.45], [pts[1][0], pts[1][1] - 0.42], [pts[2][0], pts[2][1] - 0.4]], 0.18, 0.06, fx({ soft: true, a: 0.62 }));
+  p.add(0, T.EARTH, taper(pts, 1.2), fx({ a: 0.4 }));
+  p.add(1, T.BARK_D, taper(pts, 0.34), fx({ a: 0.65 }));
+  line(p, 2, T.STONE_L, [[pts[0][0] + 0.4, pts[0][1] - 0.45], [pts[1][0], pts[1][1] - 0.42], [pts[2][0], pts[2][1] - 0.4]], 0.16, 0.05, fx({ a: 0.5 }));
   // Feine abzweigende Trockenrisse
   line(p, 2, T.BARK_D, [[pts[1][0], pts[1][1]], [pts[1][0] - 0.5, pts[1][1] + 1.05]], 0.1, 0.04);
   line(p, 2, T.BARK_D, [[pts[2][0], pts[2][1]], [pts[2][0] + 0.6, pts[2][1] - 0.95]], 0.1, 0.04);
@@ -415,8 +427,8 @@ export function drawSteppeHorse(p, cx, cy, s = 1, o = {}) {
 }
 
 /**
- * Birke (Überarbeitung): keine Lolli-Kugel! Optional mehrstämmig (2–3 schlanke gebogene Stämme
- * aus einem Fuß), feine hängende Äste und lockeres, durchbrochenes Laub mit Luftlücken.
+ * Birke: ein bis drei schlanke, gebogene Stämme aus einem Fuß, schmale hohe Krone. Die Äste sitzen über die
+ * obere Hälfte verteilt und hängen, das Laub ist in kleine Büschel aufgelöst.
  */
 export function drawBirch(p, cx, cy, h = 8.4, s = 1, o = {}) {
   const lean = o.lean ?? 0.16;
@@ -442,20 +454,22 @@ export function drawBirch(p, cx, cy, h = 8.4, s = 1, o = {}) {
       line(p, 2, T.INK, [[rx - 0.14 * s, ry], [rx + 0.14 * s, ry - 0.04 * s]], 0.06 * s, 0.04 * s);
     }
 
-    // Feine, bogenförmig hängende Äste
-    const twigs = [
-      [-1.5, -0.4, 1.35], [-1.1, -1.35, 1.05], [0.95, -1.5, 1.1],
-      [1.75, -0.65, 1.45], [0.25, -2.05, 0.7],
-    ];
-    for (const [dx, dy, droop] of twigs) {
-      const ax = lerp(mx, tx, 0.72), ay = lerp(my, ty, 0.72);
-      const ex = tx + dx * s, ey = ty + (dy + droop) * s;
-      line(p, 2, T.BARK_D, [[ax, ay], [lerp(ax, ex, 0.55), ty + dy * s - 0.15 * s], [ex, ey]], 0.1 * s, 0.03 * s);
-      // Durchbrochene, lockere Laubfetzen (keine geschlossene Kugel!)
-      const tone = dx < 0 ? T.LEAF_M : T.LEAF_D;
-      p.add(3, tone, chaikin(blob(lerp(ax, ex, 0.85), ey - 0.25 * s, 0.68 * s, 0.42 * s, 6, p.rng, 0.34), 1), fx({ soft: true, a: 0.78 }));
-      if (dy < -1.0) {
-        p.add(4, T.LEAF_Y, chaikin(blob(lerp(ax, ex, 0.62), ty + dy * s, 0.48 * s, 0.3 * s, 5, p.rng, 0.32), 1), fx({ soft: true, a: 0.72 }));
+    // Äste über die obere Hälfte des Stamms: unten lang und hängend, zur Spitze hin kurz
+    const n = idx === 0 ? 9 : 7;
+    for (let i = 0; i < n; i++) {
+      const t = lerp(0.4, 0.98, i / (n - 1)), dir = (i + idx) % 2 ? 1 : -1;
+      const ax = t < 0.5 ? lerp(bx, mx, t * 2) : lerp(mx, tx, t * 2 - 1);
+      const ay = t < 0.5 ? lerp(cy, my, t * 2) : lerp(my, ty + 0.8 * s, t * 2 - 1);
+      const len = lerp(1.75, 0.45, (t - 0.4) / 0.58) * (0.8 + p.rng() * 0.4) * s;
+      const ex = ax + dir * len + 0.16 * s, ey = ay - 0.35 * s + len * 0.6;
+      line(p, 2, T.BARK, [[ax, ay], [ax + dir * len * 0.55, ay - 0.5 * s], [ex, ey]], 0.08 * s, 0.03 * s);
+      // Lockeres Laub am hängenden Ende, zwischen den Büscheln bleibt Luft
+      const tones = dir < 0 ? [T.LEAF_M, T.LEAF_L, T.LEAF_Y] : [T.LEAF_D, T.LEAF_M, T.LEAF_Y];
+      for (let k = 0; k < 6; k++) {
+        const u = lerp(0.35, 1.08, k / 5), r = (0.25 + p.rng() * 0.17) * s;
+        const lx = ax + dir * len * u + (p.rng() - 0.5) * 0.42 * s;
+        const ly = lerp(ay - 0.45 * s, ey, u * u) + (p.rng() - 0.35) * 0.6 * s;
+        p.add(3 + (k % 2), tones[Math.floor(p.rng() * 3)], blob(lx, ly, r * 0.85, r * 1.1, 6, p.rng, 0.28));
       }
     }
   });

@@ -8,6 +8,7 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 |---|---|---|---|
 | Gemini Helium (High) (Antigravity) | 2026-12-23 14:49 | 2026-12-23 22:15 | Plan, Probe, Schritt 1 (korr.) & Schritt 2 (alle 10 Streu, 9/18 Entd.) |
 | Gemini Helium (Medium) (Antigravity) | 2026-12-23 22:27 | 2026-12-24 00:26 | Korrekturen Schritt 2, Schritt 3 & Review-Überarbeitung auf v2.32.0 (5 Motive) |
+| Claude Opus 5.6 (Claude Code) | 2026-12-24 09:20 | 2026-12-24 09:35 | Review-Korrekturen übernommen: 4 Motive neu gezeichnet, verschmierte Striche berichtigt |
 
 ## Plan
 
@@ -47,9 +48,9 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 | `landschaft-enedwaith-salzsumpf` (`3235, 1555`) | 3 | buch: Küstenmarschen Enedwaiths, NaM | gebaut (Schritt 2) |
 | `landschaft-minhiriath-wildwechsel` (`3320, 1410`) | 4 | frei: verlassener Wildwechsel & Karrenspur | gebaut (Schritt 2) |
 | `landschaft-braune-lande-terrassen` (`4165, 1465`) | 2 | buch: Gärten der Entfrauen, HdR Buch III, Kap. 4 | gebaut (Schritt 2) |
-| `landschaft-braune-lande-rissboden` (`4345, 1485`) | 3 | buch: Braune Lande, HdR Buch II, Kap. 9 | gebaut (Schritt 2) |
+| `landschaft-braune-lande-rissboden` (`4339, 1485`) | 3 | buch: Braune Lande, HdR Buch II, Kap. 9 | gebaut (Schritt 2) |
 | `landschaft-ostebene-wildpferde` (`4440, 1360`) | 2 | frei: Steppenpferde östlich des Düsterwalds | gebaut (Schritt 3) |
-| `landschaft-ostebene-birkensenke` (`4485, 1165`) | 3 | frei: feuchte Birkensenke in der Lichtung | überarbeitet (Review v2.32.0) |
+| `landschaft-ostebene-birkensenke` (`4488, 1160`) | 3 | frei: feuchte Birkensenke in der Lichtung | überarbeitet (Review v2.32.0) |
 | `landschaft-rhun-felstuerme` (`5660, 1830`) | 1 | frei: verwitterte Zeugenberge in Rhûn (baumfrei) | überarbeitet (Review v2.32.0) |
 | `landschaft-rhun-kranichrast` (`5640, 1980`) | 3 | frei: rastende Kraniche in der Oststeppe | offen (Schritt 4 neu belegen) |
 | `landschaft-khand-salzsteppe` (`5180, 2240`) | 2 | frei: Salzsenke in Khand (Anhang A belegt Khand nicht) | überarbeitet (`frei`, Review v2.32.0) |
@@ -169,6 +170,17 @@ Während der Arbeit führen. Regeln: Abschnitt 8 der Gemeinsamen Regeln.
 - **Ehrliche Restnote:** Ein Einzelklick auf die Mitte der `khand-salzsteppe` bei 10× öffnete im Browser-Test keine Info-Karte (`null`), im Schaukasten ist der Eintrag aber korrekt mit `Frei ergänzt` hinterlegt.
 - **Stand:** Commit folgt; 5 frische Bilder (`final_step_1440.png`, `final_step_1463.png`, `final_step_1494.png`, `final_step_1512.png`, `final_step_1527.png`) und 5 belegte `buch`-Ideen für Schritt 4 an den Nutzer übergeben; warte auf Freigabe vor dem Zeichnen von Schritt 4.
 
+### 2026-12-24 09:35 — Review-Korrekturen durch Claude Opus 5.6 (auf Wunsch des Nutzers, auf v2.34.0)
+- **Ursachen:** `fx({ soft: true })` malt verkleinerte Kopien und verschmiert dünne oder geknickte Striche. `chaikin` schließt Linien, wenn der dritte Wert nicht `false` ist.
+- **`landschaft-khand-salzsteppe`:** klarer Pfannenrand, unregelmäßige Schollen über die ganze Fläche mit feinen Rissen.
+- **`landschaft-braune-lande-terrassen`:** Hang als Körper mit Licht- und Schattenseite, drei Stufen bis an den Umriss, Mauern nur noch in kurzen Stücken, fünf Strünke. Text in Deutsch und Englisch angeglichen.
+- **`landschaft-ostebene-birkensenke`:** Äste über die obere Stammhälfte verteilt, lockeres Laub in Büscheln. Auf `4488, 1160` verschoben, damit das Grasbüschel dahinter entfällt.
+- **`landschaft-rhun-felstuerme`:** Füße auf drei Höhen, Fels und Tusche laufen im Boden aus, gebrochene Schattenkante, Geröll in Sandtönen.
+- **Kleiner:** Wildwechsel, Rissboden und Erdrinnen ohne verschmierte Striche. Spuren und Rinnen laufen mit dem neuen Helfer `taper` spitz aus. Rissboden 6 px nach Westen, weg vom Fluss. Die übrigen `soft`-Striche sind gerade und bleiben.
+- **Geprüft:** `tools/pakete.py pruefen landschaft` 0 Probleme, Schaukasten 0 Fehler und 0 Hinweise, `karte_fest.py` und `daten.py` bestanden. Die vier Motive auf der Karte bei 10× in Papier, Farbe und Nacht und bei 6,4× in Farbe angesehen. Alle vier liegen beim Klickpunkt obenauf, bei der Salzsenke zusätzlich mit echtem Klick geprüft.
+- **Nicht geprüft:** 6,4× in Papier und Nacht, iPad.
+- **Offen:** Der Rissboden ist schlicht, sein heller Fleck fällt in der Nacht auf. Schritt 4 und 5 sind noch nicht gebaut.
+
 ## Entscheidungen
 
 | Entscheidung | Warum | Verworfene Alternative |
@@ -213,5 +225,5 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-26122
 
 ## Wünsche an das Gemeinsame
 
-- **Klick-Priorität für Entdeckungen:** Bei Klicks auf `landschaft-braune-lande-terrassen` und `landschaft-braune-lande-rissboden` öffneten sich die darunterliegenden Gebietskarten (`Tiringon`, `Morangol`, `Südliche Untiefen`) statt der Entdeckung.
+- **Klick-Priorität für Entdeckungen (in v2.34.0 behoben):** Bei Klicks auf `landschaft-braune-lande-terrassen` und `landschaft-braune-lande-rissboden` öffneten sich die darunterliegenden Gebietskarten (`Tiringon`, `Morangol`, `Südliche Untiefen`) statt der Entdeckung.
 - Hinweis für *Papier*-Schnee: `T.TOWER_M` ist in *Papier* warm-rötlich (`#4b4140`), nicht kühl-grau.
