@@ -127,10 +127,21 @@ styled after *Realms in Exile* parchment maps) with zoom-dependent region hover,
 HUD region display (`zieht durch: Westfold (Rohan)`) and timeline-driven War of
 the Ring borders.
 
-> **Private use only:** The underlying geographical source data come from the
-> Crusader Kings III mod *LotR: Realms in Exile* and are **not** included in this
-> repository. Neither the mod data folder (`../ck3-kartendaten/`) nor the
-> generated cache (`.mapcache/`) may be committed or redistributed.
+> **Private use only:** The geography of this map (coastlines, rivers, terrain,
+> region borders) comes from the Crusader Kings III mod
+> [*LotR: Realms in Exile*](https://steamcommunity.com/sharedfiles/filedetails/?id=2291024373)
+> by its development team. Paper, symbols, lettering and landmarks are drawn by
+> our own code; no mod graphics are used.
+>
+> Neither the mod data folder (`../ck3-kartendaten/`) nor the generated cache
+> (`.mapcache/`) is part of this repository, and they must not be published
+> (no commits, no public uploads). Passing the generated cache on privately and
+> non-commercially, e.g. to a friend, is fine, as long as the mod is credited
+> with the link above.
+>
+> **Using a cache you were given:** put the folder `.mapcache/` (at least
+> `tiles/` and `import/`; optionally `tiles_farbe/` and `tiles_nacht/`) into the
+> repository folder and start the game. No CK3, mod or build step is needed.
 
 ### Setup & build (optional)
 
@@ -169,6 +180,10 @@ directory or `--skip-bilder` for a quick check without rendering screenshots.
 
 ## Map & font licences
 
+- The geography of the custom map comes from the CK3 mod
+  [*LotR: Realms in Exile*](https://steamcommunity.com/sharedfiles/filedetails/?id=2291024373)
+  (see above). This project is not endorsed by the mod team, Paradox Interactive
+  or the Tolkien Estate.
 - The fallback map is from **Wikimedia Commons** ("Map of Middle-Earth", author: *k1tesurfen*)
   and is licensed under **CC BY-SA 4.0**. See `assets/MAP_LICENSE.txt`.
 - The map font **Uncial Antiqua** (`assets/karte_stil/fonts/UncialAntiqua-Regular.ttf`)
