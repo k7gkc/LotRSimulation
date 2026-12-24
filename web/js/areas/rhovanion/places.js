@@ -1,6 +1,6 @@
 /** Benannte Orte, Bereich Nebelgebirge und Rhovanion. Aufbau und Koordinaten: siehe hires_places.js. */
 
-import { TONE as T, blob, chaikin, stroke, ribbon, lerp } from "../../hires_art.js";
+import { TONE as T, blob, chaikin, fx, stroke, ribbon, lerp } from "../../hires_art.js";
 import {
   TAU, offset, rect, oval, shape, line, MAT, ROOF, archRing, opening, flag, domeRing, tower, house,
   smoke, tufts, water, pond, cliff, DARK_ROCK, crag, nature, column, ruinWall, path, fence, boat, bridge,
@@ -46,6 +46,7 @@ function lothlorien(p) {
 }
 
 function dolGuldur(p) {
+  p.group(); p.add(0, T.ASH, blob(0.4, -9, 25, 21, 18, p.rng, 0.1), fx({ soft: true, a: 0.5 })); // Dunst, vor dem sich die schwarzen Türme abheben
   cliff(p, [[-17, 4], [-13, -4], [-8, -9], [-2, -11], [6, -10], [12, -5], [17, 4]], 3, DARK_ROCK);
   for (const [x, y, h, w] of [[-8.4, -5, 8, 3.2], [8.6, -5, 9, 3.4], [-4, -8, 11, 3.4], [4.6, -8, 9.6, 3.4]]) tower(p, x, y, w, h, MAT.dark, { roof: p.rng() < 0.6 ? ROOF.dark : null, roofH: 4.4, pointed: true });
   tower(p, 0.4, -8, 5, 15.4, MAT.dark, { taper: 0.7, roof: null, win: 4, pointed: true });

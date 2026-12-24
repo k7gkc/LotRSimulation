@@ -30,7 +30,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt. Die Felder der Knechte am Núrnen-Meer: Der Herr der Ringe, Buch VI, Kapitel 2", draw: thrallGraves,
   },
   {
-    id: "bauwerke-schlackenhalden", x: 4161, y: 1675, stage: 2, scale: 0.85, up: 13.5, down: 6.5, half: 21.5, clear: true,
+    id: "bauwerke-schlackenhalden", x: 4192, y: 1704, stage: 2, scale: 0.44, up: 13.5, down: 6.5, half: 21.5, clear: true,
     name_de: "Halden vor dem Schwarzen Tor", name_en: "Spoil heaps before the Black Gate",
     text_de: "Was Mordors Gruben und Öfen ausspeien, kippt man vor das Tor: Schlacke, Asche, giftige Erde. Hier wächst nichts mehr, auch nicht im Frühling. Zwischen solchen Halden lagen Frodo und Sam, als sie das Tor verschlossen fanden.",
     text_en: "What Mordor's pits and furnaces spew out is tipped before the gate: slag, ash, poisoned earth. Nothing grows here any more, not even in spring. Among heaps like these Frodo and Sam lay when they found the gate shut.",

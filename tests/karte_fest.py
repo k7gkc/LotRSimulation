@@ -8,12 +8,14 @@ Prüft gegen die Quellen im Repo:
   3. Furten liegen am Fluss und am Weg, Brücken dort, wo ein Weg einen Fluss kreuzt.
   4. Wer laut Etappe auf einem Weg reist, dessen Route liegt auf diesem Weg.
   5. Keine zwei Wege laufen dicht nebeneinander her.
-  6. Die eigenen Berge, Kuppen, Wälder und Sümpfe aus gelaende.json sind gesetzt.
+  6. Wege zu Orten mit Tor laufen durch das gezeichnete Tor.
+  7. Keine Route quert einen großen Fluss abseits von Brücke, Furt oder Fähre.
+  8. Die eigenen Berge, Kuppen, Wälder und Sümpfe aus gelaende.json sind gesetzt.
 
   python tests/karte_fest.py             prüfen
   python tests/karte_fest.py --merken    nach einer gewollten Verschiebung die neuen Plätze eintragen
 
-Flussläufe kommen aus den Mod-Daten und stehen nicht im Repo. Ohne diese Daten entfallen die Punkte 2 bis 6.
+Flussläufe kommen aus den Mod-Daten und stehen nicht im Repo. Ohne diese Daten entfallen die Punkte 2 bis 8.
 """
 
 import json
@@ -26,11 +28,14 @@ sys.path[:0] = [REPO_DIR, os.path.join(REPO_DIR, "tools", "web_export")]
 import gelaende  # noqa: E402
 import proj  # noqa: E402
 import wege  # noqa: E402
+import wegfinder  # noqa: E402
 
 ORTE_JSON = os.path.join(REPO_DIR, "assets", "karte_stil", "orte.json")
 FURTEN = ("Sarn Ford", "Ford of Bruinen", "Fords of Isen")
 FURT_NAH = 6.0        # so weit darf eine Furt neben Fluss und Weg liegen (Daten-Pixel), ihre Zeichnung steht etwas tiefer
 ROUTE_NAH = 0.6       # so weit darf eine Route neben ihrem Weg liegen
+TOR_NAH = 1.5         # so weit darf ein Weg neben dem Tor liegen
+ECHTE_FURTEN = ((3298, 1329), (3023, 1251))  # Tharbad und Sarn-Furt: dort geht es durchs Wasser
 DOPPELT_NAH = 9.0     # näher beieinander gelten zwei Wege als doppelt ...
 DOPPELT_LANG = 35.0   # ... wenn sie so lange nebeneinander herlaufen
 
@@ -70,19 +75,34 @@ def pruefe_uebergaenge(errors):
     return len(bruecken)
 
 
+def pruefe_tore(errors):
+    tore, linien = wege.quelle()["tore"], wege.fertige_wege().values()
+    for name, p in tore.items():
+        d = min(wege.ort_auf(line, p)[0] for line in linien)
+        if d > TOR_NAH:
+            errors.append(f"{name}: Der Weg führt {d:.1f} Daten-Pixel am Tor vorbei")
+    return len(tore)
+
+
+def pruefe_fluesse(errors, routen):
+    for wer, (_, keys) in routen.items():
+        for _, x, y in wegfinder.pruefe([k[1:] for k in keys]):
+            if min(math.dist((x, y), f) for f in ECHTE_FURTEN) > 12:
+                errors.append(f"Route {wer} quert bei {x:.0f},{y:.0f} einen großen Fluss ohne Brücke oder Furt")
+
+
 def pruefe_routen(errors):
     with open(os.path.join(wege.VECTORS_DIR, "world_data.json"), encoding="utf-8") as f:
         welt = json.load(f)
     routen = {t["name"]: (t.get("abseits"), [k[:3] for k in t["keyframes"]]) for t in welt["tracks"]}
     routen.update({p["id"]: (p.get("abseits"), [[k["day"], *k["pos_1x"]] for k in p["keyframes"]]) for p in welt["other_paths"]["paths"]})
+    pruefe_fluesse(errors, routen)
     n = 0
-    for leg in wege.quelle()["etappen"]:
-        if "wege" not in leg:
-            continue
+    for leg, wer in [(leg, wer) for leg in wege.quelle()["etappen"] if "wege" in leg for wer in leg["wer"]]:
         n += 1
-        abseits, keys = routen[leg["wer"]]
+        abseits, keys = routen[wer]
         if abseits is None:
-            errors.append(f"Route {leg['wer']}: Angabe 'abseits' fehlt, bitte export_world_data.py laufen lassen")
+            errors.append(f"Route {wer}: Angabe 'abseits' fehlt, bitte export_world_data.py laufen lassen")
             continue
         lines = [wege.fertige_wege()[w] for w in leg["wege"]]
         weit = 0.0
@@ -94,7 +114,7 @@ def pruefe_routen(errors):
                     weit = max(weit, min(wege.ort_auf(line, p)[0] for line in lines))
         # Das kurze Stück vom Ort zum Weg gehört noch nicht zum Weg
         if weit > max(ROUTE_NAH, wege.STAND):
-            errors.append(f"Route {leg['wer']}, Tag {leg['tage'][0]} bis {leg['tage'][1]}: {weit:.1f} Daten-Pixel neben dem Weg")
+            errors.append(f"Route {wer}, Tag {leg['tage'][0]} bis {leg['tage'][1]}: {weit:.1f} Daten-Pixel neben dem Weg")
     return n
 
 
@@ -133,6 +153,7 @@ def main():
     if os.path.isfile(os.path.join(wege.VECTORS_DIR, "roads.geojson")):
         zahlen["Wege"] = pruefe_wege(errors)
         zahlen["Brücken"] = pruefe_uebergaenge(errors)
+        zahlen["Tore"] = pruefe_tore(errors)
         zahlen["Etappen"] = pruefe_routen(errors)
         zahlen["eigene Geländestücke"] = pruefe_gelaende(errors)
         pruefe_doppelte(errors)

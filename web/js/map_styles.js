@@ -20,7 +20,7 @@
 
 import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { addTable } from "./map_table.js";
-import { buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, sepia } from "./hires_art.js";
+import { GRADE, graded, buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, sepia } from "./hires_art.js";
 
 // Flaches 4-Element-Array [w, s, e, n] für MapLibre v4.7.1 source_raster.bounds
 export const WORLD_BASE_BOUNDS = Object.freeze([
@@ -258,8 +258,11 @@ const STYLE_PALETTES = Object.freeze({
   },
 });
 
+const STRONG = {}; // die Farben oben, je Stil gekräftigt
 function getPalette(styleName) {
-  return STYLE_PALETTES[styleName] || STYLE_PALETTES.papier;
+  const name = STYLE_PALETTES[styleName] ? styleName : "papier";
+  STRONG[name] ??= Object.fromEntries(Object.entries(STYLE_PALETTES[name]).map(([k, v]) => [k, typeof v === "string" ? graded(v, name) : v]));
+  return STRONG[name];
 }
 
 /** Reichsfarben auf Papier: gedeckte Tinte statt Farbe. */
@@ -625,6 +628,10 @@ const COAST_WAVES = [
   { id: "coast-wave-1", kind: "wave_1", opacity: 0.42, w0: 0.85, w1: 1.15 },
 ];
 
+/** Wasserfarbe schmaler Läufe: je breiter die Stufe, desto näher an der Farbe der Ströme und Seen. */
+const streamColor = (pal, tier, night) => mixHex(pal.riverCore, pal.lakeFill, [0, 0.4, 0.6, 0.8, 0.95][tier] * (night ? 0.35 : 1));
+const mixHex = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("")}`;
+
 const RIVER_TIERS = [
   { tier: 4, minzoom: 2.0, fadeEnd: 3.3, glow: [1.8, 3.6, 7.2, 12.0], casing: [1.25, 2.5, 5.2, 8.8], core: [0.75, 1.55, 3.4, 6.2] },
   { tier: 3, minzoom: 3.6, fadeEnd: 4.1, glow: [1.5, 3.0, 6.0, 10.2], casing: [1.0, 2.0, 4.2, 7.2], core: [0.60, 1.25, 2.8, 5.0] },
@@ -793,7 +800,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
         filter: ["==", ["get", "width_tier"], rt.tier],
         layout: { "line-cap": "round", "line-join": "round" },
         paint: {
-          "line-color": ["case", ["has", "bitter"], pal.bitterStream, pal.riverCore],
+          "line-color": ["case", ["has", "bitter"], pal.bitterStream, streamColor(pal, rt.tier, safeStyle === "nacht")],
           "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, rt.core[0], 5.2, rt.core[1], 7.4, rt.core[2], 10.2, rt.core[3]],
           "line-opacity": fadeExpr,
         },
@@ -818,7 +825,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
       source: "relief-base",
       paint: {
         "raster-opacity": 1.0,
-        "raster-saturation": safeStyle === "farbe" ? -0.06 : 0, // gleiche Sättigung wie die Lasurfarben in hires_art.js
+        "raster-contrast": GRADE[safeStyle].contrast,
+        // Die Lasurfarben in hires_art.js sind im Farbstil um 6 % entsättigt, das wird hier mitgerechnet
+        "raster-saturation": 1.001 - (1.001 - GRADE[safeStyle].saturation) / (safeStyle === "farbe" ? 0.94 : 1),
         "raster-resampling": "linear",
         "raster-fade-duration": 180,
       },
@@ -1039,6 +1048,19 @@ export function buildMapStyle(styleName = "papier", world = null) {
         "line-color": pal.coastLineInner,
         "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.85, 5.2, 1.25, 7.5, 1.45, 10.5, 1.8],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 1.0, 7.2, 0.62],
+      },
+    },
+
+    // 10b. Flussufer: gleiche Tinte und Stärke wie an den schmalen Läufen, damit ein Bach ohne Bruch zum Strom wird
+    {
+      id: "river-banks",
+      type: "line",
+      source: "coastline",
+      filter: ["==", ["get", "kind"], "bank"],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": safeStyle === "nacht" ? pal.lakeLine : pal.riverCasing,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 0.5, 5.2, 0.7, 7.4, 0.95, 10.2, 1.35],
       },
     },
 
@@ -1339,7 +1361,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       id: "hires-landmarks", // nur Klickflächen, gezeichnet werden die Orte in "hires-gl"
       type: "fill",
       source: "hires-landmarks",
-      minzoom: PLACES_FULL_ZOOM,
+      minzoom: PLACES_MIN_ZOOM, // sobald die ersten Entdeckungen zu sehen sind
       paint: { "fill-opacity": 0 },
     },
     {

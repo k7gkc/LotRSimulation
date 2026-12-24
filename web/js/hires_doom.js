@@ -8,6 +8,8 @@
 import { TONE, MOUNT_DOOM_CRATER, blob, chaikin, footed, fx, grow, lerp, ribbon } from "./hires_art.js";
 import { buildMassif } from "./hires_mountains.js";
 
+/** Läufe der Lava vom Krater abwärts in Daten-Pixeln, overlay_fx.js lässt Glut darin wandern: [Punkte, Breite]. */
+export const LAVA_RUNS = [];
 const SCALE = 1; // rund 42 Daten-Pixel hoch: überragt Barad-dûr und die Berge ringsum, sprengt aber die Ebene nicht
 const FOOT = 42;
 const LEFT = [[-34, 42], [-27, 38], [-20.5, 31], [-15.5, 23], [-11.5, 14], [-8, 5.6], [-6, 0.4]];
@@ -52,14 +54,16 @@ export function buildVolcano(sink, rng) {
   acc.add(23, TONE.ASH, ribbon(g(road), 1.1 * SCALE, 0.5 * SCALE));
 
   // Glut: dünne Ströme in den Rinnen, einer bricht an der Flanke aus
+  LAVA_RUNS.length = 0;
   for (const [k, t0, t1, w] of [[-0.14, 0, 0.5, 1.7], [0.3, 0.02, 0.36, 1.3], [-0.52, 0.34, 0.8, 1.2], [0.62, 0.5, 0.86, 1]]) {
     const path = g(run(k, t0, t1, 0.8));
+    LAVA_RUNS.push([path, w * SCALE]);
     acc.add(24, TONE.LAVA, ribbon(path, w * SCALE, w * 0.45 * SCALE));
     acc.add(25, TONE.LAVA_H, ribbon(path.slice(0, 4), w * 0.42 * SCALE, 0.16 * SCALE));
   }
 
   // Sammath Naur, die Tür im Osthang
-  acc.add(26, TONE.GLOW, g(blob(5, 15, 2.6, 2.6, 14, rng, 0)));
+  sink.add(26, TONE.LAVA, g(blob(5, 15, 2.8, 2.8, 14, rng, 0)), fx({ soft: true, a: 0.5 }));
   acc.add(27, TONE.INK, g([[3.7, 17], [3.8, 14.2], [5, 12.8], [6.2, 14.2], [6.3, 17]]));
   acc.add(28, TONE.LAVA, g([[4.5, 17], [4.5, 14.8], [5, 14], [5.5, 14.8], [5.5, 17]]));
 

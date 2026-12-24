@@ -82,6 +82,9 @@ function textBoxes(x, y, w, h, angle) {
 }
 const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
+/** Namen, deren Seite feststeht, weil ringsum überall Gebirge ist. */
+const FIXED_SIDE = { "Cirith Ungol": "bottom" };
+
 export function placeLabels({ labels, cities, objects, places, frames, ways, ground }) {
   const all = new Cover(), hard = new Cover(), land = new Cover();
   for (let y = 0; y < H; y++) {
@@ -113,7 +116,7 @@ export function placeLabels({ labels, cities, objects, places, frames, ways, gro
       return [[c.x + x - w / 2, c.y + y - h / 2, c.x + x + w / 2, c.y + y + h / 2]];
     };
     const sides = art[2] > art[0] ? ["bottom", "top", "right", "left"] : ["bottom", "top"];
-    const side = best(sides, (s) => zooms.reduce((v, i) => v + cost(all, i, boxesAt(s)(i)), 0) / zooms.length + (s === home ? 0 : s === "top" || s === "bottom" ? 10 : 24));
+    const side = FIXED_SIDE[c.name_de] ?? (c.kind === "beacon_peak" ? "bottom" : null) ?? best(sides, (s) => zooms.reduce((v, i) => v + cost(all, i, boxesAt(s)(i)), 0) / zooms.length + (s === home ? 0 : s === "top" || s === "bottom" ? 10 : 24));
     citySpots[c.name_de] = side;
     keep(boxesAt(side), zooms);
   }
