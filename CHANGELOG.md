@@ -41,6 +41,17 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.40.1 (2026-12-24) Rohan bricht erst nach dem letzten Leuchtfeuer auf
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Das Heer von Rohan soll erst aufbrechen, wenn das letzte Leuchtfeuer aufleuchtet.
+- **Warum:** Nach den Wegdaten verließen Aragorn, Théoden, Éomer und Merry Edoras bei RdK 0:41, und das Heer zog bei 0:55 los. Die Leuchtfeuer brennen erst ab 1:09.
+- **Änderung:**
+  - `web/js/armies.js`: Alle vier Gruppen warten in Edoras bis RdK 1:13 (`MUSTER`). Danach sammelt sich das Heer in Dunharg und reitet von dort nach Osten. Aragorn geht passend zu den Filmszenen später über die Pfade der Toten und erreicht Pelargir wie bisher um Tag 173. Der Name des Rohan-Heeres steht beim Angriff nicht mehr doppelt da.
+  - `web/js/overlay_fx.js`: Die Kette der Leuchtfeuer dauert höchstens 4,4 Filmminuten. So brennt das letzte Feuer bei jedem Tempo vor dem Aufbruch.
+- **Geprüft:** Bei Tempo 120× brennt das letzte Feuer im Film-Modus bei RdK 1:11, ohne Film-Modus bei 1:13. Edoras, Dunharg, Lamedon und Pelennor in Einzelbildern angesehen. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden.
+- **Offen:** Der Ritt nach Minas Tirith und der Zug nach Pelargir laufen dadurch schneller als vorher. Der Chroniktext bei RdK 1:37 sieht Aragorn schon auf dem Weg nach Pelargir, auf der Karte ist er da noch in Dunharg.
+
 ## v2.40.0 (2026-12-24) Schlachten mit Angriff, Heere bleiben beim Zoomen stehen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

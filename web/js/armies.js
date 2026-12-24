@@ -15,6 +15,8 @@ import { paintParts } from "./map_tokens.js";
 import { cssPxPerDataUnit, dataToLngLat } from "./proj.js";
 import { ringRadius, sizeAt as tokenSize } from "./map_groups.js";
 
+// Tag, an dem das letzte Leuchtfeuer brennt (RdK 1:13, siehe CHAIN_MINUTES in overlay_fx.js). Erst dann bricht Rohan auf.
+const MUSTER = 170.82;
 /**
  * kind: Truppe, ranks/files: längste Kolonne und Reihen nebeneinander, after: so viele Tage steht das Heer noch in der Schlacht.
  * lead: Name der Reisegruppe oder id des Weges, dem das Heer folgt, from/to: in welchen Tagen, heads: so viele Zeichen reiten vorn.
@@ -22,13 +24,13 @@ import { ringRadius, sizeAt as tokenSize } from "./map_groups.js";
  */
 const ARMIES = {
   isengard_to_hornburg: { kind: "isengard", ranks: 24, files: 5, after: 1.15, battle: "hornburg", camp: { at: [3571, 1649], r: [9, 27], turn: -1.05, from: 162.9, to: 163.15 } },
-  rohirrim_to_pelennor: { kind: "rohan", ranks: 18, files: 4, after: 1.2, battle: "pelennor", lead: "theoden_eowyn", from: 169.9, to: 173.72, heads: 3 },
+  rohirrim_to_pelennor: { kind: "rohan", ranks: 18, files: 4, after: 1.2, battle: "pelennor", lead: "theoden_eowyn", from: MUSTER, to: 173.72, heads: 3 },
   riders_of_eomer: { kind: "rohan", ranks: 6, files: 3, after: 0, battle: "hornburg", lead: "eomer", from: 157.3, to: 166.4, heads: 1, name: { de: "Éomers Reiter", en: "Éomer's riders" } },
   host_of_the_west: { kind: "gondor", ranks: 20, files: 5, after: 0.3, battle: "morannon", lead: "Aragorn, Legolas & Gimli", from: 178, to: 185, heads: 4 },
   morgul_host: { kind: "morgul", ranks: 24, files: 5, after: 0, battle: "osgiliath_rammas", lead: "morgul_host", from: 170, to: 174.72, heads: 2, camp: { at: [4107, 1884], r: [10, 45], turn: 0.05, from: 172.2, to: 173, battle: "pelennor" }, name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
   uruk_hai: { kind: "isengard", ranks: 7, files: 3, after: 0, battle: "amon_hen", lead: "uruk_hai", heads: 1, name: { de: "Uruk-hai Isengarts", en: "Uruk-hai of Isengard" } },
   // Auf den Schiffen von Pelargir an ist das Geisterheer nicht zu sehen
-  army_of_the_dead: { kind: "dead", ranks: 16, files: 4, after: 0, battle: "pelargir", lead: "Aragorn, Legolas & Gimli", from: 170.55, to: 173, heads: 1, name: { de: "Heer der Toten", en: "Army of the Dead" } },
+  army_of_the_dead: { kind: "dead", ranks: 16, files: 4, after: 0, battle: "pelargir", lead: "Aragorn, Legolas & Gimli", from: 172.38, to: 172.95, heads: 1, name: { de: "Heer der Toten", en: "Army of the Dead" } },
 };
 /**
  * Angriffe: Eine breite Linie zieht von way[0] nach way[1] und überrennt das Lager des Heeres over. from..to: Angriff,
@@ -43,24 +45,30 @@ const CHARGES = [
 export const STAGED = new Set(CHARGES.map((c) => c.battle));
 /**
  * Ritte der Anführer in den Schlachten. Die Wege aus den Daten erreichen das Feld erst, wenn der Film die Schlacht schon hinter
- * sich hat. warp: [alter Tag, neuer Tag] an Anfang und Ende, dazwischen gleichmäßig. ride ersetzt die Punkte von cut[0] bis cut[1].
+ * sich hat, und verlassen Edoras vor den Leuchtfeuern. warp: Stützpunkte [alter Tag, neuer Tag], dazwischen gleichmäßig. ride ersetzt die Punkte von cut[0] bis cut[1].
  */
-const PELENNOR = { warp: [[169.9, 169.9], [174.66, 173.66]], cut: [174.66, 174.999], ride: [[173.72, 4120, 1849], [174.15, 4129, 1886], [174.74, 4129, 1886]] };
+const TO_DUNHARROW = [[166.5, 166.5], [169.2, MUSTER], [169.6, 171.5]];
+const PELENNOR = { warp: [...TO_DUNHARROW, [169.9, 172.1], [170, 172.2], [174.66, 173.66]], cut: [174.66, 174.999], ride: [[173.72, 4120, 1849], [174.15, 4129, 1886], [174.74, 4129, 1886]] };
 const HARLOND = [[173.2, 173.2], [174.77, 174.44]];
 export const BATTLE_RIDES = {
   theoden_eowyn: PELENNOR,
   Merry: PELENNOR,
   eomer: { ...PELENNOR, more: { cut: [163.85, 164.14], ride: [[163.9, 3606, 1650], [164.08, 3558, 1632]] } },
-  "Aragorn, Legolas & Gimli": { warp: HARLOND, cut: [174.77, 174.999], ride: [[174.48, 4111, 1930], [174.7, 4126, 1888], [174.78, 4126, 1888]] },
+  "Aragorn, Legolas & Gimli": { warp: [...TO_DUNHARROW, [169.9, 172.1], [170.5, 172.36], [173, 172.95], ...HARLOND], cut: [174.77, 174.999], ride: [[174.48, 4111, 1930], [174.7, 4126, 1888], [174.78, 4126, 1888]] },
   corsair_fleet: { warp: HARLOND, cut: [174.77, 176], ride: [[175, 4101, 1911]] },
 };
 /** kfs: [Tag, x, y] nach Tagen sortiert. */
 export function rideToBattle(key, kfs) {
   const plan = BATTLE_RIDES[key];
   if (!plan) return kfs;
-  const [[a, a2], [b, b2]] = plan.warp;
+  const { warp } = plan, last = warp.length - 1;
+  const moved = (d) => {
+    if (d <= warp[0][0] || d > warp[last][0]) return d;
+    const i = warp.findIndex(([old]) => d <= old), [a, a2] = warp[i - 1], [b, b2] = warp[i];
+    return a2 + ((d - a) / (b - a)) * (b2 - a2);
+  };
   const swap = (list, { cut, ride }) => [...list.filter(([d]) => d < cut[0] || d > cut[1]), ...ride];
-  let out = kfs.filter(([d]) => d < plan.cut[0] || d > plan.cut[1]).map(([d, x, y]) => [d > a && d <= b ? a2 + ((d - a) / (b - a)) * (b2 - a2) : d, x, y]).concat(plan.ride);
+  let out = kfs.filter(([d]) => d < plan.cut[0] || d > plan.cut[1]).map(([d, x, y]) => [moved(d), x, y]).concat(plan.ride);
   if (plan.more) out = swap(out, plan.more);
   return out.sort((p, q) => p[0] - q[0]);
 }
@@ -428,7 +436,7 @@ export function drawArmies(map, ctx, ratio, wide, high) {
       place((j * GRID + (noise(seed) - 0.5) * 0.9) * open, i * GRID + (noise(seed + 1) - 0.5) * 1.1, seed, shown(rows, i) * shown(cols, j), false);
     }
     for (const share of [-0.62, 0.62]) place((c.width / 2) * share * open, c.deep * 0.35, 77, 1, true);
-    if (first) names.push([{ ...c, name: c.name || armies.find((a) => a.id === c.of)?.name, tag: c }, first, alpha * in_]);
+    if (first && !names.some(([a]) => a.id === c.of && c.of)) names.push([{ ...c, name: c.name || armies.find((a) => a.id === c.of)?.name, tag: c }, first, alpha * in_]);
   }
 
   units.sort((u, v) => u.y - v.y);

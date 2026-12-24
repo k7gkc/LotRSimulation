@@ -740,10 +740,20 @@ function updateAtmosphereState(minute, day, playing, forcedJump, now) {
   lastWall = now;
 }
 
+/**
+ * Spätestens nach so vielen Filmminuten brennt das letzte Feuer, auch im schnellen Lauf. Danach bricht Rohan auf (MUSTER in armies.js).
+ */
+const CHAIN_MINUTES = 4.4;
+/** Sekunden seit dem ersten Feuer. */
+function chainElapsed(now) {
+  const lit = Number(prepared.bCfg?.film_minute ?? 532), dur = Math.max(0.5, Number(prepared.bCfg?.chain_duration_s || 5.5));
+  return Math.max(0, now - beaconChainStart, (((Number(appState.minute) || 0) - lit) / CHAIN_MINUTES) * dur);
+}
+
 /** Wie weit die Kette gerade gelaufen ist: 0 beim ersten Gipfel, 1 beim letzten, null ohne laufende Kette. */
 export function beaconProgress(now = wallSec()) {
   if (beaconChainStart === null || !prepared) return null;
-  return Math.min(1, Math.max(0, (now - beaconChainStart) / Math.max(0.5, Number(prepared.bCfg?.chain_duration_s || 5.5))));
+  return Math.min(1, Math.max(0, chainElapsed(now) / Math.max(0.5, Number(prepared.bCfg?.chain_duration_s || 5.5))));
 }
 
 function updateBeaconsState(minute, day, isJump, now) {
@@ -776,7 +786,7 @@ function updateBeaconsState(minute, day, isJump, now) {
     return;
   }
 
-  const elapsed = Math.max(0, now - beaconChainStart);
+  const elapsed = chainElapsed(now);
   const step = chainDur / Math.max(1, n - 1);
   let allSettled = true;
   for (let i = 0; i < n; i++) {
@@ -1501,7 +1511,7 @@ function drawBeacons(kZoom, style, now) {
   // Die Botschaft springt als feine Punktspur von Gipfel zu Gipfel
   if (beaconChainStart !== null && peaks.length >= 2) {
     const step = Math.max(0.5, Number(prepared.bCfg.chain_duration_s || 5.5)) / (peaks.length - 1);
-    const elapsed = Math.max(0, now - beaconChainStart);
+    const elapsed = chainElapsed(now);
     const seg = Math.floor(elapsed / step);
     if (seg < peaks.length - 1) {
       const [x0, y0] = projectLngLat(peaks[seg].lngLat), [x1, y1] = projectLngLat(peaks[seg + 1].lngLat);
