@@ -7,7 +7,7 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Grok 4.7 (Grok Build) | 23.12.2026, 14:51 | 23.12.2026, 15:53 | Plan, Probe, Korrektur, Schritt 2 |
-| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 18:36 | Schritte 3 und 4 |
+| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 18:48 | Schritte 3 bis 5, verborgene Tür neu gezeichnet |
 
 ## Plan
 
@@ -21,16 +21,16 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | `rhovanion-furtwache`: Wachhütte mit Ausguck an der Furt, Alter und Wetter | 2 | frei, Alte Furt am Waldweg | ja, Probe |
 | `rhovanion-rhosgobel`: Radagasts Heim, mit Wald und Tieren verwachsen | 2 | Rhosgobel, HdR II,2; Haus frei | ja, Schritt 2 |
 | `rhovanion-passhoehle`: dunkler Spalt im Fels, Geröll, Spuren | 2 | laut bestehendem Eintrag | ja, Schritt 2 |
-| `rhovanion-geheimtuer`: kaum sichtbare Tür in glatter Felswand, schmaler Sims | 3 | Der Hobbit, Kapitel 11 | ja, Schritt 2 |
+| `rhovanion-geheimtuer`: kaum sichtbare Tür in glatter Felswand, schmaler Sims | 3 | Der Hobbit, Kapitel 11 | ja, Schritt 2, neu mit Schritt 5 |
 | `rhovanion-elbenfeuer`: größer, Lichtschein auf Stämmen und Gestalten | 4 | Der Hobbit, Kapitel 8 | ja, Schritt 3 |
 | `rhovanion-elbenboote`: größer, Bug und Heck erkennbar | 3 | Der Herr der Ringe, Buch II, Kapitel 8 | ja, Schritt 3 |
 | `rhovanion-celebrant-seil`: Mallornstämme mit echter Krone | 4 | Der Herr der Ringe, Buch II, Kapitel 6 | ja, Schritt 3 |
 | `rhovanion-spielzeug`: Auslage mit Zwergenarbeit, Käufer | 4 | laut bestehendem Eintrag | ja, Schritt 4 |
 | `rhovanion-schildpfahl`: Trophäen einer alten Schlacht, verwittert | 2 | frei, Schlacht der Fünf Heere | ja, Schritt 4 |
 | `rhovanion-dol-ausfall`: Trupp mit Haltung und Gewicht | 1 | Der Herr der Ringe, Anhang B | ja, Schritt 4 |
-| `rhovanion-netzbuendel`: eingesponnene Gestalt zwischen Fäden | 3 | Der Hobbit, Kapitel 8 | nein |
-| `rhovanion-gartenwall`: überwucherte Mauerreste der Entfrauen | 3 | frei, Braune Lande | nein |
-| `rhovanion-weisse-steine`: Lage darf geändert werden, sonst vom Mallorn verdeckt | 4 | Der Herr der Ringe, Buch II, Kapitel 8 | nein |
+| `rhovanion-netzbuendel`: eingesponnene Gestalt zwischen Fäden | 3 | Der Hobbit, Kapitel 8 | ja, Schritt 5 |
+| `rhovanion-gartenwall`: überwucherte Mauerreste der Entfrauen | 3 | frei, Braune Lande | ja, Schritt 5 |
+| `rhovanion-weisse-steine`: Lage darf geändert werden, sonst vom Mallorn verdeckt | 4 | Der Herr der Ringe, Buch II, Kapitel 8 | ja, Schritt 5 |
 | `rhovanion-gundabad-spur`: Fährten im Schnee, zerbrochener Speer | 4 | frei, Gundabad Der Hobbit 17 | nein |
 | `Old Ford` (`PLACES`): alte Furt mit Resten der Brücke | Ort | Alte Furt, Waldweg | nein |
 | `village_dwarf` in `rhovanion` (`SMALL`): Zwergensiedlung am Berg, mindestens vier Grundrisse | Dorf | Zwerge in Rhovanion | nein |
@@ -73,6 +73,15 @@ Freigabe von Schritt 3 durch den Nutzer am 24.12.2026. Stellen auf der Karte bei
 - **Schilde am Pfahl** (4324, 908): offenes Land unter dem Rabenberg, eine Fichte steht direkt dahinter. Neu: schiefer Pfahl auf einem überwachsenen Steinhaufen, zwei verwitterte Schilde, alter Helm, zerbrochene Speere und eine rostige Klinge. Lage bleibt, `clear: true`.
 - **Ausfall aus Dol Guldur** (4062, 1286): Lichtung nördlich der Festung, nachts fast schwarz. Neu: Orktrupp auf dem Marsch nach Westen, gebückt und schwer, verschiedene Größen, vorn der Anführer mit Banner. Fackeln und Lichtschein am Boden heben die Umrisse vom Wald ab. Lage bleibt, `clear: true`.
 
+### Schritt 5 und Nachbesserung der verborgenen Tür
+
+Freigabe von Schritt 4 durch den Nutzer am 24.12.2026, dazu der Auftrag, die verborgene Tür nachzubessern. Stellen auf der Karte vergrößert angesehen:
+
+- **Verborgene Tür** (4308, 882): helle, fast rechteckige Wand mit glattem Rand neben dem Vorberg des Erebor. Neu: gebrochener Grat in den Gesteinstönen des Berges, mit Rippen, Falten und auslaufendem Fuß; rechts verschwindet er hinter dem Vorberg. Tür nur als Haarfuge über einem schmalen Sims. Lage bleibt, der Platz für die Drossel links bleibt ruhig.
+- **Eingesponnene Beute** (4162, 982): freie Lichtung, das Bündel hängt an einem Ast ohne Baum. Neu: zwei tote Bäume, dazwischen Fäden und eine eingesponnene Gestalt mit Kopf, Schultern und Stiefeln, dahinter ein zweites kleines Bündel. Lage bleibt.
+- **Gartenwall** (4288, 1455): Ein neu geführter Fluss läuft mitten durch die Zeichnung. Lage auf freies Land südlich davon (4279,5, 1462,5). Neu: Mauerreste um ein verwildertes Beet, Torsteine, toter Obstbaum, dürres Gras.
+- **Weiße Steine** (3884, 1410): hinter einem Mallorn und weit weg vom Wasser. Lage an das Ufer des Anduin (3907,5, 1410), direkt unter die Elbenboote. Neu: abgetretene helle Steinplatten bis zum Wasser, weiße Blöcke, Pflock mit Tau.
+
 ## Verlauf
 
 Plan geschrieben, bevor gezeichnet wurde. Danach die drei Probenmotive in `web/js/pakete/feinschliff/motive.js` und `index.js`. Erste Fassungen im Schaukasten: Stollen zu rund, Karren zu klein, Hütte zu kastig. Nachgezogen: kantigere Felswand, größeres Gespann, Anbau an der Hütte. Schaukasten danach 0 Fehler, 0 Hinweise, Sichtbarkeit geprüft. Auf der Karte alle drei bei 10× in Papier, Farbe und Nacht angesehen und angeklickt. Commit: Probe.
@@ -82,6 +91,8 @@ Nach der Freigabe der Probe: Pony umgedreht, Kopf vom Karren weg, Brustgeschirr;
 Schritt 3 (Claude Opus 5.6): Zuerst Flusslauf und Uferlinien aus den Kartendaten gemessen, dann gezeichnet. Gestalten, Bäume und Boote stehen als eigene Bausteine in `web/js/pakete/feinschliff/gestalten.js`, die drei Szenen in `elben.js`. Mehrere Durchgänge im Schaukasten und auf der Karte: Kronen neu aufgebaut, Flammen vergrößert, Seile verstärkt, Mäntel der Leute am Ufer für die Nacht aufgehellt. Neben die Schmieden von Gorgoroth und den Schwarzen Reiter gestellt.
 
 Schritt 4 (Claude Opus 5.6): Alle drei Zeichnungen stehen in `web/js/pakete/feinschliff/thal.js`. Käufer und Kind nutzen die Gestalt aus `gestalten.js`, für die Orks gibt es eine eigene Form mit krummem Rücken, drei Schrittstellungen und wechselnder Bewaffnung. Drei Durchgänge im Schaukasten und auf der Karte. Abweichung vom Plan: Der Drache hängt nicht am Faden, der Käufer hält ihn.
+
+Schritt 5 und verborgene Tür (Claude Opus 5.6): Alle vier Zeichnungen stehen in `web/js/pakete/feinschliff/verborgen.js`, die alte Fassung der Tür ist aus `motive.js` entfernt. Für die Tür Umriss und Lage des Vorbergs auf der Karte abgelesen und den Grat so gelegt, dass er dahinter verschwindet. Drei Durchgänge im Schaukasten und auf der Karte.
 
 ## Entscheidungen
 
@@ -106,6 +117,10 @@ Schritt 4 (Claude Opus 5.6): Alle drei Zeichnungen stehen in `web/js/pakete/fein
 | `clear: true` bei Schilden und Ausfall | Fichten standen direkt an oder vor den Zeichnungen | Szenen verschieben |
 | Ein Rundschild und ein Langschild | Zwei gleiche Rundschilde lasen sich nachts wie die Räder eines Karrens | Zwei Rundschilde |
 | Bude steht frei neben der Mauer, Käufer rund 2 Daten-Pixel | Rechts fließt der Fluss, die Häuser von Thal sind klein | Größere Bude |
+| Türwand als Grat statt als Fläche, löst die Entscheidung aus Schritt 2 ab | Die glatte Wand wirkte bei 10× wie ein Karton neben dem Berg | Nur Farbe und Rand der alten Wand ändern |
+| Gartenwall auf (4279,5, 1462,5) verschoben, etwa 11 Daten-Pixel | Der neu geführte Fluss lief durch die Mauer | Mauer links und rechts des Flusses zeichnen |
+| Weiße Steine auf (3907,5, 1410) verschoben, etwa 24 Daten-Pixel | Der Text nennt den Anleger, die alte Stelle lag im Wald hinter einem Mallorn | Mallorn wegräumen, Steine im Wald lassen |
+| Tote Bäume beim Netzbündel gehören zur Zeichnung | Der Ast der alten Fassung hing in der Luft | Einen Baum der Karte als Halt suchen |
 
 ## Fehlschläge und Korrekturen
 
@@ -128,20 +143,25 @@ Schritt 4 (Claude Opus 5.6): Alle drei Zeichnungen stehen in `web/js/pakete/fein
 - Schindelfugen liefen über den Dachrand, Kleid und Bart waren grell. Behoben.
 - Der Käufer hielt erst ein drittes Segelboot, der Text nennt zwei. Jetzt ein Holzdrache.
 - Erste Klickprobe ohne Ergebnis, weil das HUD ausgeblendet war. Mit HUD wiederholt, alle drei öffnen ihre Karte.
+- Schritt 5: Die eingesponnene Gestalt sah zuerst aus wie eine Mumie, zu groß und zu starr. Kleiner, schief hängend, Knie eingeknickt, ein Arm frei.
+- Weiße Steine waren zuerst gleiche Platten in Reihe wie ein Pflaster. Jetzt unregelmäßige, verschieden große Steine.
+- Der Gartenwall berührte an der ersten neuen Stelle noch den Fluss. Weiter nach Südwesten gerückt.
+- Türfugen und Schlüsselloch waren zu deutlich. Dünner gezeichnet.
+- Breite des Netzbündels im Eintrag war zu knapp angegeben, der Schaukasten wies darauf hin. Berichtigt.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Schritt 4: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
-| `tools/pakete.py pruefen feinschliff` | 6 geänderte Dateien, 0 Probleme |
-| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt. Schritt 4: ebenso 3 Motive, der Ausfall zusätzlich nachts bei 3,6× |
+| Schaukasten: Fehler / Hinweise | Nach Schritt 5: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
+| `tools/pakete.py pruefen feinschliff` | 7 geänderte Dateien, 0 Probleme |
+| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt. Schritt 4: ebenso 3 Motive, der Ausfall zusätzlich nachts bei 3,6×. Schritt 5 und verborgene Tür: ebenso 4 Motive, dazu die Drossel angeklickt und die Steine am Tag der Elbenboote angesehen |
 | Browser-Konsole | Nur „AbortError“ bei schnellen Sprüngen der Kamera; Herkunft nicht untersucht |
-| Nicht geprüft | Safari, iPad; Überblendung der Motive aus Schritt 3 und 4 beim langsamen Hineinzoomen; Schritte 5 und 6 noch nicht gezeichnet |
+| Nicht geprüft | Safari, iPad; Überblendung der Motive aus Schritt 3 bis 5 beim langsamen Hineinzoomen; Schritt 6 noch nicht gezeichnet |
 
 ## Selbstbewertung
 
-Stand nach Schritt 2, von Grok 4.7. Wird nach Schritt 6 für das ganze Paket neu ausgefüllt. Zu Schritt 3 vorab: Am schwächsten sind die Wartenden am Celebrant, nachts bleiben sie blass. Zu Schritt 4 vorab: Am schwächsten ist die Bude, bei 10× sind Käufer und Spielzeug kaum zu unterscheiden, nachts sieht man vor allem Dach und Laterne.
+Stand nach Schritt 2, von Grok 4.7. Wird nach Schritt 6 für das ganze Paket neu ausgefüllt. Zu Schritt 3 vorab: Am schwächsten sind die Wartenden am Celebrant, nachts bleiben sie blass. Zu Schritt 4 vorab: Am schwächsten ist die Bude, bei 10× sind Käufer und Spielzeug kaum zu unterscheiden, nachts sieht man vor allem Dach und Laterne. Zu Schritt 5 vorab: Am schwächsten ist der Gartenwall, bei 10× zerfällt das Mauerwerk in kleine helle Flecken. Bei der verborgenen Tür ist auf Kartengröße der Sims zu sehen, die Tür selbst fast nur nachts.
 
 Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
 
