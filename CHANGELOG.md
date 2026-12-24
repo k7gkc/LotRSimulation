@@ -41,6 +41,16 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.37.1 (2026-12-24) Kleinere Krieger, größere Heere
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Orks und Reiter kleiner zeichnen, dafür mehr davon, damit es nach mehr Einheiten aussieht, vor allem bei 1- bis 2-fachem Zoom.
+- **Änderung:** Die Krieger sind je nach Zoom rund 30 bis 50 Prozent kleiner. Die Kolonnen haben bis zu 24 statt 10 Reihen und bis zu 5 statt 3 Krieger nebeneinander. Die Bannerträger sind etwas größer als ihre Krieger, alle acht Reihen folgt ein weiteres Banner. Weit draußen gibt es eigene kleine Bilder mit dünnerer Feder, damit die Krieger nicht flimmern. Der Name eines Heeres findet mehr freie Plätze neben den Zeichen der Reisenden (`web/js/armies.js`).
+- **Geprüft:** Farbe bei 1,1-fach, 2-fach und 6,5-fach, Papier und Nacht bei 2-fach. Bildrate bei laufendem Tag mit 100 Kriegern im Bild rund 46 Bilder je Sekunde, vorher 44 mit weniger Kriegern. Alle Tests und `tools/pruefen.py` bestanden. Nicht geprüft: iPad.
+- **Offen:** Unter dem Schatten aus Mordor und im Regen bei Helms Klamm sind die Heere weiterhin dunkler. Auf kurzen Wegen, etwa von Isengart zur Hornburg, passen bei kleinem Zoom weniger Reihen auf den Weg.
+
+---
+
 ## v2.37.0 (2026-12-24) Heere auf dem Marsch, neue Zeichen und Höhenzüge
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

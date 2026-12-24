@@ -12,14 +12,16 @@ import { cssPxPerDataUnit, dataToLngLat, lngLatToData } from "./proj.js";
 
 /** kind: Truppe, ranks/files: längste Kolonne und Reihen nebeneinander, after: so viele Tage steht das Heer noch in der Schlacht. */
 const ARMIES = {
-  isengard_to_hornburg: { kind: "isengard", ranks: 9, files: 3, after: 1.1, battle: "hornburg" },
-  rohirrim_to_pelennor: { kind: "rohan", ranks: 9, files: 2, after: 0.6, battle: "pelennor" },
-  host_of_the_west: { kind: "gondor", ranks: 9, files: 3, after: 0.8, battle: "morannon" },
-  morgul_host: { kind: "morgul", ranks: 10, files: 3, after: 0.4, battle: "osgiliath_rammas", name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
-  uruk_hai: { kind: "isengard", ranks: 4, files: 2, after: 0, battle: "amon_hen", name: { de: "Uruk-hai Isengarts", en: "Uruk-hai of Isengard" } },
+  isengard_to_hornburg: { kind: "isengard", ranks: 24, files: 5, after: 1.1, battle: "hornburg" },
+  rohirrim_to_pelennor: { kind: "rohan", ranks: 18, files: 4, after: 0.6, battle: "pelennor" },
+  host_of_the_west: { kind: "gondor", ranks: 20, files: 5, after: 0.8, battle: "morannon" },
+  morgul_host: { kind: "morgul", ranks: 24, files: 5, after: 0.4, battle: "osgiliath_rammas", name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
+  uruk_hai: { kind: "isengard", ranks: 7, files: 3, after: 0, battle: "amon_hen", name: { de: "Uruk-hai Isengarts", en: "Uruk-hai of Isengard" } },
 };
 const COLOR = { isengard: "#54405f", rohan: "#4c7a3a", gondor: "#3d5f8c", morgul: "#4d6b58" };
-const SIZE = [[3.5, 0.46], [5.2, 0.68], [6.5, 0.84], [8.3, 1.05]]; // Zoom, Größe eines Kriegers
+const SIZE = [[3.5, 0.24], [5.2, 0.33], [6.5, 0.48], [8.3, 0.72]]; // Zoom, Größe eines Kriegers
+const BANNER = 1.6; // so viel größer ist der Bannerträger, damit man das Wappen erkennt
+const COMPANY = 8; // nach so vielen Reihen folgt das nächste Banner
 const FADE = 0.3; // Tage zum Ein- und Ausblenden
 
 const SRC_TRAIL = "army-trail-src", SRC_UNITS = "army-units-src";
@@ -144,23 +146,23 @@ for (const step of [0, 1]) {
   IMAGES[`rohan_banner_${step}`] = [...banner("rohan"), ...rider(step).filter((p) => p.d !== "M9.500 15.500L31 -2" && !p.d.startsWith("M33.500"))];
 }
 
-const RATIO = 4, LEFT = 10, TOP = 32, W = 54, H = 68; // Kasten: x von -10 bis 44, y von -32 bis 36
+const RATIO = 4, SMALL = 1.3, SMALL_ZOOM = 6.2, /* weit draußen eigene kleine Bilder, sonst flimmern die Krieger */ LEFT = 10, TOP = 32, W = 54, H = 68; // Kasten: x von -10 bis 44, y von -32 bis 36
 
-function putImage(map, id, ctx) {
+function putImage(map, id, ctx, pixelRatio = RATIO) {
   if (map.hasImage(id)) map.removeImage(id);
-  map.addImage(id, ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height), { pixelRatio: RATIO });
+  map.addImage(id, ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height), { pixelRatio });
 }
 
 function addArmyImages(map, style) {
   for (const [name, parts] of Object.entries(IMAGES)) {
-    for (const side of [1, -1]) {
+    for (const side of [1, -1]) for (const ratio of [RATIO, SMALL]) {
       const canvas = document.createElement("canvas");
-      canvas.width = W * RATIO; canvas.height = H * RATIO;
+      canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio);
       const ctx = canvas.getContext("2d");
       // Fußpunkt (11, 30) in die Mitte unten, links gespiegelt
-      ctx.setTransform(side * RATIO, 0, 0, RATIO, (W / 2 - side * 11) * RATIO, TOP * RATIO);
-      paintParts(ctx, parts, style, { seam: 3.4, ink: 1.3, dim: false });
-      putImage(map, `army_${name}_${side > 0 ? "r" : "l"}`, ctx);
+      ctx.setTransform(side * ratio, 0, 0, ratio, (W / 2 - side * 11) * ratio, TOP * ratio);
+      paintParts(ctx, parts, style, ratio === SMALL ? { seam: 4.6, ink: 0.5, dim: false } : { seam: 3.4, ink: 1.3, dim: false });
+      putImage(map, `army_${name}_${side > 0 ? "r" : "l"}${ratio === SMALL ? "_s" : ""}`, ctx, ratio);
     }
   }
 }
@@ -269,24 +271,24 @@ export function syncArmies(map, day, spots, force = false) {
     const near = spots.map(({ lngLat, r }) => { const [x, y] = lngLatToData(...lngLat); return [(x - front.x) * px, (y - front.y) * px, r]; });
     const gap = Math.max(0, ...near.filter(([x, y, r]) => Math.hypot(x, y) < r + 10).map(([, , r]) => r + 3));
     const riders = a.kind === "rohan", step = (riders ? 30 : 20) * size, tip = s - gap / px;
-    const room = (tip * px) / step, ranks = Math.min(a.ranks, Math.max(a.days || room > 6 ? 3 : 2, Math.floor(a.s[a.s.length - 1] * px * 0.5 / step)));
-    if (tip * px > 14) trails.push({ type: "Feature", properties: { color: COLOR[a.kind], alpha }, geometry: { type: "Polygon", coordinates: [trail(a, tip, 15 * size, px)] } });
+    const room = (tip * px) / step, ranks = Math.min(a.ranks, Math.max(a.days || room > 6 ? 3 : 2, Math.floor(a.s[a.s.length - 1] * px * 0.6 / step)));
+    if (tip * px > 14) trails.push({ type: "Feature", properties: { color: COLOR[a.kind], alpha }, geometry: { type: "Polygon", coordinates: [trail(a, tip, (riders ? 26 : 24) * size, px)] } });
     const stride = Math.floor((s * px) / 6);
     let banner = null, depth = step * 1.2;
     for (let r = 0; r < ranks; r++) {
       // Nach Norden und Süden stehen die Reihen auf der Karte übereinander und brauchen mehr Abstand
       if (r) depth += step * (1 + (riders ? 0.35 : 0.75) * Math.abs(along(a, tip - depth / px, 8 / px).uy));
-      for (let k = 0; k < (r === 0 ? 1 : a.files); k++) {
+      for (let k = 0; k < (r % COMPANY === 0 ? 1 : a.files); k++) {
         const seed = r * 7 + k * 3 + a.id.length, back = (depth + (noise(seed) - 0.5) * 4 * size) / px;
         if (tip - back < 0 && !(r === 0 && s === 0)) continue; // steht noch hinter dem Tor
         const q = along(a, tip - back, 8 / px);
-        const side = ((k - (a.files - 1) / 2) * (r === 0 ? 0 : riders ? 15 : 13) + (noise(seed + 9) - 0.5) * 3) * size / px;
+        const side = ((k - (a.files - 1) / 2) * (r % COMPANY === 0 ? 0 : riders ? 15 : 13) + (noise(seed + 9) - 0.5) * 3) * size / px;
         // Quer zum Weg, in der Senkrechten gestaucht, weil die Karte schräg von oben gezeichnet ist
         const x = q.x - q.uy * side, y = q.y + q.ux * side * 0.8;
-        const kind = r === 0 ? `${a.kind}_banner` : a.kind === "gondor" && r % 5 === 2 ? "knight" : a.kind === "morgul" && r % 6 === 4 && k === 1 ? "troll" : a.kind;
+        const kind = r % COMPANY === 0 ? `${a.kind}_banner` : a.kind === "gondor" && r % 5 === 2 ? "knight" : a.kind === "morgul" && r % 6 === 4 && k === 2 ? "troll" : a.kind;
         units.push({
           type: "Feature",
-          properties: { image: `army_${kind}_${(stride + r + k) % 2}_${q.ux < -0.05 ? "l" : "r"}`, sort: y * px, alpha, battle: a.battle },
+          properties: { image: `army_${kind}_${(stride + r + k) % 2}_${q.ux < -0.05 ? "l" : "r"}`, k: r % COMPANY === 0 ? BANNER : 1, sort: y * px, alpha, battle: a.battle },
           geometry: { type: "Point", coordinates: dataToLngLat(x, y) },
         });
         if (r === 0) banner = { x, y, uy: q.uy };
@@ -295,12 +297,12 @@ export function syncArmies(map, day, spots, force = false) {
     if (banner) {
       const label = `army_name_${a.id}_${appState.lang === "en" ? "en" : "de"}`, half = map.getImage(label).data.width / RATIO / 2;
       // Name über dem Banner, auf steilen Wegen daneben. Es gilt der erste Platz, der keine Reisenden verdeckt
-      const above = [0, -58 * size - 11], right = [half + 24 * size, -34 * size], left = [-half - 24 * size, -34 * size];
+      const tall = BANNER * size, above = [0, -58 * tall - 11], right = [half + 32 * size, -34 * tall], left = [-half - 32 * size, -34 * tall];
       const covered = ([dx, dy]) => near.some(([sx, sy, r]) => Math.abs(sx - (banner.x - front.x) * px - dx) < half + r && Math.abs(sy - (banner.y - front.y) * px - dy) < 10 + r);
-      const choices = Math.abs(banner.uy) > 0.6 ? [right, left, above] : [above, left, right];
+      const low = [left, right].map(([x]) => [x, 12]), choices = Math.abs(banner.uy) > 0.6 ? [right, left, ...low, above] : [above, left, right, ...low];
       const [dx, dy] = choices.find((o) => !covered(o)) ?? choices[0], at = dataToLngLat(banner.x + dx / px, banner.y + dy / px);
       units.push({ type: "Feature", properties: { label, sort: 0, alpha }, geometry: { type: "Point", coordinates: at } });
-      boxes.push({ lngLat: at, box: [-half, -10, half, 10] }, { lngLat: dataToLngLat(banner.x, banner.y), box: [-16 * size, -58 * size, 16 * size, 0] });
+      boxes.push({ lngLat: at, box: [-half, -10, half, 10] }, { lngLat: dataToLngLat(banner.x, banner.y), box: [-16 * tall, -58 * tall, 16 * tall, 0] });
     }
   }
   appState.armyBoxes = boxes; // Ortsnamen weichen aus (overlay_fx.js)
@@ -313,12 +315,12 @@ export function addArmyLayers(map) {
   addArmyImages(map, appState.style);
   for (const id of [SRC_TRAIL, SRC_UNITS]) if (!map.getSource(id)) map.addSource(id, { type: "geojson", data: EMPTY });
   const add = (layer) => { if (!map.getLayer(layer.id)) map.addLayer(layer); };
-  const bySize = (v) => ["interpolate", ["linear"], ["zoom"], ...SIZE.flatMap(([z, k]) => [z, k * v])];
+  const size = ["interpolate", ["linear"], ["zoom"], ...SIZE.flatMap(([z, k]) => [z, ["*", k, ["get", "k"]]])];
   add({ id: "army-trail", type: "fill", source: SRC_TRAIL, paint: { "fill-color": ["get", "color"], "fill-opacity": ["*", 0.42, ["get", "alpha"]] } });
   add({ id: "army-trail-edge", type: "line", source: SRC_TRAIL, layout: { "line-join": "round" }, paint: { "line-color": INK, "line-width": 0.8, "line-opacity": ["*", 0.55, ["get", "alpha"]] } });
   add({
     id: ARMY_UNITS, type: "symbol", source: SRC_UNITS, filter: ["has", "image"],
-    layout: { "icon-image": ["get", "image"], "icon-size": bySize(1), "icon-anchor": "bottom", "icon-offset": [0, 5], "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "sort"] },
+    layout: { "icon-image": ["step", ["zoom"], ["concat", ["get", "image"], "_s"], SMALL_ZOOM, ["get", "image"]], "icon-size": size, "icon-anchor": "bottom", "icon-offset": [0, 5], "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "sort"] },
     paint: { "icon-opacity": ["get", "alpha"], "icon-opacity-transition": { duration: 0 } },
   });
   add({
