@@ -5,9 +5,10 @@
  */
 
 import { bus, appState, EV } from "./bus.js";
-import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
+import { dataToLngLat, karteZoomToMapZoom, lngLatToData, mapZoomToKarteZoom } from "./proj.js";
 import { currentEvent } from "./timeline.js";
-import { filmScene } from "./film_scenes.js";
+import { beaconProgress } from "./overlay_fx.js";
+import { filmScene, filmShot } from "./film_scenes.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
@@ -57,6 +58,7 @@ const SRC_ROUTES_FALLEN = "rf-routes-fallen";
 const SRC_GROUPS = "rf-groups";
 
 // Layer-IDs (unten -> oben)
+const OFF = "-abseits"; // Ebenen für Strecken neben den Wegen
 const LYR_OTHER_FUTURE = "other-future-line";
 const LYR_OTHER_PAST_CASING = "other-past-casing";
 const LYR_OTHER_PAST_CORE = "other-past-core";
@@ -76,9 +78,11 @@ const LYR_ROUTES_SEALS = "routes-seals";
 
 const FELLOWSHIP_LAYER_IDS = [
   LYR_ROUTES_FUTURE,
+  LYR_ROUTES_FUTURE + OFF,
   LYR_ROUTES_PAST_GLOW,
   LYR_ROUTES_PAST_CASING,
   LYR_ROUTES_PAST_CORE,
+  LYR_ROUTES_PAST_CORE + OFF,
   LYR_ROUTES_STATIONS,
   LYR_ROUTES_FALLEN_HALO,
   LYR_ROUTES_FALLEN,
@@ -88,8 +92,10 @@ const FELLOWSHIP_LAYER_IDS = [
 
 const OTHER_LAYER_IDS = [
   LYR_OTHER_FUTURE,
+  LYR_OTHER_FUTURE + OFF,
   LYR_OTHER_PAST_CASING,
   LYR_OTHER_PAST_CORE,
+  LYR_OTHER_PAST_CORE + OFF,
   LYR_OTHER_MARKERS_HALO,
   LYR_OTHER_MARKERS,
 ];
@@ -382,17 +388,6 @@ function samplePolyline(kfs, maxSteps = 12) {
   return out;
 }
 
-function dedupeCoordList(dense) {
-  const coords = [];
-  for (let i = 0; i < dense.length; i++) {
-    const ll = dense[i].ll;
-    if (coords.length === 0 || !sameCoord(coords[coords.length - 1], ll)) {
-      coords.push(ll);
-    }
-  }
-  return coords;
-}
-
 function posAtDay(dense, d) {
   if (!dense || dense.length === 0) return null;
   if (d <= dense[0].d) return dense[0];
@@ -434,6 +429,22 @@ function buildSubCoords(dense, dStart, dEnd, startTip = null, endTip = null) {
     coords.push(endTip.ll);
   }
   return coords;
+}
+
+/**
+ * Teilt eine Strecke [dStart, dEnd] in Stücke auf und neben den Wegen. Wann eine Gruppe abseits der Wege
+ * unterwegs ist (querfeldein oder auf dem Wasser), steht in `abseits` (tools/web_export/wege.py).
+ */
+function pieces(route, dStart, dEnd, properties) {
+  const cuts = [dStart, ...(route.abseits || []).flat().filter((d) => d > dStart && d < dEnd), dEnd];
+  const out = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const [a, b] = [cuts[i], cuts[i + 1]], mid = (a + b) / 2;
+    const off = (route.abseits || []).some(([x, y]) => mid > x && mid < y) ? 1 : 0;
+    const coordinates = buildSubCoords(route._dense, a, b, posAtDay(route._dense, a), posAtDay(route._dense, b));
+    if (coordinates.length >= 2) out.push({ type: "Feature", properties: { ...properties, off }, geometry: { type: "LineString", coordinates } });
+  }
+  return out;
 }
 
 /**
@@ -484,7 +495,6 @@ function prepareWorld(world) {
     return {
       ...tr,
       _dense: dense,
-      _allCoords: dedupeCoordList(dense),
       _startDay: kfs.length ? kfs[0][0] : 0,
       _endDay: kfs.length ? kfs[kfs.length - 1][0] : 0,
       _colorHex: rgbToHex(tr.color, "#c49438"),
@@ -507,7 +517,6 @@ function prepareWorld(world) {
     return {
       ...p,
       _dense: dense,
-      _allCoords: dedupeCoordList(dense),
       _startDay: kfs.length ? kfs[0][0] : 0,
       _endDay: kfs.length ? kfs[kfs.length - 1][0] : 0,
       _preAnchors: preAnchors,
@@ -697,8 +706,15 @@ function ensureLayers(map) {
   ensureSource(map, SRC_GROUPS);
   addTokenImages(map, appState.style);
 
+  /** Eine Linie in zwei Ebenen: auf dem Weg im Muster `on`, abseits im Muster `off` (Striche lassen sich nicht je Linie einstellen). */
+  const addRoute = (layer, on, off) => {
+    for (const [suffix, dash, flag] of [["", on, 0], [OFF, off, 1]]) {
+      addLayerIfMissing(map, { ...layer, id: layer.id + suffix, filter: ["==", ["get", "off"], flag], paint: { ...layer.paint, ...(dash ? { "line-dasharray": dash } : {}) } });
+    }
+  };
+
   // 1. Weitere Wege – Zukunft (hauchzarte, fein punktierte Kartografie-Spur)
-  addLayerIfMissing(map, {
+  addRoute({
     id: LYR_OTHER_FUTURE,
     type: "line",
     source: SRC_OTHER_FUTURE,
@@ -707,14 +723,14 @@ function ensureLayers(map) {
       "line-color": ["get", "color"],
       "line-opacity": pal.otherFutureOpacity,
       "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.45, 5.2, 0.6, 7.5, 0.9, 10.5, 1.1],
-      "line-dasharray": [2.0, 2.8],
     },
-  });
+  }, [2.0, 2.8], [0.4, 3.2]);
 
   // 2. Weitere Wege – Vergangenheit (filigraner Rand + zarter Farbfaden)
   addLayerIfMissing(map, {
     id: LYR_OTHER_PAST_CASING,
     type: "line",
+    filter: ["==", ["get", "off"], 0], // abseits der Wege bleibt nur die gestrichelte Spur
     source: SRC_OTHER_PAST,
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
@@ -724,7 +740,7 @@ function ensureLayers(map) {
     },
   });
 
-  addLayerIfMissing(map, {
+  addRoute({
     id: LYR_OTHER_PAST_CORE,
     type: "line",
     source: SRC_OTHER_PAST,
@@ -733,12 +749,11 @@ function ensureLayers(map) {
       "line-color": ["get", "color"],
       "line-opacity": ["get", "opacity"],
       "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.5, 5.2, 0.65, 7.5, 1.0, 10.5, 1.25],
-      "line-dasharray": [4.5, 2.0],
     },
-  });
+  }, null, [1.6, 2.4]);
 
   // 3. Gefährten – Zukunft (hauchzarte, fein punktierte Kartografie-Spur)
-  addLayerIfMissing(map, {
+  addRoute({
     id: LYR_ROUTES_FUTURE,
     type: "line",
     source: SRC_ROUTES_FUTURE,
@@ -747,9 +762,8 @@ function ensureLayers(map) {
       "line-color": ["get", "color"],
       "line-opacity": ["get", "opacity"],
       "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.5, 5.2, 0.7, 7.5, 1.0, 10.5, 1.3],
-      "line-dasharray": [2.0, 2.8],
     },
-  });
+  }, [2.0, 2.8], [0.4, 3.2]);
 
   // 4. Gefährten – Vergangenheit: weicher Pergament-/Nacht-Halo hebt die Route vom Gebirge ab
   addLayerIfMissing(map, {
@@ -769,6 +783,7 @@ function ensureLayers(map) {
   addLayerIfMissing(map, {
     id: LYR_ROUTES_PAST_CASING,
     type: "line",
+    filter: ["==", ["get", "off"], 0], // abseits der Wege bleibt nur die gestrichelte Spur
     source: SRC_ROUTES_PAST,
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
@@ -779,7 +794,7 @@ function ensureLayers(map) {
   });
 
   // 6. Gefährten – Vergangenheit: leuchtender Edelstein-Farbfaden
-  addLayerIfMissing(map, {
+  addRoute({
     id: LYR_ROUTES_PAST_CORE,
     type: "line",
     source: SRC_ROUTES_PAST,
@@ -789,7 +804,7 @@ function ensureLayers(map) {
       "line-opacity": 0.96,
       "line-width": ["interpolate", ["linear"], ["zoom"], 3.5, 0.65, 5.2, 0.9, 7.5, 1.4, 10.5, 1.75],
     },
-  });
+  }, null, [1.6, 2.4]);
 
   // 7. Dezente Stations-Punkte entlang der Reisewege
   addLayerIfMissing(map, {
@@ -932,6 +947,7 @@ function applyStylePalette(map, styleName) {
   };
 
   setPaint(LYR_OTHER_FUTURE, "line-opacity", pal.otherFutureOpacity);
+  setPaint(LYR_OTHER_FUTURE + OFF, "line-opacity", pal.otherFutureOpacity);
   setPaint(LYR_OTHER_PAST_CASING, "line-color", pal.otherCasing);
   setPaint(LYR_ROUTES_PAST_GLOW, "line-color", pal.pastGlow);
   setPaint(LYR_ROUTES_PAST_GLOW, "line-opacity", pal.pastGlowOpacity);
@@ -996,44 +1012,12 @@ function syncFellowshipSources(map, day, minute, force = false) {
 
     // Zukunft (gesamte bevorstehende Strecke; vor Start etwas dezenter)
     if (day < tr._endDay) {
-      const clampedStart = Math.max(tr._startDay, day);
-      const startTip = day > tr._startDay ? posAtDay(tr._dense, clampedStart) : null;
-      const futCoords =
-        day <= tr._startDay
-          ? tr._allCoords
-          : buildSubCoords(tr._dense, clampedStart, tr._endDay, startTip, null);
-      if (futCoords.length >= 2) {
-        futureFeatures.push({
-          type: "Feature",
-          properties: {
-            trackName: tr.name,
-            color: tr._colorHex,
-            opacity: hasStarted ? pal.futureOpacity : pal.futureInactiveOpacity,
-          },
-          geometry: { type: "LineString", coordinates: futCoords },
-        });
-      }
+      const props = { trackName: tr.name, color: tr._colorHex, opacity: hasStarted ? pal.futureOpacity : pal.futureInactiveOpacity };
+      futureFeatures.push(...pieces(tr, Math.max(tr._startDay, day), tr._endDay, props));
     }
 
     // Vergangenheit (Start bis exakter aktueller Tag)
-    if (hasStarted) {
-      const clampedEnd = Math.min(day, tr._endDay);
-      const endTip = posAtDay(tr._dense, clampedEnd);
-      const pastCoords =
-        day >= tr._endDay
-          ? tr._allCoords
-          : buildSubCoords(tr._dense, tr._startDay, clampedEnd, null, endTip);
-      if (pastCoords.length >= 2) {
-        pastFeatures.push({
-          type: "Feature",
-          properties: {
-            trackName: tr.name,
-            color: tr._colorHex,
-          },
-          geometry: { type: "LineString", coordinates: pastCoords },
-        });
-      }
-    }
+    if (hasStarted) pastFeatures.push(...pieces(tr, tr._startDay, Math.min(day, tr._endDay), { trackName: tr.name, color: tr._colorHex }));
 
     // Gruppen-Siegel für zur Zeit `day` aktive Gruppen sammeln (für Kollisions-Auffächerung)
     if (isActive) {
@@ -1124,89 +1108,18 @@ function syncOtherPathSources(map, day, minute, force = false) {
     const sw = p._switchDay;
     const hasSwitchColor = sw != null && Boolean(p._colorAfterHex);
 
+    // Nach einem Seitenwechsel (die Flotte der Korsaren) hat der Weg eine andere Farbe
+    const colored = (from, to, props) => (hasSwitchColor ? [[from, Math.min(to, sw), p._colorHex], [Math.max(from, sw), to, p._colorAfterHex]] : [[from, to, p._colorHex]])
+      .flatMap(([a, b, color]) => (b > a ? pieces(p, a, b, { id: p.id, color, ...props }) : []));
+
     // Zukunft
-    if (ed < p._endDay) {
-      const clampedStart = Math.max(p._startDay, ed);
-      const startTip = ed > p._startDay ? posAtDay(p._dense, clampedStart) : null;
-      if (hasSwitchColor && clampedStart < sw && p._endDay > sw) {
-        const swTip = posAtDay(p._dense, sw);
-        const futA = buildSubCoords(p._dense, clampedStart, sw, startTip, swTip);
-        const futB = buildSubCoords(p._dense, sw, p._endDay, swTip, null);
-        if (futA.length >= 2) {
-          futureFeatures.push({
-            type: "Feature",
-            properties: { id: p.id, color: p._colorHex },
-            geometry: { type: "LineString", coordinates: futA },
-          });
-        }
-        if (futB.length >= 2) {
-          futureFeatures.push({
-            type: "Feature",
-            properties: { id: p.id, color: p._colorAfterHex },
-            geometry: { type: "LineString", coordinates: futB },
-          });
-        }
-      } else {
-        const futCoords =
-          ed <= p._startDay
-            ? p._allCoords
-            : buildSubCoords(p._dense, clampedStart, p._endDay, startTip, null);
-        if (futCoords.length >= 2) {
-          futureFeatures.push({
-            type: "Feature",
-            properties: {
-              id: p.id,
-              color: hasSwitchColor && clampedStart >= sw ? p._colorAfterHex : p._colorHex,
-            },
-            geometry: { type: "LineString", coordinates: futCoords },
-          });
-        }
-      }
-    }
+    if (ed < p._endDay) futureFeatures.push(...colored(Math.max(p._startDay, ed), p._endDay, {}));
 
     // Vergangenheit
     if (hasStarted) {
       const clampedEnd = Math.min(ed, p._endDay);
       const endTip = posAtDay(p._dense, clampedEnd);
-      const coreOp = isActive ? 0.90 : 0.56;
-      const rimOp = isActive ? 0.80 : 0.44;
-
-      if (hasSwitchColor && p._startDay < sw && clampedEnd > sw) {
-        const swTip = posAtDay(p._dense, sw);
-        const pastA = buildSubCoords(p._dense, p._startDay, sw, null, swTip);
-        const pastB = buildSubCoords(p._dense, sw, clampedEnd, swTip, endTip);
-        if (pastA.length >= 2) {
-          pastFeatures.push({
-            type: "Feature",
-            properties: { id: p.id, color: p._colorHex, opacity: coreOp, casingOpacity: rimOp },
-            geometry: { type: "LineString", coordinates: pastA },
-          });
-        }
-        if (pastB.length >= 2) {
-          pastFeatures.push({
-            type: "Feature",
-            properties: { id: p.id, color: p._colorAfterHex, opacity: coreOp, casingOpacity: rimOp },
-            geometry: { type: "LineString", coordinates: pastB },
-          });
-        }
-      } else {
-        const pastCoords =
-          ed >= p._endDay
-            ? p._allCoords
-            : buildSubCoords(p._dense, p._startDay, clampedEnd, null, endTip);
-        if (pastCoords.length >= 2) {
-          pastFeatures.push({
-            type: "Feature",
-            properties: {
-              id: p.id,
-              color: hasSwitchColor && p._startDay >= sw ? p._colorAfterHex : p._colorHex,
-              opacity: coreOp,
-              casingOpacity: rimOp,
-            },
-            geometry: { type: "LineString", coordinates: pastCoords },
-          });
-        }
-      }
+      pastFeatures.push(...colored(p._startDay, clampedEnd, { opacity: isActive ? 0.9 : 0.56, casingOpacity: isActive ? 0.8 : 0.44 }));
 
       // Aktiver / finaler Charakter-Token
       if (endTip) {
@@ -1297,12 +1210,34 @@ function stopFollowLoop() {
   }
 }
 
-let easedKey = ""; // Gruppe, zu der die Kamera zuletzt gefahren ist
+let easedKey = ""; // Gruppe und Einstellung, zu der die Kamera zuletzt gefahren ist
+let shotZoom = null; // { set, back }: Zoom der laufenden Einstellung und der, zu dem es danach zurückgeht
+
+/** Ziel der Kamera. Im Film-Modus geht es für Leuchtfeuer und Schlachten von der Gruppe weg (filmShot). */
+function cameraTarget() {
+  const day = Number(appState.day) || 0, minute = Number(appState.minute) || 0;
+  const target = resolveFollowTarget(day, minute);
+  if (appState.followTarget !== "film") return { key: followKey(minute), lngLat: target?.lngLat };
+  const shot = filmShot(day, minute, target?.lngLat ? lngLatToData(...target.lngLat) : null);
+  if (!shot) return { key: followKey(minute), lngLat: target?.lngLat };
+  return { key: shot.id, shot, lngLat: dataToLngLat(...(shot.center || beaconView(shot.peaks))) };
+}
+
+/** Mitte über den Leuchtfeuern: Die Kamera läuft mit der Kette von Gipfel zu Gipfel, vorher steht sie am ersten. */
+function beaconView(peaks) {
+  const u = beaconProgress(), minute = Number(appState.minute) || 0, lit = Number(appState.world?.atmosphere?.beacons?.film_minute) || 0;
+  if (u === null) return minute < lit ? peaks[0] : peaks[Math.floor(peaks.length / 2)];
+  const f = u * (peaks.length - 1), i = Math.min(peaks.length - 2, Math.floor(f)), [a, b] = [peaks[i], peaks[i + 1]];
+  return [a[0] + (b[0] - a[0]) * (f - i), a[1] + (b[1] - a[1]) * (f - i)];
+}
+
+/** Zoom der Einstellung: nah an die Leuchtfeuer heran, bei einer Schlacht heraus, bis das ganze Feld im Bild ist. */
+const shotLevel = (shot, k) => (shot.peaks ? 6.8 : Math.min(4.6, Math.max(2.4, k * 0.62)));
 
 function easeToFollowTarget() {
   if (!boundMap || !appState.followActive) return;
-  const target = resolveFollowTarget(Number(appState.day) || 0, Number(appState.minute) || 0);
-  if (!target?.lngLat) return;
+  const target = cameraTarget();
+  if (!target.lngLat) return;
 
   const container = boundMap.getContainer?.();
   const viewW = container?.clientWidth || 1126;
@@ -1311,8 +1246,15 @@ function easeToFollowTarget() {
   const thresholdZ = karteZoomToMapZoom(film ? 2.4 : 1.65, viewW);
   const autoZ = karteZoomToMapZoom(film ? 3.0 : 2.0, viewW);
   const duration = film ? 1300 : 650;
-  easedKey = followKey(Number(appState.minute) || 0);
-  const nextZ = curZ < thresholdZ ? autoZ : curZ;
+  easedKey = target.key;
+  // Wer während der Einstellung selbst zoomt, behält seinen Zoom
+  const back = shotZoom && Math.abs(curZ - shotZoom.set) < 0.12 ? shotZoom.back : curZ;
+  let nextZ = back < thresholdZ ? autoZ : back;
+  shotZoom = null;
+  if (target.shot) {
+    shotZoom = { back: nextZ, set: karteZoomToMapZoom(shotLevel(target.shot, mapZoomToKarteZoom(nextZ, viewW)), viewW) };
+    nextZ = shotZoom.set;
+  }
 
   stopFollowLoop();
   isEaseActive = true;
@@ -1348,8 +1290,9 @@ function followTick(ts) {
     isEaseActive = false;
   }
 
-  // Film-Modus: neue Gruppe im Bild, mit einer weichen Fahrt hinüber
-  if (appState.followTarget === "film" && followKey(Number(appState.minute) || 0) !== easedKey) {
+  // Film-Modus: neue Gruppe, Leuchtfeuer oder Schlacht im Bild, mit einer weichen Fahrt hinüber
+  const target = cameraTarget();
+  if (appState.followTarget === "film" && target.key !== easedKey) {
     easeToFollowTarget();
     return;
   }
@@ -1360,8 +1303,7 @@ function followTick(ts) {
     return;
   }
 
-  const target = resolveFollowTarget(Number(appState.day) || 0, Number(appState.minute) || 0);
-  if (!target?.lngLat) {
+  if (!target.lngLat) {
     if (appState.playing) followRafId = requestAnimationFrame(followTick);
     return;
   }

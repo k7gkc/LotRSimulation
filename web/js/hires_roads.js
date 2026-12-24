@@ -1,82 +1,34 @@
 /**
- * Wege (hires_roads.js): macht aus den geraden Linien des Exports gewundene Straßen und Pfade und zeichnet
- * sie im Nahzoom als Vektor: ausgefahrenes Bett mit ungleichem Rand, zwei Wagenspuren, Pflaster in den
+ * Wege (hires_roads.js): zeichnet Straßen und Pfade
+ * im Nahzoom als Vektor: ausgefahrenes Bett mit ungleichem Rand, zwei Wagenspuren, Pflaster in den
  * alten Reichen, Grasnarbe, Steine und Meilensteine. Fußpfade sind schmale, unterbrochene Trittspuren.
- * Die Übersicht zeigt dieselben Windungen als dünne Linien (map_styles.js, Ebenen "roads-*").
+ * Die Übersicht zeigt dieselben Linien dünn (map_styles.js, Ebenen "roads-*"). Der Verlauf steht in assets/karte_stil/wege.json.
  */
 
-import { dataToLngLat, lngLatToData } from "./proj.js";
-import { blob, chaikin, fx, hashXY, mulberry32, ribbon, TONE as T } from "./hires_art.js";
+import { lngLatToData } from "./proj.js";
+import { blob, fx, hashXY, mulberry32, ribbon, TONE as T } from "./hires_art.js";
 
-const STEP = 1.4;      // Abstand der Stützpunkte (Daten-Pixel)
 const CHUNK = 26;      // so viele Stützpunkte hat ein Zeichenstück
 const ROAD_SORT = 6000; // über Feldern (0 bis 5632), unter Brücken (7000) und allem Aufrechten (ab 20000)
-/** wind: Ausschlag der Windungen, w: Breite des Betts, beides in Daten-Pixeln. */
+/** w: Breite des Betts in Daten-Pixeln. */
 const KINDS = {
-  haupt: { wind: 1.9, w: 1.3 },
-  neben: { wind: 2.3, w: 0.86 },
-  path: { wind: 2.6, w: 0.4 },
-  fort_wall: { wind: 0, w: 0.9 },
+  haupt: { w: 1.3 },
+  neben: { w: 0.86 },
+  path: { w: 0.4 },
+  fort_wall: { w: 0.9 },
 };
-/** Umwege um Orte, durch die der Export eine Straße legt: [x, y, Reichweite, Versatz x, Versatz y]. */
-const DETOURS = [[4160, 1778, 24, 11, 0]]; // Henneth Annûn liegt versteckt neben der Straße
+/** Ab hier (x in Daten-Pixeln) steigt der Weg von Minas Morgul als Treppe zum Pass. */
+const STAIRS_FROM = 4219, VALE_SOIL = fx({ soft: true, a: 0.42 });
 const A = Object.fromEntries([0.16, 0.3, 0.45, 0.6, 0.8].map((a) => [a, fx({ a })]));
 
 /** Gepflasterte Straßen gibt es nur dort, wo Arnor und Gondor gebaut haben. */
 const PAVED = /Oststraße|Grünweg|Weststraße|Ithilien|Harad-Straße|Küstenstraße/;
 const DARK = /Mordor|Morgul|Saurons|Morgai/;
 
-/** Glattes Rauschen entlang der Strecke, -1 bis 1. */
-function waves(seed) {
-  const rng = mulberry32(seed), parts = [[46, 1], [21, 0.55], [9.5, 0.22]].map(([len, k]) => [len * (0.85 + rng() * 0.3), k, rng() * 7]);
-  return (s) => parts.reduce((sum, [len, k, ph]) => sum + Math.sin((s / len) * Math.PI * 2 + ph + 0.7 * Math.sin(s / (len * 1.7) + ph)) * k, 0) / 1.3;
-}
-
-/** Gleichmäßig verteilte Punkte auf einer geglätteten Linie: [x, y, Strecke]. */
-function resample(pts) {
-  const c = chaikin(pts, 2, false), out = [[...c[0], 0]];
-  let s = 0, next = STEP;
-  for (let i = 1; i < c.length; i++) {
-    const [ax, ay] = c[i - 1], [bx, by] = c[i], l = Math.hypot(bx - ax, by - ay);
-    while (l > 0 && next <= s + l) { const f = (next - s) / l; out.push([ax + (bx - ax) * f, ay + (by - ay) * f, next]); next += STEP; }
-    s += l;
-  }
-  out.push([...c[c.length - 1], s]);
-  return out;
-}
-
-/** Endet ein Weg an einem Ort, der ans Ufer gerückt ist, geht das letzte Stück mit. */
-function follow(pts, moved) {
-  const out = pts.map((q) => q.slice());
-  for (const tip of [0, pts.length - 1]) {
-    const m = moved.find(({ x, y }) => Math.hypot(pts[tip][0] - x, pts[tip][1] - y) < 14);
-    if (!m) continue;
-    pts.forEach(([x, y], i) => { const k = Math.max(0, 1 - Math.hypot(x - pts[tip][0], y - pts[tip][1]) / 30); out[i][0] += m.dx * k; out[i][1] += m.dy * k; });
-  }
-  return out;
-}
-
-/** Legt Windungen in die Wege. An Anfang und Ende, an Kreuzungen und Brücken bleiben sie auf ihrer Linie. */
-export function windRoads(features, bridges, moved = []) {
-  const lines = features.filter((f) => f.geometry.type === "LineString").map((f) => ({ f, pts: resample(follow(f.geometry.coordinates.map((c) => lngLatToData(...c)), moved)) }));
-  const ends = lines.flatMap(({ pts }) => [pts[0], pts[pts.length - 1]]);
-  const fixed = bridges.map((o) => [o.x, o.y]).concat(ends.map(([x, y]) => [x, y]));
-  return lines.map(({ f, pts }, n) => {
-    const kind = KINDS[f.properties.kind], wind = kind?.wind ?? 0, off = waves(n * 7919 + 17);
-    const total = pts[pts.length - 1][2];
-    const bent = pts.map(([x, y, s], i) => {
-      if (!wind) return [x, y, s];
-      const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(bx - ax, by - ay) || 1;
-      let calm = Math.min(1, s / 14, (total - s) / 14);
-      for (const [px, py] of fixed) calm = Math.min(calm, Math.max(0, (Math.hypot(px - x, py - y) - 5) / 12));
-      const d = off(s) * wind * calm;
-      const p = [x - ((by - ay) / l) * d, y + ((bx - ax) / l) * d, s];
-      for (const [cx, cy, reach, dx, dy] of DETOURS) { const k = Math.exp(-(((x - cx) / reach) ** 2) - ((y - cy) / reach) ** 2); p[0] += dx * k; p[1] += dy * k; }
-      return p;
-    });
-    return { n, props: f.properties, kind, pts: bent, feature: { ...f, geometry: { type: "LineString", coordinates: bent.map(([x, y]) => dataToLngLat(x, y)) } } };
-  });
-}
+/** Wege aus roads.geojson. Ihre Windungen stehen dort schon fest (tools/web_export/wege.py), hier wird nichts mehr verbogen. */
+export const readRoads = (features) => features.map((f) => ({
+  n: f.properties.wind, props: f.properties, kind: KINDS[f.properties.kind], pts: f.geometry.coordinates.map((c) => lngLatToData(...c)),
+}));
 
 /** Zeichenstücke für hires_worker.js. Über offenem Wasser (Bodenkarte ground, 1) wird kein Weg gezeichnet. */
 export function roadObjects(ways, ground) {
@@ -114,8 +66,10 @@ function buildRoad(o, out) {
   const side = (a, b, d, w, w1 = w) => ribbon(Array.from({ length: b - a + 1 }, (_, k) => at(a + k, d * rough(a + k, d < 0 ? 1 : 2))), w, w1);
   /** Unterbrochener Strich: [Anfang, Ende] in Stützpunkten. */
   const dashes = (min, max, gap, visit) => { for (let i = from; i < to;) { const e = Math.min(to, i + min + Math.floor(rng() * (max - min + 1))); if (e > i) visit(i, e); i = e + Math.floor(rng() * (gap + 1)); } };
-  const half = kind.w / 2, soil = dark ? T.ASH : T.EARTH;
+  const vale = /^Morgul/.test(props.name); // der fahle Weg durchs Morgultal, hinter der Stadt als Treppe
+  const half = vale ? 0.62 : kind.w / 2, soil = dark ? T.ASH : T.EARTH;
 
+  if (vale) for (let i = from; i < to; i += 5) if (pts[i][0] > 4186) out.raw((ROAD_SORT - 1) * 1024, T.MORD_M, [blob(pts[i][0], pts[i][1] + 2.5, 11, 6.5, 18, rng, 0.12)], VALE_SOIL); // toter Boden im Tal
   if (props.kind === "fort_wall") { // Mauer der Rammas: Schatten, Krone, Zinnen
     add(0, T.SHADOW, band(from, to, half * 1.5).map(([x, y]) => [x + 0.3, y + 0.4]), 0.6);
     add(1, T.INK, band(from, to, half));
@@ -126,14 +80,18 @@ function buildRoad(o, out) {
   }
   if (props.kind === "path") { // Trittspur: mal deutlich, mal vom Gras überwachsen
     add(0, soil, band(from, to, half * 1.5), 0.3);
-    dashes(4, 9, 1, (a, b) => add(1, dark ? T.MORD_D : T.EARTH, side(a, b, 0.02, 0.34, 0.2), 0.8));
+    dashes(4, 9, 1, (a, b) => add(1, dark ? T.ASH : T.EARTH, side(a, b, 0.02, 0.34, 0.2), 0.8));
     dashes(2, 6, 4, (a, b) => add(2, T.INK, side(a, b, half * (rng() < 0.5 ? -1 : 1), 0.07, 0.03), 0.45));
   } else {
     const main = props.kind === "haupt";
     add(0, soil, band(from, to, half * 1.75), 0.16);
     add(1, soil, band(from, to, half * 1.35), 0.3);
     add(2, dark ? T.ASH : T.EARTH, band(from, to, half));
-    add(3, dark ? T.MORD_M : T.SAND, band(from, to, half * 0.8), main ? 0.8 : 0.6);
+    add(3, vale ? T.STONE : dark ? T.MORD_M : T.SAND, band(from, to, half * 0.8), main || vale ? 0.8 : 0.6);
+    if (vale) for (let i = from; i < to; i++) if (pts[i][0] > STAIRS_FROM) for (const k of [0, 0.5]) { // Stufen
+      const p = (d) => { const [ax, ay] = at(i, d), [bx, by] = at(i + 1, d); return [ax + (bx - ax) * k, ay + (by - ay) * k]; };
+      add(6, T.INK, ribbon([p(-half), p(half)], 0.14, 0.14), 0.8);
+    }
     for (const d of [-half, half]) dashes(5, 12, main ? 1 : 3, (a, b) => add(5, T.INK, side(a, b, d, 0.12, 0.05), 0.6)); // Rand, Feder setzt ab
     if (paved) { // Reste des alten Pflasters
       for (let i = from; i < to; i++) {

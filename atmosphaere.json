@@ -2,7 +2,7 @@
   "version": 1,
   "map_size": [8192, 5632],
   "beacons": {
-    "film_minute": 503.0,
+    "film_minute": 532.0,
     "chain_duration_s": 5.5,
     "flare_duration_s": 0.9,
     "end_date": "3019-03-15",

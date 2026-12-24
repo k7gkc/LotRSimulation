@@ -2,8 +2,10 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { MAT, domeRing, line, oval, rect, rubble, shape, soil, tufts } from "../../hires_kit.js";
+import { span } from "../../hires_hamlet.js";
 import { pileVillage } from "./doerfer.js";
 import { blueStaves, corsairYard, freeFields, morgulFlowers, oldHelm, spiderLarder, starPool, trackers, variagCamp, wineRafts } from "./funde.js";
+import { battlePlain, relic, saltRakers, siegeWreck } from "./ebene.js";
 import { armyOfTheWest, blackTomb, eastDwarfHall, forges, grainQuay, milestone, orcColumn, trickle, wagonFort, wildOliphaunts } from "./szenen.js";
 import { aurochs, camel, dust, orc, ox, placed, prints, ruts, southron, thrall, tube, turned } from "./wesen.js";
 
@@ -383,7 +385,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 3", draw: castOffGear,
   },
   {
-    id: "mordor-schlackenhuegel", x: 4266, y: 1675, stage: 1, scale: 0.88, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
+    id: "mordor-schlackenhuegel", x: 4242, y: 1687, stage: 1, scale: 0.78, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
     name_de: "Heer des Westens auf den Schlackenhügeln", name_en: "Host of the West on the slag-hills",
     text_de: "Knapp sechstausend stehen auf zwei Hügeln aus Schlacke und Schutt, ringsum ein Vielfaches an Feinden. Sie können hier nicht siegen. Sie sollen das Auge festhalten, solange zwei Hobbits den Berg hinaufsteigen.",
     text_en: "Fewer than six thousand stand on two hills of slag and rubble, with many times their number around them. They cannot win here. They are to hold the Eye's gaze while two hobbits climb the Mountain.",
@@ -509,6 +511,27 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2. Das Spiegelbild im Wasser ist frei ergänzt", draw: starPool,
   },
   {
+    id: "mordor-schlachtfeld", x: 4324, y: 1644, stage: 1, scale: 1, up: 17, down: 7, half: 27.5, clear: true, on: "any",
+    name_de: "Das Feld von Dagorlad", name_en: "The field of Dagorlad",
+    text_de: "Auf der Ebene vor dem Schwarzen Tor schlug das Letzte Bündnis Saurons Heer. Dreitausend Jahre später wächst hier noch immer kaum ein Halm. Rostige Speere stecken im Boden.",
+    text_en: "On the plain before the Black Gate the Last Alliance broke Sauron’s host. Three thousand years later hardly a blade of grass grows here. Rusted spears still stand in the ground.",
+    canon: "buch", source: "Der Herr der Ringe, Buch II, Kapitel 2; Speere und Banner frei ergänzt", draw: battlePlain,
+  },
+  {
+    id: "mordor-belagerungsturm", x: 4452, y: 1612, stage: 2, scale: 0.92, up: 17, down: 5, half: 17, clear: true, on: "any",
+    name_de: "Gestürzter Belagerungsturm", name_en: "Fallen siege tower",
+    text_de: "Auch die Wagenfahrer und die Balchoth zogen über diese Ebene gegen Gondor. Von ihren Zügen blieb zerbrochenes Gerät. Holz fault hier langsam, denn der Boden lässt kein Leben zu.",
+    text_en: "The Wainriders and the Balchoth also crossed this plain against Gondor. Broken engines remain from their campaigns. Wood rots slowly here, for the soil allows no life.",
+    canon: "frei", source: "Frei ergänzt, angelehnt an Anhang A des Herrn der Ringe", draw: siegeWreck,
+  },
+  {
+    id: "mordor-salzufer", x: 4634, y: 2093, stage: 2, scale: 0.95, up: 9, down: 6.5, half: 23, clear: true, on: "any",
+    name_de: "Salzufer am Núrnen-Meer", name_en: "Salt shore of Lake Núrnen",
+    text_de: "Das Wasser des Núrnen-Meers ist dunkel und bitter, kein Fluss führt hinaus. An den Ufern bleibt Salz zurück. Knechte schaben es für Saurons Heere zusammen.",
+    text_en: "The water of Lake Núrnen is dark and bitter, and no river leaves it. Salt is left along the shore. Slaves scrape it together for Sauron’s armies.",
+    canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 2; Salzarbeit frei ergänzt", draw: saltRakers,
+  },
+  {
     id: "mordor-helm-buendnis", x: 4312, y: 1664, stage: 4, scale: 0.8, up: 9, down: 2.5, half: 7, clear: true,
     name_de: "Helm aus dem Letzten Bündnis", name_en: "Helm of the Last Alliance",
     text_de: "Vor dreitausend Jahren kämpften hier Elben und Menschen Seite an Seite gegen Sauron. Die Sümpfe haben sich seither über die Gräber geschoben. Dieser Helm blieb trocken, und ein Vogel hat ihn bezogen.",
@@ -524,7 +547,20 @@ export const DETAILS = [
   },
 ];
 
+/** Ödnis vor dem Schwarzen Tor: Asche und Schlacke statt Gras, die Flecken laufen ineinander. */
+const WASTE_FX = fx({ soft: true, a: 0.6 });
+function waste(p) {
+  const wide = span(p, 34, 44), high = span(p, 13, 18);
+  p.add(0, [T.EARTH, T.ROCK_D, T.ROCK_D][Math.floor(p.rng() * 3)], chaikin(blob(0, 0, wide, high, 14, p.rng, 0.2), 2), WASTE_FX);
+  for (let i = 0; i < 3; i++) {
+    const x = span(p, -14, 14), y = span(p, -5, 5), r = span(p, 0.3, 0.7);
+    p.add(2, T.TOWER_D, blob(x, y, r * 1.7, r * 0.6, 7, p.rng, 0.3));
+  }
+}
+
 export const SCATTER = [
+  { id: "mordor-dagorlad", stage: 2, every: 24, scale: 0.8, up: 5.6, half: 3.4, shapes: [[4384, 1630, 120, 52]], variants: 10, draw: relic },
+  { id: "mordor-oednis", stage: 1, every: 36, scale: 1, up: 13, down: 13, half: 3, under: true, flat: true, shapes: [[4205, 1693, 130, 52]], variants: 8, draw: waste },
   { id: "mordor-dornen", stage: 3, every: 13, scale: 0.9, up: 3.8, half: 3.8, shapes: [[4268, 1830, 34, 62], [4290, 1905, 44, 34]], variants: 9, draw: thorns },
   { id: "mordor-knochen", stage: 2, every: 46, scale: 0.85, up: 3.6, half: 4, variants: 6, shapes: [[4420, 1790, 180, 80], [4600, 2900, 420, 300]], draw: bones },
 ];

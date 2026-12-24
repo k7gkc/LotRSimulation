@@ -54,6 +54,96 @@ void main() {
   o_col = min(vec4(v_col.rgb * wash, v_col.a), v_col.aaaa) * foot * min(pen, 1.0);
 }`;
 
+/** Legt das fertige Bild der Ebene als Ganzes durchscheinend auf die Karte. */
+const FADE_VS = `#version 300 es
+out vec2 v_uv;
+void main() {
+  v_uv = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0;
+  gl_Position = vec4(v_uv * 2.0 - 1.0, 0.0, 1.0);
+}`;
+const FADE_FS = `#version 300 es
+precision mediump float;
+in vec2 v_uv;
+uniform sampler2D u_image;
+uniform float u_fade;
+out vec4 o_col;
+void main() { o_col = texture(u_image, v_uv) * u_fade; }`;
+
+function program(gl, vs, fs) {
+  const prog = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(prog, s);
+  }
+  gl.linkProgram(prog);
+  return prog;
+}
+
+/**
+ * Zwischenbild für das Überblenden von den Übersichts-Bildern zur Zeichnung. Würde jede Fläche einzeln
+ * durchscheinen, sähe man die hinteren Berge durch die vorderen. begin() lenkt das Zeichnen um, end() legt
+ * das Ergebnis auf die Karte, drop() gibt den Speicher frei.
+ */
+function crossFade(gl) {
+  const prog = program(gl, FADE_VS, FADE_FS), empty = gl.createVertexArray();
+  const u = { image: gl.getUniformLocation(prog, "u_image"), fade: gl.getUniformLocation(prog, "u_fade") };
+  let buf = null, target = null;
+  const drop = () => {
+    if (!buf) return;
+    gl.deleteFramebuffer(buf.draw); gl.deleteFramebuffer(buf.read);
+    gl.deleteRenderbuffer(buf.rb); gl.deleteTexture(buf.tex);
+    buf = null;
+  };
+  const make = (w, h) => {
+    const b = { w, h, draw: gl.createFramebuffer(), read: gl.createFramebuffer(), rb: gl.createRenderbuffer(), tex: gl.createTexture() };
+    gl.bindRenderbuffer(gl.RENDERBUFFER, b.rb);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.RGBA8, w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b.draw);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, b.rb);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, b.tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b.read);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b.tex, 0);
+    return b;
+  };
+  return {
+    drop,
+    begin() {
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+      target = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+      if (buf && (buf.w !== w || buf.h !== h)) drop();
+      buf ??= make(w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, buf.draw);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.colorMask(true, true, true, true);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    },
+    end(fade) {
+      const { w, h } = buf;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, buf.draw);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, buf.read);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.useProgram(prog);
+      gl.bindVertexArray(empty);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, buf.tex);
+      gl.uniform1i(u.image, 0);
+      gl.uniform1f(u.fade, fade);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
+    },
+    remove() { drop(); gl.deleteProgram(prog); gl.deleteVertexArray(empty); },
+  };
+}
+
 function parseColor(css) {
   if (css[0] === "#") return [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16) / 255).concat(1);
   const [r, g, b, a = 1] = css.match(/[\d.]+/g).map(Number);
@@ -111,7 +201,6 @@ export function initHiresLayer(map) {
   let requested = null; // { box, zoom } der letzten Anfrage
   let mesh = null;      // { id, box, verts, index } vom Hintergrund-Prozess
   let placesUrl = null;
-  let roadsUrl = null;
   let waterUrls = {};
   let dayEdges = [];
   const stampSets = {};  // Stil -> { url, images }, Bilder für die Übersicht
@@ -157,17 +246,8 @@ export function initHiresLayer(map) {
     type: "custom",
     renderingMode: "2d",
     onAdd(_map, gl) {
-      const compile = (type, src) => {
-        const s = gl.createShader(type);
-        gl.shaderSource(s, src);
-        gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-        return s;
-      };
-      this.prog = gl.createProgram();
-      gl.attachShader(this.prog, compile(gl.VERTEX_SHADER, VS));
-      gl.attachShader(this.prog, compile(gl.FRAGMENT_SHADER, FS));
-      gl.linkProgram(this.prog);
+      this.prog = program(gl, VS, FS);
+      this.fade = crossFade(gl);
       this.u = Object.fromEntries(["u_view", "u_pal", "u_alpha", "u_origin"].map((k) => [k, gl.getUniformLocation(this.prog, k)]));
       this.vao = gl.createVertexArray();
       this.vbo = gl.createBuffer();
@@ -186,6 +266,7 @@ export function initHiresLayer(map) {
       this.palette = null;
     },
     onRemove(_map, gl) {
+      this.fade.remove();
       gl.deleteTexture(this.palette);
       gl.deleteBuffer(this.vbo);
       gl.deleteBuffer(this.ibo);
@@ -195,6 +276,8 @@ export function initHiresLayer(map) {
     render(gl) {
       const zoom = map.getZoom();
       if (!mesh || zoom <= HIRES_MIN_ZOOM || appState.layers?.symbols === false) return;
+      const alpha = ramp(zoom, HIRES_MIN_ZOOM, HIRES_FULL_ZOOM);
+      if (alpha < 1) this.fade.begin(); else this.fade.drop();
       gl.useProgram(this.prog);
       gl.bindVertexArray(this.vao);
       if (this.uploaded !== mesh) {
@@ -203,7 +286,7 @@ export function initHiresLayer(map) {
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
         this.uploaded = mesh;
       }
-      const c = map.getContainer();
+      const c = map.getCanvas(); // nicht der Rahmen: map.project() rechnet mit der Größe der Leinwand
       const w = c.clientWidth, h = c.clientHeight;
       const s = cssPxPerDataUnit(zoom);
       const o = map.project(dataToLngLat(mesh.box[0], mesh.box[1]));
@@ -213,9 +296,8 @@ export function initHiresLayer(map) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.palette);
       gl.uniform1i(this.u.u_pal, 0);
-      const alpha = ramp(zoom, HIRES_MIN_ZOOM, HIRES_FULL_ZOOM);
       const k = mapZoomToKarteZoom(zoom, w);
-      gl.uniform1fv(this.u.u_alpha, [alpha, alpha * ramp(zoom, ...MORE_ZOOM), alpha * ramp(zoom, ...LATE_ZOOM), ...STAGE_ZOOM.map((t) => ramp(k, t, t * STAGE_FADE))]);
+      gl.uniform1fv(this.u.u_alpha, [1, ramp(zoom, ...MORE_ZOOM), ramp(zoom, ...LATE_ZOOM), ...STAGE_ZOOM.map((t) => ramp(k, t, t * STAGE_FADE))]);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.STENCIL_TEST);
       gl.disable(gl.CULL_FACE);
@@ -223,6 +305,7 @@ export function initHiresLayer(map) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.drawElements(gl.TRIANGLES, mesh.index.length, gl.UNSIGNED_INT, 0);
       gl.bindVertexArray(null);
+      if (alpha < 1) this.fade.end(alpha);
     },
   };
 
@@ -244,7 +327,6 @@ export function initHiresLayer(map) {
     if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
     map.addLayer(layer, map.getLayer(BEFORE_ID) ? BEFORE_ID : undefined);
     if (placesUrl) map.getSource("hires-landmarks")?.setData(placesUrl);
-    if (roadsUrl) map.getSource("roads")?.setData(roadsUrl);
     joinWater();
   }
 
@@ -257,9 +339,6 @@ export function initHiresLayer(map) {
       stats.placeExtents = data.extents;
       stats.placeFrames = data.frames;
       map.getSource("hires-landmarks")?.setData(placesUrl);
-    } else if (data.type === "roads") {
-      roadsUrl = data.url;
-      map.getSource("roads")?.setData(roadsUrl);
     } else if (data.type === "labels") {
       stats.labelSpots = data;
       map.triggerRepaint();

@@ -7,6 +7,6 @@
     { "name": "Nurn", "shapes": [[4520, 2010, 230, 100]], "rock": "#755a4c", "leaf": "#77703c", "grass": "#a6945c" },
     { "name": "Khand", "shapes": [[4950, 2250, 260, 230]], "rock": "#aa8052", "leaf": "#9a8c40", "grass": "#c8a962", "ground": "#c9a96a" },
     { "name": "Rhun", "shapes": [[4860, 1310, 260, 230]], "rock": "#a18574", "leaf": "#97963a", "grass": "#bdb858", "ground": "#c9ae55" },
-    { "name": "Orocarni", "shapes": [[5700, 1500, 480, 700]], "rock": "#aa6349", "leaf": "#7f8a3e", "grass": "#c4a75e", "ground": "#c1a56a" }
+    { "name": "Orocarni", "shapes": [[5700, 1500, 480, 700], [5850, 1040, 330, 260], [6200, 1300, 300, 230], [6420, 1580, 250, 260], [6500, 1960, 240, 330], [6430, 2300, 260, 240]], "rock": "#aa6349", "leaf": "#7f8a3e", "grass": "#c4a75e", "ground": "#c1a56a" }
   ]
 }

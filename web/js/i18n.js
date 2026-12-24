@@ -59,6 +59,7 @@ export const UI = {
     sec_follow: "Kamera folgt",
     sec_legend: "Legende",
     sec_legend_hint: "Tippen = Folgen",
+    legend_lines: "Durchgezogen: auf dem Weg. Gestrichelt oder gepunktet: abseits der Wege oder auf dem Wasser.",
     sec_other: "Weitere Wege",
     sec_zoom: "Ansicht & Zoom",
 
@@ -194,6 +195,7 @@ export const UI = {
     sec_follow: "Follow Along",
     sec_legend: "Legend",
     sec_legend_hint: "Tap = Follow",
+    legend_lines: "Solid: on the road. Dashed or dotted: off the roads or on the water.",
     sec_other: "Other Paths",
     sec_zoom: "View & Zoom",
 

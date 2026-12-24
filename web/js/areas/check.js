@@ -68,7 +68,7 @@ export function checkArea(area, places, ground) {
     if (m.parts.some((p) => !Number.isInteger(p.tone) || p.tone < 0 || p.tone > 63)) err("unbekannter Farbton, nur TONE benutzen");
     const limit = d.shapes ? MAX_POINTS / 8 : MAX_POINTS;
     if (m.points > limit) warn(`${m.points} Punkte, Richtwert ${limit}`);
-    if (m.box[0] < -d.half - 1 || m.box[2] > d.half + 1 || m.box[1] < -d.up - 1 || m.box[3] > (d.down ?? 0) + 2) {
+    if (!d.under && (m.box[0] < -d.half - 1 || m.box[2] > d.half + 1 || m.box[1] < -d.up - 1 || m.box[3] > (d.down ?? 0) + 2)) {
       warn(`Zeichnung ist größer als angegeben: half ${Math.max(-m.box[0], m.box[2]).toFixed(1)}, up ${(-m.box[1]).toFixed(1)}, down ${m.box[3].toFixed(1)}`);
     }
     const px = Math.max(2 * d.half, d.up) * (d.scale ?? 1) * REF_PX * STAGE_ZOOM[d.stage - 1];

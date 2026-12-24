@@ -229,6 +229,7 @@ function applyStaticLabels() {
   setText("sec-follow-title", "sec_follow");
   setText("sec-legend-title", "sec_legend");
   setText("sec-legend-hint", "sec_legend_hint");
+  setText("legend-lines", "legend_lines");
   setText("sec-other-title", "sec_other");
   setText("sec-zoom-title", "sec_zoom");
   setText("btn-zoom-reset", "zoom_reset");

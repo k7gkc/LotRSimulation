@@ -39,6 +39,7 @@ for _p in (REPO_DIR, TOOLS_DIR, EXPORT_DIR):
         sys.path.insert(0, _p)
 
 import proj  # noqa: E402
+import wege  # noqa: E402
 from declutter import declutter  # noqa: E402
 from map_config import IMPORT_DIR  # noqa: E402
 import karte_zeichnen as kz  # noqa: E402
@@ -2500,13 +2501,9 @@ def _river_crossings_and_mills(taken, shire_half):
 
     `taken` sind die Lagen benannter Orte und Furten, dort steht schon eine eigene Zeichnung.
     """
-    cell = 32
-    grid = {}
     streams = []
     for props, pts in _load_lines("rivers.geojson"):
         tier = props["width_tier"]
-        for a, b in zip(pts, pts[1:]):
-            grid.setdefault((int(a[0] // cell), int(a[1] // cell)), []).append((a, b, tier))
         mid = pts[len(pts) // 2]
         hx, hy = int(mid[0] // 2), int(mid[1] // 2)
         if tier <= 2 and 0 <= hy < shire_half.shape[0] and 0 <= hx < shire_half.shape[1] and shire_half[hy, hx]:
@@ -2515,26 +2512,7 @@ def _river_crossings_and_mills(taken, shire_half):
     def free(x, y, others, dist):
         return all(math.hypot(x - o[0], y - o[1]) > dist for o in others)
 
-    hits = []
-    for props, pts in _load_lines("roads.geojson"):
-        if props["kind"] == "fort_wall":
-            continue
-        for a, b in zip(pts, pts[1:]):
-            cx, cy = int(a[0] // cell), int(a[1] // cell)
-            for key in ((cx + i, cy + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
-                for r, s, tier in grid.get(key, ()):
-                    det = (b[0] - a[0]) * (s[1] - r[1]) - (b[1] - a[1]) * (s[0] - r[0])
-                    if abs(det) < 1e-9:
-                        continue
-                    u = ((r[0] - a[0]) * (s[1] - r[1]) - (r[1] - a[1]) * (s[0] - r[0])) / det
-                    v = ((r[0] - a[0]) * (b[1] - a[1]) - (r[1] - a[1]) * (b[0] - a[0])) / det
-                    if 0 <= u <= 1 and 0 <= v <= 1:
-                        hits.append((a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]),
-                                     math.atan2(b[1] - a[1], b[0] - a[0]), tier))
-    bridges = []
-    for x, y, angle, tier in sorted(hits, key=lambda h: -h[3]):
-        if free(x, y, taken, 15.0) and free(x, y, bridges, 22.0):
-            bridges.append((x, y, angle, {1: 11, 2: 14, 3: 18, 4: 22}[tier]))
+    bridges = wege.bruecken()
 
     mills = []
     for pts, mid in sorted(streams, key=lambda s: -len(s[0])):

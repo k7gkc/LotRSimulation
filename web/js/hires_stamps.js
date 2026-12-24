@@ -15,6 +15,7 @@ const PER_VILLAGE = 2;    // Dörfer fallen einzeln auf, sie bekommen mehr Bilde
 const SIZE_STEPS = 3;     // Vertreter je Größe, damit Striche beim Vergrößern nicht dick werden
 /** Bildpunkte je Karteneinheit: fein für Stufe 5 und 6, grob darunter (dort würde Feines flimmern). */
 export const RATIOS = Object.freeze({ "": 2, "~s": 0.9 });
+const FINE = 3;           // so viel feiner wird gemalt und dann verkleinert, sonst fransen aneinanderstoßende Flächen aus
 const PEN = 0.8;          // mittlere Deckkraft der Feder, wie im Shader von hires_layer.js
 const SLICE = 40;         // Millisekunden am Stück, dann kommen andere Anfragen dran
 const FOOT_BANDS = 6;     // Auslauf am Fuß als Verlauf mit so vielen Stufen
@@ -76,8 +77,8 @@ function paint(parts, x, y, ratio, palette) {
   let hw = 1, hh = 1;
   for (const { ring } of parts) for (const [px, py] of ring) { hw = Math.max(hw, Math.abs(px - x)); hh = Math.max(hh, Math.abs(py - y)); }
   const w = Math.min(512, Math.ceil(hw * ratio + 1) * 2), h = Math.min(512, Math.ceil(hh * ratio + 1) * 2);
-  const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
-  ctx.setTransform(ratio, 0, 0, ratio, w / 2 - x * ratio, h / 2 - y * ratio);
+  const big = new OffscreenCanvas(w * FINE, h * FINE), ctx = big.getContext("2d", { willReadFrequently: true }), r = ratio * FINE;
+  ctx.setTransform(r, 0, 0, r, (w * FINE) / 2 - x * r, (h * FINE) / 2 - y * r);
   for (const { tone, ring, f } of parts) {
     const color = palette[tone];
     if (!color) continue;
@@ -109,7 +110,25 @@ function paint(parts, x, y, ratio, palette) {
     }
     ctx.restore();
   }
-  return { width: w, height: h, data: new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer) };
+  return { width: w, height: h, data: shrink(ctx.getImageData(0, 0, w * FINE, h * FINE).data, w, h) };
+}
+
+/** Mittelt je FINE x FINE Bildpunkte zu einem, Farben nach Deckkraft gewichtet. */
+function shrink(src, w, h) {
+  const out = new Uint8Array(w * h * 4), row = w * FINE * 4;
+  for (let y = 0, o = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, o += 4) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let j = 0; j < FINE; j++) {
+        for (let i = 0, p = (y * FINE + j) * row + x * FINE * 4; i < FINE; i++, p += 4) {
+          const q = src[p + 3];
+          if (q) { r += src[p] * q; g += src[p + 1] * q; b += src[p + 2] * q; a += q; }
+        }
+      }
+      if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = a / (FINE * FINE); }
+    }
+  }
+  return out;
 }
 
 /**

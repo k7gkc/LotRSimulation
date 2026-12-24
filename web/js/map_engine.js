@@ -29,6 +29,7 @@ import {
 import {
   applyMoriaZoom,
   buildMapStyle,
+  SEA_ART,
   buildWarColorExpression,
   buildBattlesGeoJSON,
   buildBattleMarchesGeoJSON,
@@ -48,7 +49,7 @@ import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
 
 const BATTLE_ACTIVE_BEFORE_DAYS = 1.5;
 const BATTLE_ACTIVE_AFTER_DAYS = 2.0;
-const BEACON_MIN_MINUTE = 503.0;
+const BEACON_MIN_MINUTE = 532.0;
 const BEACON_MAX_DAY = 175.5;
 const SEAL_GUARD_LAYERS = Object.freeze(["routes-seals", "routes-seals-halo"]);
 
@@ -212,7 +213,7 @@ function applySeaVignetteFilter(mapZoom, force = false) {
 
   mapInstance.setFilter("sym-sea-vignette", [
     "all",
-    ["in", ["get", "cat"], ["literal", ["sea_art", "vignette"]]],
+    SEA_ART,
     ["<=", ["coalesce", ["get", "min_zoom_k"], 0], kBin],
     [">=", ["coalesce", ["get", "max_zoom_k"], 12], kBin],
   ]);
@@ -839,6 +840,15 @@ export function initMapEngine() {
     applyMoriaZoom(map);
     emitCameraMove();
   });
+  // Ändert sich das Fenster während des Ladens, verpasst MapLibre das. Die Leinwand hätte dann die alte Größe.
+  const matchSize = () => {
+    const c = map.getCanvas();
+    if (Math.abs(c.clientWidth - container.clientWidth) > 1 || Math.abs(c.clientHeight - container.clientHeight) > 1) map.resize();
+  };
+  map.on("load", matchSize);
+  map.on("idle", matchSize);
+  window.addEventListener("resize", matchSize);
+  document.addEventListener("visibilitychange", matchSize);
   map.on("click", handleMapClick);
   map.on("mousemove", handleMapMouseMove);
   map.on("mouseout", () => {
