@@ -17,6 +17,8 @@ const KINDS = {
   path: { w: 0.4 },
   fort_wall: { w: 0.9 },
 };
+/** Ab hier (x in Daten-Pixeln) steigt der Weg von Minas Morgul als Treppe zum Pass. */
+const STAIRS_FROM = 4219, VALE_SOIL = fx({ soft: true, a: 0.42 });
 const A = Object.fromEntries([0.16, 0.3, 0.45, 0.6, 0.8].map((a) => [a, fx({ a })]));
 
 /** Gepflasterte Straßen gibt es nur dort, wo Arnor und Gondor gebaut haben. */
@@ -64,8 +66,10 @@ function buildRoad(o, out) {
   const side = (a, b, d, w, w1 = w) => ribbon(Array.from({ length: b - a + 1 }, (_, k) => at(a + k, d * rough(a + k, d < 0 ? 1 : 2))), w, w1);
   /** Unterbrochener Strich: [Anfang, Ende] in Stützpunkten. */
   const dashes = (min, max, gap, visit) => { for (let i = from; i < to;) { const e = Math.min(to, i + min + Math.floor(rng() * (max - min + 1))); if (e > i) visit(i, e); i = e + Math.floor(rng() * (gap + 1)); } };
-  const half = kind.w / 2, soil = dark ? T.ASH : T.EARTH;
+  const vale = /^Morgul/.test(props.name); // der fahle Weg durchs Morgultal, hinter der Stadt als Treppe
+  const half = vale ? 0.62 : kind.w / 2, soil = dark ? T.ASH : T.EARTH;
 
+  if (vale) for (let i = from; i < to; i += 5) if (pts[i][0] > 4186) out.raw((ROAD_SORT - 1) * 1024, T.MORD_M, [blob(pts[i][0], pts[i][1] + 2.5, 11, 6.5, 18, rng, 0.12)], VALE_SOIL); // toter Boden im Tal
   if (props.kind === "fort_wall") { // Mauer der Rammas: Schatten, Krone, Zinnen
     add(0, T.SHADOW, band(from, to, half * 1.5).map(([x, y]) => [x + 0.3, y + 0.4]), 0.6);
     add(1, T.INK, band(from, to, half));
@@ -76,14 +80,18 @@ function buildRoad(o, out) {
   }
   if (props.kind === "path") { // Trittspur: mal deutlich, mal vom Gras überwachsen
     add(0, soil, band(from, to, half * 1.5), 0.3);
-    dashes(4, 9, 1, (a, b) => add(1, dark ? T.MORD_D : T.EARTH, side(a, b, 0.02, 0.34, 0.2), 0.8));
+    dashes(4, 9, 1, (a, b) => add(1, dark ? T.ASH : T.EARTH, side(a, b, 0.02, 0.34, 0.2), 0.8));
     dashes(2, 6, 4, (a, b) => add(2, T.INK, side(a, b, half * (rng() < 0.5 ? -1 : 1), 0.07, 0.03), 0.45));
   } else {
     const main = props.kind === "haupt";
     add(0, soil, band(from, to, half * 1.75), 0.16);
     add(1, soil, band(from, to, half * 1.35), 0.3);
     add(2, dark ? T.ASH : T.EARTH, band(from, to, half));
-    add(3, dark ? T.MORD_M : T.SAND, band(from, to, half * 0.8), main ? 0.8 : 0.6);
+    add(3, vale ? T.STONE : dark ? T.MORD_M : T.SAND, band(from, to, half * 0.8), main || vale ? 0.8 : 0.6);
+    if (vale) for (let i = from; i < to; i++) if (pts[i][0] > STAIRS_FROM) for (const k of [0, 0.5]) { // Stufen
+      const p = (d) => { const [ax, ay] = at(i, d), [bx, by] = at(i + 1, d); return [ax + (bx - ax) * k, ay + (by - ay) * k]; };
+      add(6, T.INK, ribbon([p(-half), p(half)], 0.14, 0.14), 0.8);
+    }
     for (const d of [-half, half]) dashes(5, 12, main ? 1 : 3, (a, b) => add(5, T.INK, side(a, b, d, 0.12, 0.05), 0.6)); // Rand, Feder setzt ab
     if (paved) { // Reste des alten Pflasters
       for (let i = from; i < to; i++) {

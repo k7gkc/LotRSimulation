@@ -385,7 +385,7 @@ export const DETAILS = [
     canon: "buch", source: "Der Herr der Ringe, Buch VI, Kapitel 3", draw: castOffGear,
   },
   {
-    id: "mordor-schlackenhuegel", x: 4266, y: 1675, stage: 1, scale: 0.88, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
+    id: "mordor-schlackenhuegel", x: 4242, y: 1687, stage: 1, scale: 0.78, up: 17.5, down: 7.5, half: 24, clear: true, days: [184, 186],
     name_de: "Heer des Westens auf den Schlackenhügeln", name_en: "Host of the West on the slag-hills",
     text_de: "Knapp sechstausend stehen auf zwei Hügeln aus Schlacke und Schutt, ringsum ein Vielfaches an Feinden. Sie können hier nicht siegen. Sie sollen das Auge festhalten, solange zwei Hobbits den Berg hinaufsteigen.",
     text_en: "Fewer than six thousand stand on two hills of slag and rubble, with many times their number around them. They cannot win here. They are to hold the Eye's gaze while two hobbits climb the Mountain.",

@@ -6,6 +6,9 @@ Dort stehen die Wege mit festen Punkten. Hier bekommen sie ihre Windungen, immer
 sie jemand benutzt. Die gezeichnete Straße (roads.geojson) und die Routen der Figuren (world_data.json)
 liegen deshalb auf derselben Linie. Wer abseits der Wege unterwegs ist, bekommt die Tage dazu in `abseits`.
 
+Etappen mit `wege` folgen genau diesen Wegen. Etappen mit `art` (land, pfadlos, boot, flug) legt wegfinder.py durchs Gelände,
+`ueber` nennt Stationen auf der Strecke, auf Wunsch mit Tag.
+
   python tools/web_export/wege.py    schreibt roads.geojson und die Brücken in symbols_detail.geojson
 """
 
@@ -252,24 +255,30 @@ def lege_route(wer, keys):
         for v in src["versetzt"]:
             if math.dist(k[1:3], v["von"]) < 1.5:
                 k[1:3] = v["nach"]
-    legs = sorted((e for e in src["etappen"] if e["wer"] == wer), key=lambda e: e["tage"][0])
+        for v in src["halt"]:
+            if wer in v["wer"] and abs(k[0] - v["tag"]) < 0.002:
+                k[1:3] = v["nach"]
+    legs = sorted((e for e in src["etappen"] if wer in e["wer"]), key=lambda e: e["tage"][0])
     out, wegtage, i = [], [], 0
     for leg in legs:
         a, b = leg["tage"]
         ia = next(n for n, k in enumerate(keys) if n >= i and abs(k[0] - a) < 0.002)
         ib = next(n for n, k in enumerate(keys) if n > ia and abs(k[0] - b) < 0.002)
         out += [k[:3] + [n] for n, k in enumerate(keys[i:ia + 1], i) if n > i or not out]
-        start, ende = tuple(keys[ia][1:3]), tuple(keys[ib][1:3])
+        start, ende, a, b = tuple(keys[ia][1:3]), tuple(keys[ib][1:3]), keys[ia][0], keys[ib][0]
         if "wege" in leg:
             pts, vor, nach = strecke(start, ende, leg["wege"])
+            alt = [(d, x, y) for x, y, d in leg["zeit"]] if "zeit" in leg else keys[ia + 1:ib]
+            days, keep = _zeiten(pts, alt, a, b), set(_vereinfacht(pts, 0.06))
+            wegtage.append([days[1] if vor > STAND else a, days[-2] if nach > STAND else b])
+            points = [(d, *p) for d, p in zip(days, pts) if p in keep]
         else:
-            pts, vor, nach = [start] + [tuple(p) for p in leg["punkte"]] + [ende], None, None
-        days = _zeiten(pts, keys[ia + 1:ib] if "wege" in leg else [], keys[ia][0], keys[ib][0])
-        keep = set(_vereinfacht(pts, 0.06)) if "wege" in leg else set(pts)
-        out += [[round(d, 5), round(p[0], 2), round(p[1], 2), None] for d, p in list(zip(days, pts))[1:-1] if p in keep]
+            import wegfinder
+            points, ab = wegfinder.reise(start, ende, leg.get("ueber", []), leg["art"], a, b)
+            grenzen = [a] + [d for r in ab for d in r] + [b]
+            wegtage += [r for r in zip(grenzen[::2], grenzen[1::2]) if r[1] - r[0] > 1e-6]
+        out += [[round(d, 5), round(x, 2), round(y, 2), None] for d, x, y in points[1:-1]]
         out.append(keys[ib][:3] + [ib])
-        if vor is not None:
-            wegtage.append([days[1] if vor > STAND else days[0], days[-2] if nach > STAND else days[-1]])
         i = ib
     out += [k[:3] + [n] for n, k in enumerate(keys[i:], i) if n > i or not out]
     abseits, d = [], out[0][0]
@@ -325,6 +334,16 @@ def fluesse():
             yield ft["properties"]["width_tier"], [proj.lnglat_to_data(*c) for c in part]
 
 
+def schnitt(a, b, r, s):
+    """Schnittpunkt der Strecken a-b und r-s oder None."""
+    det = (b[0] - a[0]) * (s[1] - r[1]) - (b[1] - a[1]) * (s[0] - r[0])
+    if abs(det) < 1e-9:
+        return None
+    u = ((r[0] - a[0]) * (s[1] - r[1]) - (r[1] - a[1]) * (s[0] - r[0])) / det
+    v = ((r[0] - a[0]) * (b[1] - a[1]) - (r[1] - a[1]) * (b[0] - a[0])) / det
+    return (a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])) if 0 <= u <= 1 and 0 <= v <= 1 else None
+
+
 def kreuzungen():
     """Wo ein Weg über einen Fluss führt: (Weg-id, x, y, Richtung, Breite des Flusses)."""
     grid = {}
@@ -339,13 +358,9 @@ def kreuzungen():
             cx, cy = int(a[0] // 32), int(a[1] // 32)
             for key in ((cx + i, cy + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
                 for r, s, tier in grid.get(key, ()):
-                    det = (b[0] - a[0]) * (s[1] - r[1]) - (b[1] - a[1]) * (s[0] - r[0])
-                    if abs(det) < 1e-9:
-                        continue
-                    u = ((r[0] - a[0]) * (s[1] - r[1]) - (r[1] - a[1]) * (s[0] - r[0])) / det
-                    v = ((r[0] - a[0]) * (b[1] - a[1]) - (r[1] - a[1]) * (b[0] - a[0])) / det
-                    if 0 <= u <= 1 and 0 <= v <= 1:
-                        yield wid, a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]), math.atan2(b[1] - a[1], b[0] - a[0]), tier
+                    hit = schnitt(a, b, r, s)
+                    if hit:
+                        yield wid, *hit, math.atan2(b[1] - a[1], b[0] - a[0]), tier
 
 
 def export_wege():
@@ -359,9 +374,9 @@ def export_wege():
 
 
 def bruecken():
-    """Brücken (x, y, Richtung, Länge), wo Wege Flüsse kreuzen. An Orten und Furten steht schon eine Zeichnung."""
+    """Brücken (x, y, Richtung, Länge), wo Wege Flüsse kreuzen. An Orten, Fähren und Furten steht schon eine Zeichnung."""
     fern = lambda x, y, liste, r: all(math.dist((x, y), o[:2]) > r for o in liste)
-    taken, bridges = list(orte().values()), []
+    taken, bridges = list(orte().values()) + [f["ort"] for f in quelle()["faehren"]], []
     for _, x, y, angle, tier in sorted(kreuzungen(), key=lambda h: -h[4]):
         if fern(x, y, taken, 15.0) and fern(x, y, bridges, 22.0):
             bridges.append((x, y, angle, BRIDGE_SPAN[tier]))

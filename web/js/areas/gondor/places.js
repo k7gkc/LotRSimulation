@@ -360,7 +360,8 @@ function isengard(p) {
 /** Entthing in Derndingel: Ents, hoch wie junge Bäume und kaum von ihnen zu unterscheiden, im Kreis; am Rand zwei Hobbits. */
 function entmoot(p) {
   tufts(p, 0, 1, 19, 7);
-  for (const [x, y, w] of [[-15.6, -4, 7], [-9.6, -6.4, 8], [9.4, -6.2, 8], [15.6, -3.4, 7], [0, -7.4, 8]]) nature(p, "tree_ancient_1", x, y, w, w * 1.7);
+  // Ringsum steht der alte Wald: hohe Stämme hinter dem Kreis und an den Seiten, vorn bleibt der Blick frei
+  for (const [x, y, w, n] of [[0, -9.4, 21, 3], [-11, -8, 20, 7], [11.4, -8.2, 20, 1], [-20.6, -4.4, 20, 2], [21, -4, 20, 6], [-26, 3, 18, 4], [26.4, 3.4, 18, 0]]) nature(p, `tree_ancient_${n}`, x, y, w, w * 1.3);
   p.group(); p.add(0, T.HILL_D, oval(0, 1.8, 13, 5, 30)); p.add(1, T.GRASS_L, oval(0, 2, 10.4, 3.6, 28));
   const ent = (x, y, h, lean, bark, bark2, leaf) => {
     const q = (dx, dy) => [x + dx * h - lean * dy * h * 0.12, y + dy * h];
@@ -386,6 +387,7 @@ function entmoot(p) {
   ent(11, 3, 10.2, -0.6, T.BARK, T.BARK_D, T.PINE_L);
   ent(-5.6, 5.6, 8.4, 0.2, T.STONE, T.ROCK_D, T.LEAF_L);
   folk(p, 3.6, 6, 0.55, T.STONE); folk(p, 5, 6.2, 0.55, T.LEAF_D); // Merry und Pippin
+  for (const [x, y, w, n] of [[-22, 12, 15, 5], [22.4, 12.6, 15, 7]]) nature(p, `tree_ancient_${n}`, x, y, w, w * 1.3);
 }
 
 /** Stein von Erech: schwarze Kugel auf kahlem Hügel, halb in der Erde. */
@@ -543,7 +545,7 @@ export const PLACES = {
   landmark_helms_deep: { draw: helmsDeep, scale: 0.95, up: 36, down: 8 },
   landmark_isengard: { draw: isengard, scale: 0.9, up: 27, down: 9 },
   landmark_ghost_pass: { draw: ghostGate, scale: 0.7, up: 25, down: 7 },
-  closeup_entmoot: { draw: entmoot, scale: 0.8, up: 22, down: 8 },
+  closeup_entmoot: { draw: entmoot, scale: 0.8, up: 34, down: 13, half: 33 },
   icon_ruin: { draw: eorlsMound, scale: 0.6, up: 15, down: 5 },
   icon_harbor_ship: { draw: harlond, scale: 0.55, up: 9, down: 9 },
   closeup_henneth_annun: { draw: hennethAnnun, scale: 0.55, up: 18, down: 8 },

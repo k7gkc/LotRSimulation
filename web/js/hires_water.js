@@ -11,10 +11,23 @@ import { DATA_H, DATA_W, dataToLngLat, lngLatToData } from "./proj.js";
 const STEP = 3; // Länge der geprüften Uferstücke in Daten-Pixeln
 const REACH = [-5, -2.5, 0, 2.5, 5]; // so weit wird quer zum Ufer geprüft
 
-/** Zerlegt eine Uferlinie in Stücke, an denen wirklich Land liegt. */
-function openShore(ring, ground, out) {
-  let line = [];
-  const cut = () => { if (line.length > 1) out.push(line); line = []; };
+const NARROW = 24; // schmaler als das ist ein Gewässer ein Fluss, kein Meer und kein See
+const MIN_RUN = 6;  // so viele Uferstücke muss ein Wechsel zwischen Küste und Flussufer lang sein
+
+/** Zerlegt eine Uferlinie in Stücke, an denen wirklich Land liegt, getrennt nach Küste und Flussufer. */
+function openShore(ring, ground, wet, shores, banksOut) {
+  let run = []; // [Anfang, Ende, Flussufer?] je Uferstück
+  const flush = () => {
+    const parts = [];
+    for (const s of run) { const last = parts[parts.length - 1]; if (last && last.bank === s[2]) last.list.push(s); else parts.push({ bank: s[2], list: [s] }); }
+    parts.forEach((q, i) => { if (i && q.list.length < MIN_RUN) q.bank = parts[i - 1].bank; }); // kurze Ausreißer
+    let line = null, bank = null;
+    for (const q of parts) {
+      if (q.bank !== bank) { line = [dataToLngLat(...q.list[0][0])]; (q.bank ? banksOut : shores).push(line); bank = q.bank; }
+      for (const s of q.list) line.push(dataToLngLat(...s[1]));
+    }
+    run = [];
+  };
   for (let i = 1; i < ring.length; i++) {
     const [ax, ay] = lngLatToData(...ring[i - 1]), [bx, by] = lngLatToData(...ring[i]);
     const len = Math.hypot(bx - ax, by - ay);
@@ -23,13 +36,14 @@ function openShore(ring, ground, out) {
     for (let j = 0; j < n; j++) {
       const at = (t) => [ax + (bx - ax) * t, ay + (by - ay) * t];
       const [mx, my] = at((j + 0.5) / n);
-      const inside = REACH.every((r) => { const c = ground(mx + nx * r, my + ny * r); return c === 1 || c === 2; });
-      if (inside) { cut(); continue; }
-      if (!line.length) line.push(dataToLngLat(...at(j / n)));
-      line.push(dataToLngLat(...at((j + 1) / n)));
+      if (REACH.every((r) => { const c = ground(mx + nx * r, my + ny * r); return c === 1 || c === 2; })) { flush(); continue; }
+      const s = wet(mx + nx, my + ny) ? 1 : -1;
+      let wide = 1;
+      while (wide < NARROW && wet(mx + nx * s * wide, my + ny * s * wide)) wide += 1.5;
+      run.push([at(j / n), at((j + 1) / n), wide < NARROW]);
     }
   }
-  cut();
+  flush();
 }
 
 /** Eigene Läufe, wo der Export nur einen geraden Streifen hat: x, y, halbe Breite. */
@@ -57,8 +71,7 @@ function banks(course) {
 }
 
 /** Findet stumpfe Enden breiter Flüsse und liefert je Ende einen Lauf, der entlang des dünnen Flusses ausläuft. */
-function taperedEnds(lakes, rivers) {
-  const wet = landTest(lakes.features.filter((f) => f.properties.kind === "river_body").flatMap((f) => polygonsOf(f.geometry)));
+function taperedEnds(rivers, wet) {
   const lines = rivers.features.map((f) => f.geometry.coordinates.map((q) => lngLatToData(...q)));
   const key = ([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`, joints = new Map();
   lines.forEach((l, i) => { for (const [end, q] of [[0, l[0]], [1, l[l.length - 1]]]) { const k = key(q); if (!joints.has(k)) joints.set(k, []); joints.get(k).push([i, end]); } });
@@ -114,11 +127,12 @@ function taperedEnds(lakes, rivers) {
 }
 
 const polygonsOf = ({ type, coordinates }) => (type === "MultiPolygon" ? coordinates : [coordinates]);
-const shoreFeature = (geometries, properties, ground) => {
-  const lines = [];
-  for (const g of geometries) for (const poly of polygonsOf(g)) for (const ring of poly) openShore(ring, ground, lines);
-  return { type: "Feature", properties, geometry: { type: "MultiLineString", coordinates: lines } };
-};
+/** Uferlinien von Flächen: { shores, banks }, Küsten und Flussufer getrennt. */
+function shoreLines(geometries, ground, wet) {
+  const shores = [], banks = [];
+  for (const g of geometries) for (const poly of polygonsOf(g)) for (const ring of poly) openShore(ring, ground, wet, shores, banks);
+  return { shores, banks };
+}
 
 const BAND = 8; // Höhe der Streifen, nach denen die Küstenlinien sortiert sind
 
@@ -186,24 +200,26 @@ function bitterRiver(f) {
 
 /** Liefert { coast, lakes, lakeShore, sea, rivers } als Feature-Listen für die gleichnamigen Quellen in map_styles.js. */
 export function joinWater(coastline, lakes, rivers, ground) {
-  const courses = [...COURSES, ...taperedEnds(lakes, rivers)].map(banks), toMap = (ring) => ring.map((q) => dataToLngLat(...q));
-  const inCourse = landTest(courses.map(({ ring }) => [toMap(ring)])), inLake = landTest(lakes.features.flatMap((f) => polygonsOf(f.geometry)));
-  const land = coastline.features.filter((f) => f.properties.kind === "land");
-  const coast = [...coastline.features.filter((f) => f.properties.kind !== "land"), shoreFeature(land.map((f) => f.geometry), { kind: "land" }, ground)];
-  const polys = land.flatMap((f) => polygonsOf(f.geometry));
+  const land = coastline.features.filter((f) => f.properties.kind === "land"), polys = land.flatMap((f) => polygonsOf(f.geometry));
+  const isLand = landTest(polys), inLake = landTest(lakes.features.flatMap((f) => polygonsOf(f.geometry)));
+  const inBody = landTest(lakes.features.filter((f) => f.properties.kind === "river_body").flatMap((f) => polygonsOf(f.geometry)));
+  const courses = [...COURSES, ...taperedEnds(rivers, (x, y) => inBody(x, y) || !isLand(x, y))].map(banks), toMap = (ring) => ring.map((q) => dataToLngLat(...q));
+  const inCourse = landTest(courses.map(({ ring }) => [toMap(ring)])), wet = (x, y) => !isLand(x, y) || inLake(x, y);
   const frame = [[0, 0], [DATA_W, 0], [DATA_W, DATA_H], [0, DATA_H], [0, 0]].map((q) => dataToLngLat(...q));
   // Inseln in Binnenseen gehören zu ihrem See. Im Meer eingetragen, zöge die Fläche einen Streifen quer durchs Land
   const pools = polys.flatMap((p) => p.slice(1).map((hole) => ({ rings: [hole], has: landTest([[hole]]) })));
   const outer = polys.map((p) => p[0]).filter((ring) => { const pool = pools.find((q) => q.has(...lngLatToData(...ring[0]))); pool?.rings.push(ring); return !pool; });
   const sea = [[frame, ...outer], ...pools.map((q) => q.rings)];
-  const isLand = landTest(polys);
-  const shore = shoreFeature(lakes.features.map((f) => f.geometry), {}, ground);
-  const own = courses.flatMap(({ left, right }) => [left, right].flatMap((l) => splitLine(toMap(l), (x, y) => !inLake(x, y) && isLand(x, y))));
-  for (const f of [shore, coast[coast.length - 1]]) f.geometry.coordinates = [...f.geometry.coordinates.flatMap((l) => splitLine(l, (x, y) => !inCourse(x, y))), ...own];
+  const own = courses.flatMap(({ left, right }) => [left, right].flatMap((l) => splitLine(toMap(l), (x, y) => !wet(x, y))));
+  const atSea = shoreLines(land.map((f) => f.geometry), ground, wet), atLake = shoreLines(lakes.features.map((f) => f.geometry), ground, wet);
+  const lines = (kind, list) => ({ type: "Feature", properties: { kind }, geometry: { type: "MultiLineString", coordinates: list.flatMap((l) => splitLine(l, (x, y) => !inCourse(x, y))) } });
+  const river = lines("bank", [...atSea.banks, ...atLake.banks]);
+  river.geometry.coordinates.push(...own); // Alle Flussufer in einer Ebene, ob der Export den Strom als Meer führt oder als See
+  const coast = [...coastline.features.filter((f) => f.properties.kind !== "land"), lines("land", atSea.shores), river];
   return {
     coast,
     lakes: [...lakes.features.map(bitterLake), ...courses.map(({ ring }) => ({ type: "Feature", properties: { kind: "river_body" }, geometry: { type: "Polygon", coordinates: [toMap(ring)] } }))],
-    lakeShore: [shore],
+    lakeShore: [lines("lake", atLake.shores)],
     rivers: endAtCoast(rivers, (x, y) => isLand(x, y) && !inCourse(x, y)).map(bitterRiver),
     sea: sea.map((coordinates) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates } })),
   };

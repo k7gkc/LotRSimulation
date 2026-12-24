@@ -4,7 +4,7 @@
  * (hires_stamps.js) und Nahansicht (hires_layer.js) nutzen dieselben Farbzeilen.
  */
 
-import { hashXY, PALETTES, sepia, TONE } from "./hires_art.js";
+import { graded, hashXY, PALETTES, sepia, TONE } from "./hires_art.js";
 import { AREAS } from "./areas/list.js";
 import { nearest, wander } from "./ranges.js";
 
@@ -81,7 +81,8 @@ export function rowAt(x, y) {
 export function paletteRow(style, row) {
   const base = PALETTES[style] || PALETTES.papier;
   const region = regions[regionOf(row)];
-  if (!region) return base;
+  const strong = (pal) => Object.fromEntries(Object.entries(pal).map(([t, css]) => [t, graded(css, style)]));
+  if (!region) return strong(base);
   const [light, warm] = SHADE[rows[row][1]];
   const out = { ...base };
   for (const [tone, [kind, source]] of Object.entries(KIND)) {
@@ -93,5 +94,5 @@ export function paletteRow(style, row) {
     out[tone] = `#${(style === "papier" ? sepia(tinted.map((v) => Math.min(255, v * (0.86 + 0.28 * lum(to) / 255)))) : tinted)
       .map((v) => v.toString(16).padStart(2, "0")).join("")}`;
   }
-  return out;
+  return strong(out);
 }

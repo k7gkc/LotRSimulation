@@ -41,6 +41,30 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.34.0 (2026-12-24) Routen auf echten Wegen, Straßen durchs Tor, ruhigere Orte und Feuer
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Den Klickfehler hat Gemini Helium gefunden.
+- **Wunsch des Nutzers:** Reisende sollen auf Wegen, Furten oder durch passendes Gelände ziehen und nicht quer durch alles. Straßen sollen am Tor eines Ortes ankommen. Orte sollen klar erkennbar sein, ohne unruhigen Hintergrund. Barad-dûr und der Schicksalsberg sollen langsamer und in Rot- und Orangetönen glühen. Dazu mehr Farbkontrast, feinere Leuchtfeuer, ernstere Zeichen für Nazgûl, fließende Übergänge zwischen Bach und Strom und ein geschlosseneres Gebirge um Minas Morgul.
+- **Warum:** Viele Routen waren gerade Linien über Flüsse und Berge. Wege zielten auf den Mittelpunkt der Orte und verschwanden hinter Mauern. Breite Flüsse begannen stumpf und mit dunkler Küstenlinie.
+- **Änderung, Wege und Routen:**
+  - `tools/web_export/wegfinder.py` (neu) sucht Routen abseits der Wege: Berge, Wald, Sumpf und Flüsse kosten, Straßen und Furten sind günstig. `wege.py` und `wege.json` führen die Etappen, gemeinsame Etappen sind für alle Reisenden gleich.
+  - `wege.json` nennt unter `tore` 18 Eingänge. Die Wege laufen dort hindurch, etwa in Isengart, Helms Klamm, Edoras, Minas Tirith, Minas Morgul und Moria. Der Grünweg endet jetzt in Fornost.
+  - Frodo und Sam nehmen die Bockenburger Fähre. Die Schwarzen Reiter ziehen nach Bruchtal weiter (`weitere_wege.json`). Die Helden stehen direkt rechts über dem Schwarzen Tor.
+- **Änderung, Landschaft und Orte:**
+  - Minas Morgul und Cirith Ungol: ergänzte Berge, sichtbarer Weg mit Stufen, totes Land im Tal, Bach statt blauem Strich, Name von Cirith Ungol unter dem Turm.
+  - Dol Guldur und Barad-dûr: keine Netze, Ruinen oder Berge direkt dahinter, dafür weicher Dunst. Barad-dûr ist etwas größer.
+  - Flüsse (`hires_water.js`): Auch Ströme, die im Export Meer sind, laufen spitz aus. Alle Flussufer haben dieselbe Linie, die Wasserfarbe geht stufenweise über.
+  - Leuchtfeuer: geschichteter Holzstoß auf einem Felsabsatz, schlankere und ruhigere Flammen, Name darunter.
+  - Holzplatz näher an Isengart, Entthing von hohen Fangorn-Bäumen umringt, Schlackenhalden kleiner und direkt vor dem Schwarzen Tor.
+- **Änderung, Darstellung:**
+  - Feuer von Barad-dûr und Schicksalsberg (`overlay_fx.js`): Blutrot bis Orange, langsame Schwingungen in echter Zeit, unabhängig vom Filmtempo.
+  - Mehr Kontrast und Sättigung in Farbe und Papier, einstellbar über `GRADE` in `hires_art.js`.
+  - Neue Zeichen für Schwarze Reiter und Hexenkönig (`map_tokens.js`).
+  - Klickfehler: In schmalen Fenstern waren Fundstücke zwischen Zoom 6,1 und 6,55 sichtbar, aber nicht anklickbar.
+- **Geprüft:** Rauchtest, Befunde, Daten, Bilder, `karte_fest.py` und `tools/pruefen.py` bestanden. `karte_fest.py` prüft neu, dass Wege durch die Tore laufen und keine Route einen großen Fluss abseits von Brücke, Furt oder Fähre quert. Schaukasten für Eriador, Rhovanion, Gondor, Mordor, Szenen und Bauwerke: 0 Fehler. Trefferflächen im schmalen Fenster abgefragt. Auf der Karte angesehen in Farbe, stichprobenweise in Papier und Nacht. Film-Modus im Tempo „Show“ bis zur Schlacht um Helms Klamm ohne Fehler. Leistung der Pygame-Karte: Schieben im Mittel 8,0 ms, Zoomen 12,8 ms.
+- **Nicht geprüft:** Film-Modus nach Helms Klamm, Verfolgen einer Gruppe mit den neuen Routen, iPad, das ruhigere Feuer bei laufendem Film in hohem Tempo.
+- **Offen:** Bei Tharbad und an der Sarn-Furt gehen Reisende durchs Wasser, das ist so gewollt. In der Nacht sind schmale Bäche heller als die Ströme. Weil sich die Wegdaten geändert haben, passt ein früher weitergegebenes Kartenpaket nicht mehr zu diesem Stand.
+
 ## v2.33.0 (2026-12-24) Drachen, Dagorlad, Gorgoroth und Núrnen neu gezeichnet, Zoomwechsel ohne Sprung
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

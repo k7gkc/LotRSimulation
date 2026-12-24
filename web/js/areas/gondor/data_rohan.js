@@ -40,7 +40,7 @@ export const ROHAN = [
     canon: "buch", source: "Der Herr der Ringe, Buch III, Kapitel 8", draw: R.fordMound,
   },
   {
-    id: "gondor-kahlschlag", x: 3588, y: 1554, stage: 2, scale: 0.65, up: 12, down: 7.5, half: 22, clear: true, days: [0, 163],
+    id: "gondor-kahlschlag", x: 3565, y: 1544, stage: 2, scale: 0.65, up: 12, down: 7.5, half: 22, clear: "all", days: [0, 163],
     name_de: "Sarumans Holzplatz", name_en: "Saruman's Lumber Yard",
     text_de: "Für die Schmieden von Isengart fällt der Wald. Stümpfe, Stapel und ein qualmender Meiler zeigen, warum die Ents zornig sind.",
     text_en: "The forest falls to feed the forges of Isengard. Stumps, stacked logs and a smoking kiln show why the Ents are angry.",

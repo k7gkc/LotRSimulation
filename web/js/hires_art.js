@@ -49,7 +49,7 @@ const PIGMENTS = {
     0: "rgba(66,50,34,0.84)", 1: "#766b66", 2: "#a39785", 3: "#d2c9b4", 4: "#fbfdff", 5: "#c3d0e2",
     6: "#7d5636", 7: "#4c3320", 8: "#2f6b34", 9: "#4b9440", 10: "#86c25a", 11: "#6ea544",
     12: "#1f4a32", 13: "#2d6a42", 14: "#4d8d59", 15: "#1b3a2f", 16: "#2b5040", 17: "#e0b23a", 18: "#fbe27c",
-    19: "#58a03a", 20: "#98cf55", 21: "#2a2326", 22: "#4a3c3d", 23: "#f2601a", 24: "#ffd25a",
+    19: "#58a03a", 20: "#98cf55", 21: "#2a2326", 22: "#4a3c3d", 23: "#d2401a", 24: "#f88a3a",
     25: "rgba(24,30,16,0.30)", 26: "#8aae5f", 27: "#b4d27c", 28: "#5f8844", 29: "#625852", 30: "#574638",
     31: "#6c9a3c", 32: "#9a9486", 33: "#cdc8b8", 34: "#6fa84a", 35: "#9fd062", 36: "#262022", 37: "#473b3c",
     38: "#ffd65c", 39: "rgba(255,170,60,0.5)", 40: "rgba(66,50,34,0.40)", 41: "#b48c5c", 42: "#d6d3c8",
@@ -61,7 +61,7 @@ const PIGMENTS = {
     0: "rgba(12,15,24,0.88)", 1: "#4a4a60", 2: "#6c6c86", 3: "#9494aa", 4: "#dde6f2", 5: "#9aa8c0",
     6: "#5a4636", 7: "#33271f", 8: "#27472f", 9: "#356a3d", 10: "#5b8d59", 11: "#4c7a3c",
     12: "#17352b", 13: "#21493a", 14: "#38665a", 15: "#121f20", 16: "#1d3631", 17: "#b8913a", 18: "#e6cf80",
-    19: "#3f7a38", 20: "#6aa14c", 21: "#18141c", 22: "#352c34", 23: "#ff6a22", 24: "#ffd070",
+    19: "#3f7a38", 20: "#6aa14c", 21: "#18141c", 22: "#352c34", 23: "#dc4a1e", 24: "#ff9a4c",
     25: "rgba(2,4,10,0.40)", 26: "#4d6a46", 27: "#6b8c5c", 28: "#34502f", 29: "#4a4650", 30: "#46382e",
     31: "#4a7234", 32: "#6e6e7e", 33: "#9a9aaa", 34: "#44703a", 35: "#6f9a52", 36: "#14111a", 37: "#2f2830",
     38: "#ffcf66", 39: "rgba(255,160,60,0.45)", 40: "rgba(4,6,12,0.55)", 41: "#7a5e44", 42: "#a9a8b6",
@@ -105,12 +105,24 @@ export const PALETTES = Object.fromEntries(Object.entries(PIGMENTS).map(([style,
   Object.fromEntries(Object.entries(pal).map(([t, css]) => [t, PURE.has(Number(t)) || css[0] !== "#" ? css : style === "papier" ? sepiaCss(css) : washed(css, WASH[style])])),
 ]));
 
+/** Kräftigung je Stil: Kontrast und Sättigung wie bei den Raster-Ebenen von MapLibre, damit Boden und Zeichnung zusammenpassen. */
+export const GRADE = Object.freeze({ papier: { contrast: 0.17, saturation: 0.16 }, farbe: { contrast: 0.17, saturation: 0.15 }, nacht: { contrast: 0, saturation: 0 } });
+/** Kräftigt eine Farbe "#rrggbb" oder "rgb(a)(...)", die Deckkraft bleibt. */
+export function graded(css, style) {
+  const { contrast, saturation } = GRADE[style] ?? GRADE.papier;
+  if (!contrast && !saturation) return css;
+  const hex = css[0] === "#", parts = hex ? [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)) : css.match(/[\d.]+/g).map(Number);
+  const mean = (parts[0] + parts[1] + parts[2]) / 3, sat = 1 / (1.001 - saturation);
+  const c = parts.slice(0, 3).map((v) => Math.max(0, Math.min(255, Math.round((mean + (v - mean) * sat - 127.5) / (1 - contrast) + 127.5))));
+  return hex ? `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}` : `rgba(${c.join(", ")}, ${parts[3] ?? 1})`;
+}
+
 /** MapLibre-Ausdruck: Ton-Code -> Farbe, je Stil. */
 export function buildToneColorExpression(styleName) {
   const pal = PALETTES[styleName] || PALETTES.papier;
   const expr = ["match", ["get", "t"]];
-  for (const k of Object.keys(pal)) expr.push(Number(k), pal[k]);
-  expr.push(pal[2]);
+  for (const k of Object.keys(pal)) expr.push(Number(k), graded(pal[k], styleName));
+  expr.push(graded(pal[2], styleName));
   return expr;
 }
 
@@ -275,6 +287,7 @@ class Acc {
   flush(out) {
     for (const it of this.items.values()) {
       if (out.raw) { out.raw(this.base + it.sub, it.tone, it.polys, it.fx); continue; }
+      if (it.fx?.soft) continue; // Diese Fassung kennt keine weichen Ränder, ein Dunst würde zur harten Scheibe
       const polys = it.polys.map((ring) => {
         const r = ring.map(([x, y]) => dataToLngLat(x, y).map((v) => Math.round(v * 1e5) / 1e5));
         r.push(r[0]);
@@ -662,8 +675,8 @@ function buildLog(acc, obj, rng) {
 // ---------------------------------------------------------------------------------------------- Helden
 export const MOUNT_DOOM_CRATER = Object.freeze([4309.0, 1781.5]);
 export const BARAD_DUR_POS = Object.freeze([4380.0, 1802.0]);
-/** Der Turm bleibt unter dem Schicksalsberg (hires_doom.js): rund 32 gegen 42 Daten-Pixel. */
-const BARAD_DUR_SCALE = 0.45;
+/** Der Turm bleibt unter dem Schicksalsberg (hires_doom.js): rund 38 gegen 42 Daten-Pixel. */
+const BARAD_DUR_SCALE = 0.54;
 const BARAD_DUR_FOOT_DY = 10; // Fuß knapp unter dem Ortspunkt, dahinter der Ausläufer der Ered Lithui
 /** Abstand Kronen-Auge von Barad-dûr zum Zentrum (Daten-Pixel, weltgekoppelt). */
 export const BARAD_DUR_CROWN_DY = 64.5 * BARAD_DUR_SCALE - BARAD_DUR_FOOT_DY;
@@ -678,6 +691,8 @@ function buildBaradDur(sink, rng) {
   const by = cy + BARAD_DUR_FOOT_DY;
   const acc = scaled(footed(sink, by + 5 * BARAD_DUR_SCALE, 4), cx, by, BARAD_DUR_SCALE);
   const T = (dx, dy) => [cx + dx, by + dy];
+  // Aschedunst hinter dem Turm: hell genug, dass sich der dunkle Umriss abhebt
+  sink.add(0, TONE.ASH, blob(cx, by - 17, 27, 23, 18, rng, 0.08), fx({ soft: true, a: 0.5 }));
   acc.add(0, TONE.SHADOW, blob(cx + 3, by + 1, 28, 4.5, 12, rng, 0.05));
   const found = [T(-27, 2), T(-20, -6), T(-12, -9), T(12, -9), T(20, -6), T(27, 2), T(14, 5), T(-14, 5)];
   acc.add(1, TONE.INK, grow(found, 1.0));
@@ -699,6 +714,10 @@ function buildBaradDur(sink, rng) {
   acc.add(9, TONE.INK, grow(upper, 0.9));
   acc.add(10, TONE.TOWER_M, upper);
   acc.add(10, TONE.TOWER_D, [T(0, -58), T(5.5, -58), T(7, -48), T(0, -48)]);
+  // Streiflicht auf der linken Kante, Gesimse gliedern den Schaft
+  acc.add(9, TONE.ROCK_M, ribbon([T(-12.4, -9), T(-8.7, -34), T(-6.7, -48)], 0.6, 0.3));
+  acc.add(11, TONE.ROCK_M, ribbon([T(-6.6, -48.5), T(-5.2, -57.5)], 0.45, 0.25));
+  for (const [y, w] of [[-20, 11.4], [-34, 9.4], [-47.6, 7.6]]) acc.add(9, TONE.INK, ribbon([T(-w, y), T(0, y + 1), T(w, y)], 0.9, 0.9));
   // Gabelkrone (zwei Hörner um das Auge)
   for (const s of [-1, 1]) {
     const horn = [T(s * 5.5, -57), T(s * 9.5, -70), T(s * 7.0, -71), T(s * 2.4, -61)];
@@ -710,7 +729,7 @@ function buildBaradDur(sink, rng) {
   acc.add(14, TONE.LAVA_H, blob(cx, by - 64.5, 1.1, 2.6, 10, rng, 0.0));
   // Fenster
   for (const [wx, wy] of [[-4, -40], [3, -30], [-6, -20], [5, -17], [0, -52]]) {
-    acc.add(13, TONE.WINDOW, [T(wx - 0.9, wy), T(wx + 0.9, wy), T(wx + 0.9, wy + 3.2), T(wx - 0.9, wy + 3.2)]);
+    acc.add(13, TONE.LAVA, [T(wx - 0.6, wy), T(wx + 0.6, wy), T(wx + 0.6, wy + 2.8), T(wx - 0.6, wy + 2.8)]);
   }
   acc.add(13, TONE.INK, [T(-3, -8), T(-3, -17), T(0, -20), T(3, -17), T(3, -8)]);
 }
@@ -721,10 +740,33 @@ function buildBeaconPeak(acc, px, py, rng) {
   buildMassif(acc, 0, { form: "shoulder" }, { px: px + s * any(12, 16), baseY: foot - 2.5, hw: any(12, 15), H: any(14, 17) }, rng);
   buildMassif(acc, 10, { form: "beacon" }, { px, baseY: foot, hw: any(17, 21), H: 24.5 }, rng);
   buildMassif(acc, 20, { form: "shoulder" }, { px: px - s * any(9, 13), baseY: foot + 2.5, hw: any(9, 12), H: any(8, 11) }, rng);
-  const cairn = [[px - 2.8, py + 2.6], [px - 1.5, py - 1], [px + 1.5, py - 1], [px + 2.8, py + 2.6]];
-  acc.add(30, TONE.INK, grow(cairn, 0.45));
-  acc.add(31, TONE.CAIRN, cairn);
-  acc.add(31, TONE.ROCK_D, [[px + 0.2, py - 1], cairn[2], cairn[3], [px + 0.2, py + 2.6]]);
+  // Felsabsatz: gehört zum Berg, darum in dessen Tönen, ohne Kontur nach unten und mit unregelmäßiger Kante
+  const at = (pts) => pts.map(([x, y]) => [px + x * s, py + y]), W = 0.66; // W: Breite des Stoßes gegenüber dem Absatz
+  acc.add(30, TONE.ROCK_M, at([[-4.6, 5.4], [-3.9, 3.4], [-2.9, 2.5], [-1.4, 2.1], [0.6, 2.4], [2.2, 2], [3.3, 2.9], [4.1, 4.4], [4.9, 6.2], [1.6, 4.6], [-1.2, 5.6]]));
+  acc.add(31, TONE.ROCK_D, at([[0.8, 2.6], [2.2, 2], [3.3, 2.9], [4.1, 4.4], [4.9, 6.2], [2.7, 4.7], [1.9, 3.5]]));
+  acc.add(32, TONE.INK, ribbon(at([[-3.9, 3.4], [-2.9, 2.5], [-1.4, 2.1], [0.6, 2.4], [2.2, 2], [3.3, 2.9], [4.1, 4.4]]), 0.22, 0.12));
+  // Holzstoß: geschichtete Scheite, längs und quer im Wechsel, daran gelehnte Stangen und Reisig
+  const log = (sub, a, b, w, tone = TONE.BARK) => {
+    const path = at([[a[0] * W, a[1]], [b[0] * W, b[1]]]);
+    acc.add(sub, TONE.INK, ribbon(path, w + 0.2, w + 0.16));
+    acc.add(sub + 1, tone, ribbon(path, w, w * 0.9));
+    acc.add(sub + 2, TONE.THATCH, ribbon(path.map(([x, y]) => [x, y - w * 0.24]), w * 0.2, w * 0.14)); // Licht auf der Oberseite
+  };
+  for (const [n, y, half] of [[0, 2.1, 2.5], [1, 1.45, 2.2], [2, 0.8, 1.9], [3, 0.2, 1.5]]) {
+    const sub = 34 + n * 4;
+    if (n % 2 === 0) log(sub, [-half + any(-0.2, 0.2), y + any(-0.08, 0.08)], [half + any(-0.2, 0.2), y + any(-0.08, 0.08)], 0.6, n ? TONE.BARK : TONE.BARK_D);
+    else for (let k = 0; k < 5; k++) { // Stirnholz der Querlage
+      const x = lerp(-half + 0.3, half - 0.3, k / 4) * W;
+      acc.add(sub, TONE.INK, at(blob(0, 0, 0.42, 0.4, 9, rng, 0.08).map(([a, b]) => [x + a, y + b])));
+      acc.add(sub + 1, TONE.THATCH_D, at(blob(0, 0, 0.31, 0.29, 9, rng, 0.08).map(([a, b]) => [x + a, y + b])));
+      acc.add(sub + 2, TONE.BARK, at(blob(0, 0, 0.1, 0.1, 6, rng, 0).map(([a, b]) => [x + a, y + b])));
+    }
+  }
+  for (const [x, top, lean] of [[-2.6, -1.5, -0.9], [2.5, -1.2, 1], [-1.3, -2.3, -0.5], [1.4, -1.9, 0.4], [0.2, -2.7, -0.1]]) log(52, [x, 2.2], [lean, top], 0.27, TONE.BARK_D);
+  for (let k = 0; k < 9; k++) { // Reisig, sperrig nach allen Seiten
+    const a = lerp(-1.15, 1.15, k / 8), l = any(0.9, 1.7);
+    acc.add(56, TONE.INK, ribbon(at([[a * 0.9, -0.5], [a * 0.9 + Math.sin(a) * l, -0.5 - Math.cos(a) * l]]), 0.13, 0.03));
+  }
 }
 
 /** Statische Barad-dûr-Features (eigene Ebene sym-barad-dur, Sichtbarkeit wird zeitabhängig umgeschaltet). */

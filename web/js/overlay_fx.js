@@ -16,6 +16,7 @@ import {
   DATA_H,
 } from "./proj.js";
 import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
+import { LAVA_RUNS } from "./hires_doom.js";
 import { MORIA_MIN_K } from "./map_styles.js";
 import { bus, appState, EV } from "./bus.js";
 
@@ -338,25 +339,6 @@ function bakeEyeSprite(w = 128, h = 84) {
   const rx = w * 0.34;
   const ry = h * 0.24;
 
-  // Flammenzünglein rund um die Mandelform
-  for (let deg = 0; deg < 360; deg += 18) {
-    const ang = (deg * Math.PI) / 180;
-    const bx = cx + Math.cos(ang) * rx * 0.95;
-    const by = cy + Math.sin(ang) * ry * 0.95;
-    const flen = (0.16 + 0.14 * (((deg * 7) % 5) / 4)) * Math.min(w, h);
-    const tx = bx + Math.cos(ang) * flen;
-    const ty = by + Math.sin(ang) * flen * 0.85 - (Math.sin(ang) < 0 ? 0.04 * h : 0);
-    const pxV = -Math.sin(ang) * 4.5;
-    const pyV = Math.cos(ang) * 4.5;
-    g.fillStyle = "rgba(226, 62, 18, 0.62)";
-    g.beginPath();
-    g.moveTo(bx - pxV, by - pyV);
-    g.lineTo(tx, ty);
-    g.lineTo(bx + pxV, by + pyV);
-    g.closePath();
-    g.fill();
-  }
-
   function traceAlmond(arx, ary, n = 40) {
     g.beginPath();
     for (let i = 0; i <= n; i++) {
@@ -372,15 +354,15 @@ function bakeEyeSprite(w = 128, h = 84) {
   }
 
   traceAlmond(rx * 1.10, ry * 1.18);
-  g.fillStyle = "rgba(206, 42, 16, 0.92)";
+  g.fillStyle = "rgba(150, 22, 12, 0.94)";
   g.fill();
 
   traceAlmond(rx * 0.92, ry * 0.94);
-  g.fillStyle = "rgba(246, 114, 24, 0.97)";
+  g.fillStyle = "rgba(214, 62, 18, 0.97)";
   g.fill();
 
   traceAlmond(rx * 0.64, ry * 0.68);
-  g.fillStyle = "rgba(255, 206, 68, 0.99)";
+  g.fillStyle = "rgba(250, 128, 46, 0.99)";
   g.fill();
 
   // Spitz zulaufende Katzenpupille mit Goldsaum
@@ -388,7 +370,7 @@ function bakeEyeSprite(w = 128, h = 84) {
   const slitWGlow = Math.max(3.6, rx * 0.12);
   const slitWCore = Math.max(2.0, rx * 0.064);
   for (const [sw, col, hMul] of [
-    [slitWGlow, "rgba(255, 232, 128, 0.90)", 1.05],
+    [slitWGlow, "rgba(255, 176, 104, 0.85)", 1.05],
     [slitWCore, "rgba(18, 6, 8, 1.0)", 0.96],
   ]) {
     g.fillStyle = col;
@@ -817,6 +799,17 @@ function updateBeaconsState(minute, day, isJump, now) {
   }
 }
 
+/** Dauer der großen Feuer in echten Sekunden. Sie hängt nicht am Tempo des Films, sonst zuckt das Feuer im Zeitraffer. */
+const SLOW = Object.freeze({ eye: 7, doomEye: 6, fall: 7, eruption: 16 });
+/** Glut von dunkel nach heiß: Blutrot, Rot, Orangerot, Orange. Gelb kommt nicht vor. */
+const EMBER = [[74, 10, 10], [136, 20, 12], [196, 42, 16], [232, 88, 28], [255, 142, 62]];
+const emberAt = (t) => {
+  const u = clamp(t, 0, 1) * (EMBER.length - 1), i = Math.min(EMBER.length - 2, Math.floor(u));
+  return EMBER[i].map((v, k) => v + (EMBER[i + 1][k] - v) * (u - i));
+};
+/** Ruhiges Atmen zwischen -1 und 1 aus zwei langen Schwingungen (rund 8 und 13 Sekunden). */
+const breathe = (now, ph = 0) => 0.62 * Math.sin(now * 0.78 + ph) + 0.38 * Math.sin(now * 0.47 + ph * 1.9);
+
 function updateEyeState(day, playing, isJump, now) {
   const eCfg = prepared.eyeCfg;
   const moments = prepared.eyeMoments;
@@ -826,9 +819,9 @@ function updateEyeState(day, playing, isJump, now) {
   }
 
   const fallDay = Number(eCfg.fall_day != null ? eCfg.fall_day : 185.0);
-  const pulseDur = Math.max(0.5, Number(eCfg.pulse_duration_s || 3.0));
-  const doomPulseDur = Math.max(0.5, Number(eCfg.mount_doom_pulse_s || 1.8));
-  const extDur = Math.max(0.5, Number(eCfg.extinction_duration_s || 2.6));
+  const pulseDur = SLOW.eye;
+  const doomPulseDur = SLOW.doomEye;
+  const extDur = SLOW.fall;
   const winPre = Number(eCfg.timeline_window_before != null ? eCfg.timeline_window_before : 0.16);
   const winPost = Number(eCfg.timeline_window_after != null ? eCfg.timeline_window_after : 0.28);
   const extOff0 = Number(eCfg.extinction_window_start_offset != null ? eCfg.extinction_window_start_offset : 0.85);
@@ -923,7 +916,7 @@ function updateEruptionState(day, playing, isJump, now) {
     return;
   }
   const dEv = Number(cfg.day);
-  const dur = Math.max(0.8, Number(cfg.duration_s || 3.4));
+  const dur = SLOW.eruption;
   const w0 = dEv + Number(cfg.window_start_offset != null ? cfg.window_start_offset : -0.08);
   const w1 = dEv + Number(cfg.window_end_offset != null ? cfg.window_end_offset : 0.85);
 
@@ -1398,117 +1391,87 @@ function drawMountDoom(day, kZoom, style, pxPerData, now) {
   const dEnd = Number(cfg.day) + Number(cfg.window_end_offset != null ? cfg.window_end_offset : 0.85);
   if (day > dEnd && eruptStrength <= 0.01) return;
 
-  const ll = style === "farbe" || style === "nacht" ? prepared.erLngLatFarbe : prepared.erLngLat;
-  const [sx, sy] = projectLngLat(ll);
-  const rPx = Math.max(3.2, Number(cfg.crater_radius_1x || 6.8) * pxPerData);
-  if (sx < -rPx * 8 - 80 || sx > viewW + rPx * 8 + 80 || sy < -rPx * 8 - 80 || sy > viewH + rPx * 8 + 80) return;
+  const vivid = style === "farbe" || style === "nacht";
+  const [sx, sy] = projectLngLat(vivid ? prepared.erLngLatFarbe : prepared.erLngLat);
+  const u = Math.max(0.55, pxPerData); // eine Einheit der Zeichnung in Bildschirm-Punkten
+  if (sx < -90 * u || sx > viewW + 90 * u || sy < -90 * u || sy > viewH + 110 * u) return;
+  const s = eruptStrength, ink = vivid ? 1 : 0.6, breath = breathe(now);
 
-  const ec = cfg.colors || {};
-  const cOuter = ec.magma_outer || [224, 58, 20];
-  const cCore = ec.magma_core || [255, 204, 72];
-  const cAsh = ec.ash_plume || [58, 46, 42];
-  const cSpark = ec.spark || [255, 162, 48];
+  ctx.save();
+  // Rauch: im Alltag eine dünne Fahne nach Osten, beim Ausbruch eine hohe Aschesäule, unten von der Glut beleuchtet
+  const puffs = s > 0.01 ? 13 : 5, high = 15 + 34 * s;
+  for (let i = 0; i < puffs; i++) {
+    const t = (now * (0.045 + 0.02 * s) + i / puffs) % 1, fade = Math.pow(Math.sin(Math.PI * t), 0.8);
+    const x = sx + u * (12 * t * t + breathe(now * 0.8, i * 1.7) * (0.8 + 3 * t)), y = sy - u * (1 + high * Math.pow(t, 0.85));
+    const r = u * (4 + (9 + 9 * s) * t);
+    if (s > 0.01) drawRadialGlow(x, y, r, [46, 36, 36], 0.6 * s * fade, [50, 40, 40], 0.34 * s * fade);
+    ctx.globalAlpha = (vivid ? 0.5 : 0.36) * fade;
+    ctx.drawImage(sprites.smokeWisp, x - r, y - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
+    const lit = Math.max(0, 1 - t * 2.4) * (0.35 + 0.65 * s) * ink;
+    if (lit > 0.02) drawRadialGlow(x, y + r * 0.3, r * 0.9, emberAt(0.55 - t), 0.5 * lit, emberAt(0.3), 0.22 * lit);
+  }
 
-  // A) Ambientes Kraterglühen & Aschefahne
-  if (day <= dEnd) {
-    const flick = 0.85 + 0.10 * Math.sin(now * 2.1) + 0.05 * Math.sin(now * 4.7);
-    const boost = style === "farbe" || style === "nacht" ? 0.8 : 0.42;
-    const gOutR = Math.max(10, rPx * (style === "farbe" || style === "nacht" ? 2.6 : 2.1));
-    drawRadialGlow(sx, sy, gOutR, cOuter, 0.72 * flick * boost, cOuter, 0.30 * flick * boost);
+  // Schein über dem Krater
+  const glow = (0.66 + 0.12 * breath) * ink;
+  drawRadialGlow(sx, sy, u * (17 + 1.5 * breath + 13 * s), emberAt(0.5), (0.5 + 0.25 * s) * glow, emberAt(0.25), (0.22 + 0.16 * s) * glow);
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.scale(1, 0.46);
+  drawRadialGlow(0, 0, u * (6.4 + 2.4 * s), emberAt(0.95 + 0.05 * breath), 0.9 * ink, emberAt(0.55), 0.62 * ink);
+  ctx.restore();
 
-    // Kaldera-Ellipse
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.scale(1, 0.54);
-    drawRadialGlow(0, 0, Math.max(4, rPx * 1.15), cCore, 0.92 * flick * boost, cOuter, 0.65 * flick * boost);
-    ctx.restore();
+  // Lava: Hitze wandert langsam in den gezeichneten Rinnen talwärts
+  if (kZoom >= 1.4) {
+    LAVA_RUNS.forEach(([path, w], n) => {
+      const line = path.map(([x, y]) => projectData(x, y));
+      ctx.beginPath();
+      line.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.lineCap = ctx.lineJoin = "round";
+      ctx.lineWidth = u * w * 2.6;
+      ctx.strokeStyle = rgba(emberAt(0.4), (0.2 + 0.05 * breathe(now, n) + 0.14 * s) * ink);
+      ctx.stroke();
+      ctx.lineCap = "butt";
+      for (let i = 0; i < line.length - 1; i++) {
+        for (let q = 0; q < 3; q++) {
+          const at = (i + q / 3) / (line.length - 1), heat = 0.5 + 0.5 * Math.sin(at * 7 - now * 0.55 + n * 2.1);
+          const p = (k) => [line[i][0] + (line[i + 1][0] - line[i][0]) * k, line[i][1] + (line[i + 1][1] - line[i][1]) * k];
+          ctx.beginPath();
+          ctx.moveTo(...p(q / 3 - 0.03));
+          ctx.lineTo(...p((q + 1) / 3 + 0.03));
+          ctx.lineWidth = u * w * (0.95 - 0.5 * at) * (1 + 0.5 * s);
+          ctx.strokeStyle = rgba(emberAt(0.45 + 0.55 * heat - 0.2 * at), vivid ? 1 : 0.75);
+          ctx.stroke();
+        }
+      }
+    });
+  }
 
-    // Aufsteigende & ostwärts verwehende Asche-Rauchschwaden
-    const baseAshA = style === "farbe" ? 0.58 : style === "nacht" ? 0.44 : 0.40;
-    for (let wi = 0; wi < 4; wi++) {
-      const t = (now * 0.24 + wi / 4) % 1;
-      const envA = Math.pow(Math.sin(Math.PI * t), 0.85);
-      const wx = sx + rPx * (0.25 + 2.65 * t) + Math.sin(now * 1.1 + wi * 1.9) * rPx * 0.28 * t;
-      const wy = sy - rPx * (0.35 + 3.25 * Math.pow(t, 0.88));
-      const sz = Math.max(10, rPx * (1.45 + 2.35 * t));
-      ctx.save();
-      ctx.globalAlpha = baseAshA * envA;
-      ctx.drawImage(sprites.smokeWisp, wx - sz * 0.5, wy - sz * 0.5, sz, sz);
-      ctx.restore();
-    }
-
-    if (kZoom >= 1.45) {
-      for (const sp of prepared.craterSparks) {
-        const t = (now * sp.spd + sp.ph) % 1;
-        if (Math.sin(Math.PI * t) < 0.22) continue;
-        const fx = sx + rPx * (sp.ux + 1.05 * t) + Math.sin(now * 2.4 + sp.ph * 6) * rPx * 0.18;
-        const fy = sy - rPx * (0.25 + 2.15 * t);
-        ctx.fillStyle = rgba(t < 0.4 ? cCore : [218, 86, 30], Math.sin(Math.PI * t));
-        ctx.beginPath();
-        ctx.arc(fx, fy, kZoom < 2.6 ? 1.1 : 1.7, 0, Math.PI * 2);
-        ctx.fill();
+  // Ausbruch: Die Fontäne quillt in weichen Ballen, dunkelrot außen, orange im Kern
+  if (s > 0.01) {
+    for (const [count, wide, tall, tone, alpha] of [[9, 3.6, 21, 0.3, 0.5], [8, 2.2, 17, 0.62, 0.62], [6, 1.1, 11, 1, 0.75]]) {
+      for (let i = 0; i < count; i++) {
+        const t = (now * 0.16 + i / count) % 1, side = Math.sin(i * 2.4 + tone * 5);
+        const x = sx + u * wide * side * (0.4 + 1.5 * t) + u * 0.8 * breathe(now * 1.5, i), y = sy - u * tall * (0.75 + 0.25 * Math.cos(i * 1.7)) * (1 - (1 - t) * (1 - t));
+        const r = u * (3.4 - 1.5 * tone) * (1.25 - 0.55 * t);
+        drawRadialGlow(x, y, r, emberAt(tone - 0.35 * t), alpha * s * Math.sin(Math.PI * Math.min(1, t + 0.25)), emberAt(tone * 0.7 - 0.3 * t), alpha * 0.6 * s * (1 - t));
       }
     }
   }
 
-  // B) Dramatischer Ausbruch um Tag 185
-  if (eruptStrength > 0.01) {
-    const s = eruptStrength;
-    const sc = clamp(0.75 + kZoom * 0.34, 0.75, 2.1);
-
-    // Dunkle Aschewolke über dem Gipfel
-    const ashR = (28 + 5 * Math.sin(now * 3.4)) * sc;
-    drawRadialGlow(sx + 4 * sc, sy - 16 * sc, ashR, cAsh, 0.68 * s, cAsh, 0.32 * s);
-
-    // Starker Magmaschein am Kratermund
-    const p = 0.88 + 0.12 * Math.sin(now * 8.5);
-    const outR = (28 + 4.5 * Math.sin(now * 6.4)) * sc;
-    drawRadialGlow(sx, sy - 4 * sc, outR, cCore, 0.90 * s * p, cOuter, 0.56 * s * p);
-
-    // Organische Feuerfontäne direkt aus dem Krater
-    const hMod = (1 + 0.12 * Math.sin(now * 10.5)) * sc;
-    const wMod = (1 + 0.08 * Math.sin(now * 9.0)) * sc;
-    const tongues = [
-      [-6, -24, -2, cOuter, 0.88],
-      [6, -26, 2, cOuter, 0.88],
-      [-5, -36, 4.5, [238, 86, 22], 0.94],
-      [-3, -29, 3, cSpark, 0.96],
-      [-1.8, -19, 1.8, cCore, 0.99],
-    ];
-    ctx.save();
-    for (const [x0, ty, x1, col, a] of tongues) {
-      ctx.fillStyle = rgba(col, a * s);
+  // Glutbrocken steigen auf, fallen im Bogen und verglimmen
+  if (kZoom >= 1.4) {
+    for (const [i, sp] of (s > 0.01 ? prepared.eruptSparks : prepared.craterSparks).entries()) {
+      const big = s > 0.01, t = (now * sp.spd * (big ? 0.24 : 0.2) + sp.ph) % 1, ang = big ? sp.ang : -1.75 + sp.ux;
+      const far = u * (big ? 24 + (i % 5) * 3 : 7) * t;
+      const x = sx + Math.cos(ang) * far, y = sy + Math.sin(ang) * far * 1.25 + u * (big ? 26 : 3) * t * t;
+      ctx.fillStyle = rgba(emberAt(0.95 - 0.8 * t), Math.sin(Math.PI * Math.min(1, t + 0.12)) * (big ? s : 0.8));
       ctx.beginPath();
-      ctx.moveTo(sx + x0 * wMod, sy + 1 * sc);
-      ctx.quadraticCurveTo(sx + (x0 * 0.65) * wMod, sy + ty * 0.55 * hMod, sx + (x0 + x1) * 0.5 * wMod, sy + ty * hMod);
-      ctx.quadraticCurveTo(sx + (x1 * 0.65) * wMod, sy + ty * 0.55 * hMod, sx + x1 * wMod, sy + 1 * sc);
-      ctx.closePath();
-      ctx.fill();
-    }
-    // Glühende Lavarinnen hangabwärts
-    ctx.strokeStyle = rgba([236, 78, 24], 0.85 * s);
-    ctx.lineWidth = Math.max(1.4, 1.6 * sc);
-    ctx.lineCap = "round";
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(sx + side * 3.5 * sc, sy + 0.5 * sc);
-      ctx.quadraticCurveTo(sx + side * 7 * sc, sy + 5 * sc, sx + side * 9.5 * sc, sy + 9.5 * sc);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 22 parabolisch aufsteigende Glut-Funken
-    for (const sp of prepared.eruptSparks) {
-      const t = (now * sp.spd * 0.95 + sp.ph) % 1;
-      const dist = (3 + 26 * t) * sc;
-      const px = sx + Math.cos(sp.ang) * dist;
-      const py = sy - 1 * sc + Math.sin(sp.ang) * dist + t * t * 12 * sc;
-      ctx.fillStyle = rgba(t < 0.32 ? cCore : cSpark, (1 - t * 0.65) * s);
-      ctx.beginPath();
-      ctx.arc(px, py, t > 0.45 || sc < 1.2 ? 1.2 : 2.0, 0, Math.PI * 2);
+      ctx.arc(x, y, u * (0.5 - 0.22 * t) * (1 + (i % 3) * 0.22), 0, Math.PI * 2);
       ctx.fill();
     }
   }
+  ctx.restore();
 }
 
 /** Flammenzunge als gezeichnete Fläche, Fuß bei (x, y), Spitze um `lean` versetzt. */
@@ -1522,9 +1485,9 @@ function flameTongue(x, y, w, h, lean) {
 
 /** Farben der Feuer: auf Papier Rötel und Ocker, sonst gedeckte Glut. */
 const BEACON_INKS = {
-  papier: { line: "rgba(74, 48, 30, 0.85)", outer: "#b4643a", inner: "#e2b271", light: [186, 118, 62], smoke: "rgba(84, 62, 42, 0.34)" },
-  farbe: { line: "rgba(70, 40, 22, 0.85)", outer: "#cf6a2c", inner: "#f3c56a", light: [226, 138, 58], smoke: "rgba(70, 58, 48, 0.32)" },
-  nacht: { line: "rgba(24, 14, 12, 0.8)", outer: "#d9722e", inner: "#ffd27c", light: [236, 146, 66], smoke: "rgba(150, 150, 168, 0.26)" },
+  papier: { outer: "#b4643a", inner: "#e2b271", light: [186, 118, 62], smoke: "rgba(84, 62, 42, 0.34)" },
+  farbe: { outer: "#cf6a2c", inner: "#f3c56a", light: [226, 138, 58], smoke: "rgba(70, 58, 48, 0.32)" },
+  nacht: { outer: "#d9722e", inner: "#ffd27c", light: [236, 146, 66], smoke: "rgba(150, 150, 168, 0.26)" },
 };
 
 /** Leuchtfeuer: mit der Feder gezeichnete Feuer auf den Steinhaufen der Gipfel, in Kartengröße statt Bildschirmgröße. */
@@ -1557,12 +1520,12 @@ function drawBeacons(kZoom, style, now) {
 
   for (let i = 0; i < peaks.length; i++) {
     const st = beaconStates[i] || 0;
-    if (st <= 0.01) continue; // der leere Steinhaufen gehört zur Bergzeichnung
+    if (st <= 0.01) continue; // der Holzstoß gehört zur Bergzeichnung
     const [sx, py] = projectLngLat(peaks[i].lngLat);
     if (sx < -60 || sx > viewW + 60 || py < -60 || py > viewH + 60) continue;
-    const sy = py - 0.9 * u; // Oberkante des Steinhaufens (buildBeaconPeak)
+    const sy = py + 0.6 * u; // mitten im Holzstoß (buildBeaconPeak)
     const flare = Math.max(0, st - 1), ph = i * 1.93;
-    const breath = 1 + 0.07 * Math.sin(now * 3.1 + ph) + 0.04 * Math.sin(now * 7.3 + ph * 1.7);
+    const breath = 1 + 0.07 * Math.sin(now * 1.3 + ph) + 0.04 * Math.sin(now * 2.6 + ph * 1.7);
     const size = u * Math.min(1, st) * (1 + flare * 0.5);
 
     // Feuerschein auf den Hängen: flach, ohne hellen Kern
@@ -1583,21 +1546,20 @@ function drawBeacons(kZoom, style, now) {
     }
     ctx.stroke();
 
-    // Drei Zungen mit Tuschekontur, innen hell
-    ctx.strokeStyle = ink.line;
-    ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(0.6, 0.32 * u);
-    for (const [dx, w, h, f] of [[-1.25, 1.9, 4.2, 1.1], [1.3, 1.9, 3.8, 1.5], [0, 2.7, 6.8, 1]]) {
-      const hh = h * size * (breath + 0.08 * Math.sin(now * 5.2 * f + ph + dx));
-      const lean = (Math.sin(now * 2.4 * f + ph + dx) * 0.5 + 0.35) * size;
+    // Schlanke Zungen aus dem Holz: außen Glut, innen heller, ohne harte Kontur
+    for (const [dx, w, h, f] of [[-1.9, 1.3, 4.2, 1.1], [1.9, 1.2, 3.7, 1.5], [-0.9, 1.6, 6.4, 0.8], [1, 1.5, 5.8, 1.3], [0.1, 1.9, 8.6, 1]]) {
+      const hh = h * size * (breath + 0.08 * Math.sin(now * 2.1 * f + ph + dx));
+      const lean = (Math.sin(now * 1.1 * f + ph + dx) * 0.6 + 0.45 - dx * 0.25) * size;
+      ctx.globalAlpha = 0.88;
       flameTongue(sx + dx * size, sy, w * size, hh, lean);
       ctx.fillStyle = ink.outer;
       ctx.fill();
-      ctx.stroke();
-      flameTongue(sx + dx * size, sy, w * size * 0.5, hh * 0.56, lean * 0.4);
+      ctx.globalAlpha = 0.95;
+      flameTongue(sx + dx * size, sy, w * size * 0.5, hh * 0.58, lean * 0.4);
       ctx.fillStyle = ink.inner;
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -1606,7 +1568,6 @@ function drawEyeOfSauron(kZoom, now) {
   const eCols = prepared.eyeCfg.colors || {};
   const cOuter = eCols.glow_outer || [186, 28, 22];
   const cCore = eCols.glow_core || [255, 118, 36];
-  const cRing = eCols.ring || [228, 46, 36];
   const cAsh = eCols.ash || [74, 62, 58];
 
   const [bdX, bdY] = projectLngLat(prepared.baradCrownLngLat);
@@ -1644,91 +1605,69 @@ function drawEyeOfSauron(kZoom, now) {
   }
 
   // kind === 'pulse'
-  const { moment, env } = eyeActiveState;
-  const pulse = 0.82 + 0.18 * Math.sin(now * 5.6);
-  const strength = clamp(env * pulse, 0, 1.2);
+  const { moment, env } = eyeActiveState, breath = breathe(now);
+  const strength = clamp(env * (0.88 + 0.12 * breath), 0, 1);
   const [rbX, rbY] = projectLngLat(moment.lngLat);
 
-  // 1. Gerichteter Glutschimmer-Blickstrahl von Barad-dûr zum Ring-Moment
+  // 1. Blick zum Ringträger: ein weicher Schein, der nach außen verläuft, kein Scheinwerfer
   const dist = Math.hypot(rbX - bdX, rbY - bdY);
   if (dist > 14 && Number.isFinite(dist)) {
-    const nx = (rbX - bdX) / dist;
-    const ny = (rbY - bdY) / dist;
-    const px = -ny;
-    const py = nx;
-    const w0 = 2.6 * scaleZ;
-    const w1 = clamp(12 * scaleZ, 8, 22);
-
+    const px = -(rbY - bdY) / dist, py = (rbX - bdX) / dist;
     ctx.save();
-    const grad = ctx.createLinearGradient(bdX, bdY, rbX, rbY);
-    grad.addColorStop(0, rgba(cCore, 0.52 * strength));
-    grad.addColorStop(0.28, rgba(cOuter, 0.28 * strength));
-    grad.addColorStop(0.82, rgba(cOuter, 0.14 * strength));
-    grad.addColorStop(1, rgba(cRing, 0.30 * strength));
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(bdX + px * w0, bdY + py * w0);
-    ctx.lineTo(rbX + px * w1, rbY + py * w1);
-    ctx.lineTo(rbX - px * w1, rbY - py * w1);
-    ctx.lineTo(bdX - px * w0, bdY - py * w0);
-    ctx.closePath();
-    ctx.fill();
-
-    // Zarter innerer Lichtfaden
-    const coreGrad = ctx.createLinearGradient(bdX, bdY, rbX, rbY);
-    coreGrad.addColorStop(0, rgba(cCore, 0.72 * strength));
-    coreGrad.addColorStop(0.5, rgba(cCore, 0.18 * strength));
-    coreGrad.addColorStop(1, rgba(cCore, 0.42 * strength));
-    ctx.strokeStyle = coreGrad;
-    ctx.lineWidth = Math.max(1.0, 1.5 * scaleZ);
-    ctx.beginPath();
-    ctx.moveTo(bdX, bdY);
-    ctx.lineTo(rbX, rbY);
-    ctx.stroke();
-
-    // Wandernde Glut-Impulse entlang des Blickstrahls
-    for (let k = 0; k < 3; k++) {
-      const t = (now * 0.55 + k / 3) % 1;
-      const mx = bdX + (rbX - bdX) * t;
-      const my = bdY + (rbY - bdY) * t;
-      drawRadialGlow(mx, my, 5 * scaleZ, cCore, 0.45 * strength * Math.sin(Math.PI * t), cOuter, 0.15 * strength);
+    for (const [wide, alpha] of [[1.6, 0.10], [1, 0.13], [0.5, 0.16], [0.2, 0.2]]) {
+      const w0 = 2 * scaleZ * wide, w1 = clamp(14 * scaleZ, 9, 26) * wide;
+      const grad = ctx.createLinearGradient(bdX, bdY, rbX, rbY);
+      grad.addColorStop(0, rgba(emberAt(0.7), alpha * 1.5 * strength));
+      grad.addColorStop(0.4, rgba(emberAt(0.4), alpha * strength));
+      grad.addColorStop(1, rgba(emberAt(0.3), 0));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(bdX + px * w0, bdY + py * w0);
+      ctx.lineTo(rbX + px * w1, rbY + py * w1);
+      ctx.lineTo(rbX - px * w1, rbY - py * w1);
+      ctx.lineTo(bdX - px * w0, bdY - py * w0);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.restore();
   }
 
-  // 2. Pulsierender roter Schein + filigranes Flammenauge über Barad-dûr
+  // 2. Das Auge zwischen den Hörnern: Flammenkranz, der sich langsam windet
   if (bdX > -120 && bdX < viewW + 120 && bdY > -120 && bdY < viewH + 120) {
-    drawRadialGlow(bdX, bdY, (22 + 4 * Math.sin(now * 5.6)) * scaleZ, cCore, 0.85 * strength, cOuter, 0.48 * strength);
-    const eyeW = (20 + 2.4 * Math.sin(now * 5.6)) * scaleZ;
-    const eyeH = eyeW * (84 / 128);
+    const w = 10.5 * scaleZ, h = 5.2 * scaleZ;
+    drawRadialGlow(bdX, bdY, (27 + 2 * breath) * scaleZ, emberAt(0.55), 0.62 * strength, emberAt(0.22), 0.34 * strength);
     ctx.save();
     ctx.globalAlpha = Math.min(1, env * 1.1);
-    ctx.drawImage(sprites.eyeFiligree, bdX - eyeW * 0.5, bdY - eyeH * 0.5, eyeW, eyeH);
+    for (const [ring, tone, reach] of [[0, 0.22, 0.78], [1, 0.45, 0.5]]) {
+      ctx.fillStyle = rgba(emberAt(tone), 0.75);
+      for (let i = 0; i < 16; i++) {
+        const a = ((i + ring * 0.5) / 16) * Math.PI * 2, tip = a + 0.2 * breathe(now * 1.2, i * 1.3), cx = Math.cos(a), cy = Math.sin(a);
+        const len = 1 + reach * (0.6 + 0.3 * breathe(now * 1.4, i * 2.1)) * (cy < 0 ? 1.25 : 0.8);
+        ctx.beginPath();
+        ctx.moveTo(bdX + Math.cos(a - 0.24) * w * 0.9, bdY + Math.sin(a - 0.24) * h * 0.9);
+        ctx.quadraticCurveTo(bdX + cx * w * 1.05, bdY + cy * h * 1.1, bdX + Math.cos(tip) * w * len, bdY + Math.sin(tip) * h * len * 1.25 - h * 0.12);
+        ctx.quadraticCurveTo(bdX + Math.cos(a + 0.12) * w * 1.05, bdY + Math.sin(a + 0.12) * h * 1.05, bdX + Math.cos(a + 0.24) * w * 0.9, bdY + Math.sin(a + 0.24) * h * 0.9);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.drawImage(sprites.eyeFiligree, bdX - w * 1.5, bdY - h * 2, w * 3, h * 4);
     ctx.restore();
   }
 
-  // 3. Pulsierende rote Ringe um den Ringträger-Moment
+  // 3. Schein um den Ringträger: ein dunkelroter Hof und ein Ring, der langsam nach außen vergeht
   if (rbX > -80 && rbX < viewW + 80 && rbY > -80 && rbY < viewH + 80) {
-    drawRadialGlow(rbX, rbY, (18 + 3 * Math.sin(now * 5.6)) * scaleZ, cRing, 0.55 * strength, cRing, 0.18 * strength);
-    const r1 = (14.5 + 2.4 * Math.sin(now * 5.6)) * scaleZ;
-    const wave = (now * 0.95) % 1;
-    const r2 = (14 + 16 * wave) * scaleZ;
-    ctx.save();
-    ctx.strokeStyle = rgba(cRing, Math.min(0.95, 0.88 * strength));
-    ctx.lineWidth = Math.max(1.8, 2.2 * Math.min(1.4, scaleZ));
-    ctx.beginPath();
-    ctx.arc(rbX, rbY, r1, 0, Math.PI * 2);
-    ctx.stroke();
-
-    const a2 = 0.62 * (1 - wave) * env;
-    if (a2 > 0.04) {
-      ctx.strokeStyle = rgba(cRing, a2);
-      ctx.lineWidth = 1.2;
+    drawRadialGlow(rbX, rbY, (24 + 1.5 * breath) * scaleZ, emberAt(0.42), 0.42 * strength, emberAt(0.25), 0.2 * strength);
+    const wave = (now * 0.2) % 1, a = 0.55 * Math.sin(Math.PI * wave) * env;
+    if (a > 0.03) {
+      ctx.save();
+      ctx.strokeStyle = rgba(emberAt(0.4), a);
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(rbX, rbY, r2, 0, Math.PI * 2);
+      ctx.arc(rbX, rbY, (14 + 14 * wave) * scaleZ, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
     }
-    ctx.restore();
   }
 }
 

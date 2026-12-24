@@ -37,6 +37,23 @@ import { shipObjects } from "./hires_ships.js";
 const CELL = 96;
 const BRIDGE_SORT = 7000; // Brücken liegen über den Wegen (hires_roads.js), beides über Feldern
 const WASTE_RADIUS = 60; // Umkreis um Mordor-Symbole, in dem nichts Grünes wächst
+/** Der Dunkle Turm braucht freien Himmel: Kasten, in dem keine Berge stehen. */
+const TOWER_SKY = [BARAD_DUR_POS[0] - 24, BARAD_DUR_POS[1] - 48, BARAD_DUR_POS[0] + 24, BARAD_DUR_POS[1] + 16];
+/**
+ * Ergänzte Berge, wo der Mod eine Lücke lässt: [x, Fuß, Höhe] in Daten-Pixeln. Das Morgultal ist ein enger Einschnitt
+ * im Schattengebirge, der Weg darin bleibt frei: Die Nordwand steht hinter ihm, die Südwand mit den Gipfeln darunter.
+ */
+const EXTRA_MOUNTAINS = [
+  [4184, 1845, 15], [4191, 1850, 18], [4216, 1846, 20], [4224, 1843, 22], [4245, 1846, 19], [4252, 1843, 15], // Nordwand
+  [4183, 1879, 14], [4192, 1877, 17], [4212, 1882, 12], [4227, 1874, 17], [4238, 1880, 14], [4250, 1882, 15], [4262, 1876, 15], // Südwand
+  [4257, 1849, 14], [4267, 1867, 14], // Riegel nach Gorgoroth, dazwischen führt der Pfad hinaus
+];
+const mountainFeature = ([x, foot, tall], i) => {
+  const scale = tall / 34.2, y = foot - 38 * scale * MTN_FOOT;
+  return { type: "Feature", geometry: { type: "Point", coordinates: dataToLngLat(x, y) }, properties: { sprite: `mtn_mordor_${(i * 3) % 8}`, cat: "mountain", tier: 1, min_zoom_k: 0.75, max_zoom_k: 12, scale, priority: 64, sort_key: 20000 + Math.round(foot) } };
+};
+/** Was unmittelbar hinter und neben einem Ort nur stört. Bäume weichen knapp, Netze und Trümmer weit. */
+const NOISY = [[/^(tree|dead_tree|bush|detail_tall_pine|detail_.*tree)/, 1.12], [/^(spiderweb|ruin_)/, 2.7], [/^(marsh_|rock|mordor_|orc_camp|hill)/, 1.55]];
 /** Schlachtebenen, auf denen kein Laub steht: [x, y, rx, ry]. Einzelne Bäume bleiben als tote Stämme. */
 const DEAD_LANDS = [[4392, 1622, 180, 86]];
 const MAX_OBJECTS = 40000;
@@ -81,7 +98,9 @@ async function init(origin, peaks, names) {
   const heroes = {}; // Platz für die Schrift über und unter den großen Bergen
   const cleared = clearedBy(DETAILS);
   const gone = new Set();
+  files[0].features.push(...EXTRA_MOUNTAINS.map(mountainFeature));
   const all = files.flatMap((gj) => gj.features);
+  const crowds = crowding(all);
   const settled = movedPlaces(all); // Orte, die ans Ufer gerückt sind
   for (const f of all) {
     const p = f.properties;
@@ -107,6 +126,7 @@ async function init(origin, peaks, names) {
     const elven = isElven(sprite); // wer hier wirklich wohnt
     if (p.cat === "hero_mountain" && p.name_de) heroes[p.name_de] = { up: dim.height * size * 0.5 + 2, down: 3 };
     if (/^(village|elven)/.test(p.sprite) && settled.some(({ box: [x0, y0, x1, y1] }) => x > x0 && x < x1 && y > y0 && y < y1)) { gone.add(f); continue; }
+    if (crowds(x, y, p, dim.width * size, dim.height * size)) { gone.add(f); continue; }
     if (cleared({ x, y, sprite: p.sprite, w: dim.width * size, h: dim.height * size })) { gone.add(f); continue; }
     objects.push({
       f, x, y, small, elven, sprite, own: small ? SMALL_BY_AREA[areaAt(x, y)] : undefined, scale: p.scale, dir: p.dir, side: p.side, span: p.span, ring: p.ring, crop: p.crop, w: elven ? ELVEN_WIDTH : dim.width * size, h: dim.height * size,
@@ -120,6 +140,7 @@ async function init(origin, peaks, names) {
   objects.push({ x: BARAD_DUR_POS[0], y: BARAD_DUR_POS[1], sprite: "landmark_barad_dur", tier: 0, draw: buildHero, tower: true });
   const frames = placeFrames(places);
   for (const [name, { up, down }] of Object.entries(heroes)) frames[name] = [0, -up, 0, down, 0];
+  for (const c of names.cities || []) if (c.kind === "beacon_peak") frames[c.name_de] = [0, -7, 0, 6.5, 0]; // Name auf die Flanke, der Holzstoß bleibt frei
   const extents = { ...placeExtents(places), ...heroes };
   postMessage({ type: "places", url: toBlobUrl([...placeHits(places), ...detailHits(DETAILS)]), count: places.length, details: DETAILS.length, dayEdges: DETAILS.flatMap((d) => d.days ?? []), extents, frames });
   settleMountains(objects.filter((o) => /^(mtn_|detail_alpine)/.test(o.sprite)), places);
@@ -156,6 +177,31 @@ async function init(origin, peaks, names) {
     return o ? { ...f, geometry: o.moved ? { type: "Point", coordinates: dataToLngLat(o.x, o.y) } : f.geometry, properties: { ...f.properties, sprite: o.look.lookId, scale: o.scale / o.look.scale, sort_key: o.sort } } : f;
   }));
   postMessage({ type: "ready", count: objects.length });
+}
+
+/** Drängt sich ein Symbol so dicht hinter oder neben einen benannten Ort, dass man ihn schlechter erkennt? */
+function crowding(features) {
+  const cells = new Map();
+  for (const f of features) {
+    if (!isPlace(f.properties)) continue;
+    const [x, y] = lngLatToData(...f.geometry.coordinates), [dx, dy] = shoreShift(f.properties.name_en), box = placeBox(f.properties, x + dx, y + dy);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const k = cellKey(Math.floor(x / CELL) + i, Math.floor(y / CELL) + j);
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k).push(box);
+    }
+  }
+  const [tx0, ty0, tx1, ty1] = TOWER_SKY;
+  return (x, y, p, w, h) => {
+    if (p.name_de && p.name_de !== "Dol Guldur" || isPlace(p)) return false; // Ruinen eines Ortes gehören dazu, nur vor Dol Guldur stehen helle Elbenbögen falsch
+    if (/^mtn_/.test(p.sprite)) return x + w * 0.4 > tx0 && x - w * 0.4 < tx1 && y + h * 0.4 > ty0 && y - h * 0.4 < ty1;
+    const reach = NOISY.find(([kind]) => kind.test(p.sprite))?.[1];
+    if (!reach) return false;
+    return (cells.get(cellKey(Math.floor(x / CELL), Math.floor(y / CELL))) || []).some(([x0, y0, x1, y1]) => {
+      const cx = (x0 + x1) / 2, hw = ((x1 - x0) / 2) * reach + w * 0.3, top = y1 - (y1 - y0) * reach;
+      return Math.abs(x - cx) < hw && y + h * 0.4 > top && y - h * 0.45 < y1 + (reach > 2 ? 14 : 0);
+    });
+  };
 }
 
 /** Orte, die laut shore.js ans Ufer rücken: alter Platz, Versatz und neuer Kasten der Zeichnung. */
