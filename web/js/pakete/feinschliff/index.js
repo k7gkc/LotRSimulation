@@ -1,6 +1,7 @@
 /** Paket feinschliff. Felder und Regeln: web/js/pakete/README.md, Auftrag: pakete/feinschliff/. */
 
 import { fordWatch, greyAdit, ironCart, passCave, rhosgobel, secretDoor } from "./motive.js";
+import { celebrantRope, elfBoats, elfFire } from "./elben.js";
 
 export const DETAILS = [];
 export const SCATTER = [];
@@ -12,6 +13,9 @@ export const REDRAW = {
   "rhovanion-rhosgobel": { draw: rhosgobel, scale: 0.9, up: 14.8, down: 2.6, half: 13.2 },
   "rhovanion-passhoehle": { draw: passCave, scale: 0.95, up: 13.4, down: 2.6, half: 12.2 },
   "rhovanion-geheimtuer": { draw: secretDoor, scale: 0.88, up: 13.8, down: 2.4, half: 11.2 },
+  "rhovanion-elbenfeuer": { draw: elfFire, scale: 1, up: 14, down: 3.2, half: 8 },
+  "rhovanion-elbenboote": { draw: elfBoats, scale: 1.15, up: 6, down: 5.4, half: 13.5, clear: true },
+  "rhovanion-celebrant-seil": { draw: celebrantRope, scale: 1, up: 16, down: 6, half: 12.2, clear: true },
 };
 /** Benannte Orte, wie in areas/<bereich>/places.js. */
 export const PLACES = {};

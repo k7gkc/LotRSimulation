@@ -7,6 +7,7 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Grok 4.7 (Grok Build) | 23.12.2026, 14:51 | 23.12.2026, 15:53 | Plan, Probe, Korrektur, Schritt 2 |
+| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 17:39 | Schritt 3 |
 
 ## Plan
 
@@ -21,9 +22,9 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | `rhovanion-rhosgobel`: Radagasts Heim, mit Wald und Tieren verwachsen | 2 | Rhosgobel, HdR II,2; Haus frei | ja, Schritt 2 |
 | `rhovanion-passhoehle`: dunkler Spalt im Fels, Geröll, Spuren | 2 | laut bestehendem Eintrag | ja, Schritt 2 |
 | `rhovanion-geheimtuer`: kaum sichtbare Tür in glatter Felswand, schmaler Sims | 3 | Der Hobbit, Kapitel 11 | ja, Schritt 2 |
-| `rhovanion-elbenfeuer`: größer, Lichtschein auf Stämmen und Gestalten | 4 | Der Hobbit, Kapitel 8 | nein |
-| `rhovanion-elbenboote`: größer, Bug und Heck erkennbar | 3 | Der Herr der Ringe, Buch II, Kapitel 8 | nein |
-| `rhovanion-celebrant-seil`: Mallornstämme mit echter Krone | 4 | Der Herr der Ringe, Buch II, Kapitel 6 | nein |
+| `rhovanion-elbenfeuer`: größer, Lichtschein auf Stämmen und Gestalten | 4 | Der Hobbit, Kapitel 8 | ja, Schritt 3 |
+| `rhovanion-elbenboote`: größer, Bug und Heck erkennbar | 3 | Der Herr der Ringe, Buch II, Kapitel 8 | ja, Schritt 3 |
+| `rhovanion-celebrant-seil`: Mallornstämme mit echter Krone | 4 | Der Herr der Ringe, Buch II, Kapitel 6 | ja, Schritt 3 |
 | `rhovanion-spielzeug`: Auslage mit Zwergenarbeit, Käufer | 4 | laut bestehendem Eintrag | nein |
 | `rhovanion-schildpfahl`: Trophäen einer alten Schlacht, verwittert | 2 | frei, Schlacht der Fünf Heere | nein |
 | `rhovanion-dol-ausfall`: Trupp mit Haltung und Gewicht | 1 | Der Herr der Ringe, Anhang B | nein |
@@ -54,11 +55,23 @@ Stellen auf der Karte, 23.12.2026:
 - **Höhle am Pass** (3873, 1032): Osthang des Nebelgebirges, Steinriesen südlich. Die alte Fassung war ein halbrunder Kasten. Neu: gebrochene Felswand, dunkler Spalt statt Rundbogen, Geröll, Fußspuren davor. Lage bleibt.
 - **Verborgene Tür** (4308, 882): Westflanke des Erebor, Drossel dicht daneben. Die alte Fassung war ein Dreieck mit Klappe. Neu: glatte Felswand, schmaler Sims, kaum sichtbare Fuge und Schlüsselloch, Trümmer nach Smaug. Lage bleibt.
 
+### Schritt 3
+
+Übernommen von Claude Opus 5.6 (Claude Code). Leitidee für die Schritte 3 bis 6: Jede Szene richtet sich nach dem Gelände, das schon da ist, also nach Flusslauf, Ufer und Lichtung. Erst messen, dann zeichnen. Menschen und Elben sind 2,6 bis 3 Daten-Pixel hoch, damit die Haltung auf der Karte noch zu lesen ist.
+
+Stellen auf der Karte bei 5× und 10×, 24.12.2026. Flusslauf aus den Kartendaten gemessen:
+
+- **Feuer der Waldelben** (4208, 948): Lichtung im Düsterwald, der Waldfluss mit dem Fass liegt östlich. Die alte Fassung war etwa 10 Pixel groß. Neu: hohes Feuer zwischen zwei alten Stämmen, die Innenseiten von Stamm und Laub im Feuerschein, Elben sitzend, stehend und als dunkler Umriss davor. Lage bleibt.
+- **Graue Elbenboote** (3907, 1398): Der Anduin ist hier 3 Daten-Pixel breit und knickt nach Süden, am Südufer steht ein großer Mallorn genau vor den Booten. Neu: drei lange, niedrige Boote, zwei im Wasser entlang der Strömung, eines am Ufer, dazu ein kleiner Steg und Leute beim Beladen. Lage bleibt, `clear: true` räumt die verdeckenden Bäume weg.
+- **Seil über dem Celebrant** (3794, 1358): Der Celebrant ist hier 2 Daten-Pixel breit und fließt quer durchs Bild. Das alte Seil lief am Fluss entlang statt hinüber. Neu: ein Mallorn am hinteren, einer am vorderen Ufer, die Seile laufen schräg über das Wasser. Lage bleibt, `clear: true`.
+
 ## Verlauf
 
 Plan geschrieben, bevor gezeichnet wurde. Danach die drei Probenmotive in `web/js/pakete/feinschliff/motive.js` und `index.js`. Erste Fassungen im Schaukasten: Stollen zu rund, Karren zu klein, Hütte zu kastig. Nachgezogen: kantigere Felswand, größeres Gespann, Anbau an der Hütte. Schaukasten danach 0 Fehler, 0 Hinweise, Sichtbarkeit geprüft. Auf der Karte alle drei bei 10× in Papier, Farbe und Nacht angesehen und angeklickt. Commit: Probe.
 
 Nach der Freigabe der Probe: Pony umgedreht, Kopf vom Karren weg, Brustgeschirr; Erz als kantige Brocken. An der Hütte das Loch rechts als Schaden mit dunklem Innenraum und Sparren, Dach sonst an die Wand geschlossen. Danach Schritt 2 gezeichnet. Erste Passhöhle noch zu rundbogig, erste Tür zu deutlich, erste Bäume zu rund. Nachgezogen: Spalt, blasse Fuge, unregelmäßigere Kronen. Schaukasten 0 Fehler, 1 Hinweis zur Überschneidung mit der Drossel. Auf der Karte Schritt 2 und die beiden Korrekturen bei 10× in Papier, Farbe und Nacht angesehen, die drei neuen Motive angeklickt.
+
+Schritt 3 (Claude Opus 5.6): Zuerst Flusslauf und Uferlinien aus den Kartendaten gemessen, dann gezeichnet. Gestalten, Bäume und Boote stehen als eigene Bausteine in `web/js/pakete/feinschliff/gestalten.js`, die drei Szenen in `elben.js`. Mehrere Durchgänge im Schaukasten und auf der Karte: Kronen neu aufgebaut, Flammen vergrößert, Seile verstärkt, Mäntel der Leute am Ufer für die Nacht aufgehellt. Neben die Schmieden von Gorgoroth und den Schwarzen Reiter gestellt.
 
 ## Entscheidungen
 
@@ -72,6 +85,11 @@ Nach der Freigabe der Probe: Pony umgedreht, Kopf vom Karren weg, Brustgeschirr;
 | Pony zieht, Kopf vom Karren weg | So steht das Zugtier vor dem Wagen, Geschirr an der Brust | Pony mit Blick zum Kasten |
 | Dachloch der Hütte als Schaden | Der Nutzer ließ Schließen oder klaren Schaden zu; der Schaden trägt Alter und Wetter | Das Loch unsichtbar lassen |
 | Türwand größer als die alte Fassung | Sonst bleibt die glatte Wand auf der Karte ein Fleck | Die alte kleine Fassung behalten, damit die Drossel frei bleibt |
+| Seil führt schräg vom hinteren zum vorderen Ufer | Der Celebrant fließt an der Stelle quer durchs Bild, das alte Seil lief an ihm entlang | Lage ändern und eine Stelle suchen, an der der Fluss senkrecht läuft |
+| Boote räumlich berechnet: Bordwand, Innenraum und Steven aus einer Form, in jede Richtung drehbar | Das dritte Boot folgt dem Knick des Anduin, ein gedrehtes Seitenbild sähe gekippt aus | Dreimal dieselbe Seitenansicht |
+| Zwei Boote im Wasser, eines am Ufer | Der Anduin ist hier nur 3 Daten-Pixel breit, drei Boote dieser Länge passen nicht hinein | Kleinere Boote |
+| `clear: true` bei Booten und Seil | Mallorns verdeckten beide Szenen, die Lage kann so bleiben | Szenen verschieben |
+| Menschen und Elben bei 2,6 bis 3,1 Daten-Pixeln | Obere Grenze des Stilleitfadens, größer wären sie höher als die Häuser daneben | Figuren weiter vergrößern |
 
 ## Fehlschläge und Korrekturen
 
@@ -83,17 +101,26 @@ Nach der Freigabe der Probe: Pony umgedreht, Kopf vom Karren weg, Brustgeschirr;
 - Erste Passhöhle hatte wieder einen Rundbogen. Neu als unregelmäßiger Spalt.
 - Erste verborgene Tür war als Rechteck zu deutlich. Fuge und Schlüsselloch blasser gesetzt.
 - `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`. Die Drossel sitzt im Buch auf dem Stein bei der Tür; die Lage bleibt, die größere Wand ist nötig, damit der Sims trägt.
+- Schritt 3: Erste Kronen waren glatte Ballen und damit wieder Lutscher. Neu aus vielen Büscheln mit unruhigem Rand und sichtbaren Ästen.
+- Zweite Mallornkrone wirkte wie ein Fächer aus geraden Stangen. Weniger Äste, größere vordere Büschel.
+- Seil war in Strohfarbe auf dem gelben Boden kaum zu sehen. Jetzt hell mit dunkler Kontur.
+- Der Gehende auf dem Seil und die Wartenden waren nachts nicht zu lesen. Hellere Mäntel.
+- Paddel tauchte ins Gras, das vordere Boot lag am Südufer auf. Boot in die Flussmitte gerückt, Paddel gekürzt.
+- `rhovanion-celebrant-seil` überschneidet den Kasten von Caras Galadhon um etwa 4 Daten-Pixel an der Ecke. Auf der Karte berühren sich die Zeichnungen nicht, der Name bleibt frei. Lage bleibt.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | 0 Fehler, 1 Hinweis: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`; Sichtbarkeit auf der Karte: geprüft |
-| `tools/pakete.py pruefen feinschliff` | 3 geänderte Dateien, 0 Probleme |
-| Auf der Karte angesehen: wie viele, welche Stile | 6 Motive bei 10× in Papier, Farbe und Nacht; Schritt 2 und die korrigierten Probenmotive angeklickt |
-| Nicht geprüft | 5× der neuen Fassungen nur beiläufig; Safari nicht; Schritte 3 bis 6 noch nicht gezeichnet |
+| Schaukasten: Fehler / Hinweise | Nach Schritt 3: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
+| `tools/pakete.py pruefen feinschliff` | 5 geänderte Dateien, 0 Probleme |
+| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt |
+| Browser-Konsole | Nur „AbortError“ bei schnellen Sprüngen der Kamera; Herkunft nicht untersucht |
+| Nicht geprüft | Safari, iPad; Überblendung der drei Motive beim langsamen Hineinzoomen; Schritte 4 bis 6 noch nicht gezeichnet |
 
 ## Selbstbewertung
+
+Stand nach Schritt 2, von Grok 4.7. Wird nach Schritt 6 für das ganze Paket neu ausgefüllt. Zu Schritt 3 vorab: Am schwächsten sind die Wartenden am Celebrant, nachts bleiben sie blass.
 
 Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
 
@@ -111,3 +138,5 @@ Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-26122
 ## Wünsche an das Gemeinsame
 
 Was im Baukasten, in den Regeln oder in der Karte fehlt: nichts, das die Probe blockiert. `cliff()` eignet sich schlecht für kleine, freistehende Stollenwände, weil der Umriss zu stark verrundet.
+
+Aufgefallen in Schritt 3: In einem 2200 Pixel breiten Fenster endete der Zoom nach „Nur Karte“ bei 8,49×. Motive der Stufe 4 erscheinen erst ab 8,5× und blieben dort unsichtbar. Einmal beobachtet, Ursache nicht untersucht.
