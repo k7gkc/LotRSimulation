@@ -123,6 +123,20 @@ defaults automatically.
 - `assets/MAP_LICENSE.txt` — source & licence of the map.
 - `locations.json` — created only by calibration (optional).
 
+## High-res map in the browser (version 3)
+
+The high-res map is a separate vector map for the browser (MapLibre GL JS, bundled). It has three styles, zooms up to
+10×, shows armies, battles and beacons, and has a film mode in which the camera follows the scenes. It runs with the
+Python standard library alone, no packages needed.
+
+```bash
+python3 web/server.py          # opens http://127.0.0.1:8765/
+python3 web/server.py --lan    # also for phones and tablets in the same network
+```
+
+It needs the map data in `.mapcache/web_base/` and `.mapcache/web_vectors/`. They are not part of this repository, see
+the next section. With `--lan` the server makes its own certificate, so the browser shows a warning the first time.
+
 ## Custom detailed map (optional, private CK3 data)
 
 In addition to the built-in Wikimedia map (`--map wikimedia`), the HUD supports a
@@ -144,8 +158,8 @@ the Ring borders.
 > with the link above.
 >
 > **Using a cache you were given:** put the folder `.mapcache/` (at least
-> `tiles/` and `import/`; optionally `tiles_farbe/` and `tiles_nacht/`) into the
-> repository folder and start the game. No CK3, mod or build step is needed.
+> `tiles/` and `import/` for the Pygame map, `web_base/` and `web_vectors/` for the
+> browser map) into the repository folder and start either of them. No CK3, mod or build step is needed.
 
 ### Setup & build (optional)
 

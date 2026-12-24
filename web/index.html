@@ -331,6 +331,7 @@
     import { t } from "./js/i18n.js";
     import { initHUD } from "./js/hud.js";
     import { initTimeline } from "./js/timeline.js";
+    import { applyFilmTexts } from "./js/film_events.js";
 
     const bootOverlay = document.getElementById("boot-overlay");
     const bootTitle = document.getElementById("boot-title");
@@ -360,7 +361,7 @@
       try {
         const res = await fetch("/api/world");
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const world = await res.json();
+        const world = applyFilmTexts(await res.json());
 
         appState.world = world;
         appState.otherEnabled = {};

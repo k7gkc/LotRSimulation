@@ -41,6 +41,19 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v3.0.0 (2026-12-24) High-Res-Karte Version 3
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Chroniktexte sollen zum Film passen. Danach wird die Karte Version 3, mit neuem Karten-ZIP und Pull Request.
+- **Warum:** Mit der High-Res-Karte im Browser steht das Projekt auf einem neuen Fundament. Der letzte Stand im Hauptprojekt ist noch die Pygame-Karte. Fünf Chroniktexte beschrieben etwas anderes, als die Karte seit v2.41.0 zeigt.
+- **Änderung:**
+  - `web/js/film_events.js` (neu): Eigene Texte für „Auszug aus Edoras“, „Sieg in Helms Klamm“, „Weiter mit Gollum“, „Wiedersehen in Isengart“ und „Cirith Ungol“, Deutsch und Englisch. Datum und Filmminute bleiben gleich, die Pygame-Version behält ihre Texte.
+  - `web/js/hud.js`, `web/js/routes_follow.js`: Die Kamera folgt bei „Auszug aus Edoras“ und „Wiedersehen in Isengart“ jetzt den drei Jägern.
+  - `README.md`: Start der High-Res-Karte beschrieben, auch für Handy und Tablet.
+  - Lokale Pfade aus drei Kommentaren in `tests/` und `tools/` entfernt.
+- **Geprüft:** Alle fünf Texte im Browser zur passenden Filmminute gesehen. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden.
+- **Offen:** Für diesen Stand braucht es das Karten-ZIP v3, ältere passen nicht mehr. Das Ereignis „Schlacht auf den Pelennor-Feldern“ kommt weiter erst nach den Schlachtszenen. Auf einem echten iPhone oder iPad nicht geprüft.
+
 ## v2.41.0 (2026-12-24) Schlacht am Schwarzen Tor, Figuren und Heere passen zu den Filmszenen
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

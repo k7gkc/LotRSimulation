@@ -31,11 +31,11 @@ import {
 const AUTO_EVENT_FOCUS = Object.freeze({
   12: "Pippin",
   13: "Aragorn, Legolas & Gimli",
-  14: "Frodo & Sam",
+  14: "Aragorn, Legolas & Gimli",
   15: "Aragorn, Legolas & Gimli",
   16: "Aragorn, Legolas & Gimli",
   17: "Frodo & Sam",
-  18: "Frodo & Sam",
+  18: "Aragorn, Legolas & Gimli",
   19: "Gandalf the White",
   20: "Frodo & Sam",
   21: "Aragorn, Legolas & Gimli",

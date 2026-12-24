@@ -12,7 +12,7 @@ Startet nacheinander:
 
 Aufruf:
   python tools/pruefen.py
-  python tools/pruefen.py --bilder-out "/Users/max/LOTR GIT/vergleich-neon/paket-A"
+  python tools/pruefen.py --bilder-out "../pruefbilder/vergleich"
 """
 
 import argparse
