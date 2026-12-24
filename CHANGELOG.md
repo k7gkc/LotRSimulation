@@ -41,6 +41,15 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v3.0.1 (2026-12-24) Schwanenschiff liegt frei im Anduin
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Das Motiv stammt von Grok 4.7 (Grok Build).
+- **Wunsch des Nutzers:** Das Schwanenschiff soll hinter dem Mallorn hervorkommen.
+- **Warum:** Eine Baumkrone verdeckte den Rumpf, zu sehen war nur der Hals.
+- **Änderung:** `web/js/areas/rhovanion/details.js`: Das Schiff bekommt `clear: true`, der verdeckende Baum fällt weg. Lage, Größe und Zeichnung bleiben.
+- **Geprüft:** Bei 10× in Papier, Farbe und Nacht und bei 6× in Farbe angesehen, Info-Karte öffnet sich. Schaukasten Rhovanion 0 Fehler, die 4 Hinweise betreffen andere Motive. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden. `leistung` nicht ausgeführt. Nachtrag zu v3.0.0: Der Nutzer hat die Karte auf einem echten iPhone getestet, sie läuft gut.
+- **Offen:** In Papier hebt sich das helle Schiff nur wenig vom Fluss ab.
+
 ## v3.0.0 (2026-12-24) High-Res-Karte Version 3
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
