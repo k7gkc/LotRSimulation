@@ -11,7 +11,7 @@ import { beaconProgress } from "./overlay_fx.js";
 import { filmScene, filmShot } from "./film_scenes.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
-import { prepareArmies } from "./armies.js";
+import { prepareArmies, rideToBattle, STAGED } from "./armies.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
 
 /**
@@ -103,7 +103,8 @@ const OTHER_LAYER_IDS = [
 
 const EMPTY_FC = Object.freeze({ type: "FeatureCollection", features: [] });
 
-const PERISHED = new Set(["witch_king", "morgul_host", "uruk_hai"]);
+/** Untergang: Tag, ab dem das Zeichen von der Karte verschwindet. */
+const PERISHED = { witch_king: 174.4, morgul_host: 174.72, uruk_hai: 158.5 };
 
 // Modulzustand
 let initialized = false;
@@ -494,7 +495,7 @@ function prepareWorld(world) {
     const kfs = (tr.keyframes || [])
       .map((k) => [Number(k[0]), Number(k[1]), Number(k[2])])
       .sort((a, b) => a[0] - b[0]);
-    const dense = samplePolyline(kfs, 12);
+    const dense = samplePolyline(rideToBattle(tr.name, kfs), 12);
     return {
       ...tr,
       _dense: dense,
@@ -512,7 +513,7 @@ function prepareWorld(world) {
       .filter((k) => Array.isArray(k.pos_1x) && k.pos_1x.length >= 2)
       .map((k) => [Number(k.day), Number(k.pos_1x[0]), Number(k.pos_1x[1])])
       .sort((a, b) => a[0] - b[0]);
-    const dense = samplePolyline(kfs, 12);
+    const dense = samplePolyline(rideToBattle(p.id, kfs), 12);
     const preAnchors = (p.keyframes || [])
       .filter((k) => k.film_minute != null)
       .map((k) => [Number(k.film_minute), Number(k.day)])
@@ -1125,7 +1126,7 @@ function syncOtherPathSources(map, day, minute, force = false) {
       pastFeatures.push(...colored(p._startDay, clampedEnd, { opacity: isActive ? 0.9 : 0.56, casingOpacity: isActive ? 0.8 : 0.44 }));
 
       // Aktiver / finaler Charakter-Token. Wer in der Schlacht untergeht, bleibt danach nicht auf der Karte stehen
-      if (endTip && !(PERISHED.has(p.id) && ed > p._endDay + 0.5)) {
+      if (endTip && !(ed > PERISHED[p.id])) {
         otherSeals.push({
           id: p.id,
           active: isActive,
@@ -1236,8 +1237,11 @@ function beaconView(peaks) {
   return [a[0] + (b[0] - a[0]) * (f - i), a[1] + (b[1] - a[1]) * (f - i)];
 }
 
-/** Zoom der Einstellung: nah an die Leuchtfeuer heran, bei einer Schlacht heraus, bis das ganze Feld im Bild ist. */
-const shotLevel = (shot, k) => (shot.peaks ? 6.8 : Math.min(4.6, Math.max(2.4, k * 0.62)));
+/**
+ * Zoom der Einstellung: nah an die Leuchtfeuer heran, bei einer Schlacht heraus, bis das ganze Feld im Bild ist. Wo Heere
+ * aufeinandertreffen (armies.js), bleibt die Kamera so nah, dass man den Angriff erkennt.
+ */
+const shotLevel = (shot, k) => (shot.peaks ? 6.8 : STAGED.has(shot.id) ? Math.min(6.5, Math.max(5.2, k * 0.7)) : Math.min(4.6, Math.max(2.4, k * 0.62)));
 
 function easeToFollowTarget() {
   if (!boundMap || !appState.followActive) return;

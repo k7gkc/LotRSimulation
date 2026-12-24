@@ -41,6 +41,20 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.40.0 (2026-12-24) Schlachten mit Angriff, Heere bleiben beim Zoomen stehen
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Beim Herauszoomen im Film-Modus sollen die Heere nicht rückwärts laufen. Vor Minas Tirith sollen die Reiter von Rohan von Norden her das Orkheer überrollen und Aragorn mit dem Geisterheer von Süden angreifen. Éomer soll einige Reiter bei sich haben, die auch in Helms Klamm helfen.
+- **Warum:** Abstände in den Kolonnen und zum Anführer waren in Bildpunkten festgelegt. Beim Herauszoomen wurden sie auf der Karte größer, und die Krieger rutschten nach hinten. In der Schlacht standen sich die Heere nur gegenüber, und die Wege der Anführer erreichten das Feld erst, wenn der Film die Schlacht schon hinter sich hatte.
+- **Änderung:**
+  - `web/js/armies.js`: Jeder Krieger hat einen festen Platz auf der Karte. Beim Zoomen blendet nur jeder zweite ein oder aus, und die Kolonne wird hinten länger oder kürzer.
+  - Schlacht auf dem Pelennor: Die Rohirrim fächern sich nördlich der Stadt auf und reiten nach Süden durch das Lager. Danach greift das Heer der Toten vom Harlond her an. Wer von einer Linie erreicht wird, fällt.
+  - Neues Heer der Toten, bleich und grün, von Erech bis Pelargir hinter Aragorn. Auf den Schiffen ist es nicht zu sehen.
+  - Éomers Reiter ziehen ab dem Verlassen von Edoras mit Éomer und greifen beim Ausfall in Helms Klamm die Belagerer an. Isengarts Heer belagert die Hornburg jetzt in Bögen.
+  - `web/js/routes_follow.js`: Die Anführer reiten in den Schlachten an der Spitze (`rideToBattle`). Die Daten selbst sind unverändert. Die Zeichen von Hexenkönig und Morgul-Heer verschwinden mit ihrem Untergang. Im Film-Modus geht die Kamera bei diesen Schlachten näher heran (mindestens 5,2×, vorher 2,4×).
+- **Geprüft:** Beide Schlachten in Einzelbildern im Browser, der Pelennor in Farbe und Nacht, das Heer der Toten auch auf Papier. Herauszoomen in 24 Schritten an sieben Zeitpunkten: Der mittlere Krieger verschiebt sich höchstens 0,23 Bildpunkte je Schritt. Film-Modus 47 bis 48 Bilder je Sekunde mit Heeren, 52 ohne. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden.
+- **Offen:** Die Zeiten in der Schlacht sind an den Film angepasst und weichen um bis zu einem Tag vom Kalender der Wegdaten ab. Im Gedränge vor Minas Tirith überdecken sich Zeichen der Anführer und Ortsnamen. Auf einem echten iPhone oder iPad nicht geprüft. In den vier Paketen fehlt diese Fassung.
+
 ## v2.39.1 (2026-12-24) Im Vollbild zurück zum Film
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

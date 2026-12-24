@@ -18,19 +18,58 @@ import { ringRadius, sizeAt as tokenSize } from "./map_groups.js";
 /**
  * kind: Truppe, ranks/files: längste Kolonne und Reihen nebeneinander, after: so viele Tage steht das Heer noch in der Schlacht.
  * lead: Name der Reisegruppe oder id des Weges, dem das Heer folgt, from/to: in welchen Tagen, heads: so viele Zeichen reiten vorn.
- * siege: Das Heer schwenkt in Bögen um diesen Ort, from..to ist die Zeit des Aufmarschs.
+ * camp: Das Heer belagert den Ort at in Bögen, Halbmesser r (Karteneinheiten), turn = Richtung der Mitte. from..to: Aufmarsch.
  */
 const ARMIES = {
-  isengard_to_hornburg: { kind: "isengard", ranks: 24, files: 5, after: 1.1, battle: "hornburg" },
-  rohirrim_to_pelennor: { kind: "rohan", ranks: 18, files: 4, after: 0.4, battle: "pelennor", lead: "theoden_eowyn", from: 169.9, to: 175, heads: 3 },
+  isengard_to_hornburg: { kind: "isengard", ranks: 24, files: 5, after: 1.15, battle: "hornburg", camp: { at: [3571, 1649], r: [9, 27], turn: -1.05, from: 162.9, to: 163.15 } },
+  rohirrim_to_pelennor: { kind: "rohan", ranks: 18, files: 4, after: 1.2, battle: "pelennor", lead: "theoden_eowyn", from: 169.9, to: 173.72, heads: 3 },
+  riders_of_eomer: { kind: "rohan", ranks: 6, files: 3, after: 0, battle: "hornburg", lead: "eomer", from: 157.3, to: 166.4, heads: 1, name: { de: "Éomers Reiter", en: "Éomer's riders" } },
   host_of_the_west: { kind: "gondor", ranks: 20, files: 5, after: 0.3, battle: "morannon", lead: "Aragorn, Legolas & Gimli", from: 178, to: 185, heads: 4 },
-  morgul_host: { kind: "morgul", ranks: 24, files: 5, after: 0.3, battle: "osgiliath_rammas", lead: "morgul_host", heads: 2, siege: { at: [4107, 1884], from: 172.2, to: 173.2, battle: "pelennor" }, name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
+  morgul_host: { kind: "morgul", ranks: 24, files: 5, after: 0, battle: "osgiliath_rammas", lead: "morgul_host", from: 170, to: 174.72, heads: 2, camp: { at: [4107, 1884], r: [10, 45], turn: 0.05, from: 172.2, to: 173, battle: "pelennor" }, name: { de: "Heer von Minas Morgul", en: "Host of Minas Morgul" } },
   uruk_hai: { kind: "isengard", ranks: 7, files: 3, after: 0, battle: "amon_hen", lead: "uruk_hai", heads: 1, name: { de: "Uruk-hai Isengarts", en: "Uruk-hai of Isengard" } },
+  // Auf den Schiffen von Pelargir an ist das Geisterheer nicht zu sehen
+  army_of_the_dead: { kind: "dead", ranks: 16, files: 4, after: 0, battle: "pelargir", lead: "Aragorn, Legolas & Gimli", from: 170.55, to: 173, heads: 1, name: { de: "Heer der Toten", en: "Army of the Dead" } },
 };
-const COLOR = { isengard: "#54405f", rohan: "#4c7a3a", gondor: "#3d5f8c", morgul: "#4d6b58" };
+/**
+ * Angriffe: Eine breite Linie zieht von way[0] nach way[1] und überrennt das Lager des Heeres over. from..to: Angriff,
+ * gone: die Linie löst sich auf. of: Kolonne, die sich dafür auffächert. Die Anführer reiten denselben Weg (BATTLE_RIDES).
+ */
+const CHARGES = [
+  { kind: "rohan", over: "morgul_host", of: "rohirrim_to_pelennor", way: [[4120, 1849], [4129, 1886]], from: 173.72, to: 174.15, gone: [174.72, 174.95], width: 44, deep: 17, battle: "pelennor" },
+  { kind: "dead", over: "morgul_host", way: [[4111, 1930], [4126, 1888]], from: 174.48, to: 174.7, gone: [174.74, 174.95], width: 44, deep: 15, battle: "pelennor", name: { de: "Heer der Toten", en: "Army of the Dead" } },
+  { kind: "rohan", over: "isengard_to_hornburg", of: "riders_of_eomer", way: [[3606, 1650], [3558, 1632]], from: 163.9, to: 164.08, gone: [164.14, 164.3], width: 30, deep: 9, battle: "hornburg" },
+];
+/** Schlachten, in denen Heere aufeinandertreffen. */
+export const STAGED = new Set(CHARGES.map((c) => c.battle));
+/**
+ * Ritte der Anführer in den Schlachten. Die Wege aus den Daten erreichen das Feld erst, wenn der Film die Schlacht schon hinter
+ * sich hat. warp: [alter Tag, neuer Tag] an Anfang und Ende, dazwischen gleichmäßig. ride ersetzt die Punkte von cut[0] bis cut[1].
+ */
+const PELENNOR = { warp: [[169.9, 169.9], [174.66, 173.66]], cut: [174.66, 174.999], ride: [[173.72, 4120, 1849], [174.15, 4129, 1886], [174.74, 4129, 1886]] };
+const HARLOND = [[173.2, 173.2], [174.77, 174.44]];
+export const BATTLE_RIDES = {
+  theoden_eowyn: PELENNOR,
+  Merry: PELENNOR,
+  eomer: { ...PELENNOR, more: { cut: [163.85, 164.14], ride: [[163.9, 3606, 1650], [164.08, 3558, 1632]] } },
+  "Aragorn, Legolas & Gimli": { warp: HARLOND, cut: [174.77, 174.999], ride: [[174.48, 4111, 1930], [174.7, 4126, 1888], [174.78, 4126, 1888]] },
+  corsair_fleet: { warp: HARLOND, cut: [174.77, 176], ride: [[175, 4101, 1911]] },
+};
+/** kfs: [Tag, x, y] nach Tagen sortiert. */
+export function rideToBattle(key, kfs) {
+  const plan = BATTLE_RIDES[key];
+  if (!plan) return kfs;
+  const [[a, a2], [b, b2]] = plan.warp;
+  const swap = (list, { cut, ride }) => [...list.filter(([d]) => d < cut[0] || d > cut[1]), ...ride];
+  let out = kfs.filter(([d]) => d < plan.cut[0] || d > plan.cut[1]).map(([d, x, y]) => [d > a && d <= b ? a2 + ((d - a) / (b - a)) * (b2 - a2) : d, x, y]).concat(plan.ride);
+  if (plan.more) out = swap(out, plan.more);
+  return out.sort((p, q) => p[0] - q[0]);
+}
+const COLOR = { isengard: "#54405f", rohan: "#4c7a3a", gondor: "#3d5f8c", morgul: "#4d6b58", dead: "#7fb79b" };
 const SIZE = [[3.5, 0.24], [5.2, 0.33], [6.5, 0.48], [8.3, 0.72]]; // Zoom, Größe eines Kriegers
 const BANNER = 1.6; // so viel größer ist der Bannerträger, damit man das Wappen erkennt
 const COMPANY = 8; // nach so vielen Reihen folgt das nächste Banner
+const ADVANCE = 120; // so weit rückt eine Kolonne vor, während sie sich im Lager oder zum Angriff verteilt
+const GRID = 0.25; // feinster Abstand zweier Krieger in Karteneinheiten
 const FADE = 0.3; // Tage zum Ein- und Ausblenden
 const STEP_MS = 190; // schneller wechselt kein Krieger den Schritt, auch wenn der Film rast
 
@@ -126,14 +165,22 @@ const troll = (step) => [ // Troll im Morgul-Heer
   f("M5.500 17H20.500L19.800 21.500L13 23.500L6 21.500Z", "#4a3b30"),
 ];
 
+/** Krieger der Toten von Dunharg: dieselbe Gestalt wie ein Krieger, bleich und grün wie Nebel. */
+const pale = (parts) => parts.map((p) => {
+  const c = p.fill || p.line, light = (parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5, 7), 16)) / 765;
+  const tone = light > 0.7 ? "#e6f7ea" : light > 0.45 ? "#bfe3cd" : light > 0.27 ? "#94c6ab" : "#6fa389";
+  return p.fill ? { ...p, fill: tone } : { ...p, line: tone };
+});
+
 /** Banner: Tuch hinter dem Träger, Wappen in der Mitte bei (6.5, -12). */
 const DEVICE = {
   isengard: [flat("M4 -11H9.200V-8C9.200 -5.200 4 -5.200 4 -8Z", "#e9e2cf"), line("M4.600 -10.500V-15M6 -10.500V-16.300M7.400 -10.500V-16.300M8.700 -10.500V-15M4.300 -8L2.200 -11", "#e9e2cf", 1.15)],
   rohan: [flat("M1 -7.500C1.500 -11.500 5 -12.500 8 -12.300L10 -17L11 -15.500L13.300 -13L12.300 -11.800L10.800 -12.200C10.500 -10 9.800 -8.700 11.500 -6L10.300 -5.500L8 -9H5L3 -5.200L1.800 -5.700L3 -9.500Z", "#f0ead6")],
   gondor: [line("M6.500 -5V-13.500M6.500 -8.500L3 -11.800M6.500 -8.500L10 -11.800M6.500 -12L4 -15.500M6.500 -12L9 -15.500M4.300 -5C5.500 -5.800 7.500 -5.800 8.700 -5", "#f0ecdf", 1.1), flat(disc(6.5, -18.300, 0.7) + disc(3, -17.300, 0.6) + disc(10, -17.300, 0.6) + disc(1.2, -14.500, 0.6) + disc(11.800, -14.500, 0.6), "#f0ecdf")],
+  dead: [f("M1.500 -8L0.800 -15.500L3.800 -12L6.500 -17L9.200 -12L12.200 -15.500L11.500 -8Z", "#eaf8ee")],
   morgul: [flat("M9 -17.500A6 6 0 1 0 9 -6.500A7.200 7.200 0 0 1 9 -17.500Z", "#cfe0b6")],
 };
-const CLOTH = { isengard: ["#332b2c", "#241e20"], rohan: ["#4f7a3d", "#3c602f"], gondor: ["#23282f", "#171b21"], morgul: ["#43524a", "#303c36"] };
+const CLOTH = { isengard: ["#332b2c", "#241e20"], rohan: ["#4f7a3d", "#3c602f"], gondor: ["#23282f", "#171b21"], morgul: ["#43524a", "#303c36"], dead: ["#8fbfa6", "#6fa389"] };
 const banner = (kind) => [
   line("M17.800 28V-23", "#6b4d33", 1.6, true),
   f("M17.800 -28L19.500 -24L17.800 -21.500L16.100 -24Z", "#c9b06a"),
@@ -152,6 +199,8 @@ for (const step of [0, 1]) {
   IMAGES[`knight_${step}`] = knight(step);
   IMAGES[`troll_${step}`] = troll(step);
   for (const kind of ["isengard", "morgul", "gondor"]) IMAGES[`${kind}_banner_${step}`] = [...FOOT[kind](step).filter((p) => !p.edge && p.fill !== "#c4cac6"), ...banner(kind)];
+  IMAGES[`dead_${step}`] = pale(guard(step));
+  IMAGES[`dead_banner_${step}`] = [...pale(guard(step).filter((p) => !p.edge && p.fill !== "#c4cac6")), ...banner("dead")];
   IMAGES[`rohan_banner_${step}`] = [...banner("rohan"), ...rider(step).filter((p) => p.d !== "M9.500 15.500L31 -2" && !p.d.startsWith("M33.500"))];
 }
 
@@ -246,18 +295,16 @@ function trail(a, end, width, px) {
   return [...left, [b.x - b.uy * w - b.ux * w * 0.25, b.y + b.ux * w - b.uy * w * 0.25], [tip.x, tip.y], [b.x + b.uy * w - b.ux * w * 0.25, b.y - b.ux * w - b.uy * w * 0.25], ...right.reverse()];
 }
 
-/** Plätze der Belagerer: Bögen östlich vor der Stadt, jeder von der Mitte nach außen besetzt. */
-function siegePlace(n, size, px) {
-  let row = 0, left = n;
-  for (;;) {
-    const r = 11 * px + 12 * size + row * 17 * size, count = Math.max(1, Math.floor((r * 2.1) / (12.5 * size)));
-    if (left < count) {
-      const k = Math.ceil(left / 2) * (left % 2 ? 1 : -1), angle = (k * 2.1) / count;
-      return [(Math.cos(angle) * r) / px, (Math.sin(angle) * r * 0.85) / px];
-    }
-    left -= count; row++;
-  }
+/**
+ * Abstand der Reihen, fest auf der Karte verankert: Beim Zoomen bleibt jeder Krieger auf seinem Platz stehen, nur jeder zweite
+ * blendet ein oder aus, wenn sonst zu wenig oder zu viel Platz wäre. need: kleinster Abstand in Karteneinheiten.
+ * Rückgabe: jeder wievielte Platz besetzt ist und wie sichtbar die Plätze dazwischen sind.
+ */
+function lattice(need) {
+  const n = Math.log2(need / GRID), level = Math.max(0, Math.ceil(n));
+  return { every: 2 ** level, gap: GRID * 2 ** level, odd: smooth((level - n) / 0.3) };
 }
+const shown = ({ every, odd }, i) => ((i / every) % 2 === 0 ? 1 : odd);
 
 /* ---------------------------------------------------------------- Zeichnen */
 let drawn = [];
@@ -284,58 +331,121 @@ export function drawArmies(map, ctx, ratio, wide, high) {
   ctx.rect(0, 0, wide, high);
   for (const [x, y, r] of spots) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2, true); }
   ctx.clip();
-  const names = [], time = performance.now();
+  const names = [], time = performance.now(), units = [];
+  const put = (x, y, kind, o) => units.push({ x: sx(x), y: sy(y), kind, tall: size * (o.flag ? BANNER : 1), pace: 0, facing: 1, lie: 0, uy: 0, ...o });
+  const walk = (a, s) => { // Schrittwechsel nach zurückgelegtem Weg, aber nie schneller als STEP_MS
+    if (a.walked == null || (Math.abs(s - a.walked) * px > 9 * size && time - a.at > STEP_MS)) { a.stride = (a.stride || 0) + 1; a.walked = s; a.at = time; }
+    return a.stride;
+  };
+  const charges = CHARGES.filter((c) => day >= c.from && day < c.gone[1]).map((c) => {
+    const [[x0, y0], [x1, y1]] = c.way, len = Math.hypot(x1 - x0, y1 - y0), t = Math.min(1, (day - c.from) / (c.to - c.from));
+    return { c, ux: (x1 - x0) / len, uy: (y1 - y0) / len, x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, run: len * t, alpha: 1 - smooth((day - c.gone[0]) / (c.gone[1] - c.gone[0])) };
+  });
+
   for (const a of now) {
     const alpha = Math.min(1, (day - a.from + FADE) / FADE, (a.to + a.after + FADE - day) / FADE);
-    const s = marched(a, day), riders = a.kind === "rohan", step = (riders ? 30 : 20) * size;
-    const gap = a.lead ? (ringRadius(a.heads) + 2) * tokenSize(zoom) : 0, tip = Math.max(0, s - gap / px);
-    const siege = a.siege ? smooth((day - a.siege.from) / (a.siege.to - a.siege.from)) : 0;
-    // Schrittwechsel nach zurückgelegtem Weg, aber nie schneller als STEP_MS
-    if (a.walked === null || Math.abs(s - a.walked) * px > 9 * size && time - a.at > STEP_MS) { a.stride++; a.walked = s; a.at = time; }
-    ctx.globalAlpha = alpha;
-    if (tip * px > 14) {
+    const s = marched(a, day), riders = a.kind === "rohan", total = a.s[a.s.length - 1], stride = walk(a, s);
+    const step = ((riders ? 34 : 24) * size) / px;
+    const camp = a.camp ? smooth((day - a.camp.from) / (a.camp.to - a.camp.from)) : 0;
+    const attack = CHARGES.find((c) => c.of === a.id && day >= c.from && day < c.gone[1]);
+    // Die Kolonne zieht nach vorn ins Lager oder in die Angriffslinie, danach sammelt sie sich wieder
+    const spread = attack ? Math.min(smooth((day - attack.from) / (0.45 * (attack.to - attack.from))), a.to > attack.gone[1] ? 1 - smooth((day - attack.gone[0]) / (attack.gone[1] - attack.gone[0])) : 1) : a.id === "rohirrim_to_pelennor" && day > a.to + 1 ? 1 : camp;
+    const calm = 1 - spread * 0.6;
+    if (s * px > 14) {
       ctx.beginPath();
-      trail(a, tip, (riders ? 26 : 24) * size, px).forEach(([x, y], i) => (i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))));
+      trail(a, s, (riders ? 26 : 24) * size, px).forEach(([x, y], i) => (i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))));
       ctx.closePath();
-      ctx.fillStyle = COLOR[a.kind]; ctx.globalAlpha = alpha * 0.42 * (1 - siege * 0.5); ctx.fill();
-      ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.lineJoin = "round"; ctx.globalAlpha = alpha * 0.55 * (1 - siege * 0.5); ctx.stroke();
-      ctx.globalAlpha = alpha;
+      ctx.fillStyle = COLOR[a.kind]; ctx.globalAlpha = alpha * 0.42 * calm; ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.lineJoin = "round"; ctx.globalAlpha = alpha * 0.55 * calm; ctx.stroke();
+      ctx.globalAlpha = 1;
     }
-    const units = [], total = a.s[a.s.length - 1];
-    const ranks = Math.min(a.ranks, Math.max(3, a.siege ? a.ranks : Math.floor((total * px * 0.6) / step)));
-    let banner = null, depth = step * 0.7;
-    for (let r = 0; r < ranks; r++) {
-      // Nach Norden und Süden stehen die Reihen auf der Karte übereinander und brauchen mehr Abstand
-      if (r) depth += step * (1 + (riders ? 0.35 : 0.75) * Math.abs(along(a, tip - depth / px, 14 / px).uy));
-      const flag = r % COMPANY === 0;
-      for (let k = 0; k < (flag ? 1 : a.files); k++) {
-        const seed = r * 7 + k * 3 + a.id.length, back = (depth + (noise(seed) - 0.5) * 4 * size) / px;
-        if (tip - back < 0 && siege === 0) continue; // steht noch hinter dem Tor
-        const q = along(a, tip - back, 8 / px), way = along(a, tip - back, 26 / px);
-        const side = ((k - (a.files - 1) / 2) * (flag ? 0 : riders ? 15 : 13) + (noise(seed + 9) - 0.5) * 3) * size / px;
+    const long = Math.min(a.ranks * step, Math.max(3 * step, a.camp ? Infinity : total * 0.6)), grid = lattice(step * 0.78);
+    const head = a.lead ? ((ringRadius(a.heads) + 4) * tokenSize(zoom)) / px : 0, battle = camp > 0.5 && a.camp.battle ? a.camp.battle : a.battle;
+    const row = (depth, k, seen, flag) => {
+      const at = depth - spread * ADVANCE;
+      seen *= 1 - smooth((spread - 0.7) / 0.3);
+      if (at < 0 || s - at < 0 || seen <= 0.02) return null;
+      const q = along(a, s - at, 2.5), way = along(a, s - at, 9);
+      for (let j = 0; j < (flag ? 1 : a.files); j++) {
+        const seed = k * 7 + j * 3 + a.id.length;
+        const side = flag ? 0 : (((j - (a.files - 1) / 2) * (riders ? 15 : 13) + (noise(seed + 9) - 0.5) * 3) * size) / px;
+        const kind = flag ? `${a.kind}_banner` : a.kind === "gondor" && k % 5 === 2 ? "knight" : a.kind === "morgul" && k % 6 === 4 && j === 2 ? "troll" : a.kind;
         // Quer zum Weg, in der Senkrechten gestaucht, weil die Karte schräg von oben gezeichnet ist
-        let x = q.x - q.uy * side, y = q.y + q.ux * side * 0.8, facing = way.ux < 0 ? -1 : 1;
-        if (siege > 0) {
-          const [dx, dy] = siegePlace(units.length, size, px);
-          x += (a.siege.at[0] + dx - x) * siege; y += (a.siege.at[1] + dy - y) * siege;
-          facing = -1;
-        }
-        const kind = flag ? `${a.kind}_banner` : a.kind === "gondor" && r % 5 === 2 ? "knight" : a.kind === "morgul" && r % 6 === 4 && k === 2 ? "troll" : a.kind;
-        const pace = (a.stride + (seed % 2)) % 2;
-        const unit = { x: sx(x), y: sy(y), kind, pace, facing, tall: size * (flag ? BANNER : 1), uy: q.uy };
-        units.push(unit);
-        if (r === 0) banner = unit;
+        put(q.x - q.uy * side, q.y + q.ux * side * 0.8, kind, { flag, pace: (stride + (seed % 2)) % 2, facing: way.ux < 0 ? -1 : 1, alpha: alpha * seen, battle, uy: q.uy });
       }
+      return units[units.length - 1];
+    };
+    for (let k = 0; k * GRID <= long; k += grid.every) row(k * GRID + (noise(k) - 0.5) * 0.3, k, shown(grid, k) * Math.min(1, (long - k * GRID) / grid.gap), false);
+    let banner = null;
+    for (let d = head; d < long; d += COMPANY * step) {
+      const bearer = row(d, 0, 1, true);
+      banner = banner || bearer;
     }
-    const battle = siege > 0.5 ? a.siege.battle : a.battle;
-    units.sort((u, v) => u.y - v.y);
-    for (const u of units) {
-      if (u.x < -40 || u.x > wide + 40 || u.y < -10 || u.y > high + 70) continue;
-      ctx.drawImage(stamp(`${u.kind}_${u.pace}`, u.facing, u.tall, ratio), u.x - (W / 2) * u.tall, u.y - (TOP + FOOT_Y) * u.tall, W * u.tall, H * u.tall);
-      drawn.push([u.x, u.y, 18 * u.tall, 34 * u.tall, battle]);
+    if (banner && spread < 0.6) names.push([a, banner, alpha * (1 - spread)]);
+
+    // Lager: Bögen um die Stadt. Wer von einem Angriff erreicht wird, fällt
+    if (camp > 0) {
+      const { at, r: [r0, r1], turn } = a.camp, rings = lattice((17 * size) / px), top = { y: Infinity };
+      const waves = charges.concat(CHARGES.filter((c) => day >= c.gone[1]).map((c) => ({ c, done: true }))).filter(({ c }) => c.over === a.id);
+      const place = (r, angle, seed, seen, flag) => {
+        const x = at[0] + Math.cos(turn + angle) * r, y = at[1] + Math.sin(turn + angle) * r * 0.85, come = Math.min(1, Math.max(0, camp * 1.25 - noise(seed + 3)) * 4);
+        let hit = 0;
+        for (const w of waves) {
+          if (w.done) { hit = 1; break; }
+          const past = (w.x - x) * w.ux + (w.y - y) * w.uy - Math.abs((x - w.x) * w.uy - (y - w.y) * w.ux) * 0.18;
+          hit = Math.max(hit, smooth((past + 2) / 9));
+        }
+        const see = alpha * seen * come * (1 - smooth((hit - 0.35) / 0.65));
+        if (see <= 0.02) return;
+        const kind = flag ? `${a.kind}_banner` : a.kind === "morgul" && noise(seed + 5) > 0.97 ? "troll" : a.kind;
+        put(x, y, kind, { flag, facing: Math.cos(turn + angle) > 0 ? -1 : 1, alpha: see, lie: Math.min(1, hit * 2.2) * (noise(seed) > 0.5 ? 1 : -1), pace: hit > 0 ? 1 : 0, battle });
+        const u = units[units.length - 1];
+        if (flag && u.y < top.y) Object.assign(top, u);
+      };
+      for (let i = 0; r0 + i * GRID <= r1; i += rings.every) {
+        const r = r0 + i * GRID, slots = lattice((12 * size) / px), half = Math.floor((r * 1.05) / GRID / slots.every) * slots.every;
+        for (let j = -half; j <= half; j += slots.every) place(r + (noise(i * 3 + j) - 0.5) * 0.9, (j * GRID) / r, i * 31 + j * 17 + 900, shown(rings, i) * shown(slots, j), false);
+      }
+      const flags = [[0.55, -0.72], [0.8, 0.7], [0.9, -0.2], [0.35, 0.25]];
+      for (const [share, angle] of flags.slice(0, r1 > 30 ? 4 : 2)) place(r0 + (r1 - r0) * share, angle, 40 + share * 100, 1, true);
+      if (camp > 0.6 && top.alpha > 0.3) names.push([a, top, top.alpha * (1 - smooth(Math.max(0, ...waves.map((w) => (w.done ? 1 : (w.run || 0) / 12)))))]);
     }
-    if (banner) names.push([a, banner, alpha]);
   }
+
+  // Angriffslinien, in der Mitte vorn wie ein Keil
+  for (const { c, ux, uy, x: fx, y: fy, run, alpha } of charges) {
+    const riders = c.kind === "rohan", open = 0.25 + 0.75 * smooth((day - c.from) / (0.5 * (c.to - c.from))), stride = walk(c, run), in_ = Math.min(1, (day - c.from) / 0.06);
+    const cols = lattice(((riders ? 19 : 12) * size) / px), rows = lattice(((riders ? 20 : 17) * size) / px), half = Math.floor(c.width / 2 / GRID / cols.every) * cols.every;
+    let first = null;
+    const place = (side, back, seed, seen, flag) => {
+      const depth = back + Math.abs(side) * 0.18;
+      if (seen <= 0.02) return;
+      put(fx - uy * side - ux * depth, fy + ux * side - uy * depth, flag ? `${c.kind}_banner` : c.kind, { flag, facing: ux < -0.3 ? -1 : 1, pace: (stride + (Math.floor(noise(seed) * 2))) % 2, alpha: seen * alpha * in_, battle: c.battle, uy });
+      if (flag && !first) first = units[units.length - 1];
+    };
+    for (let i = 0; i * GRID <= c.deep; i += rows.every) for (let j = -half; j <= half; j += cols.every) {
+      const seed = i * 13 + j * 7 + 500;
+      place((j * GRID + (noise(seed) - 0.5) * 0.9) * open, i * GRID + (noise(seed + 1) - 0.5) * 1.1, seed, shown(rows, i) * shown(cols, j), false);
+    }
+    for (const share of [-0.62, 0.62]) place((c.width / 2) * share * open, c.deep * 0.35, 77, 1, true);
+    if (first) names.push([{ ...c, name: c.name || armies.find((a) => a.id === c.of)?.name, tag: c }, first, alpha * in_]);
+  }
+
+  units.sort((u, v) => u.y - v.y);
+  for (const u of units) {
+    if (u.x < -40 || u.x > wide + 40 || u.y < -10 || u.y > high + 70) continue;
+    ctx.globalAlpha = Math.max(0, u.alpha) * (u.kind.startsWith("dead") ? 0.86 : 1);
+    const image = stamp(`${u.kind}_${u.pace}`, u.facing, u.tall, ratio);
+    if (u.lie) {
+      ctx.save();
+      ctx.translate(u.x, u.y);
+      ctx.rotate(u.lie * 1.35);
+      ctx.drawImage(image, -(W / 2) * u.tall, -(TOP + FOOT_Y) * u.tall, W * u.tall, H * u.tall);
+      ctx.restore();
+    } else ctx.drawImage(image, u.x - (W / 2) * u.tall, u.y - (TOP + FOOT_Y) * u.tall, W * u.tall, H * u.tall);
+    drawn.push([u.x, u.y, 18 * u.tall, 34 * u.tall, u.battle]);
+  }
+  ctx.globalAlpha = 1;
   ctx.restore();
 
   // Namen: über dem Banner, auf steilen Wegen daneben. Ein gewählter Platz bleibt, solange er frei ist
@@ -347,11 +457,12 @@ export function drawArmies(map, ctx, ratio, wide, high) {
     const places = [[0, -58 * tall - 11], [off, -34 * tall], [-off, -34 * tall], [off, 12], [-off, 12]];
     const free = ([dx, dy]) => !spots.some(([x, y, r]) => Math.abs(x - b.x - dx) < half + r && Math.abs(y - b.y - dy) < 10 + r)
       && !taken.some(([x0, y0, x1, y1]) => b.x + dx - half < x1 && b.x + dx + half > x0 && b.y + dy - 10 < y1 && b.y + dy + 10 > y0);
-    if (!free(places[a.place])) {
+    const keep = a.tag || a;
+    if (!free(places[keep.place ?? 0])) {
       const order = Math.abs(b.uy) > 0.6 ? [1, 2, 3, 4, 0] : [0, 2, 1, 4, 3];
-      a.place = order.find((i) => free(places[i])) ?? a.place;
+      keep.place = order.find((i) => free(places[i])) ?? keep.place ?? 0;
     }
-    const [dx, dy] = places[a.place], x = b.x + dx, y = b.y + dy;
+    const [dx, dy] = places[keep.place ?? 0], x = b.x + dx, y = b.y + dy;
     taken.push([x - half, y - 10, x + half, y + 10]);
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = appState.style === "nacht" ? "rgba(14, 18, 28, 0.9)" : "rgba(243, 233, 206, 0.92)"; ctx.lineWidth = 3.4; ctx.strokeText(text, x, y);
