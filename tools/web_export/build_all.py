@@ -47,6 +47,7 @@ def main():
     if not args.skip_vectors:
         run_step("1/3 Vektoren", "export_vectors.py")
         run_step("Bodenkarte", "export_ground.py")
+        run_step("Wasser", "wasser.py")
     if not args.skip_relief:
         run_step("2/3 Relief & Sprites", "export_relief_and_sprites.py", ["--styles", args.styles])
     run_step("Brücken", "wege.py")

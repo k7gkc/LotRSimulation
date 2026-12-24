@@ -341,8 +341,8 @@ function stream(p, banks) {
   p.streamed = true;
   p.group();
   const [a, b] = banks.map((q) => chaikin(q, 2, false));
-  p.add(0, T.WATER, a.concat(b.slice().reverse()));
-  for (const bank of [a, b]) line(p, 1, T.INK, bank, 0.24, 0.24);
+  p.add(0, T.RIVER, a.concat(b.slice().reverse()));
+  for (const bank of [a, b]) line(p, 1, T.RIVER_BANK, bank, 0.2, 0.2);
   for (let i = 0; i < 9; i++) {
     const k = Math.floor((0.1 + p.rng() * 0.75) * (a.length - 2)), f = 0.2 + p.rng() * 0.6;
     const at = (n) => [lerp(a[n][0], b[n][0], f), lerp(a[n][1], b[n][1], f)];

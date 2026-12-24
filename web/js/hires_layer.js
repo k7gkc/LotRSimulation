@@ -8,7 +8,7 @@
 
 import { appState } from "./bus.js";
 import { cssPxPerDataUnit, dataToLngLat, lngLatToData, mapZoomToKarteZoom } from "./proj.js";
-import { beaconPeaks } from "./hires_art.js";
+import { TONES, beaconPeaks } from "./hires_art.js";
 import { paletteRow, loadRegions, rowCount } from "./regions.js";
 import { STAGE_FADE, STAGE_ZOOM } from "./hires_details.js";
 import { initPaperGrain, NOISE } from "./paper_grain.js";
@@ -153,11 +153,11 @@ function parseColor(css) {
 /** Farbtafeln aller Gegenden eines Stils als Bild, mit Deckkraft vormultipliziert. */
 function paletteTexture(gl, style) {
   const rows = Math.max(1, rowCount());
-  const data = new Uint8Array(64 * rows * 4);
+  const data = new Uint8Array(TONES * rows * 4);
   for (let row = 0; row < rows; row++) {
     for (const [i, css] of Object.entries(paletteRow(style, row))) {
       const [r, g, b, a] = parseColor(css);
-      data.set([r * a, g * a, b * a, a].map((v) => Math.round(v * 255)), (row * 64 + Number(i)) * 4);
+      data.set([r * a, g * a, b * a, a].map((v) => Math.round(v * 255)), (row * TONES + Number(i)) * 4);
     }
   }
   const tex = gl.createTexture();
@@ -165,7 +165,7 @@ function paletteTexture(gl, style) {
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 64, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, TONES, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   return tex;
