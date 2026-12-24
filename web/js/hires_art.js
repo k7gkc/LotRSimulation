@@ -688,6 +688,44 @@ const scaled = (acc, cx, cy, k) => ({
   add: (l, tone, ring, f) => acc.add(l, tone, ring.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]), f),
 });
 
+/** Mandelform mit spitzen Winkeln, w und h sind die halbe Breite und Höhe. */
+function almond(cx, cy, w, h, n = 14) {
+  const ring = [];
+  for (const side of [-1, 1]) for (let i = 0; i < n; i++) {
+    const u = -1 + (2 * i) / n;
+    ring.push([cx - side * u * w, cy + side * h * (1 - u * u) ** 0.85]);
+  }
+  return ring;
+}
+
+/**
+ * Das lidlose Auge, wie es ohne den Blick zum Ringträger ruht: Flammenkranz, dunkler Rand, glühende Iris, Schlitz als Pupille.
+ * Blickt es, zeichnet overlay_fx.js die bewegten Flammen darüber.
+ */
+function buildEye(acc, flames, cx, cy) {
+  const W = 9, H = 4;
+  const flame = fx({ a: 0.6 }); // durchscheinend, damit der Umriss des Auges klar bleibt
+  for (let i = 0; i < 26; i++) { // Zungen am Rand entlang, oben länger, alle neigen sich nach oben
+    const u = -0.94 + (1.88 * (i % 13)) / 12, side = i < 13 ? -1 : 1, edge = side * H * (1 - u * u) ** 0.85;
+    const len = (side < 0 ? 2.1 : 0.9) * (0.55 + 0.45 * Math.abs(Math.sin(i * 2.4))) * (1 - 0.35 * u * u);
+    const x = cx + u * W, y = cy + edge * 0.92, tipX = x + u * 1.5 + 0.5 * Math.sin(i * 1.7), tipY = y + side * len - 0.35;
+    flames.add(13, TONE.LAVA, [[x - 0.75, y], [x - 0.35 + u * 0.5, y + side * len * 0.5], [tipX, tipY], [x + 0.45 + u * 0.5, y + side * len * 0.45], [x + 0.75, y]], flame);
+  }
+  acc.add(14, TONE.LAVA, almond(cx, cy, W, H));
+  acc.add(15, TONE.INK, almond(cx, cy, W * 0.88, H * 0.78));
+  const iris = (r) => { // Kreis, oben und unten vom Rand des Auges beschnitten
+    const ring = [];
+    for (let i = 0; i < 24; i++) {
+      const t = (i / 24) * Math.PI * 2, x = Math.cos(t) * r, lid = H * 0.72 * (1 - (x / (W * 0.88)) ** 2) ** 0.85;
+      ring.push([cx + x, cy + Math.max(-lid, Math.min(lid, Math.sin(t) * r))]);
+    }
+    return ring;
+  };
+  acc.add(16, TONE.LAVA, iris(4.2));
+  acc.add(17, TONE.LAVA_H, iris(3.2));
+  acc.add(18, TONE.INK, [[cx, cy - H * 0.7], [cx + 0.75, cy - 1], [cx + 0.75, cy + 1], [cx, cy + H * 0.7], [cx - 0.75, cy + 1], [cx - 0.75, cy - 1]]);
+}
+
 function buildBaradDur(sink, rng) {
   const [cx, cy] = BARAD_DUR_POS;
   const by = cy + BARAD_DUR_FOOT_DY;
@@ -720,15 +758,13 @@ function buildBaradDur(sink, rng) {
   acc.add(9, TONE.ROCK_M, ribbon([T(-12.4, -9), T(-8.7, -34), T(-6.7, -48)], 0.6, 0.3));
   acc.add(11, TONE.ROCK_M, ribbon([T(-6.6, -48.5), T(-5.2, -57.5)], 0.45, 0.25));
   for (const [y, w] of [[-20, 11.4], [-34, 9.4], [-47.6, 7.6]]) acc.add(9, TONE.INK, ribbon([T(-w, y), T(0, y + 1), T(w, y)], 0.9, 0.9));
-  // Gabelkrone (zwei Hörner um das Auge)
+  // Gabelkrone: zwei Hörner, die sich um das Auge biegen
   for (const s of [-1, 1]) {
-    const horn = [T(s * 5.5, -57), T(s * 9.5, -70), T(s * 7.0, -71), T(s * 2.4, -61)];
+    const horn = [T(s * 5.5, -56), T(s * 10.5, -61), T(s * 12.4, -67), T(s * 11, -75), T(s * 9.9, -67.5), T(s * 7.6, -62.5), T(s * 2, -59.4)];
     acc.add(11, TONE.INK, grow(horn, 0.8));
     acc.add(12, s < 0 ? TONE.TOWER_M : TONE.TOWER_D, horn);
   }
-  acc.add(12, TONE.INK, blob(cx, by - 64.5, 4.2, 4.8, 14, rng, 0.0));
-  acc.add(13, TONE.LAVA, blob(cx, by - 64.5, 3.2, 3.8, 14, rng, 0.0));
-  acc.add(14, TONE.LAVA_H, blob(cx, by - 64.5, 1.1, 2.6, 10, rng, 0.0));
+  buildEye(acc, scaled(sink, cx, by, BARAD_DUR_SCALE), cx, by - 64.5);
   // Fenster
   for (const [wx, wy] of [[-4, -40], [3, -30], [-6, -20], [5, -17], [0, -52]]) {
     acc.add(13, TONE.LAVA, [T(wx - 0.6, wy), T(wx + 0.6, wy), T(wx + 0.6, wy + 2.8), T(wx - 0.6, wy + 2.8)]);

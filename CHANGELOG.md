@@ -41,6 +41,15 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.40.2 (2026-12-24) Saurons Auge sieht auch in Ruhe wie ein Auge aus
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Das Auge auf Barad-dûr soll auch im Normalzustand nach einem Auge aussehen, nicht nach einem ausgefüllten Kreis.
+- **Warum:** Nur während des Blicks zum Ringträger wurde ein richtiges Auge gezeichnet. Sonst saß zwischen den Hörnern ein rotes Oval.
+- **Änderung:** `web/js/hires_art.js`: Auf dem Turm liegt jetzt ein mandelförmiges Auge mit feinen Flammen am Rand, dunklem Augapfel, glühender Iris und Schlitzpupille. Die Hörner der Krone biegen sich weiter um das Auge.
+- **Geprüft:** In Farbe, Papier und Nacht von nah angesehen, in Farbe auch bei 1,3× bis 3,9×. Nach dem Fall Saurons ist der Turm wie bisher verschwunden. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden.
+- **Offen:** Unter etwa 3× ist der Turm so klein, dass man nur ein liegendes Glimmen erkennt.
+
 ## v2.40.1 (2026-12-24) Rohan bricht erst nach dem letzten Leuchtfeuer auf
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
