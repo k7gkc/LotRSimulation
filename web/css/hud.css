@@ -1634,7 +1634,7 @@ body[data-style="nacht"] .tl-circle-btn.lg.is-playing {
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px) and (min-height: 481px) {
   #film-chip {
     top: calc(68px + env(safe-area-inset-top, 0px));
     bottom: auto;
@@ -1848,7 +1848,7 @@ body[data-style="nacht"] .tl-circle-btn.lg.is-playing {
 /* ==========================================================================
    iPad Querformat (769px – 1099px): Overlay-Drawer rechts
    ========================================================================== */
-@media (min-width: 769px) and (max-width: 1099px) {
+@media (min-width: 769px) and (max-width: 1099px), (max-width: 768px) and (max-height: 480px) {
   #app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -1902,7 +1902,7 @@ body[data-style="nacht"] .tl-circle-btn.lg.is-playing {
 /* ==========================================================================
    iPad Hochformat & Mobile (<= 768px): Bottom-Sheet
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 768px) and (min-height: 481px) {
   :root {
     --topbar-h: 56px;
     --timeline-h: 126px;
@@ -2156,8 +2156,115 @@ body[data-style="nacht"] .tl-circle-btn.lg.is-playing {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px) and (min-height: 481px) {
   #map-zoom-pill {
     bottom: 132px;
+  }
+}
+
+/* ==========================================================================
+   iPhone hochkant: eine Kopfzeile, zwei Zeilen Zeitleiste, alles im Bild
+   ========================================================================== */
+@media (max-width: 500px) and (min-height: 481px) {
+  :root {
+    --timeline-h: 144px;
+  }
+
+  /* Datum steht schon im Blatt über der Zeitleiste, das Blatt öffnet sein eigener Griff */
+  .top-status,
+  #btn-drawer-toggle {
+    display: none;
+  }
+
+  .top-actions {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .tl-transport .sm {
+    display: none; /* vor und zurück: Punkte der Zeitleiste oder Knöpfe im Blatt */
+  }
+
+  .tl-right {
+    flex: 1;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .tl-speed-row {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  #btn-film {
+    padding: 4px 8px;
+  }
+
+  #tl-speeds {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #tl-speeds .tl-speed-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 0;
+  }
+
+  #map-zoom-pill {
+    bottom: 72px;
+  }
+
+  #scale-bar {
+    bottom: 134px;
+  }
+}
+
+/* ==========================================================================
+   iPhone quer: flache Leisten, die Höhe gehört der Karte
+   ========================================================================== */
+@media (max-height: 480px) and (max-width: 1099px) {
+  :root {
+    --topbar-h: 48px;
+    --timeline-h: 58px;
+  }
+
+  #top-bar {
+    gap: 8px;
+  }
+
+  .brand-text,
+  #btn-help,
+  #lbl-layers,
+  #tl-speed-lbl,
+  #tl-film-row,
+  #scale-bar,
+  #pill-zoom-readout {
+    display: none;
+  }
+
+  #timeline-bar {
+    gap: 10px;
+  }
+
+  #map-zoom-pill {
+    bottom: 10px;
+  }
+
+  #info-card {
+    top: 8px;
+    max-height: calc(100% - 16px);
+  }
+
+  #film-chip {
+    top: calc(56px + var(--safe-t));
+    bottom: auto;
+  }
+}
+
+@media (max-height: 480px) and (max-width: 720px) {
+  .tl-transport .sm {
+    display: none;
   }
 }

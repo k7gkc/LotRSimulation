@@ -18,6 +18,7 @@
  * Verbindliche Verträge: web/contracts.md
  */
 
+import { LED_MARCHES } from "./armies.js";
 import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { addTable } from "./map_table.js";
 import { GRADE, graded, buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, sepia } from "./hires_art.js";
@@ -85,7 +86,6 @@ export const LAYER_GROUPS = Object.freeze({
 export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "beacons-hit",
   "battles-points",
-  "army-units",
   "fundstuecke-points",
   "sym-barad-dur",
   "hires-landmarks",
@@ -407,6 +407,7 @@ export function buildBattleMarchesGeoJSON(world) {
   const features = [];
   for (let i = 0; i < list.length; i++) {
     const m = list[i];
+    if (LED_MARCHES.has(m?.id)) continue; // dort zeigt die Route der Anführer den Weg
     const pts = m?.points_1x;
     if (!Array.isArray(pts) || pts.length < 2) continue;
     const coords = pts.map(([x, y]) => dataToLngLat(Number(x), Number(y)));

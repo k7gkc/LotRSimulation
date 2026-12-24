@@ -24,7 +24,7 @@ function travelTogether(a, b) {
   return foe(a) === foe(b);
 }
 
-function sizeAt(zoom) {
+export function sizeAt(zoom) {
   const s = TOKEN_SIZE;
   if (zoom <= s[0][0]) return s[0][1];
   for (let i = 1; i < s.length; i++) {
@@ -43,6 +43,9 @@ function seats(n) {
   if (mid) at.unshift([0, 0]);
   return { at, ring: r + TOKEN_HALF + 2 };
 }
+
+/** Halbmesser der Runde von n Reisenden in Bildpunkten bei Größe 1. */
+export const ringRadius = (n) => (n > 1 ? seats(n).ring * IN_GROUP : TOKEN_HALF * 0.85);
 
 /**
  * members: { id, x, y, active, allied, props }. Rückgabe: { marks, rings, spots, hits } mit GeoJSON-Punkten,

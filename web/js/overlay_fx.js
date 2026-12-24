@@ -8,6 +8,7 @@
  * — null Drift beim Panning oder Pinch-to-Zoom, akkuschonender RAF-Loop auf dem iPad.
  */
 
+import { drawArmies } from "./armies.js";
 import {
   dataToLngLat,
   mapZoomToKarteZoom,
@@ -2463,6 +2464,21 @@ function drawFrame() {
   // 1. Atmosphäre & Mondschrift (unter den Labels)
   drawAtmosphereLayer(day, minute, kZoom, style, now);
   drawMondschrift(day, kZoom, style, now);
+  // Heere und ihre Anführer bleiben auch unter Mordors Schatten erkennbar
+  const gloom = mordorShadowState(day)[1];
+  if (gloom > 0.01) {
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.65 * Math.min(1, gloom)})`;
+    for (const { lngLat, r } of appState.sealSpots || []) {
+      const [x, y] = projectLngLat(lngLat);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  drawArmies(mapRef, ctx, dpr, viewW, viewH);
 
   // 2. Messerscharfe Typografie (oberste Ebene, 0 Überlappungen, keine City-Icons!)
   // Die Schrift endet am gedruckten Rahmen, nicht auf dem Tisch

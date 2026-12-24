@@ -41,6 +41,23 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.38.0 (2026-12-24) Heere folgen ihren Anführern, Karte fürs iPhone
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code)
+- **Wunsch des Nutzers:** Die Heere flackern bei Minas Tirith, und die Orks stehen nicht vor der Stadt. Das Heer aus Minas Tirith kommt zu spät. An der Spitze sollen immer die Heerführer gehen, nicht das Heer voraus. Außerdem soll die Karte im Heimnetz auch auf dem iPhone ordentlich laufen, neben dem iPad.
+- **Warum:** Die Krieger waren Symbole der Karte und wurden bei jedem Bild neu aufgebaut. Die Heereszüge hatten eigene Zeiten und Wege, unabhängig von den Zeichen der Reisenden. Das Heer von Minas Morgul blieb als Kolonne auf der Straße stehen. Für ein iPhone war die Kopfzeile zu breit, die Tempo-Knöpfe lagen unterhalb des Bildschirms, und quer blieb kaum Karte übrig.
+- **Änderung:**
+  - **Zeichnung:** Die Heere werden im selben Moment wie die Karte auf die Leinwand darüber gezeichnet (`armies.js`, `overlay_fx.js`). Sie liegen über Mordors Schatten, auch die Zeichen der Reisenden bleiben darunter heller.
+  - **Anführer:** Rohirrim, Heer des Westens, Heer von Minas Morgul und Uruk-hai folgen Weg und Zeit ihrer Anführer und marschieren dicht hinter deren Zeichen. Das Heer Isengarts hat keinen Anführer auf der Karte und behält seinen eigenen Weg.
+  - **Belagerung:** Ab der Nacht zum 13. März schwenkt das Morgul-Heer in Bögen östlich vor Minas Tirith und bleibt bis zur Schlacht auf dem Pelennor.
+  - **Danach:** Hexenkönig, Morgul-Heer und Uruk-hai verschwinden nach ihrem Untergang von der Karte (`routes_follow.js`).
+  - **iPhone:** eigene Anordnung für Hochformat und Querformat (`hud.css`, `hud.js`). Quer öffnet sich die Chronik wie auf dem iPad von rechts.
+- **Entfernt oder reduziert:** Die gestrichelten Marschlinien von Rohan und Gondor, weil die Route der Anführer denselben Zug zeigt. Auf dem iPhone hochkant fehlen die Datumsanzeige oben und die Knöpfe vor und zurück, beides steht im Blatt über der Zeitleiste.
+- **Geprüft:** 242 Zeitschritte vom 13. bis 22. März: Die Zahl der gezeichneten Krieger springt nicht, ein Bild braucht rund 18 ms. Ansicht in Farbe, Papier und Nacht. Anordnung bei 375 × 640, 667 × 330, 844 × 340, 768 × 1024 und 1024 × 700 im Browser. Der Server im Heimnetz beantwortet drei gleichzeitige Geräte ohne Verzögerung (kleine Dateien). Alle Tests und `tools/pruefen.py` bestanden. Nicht geprüft: echtes iPhone und iPad, weil auf dem Mac kein iPhone-Simulator eingerichtet ist.
+- **Offen:** Im Regen bei Helms Klamm kann das Heer Isengarts schwer zu erkennen sein. Speicherbedarf und Ladezeit auf dem iPhone sind nicht gemessen.
+
+---
+
 ## v2.37.1 (2026-12-24) Kleinere Krieger, größere Heere
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)

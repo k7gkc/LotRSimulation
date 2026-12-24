@@ -867,14 +867,19 @@ function syncPanelClasses() {
 
   const toggleBtn = document.getElementById("btn-drawer-toggle");
   if (toggleBtn) {
-    const expanded = window.innerWidth <= 768 ? sheetExpanded : (window.innerWidth < 1100 ? drawerOpen : !desktopCollapsed);
+    const expanded = isSheet() ? sheetExpanded : (window.innerWidth < 1100 ? drawerOpen : !desktopCollapsed);
     toggleBtn.setAttribute("aria-expanded", String(expanded));
   }
 }
 
+/** Schmal und hochkant: Blatt von unten. iPhone quer bekommt wie das iPad die Lade rechts (hud.css). */
+function isSheet() {
+  return window.innerWidth <= 768 && window.innerHeight > 480;
+}
+
 function togglePanel() {
   const w = window.innerWidth;
-  if (w <= 768) {
+  if (isSheet()) {
     sheetExpanded = !sheetExpanded;
   } else if (w < 1100) {
     drawerOpen = !drawerOpen;
@@ -898,7 +903,7 @@ function wireSheetDrag() {
   let moved = false;
 
   handle.addEventListener("pointerdown", (e) => {
-    if (window.innerWidth > 768) return;
+    if (!isSheet()) return;
     dragging = true;
     moved = false;
     startY = e.clientY;

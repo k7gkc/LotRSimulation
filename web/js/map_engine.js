@@ -44,7 +44,7 @@ import {
 } from "./map_styles.js";
 import { buildHeroFeatures } from "./hires_art.js";
 import { initHiresLayer } from "./hires_layer.js";
-import { ARMY_UNITS } from "./armies.js";
+import { ARMY_UNITS, hitArmy } from "./armies.js";
 import { STAGE_ZOOM } from "./hires_details.js";
 import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
 
@@ -450,6 +450,8 @@ function activeQueryableLayers() {
 
 function pickHitFeature(point, useTouchBox = false) {
   if (!mapInstance) return null;
+  const battle = hitArmy(point, useTouchBox ? 8 : 1); // Heere liegen auf der Leinwand über der Karte
+  if (battle) return { layer: { id: ARMY_UNITS }, properties: { battle }, geometry: null };
   const layers = activeQueryableLayers();
   if (layers.length === 0) return null;
 
