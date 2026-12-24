@@ -7,7 +7,7 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | Modell und Werkzeug | von | bis | Anteil |
 |---|---|---|---|
 | Grok 4.7 (Grok Build) | 23.12.2026, 14:51 | 23.12.2026, 15:53 | Plan, Probe, Korrektur, Schritt 2 |
-| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 17:39 | Schritt 3 |
+| Claude Opus 5.6 (Claude Code) | 24.12.2026, 17:31 | 24.12.2026, 18:36 | Schritte 3 und 4 |
 
 ## Plan
 
@@ -25,9 +25,9 @@ Während der Arbeit führen. Jedes leere Feld ersetzen, sonst schlägt die Prüf
 | `rhovanion-elbenfeuer`: größer, Lichtschein auf Stämmen und Gestalten | 4 | Der Hobbit, Kapitel 8 | ja, Schritt 3 |
 | `rhovanion-elbenboote`: größer, Bug und Heck erkennbar | 3 | Der Herr der Ringe, Buch II, Kapitel 8 | ja, Schritt 3 |
 | `rhovanion-celebrant-seil`: Mallornstämme mit echter Krone | 4 | Der Herr der Ringe, Buch II, Kapitel 6 | ja, Schritt 3 |
-| `rhovanion-spielzeug`: Auslage mit Zwergenarbeit, Käufer | 4 | laut bestehendem Eintrag | nein |
-| `rhovanion-schildpfahl`: Trophäen einer alten Schlacht, verwittert | 2 | frei, Schlacht der Fünf Heere | nein |
-| `rhovanion-dol-ausfall`: Trupp mit Haltung und Gewicht | 1 | Der Herr der Ringe, Anhang B | nein |
+| `rhovanion-spielzeug`: Auslage mit Zwergenarbeit, Käufer | 4 | laut bestehendem Eintrag | ja, Schritt 4 |
+| `rhovanion-schildpfahl`: Trophäen einer alten Schlacht, verwittert | 2 | frei, Schlacht der Fünf Heere | ja, Schritt 4 |
+| `rhovanion-dol-ausfall`: Trupp mit Haltung und Gewicht | 1 | Der Herr der Ringe, Anhang B | ja, Schritt 4 |
 | `rhovanion-netzbuendel`: eingesponnene Gestalt zwischen Fäden | 3 | Der Hobbit, Kapitel 8 | nein |
 | `rhovanion-gartenwall`: überwucherte Mauerreste der Entfrauen | 3 | frei, Braune Lande | nein |
 | `rhovanion-weisse-steine`: Lage darf geändert werden, sonst vom Mallorn verdeckt | 4 | Der Herr der Ringe, Buch II, Kapitel 8 | nein |
@@ -65,6 +65,14 @@ Stellen auf der Karte bei 5× und 10×, 24.12.2026. Flusslauf aus den Kartendate
 - **Graue Elbenboote** (3907, 1398): Der Anduin ist hier 3 Daten-Pixel breit und knickt nach Süden, am Südufer steht ein großer Mallorn genau vor den Booten. Neu: drei lange, niedrige Boote, zwei im Wasser entlang der Strömung, eines am Ufer, dazu ein kleiner Steg und Leute beim Beladen. Lage bleibt, `clear: true` räumt die verdeckenden Bäume weg.
 - **Seil über dem Celebrant** (3794, 1358): Der Celebrant ist hier 2 Daten-Pixel breit und fließt quer durchs Bild. Das alte Seil lief am Fluss entlang statt hinüber. Neu: ein Mallorn am hinteren, einer am vorderen Ufer, die Seile laufen schräg über das Wasser. Lage bleibt, `clear: true`.
 
+### Schritt 4
+
+Freigabe von Schritt 3 durch den Nutzer am 24.12.2026. Stellen auf der Karte bei 5× und vergrößert angesehen:
+
+- **Spielzeug aus Thal** (4349, 904): schmaler Platz zwischen der Stadtmauer und dem Eiligen Fluss. Die Häuser von Thal sind nur etwa 2 Daten-Pixel hoch, deshalb bleiben die Käufer bei rund 2 Daten-Pixeln. Neu: Bude mit durchhängendem Schindeldach und Laterne, zwei Segelboote in der Auslage, wie der Text sagt, dazu Pferd auf Rädern und Drache am Faden; Zwerg hinter dem Tisch, drei Käufer davor. Lage bleibt.
+- **Schilde am Pfahl** (4324, 908): offenes Land unter dem Rabenberg, eine Fichte steht direkt dahinter. Neu: schiefer Pfahl auf einem überwachsenen Steinhaufen, zwei verwitterte Schilde, alter Helm, zerbrochene Speere und eine rostige Klinge. Lage bleibt, `clear: true`.
+- **Ausfall aus Dol Guldur** (4062, 1286): Lichtung nördlich der Festung, nachts fast schwarz. Neu: Orktrupp auf dem Marsch nach Westen, gebückt und schwer, verschiedene Größen, vorn der Anführer mit Banner. Fackeln und Lichtschein am Boden heben die Umrisse vom Wald ab. Lage bleibt, `clear: true`.
+
 ## Verlauf
 
 Plan geschrieben, bevor gezeichnet wurde. Danach die drei Probenmotive in `web/js/pakete/feinschliff/motive.js` und `index.js`. Erste Fassungen im Schaukasten: Stollen zu rund, Karren zu klein, Hütte zu kastig. Nachgezogen: kantigere Felswand, größeres Gespann, Anbau an der Hütte. Schaukasten danach 0 Fehler, 0 Hinweise, Sichtbarkeit geprüft. Auf der Karte alle drei bei 10× in Papier, Farbe und Nacht angesehen und angeklickt. Commit: Probe.
@@ -72,6 +80,8 @@ Plan geschrieben, bevor gezeichnet wurde. Danach die drei Probenmotive in `web/j
 Nach der Freigabe der Probe: Pony umgedreht, Kopf vom Karren weg, Brustgeschirr; Erz als kantige Brocken. An der Hütte das Loch rechts als Schaden mit dunklem Innenraum und Sparren, Dach sonst an die Wand geschlossen. Danach Schritt 2 gezeichnet. Erste Passhöhle noch zu rundbogig, erste Tür zu deutlich, erste Bäume zu rund. Nachgezogen: Spalt, blasse Fuge, unregelmäßigere Kronen. Schaukasten 0 Fehler, 1 Hinweis zur Überschneidung mit der Drossel. Auf der Karte Schritt 2 und die beiden Korrekturen bei 10× in Papier, Farbe und Nacht angesehen, die drei neuen Motive angeklickt.
 
 Schritt 3 (Claude Opus 5.6): Zuerst Flusslauf und Uferlinien aus den Kartendaten gemessen, dann gezeichnet. Gestalten, Bäume und Boote stehen als eigene Bausteine in `web/js/pakete/feinschliff/gestalten.js`, die drei Szenen in `elben.js`. Mehrere Durchgänge im Schaukasten und auf der Karte: Kronen neu aufgebaut, Flammen vergrößert, Seile verstärkt, Mäntel der Leute am Ufer für die Nacht aufgehellt. Neben die Schmieden von Gorgoroth und den Schwarzen Reiter gestellt.
+
+Schritt 4 (Claude Opus 5.6): Alle drei Zeichnungen stehen in `web/js/pakete/feinschliff/thal.js`. Käufer und Kind nutzen die Gestalt aus `gestalten.js`, für die Orks gibt es eine eigene Form mit krummem Rücken, drei Schrittstellungen und wechselnder Bewaffnung. Drei Durchgänge im Schaukasten und auf der Karte. Abweichung vom Plan: Der Drache hängt nicht am Faden, der Käufer hält ihn.
 
 ## Entscheidungen
 
@@ -90,6 +100,12 @@ Schritt 3 (Claude Opus 5.6): Zuerst Flusslauf und Uferlinien aus den Kartendaten
 | Zwei Boote im Wasser, eines am Ufer | Der Anduin ist hier nur 3 Daten-Pixel breit, drei Boote dieser Länge passen nicht hinein | Kleinere Boote |
 | `clear: true` bei Booten und Seil | Mallorns verdeckten beide Szenen, die Lage kann so bleiben | Szenen verschieben |
 | Menschen und Elben bei 2,6 bis 3,1 Daten-Pixeln | Obere Grenze des Stilleitfadens, größer wären sie höher als die Häuser daneben | Figuren weiter vergrößern |
+| Neun große Orks statt elf kleiner | Bei 10× und nachts zählt der einzelne Umriss mehr als die Zahl | Dichteres Gedränge |
+| Orks 3,4 bis 3,8 Daten-Pixel hoch, Anführer 4,6, damit über dem Richtwert von 3 für Menschen | Kleiner waren sie nachts nicht zu lesen, sie stehen frei zwischen viel höheren Bäumen | Richtwert halten |
+| Fackeln und Lichtschein im Trupp | Dunkle Gestalten verschwinden sonst nachts im Düsterwald | Hellere Kleidung |
+| `clear: true` bei Schilden und Ausfall | Fichten standen direkt an oder vor den Zeichnungen | Szenen verschieben |
+| Ein Rundschild und ein Langschild | Zwei gleiche Rundschilde lasen sich nachts wie die Räder eines Karrens | Zwei Rundschilde |
+| Bude steht frei neben der Mauer, Käufer rund 2 Daten-Pixel | Rechts fließt der Fluss, die Häuser von Thal sind klein | Größere Bude |
 
 ## Fehlschläge und Korrekturen
 
@@ -107,20 +123,25 @@ Schritt 3 (Claude Opus 5.6): Zuerst Flusslauf und Uferlinien aus den Kartendaten
 - Der Gehende auf dem Seil und die Wartenden waren nachts nicht zu lesen. Hellere Mäntel.
 - Paddel tauchte ins Gras, das vordere Boot lag am Südufer auf. Boot in die Flussmitte gerückt, Paddel gekürzt.
 - `rhovanion-celebrant-seil` überschneidet den Kasten von Caras Galadhon um etwa 4 Daten-Pixel an der Ecke. Auf der Karte berühren sich die Zeichnungen nicht, der Name bleibt frei. Lage bleibt.
+- Schritt 4: Erster Trupp war nachts zu klein und zu dunkel. Größere Gestalten, helle Kante am Rücken, Lichtschein an den Fackeln statt harter Ringe.
+- Pfahl war neben Thal zu groß, Schildfarben und Klinge zu bunt. Verkleinert, Töne gebrochen.
+- Schindelfugen liefen über den Dachrand, Kleid und Bart waren grell. Behoben.
+- Der Käufer hielt erst ein drittes Segelboot, der Text nennt zwei. Jetzt ein Holzdrache.
+- Erste Klickprobe ohne Ergebnis, weil das HUD ausgeblendet war. Mit HUD wiederholt, alle drei öffnen ihre Karte.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
-| Schaukasten: Fehler / Hinweise | Nach Schritt 3: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
-| `tools/pakete.py pruefen feinschliff` | 5 geänderte Dateien, 0 Probleme |
-| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt |
+| Schaukasten: Fehler / Hinweise | Nach Schritt 4: 0 Fehler, 2 Hinweise: `rhovanion-geheimtuer` überschneidet `rhovanion-drossel`, `rhovanion-celebrant-seil` überschneidet Caras Galadhon (beide oben begründet); Sichtbarkeit auf der Karte: geprüft |
+| `tools/pakete.py pruefen feinschliff` | 6 geänderte Dateien, 0 Probleme |
+| Auf der Karte angesehen: wie viele, welche Stile | Schritte 1 und 2: 6 Motive durch Grok. Schritt 3: 3 Motive bei 10× in Papier, Farbe und Nacht, jedes angeklickt. Schritt 4: ebenso 3 Motive, der Ausfall zusätzlich nachts bei 3,6× |
 | Browser-Konsole | Nur „AbortError“ bei schnellen Sprüngen der Kamera; Herkunft nicht untersucht |
-| Nicht geprüft | Safari, iPad; Überblendung der drei Motive beim langsamen Hineinzoomen; Schritte 4 bis 6 noch nicht gezeichnet |
+| Nicht geprüft | Safari, iPad; Überblendung der Motive aus Schritt 3 und 4 beim langsamen Hineinzoomen; Schritte 5 und 6 noch nicht gezeichnet |
 
 ## Selbstbewertung
 
-Stand nach Schritt 2, von Grok 4.7. Wird nach Schritt 6 für das ganze Paket neu ausgefüllt. Zu Schritt 3 vorab: Am schwächsten sind die Wartenden am Celebrant, nachts bleiben sie blass.
+Stand nach Schritt 2, von Grok 4.7. Wird nach Schritt 6 für das ganze Paket neu ausgefüllt. Zu Schritt 3 vorab: Am schwächsten sind die Wartenden am Celebrant, nachts bleiben sie blass. Zu Schritt 4 vorab: Am schwächsten ist die Bude, bei 10× sind Käufer und Spielzeug kaum zu unterscheiden, nachts sieht man vor allem Dach und Laterne.
 
 Punkte von 1 bis 5 mit einem Satz Begründung. Maßstab: `../../bereiche/A-261222-Vergleich der Bereiche.md`.
 

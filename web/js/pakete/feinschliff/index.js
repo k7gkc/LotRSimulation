@@ -2,6 +2,7 @@
 
 import { fordWatch, greyAdit, ironCart, passCave, rhosgobel, secretDoor } from "./motive.js";
 import { celebrantRope, elfBoats, elfFire } from "./elben.js";
+import { dolSally, shieldPost, toys } from "./thal.js";
 
 export const DETAILS = [];
 export const SCATTER = [];
@@ -16,6 +17,9 @@ export const REDRAW = {
   "rhovanion-elbenfeuer": { draw: elfFire, scale: 1, up: 14, down: 3.2, half: 8 },
   "rhovanion-elbenboote": { draw: elfBoats, scale: 1.15, up: 6, down: 5.4, half: 13.5, clear: true },
   "rhovanion-celebrant-seil": { draw: celebrantRope, scale: 1, up: 16, down: 6, half: 12.2, clear: true },
+  "rhovanion-spielzeug": { draw: toys, scale: 0.5, up: 9.4, down: 2.2, half: 8.6 },
+  "rhovanion-schildpfahl": { draw: shieldPost, scale: 0.68, up: 9.4, down: 1.6, half: 7.4, clear: true },
+  "rhovanion-dol-ausfall": { draw: dolSally, scale: 1, up: 10.6, down: 3, half: 13.2, clear: true },
 };
 /** Benannte Orte, wie in areas/<bereich>/places.js. */
 export const PLACES = {};
