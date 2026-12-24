@@ -2,6 +2,7 @@
 
 import { TONE as T, chaikin } from "../../hires_art.js";
 import { horse } from "../../hires_figures.js";
+import { coldDrake, heathDragon, scathaBones } from "./drachen.js";
 import { MAT, TAU, line, mirror, oval, rect, rubble, shape, tufts } from "../../hires_kit.js";
 
 // Schräg von unten: gespreizte Handschwingen, kurzer Fächer und Hakenschnabel.
@@ -837,6 +838,27 @@ function whiteStones(p) {
 }
 
 export const DETAILS = [
+  {
+    id: "rhovanion-feuerdrache", x: 4470, y: 716, stage: 1, scale: 1.1, up: 22, down: 7.5, half: 30.5, clear: true, on: "any",
+    name_de: "Schläfer in der Dürren Heide", name_en: "Sleeper on the Withered Heath",
+    text_de: "In der Dürren Heide zwischen den letzten Ausläufern der Grauen Berge brüteten einst die Drachen. Einige leben noch, doch in keinem brennt das alte Feuer heiß genug für einen Ring der Macht.",
+    text_en: "On the Withered Heath, between the last spurs of the Grey Mountains, dragons once bred. A few still live, but none holds the old fire that could melt a Ring of Power.",
+    canon: "buch", source: "Der Hobbit, Kapitel 1; Der Herr der Ringe, Buch I, Kapitel 2", draw: heathDragon,
+  },
+  {
+    id: "rhovanion-kaltdrache", x: 4226, y: 666, stage: 1, scale: 1.1, up: 23, down: 7.5, half: 30.5, clear: true, on: "any",
+    name_de: "Kaltdrache vor Dáins Tor", name_en: "Cold-drake at Dáin’s gate",
+    text_de: "Vor den Toren seiner Halle in den Grauen Bergen erschlug ein großer Kaltdrache König Dáin I. und seinen Sohn Frór. Danach verließ Durins Volk das Gebirge.",
+    text_en: "Before the doors of his hall in the Grey Mountains a great cold-drake slew King Dáin I and his son Frór. After that Durin’s Folk left these mountains.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A III", draw: coldDrake,
+  },
+  {
+    id: "rhovanion-scatha", x: 4014, y: 790, stage: 1, scale: 1.05, up: 18.5, down: 6.5, half: 30.5, clear: true, on: "any",
+    name_de: "Scathas Gebein", name_en: "Bones of Scatha",
+    text_de: "Der große Lindwurm Scatha hauste in den Grauen Bergen, bis Fram ihn erschlug. Um den Hort stritt Fram mit den Zwergen. Aus ihm stammt das Horn, das Éowyn später Merry schenkt.",
+    text_en: "The great worm Scatha haunted the Grey Mountains until Fram slew him. Fram and the Dwarves quarrelled over the hoard. From it came the horn that Éowyn later gave to Merry.",
+    canon: "buch", source: "Der Herr der Ringe, Anhang A II; Buch VI, Kapitel 6", draw: scathaBones,
+  },
   {
     id: "rhovanion-adler", x: 3870, y: 996, stage: 1, scale: .64, up: 12, down: 1, half: 13,
     name_de: "Adler im Aufwind", name_en: "Eagle on the updraft",

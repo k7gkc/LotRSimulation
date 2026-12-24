@@ -29,6 +29,7 @@ import {
 import {
   applyMoriaZoom,
   buildMapStyle,
+  SEA_ART,
   buildWarColorExpression,
   buildBattlesGeoJSON,
   buildBattleMarchesGeoJSON,
@@ -212,7 +213,7 @@ function applySeaVignetteFilter(mapZoom, force = false) {
 
   mapInstance.setFilter("sym-sea-vignette", [
     "all",
-    ["in", ["get", "cat"], ["literal", ["sea_art", "vignette"]]],
+    SEA_ART,
     ["<=", ["coalesce", ["get", "min_zoom_k"], 0], kBin],
     [">=", ["coalesce", ["get", "max_zoom_k"], 12], kBin],
   ]);

@@ -14,6 +14,9 @@ import {
 } from "./hires_kit.js";
 import { drawField } from "./hires_fields.js";
 import { LINDON_ROOFS, elfTower, villageGaladhrim, villageLindon, villageSilvan } from "./hires_elves.js";
+import { mordorCrack, mordorPit } from "./hires_mordor.js";
+import { ruinElven } from "./hires_ruins.js";
+import { spiderweb } from "./hires_webs.js";
 import { MARSH_LAYERS, marsh, marshFallen } from "./hires_marsh.js";
 import { COATS, LEAFY, cot, hamlet, horse, pick, plots, span, windmill } from "./hires_hamlet.js";
 import { villageDunland, villageDwarf, villageGondor, villageNorthmen, villageNurn, villageRohan } from "./hires_peoples.js";
@@ -131,42 +134,6 @@ function oasis(p) {
 }
 
 // ---------------------------------------------------------------------------------------------- Mordor
-/** Spalte im Boden: läuft in jede Richtung, verzweigt sich, glüht manchmal. */
-function crack(p) {
-  const lava = p.rng() < 0.6, L = span(p, 9, 19), a0 = p.rng() * TAU, n = 6 + Math.floor(p.rng() * 5);
-  const run = (x, y, a, len, steps) => {
-    const pts = [[x, y]];
-    for (let i = 0; i < steps; i++) { a += (i % 2 ? 1 : -1) * span(p, 0.35, 1.15); x += (Math.cos(a) * len) / steps; y += (Math.sin(a) * len * 0.6) / steps; pts.push([x, y]); }
-    return pts;
-  };
-  const main = run(-Math.cos(a0) * L * 0.8, -Math.sin(a0) * L * 0.5, a0, L * 1.8, n), arms = [];
-  for (let i = 1; i < n; i++) if (p.rng() < 0.45) arms.push(run(...main[i], a0 + (p.rng() < 0.5 ? -1 : 1) * span(p, 0.7, 1.3), span(p, 3, 7), 3));
-  const rib = (q, w) => {
-    const d = q.map((_, i) => w * (0.25 + 0.75 * Math.sin((i / (q.length - 1)) * Math.PI)));
-    const at = (s) => q.map(([x, y], i) => { const [ax, ay] = q[Math.max(0, i - 1)], [bx, by] = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(bx - ax, by - ay) || 1; return [x - ((by - ay) / l) * d[i] * s, y + ((bx - ax) / l) * d[i] * s]; });
-    return at(1).concat(at(-1).reverse());
-  };
-  p.group(); const w = span(p, 0.4, 0.68);
-  if (lava) p.add(0, T.GLOW, rib(main, 2.6 * w));
-  p.add(1, T.ASH, rib(main, 1.35 * w)); p.add(2, T.INK, rib(main, 0.95 * w));
-  for (const q of arms) line(p, 2, T.INK, q, 0.8 * w, 0.1);
-  if (lava) { p.add(3, T.LAVA, rib(main, 0.52 * w)); p.add(4, T.LAVA_H, rib(main, 0.2 * w)); for (const q of arms) if (p.rng() < 0.6) line(p, 3, T.LAVA, q.slice(0, 3), 0.34 * w, 0.06); }
-}
-/** Grube: unregelmäßiger Krater, mal mit Lava, mal Aschekegel, selten mit Förderkran. */
-function pit(p) {
-  p.group(); const rx = span(p, 5, 12.5), ry = rx * span(p, 0.34, 0.5), r = chaikin(blob(0, 0, rx, ry, 11, p.rng, 0.24, p.rng()), 1), lava = p.rng() < 0.45;
-  const dx = span(p, -0.12, 0.12) * rx, at = (k, d) => r.map(([x, y]) => [x * k + dx * (1 - k), y * k + d]);
-  p.add(0, T.ASH, offset(r, 1.4), PIT_RIM); shape(p, 1, T.ASH, r, 0.2);
-  p.add(3, T.MORD_M, at(0.84, 0.3)); p.add(4, T.MORD_D, at(0.68, 0.5)); if (lava) { p.add(5, T.LAVA, at(0.42, 0.7)); p.add(6, T.LAVA_H, at(0.2, 0.7)); } else p.add(5, T.INK, at(0.44, 0.7));
-  for (let i = 0; i < 6; i++) { const a = span(p, 0.2, 2.9); line(p, 5, T.HATCH, [[Math.cos(a) * rx * 0.84, Math.sin(a) * ry * 0.82], [Math.cos(a) * rx * 0.62, Math.sin(a) * ry * 0.6 + 0.4]], 0.28, 0.1); }
-  if (p.rng() < 0.5) rubble(p, span(p, -0.6, 0.6) * rx, ry + 0.8, rx * 0.5, 3 + Math.floor(p.rng() * 4), MAT.dark);
-  if (p.rng() < 0.3) { // Förderkran
-    p.group(); const s = p.rng() < 0.5 ? -1 : 1, X = rx * 0.68 * s; p.add(0, T.INK, rect(X - 0.25, -6.8, X + 0.25, 0.8));
-    line(p, 0, T.INK, [[X + 0.4 * s, -6.4], [X - 5.8 * s, -5.2]], 0.45); line(p, 0, T.HATCH, [[X - 5.6 * s, -5.2], [X - 5.6 * s, -0.6]], 0.14); const k = X - 5.6 * s; shape(p, 1, T.BARK, rect(k - 0.7, -0.8, k + 0.7, 0.4), 0.13);
-  }
-  if (lava || p.rng() < 0.3) smoke(p, dx, -1.4, span(p, 0.7, 1.3));
-}
-const PIT_RIM = fx({ a: 0.6, feather: 1.6 });
 function orcCamp(p) {
   soil(p, 0, 0.8, 17, 6, T.ASH);
   p.group(); for (let i = 0; i < 11; i++) { const a = Math.PI + (i / 10) * Math.PI, x = Math.cos(a) * 16, y = Math.sin(a) * 5 + 0.6; shape(p, 0, T.BARK_D, [[x - 0.45, y], [x - 0.3 + span(p, -0.3, 0.3), y - span(p, 2.4, 3.6)], [x + 0.45, y]], 0.14); }
@@ -194,14 +161,6 @@ function ruinArnor(p, v) {
   }
   ruinWall(p, 5, 11.4, 1.6, 3, MAT.stone, { ivy: k !== 0 }); if (k === 1) for (const x of [-10, -7]) { p.group(); column(p, x, 1, 1.2, span(p, 2, 5), MAT.stone); }
   rubble(p, 1, 3.4, 9, 7); if (p.rng() < 0.6) nature(p, "tree_leaf_1", -13.4, 2.6, 4.6, 6.4);
-}
-function ruinElven(p) {
-  tufts(p, 0, 0.8, 13, 4.2); p.group(); shape(p, 0, T.WHITE, [[-9, 1], [-7.6, -1.4], [7.6, -1.4], [9, 1]], 0.24); p.add(2, T.WHITE_D, rect(-9, 1, 9, 1.8));
-  const hs = [-6.6, -3.3, 0, 3.3, 6.6].map(() => (p.rng() < 0.35 ? span(p, 2, 4.5) : span(p, 7, 8)));
-  hs.forEach((h, i) => { p.group(); column(p, -6.6 + i * 3.3, 0, 1, h); }); p.group();
-  for (let i = 0; i < 4; i++) if (hs[i] > 6 && hs[i + 1] > 6) { const x = -4.95 + i * 3.3, y = -Math.min(hs[i], hs[i + 1]) - 0.3; const a = domeRing(x, y, 2.1, 2.1, 9), b = domeRing(x, y, 1.45, 1.4, 9); shape(p, 0, T.WHITE, a.concat(b.reverse()), 0.18); }
-  for (let i = 0; i < 6; i++) { const x = span(p, -8, 8); p.add(4, i % 2 ? T.LEAF_M : T.MOSS, blob(x, span(p, -1.6, 1), 1, 0.6, 8, p.rng, 0.25)); if (p.rng() < 0.5) p.add(5, T.WHITE, oval(x, 0.3, 0.2, 0.18, 6)); }
-  rubble(p, 3, 3, 7, 5, MAT.white); nature(p, "tree_leaf_2", p.rng() < 0.5 ? -12 : 12, 2.4, 5.4, 7.4);
 }
 function mound(p, x, y, w, h, tone = T.HILL_M) {
   p.group(); const r = domeRing(x, y, w / 2, h, 14); const f = fx({ foot: { y: y + 0.2, len: h * 0.45 } }); p.add(1, T.INK, offset(r, 0.18), f); p.add(2, tone, r, f); p.add(3, T.HILL_D, clip(r, x + w * 0.2, y - h, x + w * 0.12, y), f); p.add(4, T.HILL_L, chaikin([[x - w * 0.36, y - h * 0.5], [x - w * 0.12, y - h * 0.9], [x + w * 0.06, y - h * 0.86], [x - w * 0.14, y - h * 0.55]], 2), f);
@@ -264,14 +223,6 @@ function elvenSpire(p) {
   }
   for (let i = 0; i < Math.floor(p.rng() * 4); i++) { const h = span(p, 5, 7.5); nature(p, pick(p, ["tree_pine_1", ...LEAFY.slice(0, 5)]), (i % 2 ? 1 : -1) * span(p, 8, 11), span(p, 0, 3), h * 0.7, h); }
 }
-function spiderweb(p) {
-  p.group(); const n = 9, r = 7.6, a0 = p.rng(), at = (i, d) => { const a = a0 + (i / n) * TAU; return [Math.cos(a) * r * d, Math.sin(a) * r * d * 0.92 - 4]; }, len = Array.from({ length: n + 1 }, () => span(p, 0.8, 1.15)); len[n] = len[0];
-  for (let i = 0; i < n; i++) line(p, 0, T.FOAM, [at(i, 0), at(i, len[i])], 0.17, 0.12);
-  for (const d of [0.18, 0.34, 0.52, 0.7, 0.87]) for (let i = 0; i < n; i++) { if (p.rng() < 0.08) continue; const a = at(i, d * len[i]), b = at(i + 1, d * len[i + 1]), m = at(i + 0.5, d * 0.86); line(p, 0, T.FOAM, chaikin([a, m, b], 1, false), 0.13); }
-  if (p.rng() < 0.5) { const [x, y] = at(2, 0.5); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) line(p, 1, T.INK, [[x, y], [x + s * (1 + i * 0.1), y - 1 + i * 0.6], [x + s * 1.7, y - 0.3 + i * 0.7]], 0.17, 0.08); p.add(2, T.INK, oval(x, y + 0.35, 0.62, 0.8, 10)); p.add(2, T.INK, oval(x, y - 0.5, 0.4, 0.38, 8)); }
-  else { const [x, y] = at(4, 0.55); shape(p, 1, T.WHITE_D, oval(x, y, 0.55, 1.4, 10), 0.14); for (const f of [-0.7, 0, 0.6]) line(p, 3, T.HATCH, [[x - 0.5, y + f], [x + 0.5, y + f + 0.25]], 0.1); }
-}
-
 // ---------------------------------------------------------------------------------------------- Brücken, Mühlen, Furten
 /** Steinbrücke in Fahrbahnrichtung `dir` (Bogenmaß, y nach unten), über den echten Flusslauf gelegt. */
 export function stoneBridge(p, dir = 0, len = 13, width = 3.2, arches = 1) {
@@ -345,7 +296,7 @@ const SMALL = [
   ["village_harad", villageHarad, 0.7, 3], ["village_rhun", villageRhun, 0.7, 3], ["village_", villageMen, 0.74, 3],
   ["field_patch", drawField, 1, 0], ["vineyard", drawField, 1, 0],
   ["marsh_fallen", marshFallen, 0.55, 0], ["marsh_", marsh, 0.62, 0], ["dune", dune, 1.45, 1], ["ice_floe", iceFloe, 0.9, 0], ["oasis", oasis, 0.6, 1],
-  ["mordor_crack", crack, 0.8, 0], ["mordor_pit", pit, 0.62, 0], ["orc_camp", orcCamp, 0.6, 3],
+  ["mordor_crack", mordorCrack, 0.72, 0], ["mordor_pit", mordorPit, 0.72, 0], ["orc_camp", orcCamp, 0.6, 3],
   ["ruin_arnor", ruinArnor, 0.56, 3], ["ruin_elven", ruinElven, 0.58, 3], ["barrow_eriador", barrowEriador, 0.62, 3], ["barrow_rohan", barrowRohan, 0.55, 2],
   ["angmar_spire", angmarSpire, 0.65, 5], ["elven_spire", elvenSpire, 0.62, 6], ["spiderweb", spiderweb, 0.7, 2],
   ["detail_standing_stones", stoneCircle, 0.6, 2],
