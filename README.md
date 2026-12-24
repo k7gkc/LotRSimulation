@@ -7,6 +7,10 @@ including how they split after the Fellowship breaks.
 The map shows only the moving dots; the names live in the **legend** on the
 right-hand panel.
 
+What changed, why, and which person or AI model built it is recorded in
+[CHANGELOG.md](CHANGELOG.md) (in German). Rules for AI models working on this
+repo are in [AGENTS.md](AGENTS.md).
+
 ## Install & run
 
 ```bash
@@ -119,6 +123,20 @@ defaults automatically.
 - `assets/MAP_LICENSE.txt` — source & licence of the map.
 - `locations.json` — created only by calibration (optional).
 
+## High-res map in the browser (version 3)
+
+The high-res map is a separate vector map for the browser (MapLibre GL JS, bundled). It has three styles, zooms up to
+10×, shows armies, battles and beacons, and has a film mode in which the camera follows the scenes. It runs with the
+Python standard library alone, no packages needed.
+
+```bash
+python3 web/server.py          # opens http://127.0.0.1:8765/
+python3 web/server.py --lan    # also for phones and tablets in the same network
+```
+
+It needs the map data in `.mapcache/web_base/` and `.mapcache/web_vectors/`. They are not part of this repository, see
+the next section. With `--lan` the server makes its own certificate, so the browser shows a warning the first time.
+
 ## Custom detailed map (optional, private CK3 data)
 
 In addition to the built-in Wikimedia map (`--map wikimedia`), the HUD supports a
@@ -140,8 +158,8 @@ the Ring borders.
 > with the link above.
 >
 > **Using a cache you were given:** put the folder `.mapcache/` (at least
-> `tiles/` and `import/`; optionally `tiles_farbe/` and `tiles_nacht/`) into the
-> repository folder and start the game. No CK3, mod or build step is needed.
+> `tiles/` and `import/` for the Pygame map, `web_base/` and `web_vectors/` for the
+> browser map) into the repository folder and start either of them. No CK3, mod or build step is needed.
 
 ### Setup & build (optional)
 
@@ -164,11 +182,30 @@ the Ring borders.
    python3 middle_earth_hud.py --map wikimedia
    ```
 
+### Working on the web map in packages
+
+Several AI models can work on the web map in parallel. Each package is a task across the whole map (scenes, buildings, landscape, polish) with its own code in `web/js/pakete/` and its own brief and log in `pakete/` (German). The finished split into four areas lives in `web/js/areas/` and `bereiche/`.
+
+- `python tools/pakete.py start <package|alle>` creates a separate folder and branch per package next to this repo.
+- `python tools/pakete.py pruefen <package>` checks that only the package's own files changed.
+- `/bereich.html?area=<area or package>` on the web map server shows all its drawings and checks their data.
+- `/modelle.html` shows which AI model built what: packages, areas, steps, logs and shared versions. `python tools/modelle.py` prints the same.
+- If scattered details are missing after an update, run `python tools/web_export/export_ground.py` once.
+
+### Fixed places, roads and routes
+
+- `assets/karte_stil/wege.json` holds every road with fixed coordinates and says which stage of a character's journey follows which road. Drawn roads and routes come from this one file.
+- `assets/karte_stil/orte.json` pins the final position of every named place, `assets/karte_stil/gelaende.json` holds our own mountains, hills, woods and marshes.
+- After a change run `python tools/web_export/build_all.py`, or only `wege.py`, `gelaende.py` and `export_world_data.py` from that folder.
+- `python tests/karte_fest.py` reports anything that moved. After an intended move, run it once with `--merken`.
+- River courses come from the mod data and are not part of the repository. The check only makes sure that fords and bridges sit on them.
+
 ## Automated test suite (Prüfstand)
 
 Run the full headless test suite (smoke test across all 3 map modes, fixed-state
 screenshots + HTML gallery, 1440×860 performance check, review regression tests
-F1/F3/F4/F8, and data/translation/calendar validation) with a single command:
+F1/F3/F4/F8, data/translation/calendar validation, and fixed places, roads
+and routes of the web map) with a single command:
 
 ```bash
 python3 tools/pruefen.py

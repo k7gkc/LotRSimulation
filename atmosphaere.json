@@ -2,7 +2,7 @@
   "version": 1,
   "map_size": [8192, 5632],
   "beacons": {
-    "film_minute": 503.0,
+    "film_minute": 532.0,
     "chain_duration_s": 5.5,
     "flare_duration_s": 0.9,
     "end_date": "3019-03-15",
@@ -26,43 +26,43 @@
       {
         "id": "amon_din",
         "name": {"de": "Amon Dîn", "en": "Amon Dîn"},
-        "pos_1x": [4087.0, 1859.0],
+        "pos_1x": [4072.0, 1846.0],
         "source_ref": "b_amon_dim"
       },
       {
         "id": "eilenach",
         "name": {"de": "Eilenach", "en": "Eilenach"},
-        "pos_1x": [4046.0, 1837.0],
+        "pos_1x": [4040.0, 1825.0],
         "source_ref": "d_druadan_forest_peak"
       },
       {
         "id": "nardol",
         "name": {"de": "Nardol", "en": "Nardol"},
-        "pos_1x": [4012.0, 1824.0],
+        "pos_1x": [4007.0, 1802.0],
         "source_ref": "b_nardol"
       },
       {
         "id": "erelas",
         "name": {"de": "Erelas", "en": "Erelas"},
-        "pos_1x": [3968.0, 1815.0],
+        "pos_1x": [3964.0, 1796.0],
         "source_ref": "b_erelas"
       },
       {
         "id": "min_rimmon",
         "name": {"de": "Min-Rimmon", "en": "Min-Rimmon"},
-        "pos_1x": [3905.0, 1824.0],
+        "pos_1x": [3914.0, 1786.0],
         "source_ref": "b_min_rimmon"
       },
       {
         "id": "calenhad",
         "name": {"de": "Calenhad", "en": "Calenhad"},
-        "pos_1x": [3873.0, 1794.0],
+        "pos_1x": [3884.0, 1777.0],
         "source_ref": "b_calenhad"
       },
       {
         "id": "halifirien",
         "name": {"de": "Halifirien", "en": "Halifirien"},
-        "pos_1x": [3823.0, 1797.0],
+        "pos_1x": [3847.0, 1770.0],
         "source_ref": "b_amon_anwar_firienholt"
       }
     ]
@@ -79,7 +79,7 @@
     "end_date": "3019-03-15",
     "end_day": 175,
     "recede_span_days": 0.95,
-    "origin_1x": [4342.2, 1801.4],
+    "origin_1x": [4380.0, 1802.0],
     "bbox_1x_start": [4210.0, 1710.0, 4490.0, 1940.0],
     "bbox_1x_peak": [3480.0, 1520.0, 4690.0, 2210.0],
     "drift_px_per_sec": 8.5,
@@ -117,7 +117,7 @@
       "de": "Das Auge von Barad-dûr",
       "en": "The Eye of Barad-dûr"
     },
-    "barad_dur_1x": [4342.2, 1801.4],
+    "barad_dur_1x": [4380.0, 1802.0],
     "fall_date": "3019-03-25",
     "fall_day": 185,
     "pulse_duration_s": 3.0,
@@ -154,7 +154,7 @@
         "name": {"de": "Amon Hen", "en": "Amon Hen"},
         "date": "3019-02-26",
         "day": 156,
-        "pos_1x": [4018.0, 1649.0]
+        "pos_1x": [4012.0, 1650.0]
       },
       {
         "id": "cirith_ungol",

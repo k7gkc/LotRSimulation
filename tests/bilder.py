@@ -2,7 +2,7 @@
 """
 Paket A.2: Erzeugt Prüfbilder in festen Zuständen inkl. einfacher HTML-Übersicht.
 
-Standard-Ausgabe: /Users/max/LOTR GIT/pruefbilder/<Datum>-<Commit>/ (außerhalb des Repos).
+Standard-Ausgabe: ../pruefbilder/<Datum>-<Commit>/ (außerhalb des Repos).
 Mit --out <Ordner> kann ein alternativer Ausgabeordner gewählt werden.
 """
 

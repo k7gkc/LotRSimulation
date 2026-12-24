@@ -9,10 +9,13 @@ Prüft:
      liegt vollständig auf Deutsch und Englisch vor.
   3. Alle Tageszahlen in data.py und den JSON-Dateien passen exakt zu ihrem Datum (ta_calendar.py).
   4. Jedes Zeitfenster liegt innerhalb der Zeitleiste (0..MAX_DAY bzw. 0..TOTAL_RUNTIME).
+  5. Benannte Orte der Web-Karte liegen im richtigen Gelände: Gebirge, Wald oder Wasser.
 """
 
 import json
+import math
 import os
+import re
 import sys
 import time
 
@@ -349,6 +352,69 @@ def _walk_dates_json(node, path, max_day, total_runtime, errors):
             _walk_dates_json(item, f"{path}[{i}]", max_day, total_runtime, errors)
 
 
+# Wo die benannten Orte auf der Web-Karte liegen müssen, geprüft an den gezeichneten Bergen, Bäumen und am Wasser.
+# Abstände in Daten-Pixeln, der Versatz aus web/js/shore.js zählt mit. Neue Orte hier eintragen.
+IN_MOUNTAINS = (
+    "Carn Dûm", "West Gate", "East Gate", "Goblin-town", "Paths of the Dead", "Minas Morgul", "Cirith Ungol", "Durthang",
+    "Carach Angren", "Black Gate", "Isengard", "Dunharrow", "Erech", "Eilenach", "Nardol", "Erelas", "Min-Rimmon", "Calenhad", "Halifirien",
+)
+AT_MOUNTAINS = ("Helm's Deep", "Rivendell", "Edoras", "Aldburg", "Minas Tirith", "Amon Dîn", "Henneth Annûn", "Barad-dûr", "Dale", "Ravenhill", "Grimslade")
+AT_WATER = (
+    "Grey Havens", "Forlond", "Harlond (Lindon)", "Dol Amroth", "Umbar", "Pelargir", "Linhir", "Harlond", "Osgiliath", "Cair Andros", "Tharbad",
+    "Annúminas", "Lake-town", "The Carrock", "Argonath", "Ethring", "Elvenking's Halls", "Old Ford", "Ford of Bruinen", "Last Bridge",
+    "Brandywine Bridge", "Sarn Ford", "Fords of Isen", "Crossings of Poros", "Rivendell",
+)
+IN_WOODS = ("Caras Galadhon", "Dol Guldur", "Elvenking's Halls")
+
+
+def _check_sites(errors):
+    """Steht jeder Ort dort, wo er hingehört? Ohne Karten-Cache entfällt die Prüfung."""
+    vectors = os.path.join(REPO_DIR, ".mapcache", "web_vectors")
+    paths = [os.path.join(vectors, n) for n in ("symbols.geojson", "symbols_detail.geojson", "ground.bin")]
+    if not all(os.path.isfile(p) for p in paths):
+        return
+    sys.path.insert(0, os.path.join(REPO_DIR, "tools", "web_export"))
+    from proj import lnglat_to_data
+    with open(os.path.join(REPO_DIR, "web", "js", "shore.js"), encoding="utf-8") as f:
+        shifts = {}
+        for key, body in re.findall(r'^  "?([^":\n]+)"?: \{(.*?)\}', f.read(), re.M):
+            shifts[key] = [float((re.search(rf"\b{a}: (-?[\d.]+)", body) or [0, 0])[1]) for a in ("dx", "dy")]
+    places, mountains, trees = {}, [], []
+    for path in paths[:2]:
+        with open(path, encoding="utf-8") as f:
+            for feature in json.load(f)["features"]:
+                p, xy = feature["properties"], lnglat_to_data(*feature["geometry"]["coordinates"])
+                if p["sprite"].startswith("mtn_"):
+                    mountains.append(xy)
+                elif p["sprite"].startswith("tree_"):
+                    trees.append(xy)
+                elif p.get("name_en") and p["sprite"].startswith(("landmark_", "icon_")):
+                    dx, dy = shifts.get(p["name_en"], (0, 0))
+                    places[p["name_en"]] = (xy[0] + dx, xy[1] + dy)
+    with open(paths[2], "rb") as f:
+        ground = f.read()
+
+    def wet(x, y):
+        i = (int(y) >> 1) * 4096 + (int(x) >> 1)
+        return (ground[i >> 2] >> ((i & 3) * 2)) & 3 in (1, 2)
+
+    def count(points, x, y, r):
+        return sum(1 for a, b in points if math.hypot(a - x, b - y) < r)
+
+    rules = (
+        (IN_MOUNTAINS, "steht nicht im Gebirge", lambda x, y: count(mountains, x, y, 28) >= 1 and count(mountains, x, y, 40) >= 6),
+        (AT_MOUNTAINS, "steht nicht am Gebirge", lambda x, y: count(mountains, x, y, 36) >= 1),
+        (AT_WATER, "liegt nicht am Wasser", lambda x, y: any(wet(x + i, y + j) for i in range(-24, 25, 2) for j in range(-24, 25, 2) if i * i + j * j <= 576)),
+        (IN_WOODS, "liegt nicht im Wald", lambda x, y: count(trees, x, y, 35) >= 8),
+    )
+    for names, text, ok in rules:
+        for name in names:
+            if name not in places:
+                errors.append(f"Ort fehlt auf der Web-Karte: {name!r}")
+            elif not ok(*places[name]):
+                errors.append(f"{name} {text}: ({places[name][0]:.0f}, {places[name][1]:.0f})")
+
+
 def _check_besiedlung(errors):
     p = os.path.join(REPO_DIR, "besiedlung.json")
     if not os.path.isfile(p):
@@ -465,6 +531,7 @@ def main():
     _check_locations_and_waypoints(errors)
     _check_translations(errors)
     _check_dates_and_timelines(errors)
+    _check_sites(errors)
     _check_besiedlung(errors)
     _check_kulturland(errors)
     _check_fundstuecke(errors)

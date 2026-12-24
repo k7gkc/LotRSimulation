@@ -1,0 +1,6 @@
+{
+  "hinweis": "Landschaftsfarben je Gegend. shapes: Ellipsen [x, y, rx, ry] in Daten-Pixeln. rock, leaf, grass faerben die Zeichnungen, ground den Untergrund (Stil Farbe). Hier steht nur die Grundfarbe, die Gegenden liegen in areas/<bereich>/regions.json.",
+  "regions": [
+    { "name": "Mitte", "shapes": [], "rock": "#8d867b", "leaf": "#5f9148", "grass": "#9bb163" }
+  ]
+}

@@ -11,7 +11,7 @@ Prüft gegen Regel 7:
   - Zoomen   Mittel < 16,0 ms, Max <= 50,0 ms
 
 Schreibt jeden Lauf zusätzlich in eine Verlaufsdatei außerhalb des Repos:
-  /Users/max/LOTR GIT/pruefbilder/leistung_verlauf.jsonl
+  ../pruefbilder/leistung_verlauf.jsonl
 """
 
 import argparse

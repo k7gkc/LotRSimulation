@@ -1,0 +1,27 @@
+{
+ "_beschreibung": "weg = Klippen der Kartendaten, die über dem Anduin lägen. Eigene Ergänzungen zum Gelände der Web-Karte in Daten-Pixeln (8192 x 5632), gesetzt von tools/web_export/gelaende.py. berge: [x, y, Sprite, Maßstab]. flaechen: zufällig, aber immer gleich gefüllte Umrisse.",
+ "berge": [
+  [4205, 1731, "mtn_mordor_3", 0.50], [4212, 1739, "mtn_mordor_6", 0.44], [4175, 1741, "mtn_mordor_1", 0.52], [4177, 1757, "mtn_mordor_5", 0.46],
+  [4183, 1766, "mtn_mordor_2", 0.44], [4206, 1766, "mtn_mordor_0", 0.52], [4214, 1770, "mtn_mordor_7", 0.44], [4228, 1766, "mtn_mordor_4", 0.42],
+  [4200, 1781, "mtn_mordor_6", 0.50], [4211, 1783, "mtn_mordor_1", 0.50], [4238, 1782, "mtn_mordor_3", 0.36], [4234, 1773, "mtn_mordor_5", 0.38],
+  [4190, 1838, "mtn_mordor_4", 0.46], [4205, 1826, "mtn_mordor_2", 0.52], [4216, 1833, "mtn_mordor_7", 0.56], [4220, 1840, "mtn_mordor_0", 0.48],
+  [4241, 1835, "mtn_mordor_5", 0.50], [4247, 1843, "mtn_mordor_1", 0.46], [4251, 1851, "mtn_mordor_6", 0.42], [4250, 1853, "mtn_mordor_3", 0.42],
+  [4222, 1865, "mtn_mordor_5", 0.36], [4232, 1867, "mtn_mordor_0", 0.42],
+  [4238, 1880, "mtn_mordor_7", 0.50], [4234, 1882, "mtn_mordor_1", 0.52], [4247, 1884, "mtn_mordor_6", 0.48], [4228, 1890, "mtn_mordor_3", 0.50],
+  [4238, 1898, "mtn_mordor_2", 0.52], [4250, 1896, "mtn_mordor_5", 0.46], [4234, 1912, "mtn_mordor_0", 0.52], [4227, 1928, "mtn_mordor_4", 0.50],
+  [4238, 1936, "mtn_mordor_7", 0.50], [4247, 1946, "mtn_mordor_1", 0.46], [4231, 1952, "mtn_mordor_6", 0.50], [4244, 1966, "mtn_mordor_3", 0.46],
+  [4266, 1818, "mtn_mordor_2", 0.28], [4270, 1826, "mtn_mordor_5", 0.27], [4265, 1845, "mtn_mordor_0", 0.30], [4269, 1853, "mtn_mordor_4", 0.28],
+  [4264, 1862, "mtn_mordor_7", 0.30], [4268, 1872, "mtn_mordor_1", 0.29], [4263, 1882, "mtn_mordor_6", 0.30], [4268, 1892, "mtn_mordor_3", 0.28]
+ ],
+ "flaechen": [
+  { "name": "Kuppen der Emyn Muil, Westseite", "sprite": "mtn_sharp_", "sorten": 8, "umriss": [[3990, 1625], [4022, 1580], [4036, 1590], [4030, 1625], [4022, 1662], [4000, 1662]], "abstand": 10, "luecke": 6.5, "massstab": [0.26, 0.40], "saat": 11 },
+  { "name": "Kuppen der Emyn Muil, Ostseite", "sprite": "mtn_sharp_", "sorten": 8, "umriss": [[4060, 1540], [4100, 1548], [4142, 1580], [4148, 1598], [4120, 1612], [4104, 1650], [4070, 1668], [4056, 1640], [4062, 1590]], "abstand": 10, "luecke": 6.5, "massstab": [0.26, 0.42], "saat": 12 },
+  { "name": "Fangorn um das Entthing", "sprite": "tree_ancient_", "sorten": 12, "umriss": [[3592, 1500], [3625, 1488], [3664, 1492], [3676, 1540], [3672, 1586], [3650, 1602], [3622, 1596], [3604, 1572], [3592, 1540]], "abstand": 8.5, "luecke": 6.5, "massstab": [0.62, 0.88], "saat": 13 },
+  { "name": "Fangorn, junger Rand", "sprite": "tree_leaf_", "sorten": 8, "umriss": [[3584, 1500], [3604, 1488], [3612, 1560], [3626, 1604], [3660, 1612], [3684, 1590], [3690, 1604], [3660, 1624], [3616, 1614], [3594, 1568]], "abstand": 9, "luecke": 6.5, "massstab": [0.5, 0.72], "saat": 14 },
+  { "name": "Totensümpfe", "sprite": "marsh_fallen_", "sorten": 6, "umriss": [[4106, 1572], [4150, 1552], [4206, 1562], [4222, 1590], [4212, 1640], [4180, 1664], [4126, 1660], [4100, 1625]], "abstand": 13, "luecke": 8, "massstab": [0.9, 1.15], "saat": 15 }
+ ],
+ "weg": [[4043, 1591], [4044, 1622], [4062, 1582]],
+ "frei": [
+  [3628, 1528, 15], [3569, 1548, 18], [3639, 1553, 13], [4030, 1643, 19], [4011, 1611, 12]
+ ]
+}

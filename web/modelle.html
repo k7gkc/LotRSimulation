@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer hat was gebaut?</title>
+<style>
+  body { margin: 0 auto; max-width: 1180px; padding: 24px; font: 15px/1.5 -apple-system, system-ui, sans-serif; color: #2e2318; background: #e9dcc0; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 32px 0 10px; } h3 { font-size: 16px; margin: 0 0 2px; }
+  p { margin: 0 0 8px; } a { color: inherit; } small, .quiet { color: #6b563b; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 16px; }
+  article, .scroll { background: #f3ead4; border: 1px solid #c9b48c; padding: 14px; } .scroll { overflow-x: auto; padding: 0 14px; }
+  .chip { display: inline-block; padding: 1px 9px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--c, #6b563b); }
+  .chip.light { background: none; color: var(--c, #6b563b); box-shadow: inset 0 0 0 1px currentColor; }
+  ul { list-style: none; margin: 8px 0; padding: 0; } li { padding: 5px 0; border-top: 1px solid #ddcba4; } li .chip { margin-right: 6px; }
+  table { border-collapse: collapse; width: 100%; } td, th { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-top: 1px solid #ddcba4; } tr:first-child > * { border-top: 0; }
+  td:first-child { white-space: nowrap; font-weight: 600; } summary { cursor: pointer; } .open { font-weight: 600; color: #8a3b12; }
+</style>
+</head>
+<body>
+<h1>Wer hat was gebaut?</h1>
+<p class="quiet">Wird bei jedem Aufruf neu aus Protokollen, Commits und Changelog gelesen. <a href="/">Zur Karte</a></p>
+<h2>Pakete, laufende Arbeit</h2>
+<div id="packs" class="grid"></div>
+<h2>Die vier Bereiche</h2>
+<div id="areas" class="grid">lädt …</div>
+<h2>Nach Modell</h2>
+<div id="models" class="grid"></div>
+<h2>Gemeinsame Grundlage der Karte</h2>
+<div class="scroll"><table id="versions"></table></div>
+<script type="module">
+const COLORS = { "Claude Opus": "#a4501f", "Claude Sonnet": "#8a6a12", "Gemini Neon": "#6a4a9c", "Gemini Helium": "#2a62a8", "Grok": "#2f3a40", "GPT Astra": "#1f7358", "k7gkc": "#7a3b4e" };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+const chip = (name, light) => { const e = el("span", { className: light ? "chip light" : "chip", textContent: name }); e.style.setProperty("--c", COLORS[name] ?? "#6b563b"); return e; };
+const chips = (names, light) => names.flatMap((n) => [chip(n, light), " "]);
+const fill = (id, nodes) => document.getElementById(id).replaceChildren(...nodes);
+
+function areaCard(a) {
+  const state = a.open ? el("span", { className: "open", textContent: `Noch nicht committet: ${a.open} ${a.open === 1 ? "Datei" : "Dateien"}${a.changed ? `, zuletzt geändert ${a.changed}` : ""}` })
+    : el("span", { textContent: a.commits.length ? `Letzter Commit ${a.commits[0].date}` : "Noch nicht begonnen" });
+  const card = el("article", {}, el("h3", { textContent: a.pack ? a.name : a.label.replace("Bereich ", "") + " " + a.name }), el("p", {}, state, a.commits.length || a.workers.length ? ` · ${a.details} Entdeckungen` : ""));
+  if (a.workers.length) card.append(el("ul", {}, ...a.workers.map((w) => el("li", {}, ...chips(w.models), w.part === "100 %" ? "Alles" : w.part, el("br"), el("small", { textContent: `${w.model} · ${w.from} bis ${w.to}` })))));
+  if (a.commits.length) {
+    card.append(el("details", {}, el("summary", { textContent: `${a.commits.length} ${a.commits.length === 1 ? "Schritt" : "Schritte"} im Einzelnen` }),
+      el("ul", {}, ...a.commits.map((c) => el("li", {}, ...chips(c.models), c.what, el("br"), el("small", { textContent: `${c.date} · ${c.hash}` }))))));
+  }
+  if (a.protocol) card.append(el("p", {}, el("a", { href: `/api/protokoll/${a.id}`, textContent: "Protokoll lesen" }), el("br"), el("small", { textContent: a.protocol })));
+  return card;
+}
+
+function modelCard(name, data) {
+  const parts = data.areas.flatMap((a) => a.workers.filter((w) => w.models.includes(name)).map((w) => `${a.label}${a.pack ? "" : ` ${a.name}`}: ${w.part === "100 %" ? "alles" : w.part}`));
+  const built = data.versions.filter((v) => v.built.includes(name)), helped = data.versions.filter((v) => v.helped.includes(name));
+  if (!parts.length && !built.length && !helped.length) return null;
+  const list = (title, rows) => rows.length ? el("details", {}, el("summary", { textContent: `${title}: ${rows.length} ${rows.length === 1 ? "Version" : "Versionen"}` }), el("ul", {}, ...rows.map((v) => el("li", { textContent: `${v.version} ${v.title}` })))) : null;
+  return el("article", {}, el("p", {}, chip(name)), parts.length ? el("ul", {}, ...parts.map((t) => el("li", { textContent: t }))) : null,
+    list("Grundlage gebaut oder mitgebaut", built), list("Plan, Review oder Analyse", helped));
+}
+
+try {
+  const res = await fetch("/api/modelle");
+  if (!res.ok) throw new Error(`Server antwortet mit ${res.status}. Bitte neu starten.`);
+  const data = await res.json();
+  fill("packs", data.areas.filter((a) => a.pack).map(areaCard));
+  fill("areas", data.areas.filter((a) => !a.pack).map(areaCard));
+  fill("models", data.models.map((m) => modelCard(m, data)).filter(Boolean));
+  fill("versions", data.versions.map((v) => el("tr", {}, el("td", { textContent: v.version }), el("td", {}, v.title, el("br"), el("small", { textContent: v.date })),
+    el("td", {}, ...chips(v.built), ...chips(v.helped, true), el("br"), el("small", { textContent: v.by })))));
+} catch (err) {
+  document.getElementById("areas").textContent = `Übersicht nicht geladen: ${err.message}`;
+}
+</script>
+</body>
+</html>

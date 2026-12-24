@@ -1,0 +1,149 @@
+/**
+ * Bilder für die Übersicht (unter HIRES_MIN_ZOOM): Statt eines eigenen, kleinen Bildvorrats werden
+ * hier echte Objekte der Karte mit denselben Zeichenfunktionen wie im Nahzoom auf kleine Bilder
+ * gemalt. Aus jeder Sorte (Schneeberg, Düne, Dorf ...) werden bis zu MAX_LOOKS verschiedene Vertreter
+ * gewählt, alle anderen Objekte der Sorte übernehmen die Zeichnung eines ähnlichen Vertreters, auch in
+ * der Nahansicht. Beim Hineinzoomen ändert sich deshalb keine Form.
+ * Läuft im Hintergrund-Prozess (hires_worker.js).
+ */
+
+import { mulberry32, TONE } from "./hires_art.js";
+
+const MAX_LOOKS = 36;
+const PER_LOOK = 6;       // so viele Objekte teilen sich mindestens ein Bild
+const PER_VILLAGE = 2;    // Dörfer fallen einzeln auf, sie bekommen mehr Bilder
+const SIZE_STEPS = 3;     // Vertreter je Größe, damit Striche beim Vergrößern nicht dick werden
+/** Bildpunkte je Karteneinheit: fein für Stufe 5 und 6, grob darunter (dort würde Feines flimmern). */
+export const RATIOS = Object.freeze({ "": 2, "~s": 0.9 });
+const FINE = 3;           // so viel feiner wird gemalt und dann verkleinert, sonst fransen aneinanderstoßende Flächen aus
+const PEN = 0.8;          // mittlere Deckkraft der Feder, wie im Shader von hires_layer.js
+const SLICE = 40;         // Millisekunden am Stück, dann kommen andere Anfragen dran
+const FOOT_BANDS = 6;     // Auslauf am Fuß als Verlauf mit so vielen Stufen
+
+/** Wählt Vertreter und trägt bei jedem Objekt `look` (Vertreter) ein. group(o) trennt, was verschieden aussieht. */
+export function chooseLooks(objects, group) {
+  const groups = new Map();
+  for (const o of objects) {
+    const k = group(o);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(o);
+  }
+  const looks = [];
+  for (const [key, list] of groups) {
+    const village = list[0].sprite.startsWith("village_");
+    list.sort((a, b) => a.scale - b.scale || a.x - b.x);
+    const rng = mulberry32(list.length * 7919 + key.length);
+    const steps = list.length > 60 ? SIZE_STEPS : 1;
+    for (let s = 0; s < steps; s++) {
+      const part = list.slice(Math.floor((s * list.length) / steps), Math.floor(((s + 1) * list.length) / steps));
+      const n = Math.max(1, Math.min(Math.ceil(MAX_LOOKS / steps), Math.ceil(part.length / (village ? PER_VILLAGE : PER_LOOK))));
+      const chosen = [];
+      for (let i = 0; i < n; i++) {
+        const rep = part[Math.min(part.length - 1, Math.floor(((i + rng()) * part.length) / n))];
+        rep.lookId ??= `look-${looks.push(rep) - 1}`;
+        chosen.push(rep);
+      }
+      let last = -1;
+      for (const o of part) {
+        if (o.lookId) { o.look = o; continue; }
+        if (village) { o.look = farthest(chosen, part, o); continue; }
+        let i = Math.floor(rng() * n);
+        if (i === last) i = (i + 1) % n;
+        last = i;
+        o.look = chosen[i];
+      }
+    }
+  }
+  return looks;
+}
+
+/** Das Bild, dessen nächstes Vorkommen am weitesten weg ist. So sehen Nachbardörfer verschieden aus. */
+function farthest(chosen, part, o) {
+  const near = new Map(chosen.map((c) => [c, Infinity]));
+  for (const q of part) if (q.look || q.lookId) {
+    const look = q.look || q;
+    near.set(look, Math.min(near.get(look) ?? Infinity, Math.hypot(q.x - o.x, q.y - o.y)));
+  }
+  return chosen.reduce((a, b) => (near.get(b) > near.get(a) ? b : a));
+}
+
+function trace(ctx, ring) {
+  ring.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+}
+
+/** parts = [{ tone, ring, f }] nach Zeichenreihenfolge, (x, y) kommt in die Bildmitte. */
+function paint(parts, x, y, ratio, palette) {
+  let hw = 1, hh = 1;
+  for (const { ring } of parts) for (const [px, py] of ring) { hw = Math.max(hw, Math.abs(px - x)); hh = Math.max(hh, Math.abs(py - y)); }
+  const w = Math.min(512, Math.ceil(hw * ratio + 1) * 2), h = Math.min(512, Math.ceil(hh * ratio + 1) * 2);
+  const big = new OffscreenCanvas(w * FINE, h * FINE), ctx = big.getContext("2d", { willReadFrequently: true }), r = ratio * FINE;
+  ctx.setTransform(r, 0, 0, r, (w * FINE) / 2 - x * r, (h * FINE) / 2 - y * r);
+  for (const { tone, ring, f } of parts) {
+    const color = palette[tone];
+    if (!color) continue;
+    const alpha = (f?.a ?? 1) * (tone === TONE.INK || tone === TONE.HATCH ? PEN : 1);
+    ctx.fillStyle = color;
+    if (f?.soft) { // weicher Fleck: drei ineinanderliegende Flächen
+      const cx = ring.reduce((s, q) => s + q[0], 0) / ring.length, cy = ring.reduce((s, q) => s + q[1], 0) / ring.length;
+      ctx.globalAlpha = alpha / 3;
+      for (const k of [1.05, 0.78, 0.5]) {
+        ctx.beginPath();
+        trace(ctx, ring.map(([px, py]) => [cx + (px - cx) * k, cy + (py - cy) * k]));
+        ctx.fill();
+      }
+      continue;
+    }
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    trace(ctx, ring);
+    if (!f?.foot) { ctx.fill(); continue; }
+    // unten ausblenden: oberhalb des Auslaufs voll, darin streifenweise weniger
+    const top = f.foot.y - f.foot.len, band = f.foot.len / FOOT_BANDS;
+    ctx.save();
+    ctx.clip();
+    ctx.fillRect(x - hw - 1, y - hh - 1, 2 * hw + 2, top - (y - hh - 1));
+    for (let i = 0; i < FOOT_BANDS; i++) {
+      const t = 1 - (i + 0.5) / FOOT_BANDS;
+      ctx.globalAlpha = alpha * t * t * (3 - 2 * t);
+      ctx.fillRect(x - hw - 1, top + i * band, 2 * hw + 2, band);
+    }
+    ctx.restore();
+  }
+  return { width: w, height: h, data: shrink(ctx.getImageData(0, 0, w * FINE, h * FINE).data, w, h) };
+}
+
+/** Mittelt je FINE x FINE Bildpunkte zu einem, Farben nach Deckkraft gewichtet. */
+function shrink(src, w, h) {
+  const out = new Uint8Array(w * h * 4), row = w * FINE * 4;
+  for (let y = 0, o = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, o += 4) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let j = 0; j < FINE; j++) {
+        for (let i = 0, p = (y * FINE + j) * row + x * FINE * 4; i < FINE; i++, p += 4) {
+          const q = src[p + 3];
+          if (q) { r += src[p] * q; g += src[p + 1] * q; b += src[p + 2] * q; a += q; }
+        }
+      }
+      if (a) { out[o] = r / a; out[o + 1] = g / a; out[o + 2] = b / a; out[o + 3] = a / (FINE * FINE); }
+    }
+  }
+  return out;
+}
+
+/**
+ * Malt alle Vertreter. collect(o) liefert die Flächen eines Objekts, palette(o) seine Farbtafel.
+ * pause() wird zwischendurch aufgerufen, damit eine Anfrage für die Nahansicht nicht warten muss.
+ */
+export async function paintLooks(looks, collect, palette, pause) {
+  const images = [];
+  let since = performance.now();
+  for (const o of looks) {
+    if (performance.now() - since > SLICE) { await pause(); since = performance.now(); }
+    const parts = collect(o);
+    for (const [suffix, ratio] of Object.entries(RATIOS)) {
+      images.push({ id: o.lookId + suffix, pixelRatio: ratio, ...paint(parts, o.x, o.y, ratio, palette(o)) });
+    }
+  }
+  return images;
+}

@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Tisch rendern</title>
+<body style="margin:0;background:#111;color:#cba;font:14px sans-serif"><canvas id="c" style="max-width:100vw;max-height:100vh"></canvas><div id="s"></div>
+<script type="module">
+// ?x=..&y=..&w=..&h=..&px=1200&aa=1 zeigt einen Ausschnitt; window.renderAll() rendert alle Kacheln und schickt sie an tisch_zeichnen.py
+const q = new URLSearchParams(location.search), num = (k, d) => Number(q.get(k) ?? d);
+const cfg = await (await fetch("config.json")).json();
+const cv = document.getElementById("c"), gl = cv.getContext("webgl2", { preserveDrawingBuffer: true });
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { document.title = "FEHLER"; document.getElementById("s").textContent = gl.getShaderInfoLog(o); throw new Error(gl.getShaderInfoLog(o)); } return o; };
+const p = gl.createProgram();
+gl.attachShader(p, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}"));
+gl.attachShader(p, sh(gl.FRAGMENT_SHADER, await (await fetch("szene.glsl")).text()));
+gl.linkProgram(p); gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray());
+const u = (n) => gl.getUniformLocation(p, n);
+function draw(x, y, w, h, W, H, aa) {
+  cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST);
+  gl.uniform4f(u("u_rect"), x, y, w, h); gl.uniform2f(u("u_size"), W, H); gl.uniform1i(u("u_aa"), aa);
+  const px = new Uint8Array(4);
+  for (let i = 0; i < H; i += 128) for (let j = 0; j < W; j += 128) { gl.scissor(j, i, 128, 128); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(j, i, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+}
+const w = num("w", cfg.w), h = num("h", cfg.h), W = num("px", 1200);
+if (!q.has("leer")) draw(num("x", cfg.x), num("y", cfg.y), w, h, W, Math.round((W * h) / w), num("aa", 1));
+window.fortschritt = 0;
+window.renderAll = async (aa = 3) => {
+  const [nx, ny] = cfg.tiles, tw = cfg.w / nx, th = cfg.h / ny;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    draw(cfg.x + i * tw, cfg.y + j * th, tw, th, 512, 512, aa);
+    const b = await new Promise((r) => cv.toBlob(r, "image/png"));
+    await fetch(`kachel/${i}/${j}`, { method: "POST", body: b });
+    window.fortschritt++;
+    await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+  }
+  window.ergebnis = await (await fetch("fertig", { method: "POST" })).text();
+};
+</script>
