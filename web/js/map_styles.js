@@ -85,6 +85,7 @@ export const LAYER_GROUPS = Object.freeze({
 export const INTERACTIVE_HIT_LAYERS = Object.freeze([
   "beacons-hit",
   "battles-points",
+  "army-units",
   "fundstuecke-points",
   "sym-barad-dur",
   "hires-landmarks",
@@ -1268,12 +1269,11 @@ export function buildMapStyle(styleName = "papier", world = null) {
       },
     },
 
-    // 18. Interaktive Heereszüge (3 Züge aus world.battles.marches, ab Stufe 2)
+    // 18. Wege der Heereszüge aus world.battles.marches. Das Heer selbst zeichnet armies.js
     {
       id: "battle-marches-line",
       type: "line",
       source: "battle-marches-src",
-      minzoom: 5.4,
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": [
@@ -1289,8 +1289,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
           "interpolate",
           ["linear"],
           ["zoom"],
-          5.4, ["case", ["boolean", ["feature-state", "active"], false], 3.2, 1.8],
-          8.5, ["case", ["boolean", ["feature-state", "active"], false], 5.6, 3.2],
+          3.5, ["case", ["boolean", ["feature-state", "active"], false], 1.5, 0.7],
+          5.4, ["case", ["boolean", ["feature-state", "active"], false], 2.4, 1.2],
+          8.5, ["case", ["boolean", ["feature-state", "active"], false], 4, 2.2],
         ],
         "line-opacity": [
           "case",

@@ -11,6 +11,7 @@ import { beaconProgress } from "./overlay_fx.js";
 import { filmScene, filmShot } from "./film_scenes.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
+import { ARMY_LAYERS, addArmyLayers, prepareArmies, syncArmies } from "./armies.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
 
 /**
@@ -821,6 +822,9 @@ function ensureLayers(map) {
     },
   });
 
+  // 7a. Heere auf dem Marsch, unter den Zeichen der Reisenden
+  addArmyLayers(map);
+
   // 7b. Kreis um Gruppen, die gemeinsam reisen: ein Hauch Pergament mit zwei feinen Federstrichen
   addLayerIfMissing(map, {
     id: LYR_GROUPS,
@@ -971,6 +975,9 @@ function applyLayerVisibility(map) {
   }
   for (const id of OTHER_LAYER_IDS) {
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", oVis);
+  }
+  for (const id of ARMY_LAYERS) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", appState.layers.battles ? "visible" : "none");
   }
 }
 
@@ -1180,6 +1187,8 @@ function syncAll(force = false) {
   syncFellowshipSources(boundMap, day, minute, force);
   syncFallenSource(boundMap, day, force);
   syncSeals(boundMap, force);
+  if (appState.world) prepareArmies(appState.world, preparedOtherPaths);
+  syncArmies(boundMap, day, appState.sealSpots || [], force);
 }
 
 function scheduleSync() {
@@ -1479,6 +1488,8 @@ export function initRoutesFollow() {
   bus.on(EV.OTHER_PATH_CHANGE, () => {
     syncAll(false);
   });
+
+  bus.on(EV.LANG_CHANGE, scheduleSync); // Namen der Heere
 
   bus.on(EV.STYLE_CHANGE, () => {
     // Keine synchrone Mutation während setStyle(..., { diff: false });
