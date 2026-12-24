@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "ck3-karte"
+BASE = "high-res-karte"
 PACKS = {"szenen": 1, "bauwerke": 2, "landschaft": 3, "feinschliff": 4}
 PORT = 8780
 FORBIDDEN = re.compile(r"#[0-9a-fA-F]{6}\b|rgba?\(|Math\.random")

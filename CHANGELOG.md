@@ -41,6 +41,14 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v2.35.1 (2026-12-24) Branch heißt high-res-karte
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Die Karte und ihr Branch sollen High-Res-Karte heißen, nicht CK3-Karte.
+- **Änderung:** Branch `ck3-karte` in `high-res-karte` umbenannt. `tools/pakete.py` vergleicht die Pakete jetzt mit dem neuen Namen, auch in den vier Paket-Branches. Ältere Protokolle und Notizen behalten den alten Namen.
+- **Geprüft:** `tools/pakete.py pruefen` findet in allen vier Paketen den neuen Branch. Einzige Meldung ist die Anpassung an `tools/pakete.py` selbst.
+- **Offen:** Die Meldung verschwindet, sobald die Pakete diesen Stand übernehmen. Auf GitHub liegt noch der alte Branch, bis der neue veröffentlicht und der alte dort gelöscht ist.
+
 ## v2.35.0 (2026-12-24) Paket Landschaft auf der High-Res-Karte
 
 - **Gebaut von:** Gemini Helium (Antigravity), letzte Korrekturen Claude Opus 5.6 (Claude Code). Review und Zusammenführung: Claude Opus 5.6 (Claude Code).
