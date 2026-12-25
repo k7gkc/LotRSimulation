@@ -952,7 +952,7 @@ export const DETAILS = [
     canon: "frei", source: "Frei ergänzt: Karren; Eisenberge: Der Herr der Ringe, Anhang A", draw: ironCart,
   },
   {
-    id: "rhovanion-schwanenschiff", x: 3875, y: 1394, stage: 2, scale: 1.01, up: 5.2, down: 1.2, half: 6.2, on: "water", days: [145, 148],
+    id: "rhovanion-schwanenschiff", x: 3875, y: 1394, stage: 2, scale: 1.01, up: 5.2, down: 1.2, half: 6.2, on: "water", clear: true, days: [145, 148],
     name_de: "Schwanenschiff", name_en: "Swan ship",
     text_de: "Zum Abschied kommt ein Schiff mit Schwanenhals den Fluss herab. Celeborn und Galadriel bringen den Gefährten Geschenke.",
     text_en: "At the farewell a ship with a swan neck comes down the river. Celeborn and Galadriel bring gifts to the Company.",

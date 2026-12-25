@@ -41,6 +41,28 @@ Einträge, die vor dem 21.12.2026 entstanden, sind aus Git-Historie, PR-Beschrei
 
 ---
 
+## v3.1.0 (2026-12-24) Paket Feinschliff: 18 Motive in Rhovanion neu gezeichnet
+
+- **Gebaut von:** Grok 4.7 (Grok Build) die Schritte 1 und 2, Claude Opus 5.6 (Claude Code) die Schritte 3 bis 6 und die verborgene Tür. Zusammengeführt von Claude Opus 5.6 (Claude Code).
+- **Wunsch des Nutzers:** Schwache Motive sollen erwachsener und mehr nach Tolkien aussehen. Die Tür am Erebor sollte besser werden. Danach hat der Nutzer das Paket abgenommen und die Übernahme in die Hauptkarte beauftragt.
+- **Warum:** Einige frühe Zeichnungen in Rhovanion waren einfache Kästen, zu klein oder von Bäumen verdeckt.
+- **Änderung:** Alles liegt in `web/js/pakete/feinschliff/`, Plan und Entscheidungen stehen im Protokoll unter `pakete/feinschliff/`.
+  - Schritte 1 und 2: verlassener Stollen, Karren der Eisenberge, Hütte an der Alten Furt, Rhosgobel, Höhle am Pass.
+  - Schritte 3 und 4: Elbenfeuer, Elbenboote, Seil über den Celebrant, Spielzeug aus Thal, Schilde am Pfahl, Ausfall aus Dol Guldur.
+  - Schritt 5: eingesponnene Beute, Gartenwall der Entfrauen und weiße Steine, die beiden letzten an neuer Stelle. Die verborgene Tür sitzt jetzt in einem Felsgrat an der Flanke des Erebor.
+  - Schritt 6: Spuren bei Gundabad, Alte Furt mit Brückenresten, vier Zeichnungen für die fünf Zwergensiedlungen an den Eisenhügeln.
+- **Geprüft:** Merge ohne Konflikte. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest`, `leistung` und `tools/pruefen.py` bestanden. Schaukasten Feinschliff 0 Fehler, 2 begründete Hinweise zu Überschneidungen. Nach dem Zusammenführen bei 10× angesehen: Lórien, Erebor und Thal, Rhosgobel und Alte Furt in Farbe, Eisenhügel, Elbenboote, Seil und Ausfall in Papier, dazu die Eisenhügel in iPhone-Größe quer. Langsames Hineinzoomen an der Alten Furt läuft wie in v3.0.1. Nicht geprüft: Safari, echtes iPhone und iPad, Nacht nach dem Zusammenführen, Klicks auf die Siedlungen.
+- **Offen:** Am schwächsten sind die weißen Steine, der Gartenwall und Rhosgobel. Die Spuren bei Gundabad sind bei 10× kaum zu erkennen. Der Schmiedehof kommt zweimal vor. In sehr breiten Fenstern endete der Zoom einmal bei 8,49×, Motive der Stufe 4 blieben dann unsichtbar.
+
+## v3.0.1 (2026-12-24) Schwanenschiff liegt frei im Anduin
+
+- **Gebaut von:** Claude Opus 5.6 (Claude Code). Das Motiv stammt von Grok 4.7 (Grok Build).
+- **Wunsch des Nutzers:** Das Schwanenschiff soll hinter dem Mallorn hervorkommen.
+- **Warum:** Eine Baumkrone verdeckte den Rumpf, zu sehen war nur der Hals.
+- **Änderung:** `web/js/areas/rhovanion/details.js`: Das Schiff bekommt `clear: true`, der verdeckende Baum fällt weg. Lage, Größe und Zeichnung bleiben.
+- **Geprüft:** Bei 10× in Papier, Farbe und Nacht und bei 6× in Farbe angesehen, Info-Karte öffnet sich. Schaukasten Rhovanion 0 Fehler, die 4 Hinweise betreffen andere Motive. `rauchtest`, `befunde`, `daten`, `bilder`, `karte_fest` und `tools/pruefen.py` bestanden. `leistung` nicht ausgeführt. Nachtrag zu v3.0.0: Der Nutzer hat die Karte auf einem echten iPhone getestet, sie läuft gut.
+- **Offen:** In Papier hebt sich das helle Schiff nur wenig vom Fluss ab.
+
 ## v3.0.0 (2026-12-24) High-Res-Karte Version 3
 
 - **Gebaut von:** Claude Opus 5.6 (Claude Code)
