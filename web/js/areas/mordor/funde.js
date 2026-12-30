@@ -15,7 +15,10 @@ const HALB = fx({ a: 0.5 }), SCHEIN = fx({ soft: true, a: 0.5 });
 /** Werft der Korsaren: ein Rumpf auf den Pallen, links beplankt, rechts noch Gerippe. */
 export function corsairYard(p) {
   soil(p, 0, 1.6, 17, 4, T.EARTH);
+  p.flat(() => {
   p.group(); p.add(0, T.SHADOW, [[-13, 1.2], [14, 1.2], [17, 0], [-9, -0.6]]);
+  });
+  p.card(0, 1.3, () => {
   for (const x of [-9, -5, -1, 3, 7]) shape(p, 1, T.BARK_D, [[x - 0.7, 1.3], [x - 0.5, -0.4], [x + 0.5, -0.4], [x + 0.7, 1.3]], 0.14); // Pallen
   const keel = (x) => -0.4 - Math.pow(Math.max(0, Math.abs(x + 1) - 7) / 7, 2) * 3.4, rim = (x) => -6 - Math.pow(Math.abs(x) / 13, 2.4) * (x > 0 ? 3.6 : 3);
   const span = (a, b, f) => Array.from({ length: 9 }, (_, i) => { const x = lerp(a, b, i / 8); return [x, f(x)]; });
@@ -31,6 +34,7 @@ export function corsairYard(p) {
   p.group(); // Gerüst und Kran
   for (const x of [3.4, 8.6]) { line(p, 0, T.BARK_L, [[x, 1.8], [x + 0.2, -10]], 0.3, 0.24); } line(p, 1, T.BARK_L, [[2.6, -4.6], [10, -4.9]], 0.34); line(p, 1, T.BARK_L, [[3.4, 1.4], [8.7, -4.6]], 0.2);
   line(p, 2, T.BARK_L, [[3.5, -9.6], [-1.4, -11.8]], 0.3, 0.2); line(p, 2, T.BARK_D, [[-1.3, -11.7], [-1.2, -8.4]], 0.1); shape(p, 3, T.BARK_L, [[-3.2, -8.6], [0.8, -8.2], [0.8, -7.7], [-3.2, -8.1]], 0.12);
+  }, { slim: 0.7 });
   scene([
     [-5, () => southron(p, 6, -4.9, 0.26, -1, { robe: T.STONE, scarf: T.ROOF_R, pose: "reach" })],
     [2.6, () => { p.group(); for (let i = 0; i < 4; i++) shape(p, i * 2, i % 2 ? T.BARK_L : T.THATCH_D, [[9.6 + i * 0.3, 3.4 - i * 0.6], [16 + i * 0.2, 2.8 - i * 0.6], [16.2 + i * 0.2, 3.3 - i * 0.6], [9.8 + i * 0.3, 3.9 - i * 0.6]], 0.12); }], // Planken
@@ -58,28 +62,30 @@ export function variagCamp(p) {
 /** Leere Weinfässer, zu Flößen gebunden, treiben heim nach Dorwinion. */
 export function wineRafts(p) {
   const fass = (x, y, r, turn) => { const h = r * 1.9; shape(p, 0, T.BARK_L, chaikin(turn ? [[x - h * 0.6, y - r * 0.8], [x, y - r * 1.05], [x + h * 0.6, y - r * 0.8], [x + h * 0.6, y + r * 0.4], [x - h * 0.6, y + r * 0.4]] : [[x - r * 0.7, y + 0.2], [x - r, y - h * 0.4], [x - r * 0.7, y - h * 0.9], [x + r * 0.7, y - h * 0.9], [x + r, y - h * 0.4], [x + r * 0.7, y + 0.2]], 1), 0.15); if (turn) { for (const u of [-0.34, 0.34]) line(p, 2, T.ROCK_D, [[x + u * h, y - r * 0.95], [x + u * h, y + r * 0.4]], 0.18); p.add(2, T.BARK, [[x - h * 0.6, y], [x + h * 0.6, y], [x + h * 0.6, y + r * 0.4], [x - h * 0.6, y + r * 0.4]]); } else { p.add(2, T.BARK, oval(x, y - h * 0.88, r * 0.66, r * 0.24, 10)); for (const u of [0.25, 0.65]) line(p, 2, T.ROCK_D, [[x - r * 0.9, y - h * u], [x + r * 0.9, y - h * u]], 0.16); } };
-  const floss = (x, y, n, mann) => {
+  const floss = (x, y, n, mann, segel) => {
     p.group(); p.add(0, T.SHADOW, oval(x + 0.6, y + 0.7, n * 1.15, 1.1, 14), HALB);
+    p.card(x, y + 0.7, () => {
     for (let r = 0; r < 2; r++) { p.group(); for (let i = 0; i < n; i++) fass(x + (i - (n - 1) / 2) * 2 + r * 0.5, y - 1 + r * 1.3, 0.92, true); }
     p.group(); for (const v of [-1.9, 0]) line(p, 0, T.BARK_D, [[x - n * 1.02, y + v], [x + n * 1.1, y + v + 0.1]], 0.3);
     p.group(); fass(x - n * 0.5, y - 1.7, 0.8, false); fass(x - n * 0.5 + 1.9, y - 1.6, 0.8, false);
     if (mann) { southron(p, x + n * 0.55, y - 0.9, 0.27, 1, { robe: T.LEAF_D, scarf: T.THATCH_D, pose: "reach" }); p.group(); line(p, 0, T.BARK_L, [[x + n * 0.55 + 0.7, y - 4.4], [x + n * 0.55 + 2.7, y + 1.8]], 0.22, 0.18); }
-    p.group(); line(p, 0, T.FOAM, [[x - n * 1.5, y + 0.9], [x - n * 0.6, y + 1.3], [x + n * 0.4, y + 1.15]], 0.2, 0.05); line(p, 0, T.FOAM, [[x + n * 1.1, y + 0.5], [x + n * 1.35, y + 0.9]], 0.2, 0.05);
+    if (segel) { p.group(); line(p, 0, T.BARK, [[6.4, -1.4], [6.4, -9]], 0.26, 0.18); shape(p, 1, T.THATCH, [[6.6, -8.8], [10.4, -7.8], [10.2, -5], [6.6, -4.4]], 0.18); p.add(3, T.ROOF_RD, chaikin([[7.6, -7.4], [8.4, -7.6], [9.2, -7.2], [8.9, -6.2], [8.3, -5.6], [7.7, -6.3]], 1)); } // Segel mit Traube
+    }, { slim: 0.7 });
+    p.group(); p.flat(() => { line(p, 0, T.FOAM, [[x - n * 1.5, y + 0.9], [x - n * 0.6, y + 1.3], [x + n * 0.4, y + 1.15]], 0.2, 0.05); line(p, 0, T.FOAM, [[x + n * 1.1, y + 0.5], [x + n * 1.35, y + 0.9]], 0.2, 0.05); });
   };
-  floss(-7, -4.4, 4, true); p.group(); line(p, 0, T.THATCH_D, chaikin([[-2.8, -4.8], [-0.4, -2.6], [1.6, -0.6]], 1, false), 0.16);
-  floss(5.6, 0.6, 5, true); floss(-8.6, 4.2, 3, false); p.group(); line(p, 0, T.THATCH_D, chaikin([[-5.4, 3.6], [-2.4, 3.2], [0.4, 1]], 1, false), 0.16);
-  p.group(); line(p, 0, T.BARK, [[6.4, -1.4], [6.4, -9]], 0.26, 0.18); shape(p, 1, T.THATCH, [[6.6, -8.8], [10.4, -7.8], [10.2, -5], [6.6, -4.4]], 0.18); p.add(3, T.ROOF_RD, chaikin([[7.6, -7.4], [8.4, -7.6], [9.2, -7.2], [8.9, -6.2], [8.3, -5.6], [7.7, -6.3]], 1)); // Segel mit Traube
+  floss(-7, -4.4, 4, true); p.flat(() => line(p, 0, T.THATCH_D, chaikin([[-2.8, -4.8], [-0.4, -2.6], [1.6, -0.6]], 1, false), 0.16));
+  floss(5.6, 0.6, 5, true, true); floss(-8.6, 4.2, 3, false); p.flat(() => line(p, 0, T.THATCH_D, chaikin([[-5.4, 3.6], [-2.4, 3.2], [0.4, 1]], 1, false), 0.16));
 }
 
 /** Freie Äcker: Wer Knecht war, pflügt für sich. Der alte Wachturm liegt daneben. */
 export function freeFields(p) {
-  const feld = (x, y, w, h, tone, rows, kraut) => { p.group(); shape(p, 0, tone, chaikin([[x - w, y + h], [x - w * 0.86, y - h], [x + w * 0.94, y - h * 0.9], [x + w, y + h * 0.9]], 1), 0.16); for (let i = 1; i < rows; i++) { const v = y - h + (i / rows) * h * 2; line(p, 2, kraut ? T.LEAF_M : T.BARK_D, [[x - w * 0.86, v], [x, v + 0.15], [x + w * 0.9, v]], kraut ? 0.4 : 0.22); if (kraut) for (let k = 0; k < 9; k++) p.add(3, k % 3 ? T.LEAF_L : T.LEAF_M, oval(x - w * 0.8 + k * w * 0.2, v - 0.25, 0.34, 0.36, 6)); } };
+  const feld = (x, y, w, h, tone, rows, kraut) => p.flat(() => { p.group(); shape(p, 0, tone, chaikin([[x - w, y + h], [x - w * 0.86, y - h], [x + w * 0.94, y - h * 0.9], [x + w, y + h * 0.9]], 1), 0.16); for (let i = 1; i < rows; i++) { const v = y - h + (i / rows) * h * 2; line(p, 2, kraut ? T.LEAF_M : T.BARK_D, [[x - w * 0.86, v], [x, v + 0.15], [x + w * 0.9, v]], kraut ? 0.4 : 0.22); if (kraut) for (let k = 0; k < 9; k++) p.add(3, k % 3 ? T.LEAF_L : T.LEAF_M, oval(x - w * 0.8 + k * w * 0.2, v - 0.25, 0.34, 0.36, 6)); } });
   soil(p, 0, 0, 18, 5.4, T.EARTH);
   feld(-8.4, -2.6, 7.4, 2.1, T.BARK, 5, true); feld(7.4, 2.6, 9, 2.6, T.BARK, 7, false);
   // Hütte, Dach frisch gedeckt, Tür offen
   p.group(); p.add(0, T.SHADOW, [[4, -2.4], [12.6, -2.4], [15, -3.6], [11, -4]]); shape(p, 1, T.STONE_L, [[4.4, -2.4], [4.4, -5], [10.8, -5], [10.8, -2.4]], 0.18); shape(p, 2, T.THATCH, [[3.4, -4.6], [5.6, -8], [10, -8], [12, -4.6]], 0.2); p.add(4, T.THATCH_D, [[8.6, -4.6], [8.4, -8], [10, -8], [12, -4.6]]); p.add(4, T.BARK_D, rect(6.4, -4.2, 7.8, -2.4)); for (const x of [4.8, 6.2, 7.6]) line(p, 5, T.THATCH_D, [[x, -4.8], [x + 0.6, -7.6]], 0.13); plume(p, 9.6, -8.4, 0.9, T.SMOKE);
   // Zerbrochener Wachturm der Treiber, als Rankgerüst benutzt
-  p.group(); line(p, 0, T.TOWER_M, [[-16.4, 3.6], [-9, 1.4]], 0.5, 0.4); line(p, 0, T.TOWER_M, [[-16, 5], [-8.6, 2.8]], 0.5, 0.4); for (let i = 0; i < 5; i++) line(p, 1, T.ROCK_D, [[-15.4 + i * 1.6, 3.2 - i * 0.46], [-15 + i * 1.6, 4.8 - i * 0.46]], 0.3); for (let i = 0; i < 7; i++) p.add(2, i % 2 ? T.LEAF_L : T.LEAF_M, oval(-15.4 + i * 1.1, 3.8 - i * 0.3 + between(p, -0.4, 0.4), 0.6, 0.46, 7));
+  p.flat(() => { p.group(); line(p, 0, T.TOWER_M, [[-16.4, 3.6], [-9, 1.4]], 0.5, 0.4); line(p, 0, T.TOWER_M, [[-16, 5], [-8.6, 2.8]], 0.5, 0.4); for (let i = 0; i < 5; i++) line(p, 1, T.ROCK_D, [[-15.4 + i * 1.6, 3.2 - i * 0.46], [-15 + i * 1.6, 4.8 - i * 0.46]], 0.3); for (let i = 0; i < 7; i++) p.add(2, i % 2 ? T.LEAF_L : T.LEAF_M, oval(-15.4 + i * 1.1, 3.8 - i * 0.3 + between(p, -0.4, 0.4), 0.6, 0.46, 7)); });
   scene([
     [2.2, () => ox(p, 5.4, 2.6, 0.36, 1, { horns: "draft", coat: T.BARK_L, dark: T.BARK })], [2.3, () => { p.group(); line(p, 0, T.BARK_D, [[3.6, 0.8], [0.4, 1.6], [-0.2, 2.6]], 0.26); line(p, 0, T.BARK_D, [[0.4, 1.8], [-1.2, 0.2]], 0.24); shape(p, 1, T.STONE, [[-0.4, 2.2], [0.7, 2.3], [0.2, 3.1]], 0.1); }], [2.4, () => thrall(p, -1.8, 2.8, 0.34, 1, { tone: T.STONE_L })],
     [-0.4, () => thrall(p, -4.6, -0.3, 0.32, -1, { tone: T.LEAF_D })], [-2.2, () => southron(p, 3, -1.6, 0.32, -1, { robe: T.ROOF_BD, scarf: T.WHITE_D })], [-1.4, () => southron(p, 1.8, -1.2, 0.19, 1, { robe: T.ROOF_R, scarf: T.BARK })],
@@ -107,9 +113,11 @@ export function trackers(p) {
 /** Wasserloch, in dem ein Stern steht, obwohl der Himmel zu ist. */
 export function starPool(p) {
   soil(p, 0, 0.4, 5.4, 1.9, T.MORD_M);
+  p.flat(() => {
   p.group(); shape(p, 0, T.TOWER_D, chaikin([[-3.8, 0.5], [-2.4, -0.9], [0.8, -1.2], [3.4, -0.4], [3.8, 0.7], [1.6, 1.7], [-1.8, 1.7]], 2), 0.24); p.add(2, T.ROOF_BD, chaikin([[-3.1, 0.5], [-1.9, -0.5], [0.8, -0.8], [2.9, -0.1], [3, 0.7], [1.2, 1.3], [-1.6, 1.3]], 2));
   p.add(3, T.WATER_L, oval(0.3, 0.3, 1.7, 0.8, 14), SCHEIN); p.add(4, T.SNOW, [[0.3, -0.6], [0.4, 0.2], [1.1, 0.3], [0.4, 0.4], [0.3, 1.1], [0.2, 0.4], [-0.5, 0.3], [0.2, 0.2]]);
   for (const c of [[[-2.4, 0.7], [-1.4, 0.95]], [[1.7, 0.75], [2.5, 0.6]]]) line(p, 4, T.WATER, c, 0.12);
+  });
   p.group(); for (const [x, y, h, d] of [[-3.8, 0.4, 3.4, 1], [-3.3, 0.9, 2.4, -1], [3.9, 0.6, 2.8, -1]]) { line(p, 0, T.BARK_D, chaikin([[x, y], [x + d * 0.4, y - h * 0.6], [x + d * 1.3, y - h]], 1, false), 0.26, 0.07); line(p, 0, T.BARK_D, [[x + d * 0.3, y - h * 0.5], [x - d * 0.7, y - h * 0.8]], 0.16, 0.05); } // Dornen
   p.group(); for (const [x, y, r] of [[-2, 1.9, 0.8], [0.2, 2.2, 0.6], [2.6, 1.7, 0.9]]) { shape(p, 0, T.ROCK_D, chaikin([[x - r, y + 0.2], [x - r * 0.6, y - r * 0.7], [x + r * 0.4, y - r * 0.8], [x + r, y + 0.2]], 1), 0.14); p.add(2, T.STONE, [[x - r * 0.7, y], [x - r * 0.4, y - r * 0.6], [x + r * 0.2, y - r * 0.7], [x - r * 0.1, y - 0.1]]); }
   prints(p, [[-5, 3], [-2.6, 2.6], [-0.8, 2.5]], 0.6, 0.22, T.INK);

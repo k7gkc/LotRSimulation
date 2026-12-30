@@ -54,6 +54,7 @@ def main():
     run_step("Eigenes Gelände", "gelaende.py")
     if not args.skip_world:
         run_step("3/3 World-Data", "export_world_data.py")
+    run_step("Gebirge", "export_gebirge.py")  # nach den Weltdaten: Die Leuchtfeuer bekommen dort ihren Berg
 
     print(f"\n[build_all] Gesamter Export abgeschlossen in {time.perf_counter() - t_all:.1f} s.", flush=True)
 

@@ -53,6 +53,7 @@ function stoneHouse(p, x, y, { g = 4.4, s = 3.6, h = 2.5, r = 2.2, f = 1, fire =
 /** Felssporn mit Rippen, der Fuß läuft ins Gelände aus. ridge: Grat von links nach rechts, k: Punkt, an dem das Licht kippt. */
 function spur(p, ridge, k, y) {
   const foot = fx({ foot: { y: y + 0.5, len: 2.4 } }), ring = [[ridge[0][0] - 1.0, y + 0.5], ...ridge, [ridge[ridge.length - 1][0] + 1.0, y + 0.5]];
+  p.card((ring[0][0] + ring.at(-1)[0]) / 2, y + 0.5, () => {
   p.group();
   p.add(0, T.INK, offset(ring, 0.24), foot);
   p.add(1, T.ROCK_L, ring, foot);
@@ -60,6 +61,7 @@ function spur(p, ridge, k, y) {
   p.add(2, T.ROCK_M, [...right, ring[ring.length - 1], [split[0] + 1.6, y + 0.5], [split[0] + 0.5, lerp(split[1], y, 0.66)], [split[0] + 1.3, lerp(split[1], y, 0.33)]], foot);
   p.add(3, T.ROCK_D, [...right.slice(1), ring[ring.length - 1], [split[0] + 4.0, y + 0.5], [split[0] + 2.8, lerp(split[1], y, 0.6)]], foot);
   for (const [a, b] of ridge.slice(1, -1)) line(p, 4, T.HATCH, [[a + 0.2, b + 0.7], [a - 0.1, lerp(b, y, 0.42)], [a + 0.25, lerp(b, y, 0.7)]], 0.28, 0.1, foot);
+  }, { fix: true }); // gedreht bleibt es ein gezeichneter Fels, kein glatter Block
 }
 
 /** Stufen, die nach vorn breiter werden. */
@@ -206,11 +208,24 @@ function mine(p) {
   dwarf(p, 3.2, -0.2, -1, T.ROOF_RD);
 }
 
-/**
- * Zwergensiedlung. v (0 bis 96) hängt an der Lage. Die Grenzen sind so gewählt, dass die vier Zeichnungen, die die Karte
- * an den Eisenhügeln verwendet (v = 29, 69, 85, 96), je einen eigenen Grundriss haben und kein Berg das Wichtige verdeckt.
- */
-export function dwarfTown(p, v = 0) {
+/** Steinbruch: Stufen im Fels, ein Hebebaum über dem behauenen Block, davor zwei Häuser. */
+function quarry(p) {
+  spur(p, [[-11.4, -3.6], [-9.6, -7.4], [-7.6, -7.8], [-5.2, -10.8], [-2.4, -10.2], [-0.2, -8.2], [2.4, -7.6], [4.2, -3.6]], 3, -2.0);
+  terrace(p, -8.8, 1.6, -3.4, 1.5); terrace(p, -6.8, 3.4, -1.2, 1.7);
+  p.group(); // Hebebaum mit Seil
+  for (const [a, b] of [[3.2, 5.0], [6.8, 5.1]]) shape(p, 0, T.BARK, limb([[a, 1.2, 0.42], [b, -5.6, 0.34]]), 0.13);
+  shape(p, 2, T.BARK_L, limb([[1.0, -3.4, 0.34], [5.0, -5.4, 0.44], [8.2, -6.8, 0.3]]), 0.13);
+  line(p, 4, T.THATCH_D, [[1.2, -3.4], [1.2, -0.7]], 0.16); line(p, 4, T.THATCH_D, [[8.0, -6.7], [8.4, 0.6]], 0.13);
+  const block = (x, y, w, h) => { p.group(); shape(p, 0, T.STONE_L, rect(x - w / 2, y - h, x + w / 2, y), 0.15); p.add(2, T.STONE, rect(x + w * 0.2, y - h, x + w / 2, y)); shape(p, 0, T.WHITE_D, [[x - w / 2, y - h], [x - w / 2 + 0.6, y - h - 0.5], [x + w / 2 + 0.6, y - h - 0.5], [x + w / 2, y - h]], 0.12); };
+  block(1.2, 0.8, 2.2, 1.5); block(-1.8, 2.6, 1.8, 1.1); block(0.6, 3.2, 1.6, 1.0);
+  stoneHouse(p, -7.8, 2.4, { g: 4.4, s: 3.4, fire: true }); stoneHouse(p, 9.6, 1.8, { g: 4.0, s: 3.2 });
+  dwarf(p, 3.0, 2.4, -1, T.THATCH_D); dwarf(p, 6.0, 3.0, 1, T.ROOF_RD);
+}
+
+/** Die fünf Siedlungen der Eisenberge [x, y, Grundriss], jede mit eigenem. Eine neue erbt den der nächsten. */
+const TOWNS = [[4571, 884, gateHall], [4665, 921, mine], [4616, 845, terraces], [4489, 853, quarry], [4748, 969, forge]];
+export function dwarfTown(p, v = 0, o = null) {
   tufts(p, 0, 2.4, 13, 3.4, T.HILL_D);
-  (v < 48 ? gateHall : v < 78 ? forge : v < 92 ? mine : terraces)(p);
+  const far = (t) => Math.hypot(t[0] - o.x, t[1] - o.y), town = o ? TOWNS.reduce((a, b) => (far(b) < far(a) ? b : a)) : TOWNS[v % TOWNS.length];
+  town[2](p);
 }

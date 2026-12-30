@@ -18,7 +18,9 @@
  * Verbindliche Verträge: web/contracts.md
  */
 
+import { growExpr } from "./far_marks.js";
 import { LED_MARCHES } from "./armies.js";
+import { PHONE } from "./device.js";
 import { dataToLngLat, karteZoomToMapZoom } from "./proj.js";
 import { addTable } from "./map_table.js";
 import { GRADE, graded, buildToneColorExpression, buildHeroFeatures, buildBaradDurFeatures, sepia } from "./hires_art.js";
@@ -253,6 +255,8 @@ const STYLE_PALETTES = Object.freeze({
   },
 });
 
+/** Farben für räumliches Wasser (water_look.js), 0 bis 1: Wasser, flaches Wasser, Glanz, Ufer. */
+export const waterTones = (style) => { const p = getPalette(style); return [p.lakeFill, p.shallow, p.ripple === undefined || style === "papier" ? p.sand : p.ripple, mixHex(p.bankShade, p.bankLight, 0.6), p.sand, p.bankShade].flatMap((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255)); };
 const STRONG = {}; // die Farben oben, je Stil gekräftigt
 function getPalette(styleName) {
   const name = STYLE_PALETTES[styleName] ? styleName : "papier";
@@ -436,7 +440,7 @@ export function buildFundstueckeGeoJSON(world) {
   for (let i = 0; i < list.length; i++) {
     const item = list[i];
     if (item?.x == null || item?.y == null) continue;
-    const [lng, lat] = dataToLngLat(...besidePlace(world, Number(item.x), Number(item.y)));
+    const [lng, lat] = dataToLngLat(...(item.fixed ? [item.x, item.y] : besidePlace(world, Number(item.x), Number(item.y))));
     features.push({
       type: "Feature",
       id: i + 1,
@@ -483,23 +487,29 @@ export function buildBeaconsGeoJSON(world) {
 const MORIA_INSIDE = ["!", ["in", ["get", "title_key"], ["literal", ["c_dimrill_dale", "c_caradhras_pass", "c_west_hall", "c_east_hall"]]]];
 
 /** Unter Stufe 5 die grobe Fassung der gebackenen Bilder (hires_stamps.js), sonst flimmern feine Striche. */
+const FAR_IMAGE = ["image", ["concat", ["get", "sprite"], "~l"]];
 const OVERVIEW_IMAGE = ["step", ["zoom"],
-  ["coalesce", ["image", ["concat", ["get", "sprite"], "~s"]], ["image", ["get", "sprite"]]],
-  5, ["image", ["get", "sprite"]]];
+  ["case", ["has", "grow"], FAR_IMAGE, ["coalesce", ["image", ["concat", ["get", "sprite"], "~s"]], ["image", ["get", "sprite"]]]],
+  5, ["case", ["has", "grow"], FAR_IMAGE, ["image", ["get", "sprite"]]]];
 
 /** Ab dieser Kartenstufe öffnet sich der Berg über Moria. */
 export const MORIA_MIN_K = 8;
 /** Welche Zoomstufe das ist, hängt von der Fensterbreite ab, map_engine.js führt sie nach. */
+/** Der Berg öffnet sich nur, solange die Gefährten darin sind (13. bis 15. Januar). Sonst zeigen sich Hang und Gipfel. */
+export const moriaOpen = (day) => day >= 111.5 && day < 115;
 const moriaFade = (opacity) => {
   const z = karteZoomToMapZoom(MORIA_MIN_K - 0.15, document.getElementById("map-container")?.clientWidth);
   return ["interpolate", ["linear"], ["zoom"], z, 0.0, z + 0.12, opacity];
 };
-export function applyMoriaZoom(map) {
+const full = {}; // Deckkraft je Ebene, wenn die Hallen offen sind
+export function applyMoriaZoom(map, day = 0) {
+  const open = moriaOpen(day);
   for (const id of LAYER_GROUPS.moria) {
     const type = map.getLayer(id)?.type;
     if (!type) continue;
     const now = map.getPaintProperty(id, `${type}-opacity`);
-    map.setPaintProperty(id, `${type}-opacity`, moriaFade(now[now.length - 1]));
+    if (Array.isArray(now)) full[id] ??= now[now.length - 1];
+    map.setPaintProperty(id, `${type}-opacity`, moriaFade(full[id] * (open || type === "circle" ? 1 : /outline/.test(id) ? 0.22 : 0)));
     if (type === "circle") map.setPaintProperty(id, "circle-stroke-opacity", moriaFade(1));
   }
 }
@@ -508,11 +518,11 @@ export function applyMoriaZoom(map) {
 const ROADS = [
   ["roads-fort-wall", "fort_wall", "roadFortWall", 5.8, [5.8, 0.9, 8.2, 1.8, 10.5, 3], 0.9],
   ["roads-dashed", "dashed", "roadDashed", 5.6, [5.6, 0.5, 8.2, 0.8, 10.5, 1.1], 0.5, [1.5, 4]],
-  ["roads-path", "path", "roadPath", 5.2, [5.2, 0.6, 7.6, 1.2, 10.5, 2], 0.7, [3.5, 1.8]],
-  ["roads-neben-bed", "neben", "roadNeben", 5.0, [5.0, 0.8, 7.4, 2.1, 10.5, 4.4], 0.72],
-  ["roads-neben", "neben", "roadHauptBed", 5.6, [5.6, 0.4, 7.4, 1.2, 10.5, 3.2], 0.8],
-  ["roads-haupt-casing", "haupt", "roadHauptCasing", 4.4, [4.4, 0.9, 6.0, 1.9, 7.4, 3.3, 10.5, 7], 0.85],
-  ["roads-haupt-bed", "haupt", "roadHauptBed", 4.4, [4.4, 0.4, 6.0, 1.1, 7.4, 2.1, 10.5, 5.4], 0.92],
+  ["roads-path", "path", "roadPath", 5.2, [5.2, 0.5, 7.6, 0.8, 10.5, 1.2], 0.66, [3.5, 1.8]],
+  ["roads-neben-bed", "neben", "roadNeben", 5.0, [5.0, 0.7, 7.4, 1.4, 10.5, 2.8], 0.66],
+  ["roads-neben", "neben", "roadHauptBed", 5.6, [5.6, 0.35, 7.4, 0.8, 10.5, 2], 0.76],
+  ["roads-haupt-casing", "haupt", "roadHauptCasing", 4.4, [4.4, 0.8, 6.0, 1.5, 7.4, 2.4, 10.5, 4.8], 0.78],
+  ["roads-haupt-bed", "haupt", "roadHauptBed", 4.4, [4.4, 0.4, 6.0, 0.85, 7.4, 1.5, 10.5, 3.6], 0.9],
 ];
 /** Im Nahzoom blenden die Linien langsam aus, weil dort die Zeichnung liegt. Ist sie abgeschaltet (drawn = false), bleiben sie. */
 const roadOpacity = ([, kind, , from, , alpha], drawn) => ["interpolate", ["linear"], ["zoom"], from, 0, from + 0.4, alpha,
@@ -524,10 +534,10 @@ const worldWidth = (w) => ["interpolate", ["exponential", 2], ["zoom"], 0, (w * 
 /** Ufer des Núrnen-Meers: Salzkruste an Land (i = 0), im Wasser zwei feine Tiefenlinien. */
 function saltShore(pal, i) {
   return {
-    id: `bitter-shore-${i}`, type: "line", source: "water", filter: ["==", ["get", "kind"], "bitter"], layout: { "line-join": "round" },
+    id: `bitter-shore-${i}`, type: "line", source: "water", filter: ["==", ["get", "kind"], i ? "tide" : "salt"], layout: { "line-join": "round", "line-cap": "round" },
     paint: {
-      "line-color": i ? pal.bitterDeep : pal.bitterSalt, "line-width": worldWidth([4.6, 0.5, 0.34][i]), "line-blur": worldWidth([2, 0.1, 0.1][i]),
-      "line-offset": worldWidth([-0.8, 2, 4.4][i]), "line-opacity": [0.5, 0.42, 0.26][i],
+      "line-color": i ? pal.bitterDeep : pal.bitterSalt, "line-width": worldWidth([6.2, 0.5, 0.34][i]), "line-blur": worldWidth([2, 0.1, 0.1][i]),
+      "line-offset": worldWidth([0, 2, 4.4][i]), "line-opacity": [0.5, 0.42, 0.26][i],
     },
   };
 }
@@ -586,16 +596,13 @@ const TERRAIN_CATS = [
 const EMPTY_GEOJSON = Object.freeze({ type: "FeatureCollection", features: [] });
 
 // Echte weltgekoppelte Exponential-Skalierung (Basis 2) — Berge & Wälder schrumpfen im Nahzoom NIE!
+// Wahrzeichen stehen in der Ferne größer da (far_marks.js), und was unter ihnen läge, bleibt so lange weg.
 const TRUE_WORLD_ICON_SIZE = [
   "interpolate",
   ["exponential", 2],
   ["zoom"],
-  2.00, ["*", ["coalesce", ["get", "scale"], 1], 0.0556],
-  3.46, ["*", ["coalesce", ["get", "scale"], 1], 0.153],
-  5.20, ["*", ["coalesce", ["get", "scale"], 1], 0.511],
-  7.52, ["*", ["coalesce", ["get", "scale"], 1], 2.555],
-  9.00, ["*", ["coalesce", ["get", "scale"], 1], 7.111],
-  10.50, ["*", ["coalesce", ["get", "scale"], 1], 20.11],
+  ...[2, 3.46, 4.4, 4.7, 4.95, 5.3, 5.65, 6.1, 6.56, 7.25, 9, 10.5].flatMap((z) => [z, ["*", ["coalesce", ["get", "scale"], 1], 0.511 * 2 ** (z - 5.2),
+    ["case", ["has", "grow"], growExpr(z), [">", ["coalesce", ["get", "until"], 0], z], 0, 1]]]),
 ];
 
 // Ab hier zeichnet hires_art.js Berge, Wälder und Hügel als Vektoren. hires_layer.js blendet die Zeichnung als
@@ -603,7 +610,7 @@ const TRUE_WORLD_ICON_SIZE = [
 export const HIRES_MIN_ZOOM = 6.1;
 export const HIRES_FULL_ZOOM = 6.55;
 const ROADS_END_ZOOM = 7.1; // bis hier ist der gezeichnete Weg breit genug, um allein zu stehen
-const SPRITES_END_ZOOM = 6.56; // gleich nach dem vollen Einblenden, die Formen sind dieselben
+export const SPRITES_END_ZOOM = 6.56; // gleich nach dem vollen Einblenden, die Formen sind dieselben
 
 // Benannte Orte (hires_places.js): Die Vektoren blenden über den Übersichts-Symbolen ein, danach fallen diese weg.
 export const PLACES_MIN_ZOOM = HIRES_MIN_ZOOM;
@@ -627,7 +634,7 @@ const COAST_WAVES = [
 // Bäche und Flüsse (tools/web_export/wasser.py): w ist die Breite von 0 bis 5, sie wächst stufenlos von der Quelle zur Mündung
 const STREAM_TIERS = [[4, 2.0], [3, 3.6], [2, 4.6], [1, 6.1]]; // Stufe, ab Zoom
 /** Breite eines Laufs in Bildpunkten: mal * Wasserbreite + plus, plus wächst im Nahzoom mit. */
-const streamWidth = (mal, plus) => ["interpolate", ["exponential", 1.5], ["zoom"], ...[[3, 0.3, 0.17], [5.2, 0.3, 0.33], [7.4, 0.35, 0.92], [8.5, 0.5, 1.6]]
+const streamWidth = (mal, plus) => ["interpolate", ["exponential", 1.5], ["zoom"], ...[[3, 0.3, 0.17], [5.2, 0.3, 0.33], [7.4, 0.35, 0.92], [8.5, 0.5, 1.6], [12, 4.4, 14]]
   .flatMap(([z, base, k]) => [z, ["+", (base * mal + plus * (z / 8.5) ** 2), ["*", k * mal, ["get", "w"]]]])];
 const ofKind = (...kinds) => ["in", ["get", "kind"], ["literal", kinds]];
 
@@ -640,8 +647,20 @@ function streamLayers(id, paint) {
   }));
 }
 
+/** Anfang der Bäche (hires_springs.js), wie der Bach gezeichnet und nur um f schmaler, damit man keinen Ansatz sieht. */
+const springLayer = (id, paint, mal, plus) => ({
+  id: `springs-${id}`, type: "line", source: "springs", minzoom: 5.2, filter: ["==", ["get", "kind"], id === "damp" ? "damp" : "rill"],
+  layout: { "line-cap": "round", "line-join": "round" },
+  paint: { ...paint, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.2, 0, 6, 1],
+    "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], ...streamWidth(mal, plus).slice(3).map((v, i) => (i % 2 ? ["*", ["get", "f"], v] : v))] },
+});
+
 /** Linie am Ufer der verschmolzenen Wasserflächen. Das Wasser liegt rechts, ein positiver Versatz führt hinein. */
 const shoreLayer = (id, paint, minzoom = 0) => ({ id, type: "line", source: "water", minzoom, filter: ofKind("shore"), layout: { "line-cap": "round", "line-join": "round" }, paint });
+/** Ganz nah (ab etwa 14x): Kante am Ufer, Lichtstreifen und dunklere Rinnen auf Bächen und Flüssen. */
+const nearStream = (id, paint, opacity) => ({ id: `stream-near-${id}`, type: "line", source: "water", minzoom: 8.4, filter: ofKind("stream"), layout: { "line-cap": "round", "line-join": "round" }, paint: { ...paint, "line-opacity": ["interpolate", ["linear"], ["zoom"], 8.4, 0, 9.1, opacity] } });
+const nearGlints = (pal) => [[pal.ripple, 0.21, [7, 13, 2, 19], 0.6], [pal.bankLight, -0.2, [11, 17, 3, 9], 0.34], [pal.ripple, -0.06, [3, 23, 5, 31], 0.45]].map(([color, at, dash, opacity], i) =>
+  nearStream(`glint-${i + 1}`, { "line-color": color, "line-width": ["interpolate", ["linear"], ["zoom"], 8.4, 0.6, 10, 1.2], "line-offset": streamWidth(at, 0), "line-dasharray": dash }, opacity));
 const RIVER = ["-", 1, ["get", "t"]]; // 1 am Fluss, 0 an der Meeresküste
 
 /** Alles Wasser von unten nach oben: feuchter Boden, Bäche, Flächen, flaches Wasser, Strömung, Uferlinie. */
@@ -649,24 +668,20 @@ function waterLayers(pal) {
   return [
     shoreLayer("bank-damp", { "line-color": pal.damp, "line-width": worldWidth(6), "line-blur": worldWidth(3.4), "line-opacity": RIVER }, 4.5),
     ...streamLayers("damp", { "line-color": pal.damp, "line-width": streamWidth(1.7, 5), "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 1, 8.5, 5] }),
-    ...streamLayers("bank", { "line-color": ["case", ["has", "bitter"], pal.bitterBank, mixHex(pal.bankShade, pal.bankLight, 0.45)], "line-width": streamWidth(1, 1.1), "line-blur": 0.35 }),
+    springLayer("damp", { "line-color": pal.damp, "line-blur": ["interpolate", ["linear"], ["zoom"], 5, 1, 8.5, 5] }, 1.7, 5),
+    ...streamLayers("bank", { "line-color": ["case", ["has", "bitter"], pal.bitterBank, mixHex(pal.bankShade, pal.bankLight, 0.2)], "line-width": streamWidth(1.08, 1.5), "line-blur": 0.35 }),
+    springLayer("bank", { "line-color": mixHex(pal.bankShade, pal.bankLight, 0.2), "line-blur": 0.35 }, 1.08, 1.5),
+    nearStream("edge", { "line-color": ["case", ["has", "bitter"], pal.bitterBank, pal.bankShade], "line-width": streamWidth(1, 1.3) }, 0.7),
     ...streamLayers("core", { "line-color": ["case", ["has", "bitter"], pal.bitterStream, ["interpolate", ["linear"], ["get", "c"], 0.4, pal.riverCore, 1, pal.lakeFill]], "line-width": streamWidth(1, 0) }).reverse(),
+    springLayer("core", { "line-color": ["interpolate", ["linear"], ["get", "c"], 0.4, pal.riverCore, 1, pal.lakeFill] }, 1, 0),
+    ...nearGlints(pal),
     {
       id: "sea-fill", type: "fill", source: "water", filter: ofKind("sea"),
       paint: { "fill-color": pal.lakeFill, "fill-opacity": ["interpolate", ["linear"], ["zoom"], ...pal.seaOpacity], "fill-antialias": false },
     },
-    // 5 gestaffelte Kupferstich-Küstenwellen im Meer
-    ...COAST_WAVES.map((w) => ({
-      id: w.id, type: "line", source: "coastline", filter: ["==", ["get", "kind"], w.kind], layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": pal.waveColor,
-        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
-        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
-      },
-    })),
     saltShore(pal, 0),
     {
-      id: "lakes-fill", type: "fill", source: "water", filter: ofKind("lake", "river_body", "bitter"),
+      id: "lakes-fill", type: "fill", source: "water", filter: ofKind("lake", "river_body", "bitter", "mouth"),
       paint: { "fill-color": ["case", ["has", "bitter"], pal.bitterFill, pal.lakeFill], "fill-opacity": 0.94 },
     },
     softSpots("bitter-deep", pal.bitterDeep),
@@ -676,14 +691,23 @@ function waterLayers(pal) {
       id: "river-ripples", type: "line", source: "water", minzoom: 6.2, filter: ofKind("ripple"), layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": pal.ripple, "line-width": ["interpolate", ["linear"], ["zoom"], 6.2, 0.5, 8.5, 1.1], "line-opacity": ["interpolate", ["linear"], ["zoom"], 6.2, 0, 7, ["match", ["get", "n"], 1, 0.55, 0.4]] },
     },
+    // 5 gestaffelte Kupferstich-Küstenwellen im Meer. Davor legt relief_layer.js das räumliche Wasser
+    ...COAST_WAVES.map((w) => ({
+      id: w.id, type: "line", source: "coastline", filter: ["==", ["get", "kind"], w.kind], layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": pal.waveColor,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, w.w0, 6.2, (w.w0 + w.w1) * 0.52, 9.8, w.w1],
+        "line-opacity": Number((w.opacity * pal.waveAlphaScale).toFixed(3)),
+      },
+    })),
     // Heller Kiesrand auf der Sonnenseite, Tinte und Böschung auf der Schattenseite
     shoreLayer("bank-sand", { "line-color": pal.sand, "line-width": worldWidth(0.55), "line-blur": worldWidth(0.3), "line-offset": worldWidth(-0.36), "line-opacity": ["*", RIVER, ["-", 0.85, ["*", 0.75, ["get", "s"]]]] }, 6),
     shoreLayer("coast-line-outer", { "line-color": pal.coastLineOuter, "line-width": ["interpolate", ["linear"], ["zoom"], 3.0, 1.8, 5.5, 2.9, 8.5, 4.2], "line-opacity": ["get", "t"] }),
     shoreLayer("shore-line", {
       "line-color": ["interpolate", ["linear"], ["get", "t"], 0, ["interpolate", ["linear"], ["get", "s"], 0, pal.bankLight, 1, pal.bankShade], 1, pal.coastLineInner],
       "line-width": ["interpolate", ["linear"], ["zoom"],
-        3.0, ["+", 0.45, ["*", 0.4, ["get", "t"]]],
-        5.2, ["+", 0.5, ["*", 0.75, ["get", "t"]]],
+        3.0, ["+", 0.7, ["*", 0.15, ["get", "t"]]],
+        5.2, ["+", ["+", 0.8, ["*", 0.5, ["get", "s"]]], ["*", ["get", "t"], ["-", 0.45, ["*", 0.5, ["get", "s"]]]]],
         8.5, ["+", ["+", 0.5, ["*", 1.5, ["get", "s"]]], ["*", ["get", "t"], ["-", 1.1, ["*", 1.5, ["get", "s"]]]]]],
       "line-opacity": ["interpolate", ["linear"], ["zoom"], 5.6, 1, 7.2, ["+", 0.62, ["*", 0.2, RIVER]]],
     }),
@@ -728,6 +752,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       type: "geojson",
       data: `${origin}/data/water.geojson`,
     },
+    springs: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     "dead-land": spotSource("dead-land"),
     "bitter-deep": spotSource("bitter-deep"),
     war_borders: {
@@ -1254,7 +1279,7 @@ export function buildMapStyle(styleName = "papier", world = null) {
       id: "hires-landmarks", // nur Klickflächen, gezeichnet werden die Orte in "hires-gl"
       type: "fill",
       source: "hires-landmarks",
-      minzoom: PLACES_MIN_ZOOM, // sobald die ersten Entdeckungen zu sehen sind
+      minzoom: 4.4, // von Anfang an: Auch bei 1x stehen Körper statt der alten Symbole da. Entdeckungen zählen erst, wenn sie zu sehen sind (pickHitFeature)
       paint: { "fill-opacity": 0 },
     },
     {
@@ -1318,10 +1343,11 @@ export function buildMapStyle(styleName = "papier", world = null) {
           8.5, ["case", ["boolean", ["feature-state", "active"], false], 10, 6],
         ],
         "circle-color": pal.battleActiveRing,
+        // in der Nähe stehen die Heere selbst da, dort braucht die Schlacht keinen Schein
         "circle-opacity": [
-          "case",
-          ["boolean", ["feature-state", "active"], false], 0.45,
-          0.0,
+          "interpolate", ["linear"], ["zoom"],
+          6, ["case", ["boolean", ["feature-state", "active"], false], 0.45, 0],
+          7, 0,
         ],
         "circle-blur": 0.45,
       },
@@ -1409,6 +1435,9 @@ export function buildMapStyle(styleName = "papier", world = null) {
   ];
 
   addTable(sources, layers, origin, safeStyle);
+
+  // Auf dem Handy Linien und Flächen auf einen Bildpunkt genau und mit schmalerem Rand je Kachel: weniger Punkte, weniger Speicher
+  if (PHONE) for (const src of Object.values(sources)) if (src.type === "geojson" && src.maxzoom !== 0) { src.tolerance ??= 1; src.buffer ??= 48; }
 
   return {
     version: 8,

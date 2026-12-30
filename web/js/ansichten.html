@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ansichten aus vier Richtungen</title>
+<style>body{margin:0;background:#cdb78c;font:12px Georgia,serif}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+/* Prüfbogen: Orte und Funde von Süden, Westen, Norden und Osten gesehen. ?was=orte|funde|wahrzeichen&ab=0&n=6&name=Edoras */
+import { PALETTES, TONE as T } from "/js/hires_art.js";
+import { isPlace, drawPlace } from "/js/hires_places.js";
+import { sight } from "/js/hires_space.js";
+import { dirOf, turn } from "/js/view_dir.js";
+import { lngLatToData } from "/js/proj.js";
+import { loadRegions } from "/js/regions.js";
+
+const q = new URLSearchParams(location.search), was = q.get("was") ?? "orte", ab = +(q.get("ab") ?? 0), n = +(q.get("n") ?? 6), name = q.get("name");
+const pal = PALETTES[q.get("stil") ?? "farbe"];
+await loadRegions();
+let list;
+if (was === "orte") {
+  const files = await Promise.all(["symbols", "symbols_detail"].map((f) => fetch(`/data/${f}.geojson`).then((r) => r.json())));
+  list = files.flatMap((f) => f.features).filter((f) => isPlace(f.properties)).map((f) => { const [x, y] = lngLatToData(...f.geometry.coordinates); return { name: f.properties.name_en, draw: () => drawPlace(f.properties, x, y) }; });
+} else if (was === "wahrzeichen") {
+  const { buildLandmark } = await import("/js/hires_heroes.js");
+  list = [{ tower: true, name: "Barad-dûr" }, { volcano: true, name: "Schicksalsberg" }].map((o) => ({ name: o.name, draw: () => { const out = []; buildLandmark(o, { raw: (sk, tone, polys, fx) => out.push({ sk, tone, polys, fx }) }); return out.sort((a, b) => a.sk - b.sk); } }));
+} else {
+  const [{ drawDetail }, { DETAILS }] = await Promise.all([import("/js/hires_details.js"), import("/js/areas/index.js")]);
+  list = DETAILS.map((d) => ({ name: d.id ?? d.name ?? d.kind, draw: () => drawDetail(d, 12345) }));
+}
+window.__namen = list.map((l) => l.name);
+if (name) list = name.split(",").map((k) => list.find((l) => l.name === k)).filter(Boolean); else list = list.slice(ab, ab + n);
+const quer = +(q.get("quer") ?? 1), cell = +(q.get("zelle") ?? 250), views = [0, 90, 180, 270], c = document.getElementById("c"), g = c.getContext("2d");
+c.width = cell * 4 * 2 * quer; c.height = cell * Math.ceil(list.length / quer) * 2; c.style.width = `${cell * 4 * quer}px`;
+g.scale(2, 2);
+const errors = [];
+list.forEach((l, nr) => views.forEach((b, blick) => {
+  const row = Math.floor(nr / quer), col = blick + 4 * (nr % quer);
+  const dir = dirOf(b); let items;
+  sight.dir = dir;
+  try { items = l.draw(); } catch (e) { errors.push(`${l.name} ${b}: ${e.stack.slice(0, 300)}`); return; } finally { sight.dir = [1, 0]; }
+  let [x0, x1, y0, y1] = was === "wahrzeichen" ? [Infinity, -Infinity, Infinity, -Infinity] : [-6, 6, -6, 6];
+  const polys = items.map((i) => ({ ...i, polys: i.place?.flat ? i.polys.map((p) => p.map(([x, y]) => turn(dir, x, y))) : i.polys }));
+  for (const i of polys) if (![T.SMOKE, T.MIST, T.GLOW].includes(i.tone)) for (const p of i.polys) for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const k = (cell * 0.94) / Math.max(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  g.save(); g.beginPath(); g.rect(col * cell, row * cell, cell, cell); g.clip();
+  g.translate(col * cell + cell / 2, row * cell + cell / 2); g.scale(k, k); g.translate(-cx, -cy);
+  for (const { tone, polys: ps, fx } of polys) {
+    const v = pal[tone] ?? [200, 0, 200];
+    g.fillStyle = typeof v === "string" ? v : `rgb(${v.slice(0, 3).map((a) => (a <= 1 ? a * 255 : a)).join(",")})`; g.globalAlpha = (fx?.a ?? 1) * (fx?.soft ? 0.5 : 1) * (tone === T.SHADOW ? 0.25 : tone === T.HATCH ? 0.5 : 1);
+    g.beginPath(); for (const p of ps) { p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); } g.fill();
+  }
+  g.restore(); g.strokeStyle = "#0003"; g.strokeRect(col * cell, row * cell, cell, cell);
+  g.fillStyle = "#222"; if (quer === 1 || !blick) g.fillText(quer > 1 ? l.name : `${l.name} · Blick nach ${["Norden", "Osten", "Süden", "Westen"][blick]}`, col * cell + 5, row * cell + 12);
+}));
+window.__fertig = { n: window.__namen.length, errors };
+</script>

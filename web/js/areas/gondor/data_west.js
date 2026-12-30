@@ -25,14 +25,14 @@ export const WEST = [
     canon: "frei", source: "Frei ergänzt: Übungsplatz, die Schützen selbst nennt Buch V, Kapitel 1", draw: W.archers,
   },
   {
-    id: "gondor-kuestenfeuer", x: 3262, y: 2052, stage: 2, scale: 0.65, up: 23, down: 4, half: 12, on: "any", clear: true,
+    id: "gondor-kuestenfeuer", x: 3253, y: 2050, stage: 2, scale: 0.65, up: 23, down: 4, half: 12, on: "any", clear: true,
     name_de: "Das Feuer der Küstenwache", name_en: "The Coast Watch Fire",
     text_de: "Auf der Klippe brennt ein Feuerkorb. Die Wächter halten Ausschau nach den schwarzen Segeln aus Umbar und warnen die Fischerdörfer.",
     text_en: "A fire basket burns on the cliff. The watchers look out for the black sails of Umbar and warn the fishing villages.",
     canon: "frei", source: "Frei ergänzt: Wacht gegen die Korsaren", draw: W.coastBeacon,
   },
   {
-    id: "gondor-netzfischer", x: 3470, y: 2030, stage: 3, scale: 0.65, up: 8, down: 5, half: 14, on: "any", clear: true,
+    id: "gondor-netzfischer", x: 3484, y: 2026, stage: 3, scale: 0.65, up: 8, down: 5, half: 14, on: "any", clear: true,
     name_de: "Der Fang wird eingeholt", name_en: "Hauling in the Catch",
     text_de: "Zwei Fischer ziehen ihr Netz an den Strand. Was der Fang nicht hergibt, muss das kleine Feld hinter der Düne liefern.",
     text_en: "Two fishermen drag their net up the beach. What the catch does not give, the little field behind the dune must supply.",

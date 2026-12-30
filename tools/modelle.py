@@ -16,6 +16,8 @@ UNITS = [(i, n, f"bereich/{i}", f"bereiche/{nr}-{i}", f"web/js/areas/{i}", f"Ber
     [("eriador", "Eriador"), ("rhovanion", "Nebelgebirge und Rhovanion"), ("gondor", "Rohan und Gondor"), ("mordor", "Mordor, Rhûn und Harad")], 1)]
 UNITS += [(i, n, f"paket/{i}", f"pakete/{i}", f"web/js/pakete/{i}", f"Paket {n}") for i, n in
           [("szenen", "Szenen"), ("bauwerke", "Bauwerke"), ("landschaft", "Landschaft"), ("feinschliff", "Feinschliff")]]
+UNITS += [(f"nah-{i}", f"{n} aus der Nähe", f"nah/{i}", f"nah/{i}", f"web/js/areas/{i}/nah", f"Nah {n}") for i, n in
+          [("eriador", "Eriador"), ("rhovanion", "Nebelgebirge und Rhovanion"), ("gondor", "Rohan und Gondor"), ("mordor", "Mordor, Rhûn und Harad")]]
 MODELS = [("Claude Opus", "Opus"), ("Claude Sonnet", "Sonnet"), ("Gemini Neon", "Neon"), ("Gemini Helium", "Helium"), ("Grok", r"Grok \d"), ("GPT Astra", "Astra"), ("k7gkc", "k7gkc")]
 
 

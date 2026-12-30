@@ -64,7 +64,7 @@ Nur diese beiden Ordner: `web/js/areas/<bereich>/` und `bereiche/<nr>-<bereich>/
 ## 6. Ablauf
 
 1. `AGENTS.md`, dieses Dokument, den Stilleitfaden, den Auftrag und `web/js/areas/README.md` lesen. Dann die Beispiele in allen vier `details.js` ansehen.
-2. Karte starten (Port steht im Auftrag) und den eigenen Bereich bei 1×, 3×, 5×, 7× und 10× ansehen.
+2. Karte starten (Port steht im Auftrag) und den eigenen Bereich bei 1×, 3×, 5×, 7×, 10× und 16× ansehen.
 3. **Plan ins Protokoll schreiben**, bevor gezeichnet wird: Idee für den Bereich, Liste der Entdeckungen mit Stufe und Quelle.
 4. **Probe:** 6 Entdeckungen und 1 Streu-Element, je Stufe mindestens eine. Im Schaukasten und auf der Karte ansehen, eigene Schwächen notieren, verbessern. Dem Nutzer drei Bilder zeigen und auf seine Antwort warten.
 5. Den Rest in Schritten von etwa 10 Entdeckungen. Nach jedem Schritt prüfen, Protokoll ergänzen, committen.

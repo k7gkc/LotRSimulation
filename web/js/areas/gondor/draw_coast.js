@@ -25,9 +25,7 @@ function galley(p, x, y, k, s) {
 }
 
 export function blackShips(p) {
-  galley(p, -9, -6.6, 0.72, 1);
-  galley(p, 9.4, -3.6, 0.82, 1);
-  galley(p, -2, 1.4, 1, 1);
+  for (const [x, y, k] of [[-9, -6.6, 0.72], [9.4, -3.6, 0.82], [-2, 1.4, 1]]) p.card(x, y + 0.4, () => galley(p, x, y, k, 1), { slim: 0.55 });
   p.group();
   for (const [x, y, w] of [[-2, 2.6, 7], [9.6, -2.6, 6], [-9, -5.8, 5]]) for (const d of [-0.5, 0.5]) line(p, 0, T.FOAM, [[x + d * w - 2, y + 0.2], [x + d * w, y - 0.1], [x + d * w + 2.2, y + 0.3]], 0.3, 0.08);
 }
@@ -37,7 +35,6 @@ export function blackShips(p) {
 export function edhellond(p) {
   water(p, chaikin([[-18, -3], [-8, -6], [6, -5.4], [18, -2], [14, 4], [0, 5.6], [-14, 3.6]], 2), 0, 0, 15, 4.6);
   p.group(); // Ufer mit Stufen
-  shape(p, 0, T.GRASS, chaikin([[-19, -1], [-17, -6.4], [-9, -8], [-4, -6], [-6, -2], [-12, 0]], 2), 0.24);
   for (let i = 0; i < 4; i++) shape(p, 2, i % 2 ? T.WHITE_D : T.WHITE, [[-11 + i, -3.6 + i * 1.1], [-5 + i, -4.4 + i * 1.1], [-4.6 + i, -3.4 + i * 1.1], [-10.6 + i, -2.6 + i * 1.1]], 0.14);
   const column = (x, y, h) => {
     p.group(); shape(p, 0, T.WHITE, [[x - 0.6, y], [x - 0.45, y - h], [x + 0.45, y - h], [x + 0.6, y]], 0.2);
@@ -121,8 +118,6 @@ export function heron(p) {
 
 /** Die grauen Boote der Elben, auf den Rasen von Parth Galen gezogen. */
 export function lorienBoats(p) {
-  water(p, chaikin([[2, -6], [9, -5], [11, 1], [8, 4], [3, 1]], 2), 7, -1, 4, 4.6);
-  soil(p, -3, 0, 9, 4, T.GRASS_L);
   const hull = (x, y, a) => {
     const c = Math.cos(a), d = Math.sin(a), at = (u, v) => [x + u * c - v * d, y + u * d + v * c];
     p.group();

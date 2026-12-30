@@ -5,13 +5,17 @@
 
 import { TONE as T, chaikin, lerp } from "./hires_art.js";
 import { horse as figure } from "./hires_figures.js";
-import { TAU, rect, oval, shape, line, archRing, domeRing, smoke, tufts, clip, nature, path } from "./hires_kit.js";
+import { TAU, either, rect, oval, shape, line, archRing, domeRing, smoke, tufts, clip, nature, path } from "./hires_kit.js";
+import { gableHouse, stakes } from "./hires_solids.js";
 
 export const pick = (p, list) => list[Math.floor(p.rng() * list.length) % list.length];
 export const span = (p, a, b) => a + p.rng() * (b - a);
 
 /** Schlichtes Haus: Traufseite oder (gable) Giebelseite. */
 export function cot(p, x, y, w, h, m, roof, o = {}) {
+  either(p, () => cotArt(p, x, y, w, h, m, roof, o), () => gableHouse(p, x, y, w, h, m, roof, { hip: o.gable ? 0 : 0.2, ...o, rh: o.rh ?? h * 1.05, door: undefined }));
+}
+function cotArt(p, x, y, w, h, m, roof, o = {}) {
   p.group();
   const e = w / 2, t = y - h, rh = o.rh ?? h * 1.05;
   p.add(0, T.SHADOW, [[x - e, y], [x + e, y], [x + e + 1.3, y + 0.5], [x - e + 0.8, y + 0.6]]);
@@ -56,23 +60,38 @@ export function plots(p, n, rx, ry, dx = 6, dy = 3) {
 }
 
 function well(p, x, y) {
+  p.card(x, y, () => wellArt(p, x, y));
+}
+function wellArt(p, x, y) {
   p.group();
   shape(p, 0, T.STONE, [[x - 1, y], [x - 1, y - 1], [x + 1, y - 1], [x + 1, y]], 0.18); p.add(2, T.INK, oval(x, y - 1, 1, 0.32, 10)); p.add(3, T.WATER, oval(x, y - 0.95, 0.75, 0.2, 10));
   for (const s of [-0.85, 0.85]) p.add(4, T.BARK_D, rect(x + s - 0.1, y - 2.8, x + s + 0.1, y - 1));
   shape(p, 4, T.THATCH_D, [[x - 1.4, y - 2.6], [x, y - 3.7], [x + 1.4, y - 2.6]], 0.16);
 }
 function haystack(p, x, y, s = 1) {
+  p.card(x, y, () => haystackArt(p, x, y, s));
+}
+function haystackArt(p, x, y, s = 1) {
   p.group(); p.add(0, T.SHADOW, oval(x + 0.5 * s, y, 1.7 * s, 0.4 * s, 10));
   const r = domeRing(x, y, 1.35 * s, 2.1 * s, 9); shape(p, 1, T.THATCH, r, 0.18); p.add(3, T.THATCH_D, clip(r, x + 0.5 * s, y - 3, x + 0.3 * s, y));
   for (const f of [-0.5, 0, 0.45]) line(p, 4, T.HATCH, [[x + f * s, y - 0.2], [x + f * 0.5 * s, y - 1.5 * s]], 0.09);
 }
 function woodpile(p, x, y) {
+  p.card(x, y, () => woodpileArt(p, x, y));
+}
+function woodpileArt(p, x, y) {
   p.group(); for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { shape(p, 0, T.BARK_L, oval(x + (i + r / 2) * 0.72, y - 0.35 - r * 0.6, 0.34, 0.32, 8), 0.12); p.add(2, T.BARK, oval(x + (i + r / 2) * 0.72, y - 0.35 - r * 0.6, 0.12, 0.11, 6)); }
 }
 function garden(p, x, y) {
+  p.flat(() => gardenArt(p, x, y));
+}
+function gardenArt(p, x, y) {
   p.group(); for (let r = 0; r < 3; r++) { p.add(0, T.EARTH, rect(x - 1.7 + r * 0.2, y + r * 0.75, x + 1.7 + r * 0.2, y + 0.45 + r * 0.75)); for (let i = 0; i < 6; i++) p.add(1, i % 3 === r ? T.ROOF_R : T.LEAF_M, oval(x - 1.4 + i * 0.56 + r * 0.2, y + 0.1 + r * 0.75, 0.22, 0.24, 6)); }
 }
 export function windmill(p, x, y) {
+  p.card(x, y, () => windmillArt(p, x, y));
+}
+function windmillArt(p, x, y) {
   p.group(); p.add(0, T.SHADOW, oval(x + 0.8, y, 2.8, 0.6, 12));
   const b = [[x - 1.9, y], [x - 1.2, y - 6], [x + 1.2, y - 6], [x + 1.9, y]]; shape(p, 1, T.WHITE, b, 0.26); p.add(3, T.WHITE_D, clip(b, x + 0.5, y - 6, x + 0.5, y));
   p.add(4, T.INK, archRing(x, y, 1.3, 1.9)); p.add(5, T.BARK, archRing(x, y, 1, 1.7)); p.add(4, T.INK, oval(x, y - 3.4, 0.45, 0.5, 9));
@@ -141,6 +160,12 @@ export function hamlet(p, o) {
 
 /** Pfahlreihe entlang eines Linienzugs, dicht als Palisade oder weit als Koppelzaun mit Latten. */
 export function palisade(p, pts, h, gap = 0.75) {
+  either(p, () => palisadeArt(p, pts, h, gap), () => {
+    const c = chaikin(pts, 1, false);
+    for (let i = 1; i < c.length; i++) stakes(p, c[i - 1], c[i], h, gap);
+  });
+}
+function palisadeArt(p, pts, h, gap = 0.75) {
   p.group(); const c = chaikin(pts, 1, false);
   if (gap > 1) for (const f of [0.4, 0.8]) line(p, 0, T.BARK_L, c.map(([x, y]) => [x, y - h * f]), 0.18);
   let left = 0;

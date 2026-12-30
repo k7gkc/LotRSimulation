@@ -4,7 +4,9 @@
  */
 
 import { appState, bus, EV } from "./bus.js";
+import { toMap } from "./film_clock.js";
 import { cutScene } from "./film_scenes.js";
+import { initSync, openSync } from "./film_sync.js";
 import { formatTimecode, t } from "./i18n.js";
 import { setMinute, setSpeed, splitMinute, togglePlay } from "./timeline.js";
 
@@ -70,11 +72,12 @@ function jump(run) {
   if (minute === null) { render(true); $("tc-input").focus(); return; }
   const before = films().slice(0, film).reduce((sum, f) => sum + f.runtime, 0);
   $("tc-dialog").close();
-  setMinute(before + minute, "timecode", !run);
+  setMinute(toMap(before + minute), "timecode", !run);
   if (!run) return;
   setSpeed(1); // Echtzeit neben dem Film
   backToFilm();
   if (!appState.playing) togglePlay(true);
+  openSync();
 }
 
 const PLAY = '<path d="M7 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 7 5.2z"/>';
@@ -117,4 +120,5 @@ export function initTimecode() {
   bus.on(EV.WORLD_READY, label);
   bus.on(EV.LANG_CHANGE, label);
   label();
+  initSync();
 }

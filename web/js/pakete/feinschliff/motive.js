@@ -1,7 +1,7 @@
 /** Neue Fassungen schwacher Motive. Felder: web/js/areas/README.md. Licht von links. */
 
 import { TONE as T, blob, chaikin, fx } from "../../hires_art.js";
-import { line, oval, path, rubble, shape, tufts } from "../../hires_kit.js";
+import { line, nature, oval, path, rubble, shape, tufts } from "../../hires_kit.js";
 
 const SOFT = fx({ soft: true, a: 0.42 });
 
@@ -275,23 +275,6 @@ function bird(p, x, y, s = 1) {
   line(p, 1, T.BARK, [[x + 1.05 * s, y - 0.05], [x + 1.7 * s, y - 0.7]], 0.1, 0.04);
 }
 
-function woodTree(p, x, y, h, w) {
-  p.group();
-  shape(p, 0, T.BARK_D, [[x - 0.55, y], [x - 0.35, y - h * 0.55], [x - 0.15, y - h * 0.82], [x + 0.35, y - h * 0.8], [x + 0.5, y - h * 0.5], [x + 0.65, y]], 0.12);
-  p.add(2, T.BARK, [[x + 0.05, y], [x + 0.1, y - h * 0.78], [x + 0.35, y - h * 0.8], [x + 0.5, y - h * 0.5], [x + 0.65, y]]);
-  const crown = [
-    [x - w * 0.15, y - h * 0.52], [x - w * 0.62, y - h * 0.58], [x - w * 0.78, y - h * 0.78],
-    [x - w * 0.55, y - h * 0.98], [x - w * 0.15, y - h * 1.14], [x + w * 0.28, y - h * 1.08],
-    [x + w * 0.62, y - h * 0.9], [x + w * 0.74, y - h * 0.7], [x + w * 0.42, y - h * 0.54],
-    [x + w * 0.08, y - h * 0.48],
-  ];
-  shape(p, 3, T.MIRK_D, crown, 0.14);
-  p.add(5, T.MIRK_M, [[x - w * 0.4, y - h * 0.78], [x - w * 0.2, y - h * 1.02], [x + w * 0.18, y - h * 0.96], [x + w * 0.12, y - h * 0.7], [x - w * 0.22, y - h * 0.66]]);
-  p.add(5, T.LEAF_D, [[x + w * 0.12, y - h * 0.68], [x + w * 0.42, y - h * 0.88], [x + w * 0.62, y - h * 0.72], [x + w * 0.32, y - h * 0.56]]);
-  line(p, 4, T.BARK_D, [[x, y - h * 0.55], [x - w * 0.35, y - h * 0.78]], 0.16, 0.08);
-  line(p, 4, T.BARK, [[x + 0.1, y - h * 0.58], [x + w * 0.38, y - h * 0.8]], 0.14, 0.07);
-}
-
 function hare(p, x, y, s = 1) {
   p.add(0, T.SHADOW, oval(x + 0.2 * s, y + 0.08, 1.15, 0.22, 8));
   shape(p, 1, T.BARK_L, chaikin([[x - 0.9 * s, y], [x - 0.7 * s, y - 0.85], [x + 0.15 * s, y - 1.05], [x + 0.85 * s, y - 0.7], [x + 0.7 * s, y], [x - 0.2 * s, y + 0.08]], 1), 0.1);
@@ -305,8 +288,8 @@ export function rhosgobel(p) {
   path(p, [[-11.2, 1.4], [-4.5, 0.9], [3.2, 1.15], [10.6, 0.85]], 1.3, 0.85, T.EARTH);
   p.add(0, T.SHADOW, chaikin([[-8.4, 0.6], [0.2, 0.3], [8.6, 0.65], [6.2, 1.2], [-6.4, 1.1]], 1), SOFT);
 
-  woodTree(p, -9.4, 0.4, 12.4, 5.6);
-  woodTree(p, -6.8, 0.2, 8.6, 3.8);
+  nature(p, "tree_mirkwood_1", -9.4, 0.4, 9.5, 12.4);
+  nature(p, "tree_mirkwood_1", -6.8, 0.2, 6.5, 8.6);
 
   p.group();
   shape(p, 0, T.BARK, [[-6.4, 0.2], [-6.7, -3.85], [-5.6, -4.7], [5.2, -4.55], [6.15, -3.55], [6.35, 0.22], [2.8, 0.3], [-2.4, 0.12]], 0.2);
@@ -328,7 +311,7 @@ export function rhosgobel(p) {
   line(p, 4, T.BARK_D, [[-8.4, -9.6], [-4.2, -7.4], [-1.6, -6.8]], 0.28, 0.14);
   line(p, 4, T.MIRK_M, [[-7.6, -10.2], [-5.4, -8.4]], 0.18, 0.08);
 
-  woodTree(p, 9.6, 0.35, 11.2, 5.2);
+  nature(p, "tree_mirkwood_1", 9.6, 0.35, 8.8, 11.2);
 
   bird(p, -2.4, -8.55, 1);
   bird(p, 1.6, -8.15, -1);

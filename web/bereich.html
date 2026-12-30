@@ -25,17 +25,19 @@
 <div id="grid"></div>
 <script type="module">
 import { AREAS } from "./js/areas/list.js";
-import { AREA_PLACES, belongs, DETAILS, PLACES_BY, SCATTER, smallOf } from "./js/areas/index.js";
+import { AREA_PLACES, belongs, DETAILS, NEAR_PLACES, NEAR_SMALL, PLACES_BY, SCATTER, smallOf } from "./js/areas/index.js";
 import { PACKS } from "./js/pakete/list.js";
+import { RANGE_LIST } from "./js/gebirge/list.js";
 import { checkArea, checkCover } from "./js/areas/check.js";
 import { drawDetail, loadGround, STAGE_ZOOM } from "./js/hires_details.js";
 import { drawPlace, isPlace, placeBox } from "./js/hires_places.js";
 import { lngLatToData } from "./js/proj.js";
 import { loadRegions, paletteRow, rowAt, rowCount } from "./js/regions.js";
 
-const area = new URLSearchParams(location.search).get("area") || AREAS[0].id;
+const query = new URLSearchParams(location.search), area = query.get("area") || AREAS[0].id;
+const onlyNew = query.has("neu") && Boolean(NEAR_PLACES[area]); // nur Karten aus nah.js, geprüft wird immer alles
 const nav = document.getElementById("nav"), grid = document.getElementById("grid"), report = document.getElementById("report");
-for (const a of [...AREAS, ...PACKS]) {
+for (const a of [...AREAS, ...PACKS, ...RANGE_LIST]) {
   const link = Object.assign(document.createElement("a"), { href: `?area=${a.id}`, textContent: PACKS.includes(a) ? `Paket ${a.name_de}` : `${a.nr} ${a.name_de}` });
   if (a.id === area) link.setAttribute("aria-current", "page");
   nav.append(link);
@@ -55,8 +57,9 @@ function paint(canvas, parts, box, style, row) {
   }
 }
 
-/** Fragt den Zeichen-Prozess der Karte, was die Entdeckungen verdeckt. */
-function askCover() {
+/** Fragt den Zeichen-Prozess der Karte, was die Entdeckungen verdeckt. Er wartet auf die Höhen, sonst kommt nie eine Antwort. */
+async function askCover() {
+  const heights = await fetch("/data/gebirge.bin").then((r) => (r.ok ? r.arrayBuffer() : null), () => null);
   return new Promise((resolve, reject) => {
     const worker = new Worker("./js/hires_worker.js", { type: "module" });
     worker.onerror = (e) => reject(new Error(e.message || "Zeichen-Prozess startet nicht"));
@@ -67,7 +70,8 @@ function askCover() {
       resolve(data.rows);
     };
     worker.postMessage({ type: "init", origin: location.origin });
-    worker.postMessage({ type: "cover" });
+    worker.postMessage({ type: "raw", buf: heights }, heights ? [heights] : []);
+    worker.postMessage({ type: "cover", ids: DETAILS.filter((d) => belongs(d, area)).map((d) => d.id) });
   });
 }
 
@@ -97,12 +101,12 @@ try {
     errors.push(...c.errors); warnings.push(...c.warnings);
     show("Sichtbarkeit auf der Karte: geprüft");
   }).catch((err) => { errors.push(`Sichtbarkeit nicht geprüft: ${err.message}`); show(""); });
-  for (const d of [...DETAILS, ...SCATTER].filter((q) => belongs(q, area))) {
+  for (const d of [...DETAILS, ...SCATTER].filter((q) => belongs(q, area) && (!onlyNew || q.near))) {
     const [x, y] = d.shapes ? d.shapes[0] : [d.x, d.y];
     card(d.name_de || d.id, [d.text_de || "Streu-Element", `ab ${STAGE_ZOOM[d.stage - 1]}×, ${d.source || "ohne Info-Karte"}`], drawDetail(d, seed(d), 1), [-d.half, -d.up, d.half, d.down ?? 0], rowAt(x, y));
   }
-  const own = PLACES_BY[area];
-  for (const [kind, draw] of smallOf(area)) for (const n of [1, 2, 3]) {
+  const own = (onlyNew ? NEAR_PLACES : PLACES_BY)[area] ?? {};
+  for (const [kind, draw] of onlyNew ? NEAR_SMALL[area] : smallOf(area)) for (const n of [1, 2, 3]) {
     card(`${kind}, Beispiel ${n}`, ["Eigene Fassung des Bereichs"], drawDetail({ draw }, n * 7919), [-20, -16, 20, 12], 0);
   }
   for (const p of all.filter((q) => own[q.props.sprite] || own[q.name])) {

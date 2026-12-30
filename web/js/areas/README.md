@@ -7,6 +7,9 @@ Jeder Ordner gehört genau einem Bereich. Umrisse: `list.js`. Regeln und Aufträ
 | `<bereich>/details.js` | `DETAILS` (Entdeckungen) und `SCATTER` (Streu-Elemente), die beim Hineinzoomen erscheinen |
 | `<bereich>/places.js` | Zeichnungen der benannten Orte |
 | `<bereich>/regions.json` | Farben der Gegenden |
+| `<bereich>/nah.js` | Neues und Verbessertes für den Blick aus der Nähe, geht allem anderen vor. Eigene Dateien daneben heißen `nah_*.js` |
+
+`sizes.js` verkleinert Funde, die größer als eine Stadt gezeichnet sind. Die angegebene `scale` ist also ein Höchstmaß.
 
 `list.js`, `index.js` und `check.js` sind gemeinsam und werden nur vom Zusammenführer geändert.
 
@@ -25,6 +28,10 @@ Seit v2.28.0 läuft neue Arbeit in Paketen, siehe `web/js/pakete/README.md`. Die
 | 2 | 4,5× | einzelne Bauten, Ruinen, große Tiere |
 | 3 | 6,5× | Einzelheiten an Orten, Wegzeichen, Gräber, Figuren |
 | 4 | 8,5× | Kleines und Verstecktes: Gegenstände, Spuren, Tiere |
+| 5 | 11× | Nahbereich: Wegsteine, Zäune, Hasen, Pfützen, Pilze |
+| 6 | 16× | Nahaufnahme bis 24×: Werkzeug, Hausrat, Inschriften, einzelne Pflanzen und Vögel, Fußspuren, Verlorenes |
+
+Bei 16× ist ein Daten-Pixel etwa 8 Bildpunkte groß, bei 24× etwa 12. Stufe 6 ist also 1,5 bis 6 Daten-Pixel groß.
 
 ## Entdeckung (`DETAILS`)
 
@@ -32,7 +39,7 @@ Seit v2.28.0 läuft neue Arbeit in Paketen, siehe `web/js/pakete/README.md`. Die
 |---|---|
 | `id` | `<bereich>-kurzer-name`, eindeutig |
 | `x`, `y` | Fußpunkt auf der Karte |
-| `stage` | 1 bis 4 |
+| `stage` | 1 bis 6 |
 | `scale`, `up`, `down`, `half` | Maßstab, Höhe über, Tiefe unter der Grundlinie, halbe Breite in Einheiten der Zeichnung |
 | `name_de`, `name_en`, `text_de`, `text_en` | Info-Karte beim Anklicken, Texte höchstens 260 Zeichen, eigene Worte |
 | `canon` | `"buch"`, `"film"` oder `"frei"` (erfunden, passt aber in die Welt) |
@@ -48,7 +55,36 @@ Seit v2.28.0 läuft neue Arbeit in Paketen, siehe `web/js/pakete/README.md`. Die
 ## Streu-Element (`SCATTER`)
 
 Viele kleine Dinge in einer Gegend, ohne Info-Karte. Sie weichen Wasser, Straßen, Bergen, Häusern und Orten selbst aus.
-Felder: `id`, `stage`, `scale`, `up`, `half`, `flat`, `draw(p, v)`, dazu `shapes` (Ellipsen `[x, y, rx, ry]`), `every` (Abstand, mindestens 36, 22, 13 und 8 in Stufe 1 bis 4), `variants` (Zahl der Zeichnungen, sonst 6), `on: "water"` und `under: true` für weichen Boden, der unter allem liegt, nichts verdrängt und über seinen Kasten hinauslaufen darf.
+Felder: `id`, `stage`, `scale`, `up`, `half`, `flat`, `draw(p, v)`, dazu `shapes` (Ellipsen `[x, y, rx, ry]`), `every` (Abstand, mindestens 36, 22, 13, 8, 5 und 4 in Stufe 1 bis 6), `variants` (Zahl der Zeichnungen, sonst 6), `on: "water"` und `under: true` für weichen Boden, der unter allem liegt, nichts verdrängt und über seinen Kasten hinauslaufen darf.
+`apart: true` hält Abstand zu anderen Streu-Elementen und verteilt sich in lockeren Gruppen statt gleichmäßig. `by: ["hof", 15]` oder `["weg", 4]` lässt ein Element nur in diesem Abstand (Daten-Pixel, unter 20) zu Höfen und Feldern oder zu einem Weg stehen. `wood: true` darf zwischen Bäumen stehen, ohne die Angabe weicht ein Element dem Wald aus.
+
+Streu-Elemente der Stufe 5 und 6 nur in kleinen Ellipsen dort, wo man hinzoomt. Enger Abstand auf großer Fläche kostet Startzeit und Speicher.
+
+## `nah.js`
+
+| Export | Inhalt |
+|---|---|
+| `DETAILS`, `SCATTER` | Neues in Stufe 1 bis 6. `id` beginnt mit dem Bereich, etwa `eriador-nah-pfeife` |
+| `REDRAW` | Vorhandenes Motiv des Bereichs ändern, auch eines aus einem Paket: `{ "bauwerke-kelter": { x, y, scale, draw } }`. Nur genannte Felder ändern sich. `{ gone: true }` streicht es. Liegt ein Streu-Element auch in anderen Bereichen, meldet der Schaukasten einen Fehler |
+| `PLACES`, `SMALL` | Neue Fassungen benannter Orte und namenloser Dörfer, wie in `places.js`. `scale`, `up` und `down` übernehmen |
+
+Teile einer Zeichnung, die am Bildschirm kleiner als ein Bildpunkt wären, lässt die Karte weg. Feines an einem Ort erscheint also von selbst erst nah dran.
+Schaukasten nur mit dem Neuen: `/bereich.html?area=<bereich>&neu`. Geprüft wird dabei trotzdem alles.
+
+## Zeichnungen aus jeder Richtung
+
+Die Karte lässt sich drehen. Von Süden entsteht jede Zeichnung wie bisher. Aus anderen Richtungen stellt `hires_space.js` ihre Teile neu auf: Jede Gruppe (`p.group()`) steht aufrecht an ihrem Platz im Grundriss, Boden und Wasser drehen sich mit der Karte. Meist reicht das. Wo nicht, helfen diese Werkzeuge am Stift:
+
+| Aufruf | Wirkung |
+|---|---|
+| `p.flat(f)` | liegt am Boden: Weg, Teich, Hof |
+| `p.card(x, y, f)` | steht aufrecht und sieht von allen Seiten ähnlich aus: Baum, Turm, Mensch |
+| `p.panel(x, y, f, { front })` | flache Wand oder Zaun, dreht sich weg. `front: true`: nur von vorn zu sehen, etwa ein Tor |
+| `p.on(z, f)` | steht auf etwas, das `z` hoch ist |
+| `p.hill(form, f)` | sitzt auf einem Hügel |
+
+Häuser, Mauerringe und Brücken mit echten Seiten kommen aus `hires_solids.js` (`gableHouse`, `wallRun`, `archBridge`). Wer einen Stift aus `add`, `group` und `rng` selbst baut, gibt ihn durch `passOn()` aus `hires_kit.js`.
+Prüfen: `/js/ansichten.html?name=<englischer Ortsname>` oder `?was=funde&name=<id>`.
 
 ## Benannte Orte (`places.js`)
 

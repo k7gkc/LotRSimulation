@@ -5,6 +5,7 @@
 
 import { chaikin, hashXY, placeFx, TONE as T } from "./hires_art.js";
 import { line, Pen, shape } from "./hires_kit.js";
+import { layDown } from "./hires_space.js";
 
 /** [x, y, Bauart, Größe, Richtung: 1 fährt nach rechts, -1 nach links] in Daten-Pixeln. */
 export const SHIPS = [
@@ -85,7 +86,8 @@ const DRAW = { corsair, gondor, barge, elven };
 function buildShip(o, out) {
   const p = new Pen(o.seed);
   DRAW[o.kind](p);
-  for (const { sk, tone, polys, fx: f } of p.items.values()) out.raw(o.sort * 1024 + sk, tone, polys.map((r) => r.map(([x, y]) => [o.x + x * o.scale * o.dir, o.y + y * o.scale])), placeFx(f, o.y, o.scale));
+  const items = p.result().map((i) => ({ ...i, polys: i.polys.map((r) => r.map(([x, y]) => [x * o.dir, y])) }));
+  layDown(items, out, (sk) => o.sort * 1024 + sk, o.x, o.y, o.scale, placeFx);
 }
 
 export const shipObjects = () => SHIPS.map(([x, y, kind, scale, dir]) => ({ x, y, kind, scale, dir, seed: hashXY(x, y, 0x5419), sprite: "schiff", tier: 0, sort: Math.round(20000 + y), draw: buildShip }));

@@ -7,7 +7,7 @@
  */
 
 import { TONE as T, chaikin, fx, lerp, ribbon } from "../../hires_art.js";
-import { line, oval, shape } from "../../hires_kit.js";
+import { line, oval, passOn, shape } from "../../hires_kit.js";
 
 const TORCH_FX = fx({ soft: true, a: 0.45 });
 export const placed = (x, y, k, s = 1) => (pts) => pts.map(([a, b]) => [x + a * s * k, y + b * k]);
@@ -33,7 +33,7 @@ export function tube(pts, soft = 1) {
 /** Zeichnung verschoben, gedreht und skaliert auf denselben Stift. */
 export function turned(p, x, y, a, k, fn) {
   const c = Math.cos(a) * k, s = Math.sin(a) * k;
-  fn({ add: (l, t, r, f) => p.add(l, t, r.map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), f), group: () => p.group(), rng: () => p.rng() });
+  fn(passOn({ add: (l, t, r, f) => p.add(l, t, r.map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), f), group: () => p.group(), rng: () => p.rng() }));
 }
 
 // ---------------------------------------------------------------------------------------------- Spuren, das Leitmotiv
@@ -49,7 +49,8 @@ const along = (pts, step) => { // Punkte mit Richtung in gleichem Abstand
   return out;
 };
 /** Doppelte Radrille: So sieht aus, was nach Mordor rollt. */
-export function ruts(p, pts, gap, w, tone = T.BARK_D) {
+export function ruts(p, pts, gap, w, tone) { p.flat(() => rutsArt(p, pts, gap, w, tone)); }
+function rutsArt(p, pts, gap, w, tone = T.BARK_D) {
   p.group();
   const c = chaikin(pts, 2, false), fade = (i) => Math.min(1, (0.6 + Math.min(i, c.length - 1 - i)) / 4); // läuft an beiden Enden aus
   for (const d of [-gap / 2, gap / 2]) for (let i = 0; i < c.length - 1; i++) {
@@ -58,7 +59,8 @@ export function ruts(p, pts, gap, w, tone = T.BARK_D) {
   }
 }
 /** Einzelne Fährte aus Tritten, links und rechts versetzt. */
-export function prints(p, pts, step, size, tone = T.BARK_D) {
+export function prints(p, pts, step, size, tone) { p.flat(() => printsArt(p, pts, step, size, tone)); }
+function printsArt(p, pts, step, size, tone = T.BARK_D) {
   p.group();
   along(chaikin(pts, 2, false), step).forEach(([x, y, dx, dy], i) => {
     const o = (i % 2 ? 1 : -1) * size * 0.75;

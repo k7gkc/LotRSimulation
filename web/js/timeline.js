@@ -5,11 +5,13 @@
 
 import { openTimecode } from "./timecode.js";
 import { bus, appState, EV } from "./bus.js";
-import { cutScene, shotPace, switchMinute } from "./film_scenes.js";
+import { toFilm, toMap } from "./film_clock.js";
+import { flightLanding } from "./film_camera.js";
+import { cutScene, scenePace, shotPace, switchMinute } from "./film_scenes.js";
 import { t, dayToDateStr, isPrologueMinute, formatTimecode, FILM_COLORS, STYLE_ORDER, pickLocalized } from "./i18n.js";
 
 export const SPEED_PRESETS = Object.freeze([1, 120, 240, 480, 960]);
-const SHOW_SPEED = 960; // ganze Trilogie in unter einer Minute, die Taste heißt „Show“
+const SHOW_SPEED = 960; // ganze Trilogie in unter einer Minute (im Film-Modus länger, dort kommt jede Szene ins Bild), die Taste heißt „Show“
 const LIVELY = 0.25;  // Tage je Filmminute, ab denen auf der Karte genug passiert
 const MAX_PACE = 4;   // so viel schneller laufen Strecken, in denen sie fast stillsteht
 const MAX_FRAME = 0.5; // längste angerechnete Pause zwischen zwei Bildern in Sekunden
@@ -64,6 +66,7 @@ export function currentEvent(minute = appState.minute, world = appState.world) {
   return cur;
 }
 
+/** Film und Stelle darin. tif: Zeit am Player (film_clock.js), pct: Platz auf der Zeitleiste. */
 export function splitMinute(minute = appState.minute, world = appState.world) {
   const films = world?.films;
   if (!films || films.length === 0) {
@@ -73,13 +76,13 @@ export function splitMinute(minute = appState.minute, world = appState.world) {
   for (let i = 0; i < films.length; i++) {
     const f = films[i];
     if (minute < off + f.runtime || i === films.length - 1) {
-      const tif = Math.max(0, Math.min(f.runtime, minute - off));
+      const tif = Math.max(0, Math.min(f.runtime, toFilm(minute) - off));
       return {
         film: f,
         index: i,
         tif,
         rt: f.runtime,
-        pct: Math.max(0, Math.min(100, (tif / Math.max(1, f.runtime)) * 100)),
+        pct: Math.max(0, Math.min(100, ((minute - off) / Math.max(1, f.runtime)) * 100)),
       };
     }
     off += f.runtime;
@@ -233,7 +236,7 @@ function playbackLoop(ts) {
     const maxMin = totalRuntime();
     pace = live ? 1 : pace + (paceAt(appState.minute) - pace) * Math.min(1, dt * 3); // ohne Sprung in die nächste Strecke
     const rate = (appState.speed / 60.0) * pace;
-    let next = appState.minute + (live ? rate : Math.min(rate, shotPace())) * dt;
+    let next = live ? toMap(toFilm(appState.minute) + rate * dt) : appState.minute + Math.min(rate, shotPace(), scenePace(appState.minute, ts, flightLanding())) * dt;
     let reachedEnd = false;
     if (next >= maxMin) {
       next = maxMin;
@@ -408,7 +411,7 @@ function syncTimelineUI() {
   }
 
   const tcEl = document.getElementById("tl-timecode");
-  if (tcEl) tcEl.textContent = `${formatTimecode(min)} / ${formatTimecode(total)}`;
+  if (tcEl) tcEl.textContent = `${formatTimecode(toFilm(min))} / ${formatTimecode(total)}`;
 
   const dayEl = document.getElementById("tl-day-label");
   if (dayEl) {
@@ -455,7 +458,7 @@ function wireScrubbing() {
       const hoverDay = minuteToDay(hoverMin, appState.world);
       const prologue = isPrologueMinute(hoverMin, appState.world);
       const dateStr = prologue ? t("prologue_date", appState.lang) : dayToDateStr(hoverDay, appState.lang);
-      showPreviewTip(frac * 100, dateStr, formatTimecode(hoverMin));
+      showPreviewTip(frac * 100, dateStr, formatTimecode(toFilm(hoverMin)));
     }
   });
 
@@ -487,10 +490,10 @@ function wireKeyboard() {
       togglePlay();
     } else if (key === "ArrowLeft") {
       e.preventDefault();
-      setMinute(appState.minute - (e.shiftKey ? 10 : 2), "keyboard", true);
+      setMinute(toMap(toFilm(appState.minute) - (e.shiftKey ? 10 : 2)), "keyboard", true);
     } else if (key === "ArrowRight") {
       e.preventDefault();
-      setMinute(appState.minute + (e.shiftKey ? 10 : 2), "keyboard", true);
+      setMinute(toMap(toFilm(appState.minute) + (e.shiftKey ? 10 : 2)), "keyboard", true);
     } else if (key === "1" || key === "2" || key === "3") {
       jumpToFilm(Number(key) - 1);
     } else if (key === "0") {

@@ -1,6 +1,7 @@
 /** Zeichnungen für Isengart, Fangorn, Rohan und die Emyn Muil. */
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
+import { foliage } from "../../hires_fine.js";
 import { cliff, domeRing, line, oval, rect, ROCK_OF, rubble, shape, smoke, soil, tufts, water } from "../../hires_kit.js";
 import { blossoms, cart, folk, log, mound, rider, steed, stump, oldStone } from "./figures.js";
 
@@ -30,7 +31,7 @@ function cascade(p, top, bottom, y0, y1) {
 
 /** Rauros: Felsstufe zwischen See und Fluss, der Felsen Tol Brandir an der Kante, daneben die alte Treppe. */
 export function rauros(p) {
-  cliff(p, [[-3.2, -13.4], [-2.8, -20], [-1.3, -23.6], [-0.5, -29.4], [1, -26], [1.8, -21], [3.6, -13.4]], 0.2, { l: T.ROCK_D, d: T.BARK_D, hi: T.ROCK_M }); // Tol Brandir
+  p.on(10, () => cliff(p, [[-3.2, -13.4], [-2.8, -20], [-1.3, -23.6], [-0.5, -29.4], [1, -26], [1.8, -21], [3.6, -13.4]], 0.2, ROCK_OF.rock)); // Tol Brandir
   cliff(p, [[-19, 1.4], [-16.6, -3], [-14, -8], [-11.4, -13], [-7.6, -15.6], [-4.6, -13.8], [-5.8, -9], [-5, -5], [-7.2, -2], [-8, 0.8]], -10);
   cliff(p, [[19.4, 1.4], [17, -4], [13.6, -9.4], [11, -14], [7, -16], [4.4, -13.8], [5.8, -10], [4.8, -5.4], [7.6, -2.4], [8.4, 0.8]], 12);
   cascade(p, [-4.6, 4.4], [-8.4, 8.6], -13.8, -0.4);
@@ -183,25 +184,28 @@ export function entDam(p) {
     const x = -9 + i * 1.15, y = -2.4 + Math.sin(i * 0.5) * 0.9 + (i % 2) * 0.9;
     shape(p, i % 2 ? 2 : 0, i % 3 ? T.STONE : T.STONE_L, blob(x, y, 1.25 + p.rng() * 0.5, 0.95 + p.rng() * 0.4, 7, p.rng, 0.22), 0.2);
   }
-  ent(p, 9.4, 3.6, 0.95, true);
+  ent(p, 9, 3.4, 0.62, true); ent(p, 12.4, 2.2, 0.55);
   p.group(); line(p, 0, T.WATER_L, chaikin([[-3, -0.6], [-4, 2], [-2.4, 4.4]], 2, false), 1.2, 0.5);
   rubble(p, -7, 2, 2.6, 5); tufts(p, 2, 3, 10, 2);
 }
 
-/** Ein Ent, etwa 11 Einheiten mal s hoch. carry: hält einen Felsblock. */
+/** Ein Ent, etwa 12 Einheiten mal s hoch. carry: hält einen Felsblock. */
 export function ent(p, x, y, s, carry = false) {
-  const q = (dx, dy) => [x + dx * s, y + dy * s];
-  p.group(); p.add(0, T.SHADOW, oval(x + 0.6 * s, y, 2.4 * s, 0.55 * s));
+  const q = (dx, dy) => [x + dx * s, y + dy * s], w = (pts) => pts.map(([a, b]) => q(a, b));
+  p.group(); p.add(0, T.SHADOW, oval(x + 0.6 * s, y, 2.2 * s, 0.42 * s));
   p.group();
-  const arm = carry ? [[[-0.8, -6], [-3, -5.6], [-4.4, -6.4]], [[-0.6, -5], [-2.6, -4], [-4.4, -4.6]]] : [[[-0.8, -6], [-2.4, -4.6], [-2.7, -2.4]], [[0.8, -6], [2.4, -5.2], [2.8, -7.4]]];
-  for (const a of arm) { line(p, 0, T.INK, a.map(([dx, dy]) => q(dx, dy)), 1.05 * s, 0.6 * s); line(p, 1, T.BARK, a.map(([dx, dy]) => q(dx, dy)), 0.7 * s, 0.3 * s); }
-  shape(p, 2, T.BARK, [q(-1.8, 0.1), q(-0.6, -1.2), q(-1.1, -4.4), q(-0.9, -7.6), q(0.9, -7.6), q(1.15, -4.4), q(0.6, -1.2), q(1.9, 0.1), q(0.6, -0.2), q(0, -2), q(-0.6, -0.2)], 0.24);
-  p.add(4, T.BARK_D, [q(0.25, -7.6), q(0.9, -7.6), q(1.15, -4.4), q(0.6, -1.2), q(1.9, 0.1), q(0.6, -0.2), q(0.25, -2.2)]);
-  p.add(5, T.SHADOW, [q(-0.65, -7.2), q(0.65, -7.2), q(0.5, -6.4), q(-0.5, -6.4)]); // Augen im Schatten der Borke
-  p.add(5, T.MOSS, [q(-0.7, -5.9), q(0.7, -5.9), q(0.4, -4.2), q(0, -3.2), q(-0.4, -4.2)]);
-  p.group();
-  for (let i = 0; i < 6; i++) shape(p, 0, i % 2 ? T.LEAF_M : T.LEAF_D, blob(...q(-1.5 + i * 0.6, -8.2 - (i % 2) * 0.8), 1.05 * s, 0.85 * s, 8, p.rng, 0.15), 0.16);
-  if (carry) shape(p, 2, T.STONE_L, blob(...q(-4.7, -5.6), 1.3 * s, 1.15 * s, 7, p.rng, 0.2), 0.24);
+  const limb = (pts, w0, w1) => { line(p, 0, T.INK, w(pts), (w0 + 0.24) * s, (w1 + 0.16) * s); line(p, 1, T.BARK, w(pts), w0 * s, w1 * s); };
+  const twigs = (a, b, dir) => { for (const [c, d] of [[1, -0.5], [1.2, 0.1], [0.8, 0.6]]) limb([[a, b], [a + dir * c * 0.9, b + d]], 0.16, 0.05); }; // lange Zweigfinger
+  if (carry) { limb([[-0.7, -8], [-2.6, -7.2], [-4, -7.8]], 0.62, 0.34); limb([[-0.7, -7], [-2.4, -5.6], [-4, -6]], 0.62, 0.34); }
+  else { limb([[-0.8, -8], [-2, -6], [-2.1, -3.6]], 0.6, 0.26); twigs(-2.1, -3.6, -0.5); limb([[0.8, -8], [2.2, -7], [2.7, -8.8]], 0.6, 0.26); twigs(2.7, -8.8, 0.5); }
+  shape(p, 2, T.BARK, w([[-2, 0.1], [-1.1, -0.5], [-0.8, -2.2], [-0.95, -5], [-1.15, -7.9], [-0.7, -8.8], [-0.75, -10.4], [-0.3, -11], [0.5, -10.9], [0.8, -10.2], [0.7, -8.8], [1.2, -7.9], [0.95, -5], [0.85, -2.2], [1.1, -0.5], [2.1, 0.1], [0.6, -0.15], [0.1, -2.6], [-0.5, -0.1]]), 0.2 * s);
+  p.add(4, T.BARK_D, w([[0.2, -10.9], [0.5, -10.9], [0.8, -10.2], [0.7, -8.8], [1.2, -7.9], [0.95, -5], [0.85, -2.2], [1.1, -0.5], [2.1, 0.1], [0.6, -0.15], [0.3, -2.8], [0.5, -6]]));
+  for (const [a, b] of [[-0.65, 0], [-0.25, 0.4], [0.12, 0.1]]) line(p, 5, T.HATCH, w([[a, -7.6 + b], [a - 0.1, -5], [a + 0.12, -2.8]]), 0.12 * s, 0.05 * s); // Rindenfurchen
+  line(p, 6, T.INK, w([[-0.62, -9.95], [-0.12, -9.8]]), 0.2 * s, 0.1 * s); line(p, 6, T.INK, w([[0.2, -9.8], [0.68, -9.98]]), 0.2 * s, 0.1 * s); // Brauen
+  line(p, 6, T.BARK_L, w([[0.02, -9.8], [-0.08, -9.05]]), 0.2 * s, 0.26 * s); // Nase wie ein Aststumpf
+  for (let i = 0; i < 9; i++) { const a = -0.6 + i * 0.15; line(p, 7, [T.MOSS, T.ROCK_M, T.LEAF_D][i % 3], w([[a, -8.9], [a * 1.3, -7.6], [a * 0.7 + (p.rng() - 0.5) * 0.3, -6.4 - p.rng() * 0.9]]), 0.2 * s, 0.04 * s); } // Bart aus Zweigen und Moos
+  p.group(); for (let i = 0; i < 9; i++) { const a = -0.6 + i * 0.15; line(p, 0, i % 3 ? T.BARK_D : T.MOSS, w([[a, -10.7], [a * 2 + (p.rng() - 0.5) * 0.4, -11.7 - p.rng() * 0.6]]), 0.16 * s, 0.03 * s); if (i % 2) p.add(1, T.LEAF_D, oval(...q(a * 2, -11.7 - p.rng() * 0.4), 0.26 * s, 0.13 * s, 6)); }
+  if (carry) shape(p, 2, T.STONE_L, blob(...q(-4.7, -7), 1.3 * s, 1.15 * s, 7, p.rng, 0.2), 0.24);
 }
 
 /** Totenhügel vor Helms Klamm: aufgetürmte Steine über den Orks, ohne einen Halm. */
@@ -271,9 +275,7 @@ export function wellingHall(p) {
   trunk(-10.2, 1.6, 10.8, 1.3, 0.6); trunk(10.2, 1.6, 10.8, 1.3, -0.6);
   p.group(); // die Kronen beugen sich von beiden Seiten zum Dach: dunkler und dichter als der Wald ringsum
   const crown = [[-12, -9.4], [-9.8, -11.6], [-7, -12], [-4.2, -12.8], [12, -9.4], [9.8, -11.6], [7, -12], [4.2, -12.8], [-1.4, -13.2], [1.6, -13.4], [-8, -9.8], [8, -9.8], [-11, -10.6], [11, -10.6], [-5.6, -11.4], [5.6, -11.4]];
-  crown.forEach(([x, y]) => shape(p, 0, T.PINE_D, blob(x, y, 2.6, 1.9, 12, p.rng, 0.22), 0.26));
-  crown.forEach(([x, y], i) => p.add(3, [T.LEAF_D, T.PINE_M, T.PINE_D][i % 3], blob(x - 0.3, y - 0.3, 1.8, 1.25, 10, p.rng, 0.3)));
-  for (const [x, y] of [[-10, -12.4], [-5.2, -13.6], [0, -14.2], [5.6, -12.8], [9.2, -12.2]]) p.add(4, T.LEAF_M, blob(x, y, 0.9, 0.5, 9, p.rng, 0.3));
+  foliage(p, 0, crown.map(([x, y]) => [x, y, 2.7, 2]), [T.LEAF_D, T.PINE_D, T.PINE_L], p.rng);
   const bowl = (x, y, glow, light) => { // weite Schale auf gedrungenem Fuß, das Wasser darin leuchtet
     p.group();
     p.add(0, glow, oval(x, y + 0.3, 3.6, 1.2), fx({ a: 0.8, soft: true }));
@@ -289,7 +291,7 @@ export function wellingHall(p) {
   };
   bowl(-4.6, 2.4, T.GLOW, T.GOLD); bowl(5, 2.4, T.GHOST_D, T.GHOST);
   tufts(p, 0, 2.6, 11, 1.4);
-  ent(p, -13.4, 3.4, 0.7);
+  ent(p, -13.4, 3.4, 0.52);
 }
 
 /** Treibgut vor dem zerbrochenen Tor, obenauf zwei Hobbits beim Rauchen. */

@@ -36,10 +36,12 @@ export function battlePlain(p) {
   soil(p, 0, 0.6, 24, 6, T.EARTH); soil(p, -7, 1.6, 12, 2.6, T.ROCK_D); soil(p, 11, 2.4, 9, 2, T.MORD_M);
   p.group(); for (const [x, y, w] of [[-15, 3.4, 6], [-2, 4.6, 8], [13, 4, 6], [4, 1.6, 5]]) line(p, 0, T.BARK_D, [[x - w / 2, y], [x - w / 6, y - 0.5], [x + w / 6, y + 0.3], [x + w / 2, y - 0.2]], 0.24, 0.05, FAINT);
   // Flacher Hügel mit Steinplatten
+  p.card(0, 0.6, () => {
   p.group(); const hill = chaikin([[-14, -0.4], [-9, -4], [-2, -6], [5, -5.4], [11, -3], [15, -0.2], [7, 1], [-6, 1]], 2);
   shape(p, 0, T.EARTH, hill, 0.22); p.add(2, T.ROCK_D, chaikin([[2, -5.6], [5, -5.4], [11, -3], [15, -0.2], [7, 1], [4, -2]], 1)); p.add(2, T.SAND_D, chaikin([[-9, -3.6], [-2, -5.7], [0, -4.6], [-5, -2.8], [-10, -1.4]], 1));
   for (let i = 0; i < 9; i++) { const x = between(p, -9, 9), y = between(p, -3.6, 0); line(p, 3, T.HATCH, [[x, y], [x + 0.4, y - 0.9]], 0.16, 0.05); }
   p.group(); for (const [x, y, h, l] of [[-3.4, -4.6, 5.4, -0.08], [0.6, -5, 7.2, 0.04], [4.2, -4.4, 4.6, 0.14]]) { const r = [[x - 1.1, y + 0.6], [x - 0.9 + l * h, y - h], [x + 0.2 + l * h, y - h - 0.7], [x + 0.9 + l * h, y - h + 0.4], [x + 1.1, y + 0.6]]; shape(p, 0, T.STONE, r, 0.2); p.add(2, T.ROCK_D, [[x + 0.3 + l * h, y - h - 0.5], r[3], r[4], [x + 0.4, y + 0.6]]); line(p, 3, T.HATCH, [[x - 0.5 + l * h * 0.7, y - h * 0.7], [x + 0.2 + l * h * 0.6, y - h * 0.55]], 0.16); }
+  }, { slim: 0.7, fix: true });
   const things = [];
   for (const [x, y, h, l, b] of [[-19, -1, 8, 0.12], [-16.4, 0.6, 6.4, -0.2, 1], [-12.6, 1.8, 9, 0.2], [-10.4, -1.8, 7, -0.08], [9, -1, 8.4, 0.18], [11.6, 1, 6, -0.14, 1], [15.6, -0.6, 9, 0.1], [19.4, 1.4, 6.6, -0.24], [21.6, 0.2, 5, 0.3, 1], [-21.8, 2, 5.6, -0.1]]) things.push([y, () => { p.group(); spear(p, x, y, h, l, b); }]);
   things.push([-1.6, () => { p.group(); rag(p, -7, -1.6, 12, -0.1, T.ROOF_BD, 1); }], [0.4, () => { p.group(); rag(p, 13.4, 0.4, 11, 0.14, T.ROOF_RD, 1); }]);
@@ -58,7 +60,10 @@ export function battlePlain(p) {
 export function siegeWreck(p) {
   soil(p, 0, 0.8, 16, 4.6, T.EARTH); soil(p, 3, 1.4, 11, 2.4, T.ROCK_D);
   const at = (u, v, d = 0) => [-11 + u * 20 + v * 2.6 + d * 2.4, 0.6 - u * 7.4 - v * 6.6 - d * 2.2]; // liegt schräg auf der Kante
+  p.flat(() => {
   p.group(); p.add(0, T.SHADOW, [[-11, 1.4], [13, 1.8], [15, 0], [8, -4]], FAINT);
+  });
+  p.card(0, 1, () => {
   shape(p, 1, T.BARK_D, [at(0, 1), at(1, 1), at(1, 1, 1), at(0, 1, 1)], 0.24); shape(p, 1, T.INK, [at(0, 0), at(1, 0), at(1, 1), at(0, 1)], 0.24);
   for (let i = 0; i < 13; i++) { if (i === 5 || i === 6 || i === 10) continue; const u = i / 13; p.add(3, i % 3 ? T.BARK : T.BARK_L, [at(u + 0.006, between(p, 0, 0.16)), at(u + 0.066, 0.02), at(u + 0.066, between(p, 0.84, 1)), at(u + 0.006, 0.97)]); }
   for (const v of [0.04, 0.5, 0.96]) line(p, 4, T.BARK_D, [at(-0.03, v), at(0.5, v + 0.01), at(1.05, v)], 0.6, 0.5); for (const u of [0.02, 0.34, 0.68, 0.98]) line(p, 5, T.BARK_D, [at(u, -0.06), at(u, 1.08)], 0.6, 0.5);
@@ -66,6 +71,7 @@ export function siegeWreck(p) {
   shape(p, 7, T.ROOF_RD, [at(0.36, 1.04), at(0.62, 1.02), at(0.64, 0.6), at(0.58, 0.36), at(0.54, 0.58), at(0.47, 0.22), at(0.44, 0.52), at(0.38, 0.4)], 0.18); p.add(9, T.GOLD_D, oval(...at(0.5, 0.76), 0.8, 0.7, 12)); p.add(10, T.ROOF_RD, oval(...at(0.5, 0.76), 0.44, 0.38, 10));
   // Fallbrücke hängt an einer Kette heraus
   p.group(); const [x, y] = at(1.03, 0.1); shape(p, 0, T.BARK, [[x, y], [x + 1.6, y - 5.4], [x + 5, y + 0.8], [x + 3.6, y + 5]], 0.2); for (const f of [0.3, 0.65]) line(p, 2, T.INK, [[lerp(x, x + 3.6, f), lerp(y, y + 5, f)], [lerp(x + 1.6, x + 5, f), lerp(y - 5.4, y + 0.8, f)]], 0.2); for (let i = 0; i < 4; i++) p.add(3, T.TOWER_M, oval(x + 1.4 + i * 0.9, y - 5.8 + i * 1.5, 0.3, 0.42, 7));
+  }, { slim: 0.7 });
   // Scheibenräder
   for (const [a, b, r, k] of [[-11.6, 0.8, 2.9, 0.92], [-3.6, 3.8, 2.7, 0.34]]) { p.group(); p.add(0, T.SHADOW, oval(a + 0.6, b + r * k * 0.9, r, 0.5, 12)); shape(p, 1, T.BARK, oval(a, b, r, r * k, 20), 0.26); for (const u of [-0.45, 0.05, 0.5]) line(p, 3, T.INK, [[a + u * r, b - r * k * Math.sqrt(1 - u * u) * 0.94], [a + u * r, b + r * k * Math.sqrt(1 - u * u) * 0.94]], 0.15); p.add(4, T.TOWER_M, oval(a, b, r * 0.24, r * 0.24 * k, 10)); }
   p.group(); spear(p, 6.4, 3.4, 7, 0.24); p.group(); spear(p, 13.4, 2.6, 5, -0.2, 1); p.group(); shield(p, 9.6, 4, 1.7, T.GOLD_D); rubble(p, -8, 4, 4, 4, MAT.dark);
@@ -86,13 +92,17 @@ export function relic(p) {
 /** Salzfeld am Ufer: helle Krusten, Haufen, Knechte mit Schabern, ein Kahn, der nie mehr ausläuft. */
 export function saltRakers(p) {
   soil(p, 0, 1.4, 20, 5, T.EARTH); soil(p, -2, 0.6, 16, 3, T.WHITE_D); soil(p, 6, 2.6, 9, 1.8, T.STONE_L);
-  p.group(); for (const [x, y, w, d] of [[-13, 0, 4.4, 1.3], [-6, -1.4, 4, 1.1], [0.6, 0.4, 4.8, 1.4], [9, -0.8, 4.2, 1.2]]) { const r = chaikin(blob(x, y, w, d, 9, p.rng, 0.14), 1); p.add(0, T.STONE, r.map(([a, b]) => [a, b + 0.35])); p.add(1, T.WHITE_D, r); p.add(2, T.WATER, r.map(([a, b]) => [lerp(x, a, 0.7), lerp(y, b, 0.6)]), FAINT); } // Becken, in denen das Wasser verdunstet
+  p.flat(() => {
+  p.group(); for (const [x, y, w, d] of [[-13, 0, 4.4, 1.3], [-6, -1.4, 4, 1.1], [0.6, 0.4, 4.8, 1.4], [9, -0.8, 4.2, 1.2]]) { const r = chaikin(blob(x, y, w, d, 9, p.rng, 0.14), 1); p.add(0, T.STONE, r.map(([a, b]) => [a, b + 0.35])); p.add(1, T.WHITE_D, r); p.add(2, T.WATER, r.map(([a, b]) => [lerp(x, a, 0.7), lerp(y, b, 0.6)]), FAINT); }
+  });  // Becken, in denen das Wasser verdunstet
   const heap = (x, y, w) => { p.group(); p.add(0, T.SHADOW, oval(x + 0.6, y + 0.1, w * 1.1, 0.4, 12)); shape(p, 1, T.WHITE, chaikin([[x - w, y], [x - w * 0.4, y - w * 0.7], [x, y - w * 1.05], [x + w * 0.45, y - w * 0.62], [x + w, y]], 1), 0.16); p.add(3, T.STONE_L, [[x + w * 0.05, y - w], [x + w * 0.45, y - w * 0.62], [x + w * 0.95, y - 0.05], [x + w * 0.2, y - 0.05]]); };
   const rake = (x, y, s) => { thrall(p, x, y, 0.3, s); p.group(); line(p, 0, T.BARK, [[x + s * 0.4, y - 1.9], [x + s * 2.8, y - 0.1]], 0.16); line(p, 0, T.BARK_D, [[x + s * 2.5, y + 0.2], [x + s * 3.1, y - 0.4]], 0.3); };
   scene([
     [-2.6, () => { // Kahn auf der Seite
-      p.group(); p.add(0, T.SHADOW, oval(-13.4, -2.2, 5.4, 0.7, 14)); shape(p, 1, T.BARK, chaikin([[-19, -4.6], [-16.4, -2.6], [-11, -2.2], [-8, -4.2], [-10, -5.6], [-15, -5.8]], 1), 0.22); p.add(3, T.BARK_D, chaikin([[-17.8, -4.6], [-15, -3.9], [-11, -3.9], [-9, -4.4], [-10.6, -5.3], [-15, -5.4]], 1));
+      p.card(-13.4, -2.4, () => {
+  p.group(); p.add(0, T.SHADOW, oval(-13.4, -2.2, 5.4, 0.7, 14)); shape(p, 1, T.BARK, chaikin([[-19, -4.6], [-16.4, -2.6], [-11, -2.2], [-8, -4.2], [-10, -5.6], [-15, -5.8]], 1), 0.22); p.add(3, T.BARK_D, chaikin([[-17.8, -4.6], [-15, -3.9], [-11, -3.9], [-9, -4.4], [-10.6, -5.3], [-15, -5.4]], 1));
       for (const x of [-15.6, -13.6, -11.6]) line(p, 4, T.BARK_L, [[x, -5.4], [x + 0.2, -4]], 0.2); line(p, 4, T.BARK_D, [[-13.4, -4.6], [-10.4, -8.4]], 0.36, 0.2); p.add(4, T.INK, [[-15, -3.4], [-14, -3.2], [-14.4, -2.6]]);
+  }, { slim: 0.7 });
     }],
     [-1.2, () => heap(4.2, -1.4, 2)], [-0.8, () => rake(-3, -0.8, -1)], [0.6, () => rake(6.4, 0.6, 1)], [1.4, () => heap(-8.6, 1.6, 2.4)], [2, () => heap(12.4, 2, 2.1)], [2.2, () => heap(15.6, 2.6, 1.5)],
     [2.8, () => { // Knecht mit Sack

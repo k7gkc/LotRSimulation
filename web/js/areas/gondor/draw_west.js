@@ -181,11 +181,12 @@ export function druedainWatch(p) {
 
 /** Quelle des Morthond: unter dunklem Fels bricht kaltes Wasser hervor, bleicher Dunst liegt darüber. */
 export function morthondSpring(p) {
-  cliff(p, [[-9.6, 0.4], [-8.4, -6], [-5, -9.4], [-1.6, -8.4], [1.4, -12], [4.6, -8.6], [7.6, -7.4], [9.4, 0.6]], 1.4, ROCK_OF.grim);
+  p.card(0, 0.6, () => { cliff(p, [[-9.6, 0.4], [-8.4, -6], [-5, -9.4], [-1.6, -8.4], [1.4, -12], [4.6, -8.6], [7.6, -7.4], [9.4, 0.6]], 1.4, ROCK_OF.grim);
   p.group(); shape(p, 0, T.INK, [[-2.6, 0.2], [-2, -3.6], [-0.6, -6], [0.4, -5], [1.4, -6.4], [2.6, -3.2], [3, 0.2]], 0.16);
   p.group(); // der Quellschwall und sein Lauf
   p.add(0, T.WATER_L, [[-0.8, -2.6], [1, -2.8], [1.8, 0], [-1.6, 0]]);
   for (const x of [-0.6, 0, 0.6]) line(p, 1, T.FOAM, [[x * 0.6, -2.5], [x * 1.6, -0.2]], 0.22, 0.1);
+  }, { fix: true }); p.group();
   path(p, [[0, 0], [-1.4, 2.4], [1, 4.4], [-0.4, 7]], 3.6, 2, T.WATER);
   for (const [a, b] of [[-0.6, 1.2], [0.2, 3.6], [0, 5.8]]) line(p, 2, T.FOAM, [[a - 0.9, b], [a, b + 0.35], [a + 0.9, b]], 0.2, 0.08);
   for (let i = 0; i < 8; i++) p.add(3, T.FOAM, blob(-2 + p.rng() * 4, -0.2 + p.rng() * 0.8, 0.5, 0.26, 8, p.rng, 0.2));

@@ -23,15 +23,15 @@ function steps(p, w, n = 3) { p.group(); for (let i = n - 1; i >= 0; i--) { shap
 const KINDS = [
   (p, s) => { // Säulengang, zur Hälfte gestürzt
     steps(p, 8.6); const hs = [7.6, 7.4, 7.8, between(p, 3.4, 5), between(p, 1.6, 2.6)]; hs.forEach((h, i) => { p.group(); column(p, s * (-7 + i * 3.4), -0.8, 1.05, h); });
-    p.group(); shape(p, 0, T.WHITE, [[s * -8.2, -9.4], [s * -8.2, -8], [s * 0.7, -8.1], [s * 1.5, -8.8], [s * 0.6, -9.5]], 0.2); p.add(2, T.WHITE_D, [[s * -8.2, -8.4], [s * -8.2, -8], [s * 0.7, -8.1], [s * 1, -8.4]]); for (let i = 0; i < 5; i++) p.add(3, T.STONE, archRing(s * (-7.4 + i * 1.7), -8.45, 0.9, 0.62));
+    p.panel(s * -3.4, -0.8, () => { p.group(); shape(p, 0, T.WHITE, [[s * -8.2, -9.4], [s * -8.2, -8], [s * 0.7, -8.1], [s * 1.5, -8.8], [s * 0.6, -9.5]], 0.2); p.add(2, T.WHITE_D, [[s * -8.2, -8.4], [s * -8.2, -8], [s * 0.7, -8.1], [s * 1, -8.4]]); for (let i = 0; i < 5; i++) p.add(3, T.STONE, archRing(s * (-7.4 + i * 1.7), -8.45, 0.9, 0.62)); });
     p.group(); ivy(p, 0, -s * 7, -0.8, 0.9, 7, 8); fallen(p, s * 4.6, 1.9, 3, s);
   },
   (p, s) => { // Rundtempel mit aufgebrochener Kuppel
     p.group(); shape(p, 0, T.WHITE_D, oval(0, 0.6, 7.6, 2.5, 24), 0.2); shape(p, 2, T.WHITE, oval(0, 0.1, 6.8, 2.1, 24), 0.16);
     for (const x of [-3.4, 0.4, 3.6]) { p.group(); column(p, x, -1.2, 0.75, 6.4); }
-    p.group(); const d = domeRing(0, -7.2, 6, 4.4, 18), n = d.length; shape(p, 0, T.WHITE_D, [...(s > 0 ? d.slice(0, Math.ceil(n * 0.62)) : d.slice(Math.floor(n * 0.38))), [s * 1.2, -9.8], [s * 2.4, -8.6], [s * 1.6, -7.9]], 0.2);
+    p.card(0, 0.3, () => { p.group(); const d = domeRing(0, -7.2, 6, 4.4, 18), n = d.length; shape(p, 0, T.WHITE_D, [...(s > 0 ? d.slice(0, Math.ceil(n * 0.62)) : d.slice(Math.floor(n * 0.38))), [s * 1.2, -9.8], [s * 2.4, -8.6], [s * 1.6, -7.9]], 0.2);
     p.add(2, T.STONE_L, [[-s * 1.4, -11.2], [s * 0.6, -11.2], [s * 1.2, -9.8], [s * 1.6, -7.9], [-s * 0.6, -7.6]]); for (const u of [-4, -2]) line(p, 3, T.HATCH, chaikin([[s * u, -7.4], [s * u * 0.7, -9.6], [s * u * 0.2, -11.2]], 1, false), 0.15, 0.06);
-    shape(p, 4, T.WHITE, [[-6.4, -7.9], [6.4, -7.9], [6.2, -7], [-6.2, -7]], 0.18);
+    shape(p, 4, T.WHITE, [[-6.4, -7.9], [6.4, -7.9], [6.2, -7], [-6.2, -7]], 0.18); }, { fix: true });
     for (const x of [-5.4, -1.8, 2, 5.4]) { p.group(); column(p, x, 1 - Math.abs(x) * 0.1, 0.9, 7.6 - Math.abs(x) * 0.08); }
     p.group(); ivy(p, 0, s * 5.2, 0.4, 0.8, 6, 7); rubble(p, s * 6, 2.8, 3, 5, MAT.white);
   },

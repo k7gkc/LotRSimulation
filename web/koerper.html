@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Körper von allen Seiten</title>
+<style>
+  body { margin: 0; padding: 16px 20px; font: 15px/1.5 -apple-system, system-ui, sans-serif; color: #2e2318; background: #e9dcc0; }
+  h1 { font-size: 22px; margin: 0 0 6px; } a { color: inherit; } nav { display: flex; gap: 4px 14px; flex-wrap: wrap; margin-bottom: 8px; } [aria-current] { font-weight: 700; }
+  #grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } figure { margin: 0; } canvas { width: 100%; display: block; } figcaption { font-size: 13px; }
+  pre { white-space: pre-wrap; background: #f3ead4; border: 1px solid #c9b48c; padding: 8px 10px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<h1>Körper von allen Seiten</h1>
+<nav id="places"></nav>
+<nav id="looks"></nav>
+<pre id="report">läuft …</pre>
+<div id="grid"></div>
+<p>Ohne Gelände, Wege und Wasser. Ob der Ort gut im Boden sitzt, zeigt nur die Karte selbst.</p>
+<script type="module">
+import { STRIDE } from "./js/solid_kit.js";
+import { SOLIDS, SolidPainter, toneOf } from "./js/solid_layer.js";
+import { ORTE } from "./js/orte/index.js";
+import { noiseTexture } from "./js/paper_grain.js";
+import { loadRegions, paletteRow, rowNear } from "./js/regions.js";
+import { dirOf, turn } from "./js/view_dir.js";
+
+const PEAK = 64, SIZE = 640, LIMIT = { full: 6000, plain: 1500, build: 25 }, BIG = { full: 14000, plain: 4000, build: 40 }; // BIG: Halbmesser über 6
+const MUSTER = { name: "Muster", at: [3000, 1400], scale: 1, load: () => import("./js/solid_muster.js"), make: "buildMuster", plainBelow: 9, reach: 6.4, high: 3, tones: { STONE: ["STONE_L", "STONE"], ROCK: ["BARK_L", "BARK_D"], ROOF: ["THATCH", "THATCH_D"], WALL: ["SAND", "SAND_D"], GREEN: ["HILL_M", "HILL_D"] }, row: 0.12, fray: 0, dust: [0, 0, 1] };
+SOLIDS.push(MUSTER);
+const q = new URLSearchParams(location.search), name = q.get("ort") ?? "Muster", style = q.get("stil") ?? "farbe", calm = q.has("ruhig"), $ = (id) => document.getElementById(id);
+const link = (nav, text, set, on) => { const p = new URLSearchParams(q); for (const [k, v] of Object.entries(set)) v === null ? p.delete(k) : p.set(k, v); const a = Object.assign(document.createElement("a"), { textContent: text, href: `?${p}` }); if (on) a.setAttribute("aria-current", "true"); $(nav).append(a); };
+for (const n of [...new Set(SOLIDS.map((s) => s.name))]) link("places", n, { ort: n }, n === name);
+for (const s of ["papier", "farbe", "nacht"]) link("looks", s, { stil: s }, s === style);
+link("looks", "genau", { ruhig: null }, !calm); link("looks", "ruhige Fassung", { ruhig: "" }, calm);
+
+/** Prüft Größe, Umfang und Eintrag jedes Körpers. new: Orte aus orte/ müssen die Grenzen einhalten, ältere sind nur zum Vergleich da. */
+async function check(spec) {
+  const faults = [], fresh = Boolean(ORTE[spec.name]) || spec === MUSTER, mod = await spec.load(), limit = spec.reach > 6 ? BIG : LIMIT, size = {};
+  let far = 0, top = 0;
+  for (const kind of spec.plainBelow ? ["full", "plain"] : ["full"]) {
+    const t = performance.now(), v = mod[spec.make](kind === "plain").build(spec.scale, [0, 0, 0]), ms = performance.now() - t;
+    size[kind] = v.length / STRIDE / 3;
+    if (v.some((n) => !Number.isFinite(n))) faults.push(`${kind}: ungültige Zahlen`);
+    for (let o = 0; o < v.length; o += STRIDE) { far = Math.max(far, Math.hypot(v[o], v[o + 1])); top = Math.max(top, v[o + 2]); }
+    if (fresh && size[kind] > limit[kind]) faults.push(`${kind}: ${size[kind]} Dreiecke, erlaubt sind ${limit[kind]}`);
+    if (fresh && ms > limit.build * 3) faults.push(`${kind}: Bau dauert ${Math.round(ms)} ms, Richtwert ${limit.build}`);
+  }
+  if (fresh && !spec.plainBelow) faults.push("ruhige Fassung fehlt (plainBelow)");
+  if (fresh && far > spec.reach * 1.02) faults.push(`reicht ${far.toFixed(1)} weit, reach ist ${spec.reach}`);
+  if (fresh && top > spec.high * 1.02) faults.push(`ist ${top.toFixed(1)} hoch, high ist ${spec.high}`);
+  const site = ORTE[spec.name]?.site;
+  if (!spec.tones?.STONE) faults.push("tones braucht STONE, sonst bleibt die Karte stehen, sobald der Ort ins Bild kommt");
+  if (site && !(site.frame?.length === 5 && site.at?.length === 2 && site.finds)) faults.push("site braucht at, frame mit fünf Zahlen und finds");
+  return { faults, text: `${spec.name}: ${size.full} Dreiecke${size.plain ? `, ruhig ${size.plain}` : ""}, Halbmesser ${far.toFixed(1)}, Höhe ${top.toFixed(1)}` };
+}
+
+const lines = [], all = [];
+for (const s of SOLIDS) { const r = await check(s).catch((e) => ({ faults: [e.message], text: s.name })); all.push(...r.faults.map((f) => `${s.name}: ${f}`)); if (s.name === name) lines.push(r.text); }
+$("report").textContent = [`Fehler: ${all.length}`, ...all, ...lines].join("\n");
+
+await loadRegions();
+const rgbOf = (css) => (css[0] === "#" ? [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)) : css.match(/[\d.]+/g).slice(0, 3).map(Number));
+const canvas = new OffscreenCanvas(SIZE, SIZE), gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+const program = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
+const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SIZE, SIZE); return t; }, image = tex(), geo = tex(), depth = gl.createRenderbuffer(), fb = gl.createFramebuffer(), out = gl.createFramebuffer();
+gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, SIZE, SIZE);
+gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, image, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, geo, 0);
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, image, 0);
+
+const parts = SOLIDS.filter((s) => s.name === name), first = parts[0], painter = new SolidPainter(gl, program, PEAK), noise = noiseTexture(gl), items = painter.items.filter((o) => o.name === name && (o.from === undefined || q.has("danach")) && (o.until === undefined || !q.has("danach")));
+if (parts.some((s) => s.from !== undefined)) link("looks", "danach", { danach: q.has("danach") ? null : "" }, q.has("danach"));
+for (const o of items) { const m = await o.load(); for (const kind of ["full", "plain"]) o.shapes[kind] = painter.load(gl, m[o.make](kind === "plain").build(o.scale, [...o.at, 0])); o.shape = calm ? o.shapes.plain : o.shapes.full; }
+const r = Math.max(...items.map((o) => o.reach)) * 1.08, high = Math.max(...items.map((o) => o.high)), pal = paletteRow(style, rowNear(...first.at)), land = { papier: "#ddc9a2", farbe: "#a9b57c", nacht: "#1a212c" }[style];
+const px = SIZE / (2 * r);
+painter.shadows(gl, items);
+for (let k = 0; k < 8; k++) {
+  const dir = dirOf(k * 45), [u, v] = turn(dir, ...first.at), low = Math.min(r * 0.55, high * 0.5), box = [u - r, v - r - low, u + r, v + r - low];
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SIZE, SIZE); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  for (const o of items) painter.draw(gl, o, { all: items, box, dir, px, style, noise, rgb: toneOf(pal, rgbOf) });
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, out); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blitFramebuffer(0, 0, SIZE, SIZE, 0, 0, SIZE, SIZE, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  const c = Object.assign(document.createElement("canvas"), { width: SIZE, height: SIZE }), g = c.getContext("2d");
+  g.fillStyle = land; g.fillRect(0, 0, SIZE, SIZE); g.drawImage(canvas, 0, 0);
+  const f = document.createElement("figure"); f.append(c, Object.assign(document.createElement("figcaption"), { textContent: `Drehung ${k * 45}°` })); $("grid").append(f);
+}
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

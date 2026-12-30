@@ -1,14 +1,20 @@
 /** Benannte Orte, Bereich Mordor, Rhun und Harad. Aufbau und Koordinaten: siehe hires_places.js. */
 
 import { deadMarshes } from "../../hires_marsh.js";
-import { TONE as T, chaikin, fx, lerp, ribbon } from "../../hires_art.js";
+import { TONE as T, chaikin, fx, lerp } from "../../hires_art.js";
 import {
   rect, oval, shape, line, MAT, courses, opening, tower, wall, tufts, soil, water,
-  pond, cliff, DARK_ROCK, crag, nature,
+  pond, cliff, nature, either
 } from "../../hires_kit.js";
 import { HELL, KALK, LEHM, SCHWARZ, awning, block } from "./bau.js";
+import { around, body, facet, gableHouse, lathe, turret, upright, wallRun } from "../../hires_solids.js";
 import { ruts, southron, tube } from "./wesen.js";
 import { haradVillage, nurnVillage, orcLager, rhunVillage } from "./doerfer.js";
+
+/** Fels der Hänge ringsum (ranges.js: stoneAt). Benannte Orte bekommen ihn nicht von selbst. */
+const HANG = { l: T.ASH, d: T.MORD_M, hi: T.STONE };
+/** Felsschulter in der Farbe des Hangs, der Fuß läuft weit aus. Den Berg dahinter macht das Gelände. */
+function schulter(p, outline, split) { const alt = p.stone; p.stone = HANG; cliff(p, outline, split); p.stone = alt; }
 
 const ROT = fx({ a: 0.3 }), SEEP = fx({ a: 0.5 }), HALO = fx({ soft: true, a: 0.55 });
 /** Kaltes Licht in einer Öffnung, dazu ein schwacher Schein auf dem Stein direkt daneben. */
@@ -41,7 +47,9 @@ function deadHouse(p, x, y, w, h) {
   if (p.rng() < 0.6) corpse(p, 3, x - w * 0.15, y - h * 0.48, w * 0.24, h * 0.34); else p.add(3, T.INK, rect(x - w * 0.24, y - h * 0.74, x - w * 0.04, y - h * 0.46));
 }
 function minasMorgul(p) {
-  crag(p, -13, 1, 10, 22, "mordor"); crag(p, 13, 1, 11, 24, "mordor");
+  // Die Stadt lehnt am Talschluss: Rechts und links läuft die unterste Mauer in den Fels
+  p.card(-13.6, 1, () => schulter(p, [[-19, 2.4], [-17, -1.4], [-14.6, -4.8], [-11.6, -6.6], [-9, -6], [-8.4, 0], [-9, 2.4]], -13.4), { slim: 0.6 });
+  p.card(14.4, 1, () => schulter(p, [[9, 2.4], [8.6, -5.4], [11, -8.4], [13.6, -7], [16.2, -3.6], [18.6, -1.6], [20.4, 2.4]], 11.4), { slim: 0.6 });
   soil(p, 0, 2.6, 16, 3.6, T.MORD_M); tufts(p, 0, 2.8, 16, 3.4, T.GHOST_D);
   p.group(); shape(p, 0, T.MORD_M, [[-10, 1], [-8.4, -5], [-6, -8.4], [-3.4, -12], [3.6, -12.4], [6.4, -8.8], [9, -5], [10.4, 1]], 0.24); p.add(2, T.MORD_D, [[1, 1], [2, -12.4], [3.6, -12.4], [6.4, -8.8], [9, -5], [10.4, 1]]); // Felsstufe unter der Stadt
   yard(p, 0, -0.4, 12.2, 3, 3.8); yard(p, 0, -4, 8.8, 2.4, 3.4); yard(p, 0.3, -8.2, 5.4, 1.6, 3.2);
@@ -65,11 +73,15 @@ function minasMorgul(p) {
   shape(p, 0, T.ROCK_D, [[-2.6, 2.8], [-2.4, -2.4], [-1.5, -3.6], [-1.1, -2.4], [1.1, -2.4], [1.6, -3.7], [2.5, -2.4], [2.7, 2.8]], 0.24); p.add(2, T.MORD_M, [[1.2, 2.8], [1.1, -2.4], [1.6, -3.7], [2.5, -2.4], [2.7, 2.8]]);
   opening(p, 2, 0, 2.8, 2.5, 4.4, T.INK, true, T.MORD_M); for (const x of [-0.8, -0.25, 0.3, 0.85]) p.add(4, T.ROCK_D, [[x - 0.17, 0.1 - (0.9 - Math.abs(x)) * 1.1], [x + 0.17, 0.1 - (0.9 - Math.abs(x)) * 1.1], [x, 1 - (0.9 - Math.abs(x)) * 0.8]]);
   // Brücke über den Morgulduin, an beiden Enden verstümmelte Figuren
-  water(p, ribbon(chaikin([[-16, 5.8], [-6, 4.6], [5, 6], [16, 4.8]], 2, false), 2.2, 2.2), 0, 5.2, 13, 0.8);
+  // Eigene Wasserfläche statt water(): Die Uferlinie aus shore.js stammt vom alten Lauf und stünde links als Spitze über dem Bach
+  const bach = [[-18.6, 1.6, 0.7], [-15.4, 1.6, 1], [-11.8, 2.9, 1.3], [-7, 4.6, 1.8], [-1, 5.3, 2], [6, 5.1, 1.7], [12, 3.9, 1], [17.6, 1.8, 0.3]];
+  p.flat(() => { p.group(); p.add(0, T.MORD_D, tube(bach.map(([x, y, w]) => [x, y - 0.15, w * 1.25]), 2), SEEP); p.add(1, T.WATER, tube(bach, 2));
+  for (let i = 0; i < 12; i++) { const u = p.rng() * 6.9, [a, b] = [bach[Math.floor(u)], bach[Math.floor(u) + 1]], f = u % 1, x = lerp(a[0], b[0], f), y = lerp(a[1], b[1], f) + (p.rng() - 0.5) * 0.8; line(p, 2, i % 3 ? T.WATER_L : T.GHOST, [[x - 0.8, y], [x + 0.8, y - 0.08]], 0.15, 0.05); }
   p.group();
   shape(p, 0, T.STONE, [[-1.2, 2.7], [1.2, 2.7], [1.9, 7.4], [-1.9, 7.4]], 0.22); p.add(2, T.ROCK_D, [[0.3, 2.7], [1.2, 2.7], [1.9, 7.4], [0.5, 7.4]]);
   for (const s of [-1, 1]) line(p, 3, s > 0 ? T.MORD_M : T.STONE_L, [[s * 1.15, 2.7], [s * 1.85, 7.4]], 0.34);
-  for (const f of [0.25, 0.5, 0.75]) line(p, 3, T.HATCH, [[-1.2 - f * 0.7, 2.7 + f * 4.7], [1.2 + f * 0.7, 2.7 + f * 4.7]], 0.09);
+  for (const f of [0.25, 0.5, 0.75]) line(p, 3, T.HATCH, [[-1.2 - f * 0.7, 2.7 + f * 4.7], [1.2 + f * 0.7, 2.7 + f * 4.7]], 0.09); });
+  p.group();
   for (const [x, y, s] of [[-2.1, 3.6, 1], [2.1, 3.6, -1], [-2.8, 7.2, 1], [2.8, 7.2, -1]]) { shape(p, 4, T.ROCK_D, [[x - 0.45, y], [x - 0.35, y - 1.3], [x - 0.5, y - 1.9], [x + s * 0.1, y - 2.6], [x + s * 0.5, y - 2.2], [x + 0.3, y - 1.4], [x + 0.45, y]], 0.14); p.add(6, T.MORD_M, [[x + 0.05, y], [x + 0.1, y - 1.7], [x + 0.3, y - 1.4], [x + 0.45, y]]); }
   // Fahle Wiesen: Blüten in Schwaden, nicht in Reihen
   p.group();
@@ -80,7 +92,8 @@ function minasMorgul(p) {
 }
 
 function cirithUngol(p) {
-  cliff(p, [[-19, 3], [-17, -8], [-12, -17], [-8, -21], [-5, -13], [-1, -10], [3, -13], [8, -24], [12, -18], [16, -9], [19, 3]], -2, DARK_ROCK);
+  schulter(p, [[-20, 3], [-18.4, -1.6], [-16.6, -6.4], [-13.4, -10.4], [-9.8, -13], [-6, -12.2], [-3, -8.6], [0, -6.4], [2, 3]], -9.4); // trägt die Stiegen
+  schulter(p, [[-2, 3], [-0.6, -5], [2.4, -7.6], [9.4, -8], [13.4, -5.6], [16.6, -2.6], [20, 3]], 6); // Sporn unter dem Turm, der Berg dahinter ist Gelände
   // Stiegen im Fels
   p.group();
   for (let i = 0; i < 17; i++) shape(p, 0, i % 2 ? T.ASH : T.STONE, rect(-9.5 + i * 0.42 - (i > 9 ? (i - 9) * 0.84 : 0), 2 - i * 0.78, -7.5 + i * 0.42 - (i > 9 ? (i - 9) * 0.84 : 0), 2.5 - i * 0.78), 0.1);
@@ -102,11 +115,54 @@ function cirithUngol(p) {
 }
 
 const RUST = fx({ a: 0.55 }), FIRE = [0.5, 0.35].map((a) => fx({ soft: true, a }));
+function toothArt(p, at) {
+    p.group();
+    shape(p, 0, T.TOWER_M, at([[-4.1, 3.4], [-3, -4], [-2.6, -11], [2.6, -11], [3, -4], [4.1, 3.4]]), 0.32); p.add(2, T.TOWER_D, at([[0.8, 3.4], [0.6, -11], [2.6, -11], [3, -4], [4.1, 3.4]])); p.add(3, T.ROCK_D, at([[-3.7, 3], [-2.75, -4], [-2.4, -10.6], [-0.9, -10.6], [-1, -4], [-1.6, 3]])); line(p, 4, T.STONE, at([[-3.75, 3], [-2.8, -4], [-2.45, -10.6]]), 0.26, 0.2);
+    for (const y of [-7.6, -3.6]) line(p, 4, T.INK, at([[-2.9, y], [2.9, y]]), 0.16);
+    for (const [a, y] of [[-0.7, -8.6], [-0.9, -4.8], [-1.1, -0.6], [1.6, -6.4], [1.9, -1.8]]) { p.add(4, T.INK, at(rect(a - 0.26, y - 1.2, a + 0.26, y + 0.8))); if (a < 0) p.add(5, y < -8 ? T.WINDOW : T.LAVA, at(rect(a - 0.1, y - 0.5, a + 0.1, y + 0.6))); }
+    shape(p, 6, T.TOWER_M, at([[-3.5, -10.6], [-3.7, -12.6], [3.7, -12.6], [3.5, -10.6]]), 0.24); p.add(8, T.TOWER_D, at([[0.8, -10.6], [0.8, -12.6], [3.7, -12.6], [3.5, -10.6]]));
+    for (const [a, h, b] of [[-3, 4.6, -1], [-1.1, 3, -0.3], [1, 3.2, 0.3], [2.9, 5, 1]]) { shape(p, 8, a > 0 ? T.TOWER_M : T.ROCK_D, at([[a - 0.7, -12.5], [a + 0.7, -12.5], [a + b * 0.7 + 0.2, -12.5 - h * 0.6], [a + b * 0.2, -12.5 - h]]), 0.22); line(p, 10, T.STONE, at([[a - 0.6, -12.6], [a - 0.2 + b * 0.2, -12.5 - h * 0.6], [a + b * 0.2, -12.3 - h]]), 0.2, 0.05); }
+    line(p, 10, T.STONE, at([[-3.6, -12.5], [3.6, -12.5]]), 0.24);
+    // Wachfeuer: Schein liegt auf Zinnen, Kranz und oberem Schaft
+    p.group(); p.add(0, T.LAVA, at(oval(0, -11.4, 3, 2.2, 14)), FIRE[1]); p.add(0, T.LAVA, at(oval(0, -13, 2.4, 1.8, 12)), FIRE[0]); for (const a of [-2.4, 2.2]) line(p, 1, T.LAVA_H, at([[a, -13], [a * 1.06, -14.6]]), 0.22, 0.05);
+    p.add(2, T.LAVA, at([[-1.1, -12.5], [-1, -14], [-0.5, -13.5], [-0.1, -15.8], [0.4, -14.2], [0.9, -14.6], [1.1, -12.5]])); p.add(3, T.LAVA_H, at([[-0.55, -12.5], [-0.3, -13.6], [0.1, -14.4], [0.35, -13.4], [0.6, -12.5]]));
+}
+/** Zahn Mordors als Körper: geböschter Schaft, Kranz mit gekrümmten Hörnern, darüber das Wachfeuer. */
+function toothBody(p, x) {
+  const cd = -2.4;
+  body(p, x, 3.4, (b) => {
+    const piece = p.stage.open, tone = ([u, v]) => { const d = u * -0.72 + v * 0.34; return d > 0.5 ? T.ROCK_D : d > 0.02 ? T.TOWER_M : T.TOWER_D; };
+    lathe(p, b, 0, [around(3.9, 0, cd), around(2.9, 7.4, cd), around(2.5, 14, cd)], tone, { ink: 0.3, foot: 2, each: ({ at, k, i }) => {
+      line(p, 3, T.INK, [at(0, k ? 0.05 : 0.95), at(1, k ? 0.05 : 0.95)], 0.16);
+      if (i % 2) for (const h of k ? [0.32, 0.7] : [0.4]) { const slit = (w, z0, z1) => [[-w, z0], [-w, z1], [w, z1], [w, z0]].map(([u, v]) => at(0.5 + u / 2.2, h + v / 7)); p.add(4, T.INK, slit(0.26, 0, 2)); p.add(5, k && i % 4 === 1 ? T.WINDOW : T.LAVA, slit(0.1, 0.2, 1.4)); }
+    } });
+    lathe(p, b, 6, [around(2.6, 13.8, cd), around(3.5, 15.2, cd), around(3.5, 16, cd)], tone, { ink: 0.24 });
+    shape(p, 8, T.TOWER_D, around(3.5, 0, cd).pts.map((q) => b.at(...q, 16)), 0.2);
+    const horns = Array.from({ length: 8 }, (_, i) => { const w = ((i + 0.5) / 8) * Math.PI * 2; return { w, h: i % 2 ? 4.8 : 3.1, y: b.at(Math.cos(w), Math.sin(w))[1] }; }).sort((u, v) => u.y - v.y);
+    const half = b.at(0, 0)[1];
+    const horn = ({ w, h }, l) => { const [c, s] = [Math.cos(w), Math.sin(w)], at = (r, side, z) => b.at(c * r - s * side, cd + s * r + c * side, z), m = tone([c, s]); shape(p, l, m, [at(3.4, -0.7, 15.9), at(3.7, -0.35, 16 + h * 0.6), at(3.2, 0, 16 + h), at(3.7, 0.35, 16 + h * 0.6), at(3.4, 0.7, 15.9)], 0.2); line(p, l + 2, T.STONE, [at(3.5, -0.5, 16), at(3.7, -0.2, 16 + h * 0.6), at(3.2, 0, 15.8 + h)], 0.18, 0.05); };
+    horns.filter((q) => q.y < half).forEach((q) => horn(q, 9));
+    upright(b, piece, cd, 16, () => {
+      p.add(12, T.LAVA, oval(0, 1, 3, 2.2, 14), FIRE[1]); p.add(12, T.LAVA, oval(0, -0.6, 2.4, 1.8, 12), FIRE[0]);
+      p.add(13, T.LAVA, [[-1.1, 0], [-1, -1.6], [-0.5, -1.1], [-0.1, -3.4], [0.4, -1.8], [0.9, -2.2], [1.1, 0]]); p.add(14, T.LAVA_H, [[-0.55, 0], [-0.3, -1.2], [0.1, -2], [0.35, -1], [0.6, 0]]);
+    });
+    horns.filter((q) => q.y >= half).forEach((q) => horn(q, 15));
+  }, { half: 3.8, up: 20 });
+}
+
 function blackGate(p) {
-  crag(p, -18, 2, 10, 20, "mordor"); crag(p, 18, 2, 10, 21, "mordor");
+  // Die Mauer endet im Fels: zwei Schultern, die in die Hänge der Kette auslaufen
+  p.card(-20, 2.2, () => schulter(p, [[-31, 3.4], [-28, 0.4], [-24.6, -2.2], [-21.8, -6.6], [-18.6, -8.4], [-15.6, -12.6], [-12.4, -11.4], [-10, -6], [-10, 3.4]], -18), { slim: 0.55 });
+  p.card(20, 2.2, () => schulter(p, [[10, 3.4], [10, -6], [12.8, -12], [15.4, -11.2], [18, -13.2], [21, -8], [24.4, -5.4], [27.4, -1], [32, 3.4]], 16.6), { slim: 0.55 });
   soil(p, 0, 3, 20, 4, T.MORD_M);
   // Wall aus zwei Lagen: unten geböschter Fels, darüber Quader
-  p.group();
+  p.more(() => gableHouse(p, 0, 2.2, 24.6, 9.8, { l: T.TOWER_M, d: T.TOWER_D }, { l: T.ROCK_D, d: T.TOWER_D }, { rh: 0, cren: true, dep: 5, win: 0, door: false, courses: true })); // der Wall hat Tiefe und eine Rückseite
+  p.more(() => body(p, 0, 2.2, (b) => { // Torflügel nach Mordor hin
+    const at = (pts, d) => pts.map(([u, v]) => [u, d, v]), N = [0, -1, 0], ash = { l: T.ASH, d: T.ASH };
+    facet(p, b, 0, at([[-7, 0], [-7, 8.4], [-5.4, 9.6], [5.4, 9.6], [7, 8.4], [7, 0]], -5.1), N, { l: T.ROCK_D, d: T.ROCK_D }, 0.3);
+    for (const s of [-1, 1]) { facet(p, b, 2, at([[s * 0.15, 0], [s * 0.15, 8.8], [s * 4.8, 8.8], [s * 6, 7.8], [s * 6, 0]], -5.2), N, ash, 0.2); for (const z of [2, 4.4, 6.8]) facet(p, b, 4, at([[s * 0.4, z], [s * 0.4, z + 0.6], [s * 5.8, z + 0.6], [s * 5.8, z]], -5.3), N, { l: T.TOWER_M, d: T.TOWER_M }, 0.14); }
+  }, { near: 0.6, half: 7, up: 10 }));
+  p.panel(0, 2.4, () => { p.group();
   shape(p, 0, T.TOWER_M, [[-13, 2.4], [-12, -7.6], [12, -7.6], [13, 2.4]], 0.32); p.add(2, T.MORD_D, [[-13, 2.4], [-12.6, -1.4], [-8, -0.6], [8, -0.6], [12.6, -1.4], [13, 2.4]]);
   for (let i = 0; i < 26; i++) { const x = -11.6 + p.rng() * 23, y = -7 + p.rng() * 6; line(p, 3, T.HATCH, [[x, y], [x + 0.7 + p.rng(), y]], 0.12); }
   for (let i = 0; i < 15; i++) { const x = -11.4 + i * 1.62, h = 1.3 + p.rng() * 1.1; shape(p, 3, T.ROCK_D, [[x - 0.5, -7.4], [x - 0.42, -7.4 - h * 0.6], [x + (i % 2 ? 0.3 : -0.3), -7.6 - h], [x + 0.5, -7.4]], 0.18); line(p, 5, T.STONE, [[x - 0.4, -7.5], [x - 0.34, -7.4 - h * 0.6], [x + (i % 2 ? 0.22 : -0.26), -7.5 - h]], 0.17, 0.05); } // gekrümmte Zinnen
@@ -126,20 +182,11 @@ function blackGate(p) {
     p.add(26, T.EARTH, at([[4.2, -2.8], [4.7, -2.7], [4.6, -0.8], [4.3, 0.6]]), RUST); p.add(26, T.EARTH, at([[1.4, -5.8], [1.9, -5.8], [1.7, -3.6]]), RUST);
     shape(p, 27, T.TOWER_M, at([[0.12, -2.6], [2.6, -2.2], [2.6, -1.6], [0.12, -1.4]]), 0.14); // Riegelband
   }
-  p.add(30, T.INK, rect(-0.12, -6.9, 0.12, 2.4));
+  p.add(30, T.INK, rect(-0.12, -6.9, 0.12, 2.4)); });
   // Zähne Mordors: Die Türme waren einst Wachtürme Gondors, darauf sitzt der Umbau
   for (const s of [-1, 1]) {
     const x = s * 11.6, at = (pts) => pts.map(([a, b]) => [x + a, b]);
-    p.group();
-    shape(p, 0, T.TOWER_M, at([[-4.1, 3.4], [-3, -4], [-2.6, -11], [2.6, -11], [3, -4], [4.1, 3.4]]), 0.32); p.add(2, T.TOWER_D, at([[0.8, 3.4], [0.6, -11], [2.6, -11], [3, -4], [4.1, 3.4]])); p.add(3, T.ROCK_D, at([[-3.7, 3], [-2.75, -4], [-2.4, -10.6], [-0.9, -10.6], [-1, -4], [-1.6, 3]])); line(p, 4, T.STONE, at([[-3.75, 3], [-2.8, -4], [-2.45, -10.6]]), 0.26, 0.2);
-    for (const y of [-7.6, -3.6]) line(p, 4, T.INK, at([[-2.9, y], [2.9, y]]), 0.16);
-    for (const [a, y] of [[-0.7, -8.6], [-0.9, -4.8], [-1.1, -0.6], [1.6, -6.4], [1.9, -1.8]]) { p.add(4, T.INK, at(rect(a - 0.26, y - 1.2, a + 0.26, y + 0.8))); if (a < 0) p.add(5, y < -8 ? T.WINDOW : T.LAVA, at(rect(a - 0.1, y - 0.5, a + 0.1, y + 0.6))); }
-    shape(p, 6, T.TOWER_M, at([[-3.5, -10.6], [-3.7, -12.6], [3.7, -12.6], [3.5, -10.6]]), 0.24); p.add(8, T.TOWER_D, at([[0.8, -10.6], [0.8, -12.6], [3.7, -12.6], [3.5, -10.6]]));
-    for (const [a, h, b] of [[-3, 4.6, -1], [-1.1, 3, -0.3], [1, 3.2, 0.3], [2.9, 5, 1]]) { shape(p, 8, a > 0 ? T.TOWER_M : T.ROCK_D, at([[a - 0.7, -12.5], [a + 0.7, -12.5], [a + b * 0.7 + 0.2, -12.5 - h * 0.6], [a + b * 0.2, -12.5 - h]]), 0.22); line(p, 10, T.STONE, at([[a - 0.6, -12.6], [a - 0.2 + b * 0.2, -12.5 - h * 0.6], [a + b * 0.2, -12.3 - h]]), 0.2, 0.05); }
-    line(p, 10, T.STONE, at([[-3.6, -12.5], [3.6, -12.5]]), 0.24);
-    // Wachfeuer: Schein liegt auf Zinnen, Kranz und oberem Schaft
-    p.group(); p.add(0, T.LAVA, at(oval(0, -11.4, 3, 2.2, 14)), FIRE[1]); p.add(0, T.LAVA, at(oval(0, -13, 2.4, 1.8, 12)), FIRE[0]); for (const a of [-2.4, 2.2]) line(p, 1, T.LAVA_H, at([[a, -13], [a * 1.06, -14.6]]), 0.22, 0.05);
-    p.add(2, T.LAVA, at([[-1.1, -12.5], [-1, -14], [-0.5, -13.5], [-0.1, -15.8], [0.4, -14.2], [0.9, -14.6], [1.1, -12.5]])); p.add(3, T.LAVA_H, at([[-0.55, -12.5], [-0.3, -13.6], [0.1, -14.4], [0.35, -13.4], [0.6, -12.5]]));
+    either(p, () => toothArt(p, at), () => toothBody(p, x));
   }
   p.group(); for (const s of [-1, 1]) shape(p, 0, T.ROOF_RD, [[s * 9 - 0.8, -7], [s * 9 + 0.8, -7], [s * 9 + 0.7, -3], [s * 9 + 0.3, -3.8], [s * 9 - 0.1, -2.6], [s * 9 - 0.8, -3.6]], 0.14); // zerschlissene Tücher
   // Heerhaufen vor dem Tor, in der Mitte bleibt der Weg frei
@@ -150,6 +197,9 @@ function blackGate(p) {
 
 /** Rundturm der Númenórer, oben ausgebrochen. */
 function oldTower(p, x, y, w, h, m, crown) {
+  either(p, () => oldTowerArt(p, x, y, w, h, m, crown), () => { turret(p, x, y, w * 1.1, h, m, { roof: null, taper: 0.9, win: 3 }); p.stage.pieces.at(-1).crown?.(m, 0.8); });
+}
+function oldTowerArt(p, x, y, w, h, m, crown) {
   p.group();
   shape(p, 0, m.l, [[x - w * 0.58, y], [x - w / 2, y - h], ...crown.map(([a, b]) => [x + a * w, y - h - b]), [x + w / 2, y - h], [x + w * 0.58, y]], 0.24);
   p.add(2, m.d, [[x + w * 0.12, y], [x + w * 0.1, y - h], [x + w / 2, y - h], [x + w * 0.58, y]]);
@@ -171,7 +221,7 @@ function shipyard(p, x, y) {
 }
 function umbar(p) {
   p.group(); const rise = fx({ foot: { y: 2.6, len: 5 }, a: 0.85 });
-  p.add(0, T.SAND_D, chaikin([[-20, 2.6], [-14, -2.4], [-7, -6], [2, -8], [10, -7], [16, -3], [21, 2.6]], 2), rise);
+  p.flat(() => p.add(0, T.SAND_D, chaikin([[-20, 2.6], [-14, -2.4], [-7, -6], [2, -8], [10, -7], [16, -3], [21, 2.6]], 2), rise));
   // Zitadelle der Númenórer: schwarzer Stein mit hellen Lagen, der große Turm seit alters gebrochen
   oldTower(p, -7.6, -5, 3.2, 8.4, HELL, [[-0.3, 1], [-0.12, -0.4], [0.1, 0.5], [0.3, -0.7]]);
   block(p, 6.6, -6, 8, 6.4, SCHWARZ, { batter: 0.05, d: 5, door: false, beams: false });
@@ -185,10 +235,10 @@ function umbar(p) {
   mud.forEach(([x, y, w, h], i) => block(p, x, y, w, h, i % 5 === 2 ? KALK : LEHM, { door: false, ink: 0.16, beams: i % 2 === 0, win: [[-0.24, 0.35], [0.18, 0.4]] }));
   awning(p, -3.4, 0.2, 3.4, 1.9, T.ROOF_R); awning(p, 9.6, 0.4, 3.6, 1.8, T.ROOF_RD, T.TOWER_M);
   // Hafenmauer: unten schwarz und fugenlos, oben heller Stein, geflickt mit Lehm
-  p.group();
+  either(p, () => { p.group();
   shape(p, 0, T.TOWER_M, [[-8.6, 3], [-8.4, -0.8], [19.4, -0.8], [19.8, 3]], 0.26); p.add(2, T.STONE_L, [[-8.5, 0.4], [-8.4, -0.8], [19.4, -0.8], [19.5, 0.4]]); p.add(3, T.SAND, [[7, 0.4], [7.2, -0.8], [10.4, -0.8], [10, 0.1], [9.2, 0.4]]); p.add(3, T.TOWER_D, [[-8.6, 3], [-8.55, 2.2], [19.7, 2.2], [19.8, 3]]);
   for (let i = 0; i < 17; i++) if (i !== 5 && i !== 12) shape(p, 3, i > 9 && i < 12 ? T.SAND : T.STONE_L, rect(-8.2 + i * 1.66, -1.7, -7.3 + i * 1.66, -0.75), 0.14);
-  for (const x of [-4.4, 5.4, 10.2, 15]) { shape(p, 5, T.TOWER_M, [[x - 0.9, 3.2], [x - 0.6, -0.2], [x + 0.6, -0.2], [x + 0.9, 3.2]], 0.18); p.add(7, T.TOWER_D, [[x + 0.1, 3.2], [x + 0.1, -0.2], [x + 0.6, -0.2], [x + 0.9, 3.2]]); } // Strebepfeiler
+  for (const x of [-4.4, 5.4, 10.2, 15]) { shape(p, 5, T.TOWER_M, [[x - 0.9, 3.2], [x - 0.6, -0.2], [x + 0.6, -0.2], [x + 0.9, 3.2]], 0.18); p.add(7, T.TOWER_D, [[x + 0.1, 3.2], [x + 0.1, -0.2], [x + 0.6, -0.2], [x + 0.9, 3.2]]); } }, () => wallRun(p, [[-9, -5.4], [-8.6, 3], [19.6, 3], [19.4, -3.6]], 3.9, { l: T.TOWER_M, d: T.TOWER_D }, { size: 1 })); // Strebepfeiler
   for (const [x, h] of [[-9, 5.4], [19.4, 6]]) oldTower(p, x, 3.6, 3.4, h, SCHWARZ, [[-0.5, 0.8], [-0.22, 0.8], [-0.22, 0.1], [0.14, 0.1], [0.14, 0.8], [0.5, 0.8]]);
   for (const x of [-1.6, 2.6]) oldTower(p, x, 3.6, 2, 5.2, SCHWARZ, [[-0.5, 0.7], [0.1, 0.7], [0.2, 0], [0.5, 0.2]]);
   p.group(); opening(p, 0, 0.5, 3.4, 2.4, 3.6, T.TOWER_D, false, T.STONE_L); for (const x of [-0.2, 0.5, 1.2]) line(p, 2, T.ROCK_D, [[x, 3.3], [x, 0.7]], 0.14); // Wassertor mit Fallgitter

@@ -126,8 +126,10 @@ defaults automatically.
 ## High-res map in the browser (version 3)
 
 The high-res map is a separate vector map for the browser (MapLibre GL JS, bundled). It has three styles, zooms up to
-10×, shows armies, battles and beacons, and has a film mode in which the camera follows the scenes. It runs with the
-Python standard library alone, no packages needed.
+24×, shows armies, battles and beacons, and has a film mode in which the camera follows the scenes. Mountains, places,
+forests, armies and travellers are 3D bodies drawn by our own code. Hold the right mouse button and drag to turn and tilt
+the map (two fingers on a tablet), press `N` for the view from above. It runs with the Python standard library alone, no
+packages needed.
 
 ```bash
 python3 web/server.py          # opens http://127.0.0.1:8765/
@@ -135,7 +137,8 @@ python3 web/server.py --lan    # also for phones and tablets in the same network
 ```
 
 It needs the map data in `.mapcache/web_base/` and `.mapcache/web_vectors/`. They are not part of this repository, see
-the next section. With `--lan` the server makes its own certificate, so the browser shows a warning the first time.
+the next section. With `--lan` the server makes its own certificate, so the browser shows a warning the first time. If the map looks flat, the data is older than the code: the 3D terrain is
+`.mapcache/web_vectors/gebirge.bin`.
 
 ## Custom detailed map (optional, private CK3 data)
 
@@ -189,8 +192,10 @@ Several AI models can work on the web map in parallel. Each package is a task ac
 - `python tools/pakete.py start <package|alle>` creates a separate folder and branch per package next to this repo.
 - `python tools/pakete.py pruefen <package>` checks that only the package's own files changed.
 - `/bereich.html?area=<area or package>` on the web map server shows all its drawings and checks their data.
+- `/js/ansichten.html` shows places seen from north, east, south and west side by side. Options: `?name=Edoras,Bree`, `?was=funde&quer=3&zelle=100&ab=0&n=45` for small finds.
 - `/modelle.html` shows which AI model built what: packages, areas, steps, logs and shared versions. `python tools/modelle.py` prints the same.
 - If scattered details are missing after an update, run `python tools/web_export/export_ground.py` once.
+- If the mountains look like single drawn peaks instead of ranges with ridges and valleys, run `python tools/web_export/export_gebirge.py` once (about a minute).
 
 ### Fixed places, roads and routes
 

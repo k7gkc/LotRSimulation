@@ -13,8 +13,8 @@ const BLEND = 0.24; // so nah beieinander mischen sich zwei Gegenden
 const MAX_ROWS = 252; // die Zeile steht in einem Byte
 /** Anteil der Regionsfarbe je Stil. */
 const STRENGTH = { papier: 0.4, farbe: 0.6, nacht: 0.36 };
-const PART = { rock: 1, leaf: 0.85, pine: 0.6, grass: 1, sand: 0.45, snow: 0.14, mord: 0.25 };
-const SHADE = [[0.93, -5], [1, 0], [1.06, 4], [0.98, 9]]; // Helligkeit, Wärme
+const PART = { rock: 1, leaf: 0.85, pine: 0.6, grass: 1, sand: 0.45, snow: 0.14, mord: 0.25, wall: 0.3, roof: 0.24 };
+const SHADE = [[0.93, -5], [1, 0], [1.03, 2], [0.98, 6]]; // Helligkeit, Wärme
 
 const KIND = {};
 const put = (kind, source, names) => { for (const n of names) KIND[TONE[n]] = [kind, source]; };
@@ -25,6 +25,9 @@ put("pine", "leaf", ["PINE_D", "PINE_M", "PINE_L", "MIRK_D", "MIRK_M"]);
 put("grass", "grass", ["HILL_D", "HILL_M", "HILL_L", "GRASS", "GRASS_L", "MOSS"]);
 put("sand", "grass", ["SAND", "SAND_D"]);
 put("mord", "rock", ["MORD_D", "MORD_M", "ASH"]);
+// Bauwerke nehmen einen Hauch der Gegend an, sonst leuchten sie überall gleich grell
+put("wall", "grass", ["WHITE", "WHITE_D", "STONE", "STONE_L", "BARK_L", "BARK", "THATCH", "THATCH_D", "EARTH"]);
+put("roof", "grass", ["ROOF_R", "ROOF_RD", "ROOF_B", "ROOF_BD"]);
 
 let regions = [];
 let placed = []; // Gegenden mit Umriss, ohne Mischungen
@@ -65,6 +68,14 @@ export const rowCount = () => rows.length;
 /** Gegend einer Farbzeile, ohne Abstufung. */
 export const regionOf = (row) => rows[row]?.[0] ?? 0;
 
+/** Wächst hier kein Gras? "dark" heißt Asche und Schlacke, "dry" Sand, sonst null. */
+export function isBarren(row) {
+  const g = regions[regionOf(row)]?.grass;
+  if (!g) return null;
+  if (lum(g) < 100 && g[1] <= g[0] + 4) return "dark";
+  return g[0] - g[1] > 19 ? "dry" : null;
+}
+
 /** Farbzeile eines Objekts: Gegend und Abstufung, fest an den Ort gebunden. */
 export function rowAt(x, y) {
   const h = hashXY(x, y, 0x3f1d);
@@ -77,8 +88,23 @@ export function rowAt(x, y) {
   return a * SHADE.length + ((h >>> 16) % SHADE.length);
 }
 
+/** Name der Gegend, mit denselben unregelmäßigen Grenzen wie die Farben, oder null. */
+export const nameAt = (x, y) => nearest(placed, ...wander(x, y), REACH)[0]?.[1].name ?? null;
+
+/** Farbzeile ohne Abstufung und ohne Zungen, für weiche Übergänge im Gelände der Gebirge. */
+export function rowNear(x, y) {
+  const first = nearest(placed, x, y, REACH)[0];
+  return (first ? regions.indexOf(first[1]) : 0) * SHADE.length + 1;
+}
+
 /** Farbtafel { Ton: CSS } einer Zeile. */
+const pads = new Map(); // fertige Tafeln: Sie werden in jedem Bild für jeden Körper gebraucht. Nur lesen, nicht ändern
 export function paletteRow(style, row) {
+  const key = `${style} ${row} ${regions.length}`;
+  if (!pads.has(key)) pads.set(key, mixRow(style, row));
+  return pads.get(key);
+}
+function mixRow(style, row) {
   const base = PALETTES[style] || PALETTES.papier;
   const region = regions[regionOf(row)];
   const strong = (pal) => Object.fromEntries(Object.entries(pal).map(([t, css]) => [t, graded(css, style)]));

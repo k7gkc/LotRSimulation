@@ -1,6 +1,7 @@
 /** Entdeckungen und Streu-Elemente, Bereich Eriador. Felder und Regeln: ../README.md. */
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
+import { foliage } from "../../hires_fine.js";
 import { MAT, ROOF, TAU, domeRing, fence, house, line, oval, rect, rubble, shape, tufts } from "../../hires_kit.js";
 
 /** Unregelmäßiger organischer Moosfleck (vermeidet gleichmäßige Sechsecke/Ovale). */
@@ -189,16 +190,10 @@ function partyTree(p) {
   // Tief unregelmäßige, zerteilte Laubkrone mit Luftlücken (keine Bilderbuch-Kugel!)
   p.group();
   const sprays = [
-    [-7.6, -9.6, 3.1, 1.8, T.PINE_D, 0], [-4.4, -8.8, 2.5, 1.6, T.LEAF_D, 1],
-    [-4.8, -12.6, 3.3, 2.0, T.PINE_D, 0], [-2.6, -13.6, 2.9, 1.9, T.LEAF_D, 2],
-    [0.2, -11.4, 2.4, 1.6, T.LEAF_D, 1], [3.2, -13.2, 3.0, 1.8, T.PINE_D, 0],
-    [6.6, -10.4, 3.2, 1.9, T.PINE_D, 0], [4.1, -9.2, 2.4, 1.5, T.LEAF_D, 1],
-    [-6.2, -10.6, 2.3, 1.4, T.LEAF_M, 3], [-3.2, -13.2, 2.2, 1.3, T.LEAF_L, 4],
-    [2.6, -12.4, 2.3, 1.3, T.LEAF_M, 3], [5.8, -10.9, 2.1, 1.2, T.LEAF_M, 3],
+    [-7.6, -9.6, 3.1, 1.8], [-4.4, -8.8, 2.5, 1.6], [-4.8, -12.6, 3.3, 2.0], [-2.6, -13.6, 2.9, 1.9], [0.2, -11.4, 2.4, 1.6], [3.2, -13.2, 3.0, 1.8],
+    [6.6, -10.4, 3.2, 1.9], [4.1, -9.2, 2.4, 1.5],
   ];
-  for (const [cx, cy, rx, ry, tone, lvl] of sprays) {
-    shape(p, lvl, tone, chaikin(blob(cx, cy, rx, ry, 7, p.rng, 0.28), 1), 0.13);
-  }
+  foliage(p, 0, sprays.map(([cx, cy, rx, ry]) => [cx, cy, rx * 1.06, ry * 1.1]), [T.LEAF_D, T.PINE_D, T.LEAF_M], p.rng);
   // Zurückhaltende Leinen-Wimpelschnur (nur kurz links/rechts gespannt)
   p.group();
   const tones = [T.WHITE_D, T.STONE_L, T.GOLD_D];
@@ -1201,24 +1196,24 @@ function himlingIsland(p) {
 
 /** Hafenruine Lond Daer: verwitterte númenorische Kaimauer, schiefe Slipanlage & eigene Möwen. */
 function londDaerRuin(p) {
-  tufts(p, 0, 1.0, 10.6, 2.0, T.LEAF_Y);
+  tufts(p, 5, 1.0, 7, 2.0, T.LEAF_Y);
   for (let i = 0; i < 6; i++) {
-    const wx = -9.5 + i * 3.9, wy = 2.0 + (p.rng() - 0.5) * 0.6;
+    const wx = -11.4 + i * 1.1, wy = 0.6 + (i % 3) * 0.8 + (p.rng() - 0.5) * 0.6;
     line(p, 0, i % 2 ? T.FOAM : T.WATER_L, [[wx - 1.4, wy], [wx, wy - 0.2], [wx + 1.3, wy + 0.08]], 0.18, 0.05);
   }
   p.group();
-  shape(p, 0, T.STONE_L, [[-11.0, 1.2], [-10.8, -4.8], [-5.2, -5.2], [-3.8, -2.2], [-4.6, 1.2]], 0.18);
-  p.add(2, T.ROCK_D, [[-6.8, -5.0], [-5.2, -5.2], [-3.8, -2.2], [-4.6, 1.2], [-6.6, 1.2]]);
-  line(p, 3, T.HATCH, [[-9.6, -3.2], [-6.8, -2.8]], 0.12);
-  shape(p, 0, T.WHITE_D, [[-10.4, -4.8], [-10.0, -9.8], [-7.8, -10.8], [-6.8, -8.4], [-6.6, -4.9]], 0.18);
-  p.add(2, T.ROCK_D, [[-8.2, -10.4], [-6.8, -8.4], [-6.6, -4.9], [-8.0, -4.9]]);
+  shape(p, 0, T.STONE_L, [[3.4, 1.2], [3.6, -4.8], [9.2, -5.2], [10.6, -2.2], [9.8, 1.2]], 0.18);
+  p.add(2, T.ROCK_D, [[7.6, -5.0], [9.2, -5.2], [10.6, -2.2], [9.8, 1.2], [7.8, 1.2]]);
+  line(p, 3, T.HATCH, [[4.8, -3.2], [7.4, -2.8]], 0.12);
+  shape(p, 0, T.WHITE_D, [[4, -4.8], [4.4, -9.8], [6.6, -10.8], [7.6, -8.4], [7.8, -4.9]], 0.18);
+  p.add(2, T.ROCK_D, [[6.2, -10.4], [7.6, -8.4], [7.8, -4.9], [6.4, -4.9]]);
   p.group();
-  for (const x of [-1.2, 2.2, 5.6, 8.8]) shape(p, 0, T.BARK_D, rect(x - 0.26, -2.6 + (x + 1.2) * 0.16, x + 0.26, 1.5), 0.12);
-  shape(p, 1, T.BARK_L, [[-2.0, -2.6], [9.6, -0.4], [9.4, 0.7], [-2.2, -1.5]], 0.16);
-  for (let i = 0; i < 6; i++) line(p, 2, T.HATCH, [[-1.2 + i * 1.8, -2.3 + i * 0.34], [-1.2 + i * 1.8, -1.3 + i * 0.34]], 0.1);
-  rubble(p, -2.6, 1.2, 2.6, 5, MAT.stone);
-  shape(p, 2, T.STONE, rect(-6.0, -6.6, -5.2, -4.8), 0.12);
-  for (const [bx, by] of [[2.8, -7.8], [6.6, -6.2]]) eriadorBird(p, bx, by, 2.6, T.WHITE_D, T.INK);
+  for (const x of [1.2, -2.2, -5.6, -8.8]) shape(p, 0, T.BARK_D, rect(x - 0.26, -2.6 + (1.2 - x) * 0.16, x + 0.26, 1.5), 0.12);
+  shape(p, 1, T.BARK_L, [[3.8, -2.8], [-9.6, -0.4], [-9.4, 0.7], [3.8, -1.7]], 0.16);
+  for (let i = 0; i < 6; i++) line(p, 2, T.HATCH, [[1.2 - i * 1.8, -2.3 + i * 0.34], [1.2 - i * 1.8, -1.3 + i * 0.34]], 0.1);
+  rubble(p, 2.4, 1.2, 2.2, 5, MAT.stone);
+  shape(p, 2, T.STONE, rect(8.4, -6.6, 9.2, -4.8), 0.12);
+  for (const [bx, by] of [[-3.4, -7.8], [-6.8, -6.2]]) eriadorBird(p, bx, by, 2.6, T.WHITE_D, T.INK);
 }
 
 /** Elben-Pilger (korrigiert): natürliche Gruppe in gedecktem Grau & Salbeigrün (keine Buntstifte in Reihe). */
@@ -1879,7 +1874,7 @@ export const DETAILS = [
     canon: "buch", source: "Nachrichten aus Mittelerde / Das Silmarillion (belegt: Insel Himling mit Festungsrest)", draw: himlingIsland,
   },
   {
-    id: "eriador-lond-daer", x: 3055, y: 1552, stage: 1, scale: 0.88, up: 12, down: 3, half: 12, clear: true,
+    id: "eriador-lond-daer", x: 3050, y: 1552, stage: 1, scale: 0.88, up: 12, down: 3, half: 12, clear: true,
     name_de: "Hafenruine Lond Daer", name_en: "Ruins of Lond Daer",
     text_de: "An der Mündung des Gwathló zeugen eingestürzte Quader und eine morsche Slipanlage von den großen númenorischen Holzschiffen, für die einst die Wälder von Minhiriath fielen.",
     text_en: "At the mouth of the Gwathló, tumbled blocks and a rotting slipway recall the great Númenórean ships for which the woods of Minhiriath were felled.",

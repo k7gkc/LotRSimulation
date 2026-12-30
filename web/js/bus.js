@@ -86,4 +86,4 @@ class EventBus {
 }
 
 export const bus = new EventBus();
-window.LotRApp = { bus, state: appState, EV };
+if (typeof window !== "undefined") window.LotRApp = { bus, state: appState, EV };

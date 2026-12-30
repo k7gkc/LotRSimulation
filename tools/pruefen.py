@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gesamter Prüfstand für die Mittelerde-Simulation (A.1 bis A.6).
+Gesamter Prüfstand für die Mittelerde-Simulation (A.1 bis A.7).
 
 Startet nacheinander:
   - A.1 Rauchtest (eigene, wikimedia, wikimedia ohne PIL/numpy)
@@ -9,6 +9,7 @@ Startet nacheinander:
   - A.4 Review-Regressionstests (F1, F3, F4, F8)
   - A.5 Datenprüfung (Orte, Wegpunkte, DE/EN, Kalender, Zeitfenster)
   - A.6 Web-Karte: Orte, Wege, Furten und Routen stehen fest
+  - A.7 Web-Karte: Filmuhr läuft richtig, Gruppen sind während ihrer Szene am Schauplatz
 
 Aufruf:
   python tools/pruefen.py
@@ -45,7 +46,7 @@ def _run_step(label, script_name, extra_args=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Startet den gesamten Prüfstand (A.1 bis A.6).")
+    parser = argparse.ArgumentParser(description="Startet den gesamten Prüfstand (A.1 bis A.7).")
     parser.add_argument("--bilder-out", default=None, help="Ausgabeordner für A.2 Prüfbilder.")
     parser.add_argument("--skip-bilder", action="store_true", help="A.2 Bilder überspringen.")
     parser.add_argument("--no-record", action="store_true", help="A.3 nicht in Verlaufsdatei schreiben.")
@@ -63,6 +64,7 @@ def main():
         ("A.4 Befunde", "befunde.py", []),
         ("A.5 Datenprüfung", "daten.py", []),
         ("A.6 Karte", "karte_fest.py", []),
+        ("A.7 Film", "film_szenen.py", []),
     ])
 
     t_all = time.perf_counter()

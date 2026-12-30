@@ -13,6 +13,7 @@
  * Exklusiver Dateibesitz: web/js/map_engine.js & web/js/map_styles.js
  */
 
+import { PHONE } from "./device.js";
 import { initMapCursor } from "./map_cursor.js";
 import { bus, appState, EV } from "./bus.js";
 import {
@@ -28,6 +29,7 @@ import {
 } from "./proj.js";
 import {
   applyMoriaZoom,
+  moriaOpen,
   buildMapStyle,
   SEA_ART,
   buildWarColorExpression,
@@ -47,6 +49,7 @@ import { initHiresLayer } from "./hires_layer.js";
 import { ARMY_UNITS, hitArmy } from "./armies.js";
 import { STAGE_ZOOM } from "./hires_details.js";
 import { TABLE_BOUNDS, SHEET, boundsOf } from "./map_table.js";
+import { initViewCompass } from "./view_compass.js";
 
 const BATTLE_ACTIVE_BEFORE_DAYS = 1.5;
 const BATTLE_ACTIVE_AFTER_DAYS = 2.0;
@@ -80,6 +83,36 @@ function isCoarsePointer() {
 function getContainerWidth() {
   const el = document.getElementById("map-container");
   return Math.max(240, el?.clientWidth || window.innerWidth || 1126);
+}
+
+const MAX_PITCH = 55; // flacher sähe man über den Rand der gezeichneten Karte
+let MAX_RATIO = PHONE ? 2 : 4;
+const MAX_PIXELS = 5.5e6; // mehr Bildpunkte schafft die Zeichnung nicht flüssig, etwa ein 5K-Bildschirm
+/** Bildpunkte je CSS-Pixel. Sehr große Fenster rechnen etwas gröber, übliche in voller Schärfe. */
+function pixelRatio() {
+  const el = document.getElementById("map-container"), area = (el?.clientWidth || 1) * (el?.clientHeight || 1);
+  return Math.min(MAX_RATIO, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(MAX_PIXELS / area)));
+}
+
+/** Kommt das Handy nicht nach, zeichnet es die Karte etwas gröber statt ruckelig: höchstens zwei Stufen, erst wenn zweimal 45 Bilder hintereinander zu langsam waren. */
+const SLOW_MS = 23, LEAST_RATIO = 1.4;
+function easeLoad(map) {
+  if (!PHONE) return;
+  let last = 0, slow = 0, gaps = [];
+  map.on("render", () => {
+    const now = performance.now(), gap = now - last;
+    last = now;
+    if (gap > 150) { gaps = []; slow = 0; return; } // stand dazwischen still oder lädt
+    if (gaps.push(gap) < 45) return;
+    const mid = gaps.sort((a, b) => a - b)[22];
+    gaps = [];
+    slow = mid < SLOW_MS ? 0 : slow + 1;
+    if (slow < 2 || MAX_RATIO < LEAST_RATIO + 0.05) return;
+    slow = 0;
+    MAX_RATIO = Math.max(LEAST_RATIO, MAX_RATIO * 0.84);
+    // Der Wechsel leert die Leinwand. Sofort neu zeichnen, sonst fehlt das Land, sobald die Kamera danach stillsteht
+    requestAnimationFrame(() => { map.setPixelRatio(pixelRatio()); map.redraw(); });
+  });
 }
 
 function setLayerVisibility(layerId, visible) {
@@ -308,6 +341,7 @@ function applyDynamicState(force = false) {
   applyBaradDurVisibility(appState.day, force);
   applyBeaconsVisibility(appState.minute, appState.day, force);
   applyBattleTimeStates(appState.day, force);
+  applyMoriaDay(appState.day, force);
   applySeaVignetteFilter(mapInstance.getZoom(), force);
 }
 
@@ -448,6 +482,15 @@ function activeQueryableLayers() {
   });
 }
 
+/** Bei 1x liegen Nachbarorte unter demselben Klick: Es gilt der nächste, ein großer Ort zählt etwas mehr als ein Dorf daneben. */
+function nearestPlace(found, point) {
+  const far = (f) => {
+    const [a, , c] = f.geometry.coordinates[0], p = mapInstance.project([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]);
+    return Math.hypot(p.x - point.x, p.y - point.y) + 5 * (Number(f.properties.tier) || 1);
+  };
+  return found.reduce((best, f) => (far(f) < far(best) ? f : best));
+}
+
 function pickHitFeature(point, useTouchBox = false) {
   if (!mapInstance) return null;
   const battle = hitArmy(point, useTouchBox ? 8 : 1); // Heere liegen auf der Leinwand über der Karte
@@ -470,8 +513,9 @@ function pickHitFeature(point, useTouchBox = false) {
   if (discovery) return discovery;
 
   for (const lid of INTERACTIVE_HIT_LAYERS) {
-    const match = features.find((f) => f.layer?.id === lid && !f.properties.detail);
-    if (match) return match;
+    const found = features.filter((f) => f.layer?.id === lid && !f.properties.detail);
+    if (found.length > 1 && lid === "hires-landmarks") return nearestPlace(found, point);
+    if (found.length) return found[0];
   }
   return null;
 }
@@ -651,6 +695,8 @@ function handleCameraCmd(cmd) {
     const targetZ = clampZoom(karteZoomToMapZoom(1.0, viewW));
     mapInstance.flyTo({
       center: dataToLngLat(JOURNEY_CX, JOURNEY_CY),
+      bearing: 0,
+      pitch: 0,
       zoom: targetZ,
       duration: cmd.duration ?? 720,
       essential: true,
@@ -694,6 +740,15 @@ function handleCameraCmd(cmd) {
   }
 }
 
+let moriaWasOpen = null;
+/** Die Hallen von Moria öffnen sich nur, solange die Gefährten darin sind. */
+function applyMoriaDay(day, force = false) {
+  const open = moriaOpen(Number(day ?? 0));
+  if (!mapInstance || (open === moriaWasOpen && !force)) return;
+  moriaWasOpen = open;
+  applyMoriaZoom(mapInstance, day);
+}
+
 function handleTimeChange(detail) {
   const minute = Number(detail?.minute ?? appState.minute ?? 0);
   const day = Number(detail?.day ?? appState.day ?? 0);
@@ -709,6 +764,7 @@ function handleTimeChange(detail) {
   applyBaradDurVisibility(day, false);
   applyBeaconsVisibility(minute, day, false);
   applyBattleTimeStates(day, false);
+  applyMoriaDay(day);
 }
 
 function onStyleLoaded() {
@@ -807,7 +863,8 @@ export function initMapEngine() {
   const startZoom = Math.max(3.0, karteZoomToMapZoom(1.0, viewW));
 
   initMapCursor();
-  window.maplibregl.setWorkerCount?.(3); // Küsten, Grenzen und Symbole nebeneinander statt nacheinander zerlegen
+  window.maplibregl.setWorkerCount?.(PHONE ? 1 : 3); // Küsten, Grenzen und Symbole nebeneinander statt nacheinander zerlegen
+  window.maplibregl.importScriptInWorkers?.(new URL("./blob_protocol.js", import.meta.url).href)?.catch?.((err) => console.warn("[LotRMap] blob_protocol.js nicht geladen, Drehen ruckelt:", err.message));
   const map = new window.maplibregl.Map({
     container: "map-container",
     style: buildMapStyle(initialStyleName, worldRef),
@@ -816,11 +873,14 @@ export function initMapEngine() {
     minZoom: 2.0, // weit draußen hält der Tischrand (maxBounds) die Kamera auf
     maxZoom: karteZoomToMapZoom(MAX_KARTE_ZOOM, viewW), // näher dran fehlt noch eigenes Detail
     maxBounds: TABLE_BOUNDS,
-    dragRotate: false,
-    pitchWithRotate: false,
-    touchPitch: false,
+    dragRotate: true, // rechte Maustaste, siehe view_compass.js
+    maxPitch: MAX_PITCH,
+    pitchWithRotate: true, // rauf und runter gezogen: neigen
+    touchPitch: true,
     attributionControl: false,
+    pixelRatio: pixelRatio(),
     fadeDuration: 180,
+    ...(PHONE ? { maxTileCacheSize: 6 } : {}),
     doubleClickZoom: true,
     cooperativeGestures: false,
     antialias: true, // Kantenglättung für die Vektor-Kunst (hires-gl zeichnet ohne eigene Umrisslinie)
@@ -828,10 +888,12 @@ export function initMapEngine() {
 
   // Natives iPad Zwei-Finger-Pinch-to-Zoom & Ein-Finger-Pan ohne Kartenrotation
   map.touchZoomRotate.enable();
-  map.touchZoomRotate.disableRotation();
+  map.touchZoomRotate.enableRotation(); // zwei Finger drehen, zwei Finger gemeinsam nach oben neigen
+  map.transform.fov = 0.6; // kein Fluchtpunkt: Alle eigenen Ebenen rechnen ohne, siehe view_dir.js
 
   mapInstance = map;
   appState.hiresStats = initHiresLayer(map);
+  initViewCompass(map);
 
   map.on("move", emitCameraMove);
   map.on("zoom", () => {
@@ -839,8 +901,12 @@ export function initMapEngine() {
     emitCameraMove();
   });
   map.on("resize", () => {
-    map.setMaxZoom(karteZoomToMapZoom(MAX_KARTE_ZOOM, getContainerWidth())); // 10× hängt an der Kartenbreite
-    applyMoriaZoom(map);
+    const width = getContainerWidth(), max = karteZoomToMapZoom(MAX_KARTE_ZOOM, width); // die Obergrenze hängt an der Kartenbreite
+    const atMax = map.getMaxZoom() - map.getZoom() < 0.01;
+    map.setMaxZoom(max);
+    if (atMax && !map.isMoving()) map.jumpTo({ zoom: max }); // sonst fielen beim Breiterwerden die feinsten Motive weg
+    applyMoriaZoom(map, appState.day);
+    if (Math.abs(map.getPixelRatio() - pixelRatio()) > 0.01) map.setPixelRatio(pixelRatio()); // löst selbst noch einmal "resize" aus
     emitCameraMove();
   });
   // Ändert sich das Fenster während des Ladens, verpasst MapLibre das. Die Leinwand hätte dann die alte Größe.
@@ -848,6 +914,9 @@ export function initMapEngine() {
     const c = map.getCanvas();
     if (Math.abs(c.clientWidth - container.clientWidth) > 1 || Math.abs(c.clientHeight - container.clientHeight) > 1) map.resize();
   };
+  // iPhone und iPad entziehen einer Karte im Hintergrund manchmal die Grafik. Die eigenen Schichten kämen nicht zurück, also neu laden.
+  easeLoad(map);
+  map.on("webglcontextrestored", () => { window.dispatchEvent(new Event("lotr:reload")); window.location.reload(); }); // keep_place.js merkt sich vorher die Stelle
   map.on("load", matchSize);
   map.on("idle", matchSize);
   window.addEventListener("resize", matchSize);
@@ -861,7 +930,8 @@ export function initMapEngine() {
 
   map.on("style.load", onStyleLoaded);
 
-  map.on("load", () => {
+  const ready = () => {
+    if (initialLoadDone) return;
     initialLoadDone = true;
     if (worldRef) {
       const phaseIdx = appState.warPhaseIndex >= 0
@@ -880,6 +950,17 @@ export function initMapEngine() {
     appState.map = map;
     bus.emit(EV.MAP_READY, { map });
     emitCameraMove();
+  };
+  map.on("load", ready);
+  // Ersetzt hires_layer.js eine Quelle, während sie noch lädt, zählt MapLibre die abgebrochene Anfrage weiter mit, und
+  // "load" kommt nie: Namen, Wege und Kamerafahrt blieben aus. Dann genügt, dass alle Kacheln da sind.
+  map.once("style.load", () => {
+    const from = performance.now(), look = setInterval(() => {
+      const waited = performance.now() - from;
+      if (!initialLoadDone && (waited < 2500 || (waited < 7000 && !map.areTilesLoaded()))) return;
+      clearInterval(look);
+      ready();
+    }, 250);
   });
 
   wireBusListeners();

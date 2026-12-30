@@ -155,3 +155,12 @@ export function blossoms(p, x, y, rx, ry, n, tone = T.WHITE) {
   }
 }
 
+
+/** Verkleinerter Stift: zeichnet eine Figur mit eigener Grundlinie an die Stelle (x, y) im Maßstab k, s = -1 spiegelt. */
+export function sub(p, x, y, k = 1, s = 1) {
+  return {
+    rng: p.rng,
+    group() { p.group(); return this; },
+    add(l, tone, ring, f = null) { if (ring) p.add(l, tone, ring.map(([a, b]) => [x + a * k * s, y + b * k]), f); },
+  };
+}

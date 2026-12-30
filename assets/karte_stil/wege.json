@@ -1,11 +1,13 @@
 {
  "_beschreibung": "Feste Lage der Wege, Routen und Orte der Web-Karte in Daten-Pixeln (8192 x 5632). Einzige Quelle: tools/web_export/wege.py baut daraus roads.geojson, die Brücken und die Routen, tests/karte_fest.py prüft das Ergebnis. Nach jeder Änderung beides ausführen. Die Pygame-Karte nutzt weiter roads.json.",
  "tore_hinweis": "Punkt vor dem Tor, der Treppe oder der Brücke, wie sie gezeichnet sind. Jeder Weg zu einem dieser Orte läuft hier durch, tests/karte_fest.py prüft das.",
- "tore": {"Fornost Erain": [3157, 935], "Isengard": [3529, 1546], "Helm's Deep": [3566, 1656], "Edoras": [3680.8, 1710], "Minas Tirith": [4102, 1890], "Osgiliath": [4135.5, 1879], "Minas Morgul": [4205, 1860], "Cirith Ungol": [4236.6, 1852.2], "Black Gate": [4215.6, 1705], "Carach Angren": [4238.2, 1755.5], "Barad-dûr": [4379.8, 1816.5], "West Gate": [3626, 1313.8], "East Gate": [3698, 1308.5], "Elvenking's Halls": [4249, 928], "Erech": [3664.5, 1800], "Dunharrow": [3670.3, 1740], "Mount Doom": [4274, 1822], "Pelargir": [4027, 2057]},
+ "tore": {"Fornost Erain": [3157, 935], "Isengard": [3529, 1546], "Helm's Deep": [3561.1, 1635.1], "Edoras": [3680.8, 1710], "Minas Tirith": [4102, 1890], "Osgiliath": [4135.5, 1879], "Minas Morgul": [4205, 1860], "Cirith Ungol": [4236.6, 1852.2], "Black Gate": [4215.6, 1705], "Carach Angren": [4238.2, 1755.5], "Barad-dûr": [4379.8, 1816.5], "West Gate": [3626, 1313.8], "East Gate": [3698, 1308.5], "Elvenking's Halls": [4249, 928], "Erech": [3664.5, 1800], "Dunharrow": [3670.3, 1740], "Mount Doom": [4274, 1822], "Pelargir": [4027, 2057]},
  "wege": [
   {"id": "oststrasse", "name": "Große Oststraße", "art": "haupt", "ab_zoom": 0.7, "wind": 0, "punkte": [[2726, 1045], [2798, 1042], [2865, 1044], [2928, 1038], [2986, 1031], [3052, 1038], [3128, 1046], [3205, 1053], [3268, 1054], [3330, 1050], [3405, 1044], [3482, 1046], [3494, 1047.5], [3540, 1051], [3574, 1061], [3598, 1074], [3610.6, 1079.4], [3622, 1080], [3636, 1074], [3648.7, 1063.7]]},
   {"id": "gruenweg", "name": "Grünweg und Alte Südstraße (Fornost – Bree – Tharbad – Furten des Isen)", "art": "haupt", "ab_zoom": 0.7, "wind": 1, "punkte": [[3157, 935], [3168, 941], [3186, 948], [3200, 960], [3206, 988], [3205, 1053], [3216, 1126], [3246, 1218], [3298.5, 1329], [3348, 1396], [3408, 1470], [3440, 1512], [3462, 1552], [3480, 1584], [3500, 1600], [3514, 1600], [3525.4, 1597.9]]},
-  {"id": "rohanstrasse", "name": "Straße durch Westfold (Furten des Isen – Helms Klamm – Edoras)", "art": "haupt", "ab_zoom": 0.7, "wind": 2, "punkte": [[3525.4, 1597.9], [3536, 1604], [3543, 1622], [3546, 1640], [3553, 1654], [3566, 1657.5], [3590, 1665], [3618, 1680], [3645, 1699], [3666, 1711], [3678, 1712], [3680.8, 1709], [3680.8, 1703.2]]},
+  {"id": "rohanstrasse", "name": "Straße durch Westfold (Furten des Isen – Edoras)", "art": "haupt", "ab_zoom": 0.7, "wind": 2, "punkte": [[3525.4, 1597.9], [3536, 1602.5], [3552, 1606], [3568, 1609.5], [3583, 1613], [3597, 1621], [3607, 1634], [3612, 1650], [3614, 1666], [3622, 1682], [3645, 1699], [3666, 1711], [3678, 1712], [3680.8, 1709], [3680.8, 1703.2]]},
+  {"id": "klammstrasse", "name": "Klammstraße (Rohanstraße – Helms Damm – Hornburg)", "art": "neben", "ab_zoom": 1.6, "wind": 0, "punkte": [[3583, 1613], [3577.5, 1616.6], [3572, 1621], [3566.5, 1625.6], [3562, 1629.6], [3560.6, 1632.4], [3561.1, 1635.1]]},
+  {"id": "grimslade", "name": "Karrenweg nach Grimslade", "art": "path", "ab_zoom": 2, "wind": 0, "punkte": [[3536, 1602.5], [3538.6, 1607.5], [3539.8, 1613.5], [3541.6, 1619], [3546.8, 1621.6]]},
   {"id": "isengart", "name": "Straße nach Isengart (Furten des Isen – Isengart)", "art": "haupt", "ab_zoom": 0.7, "wind": 16, "punkte": [[3514, 1600], [3516, 1586], [3521, 1568], [3527, 1553], [3529, 1546], [3528.9, 1534.3]]},
   {"id": "weststrasse", "name": "Große Weststraße (Edoras – Minas Tirith)", "art": "haupt", "ab_zoom": 0.7, "wind": 3, "punkte": [[3680.8, 1703.2], [3680.8, 1709], [3684, 1712], [3700, 1710], [3725, 1704], [3775, 1708], [3830, 1722], [3888, 1736], [3948, 1748], [4008, 1764], [4060, 1785], [4092, 1812], [4110, 1846], [4121, 1864], [4122.5, 1880], [4114, 1891], [4104, 1892.5], [4102, 1889.5], [4102, 1883]]},
   {"id": "ithilien", "name": "Straße durch Ithilien (Minas Tirith – Schwarzes Tor)", "art": "haupt", "ab_zoom": 0.7, "wind": 4, "punkte": [[4121.6, 1883], [4126, 1880.2], [4135.5, 1879], [4143, 1878.3], [4155, 1873], [4170, 1866], [4177, 1851], [4174, 1834], [4169, 1810], [4168, 1780], [4158, 1746], [4162, 1712], [4182, 1695], [4203, 1693], [4213, 1697], [4215.6, 1703], [4215.6, 1710.1]]},
@@ -72,11 +74,11 @@
   {"wer": ["Aragorn, Legolas & Gimli", "Gandalf the White"], "tage": [161, 162], "art": "land"},
   {"wer": ["faramir"], "tage": [161, 167], "art": "land"},
   {"wer": ["corsair_fleet"], "tage": [161, 173], "art": "boot"},
-  {"wer": ["Aragorn, Legolas & Gimli", "theoden_eowyn"], "tage": [162, 163], "wege": ["rohanstrasse"]},
+  {"wer": ["Aragorn, Legolas & Gimli", "theoden_eowyn"], "tage": [162, 163], "wege": ["rohanstrasse", "klammstrasse"]},
   {"wer": ["Gandalf the White"], "tage": [162, 163], "art": "land"},
   {"wer": ["Gandalf the White", "eomer"], "tage": [163, 164], "art": "land"},
   {"wer": ["Frodo & Sam", "gollum"], "tage": [163, 165], "art": "land"},
-  {"wer": ["Aragorn, Legolas & Gimli", "Gandalf the White", "theoden_eowyn", "eomer"], "tage": [164, 165], "wege": ["rohanstrasse", "gruenweg", "isengart"]},
+  {"wer": ["Aragorn, Legolas & Gimli", "Gandalf the White", "theoden_eowyn", "eomer"], "tage": [164, 165], "wege": ["klammstrasse", "rohanstrasse", "gruenweg", "isengart"]},
   {"wer": ["Aragorn, Legolas & Gimli", "Gandalf the White", "Pippin", "Merry", "theoden_eowyn", "eomer"], "tage": [165, 166.5], "wege": ["isengart", "gruenweg", "rohanstrasse"]},
   {"wer": ["Frodo & Sam", "gollum"], "tage": [165, 167], "art": "land"},
   {"wer": ["Pippin", "Gandalf the White"], "tage": [166.5, 169], "wege": ["weststrasse"]},
@@ -107,11 +109,11 @@
   {"wer": ["Aragorn, Legolas & Gimli", "Pippin", "Gandalf the White", "Frodo & Sam"], "tage": [221.471, 222], "art": "land"}
  ],
  "heereszuege": [
-  {"wer": "isengard_to_hornburg", "wege": ["isengart", "gruenweg", "rohanstrasse"]},
+  {"wer": "isengard_to_hornburg", "wege": ["isengart", "gruenweg", "rohanstrasse", "klammstrasse"]},
   {"wer": "rohirrim_to_pelennor", "wege": ["weststrasse", "stonewain_valley"]},
   {"wer": "host_of_the_west", "wege": ["weststrasse", "ithilien"]}
  ],
- "versetzt": [
+ "versetzt": [{"name": "Helm's Deep", "von": [3569, 1650.7], "nach": [3561.1, 1635.1]}, 
   {"name": "Cormallen", "von": [4130.6, 1780.4], "nach": [4152, 1801]},
   {"name": "Ithilien", "von": [4158, 1770], "nach": [4149, 1777]}
  ],

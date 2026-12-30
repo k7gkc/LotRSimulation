@@ -306,7 +306,9 @@ def lege_welt(payload):
     for m in payload["battles"].get("marches", []):
         for zug in src["heereszuege"]:
             if zug["wer"] == m["id"]:
-                pts = strecke(tuple(m["points_1x"][0]), tuple(m["points_1x"][-1]), zug["wege"])[0]
+                ziel = m["points_1x"][-1]
+                ziel = next((v["nach"] for v in src["versetzt"] if math.dist(ziel, v["von"]) < 1.5), ziel)
+                pts = strecke(tuple(m["points_1x"][0]), tuple(ziel), zug["wege"])[0]
                 m["points_1x"] = [[round(x, 2), round(y, 2)] for x, y in _vereinfacht(pts, 0.1)]
 
 

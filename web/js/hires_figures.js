@@ -55,6 +55,9 @@ const stocky = ([a, b]) => [a > 5 && b < -8 ? 4.85 + (a - 5) * 0.92 : a * 0.97, 
 
 /** Pferd. o: pose ("stand" | "walk" | "run"), graze, pony (kurzbeinig, Behang), mane (Ton), dark (Schattenton), tack (Zaumzeug und Satteldecke in diesem Ton) */
 export function horse(p, x, y, k, s, coat, o = {}) {
+  return p.card(x, y, () => horseArt(p, x, y, k, s, coat, o));
+}
+function horseArt(p, x, y, k, s, coat, o = {}) {
   const base = placed(x, y, k, s), at = o.pony ? (pts) => base(pts.map(stocky)) : base, legs = LEGS[o.pose ?? "stand"], head = HEADS[o.graze ? "graze" : "up"], w = ink(k);
   const mane = o.mane ?? T.BARK_D, dark = o.dark ?? T.BARK_D;
   p.group();
@@ -88,6 +91,9 @@ export function horse(p, x, y, k, s, coat, o = {}) {
  * shield (Ton), stride (0 bis 1), stoop (Neigung nach vorn), back (von hinten: kein Gesichtsschatten)
  */
 export function person(p, x, y, k, s, cloak, o = {}) {
+  return p.card(x, y, () => personArt(p, x, y, k, s, cloak, o));
+}
+function personArt(p, x, y, k, s, cloak, o = {}) {
   const lean = o.stoop ?? 0.04, at = (pts) => placed(x, y, k, s)(pts.map(([a, b]) => [a - b * lean, b])), w = ink(k), st = o.stride ?? 0.4;
   p.group();
   p.add(0, T.SHADOW, oval(x + 0.6 * k, y, 2.4 * k, 0.45 * k, 10));
@@ -115,6 +121,9 @@ export function person(p, x, y, k, s, cloak, o = {}) {
 
 /** Reiter: Pferd mit Satteldecke, darauf eine Gestalt, deren Mantel über die Kruppe fällt. o wie horse(), dazu spear, helm */
 export function rider(p, x, y, k, s, coat, cloak, o = {}) {
+  return p.card(x, y, () => riderArt(p, x, y, k, s, coat, cloak, o));
+}
+function riderArt(p, x, y, k, s, coat, cloak, o = {}) {
   horse(p, x, y, k, s, coat, { ...o, tack: o.tack ?? cloak });
   const at = placed(x, y, k, s), w = ink(k), fly = o.pose === "run" ? 2.6 : 0;
   p.group();
@@ -131,6 +140,9 @@ export function rider(p, x, y, k, s, coat, cloak, o = {}) {
 // ---------------------------------------------------------------------------------------------- Tiere
 /** Hirsch. o: coat, dark, antlers (false für die Hirschkuh) */
 export function stag(p, x, y, k, s, o = {}) {
+  return p.card(x, y, () => stagArt(p, x, y, k, s, o));
+}
+function stagArt(p, x, y, k, s, o = {}) {
   const at = placed(x, y, k, s), w = ink(k), coat = o.coat ?? T.BARK, dark = o.dark ?? T.BARK_D;
   p.group(); p.add(0, T.SHADOW, oval(x + 0.4 * k, y, 5 * k, 0.6 * k, 10));
   for (const l of [[[3.2, -5.6, 1.1], [3.7, -3, 0.5], [3.5, -0.5, 0.3], [3.8, 0, 0.5]], [[-2.3, -5.8, 1.9], [-1.9, -4.3, 0.9], [-2.6, -3, 0.5], [-2.3, -0.5, 0.32], [-2, 0, 0.5]]]) shape(p, 0, dark, at(limb(l)), w * 0.6);
@@ -176,6 +188,9 @@ export function soaring(p, x, y, span, o = {}) {
 // ---------------------------------------------------------------------------------------------- Standbild
 /** König in Stein, etwa 25·k hoch: Helmkrone, langes Gewand, eine Hand abwehrend erhoben, in der anderen die Axt. s zeigt zur erhobenen Hand. */
 export function stoneKing(p, x, y, k, s) {
+  return p.card(x, y, () => stoneKingArt(p, x, y, k, s));
+}
+function stoneKingArt(p, x, y, k, s) {
   const at = placed(x, y, k, s), w = 0.24;
   p.group(); // Umhang hinter der Gestalt
   shape(p, 0, T.ROCK_D, at([[-3.9, 0], [-4.1, -6], [-3.7, -13], [-3.3, -18], [-1.6, -20], [1.6, -20], [3.2, -18], [3.5, -12], [3.8, -5], [3.7, 0]]), w);

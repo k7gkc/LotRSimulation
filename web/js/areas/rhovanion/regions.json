@@ -8,7 +8,7 @@
     { "name": "Duesterwald Nord", "shapes": [[4120, 960, 170, 150]], "rock": "#5f6f6c", "leaf": "#2f6b4c", "grass": "#6b8c58" },
     { "name": "Duesterwald Sued", "shapes": [[4110, 1230, 160, 120]], "rock": "#565260", "leaf": "#4b4a52", "grass": "#6e6c58" },
     { "name": "Tal des Anduin", "shapes": [[3885, 1040, 70, 260]], "rock": "#94917e", "leaf": "#6da748", "grass": "#a0c660", "ground": "#a6cb6a" },
-    { "name": "Erebor und Thal", "shapes": [[4345, 880, 110, 100]], "rock": "#a5866a", "leaf": "#5d8046", "grass": "#b6b46c", "ground": "#c0a463" },
+    { "name": "Erebor und Thal", "shapes": [[4345, 880, 110, 100], [4490, 745, 56, 28], [4528, 785, 34, 16]], "rock": "#a5866a", "leaf": "#5d8046", "grass": "#b6b46c", "ground": "#c0a463" },
     { "name": "Eisenberge", "shapes": [[4680, 860, 210, 90]], "rock": "#a06c54", "leaf": "#6f7f44", "grass": "#b0a266", "ground": "#bb8c68" },
     { "name": "Graue Berge", "shapes": [[4120, 670, 380, 70]], "rock": "#666e7f", "leaf": "#44665c", "grass": "#93a08a" }
   ]

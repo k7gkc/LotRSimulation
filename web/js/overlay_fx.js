@@ -8,18 +8,25 @@
  * — null Drift beim Panning oder Pinch-to-Zoom, akkuschonender RAF-Loop auf dem iPad.
  */
 
-import { drawArmies } from "./armies.js";
+import { PHONE } from "./device.js";
+import { armyGround, drawArmies } from "./armies.js";
+import { COMPANY_ZOOM } from "./company_layer.js";
+import { drawFlame, drawSmoke } from "./flame.js";
 import {
   dataToLngLat,
+  lngLatToData,
   mapZoomToKarteZoom,
   cssPxPerDataUnit,
   DATA_W,
   DATA_H,
 } from "./proj.js";
-import { BARAD_DUR_CROWN_DY } from "./hires_art.js";
-import { LAVA_RUNS } from "./hires_doom.js";
-import { MORIA_MIN_K } from "./map_styles.js";
+import { BARAD_DUR_CROWN_DY, BARAD_DUR_FOOT_DY, BARAD_DUR_POS, BARAD_DUR_SCALE } from "./hires_art.js";
+import { DOOM_AXIS, DOOM_POOL, doomAt, doomMarks, doomSees } from "./hires_doom.js";
+import { MORIA_MIN_K, moriaOpen } from "./map_styles.js";
 import { bus, appState, EV } from "./bus.js";
+import { dirOf, standing, turn } from "./view_dir.js";
+import { growAt, growOf } from "./far_marks.js";
+import { SITES } from "./solid_sites.js";
 
 // 12 Haupt-Reisestationen in der Übersicht (< 1.35x)
 const OVERVIEW_1X_CITIES = new Set([
@@ -44,7 +51,7 @@ const FONT_DISPLAY = '"UncialAntiqua", "Palatino Linotype", "Palatino", Georgia,
 const FONT_SERIF = '"Palatino Linotype", "Palatino", "Book Antiqua", Georgia, serif';
 
 const MORIA_URL = "/data/moria_halls.geojson";
-const MAX_DPR = 2.5;
+const MAX_DPR = PHONE ? 1.5 : 2.5;
 const FALL_VANISH_DAY = 185.85;
 
 // --- Modul-Zustand ---
@@ -165,9 +172,31 @@ function getPxPerData() {
   return (viewW || 1126) / 2210.0 * getCurrentKZoom();
 }
 
+/** Umgriff eines Kartenrechtecks auf dem Bildschirm, auch wenn die Karte gedreht ist. */
+function boxOnScreen([x0, y0, x1, y1]) {
+  const p = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((q) => projectData(...q)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
 function projectData(x, y) {
   const p = mapRef.project(dataToLngLat(x, y));
   return [p.x, p.y];
+}
+
+/** Schräge Namen drehen sich mit der Karte und bleiben von links lesbar. */
+function upright(angle) {
+  if (!angle) return angle;
+  const a = (((angle - mapRef.getBearing() + 90) % 180) + 180) % 180 - 90;
+  return Math.abs(a) < 2 ? 0 : a;
+}
+
+/** Flusslauf in der gedrehten Ansicht. Gemerkt, solange sich die Richtung nicht ändert. */
+const turnedRivers = new WeakMap();
+function turnedRiver(river, dir) {
+  if (dir[1] === 0 && dir[0] === 1) return river.pts;
+  let t = turnedRivers.get(river);
+  if (t?.dir[0] !== dir[0] || t.dir[1] !== dir[1]) turnedRivers.set(river, (t = { dir, pts: river.pts.map(([x, y]) => turn(dir, x, y)) }));
+  return t.pts;
 }
 
 function projectLngLat(ll) {
@@ -1021,6 +1050,14 @@ function nowMs() {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
 
+/** Leuchtfeuer auf dem Schirm: Auf der gedrehten Karte steht es weiter über dem Fuß seines Berges. */
+function beaconSpot(i) {
+  const { lngLat } = prepared.beaconPeaks[i], foot = (mapRef.getBearing() || mapRef.getPitch()) && appState.hiresStats?.summits?.[i];
+  if (!foot) return projectLngLat(lngLat);
+  const unit = cssPxPerDataUnit(mapRef.getZoom()), [x, y] = lngLatToData(...lngLat), [fx, fy] = projectLngLat(dataToLngLat(...foot));
+  return [fx + (x - foot[0]) * unit, fy + (y - foot[1]) * unit];
+}
+
 function isLngLatInView(ll, padPx = 90) {
   if (!mapRef || !ll || viewW <= 0 || viewH <= 0) return false;
   const [sx, sy] = projectLngLat(ll);
@@ -1029,8 +1066,7 @@ function isLngLatInView(ll, padPx = 90) {
 
 function isDataBoxInView(box1x, padPx = 50) {
   if (!mapRef || !box1x || viewW <= 0 || viewH <= 0) return false;
-  const [sx0, sy0] = projectData(box1x[0], box1x[1]);
-  const [sx1, sy1] = projectData(box1x[2], box1x[3]);
+  const [sx0, sy0, sx1, sy1] = boxOnScreen(box1x);
   const x0 = Math.min(sx0, sx1);
   const x1 = Math.max(sx0, sx1);
   const y0 = Math.min(sy0, sy1);
@@ -1044,6 +1080,17 @@ function hasVisibleMondschrift(day, kZoom) {
     if (day >= e.startDay && day <= e.endDay && isLngLatInView(e.lngLat, 110)) return true;
   }
   return false;
+}
+
+const SIGNS = new Map(Object.entries(SITES).filter(([, s]) => s.signs).map(([name, s]) => [s.signs.entry, { name, foot0: s.at, ...s.signs }]));
+/** Mondschrift auf einem Körper (solid_sites.js): Mitte und Größe auf dem Bildschirm, x-Achse der Wand. null: kein Körper oder die Wand schaut weg. */
+function signOnBody(e, sizeOf) {
+  const s = appState.relief && SIGNS.get(e.id);
+  if (!s) return { at: projectLngLat(e.lngLat), sz: sizeOf(0), axis: [1, 0] };
+  const zoom = mapRef.getZoom(), px = cssPxPerDataUnit(zoom), dir = dirOf(mapRef.getBearing()), grow = growAt(growOf(s.name, 2 * s.reach, s.top), zoom);
+  if (turn(dir, Math.cos(s.face), Math.sin(s.face))[1] < 0.2) return null;
+  const [x, y] = projectLngLat(dataToLngLat(s.foot0[0] + (s.at[0] - s.foot0[0]) * grow, s.foot0[1] + (s.at[1] - s.foot0[1]) * grow)), sz = sizeOf((s.tall * grow * px) / 0.62);
+  return { at: [x, y - (grow > 1.05 ? s.farFoot : s.foot) * grow * px - sz * 0.34], sz, axis: turn(dir, Math.sin(s.face), -Math.cos(s.face)) };
 }
 
 /**
@@ -1125,7 +1172,7 @@ function syncAnimLoop() {
         return;
       }
       const ts = nowMs();
-      if (ts - lastAnimDrawMs >= curInterval - 1 && ts - lastRenderMs >= curInterval - 2) {
+      if (ts - lastAnimDrawMs >= curInterval - 1 && ts - lastRenderMs >= curInterval - 2 && !(mapRef._frameRequest && ts - lastRenderMs < 60)) { // zeichnet gleich die Karte, zeichnet sie die Effekte mit
         lastAnimDrawMs = ts;
         drawFrame();
       }
@@ -1144,8 +1191,7 @@ function syncAnimLoop() {
 // --- Zeichnen: Atmosphären-Effekte (unter den Labels) ---
 function drawTexturedCloud(sprite, box1x, alpha) {
   if (!sprite || alpha <= 0.005) return;
-  const [sx0, sy0] = projectData(box1x[0], box1x[1]);
-  const [sx1, sy1] = projectData(box1x[2], box1x[3]);
+  const [sx0, sy0, sx1, sy1] = boxOnScreen(box1x);
   const x = Math.min(sx0, sx1);
   const y = Math.min(sy0, sy1);
   const w = Math.abs(sx1 - sx0);
@@ -1405,8 +1451,10 @@ function drawMountDoom(day, kZoom, style, pxPerData, now) {
   if (day > dEnd && eruptStrength <= 0.01) return;
 
   const vivid = style === "farbe" || style === "nacht";
-  const [sx, sy] = projectLngLat(vivid ? prepared.erLngLatFarbe : prepared.erLngLat);
-  const u = Math.max(0.55, pxPerData); // eine Einheit der Zeichnung in Bildschirm-Punkten
+  // Punkt am Berg: vom Fuß aus x nach Osten, y nach Süden, z hoch. Das Gelände rückt ihn auf dem Schirm nach oben
+  const dir = dirOf(mapRef.getBearing()), big = grownNow("Schicksalsberg"), at = (p) => { const [x, y, z] = p.map((v) => v * big); return projectData(...standing(dir, [DOOM_AXIS[0] + x, DOOM_AXIS[1] + y], DOOM_AXIS[0] + x, DOOM_AXIS[1] + y - z)); };
+  const [sx, sy] = at([0, 0, DOOM_POOL]);
+  const u = Math.max(0.55, pxPerData * big); // eine Einheit der Zeichnung in Bildschirm-Punkten
   if (sx < -90 * u || sx > viewW + 90 * u || sy < -90 * u || sy > viewH + 110 * u) return;
   const s = eruptStrength, ink = vivid ? 1 : 0.6, breath = breathe(now);
 
@@ -1436,12 +1484,13 @@ function drawMountDoom(day, kZoom, style, pxPerData, now) {
 
   // Lava: Hitze wandert langsam in den gezeichneten Rinnen talwärts
   if (kZoom >= 1.4) {
-    LAVA_RUNS.forEach(([path, w], n) => {
-      const line = path.map(([x, y]) => projectData(x, y));
+    doomMarks().lava.forEach(({ pts, w }, n) => {
+      const line = pts.filter(([a, t]) => doomSees(dir, a, t)).map(([a, t]) => at(doomAt(a, t)));
+      if (line.length < 2) return;
       ctx.beginPath();
       line.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.lineCap = ctx.lineJoin = "round";
-      ctx.lineWidth = u * w * 2.6;
+      ctx.lineWidth = u * w * 2.2;
       ctx.strokeStyle = rgba(emberAt(0.4), (0.2 + 0.05 * breathe(now, n) + 0.14 * s) * ink);
       ctx.stroke();
       ctx.lineCap = "butt";
@@ -1452,7 +1501,7 @@ function drawMountDoom(day, kZoom, style, pxPerData, now) {
           ctx.beginPath();
           ctx.moveTo(...p(q / 3 - 0.03));
           ctx.lineTo(...p((q + 1) / 3 + 0.03));
-          ctx.lineWidth = u * w * (0.95 - 0.5 * at) * (1 + 0.5 * s);
+          ctx.lineWidth = u * w * (0.5 - 0.3 * at) * (1 + 0.7 * s);
           ctx.strokeStyle = rgba(emberAt(0.45 + 0.55 * heat - 0.2 * at), vivid ? 1 : 0.75);
           ctx.stroke();
         }
@@ -1516,7 +1565,7 @@ function drawBeacons(kZoom, style, now) {
     const elapsed = chainElapsed(now);
     const seg = Math.floor(elapsed / step);
     if (seg < peaks.length - 1) {
-      const [x0, y0] = projectLngLat(peaks[seg].lngLat), [x1, y1] = projectLngLat(peaks[seg + 1].lngLat);
+      const [x0, y0] = beaconSpot(seg), [x1, y1] = beaconSpot(seg + 1);
       const head = (elapsed - seg * step) / step;
       ctx.fillStyle = ink.outer;
       for (let k = 0; k < 7; k++) {
@@ -1534,12 +1583,12 @@ function drawBeacons(kZoom, style, now) {
   for (let i = 0; i < peaks.length; i++) {
     const st = beaconStates[i] || 0;
     if (st <= 0.01) continue; // der Holzstoß gehört zur Bergzeichnung
-    const [sx, py] = projectLngLat(peaks[i].lngLat);
+    const [sx, py] = beaconSpot(i);
     if (sx < -60 || sx > viewW + 60 || py < -60 || py > viewH + 60) continue;
     const sy = py + 0.6 * u; // mitten im Holzstoß (buildBeaconPeak)
     const flare = Math.max(0, st - 1), ph = i * 1.93;
     const breath = 1 + 0.07 * Math.sin(now * 1.3 + ph) + 0.04 * Math.sin(now * 2.6 + ph * 1.7);
-    const size = u * Math.min(1, st) * (1 + flare * 0.5);
+    const size = u * Math.min(1, st) * (1 + flare * 0.5) * 0.74; // passend zum Holzstoß
 
     // Feuerschein auf den Hängen: flach, ohne hellen Kern
     ctx.save();
@@ -1548,33 +1597,25 @@ function drawBeacons(kZoom, style, now) {
     drawRadialGlow(0, 0, (12 + flare * 8) * u * breath, ink.light, 0.26 + flare * 0.2, ink.light, 0.12 + flare * 0.1);
     ctx.restore();
 
-    // Rauchfaden im Wind
-    ctx.strokeStyle = ink.smoke;
-    ctx.lineCap = "round";
-    ctx.lineWidth = Math.max(0.7, 0.55 * u);
-    ctx.beginPath();
-    for (let k = 0; k <= 9; k++) {
-      const t = k / 9, x = sx + (t * t * 6 + Math.sin(now * 0.9 + ph - t * 5) * 1.1 * t) * u, y = sy - (5.5 + t * 11) * size;
-      if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-    }
-    ctx.stroke();
-
-    // Schlanke Zungen aus dem Holz: außen Glut, innen heller, ohne harte Kontur
-    for (const [dx, w, h, f] of [[-1.9, 1.3, 4.2, 1.1], [1.9, 1.2, 3.7, 1.5], [-0.9, 1.6, 6.4, 0.8], [1, 1.5, 5.8, 1.3], [0.1, 1.9, 8.6, 1]]) {
-      const hh = h * size * (breath + 0.08 * Math.sin(now * 2.1 * f + ph + dx));
-      const lean = (Math.sin(now * 1.1 * f + ph + dx) * 0.6 + 0.45 - dx * 0.25) * size;
-      ctx.globalAlpha = 0.88;
-      flameTongue(sx + dx * size, sy, w * size, hh, lean);
-      ctx.fillStyle = ink.outer;
-      ctx.fill();
-      ctx.globalAlpha = 0.95;
-      flameTongue(sx + dx * size, sy, w * size * 0.5, hh * 0.58, lean * 0.4);
-      ctx.fillStyle = ink.inner;
-      ctx.fill();
+    // Rauch und Flammen: eine große, davor zwei kleinere, die aus dem Holz schlagen
+    drawSmoke(ctx, style, sx, sy - 4 * size, 5.5 * size, now, i, Math.min(1, st));
+    const foot = sy + 2.5 * size; // der ganze Stoß brennt, nicht nur seine Spitze
+    drawRadialGlow(sx, sy + 0.8 * size, 3.4 * size, [255, 130, 40], 0.55, [230, 80, 20], 0.28);
+    const high = 12.4 * size * (0.94 + 0.06 * breath);
+    drawFlame(ctx, style, sx, foot, 5.8 * size, high, now, i);
+    for (const [dx, k, q] of [[-0.95, 0.62, 0.31], [1.05, 0.54, 0.67]]) drawFlame(ctx, style, sx + dx * size, foot + 0.3 * size, 3.8 * size, high * k, now * 1.15, i + q);
+    // Funken, die mit dem Rauch aufsteigen
+    if (u > 3) for (let k = 0; k < 7; k++) {
+      const t = (now * 0.42 + k * 0.143 + i * 0.31) % 1, fx = sx + (Math.sin(k * 5.1 + t * 5) * (0.8 + t * 1.4) + t * t * 3) * size, fy = sy - (3 + t * 10) * size;
+      ctx.globalAlpha = (1 - t) * 0.9; ctx.fillStyle = ink.inner;
+      ctx.fillRect(fx, fy, Math.max(1, 0.16 * size), Math.max(1, 0.16 * size));
     }
     ctx.globalAlpha = 1;
   }
 }
+
+/** So viel größer steht dieser Ort bei der jetzigen Zoomstufe da (far_marks.js). */
+const grownNow = (nameDe) => growAt(appState.hiresStats?.far?.find((m) => m.name === nameDe)?.grow, mapRef.getZoom());
 
 function drawEyeOfSauron(kZoom, now) {
   if (!eyeActiveState) return;
@@ -1583,7 +1624,7 @@ function drawEyeOfSauron(kZoom, now) {
   const cCore = eCols.glow_core || [255, 118, 36];
   const cAsh = eCols.ash || [74, 62, 58];
 
-  const [bdX, bdY] = projectLngLat(prepared.baradCrownLngLat);
+  const [bdX, bdY] = projectData(...standing(dirOf(mapRef.getBearing()), [BARAD_DUR_POS[0], BARAD_DUR_POS[1] + BARAD_DUR_FOOT_DY], prepared.baradCrown[0], BARAD_DUR_POS[1] + BARAD_DUR_FOOT_DY + (prepared.baradCrown[1] - BARAD_DUR_POS[1] - BARAD_DUR_FOOT_DY) * grownNow("Barad-dûr")));
   const scaleZ = clamp(0.75 + kZoom * 0.28, 0.75, 1.75);
 
   if (eyeActiveState.kind === "extinction") {
@@ -1647,8 +1688,9 @@ function drawEyeOfSauron(kZoom, now) {
 
   // 2. Das Auge zwischen den Hörnern: Flammenkranz, der sich langsam windet
   if (bdX > -120 && bdX < viewW + 120 && bdY > -120 && bdY < viewH + 120) {
-    const w = 10.5 * scaleZ, h = 5.2 * scaleZ;
-    drawRadialGlow(bdX, bdY, (27 + 2 * breath) * scaleZ, emberAt(0.55), 0.62 * strength, emberAt(0.22), 0.34 * strength);
+    // So breit wie das Auge am Turm, in der Übersicht etwas größer, damit der Blick auffällt
+    const w = clamp(10.4 * BARAD_DUR_SCALE * cssPxPerDataUnit(mapRef.getZoom()) * grownNow("Barad-dûr"), 6, 30), h = w * 0.5;
+    drawRadialGlow(bdX, bdY, (2.6 + 0.2 * breath) * w, emberAt(0.55), 0.62 * strength, emberAt(0.22), 0.34 * strength);
     ctx.save();
     ctx.globalAlpha = Math.min(1, env * 1.1);
     for (const [ring, tone, reach] of [[0, 0.22, 0.78], [1, 0.45, 0.5]]) {
@@ -1671,7 +1713,7 @@ function drawEyeOfSauron(kZoom, now) {
   // 3. Schein um den Ringträger: ein dunkelroter Hof und ein Ring, der langsam nach außen vergeht
   if (rbX > -80 && rbX < viewW + 80 && rbY > -80 && rbY < viewH + 80) {
     drawRadialGlow(rbX, rbY, (24 + 1.5 * breath) * scaleZ, emberAt(0.42), 0.42 * strength, emberAt(0.25), 0.2 * strength);
-    const wave = (now * 0.2) % 1, a = 0.55 * Math.sin(Math.PI * wave) * env;
+    const wave = (now * 0.2) % 1, near = Math.max(0, Math.min(1, COMPANY_ZOOM[1] - mapRef.getZoom())), a = 0.55 * Math.sin(Math.PI * wave) * env * near; // bei den Figuren bleibt nur der Schein
     if (a > 0.03) {
       ctx.save();
       ctx.strokeStyle = rgba(emberAt(0.4), a);
@@ -1696,8 +1738,9 @@ function drawMondschrift(day, kZoom, style, now) {
 
   for (const e of prepared.mondEntries) {
     if (day < e.startDay || day > e.endDay) continue;
-    const [sx, sy] = projectLngLat(e.lngLat);
-    const sz = clamp(Number(e.size_px || 88) * (0.62 + Math.min(kZoom, 4.5) * 0.14), 50, 128);
+    const spot = signOnBody(e, (door) => (door ? Math.max(44, door) : clamp(Number(e.size_px || 88) * (0.62 + Math.min(kZoom, 4.5) * 0.14), 50, 128)));
+    if (!spot) continue;
+    const { at: [sx, sy], sz, axis } = spot;
     if (sx < -sz || sx > viewW + sz || sy < -sz || sy > viewH + sz) continue;
 
     // Sanftes Ein-/Ausblenden an den Rändern des Zeitfensters
@@ -1711,6 +1754,7 @@ function drawMondschrift(day, kZoom, style, now) {
 
     ctx.save();
     ctx.translate(sx, sy);
+    ctx.transform(axis[0], axis[1], 0, 1, 0, 0);
 
     // Zarter dunkelblauer Mondnacht-Halo (in papier/farbe für Kontrast, in nacht als sanfter Lichthof)
     const r = sz * 0.46;
@@ -1971,8 +2015,10 @@ function drawLabelText({
   align = "center",
   alpha = 1,
   haloWidth = 3.0,
-  placed,
+  placed: taken,
+  avoid = [], // Kästen, die nur für diesen Namen gesperrt sind
   allowEdgeClip = false,
+  dry = false, // nur fragen, ob Platz ist
 }) {
   if (!text || alpha <= 0.02) return false;
   ctx.font = fontStr;
@@ -2032,7 +2078,8 @@ function drawLabelText({
       }
       hitBoxes.push([minX - 2, minY - 1, maxX + 2, maxY + 1]);
     }
-    if (!canPlaceBoxes(hitBoxes, placed)) return false;
+    if (!canPlaceBoxes(hitBoxes, avoid.length ? taken.concat(avoid) : taken)) return false;
+    if (dry) return true;
 
     ctx.textAlign = "center";
     for (const gl of glyphs) {
@@ -2042,13 +2089,14 @@ function drawLabelText({
       renderHaloFill(gl.ch, 0, 0, fg, halo, haloWidth, alpha);
       ctx.restore();
     }
-    for (const b of hitBoxes) placed.push(b);
+    for (const b of hitBoxes) taken.push(b);
     return true;
   }
 
   // Gerader oder gedrehter Text (mit Tracking-Unterstützung)
   const hitBoxes = buildRotatedHitBoxes(anchorCx, sy, totalW, textH, angleRad, 3, 2);
-  if (!canPlaceBoxes(hitBoxes, placed)) return false;
+  if (!canPlaceBoxes(hitBoxes, avoid.length ? taken.concat(avoid) : taken)) return false;
+    if (dry) return true;
 
   ctx.save();
   ctx.translate(anchorCx, sy);
@@ -2067,7 +2115,7 @@ function drawLabelText({
   }
   ctx.restore();
 
-  for (const b of hitBoxes) placed.push(b);
+  for (const b of hitBoxes) taken.push(b);
   return true;
 }
 
@@ -2144,10 +2192,26 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     stormBox = [0, 1, 2, 3].map((i) => bs[i] + (bp[i] - bs[i]) * stormReach);
   }
 
+  // Wahrzeichen, die in der Ferne größer dastehen: Fremde Namen weichen ihnen aus
+  const zoomNow = mapRef.getZoom(), marks = [];
+  if (appState.layers?.symbols !== false) for (const m of appState.hiresStats?.far ?? []) {
+    const g = growAt(m.grow, zoomNow), art = m.wide ? [-m.wide / 2, -m.high, m.wide / 2, 0] : appState.hiresStats.placeFrames?.[m.name];
+    if (g < 1.05 || !art || (m.name === "Barad-dûr" && day >= FALL_VANISH_DAY)) continue;
+    const [x, y] = projectLngLat(dataToLngLat(m.x, m.y)), px = cssPxPerDataUnit(zoomNow) * g, half = (art[2] - art[0]) * px * 0.42, tall = (art[3] - art[1]) * px * 0.85;
+    const below = m.wide ? 0 : Math.max(0, art[3] - (appState.hiresStats.pivots?.[m.name]?.[1] ?? 0)) * px; // Vorplatz bis zum eigenen Namen
+    if (x > -99 && x < viewW + 99 && y > -99 && y < viewH + 99) marks.push({ name: m.name, box: [x - half, y - tall, x + half, y + below] });
+  }
+  const others = (name) => marks.filter((m) => m.name !== name).map((m) => m.box);
+
   function renderCity(c, forceMinZoom) {
     if (c.vanishAfterFall && day >= FALL_VANISH_DAY) return;
     if (kZoom < forceMinZoom) return;
-    const [sx, sy] = projectLngLat(c.lngLat);
+    let [sx, sy] = projectLngLat(c.lngLat);
+    const grown = grownNow(c.key ?? c.nameDe), pivot = (mapRef.getBearing() || mapRef.getPitch() || grown > 1) && appState.hiresStats?.pivots?.[c.key ?? c.nameDe];
+    if (pivot) { // die Zeichnung steht aufrecht auf ihrem Fuß, der Name bleibt an ihr
+      const unit = cssPxPerDataUnit(mapRef.getZoom()), [px, py] = projectLngLat(dataToLngLat(c.x + pivot[0], c.y + pivot[1]));
+      sx = px - pivot[0] * unit * grown; sy = py - pivot[1] * unit * grown;
+    }
     if (sx < -120 || sx > viewW + 120 || sy < -60 || sy > viewH + 60) return;
 
     const txt = lang === "en" ? c.nameEn : c.nameDe;
@@ -2190,10 +2254,10 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       align = "center";
     }
     // Dort steht eine große Zeichnung (hires_places.js): Name an der Seite, die hires_labels.js gewählt hat
-    const art = appState.hiresStats?.placeFrames?.[c.nameDe]; // links, oben, rechts, unten, Mitte in Daten-Pixeln
+    const art = appState.hiresStats?.placeFrames?.[c.key ?? c.nameDe]; // links, oben, rechts, unten, Mitte in Daten-Pixeln
     if (art) {
-      const px = cssPxPerDataUnit(mapRef.getZoom());
-      const side = appState.hiresStats.labelSpots?.cities[c.nameDe] ?? (c.labelPos === "top" ? "top" : "bottom");
+      const px = cssPxPerDataUnit(mapRef.getZoom()) * grown;
+      const side = appState.hiresStats.labelSpots?.cities[c.key ?? c.nameDe] ?? (c.labelPos === "top" ? "top" : "bottom");
       if (side === "left" || side === "right") {
         align = side === "left" ? "right" : "left";
         dx = side === "left" ? art[0] * px - 3 : art[2] * px + 3;
@@ -2214,7 +2278,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       dy = gy - sy + (up ? -1 : 1) * (spot.r + sz * 0.8);
     }
 
-    drawLabelText({
+    const label = {
       text: txt,
       sx: sx + dx,
       sy: sy + dy,
@@ -2226,7 +2290,25 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       alpha: fade,
       haloWidth: style === "nacht" ? 3.2 : 2.8,
       placed,
-    });
+      avoid: others(c.nameDe),
+    };
+    // Andere Seiten der Zeichnung
+    const px = cssPxPerDataUnit(zoomNow) * grown, side = art ? (art[1] * 0.35 + art[3] * 0.65) * px : 0;
+    const sides = marks.length && art ? [[art[4] * px, art[3] * px + sz * 0.8, "center"], [art[2] * px + 3, side, "left"], [art[0] * px - 3, side, "right"], [art[4] * px, art[1] * px - sz * 0.75, "center"]].map(([ax, ay, al]) => ({ ...label, sx: sx + ax, sy: sy + ay, align: al })) : [];
+    // Deckt der Name ein Zeichen in der Nähe zu, weicht er aus: andere Seite, sonst über oder unter das Zeichen
+    ctx.font = fontStr;
+    const wide = ctx.measureText(txt).width, covers = (l) => {
+      const x0 = l.align === "left" ? l.sx : l.align === "right" ? l.sx - wide : l.sx - wide / 2;
+      return travellers.find(([gx, gy, r]) => gx + r * 0.7 > x0 && gx - r * 0.7 < x0 + wide && Math.abs(gy - l.sy) < r * 0.7 + sz * 0.5);
+    };
+    const travellers = (appState.sealSpots || []).map((s) => [...projectLngLat(s.lngLat), s.r]), hit = covers(label);
+    if (hit) {
+      const away = [1, -1].map((v) => ({ ...label, sy: hit[1] + v * (hit[2] + sz * 0.8) }));
+      if (label.sy < hit[1]) away.reverse();
+      for (const l of [...sides, ...away]) if (!covers(l) && drawLabelText(l)) return;
+    }
+    if (drawLabelText(label)) return;
+    for (const l of sides) if (drawLabelText(l)) return; // kein Platz
   }
 
   /** Flussnamen folgen dem Lauf: im breiten Strom auf dem Wasser, sonst am Ufer entlang. */
@@ -2238,7 +2320,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
     const px = cssPxPerDataUnit(mapRef.getZoom());
-    const { pts, spots } = river, track = sz * 0.1;
+    const { spots } = river, track = sz * 0.1, dir2 = dirOf(mapRef.getBearing()), pts = turnedRiver(river, dir2);
     const widths = [...text].map((ch) => ctx.measureText(ch).width + track), total = widths.reduce((a, b) => a + b, 0);
     const soft = Math.max(1, Math.round((sz * 0.9) / px / LABEL_PITCH));
     const at = (t) => { // geglätteter Punkt auf dem Lauf
@@ -2253,7 +2335,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
     };
     for (const s of spots) {
       if (px < s.minPx) continue;
-      const [mx, my] = projectLngLat(dataToLngLat(...pts[s.at]));
+      const [mx, my] = projectLngLat(dataToLngLat(...river.pts[s.at]));
       if (mx < -total || mx > viewW + total || my < -total || my > viewH + total) continue;
       const step = 1 / (px * LABEL_PITCH), back = at(s.at - total * 0.5 * step), ahead = at(s.at + total * 0.5 * step);
       const dir = ahead[0] < back[0] || (Math.abs(ahead[0] - back[0]) < 0.15 * Math.abs(ahead[1] - back[1]) && ahead[1] > back[1]) ? -1 : 1; // immer von links lesbar
@@ -2362,7 +2444,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       renderRiverLabel(lb, river, txt, sz, fontStr, fg, halo, alpha);
       return;
     }
-    drawLabelText({
+    const label = {
       text: txt,
       sx,
       sy,
@@ -2370,7 +2452,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       fontSize: sz,
       fg,
       halo,
-      angleDeg: spot?.[2] ?? lb.angle,
+      angleDeg: upright(spot?.[2] ?? lb.angle),
       curve: lb.curve,
       tracking: track,
       align: "center",
@@ -2378,7 +2460,10 @@ function drawTypographyLayer(day, kZoom, style, lang) {
       haloWidth: isTier1 ? 3.8 : 2.9,
       placed,
       allowEdgeClip: isTier1,
-    });
+    };
+    const avoid = marks.map((m) => m.box); // rückt ein Stück, wenn ein Wahrzeichen darunter steht
+    if (avoid.length && drawLabelText({ ...label, dry: true })) for (const [ax, ay] of [[0, 0], [0, 24], [0, -24], [34, 0], [-34, 0], [0, 46], [0, -46], [60, 20], [-60, 20], [60, -20], [-60, -20]]) if (drawLabelText({ ...label, avoid, sx: sx + ax, sy: sy + ay })) return;
+    drawLabelText(label);
   }
 
   // --- Strikte Prioritätsreihenfolge (Null-Überlappungs-Kollisionsliste) ---
@@ -2393,10 +2478,9 @@ function drawTypographyLayer(day, kZoom, style, lang) {
   }
 
   // 3. Tier-1 & Tier-2 Städte (ab 1.35x)
-  if (kZoom >= 1.35) {
-    for (const c of prepared.tier12Cities) {
-      renderCity(c, 1.35);
-    }
+  for (const c of prepared.tier12Cities) {
+    const far = marks.some((m) => m.name === c.nameDe); // ein Wahrzeichen heißt von Anfang an so
+    if (far || kZoom >= 1.35) renderCity(c, far ? 0 : 1.35);
   }
 
   // 4. Regionen, Gebirge, Wälder (Stufe 2)
@@ -2415,7 +2499,7 @@ function drawTypographyLayer(day, kZoom, style, lang) {
   }
 
   // 6. Moria-Kammernamen (ab MORIA_MIN_K wie die Hallen selbst, nur wenn moria-Layer aktiv)
-  if (getLayerVisible("moria") && kZoom >= MORIA_MIN_K) {
+  if (getLayerVisible("moria") && kZoom >= MORIA_MIN_K && moriaOpen(getEffectiveDay())) {
     ensureMoriaLoaded();
     if (moriaLabels.length) {
       const mFg = style === "nacht" ? [232, 214, 174] : style === "farbe" ? [246, 234, 200] : [240, 228, 200];
@@ -2482,12 +2566,24 @@ function drawFrame() {
     ctx.save();
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = `rgba(0, 0, 0, ${0.65 * Math.min(1, gloom)})`;
-    for (const { lngLat, r } of appState.sealSpots || []) {
+    if (mapRef.getZoom() < COMPANY_ZOOM[1]) for (const { lngLat, r } of appState.sealSpots || []) {
       const [x, y] = projectLngLat(lngLat);
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
     }
+    // Um Figuren und Heere im Gelände hellt sich der Schatten weich auf, ohne Rand
+    const lift = (x, y, rx, ry, a) => {
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(rx, ry);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, `rgba(0, 0, 0, ${a})`); g.addColorStop(0.55, `rgba(0, 0, 0, ${a * 0.8})`); g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    };
+    const grounds = armyGround(mapRef);
+    if (mapRef.getZoom() >= COMPANY_ZOOM[0]) for (const { lngLat } of appState.sealSpots || []) { const [x, y] = projectLngLat(lngLat); if (!grounds.some(([gx, gy, rx, ry]) => Math.hypot((x - gx) / rx, (y - gy) / ry) < 0.6)) lift(x, y - 12, 90, 70, 0.5 * gloom); }
+    for (const [x, y, rx, ry] of grounds) lift(x, y, rx, ry, 0.6 * gloom);
     ctx.restore();
   }
   drawArmies(mapRef, ctx, dpr, viewW, viewH);
@@ -2495,10 +2591,9 @@ function drawFrame() {
   // 2. Messerscharfe Typografie (oberste Ebene, 0 Überlappungen, keine City-Icons!)
   // Die Schrift endet am gedruckten Rahmen, nicht auf dem Tisch
   ctx.save();
-  const [ax, ay] = projectLngLat(dataToLngLat(0, 0));
-  const [bx, by] = projectLngLat(dataToLngLat(DATA_W, DATA_H));
   ctx.beginPath();
-  ctx.rect(ax, ay, bx - ax, by - ay);
+  for (const [x, y] of [[0, 0], [DATA_W, 0], [DATA_W, DATA_H], [0, DATA_H]]) ctx.lineTo(...projectData(x, y));
+  ctx.closePath();
   ctx.clip();
   drawTypographyLayer(day, kZoom, style, lang);
   ctx.restore();
@@ -2656,6 +2751,7 @@ export function initOverlayFx() {
       const forcedJump = source === "jump" || source === "scrub" || source === "event" || source === "init";
       updateAtmosphereState(getEffectiveMinute(), getEffectiveDay(), Boolean(appState.playing), forcedJump, wallSec());
     }
+    if (appState.playing && animActive) return; // im laufenden Film zeichnet das nächste Bild, nicht jede Änderung der Uhr
     requestDraw();
   });
   bus.on(EV.PLAY_TOGGLE, () => requestDraw());

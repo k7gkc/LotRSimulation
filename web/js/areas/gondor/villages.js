@@ -1,11 +1,13 @@
 /** Eigene Dörfer: Höfe der Rohirrim und Weiler aus Gondors Stein. Jedes sieht über p.rng anders aus. */
 
 import { TONE as T, blob, chaikin, lerp } from "../../hires_art.js";
-import { house, line, merlons, oval, path, rect, shape, smoke, soil, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
+import { foliage } from "../../hires_fine.js";
+import { either, house, line, merlons, oval, path, rect, shape, smoke, soil, tower, tufts, MAT, ROOF } from "../../hires_kit.js";
+import { gableHouse } from "../../hires_solids.js";
 import { folk, mound, oldStone, simbelmyne, steed } from "./figures.js";
 
 /** Langhaus der Mark, schräg gesehen: hohes Strohdach, Bohlenwand, gekreuzte Giebelhölzer. */
-function longhouse(p, x, y, w, k) {
+export function longhouse(p, x, y, w, k) {
   const r = () => p.rng() - 0.5, h = 1.7 * k, rh = (3 + p.rng()) * k;
   p.group();
   shape(p, 0, T.BARK_L, rect(x - w / 2, y - h, x + w / 2, y), 0.14);
@@ -41,7 +43,10 @@ function rohanVillage(p, v) {
 }
 
 /** Steinhaus Gondors: flaches Dach mit Brüstung, Rundbogentür, schmale Fenster. */
-export function stoneHouse(p, x, y, w, h, [face, shade, cap] = [T.WHITE, T.WHITE_D, T.STONE_L]) {
+export function stoneHouse(p, x, y, w, h, tones = [T.WHITE, T.WHITE_D, T.STONE_L]) {
+  either(p, () => stoneHouseArt(p, x, y, w, h, tones), () => gableHouse(p, x, y, w, h, { l: tones[0], d: tones[1] }, { l: tones[2], d: tones[1] }, { rh: 0, cren: true, dep: w * 0.85 }));
+}
+function stoneHouseArt(p, x, y, w, h, [face, shade, cap]) {
   p.group();
   shape(p, 0, face, rect(x - w / 2, y - h, x + w / 2, y), 0.14);
   p.add(2, shade, rect(x + w * 0.18, y - h, x + w / 2, y));
@@ -61,8 +66,7 @@ function garthTree(p, x, y, k, slim) {
     shape(p, 1, T.PINE_M, chaikin([[x, y - 5.4 * k], [x + 0.75 * k, y - 3 * k], [x + 0.55 * k, y - 0.9 * k], [x - 0.55 * k, y - 0.9 * k], [x - 0.75 * k, y - 3 * k]], 1), 0.12);
     p.add(3, T.PINE_D, chaikin([[x, y - 5 * k], [x + 0.6 * k, y - 2.8 * k], [x + 0.45 * k, y - 1.1 * k], [x + 0.05 * k, y - 1.2 * k]], 1));
   } else {
-    shape(p, 1, T.LEAF_M, blob(x, y - 2.3 * k, 1.25 * k, 1.05 * k, 10, p.rng, 0.2), 0.12);
-    p.add(3, T.LEAF_D, blob(x + 0.35 * k, y - 2 * k, 0.75 * k, 0.65 * k, 8, p.rng, 0.2));
+    foliage(p, 1, [[x, y - 2.3 * k, 1.3 * k, 1.1 * k]], [T.LEAF_M, T.LEAF_D, T.LEAF_L], p.rng);
   }
 }
 
@@ -110,14 +114,13 @@ function stronghold(p, f) {
 
 /** Weinhang: Reihen von Reben an Pfählen den Hang hinauf, oben das Winzerhaus mit der Kelter. */
 function vineyard(p, f) {
-  p.group(); shape(p, 0, T.HILL_M, chaikin([[-12, 4.6], [-9.4, -0.8], [-4, -4.4], [3, -4.8], [9.4, -1.6], [12, 4.6]], 2), 0.16);
-  p.add(2, T.HILL_D, chaikin([[f * 3, -4.8], [f * 9.4, -1.6], [f * 12, 4.6], [f * 7, 4.4]], 2));
   house(p, f * -1.4, -3.8, 4.6, 2.2, MAT.white, SLATE, { rh: 2, win: 1, gable: false });
   p.group(); shape(p, 0, T.BARK_L, oval(f * 3.2, -3.9, 1.1, 0.95, 12), 0.14); line(p, 2, T.BARK_D, [[f * 3.2 - 1.1, -3.9], [f * 3.2 + 1.1, -3.9]], 0.16); // Fass
   garthTree(p, f * -6.6, -2.4, 0.9, true);
   for (let r = 0; r < 4; r++) {
     const y = -1.4 + r * 1.75, w = 6 + r * 1.5;
-    p.group(); line(p, 0, T.EARTH, chaikin([[-w, y + 0.3], [0, y - 0.35], [w, y + 0.4]], 2, false), 0.7, 0.7);
+    path(p, [[-w - 0.6, y + 0.3], [0, y - 0.35], [w + 0.6, y + 0.4]], 0.9, 0.9, T.EARTH); // Erdstreifen statt eines Hügels mit Kante
+    p.group();
     for (let x = -w + 0.6; x < w - 0.3; x += 1.5) {
       const at = y - 0.35 * (1 - (x * x) / (w * w)) + 0.3;
       line(p, 2, T.BARK_D, [[x, at], [x, at - 1.35]], 0.18);
@@ -132,8 +135,8 @@ function vineyard(p, f) {
 function street(p, f) {
   const row = [[-8.6, 4.2], [-3.4, 4.6], [2.2, 4], [7.6, 4.4]];
   row.forEach(([x, w], i) => (i % 2 ? house(p, x, -1.6, w, 2.2, MAT.white, SLATE, { rh: 1.7, win: 1, gable: false }) : stoneHouse(p, x, -1.6, w, 2.6)));
-  path(p, [[-14.4, 0.9], [-9, 0.8], [0, 0.8], [9, 0.8], [14.4, 0.7]], 3, 3, T.SAND);
-  p.group(); line(p, 0, T.EARTH, [[-12, 0.3], [12, 0.3]], 0.26, 0.26); line(p, 0, T.EARTH, [[-12, 1.4], [12, 1.4]], 0.26, 0.26); // Karrenspuren
+  path(p, [[-15, 1.7], [-9, 0.7], [0, 0.9], [9, 0.6], [15, 1.5]], 2.4, 2.4, T.EARTH);
+  p.group(); for (const y of [-0.4, 0.5]) line(p, 0, T.BARK_L, chaikin([[-12, 1.2 + y], [-8, 0.7 + y], [0, 0.9 + y], [8, 0.6 + y], [12, 1 + y]], 2, false), 0.2, 0.14); // Karrenspuren
   stoneHouse(p, f * -6.8, 5.2, 4.4, 2.2);
   house(p, f * 6, 5.4, 4.6, 2, MAT.stone, ROOF.thatch, { rh: 1.6, win: 1, door: true, gable: true });
   p.group(); shape(p, 0, T.STONE_L, oval(f * -0.6, 3.6, 1.1, 0.55, 12), 0.16); p.add(2, T.WATER, oval(f * -0.6, 3.55, 0.7, 0.3, 10));
@@ -184,7 +187,7 @@ function rack(p, x0, x1, y) {
 function barrel(p, x, y) { p.group(); shape(p, 0, T.BARK, oval(x, y, 0.65, 0.75, 10), 0.14); line(p, 2, T.BARK_D, [[x - 0.65, y], [x + 0.65, y]], 0.14); }
 /** Fischerort aus Stein: Häuser an einer Kaimauer mit Treppe und Pollern. */
 function quayFishers(p, f) {
-  soil(p, 0, 3.6, 13.6, 3.4, T.SAND);
+  soil(p, 0, -1.2, 13.4, 2.6, T.SAND);
   tufts(p, 0, -2.6, 13, 1.6);
   stoneHouse(p, f * -8, -1, 5, 3.2);
   house(p, f * -1.6, -1.8, 4.8, 2.6, MAT.white, SLATE, { rh: 2, win: 2, gable: false });
@@ -196,7 +199,7 @@ function quayFishers(p, f) {
   for (let i = 0; i < 4; i++) shape(p, 3, i % 2 ? T.STONE_L : T.WHITE_D, rect(f * 2 - 1.6 + i * 0.3, 1.2 + i * 0.7, f * 2 + 1.6 - i * 0.3, 1.9 + i * 0.7), 0.1); // Treppe
   p.group(); for (const x of [-10.6, -4, 8, 11.2]) shape(p, 0, T.TOWER_D, rect(x * f - 0.3, 0.3, x * f + 0.3, 1.3), 0.12); // Poller
   barrel(p, f * -7, 0.2); barrel(p, f * -5.6, 0.5); barrel(p, f * 6, 0.3);
-  rack(p, f * -11.4, f * -6.4, 6.4);
+  p.group(); for (const [a, b] of [[-12.6, -7.4], [-5.6, 1.2], [3.8, 12.4]]) line(p, 0, T.FOAM, [[a, 4.3], [(a + b) / 2, 4.15], [b, 4.35]], 0.22, 0.1); // Wasser an der Mauer
   folk(p, f * -2, 0.9, 0.75, T.ROOF_B, { hood: T.STONE_L });
 }
 /** Boot auf den Strand gezogen, auf Kanthölzern. */
@@ -249,9 +252,13 @@ function byTheSea(o) {
   return false;
 }
 
+/** Steht hier der Fischerort mit Kaimauer? hires_worker.js rückt ihn ans Ufer oder setzt o.coast auf eine andere Sorte. */
+export const QUAY = 1, BEACH = 2, INLAND = -1;
+export const coastVillage = (o) => (o.sprite.startsWith("village_gondor") && byTheSea(o) ? coastKind(o) : null);
+
 function gondorVillage(p, v, o) {
   const flip = p.rng() < 0.5 ? -1 : 1;
-  if (byTheSea(o)) { COASTAL[coastKind(o)](p, flip); return; }
+  if (o?.coast !== INLAND && byTheSea(o)) { COASTAL[o.coast ?? coastKind(o)](p, flip); return; }
   tufts(p, 0, 1.4, 12, 3.6);
   [stronghold, vineyard, street, farmstead][v % 4](p, flip);
   if (p.rng() < 0.2) oldStone(p, -flip * 11.6, 3.6, 0.9);

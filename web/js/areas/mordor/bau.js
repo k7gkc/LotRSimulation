@@ -6,7 +6,8 @@
  */
 
 import { TONE as T, chaikin, fx, lerp } from "../../hires_art.js";
-import { line, oval, shape } from "../../hires_kit.js";
+import { either, line, oval, shape } from "../../hires_kit.js";
+import { gableHouse } from "../../hires_solids.js";
 import { tube } from "./wesen.js";
 
 export const between = (p, a, b) => a + p.rng() * (b - a);
@@ -25,6 +26,12 @@ export const cast = (p, x, y, w, h) => p.add(0, T.SHADOW, [[x - w * 0.4, y + 0.1
  * Rückgabe: die Ecken der Dachfläche [vorn links, vorn rechts, hinten rechts, hinten links].
  */
 export function block(p, x, y, w, h, m = LEHM, o = {}) {
+  if (!p.spinning) return blockArt(p, x, y, w, h, m, o);
+  const same = p.south(() => blockArt(p, x, y, w, h, m, o));
+  gableHouse(p, x, y, w, h, m, { l: m.roof, d: m.d }, { rh: 0, dep: (o.d ?? w * 0.5) * 1.5, win: (o.win ?? []).length, door: o.door === false ? 0 : 1, over: 0 });
+  return same;
+}
+function blockArt(p, x, y, w, h, m = LEHM, o = {}) {
   const d = o.d ?? w * 0.5, dx = d * 0.55, dy = -d * 0.42, b = (o.batter ?? 0.06) * h, a = x - w / 2, c = x + w / 2, t = y - h, ink = o.ink ?? 0.2;
   const top = [[a + b, t], [c - b, t], [c - b + dx, t + dy], [a + b + dx, t + dy]];
   p.group(); cast(p, x + dx * 0.6, y, w, h);
@@ -129,6 +136,15 @@ export function plume(p, x, y, s, tone = T.SMOKE) {
 }
 /** Angespitzte Pfähle entlang einer Linie, schief und ungleich. */
 export function palisade(p, pts, h, tone = T.BARK, step = 0.62) {
+  either(p, () => palisadeArt(p, pts, h, tone, step), () => { // gedreht steht jeder Pfahl für sich, sonst kippt der Ring als Ganzes
+    let k = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, (by - ay) * 2.2) / step));
+      for (let j = 0; j < n; j++) { const x = lerp(ax, bx, j / n), y = lerp(ay, by, j / n), g = h * (0.95 + 0.18 * Math.sin(++k * 2.7)), t = 0.24 * Math.sin(k * 1.9); p.card(x, y, () => { shape(p, 0, j % 3 ? tone : T.ROCK_D, [[x - 0.28, y], [x - 0.24 + t, y - g * 0.8], [x + t * 1.2, y - g], [x + 0.24 + t, y - g * 0.8], [x + 0.28, y]], 0.12); line(p, 2, T.BARK_D, [[x - 0.34, y - h * 0.45], [x + 0.34, y - h * 0.45]], 0.16); }); }
+    }
+  });
+}
+function palisadeArt(p, pts, h, tone, step) {
   p.group();
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step));

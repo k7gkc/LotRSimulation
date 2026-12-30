@@ -21,6 +21,12 @@ Jede Änderung, die im Repo landet, bekommt einen Eintrag in [CHANGELOG.md](CHAN
 
 An der Web-Karte arbeiten mehrere Modelle gleichzeitig, jedes in einem Paket mit eigener Aufgabe: Szenen, Bauwerke, Landschaft, Feinschliff. Wer einen Auftrag aus `pakete/` hat, hält sich an `pakete/A-261223-Regeln für Pakete.md`: nur eigene Ordner ändern, Protokoll statt Changelog-Eintrag führen, auf dem Branch `paket/<name>` committen. Den Changelog schreibt der Zusammenführer. Die Aufteilung nach vier Gegenden in `bereiche/` ist abgeschlossen, ihre Unterlagen bleiben als Nachweis.
 
+Seit v3.7.0 läuft zusätzlich der **Nahbereich**: vier Sitzungen, je Gegend eine, für Zoom 11× bis 24×. Wer einen Auftrag aus `nah/` hat, hält sich an `nah/A-261226-Regeln für den Nahbereich.md` und committet auf `nah/<bereich>`.
+
+Seit v3.8.0 haben die **Gebirge** ein echtes Gelände. Sieben Sitzungen gestalten je ein Gebirge. Wer einen Auftrag aus `gebirge/` hat, hält sich an `gebirge/A-261227-Regeln für die Gebirge.md` und committet auf `gebirge/<ordner>`.
+
+Seit v3.9.0 arbeiten alle elf Sitzungen in **Runde 2** auf `runde2/<name>` nach, nach `gebirge/A-261227-Regeln Runde 2 Berge, Täler, Flüsse.md`.
+
 Wer was gebaut hat, zeigt `/modelle.html` auf dem Kartenserver des Hauptordners. Die Seite liest die Tabelle „Wer“ im Protokoll, die Commits und „Gebaut von“ im Changelog. Im Feld „Gebaut von“ stehen im ersten Satz nur die Modelle, die gebaut haben. Plan, Review und Analyse kommen in eigene Sätze dahinter.
 
 ## Stil

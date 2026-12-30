@@ -22,7 +22,10 @@ export function shoreY(edge, x) {
  * back  Versatz der Innenkante [dx, dy], face Höhe der sichtbaren Mauer (0, wenn das Wasser oberhalb liegt)
  * gaps  Bereiche [x0, x1], in denen die Mauer fehlt: Bachmündung oder eingestürzt
  */
-export function quay(p, edge, { back = [0, -1.5], face = 2, top = T.STONE_L, wall = T.STONE, arches = false, gaps = [] } = {}) {
+export function quay(p, edge, o) {
+  return p.flat(() => quayArt(p, edge, o));
+}
+function quayArt(p, edge, { back = [0, -1.5], face = 2, top = T.STONE_L, wall = T.STONE, arches = false, gaps = [] } = {}) {
   const fine = chaikin(edge, 2, false), runs = [[]];
   for (const q of fine) {
     if (gaps.some(([a, b]) => q[0] > a && q[0] < b)) { if (runs.at(-1).length) runs.push([]); } else runs.at(-1).push(q);
@@ -59,18 +62,24 @@ export function bank(p, edge, { side = -1, reeds = 6, stones = 9, tone = T.SAND_
   }
   for (let i = 0; i < reeds; i++) {
     const [x, y] = at();
-    for (let k = -2; k <= 2; k++) line(p, 4, k % 2 ? T.PINE_D : T.LEAF_D, [[x + k * 0.28, y + 0.2], [x + k * 0.42, y - 1.5 - p.rng() * 0.8]], 0.16, 0.05);
+    p.card(x, y + 0.2, () => { for (let k = -2; k <= 2; k++) line(p, 4, k % 2 ? T.PINE_D : T.LEAF_D, [[x + k * 0.28, y + 0.2], [x + k * 0.42, y - 1.5 - p.rng() * 0.8]], 0.16, 0.05); });
   }
 }
 
 /** Gepflasterter Platz hinter dem Kai, läuft ohne Rand in die Wiese aus. */
 export function pavement(p, ring, tone = T.STONE_L, a = 0.4) {
+  return p.flat(() => pavementArt(p, ring, tone, a));
+}
+function pavementArt(p, ring, tone = T.STONE_L, a = 0.4) {
   p.group();
   p.add(0, tone, chaikin(ring, 2), fx({ feather: 3, a }));
 }
 
 /** Holzsteg vom Kai ins Wasser, auf Pfählen. */
 export function jetty(p, x, y, len, w = 1.4) {
+  return p.flat(() => jettyArt(p, x, y, len, w));
+}
+function jettyArt(p, x, y, len, w = 1.4) {
   p.group();
   for (const s of [-1, 1]) for (let k = 0.45; k <= 1; k += 0.27) line(p, 0, T.BARK_D, [[x + (s * w) / 2, y + len * k], [x + (s * w) / 2, y + len * k + 1]], 0.26, 0.2);
   shape(p, 1, T.BARK_L, rect(x - w / 2, y, x + w / 2, y + len), 0.14);
@@ -80,6 +89,9 @@ export function jetty(p, x, y, len, w = 1.4) {
 
 /** Säule oder Mauerrest, der im Wasser steht: Ring aus Schaum und eine helle Spiegelung. */
 export function drowned(p, x, y, w = 1) {
+  return p.flat(() => drownedArt(p, x, y, w));
+}
+function drownedArt(p, x, y, w = 1) {
   p.group();
   line(p, 0, T.WATER_L, [[x, y + 0.2], [x + 0.1, y + 1.8]], w * 0.8, 0.15, WET);
   line(p, 1, T.FOAM, [[x - w * 1.3, y + 0.1], [x - w * 0.3, y + 0.42], [x + w * 0.8, y + 0.36], [x + w * 1.4, y]], 0.2, 0.08);

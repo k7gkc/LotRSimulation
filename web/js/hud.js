@@ -343,6 +343,7 @@ function renderShortcutsModal() {
   const viewRows = [
     ["+ / −", t("sc_zoom", lang)],
     ["R", t("sc_reset", lang)],
+    ["Q / E / N", t("sc_turn", lang)],
     ["S", t("sc_style", lang)],
     ["L", t("sc_lang", lang)],
     ["H", t("sc_zen", lang)],
@@ -486,10 +487,6 @@ function updateZoomReadout() {
   const tierBadge = document.getElementById("zoom-tier-badge");
   if (tierBadge) {
     tierBadge.textContent = `${tierWord} ${tier.level}`;
-  }
-  const pillReadout = document.getElementById("pill-zoom-readout");
-  if (pillReadout) {
-    pillReadout.textContent = `${k.toFixed(1)}× · ${tier.label} (${tierWord} ${tier.level})`;
   }
   updateScaleBar();
 }

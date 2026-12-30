@@ -11,6 +11,7 @@ import { hashXY } from "../hires_art.js";
 
 const REF_PX = 1126 / 2210; // CSS-Pixel je Daten-Pixel bei Zoom 1 und normaler Fensterbreite
 const MIN_PX = 12, MAX_PX = 130, MAX_POINTS = 5000, MAX_TEXT = 260;
+const STAGES = STAGE_ZOOM.map((_, i) => i + 1);
 const CANON = ["buch", "film", "frei"];
 const GROUND = ["Land", "Wasser", "Fluss", "Straße"];
 const overlap = (a, b, m = 0) => a[0] + m < b[2] && a[2] - m > b[0] && a[1] + m < b[3] && a[3] - m > b[1];
@@ -57,7 +58,7 @@ export function checkArea(area, places, ground) {
     const err = (t) => errors.push(`${d.id}: ${t}`), warn = (t) => warnings.push(`${d.id}: ${t}`);
     if (![d.area, d.pack].some((home) => String(d.id).startsWith(`${home}-`))) err(`id muss mit "${d.pack ?? d.area}-" beginnen`);
     if (ids.filter((i) => i === d.id).length > 1) err("id ist doppelt");
-    if (![1, 2, 3, 4].includes(d.stage)) { err("stage muss 1, 2, 3 oder 4 sein"); continue; }
+    if (!STAGES.includes(d.stage)) { err(`stage muss 1 bis ${STAGES.length} sein`); continue; }
     if (!(d.up > 0 && d.half > 0)) err("up und half fehlen");
     let m;
     try {
@@ -65,7 +66,7 @@ export function checkArea(area, places, ground) {
       if (JSON.stringify(m.parts.map((p) => p.polys)) !== JSON.stringify(measure(d, 1).parts.map((p) => p.polys))) err("Zeichnung ist jedes Mal anders, bitte p.rng statt Math.random");
     } catch (e) { err(`Zeichnung bricht ab: ${e.message}`); continue; }
     if (m.bad) err("Zeichnung enthält ungültige Zahlen");
-    if (m.parts.some((p) => !Number.isInteger(p.tone) || p.tone < 0 || p.tone > 63)) err("unbekannter Farbton, nur TONE benutzen");
+    if (m.parts.some((p) => !Number.isInteger(p.tone) || p.tone < 0 || p.tone > 65)) err("unbekannter Farbton, nur TONE benutzen");
     const limit = d.shapes ? MAX_POINTS / 8 : MAX_POINTS;
     if (m.points > limit) warn(`${m.points} Punkte, Richtwert ${limit}`);
     if (!d.under && (m.box[0] < -d.half - 1 || m.box[2] > d.half + 1 || m.box[1] < -d.up - 1 || m.box[3] > (d.down ?? 0) + 2)) {
@@ -92,6 +93,6 @@ export function checkArea(area, places, ground) {
     for (const o of places) if (d.place !== o.name && overlap(box, o.box, 1)) warn(`überschneidet ${o.name}. Gewollt? Dann place: "${o.name}"`);
     for (const o of DETAILS) if (o !== d && o.id < d.id && (!o.days || !d.days || (o.days[0] < d.days[1] && d.days[0] < o.days[1])) && overlap(box, detailBox(o), 1)) warn(`überschneidet ${o.id}`);
   }
-  const count = Object.fromEntries([1, 2, 3, 4].map((s) => [`Stufe ${s}`, mine.filter((d) => d.stage === s).length]));
+  const count = Object.fromEntries(STAGES.map((s) => [`Stufe ${s}`, mine.filter((d) => d.stage === s).length]));
   return { errors, warnings, count: { Entdeckungen: mine.length, "Streu-Elemente": rows.length - mine.length, ...count }, seed: (d) => hashXY(d.x ?? 1, d.y ?? 1, 0x51ed27) };
 }

@@ -9,6 +9,7 @@ import { TONE as T, chaikin, fx, lerp } from "../../hires_art.js";
 import { line, oval, rubble, shape, soil } from "../../hires_kit.js";
 import { KALK, LEHM, any, awning, between, block, cast, hearth, hung, jars, longTent, longhouse, lowWall, palisade, palm, plume, rails, roundHut, scene, yurt } from "./bau.js";
 import { regionOf, rowAt } from "../../regions.js";
+import { grundriss } from "./grundriss.js";
 import { camel, orc, ox, prints, ruts, southron, steppeHorse, thrall, tube } from "./wesen.js";
 
 const BARAD_DUR = [4380, 1802];
@@ -54,7 +55,7 @@ function granary(p, x, y, w, h, m = LEHM) {
  * Grundriss nach Lage: ein Schachbrett aus Feldern der Größe size, in dem Nachbarfelder verschiedene Nummern haben. Reiner Zufall
  * setzte oft dreimal dasselbe Dorf nebeneinander. Die Zahlen sind so gewählt, dass sich in Sichtweite möglichst wenig wiederholt.
  */
-const pick = (p, list, o, [size, a, b, ox, oy]) => (o ? list[(Math.floor((o.x + ox) / size) * a + Math.floor((o.y + oy) / size) * b) % list.length] : any(p, list));
+const pick = (p, list, o, [size, a, b, ox, oy], art) => (o ? list[grundriss(art, o) ?? (Math.floor((o.x + ox) / size) * a + Math.floor((o.y + oy) / size) * b) % list.length] : any(p, list));
 
 /** Herberge der Karawanen: vier Flügel um einen Hof, vorn das hohe Tor. */
 function caravanserai(p, far) {
@@ -142,7 +143,7 @@ export function haradVillage(p, v, o) {
   const s = p.rng() < 0.5 ? -1 : 1, far = Boolean(o) && regionOf(rowAt(o.x, o.y)) === regionOf(rowAt(4800, 4150)); // Gegend „Ferner Süden“
   soil(p, 0, 0.4, 12, 4.6, far ? T.EARTH : T.SAND_D);
   prints(p, [[-s * 14, 4.6], [-s * 6, 2.4], [0, 1.4], [s * 7, 2.2], [s * 14, 0.6]], 1.2, 0.3, T.BARK); // Pfad quer durch den Ort
-  pick(p, HARAD, o, [62, 7, 3, 60, 31])(p, s, far);
+  pick(p, HARAD, o, [62, 7, 3, 60, 31], "harad")(p, s, far);
 }
 
 // ---------------------------------------------------------------------------------------------- Rhûn und Khand
@@ -220,7 +221,7 @@ export function rhunVillage(p, v, o) {
   const s = p.rng() < 0.5 ? -1 : 1;
   soil(p, 0, 0.6, 11, 4, T.EARTH);
   tribute(p, o, 13, s * 2, 2.6);
-  pick(p, RHUN, o, [70, 4, 3, 44, 17])(p, s);
+  pick(p, RHUN, o, [70, 4, 3, 44, 17], "rhun")(p, s);
 }
 /** Fischer am Meer von Rhûn: Häuser auf Pfählen, links im Wasser, rechts am Ufer. */
 export function pileVillage(p) {
@@ -261,12 +262,14 @@ const NURN = [
 export function nurnVillage(p, v, o) {
   soil(p, 0, 0.4, 11, 3.8, T.EARTH);
   tribute(p, o, 14, 0, 0); // nach Norden, zum Turm
-  pick(p, NURN, o, [58, 2, 1, 25, 4])(p, p.rng() < 0.5 ? -1 : 1);
+  pick(p, NURN, o, [58, 2, 1, 25, 4], "nurn")(p, p.rng() < 0.5 ? -1 : 1);
 }
 
 // ---------------------------------------------------------------------------------------------- Orklager
 /** Bau aus Häuten über schiefen Stangen, tief und dunkel. */
-function lair(p, x, y, w, h) {
+/** Unterschlupf aus Häuten. fix: Er bleibt ein Zelt und wird gedreht nicht zum Felsblock. */
+function lair(p, x, y, w, h) { p.card(x, y, () => lairArt(p, x, y, w, h), { fix: true }); }
+function lairArt(p, x, y, w, h) {
   const m = p.rng() < 0.5 ? -1 : 1, at = (pts) => pts.map(([a, b]) => [x + a * w * m, y + b * h * 0.86]);
   p.group(); p.add(0, T.SHADOW, oval(x + 0.6, y, w * 0.6, w * 0.12, 9));
   for (const [a, b] of [[-0.3, -0.98], [0.02, -1.2], [0.3, -0.84], [0.44, -0.5]]) line(p, 1, T.BARK_D, at([[a * 0.8, -0.2], [a + between(p, -0.05, 0.05), b]]), 0.3, 0.1); // Spieße ragen durch die Haut
@@ -282,13 +285,17 @@ const ORCS = [
   (p, s) => scene([[-5, () => palisade(p, [[-10.4, -1], [-7.6, -4.2], [-2, -5.8], [4.6, -5.6], [9, -3.6], [10.8, -0.6]], 3.4)], [-3, () => lair(p, -s * 4.4, -2.4, 6, 4)], [-2.4, () => lair(p, s * 3.4, -2, 6.6, 4.4)], [0.2, () => hearth(p, 0, 0.4, 0.9)], [0.6, () => orc(p, -s * 2.4, 0.8, 0.27, s)], [1.2, () => orc(p, s * 2.6, 1, 0.26, -s)], [1.8, () => spears(p, s * 6.6, 1.6, 5)], [3.6, () => palisade(p, [[-10.4, -1], [-9, 2.2], [-3.4, 4.2]], 3)], [3.8, () => palisade(p, [[2, 4.4], [7.6, 3], [10.8, -0.6]], 3)], [4.4, () => orc(p, -0.6, 4.8, 0.28, s, { spear: true })], [-4, () => rag(p, -s * 0.6, -4.6, 6.6, s)]]),
   // Schmiede im Graben
   (p, s) => {
-    p.group(); shape(p, 0, T.MORD_D, chaikin([[-9.6, 0.6], [-6, -1.8], [1, -2.2], [7, -1.4], [9.8, 1], [5, 3], [-5, 3.2]], 1), 0.22); p.add(2, T.MORD_M, chaikin([[-8.4, 1.2], [-4, 0], [3, -0.2], [8.4, 1.2], [4.6, 2.7], [-4.6, 2.8]], 1));
-    scene([[-3.4, () => lair(p, -s * 7, -2.8, 6, 3.8)], [-3, () => lair(p, s * 7.6, -2.4, 5.6, 3.6)], [0.4, () => { p.group(); const x = s * 0.6; shape(p, 0, T.ROCK_D, [[x - 3.2, 1.3], [x - 2.9, -0.8], [x - 2.1, -1.4], [x - 2.2, -3], [x - 1.2, -3.4], [x - 1.4, -4.7], [x - 0.5, -4.2], [x + 0.1, -5.2], [x + 0.8, -4], [x + 1.5, -4.3], [x + 1.6, -2.7], [x + 2.6, -2], [x + 2.7, -0.4], [x + 3.4, 1.3]], 0.24); p.add(2, T.TOWER_D, [[x + 0.6, 1.3], [x + 1, -1.6], [x + 0.3, -3], [x + 0.1, -5.2], [x + 0.8, -4], [x + 1.5, -4.3], [x + 1.6, -2.7], [x + 2.6, -2], [x + 2.7, -0.4], [x + 3.4, 1.3]]); for (const [a, b, e] of [[-2.4, -0.6, 1.2], [-1.6, -2.6, 0.9], [-0.6, -3.6, 0.8]]) line(p, 3, T.INK, [[x + a, b], [x + a + e, b + 0.3]], 0.12); p.add(3, T.LAVA, [[x - 1.1, 1.1], [x - 1.2, -0.2], [x - 0.3, -0.9], [x + 0.5, -0.3], [x + 0.6, 1.1]]); p.add(4, T.LAVA_H, [[x - 0.6, 1.1], [x - 0.5, 0.2], [x, -0.1], [x + 0.2, 1.1]]); line(p, 4, T.LAVA, [[x - 0.4, 1.1], [x - 1.2, 1.9], [x - 3.2, 2.1]], 0.4, 0.16); plume(p, x, -5.8, 1.1, T.ASH); }], [1.6, () => orc(p, -s * 2.8, 1.8, 0.28, s, { whip: false })], [2.2, () => { p.group(); shape(p, 0, T.TOWER_M, [[s * 4 - 1, 2.6], [s * 4 - 0.6, 1.6], [s * 4 - 1.5, 1], [s * 4 + 1.2, 0.9], [s * 4 + 0.6, 1.6], [s * 4 + 1, 2.6]], 0.14); }], [2.3, () => orc(p, s * 5.8, 2.4, 0.27, -s, { whip: false })], [3.8, () => { rubble(p, -s * 7, 3.8, 2.6, 7, { l: T.ROCK_D, d: T.TOWER_D }); }], [4.4, () => spears(p, s * 8.4, 4.4, 5)]]);
+    p.flat(() => { p.group(); shape(p, 0, T.MORD_D, chaikin([[-9.6, 0.6], [-6, -1.8], [1, -2.2], [7, -1.4], [9.8, 1], [5, 3], [-5, 3.2]], 1), 0.22); p.add(2, T.MORD_M, chaikin([[-8.4, 1.2], [-4, 0], [3, -0.2], [8.4, 1.2], [4.6, 2.7], [-4.6, 2.8]], 1)); });
+    scene([[-3.4, () => lair(p, -s * 7, -2.8, 6, 3.8)], [-3, () => lair(p, s * 7.6, -2.4, 5.6, 3.6)], [0.4, () => { p.card(s * 0.6, 1.3, () => { p.group(); const x = s * 0.6; shape(p, 0, T.ROCK_D, [[x - 3.2, 1.3], [x - 2.9, -0.8], [x - 2.1, -1.4], [x - 2.2, -3], [x - 1.2, -3.4], [x - 1.4, -4.7], [x - 0.5, -4.2], [x + 0.1, -5.2], [x + 0.8, -4], [x + 1.5, -4.3], [x + 1.6, -2.7], [x + 2.6, -2], [x + 2.7, -0.4], [x + 3.4, 1.3]], 0.24); p.add(2, T.TOWER_D, [[x + 0.6, 1.3], [x + 1, -1.6], [x + 0.3, -3], [x + 0.1, -5.2], [x + 0.8, -4], [x + 1.5, -4.3], [x + 1.6, -2.7], [x + 2.6, -2], [x + 2.7, -0.4], [x + 3.4, 1.3]]); for (const [a, b, e] of [[-2.4, -0.6, 1.2], [-1.6, -2.6, 0.9], [-0.6, -3.6, 0.8]]) line(p, 3, T.INK, [[x + a, b], [x + a + e, b + 0.3]], 0.12); p.add(3, T.LAVA, [[x - 1.1, 1.1], [x - 1.2, -0.2], [x - 0.3, -0.9], [x + 0.5, -0.3], [x + 0.6, 1.1]]); p.add(4, T.LAVA_H, [[x - 0.6, 1.1], [x - 0.5, 0.2], [x, -0.1], [x + 0.2, 1.1]]); }, { fix: true }); const x = s * 0.6; p.flat(() => line(p, 4, T.LAVA, [[x - 0.4, 1.1], [x - 1.2, 1.9], [x - 3.2, 2.1]], 0.4, 0.16)); plume(p, x, -5.8, 1.1, T.ASH); }], [1.6, () => orc(p, -s * 2.8, 1.8, 0.28, s, { whip: false })], [2.2, () => { p.group(); shape(p, 0, T.TOWER_M, [[s * 4 - 1, 2.6], [s * 4 - 0.6, 1.6], [s * 4 - 1.5, 1], [s * 4 + 1.2, 0.9], [s * 4 + 0.6, 1.6], [s * 4 + 1, 2.6]], 0.14); }], [2.3, () => orc(p, s * 5.8, 2.4, 0.27, -s, { whip: false })], [3.8, () => { rubble(p, -s * 7, 3.8, 2.6, 7, { l: T.ROCK_D, d: T.TOWER_D }); }], [4.4, () => spears(p, s * 8.4, 4.4, 5)]]);
   },
   // Marschlager
   (p, s) => scene([...[[-7.4, -4], [-1.6, -4.8], [4.4, -4.4], [9, -1.2], [-9.2, 0.8]].map(([a, b]) => [b, () => lair(p, a * s, b, between(p, 4.4, 5.6), between(p, 3, 3.8))]), [-0.6, () => hearth(p, -s * 1.6, 0, 0.8)], [0, () => orc(p, -s * 4, 0.4, 0.27, s)], [0.6, () => orc(p, s * 1, 0.8, 0.26, -s)], [0.2, () => rag(p, s * 4.2, 0.4, 7, -s)], [2.6, () => spears(p, s * 7, 3, 6)], [3.4, () => palisade(p, [[-10, 3], [-5, 4.6], [0.4, 5]], 2.2)], [3.6, () => orc(p, s * 3.4, 3.8, 0.28, s, { spear: true })]]),
+  // Posten: zwei Unterschlupfe, ein Feuer, ein Wächter
+  (p, s) => scene([[-2.6, () => lair(p, -s * 3.6, -2.4, 5, 3.4)], [-1.4, () => lair(p, s * 3, -1.2, 4.4, 3)], [0.6, () => hearth(p, -s * 0.8, 0.8, 0.7)], [1.2, () => orc(p, s * 1.6, 1.4, 0.26, -s, { spear: true })], [1.8, () => spears(p, -s * 4.6, 2, 3)]]),
 ];
 export function orcLager(p, v, o) {
+  const nr = grundriss("orks", o);
+  if (nr === 4) return; // weniger Lager, dafür in Gruppen
   const a = p.rng() * 6.28, c = Math.cos(a), b = Math.sin(a) * 0.6; // Lager liegen rings um den Turm, die Rille darf überallhin laufen
-  soil(p, 0, 0.4, 11, 4, T.TOWER_D); ruts(p, [[-c * 4, 1 - b * 4], [c * 6 - b, 1 + b * 6 + c * 0.6], [c * 14, 1 + b * 14]], 1.1, 0.3, T.INK); pick(p, ORCS, o, [62, 1, 2, 2, 36])(p, p.rng() < 0.5 ? -1 : 1);
+  soil(p, 0, 0.4, nr === 3 ? 7 : 11, nr === 3 ? 2.8 : 4, T.TOWER_D); ruts(p, [[-c * 4, 1 - b * 4], [c * 6 - b, 1 + b * 6 + c * 0.6], [c * 14, 1 + b * 14]], 1.1, 0.3, T.INK); pick(p, ORCS, o, [62, 1, 2, 2, 36], "orks")(p, p.rng() < 0.5 ? -1 : 1);
 }

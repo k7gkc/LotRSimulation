@@ -1,7 +1,8 @@
 /** Eigene Zeichnungen für die Städte in Lamedon und am Gilrain. */
 
 import { TONE as T, chaikin } from "../../hires_art.js";
-import { house, line, merlons, oval, path, rect, shape, smoke, tufts, MAT, ROOF } from "../../hires_kit.js";
+import { wallRun } from "../../hires_solids.js";
+import { either, house, line, merlons, oval, path, rect, shape, smoke, tufts, MAT, ROOF } from "../../hires_kit.js";
 import { folk, oldStone, steed } from "./figures.js";
 import { stoneHouse } from "./villages.js";
 
@@ -23,16 +24,16 @@ const arc = (rx, ry, y, from, to, n = 20) => Array.from({ length: n + 1 }, (_, i
 
 function calembel(p) { // die grüne Einfriedung: eine ovale Mauer um Gärten und Häuser
   tufts(p, 0, 2, 17, 5);
-  line(p, 0, T.STONE, arc(16, 6.4, -2, Math.PI, Math.PI * 2), 1.4);
-  p.add(1, T.GRASS_L, oval(0, -2, 14.6, 5.4, 30));
+  either(p, () => line(p, 0, T.STONE, arc(16, 6.4, -2, Math.PI, Math.PI * 2), 1.4), () => wallRun(p, oval(0, -2, 15.8, 6.4, 22), 1.9, MAT.stone, { size: 0.7, thick: 0.7, closed: true, ends: false }));
+  p.flat(() => p.add(1, T.GRASS_L, oval(0, -2, 14.6, 5.4, 30)));
   house(p, -2.6, -5.4, 4.8, 2.4, MAT.stone, SLATE, { rh: 1.8, win: 1, door: false, gable: false });
   for (const [x, y, w, h] of [[-9, -4, 5, 3.2], [8.6, -3.6, 5.4, 3.4], [-7, 0.2, 4.4, 2.6]]) stoneHouse(p, x, y, w, h, GREY);
   house(p, 6, 1, 4.6, 2.2, MAT.stone, ROOF.thatch, { rh: 1.9, win: 1, door: true, gable: true });
   hall(p, 2.4, -1.6, 9);
-  p.group(); for (let i = 0; i < 14; i++) p.add(0, i % 2 ? T.LEAF_M : T.LEAF_D, oval(-12 + p.rng() * 24, -1 + p.rng() * 4, 0.9, 0.8, 9));
-  line(p, 2, T.STONE_L, arc(16, 6.4, -2, 0.12, Math.PI - 0.12), 2);
-  for (let a = 0.2; a < Math.PI - 0.1; a += 0.17) p.add(3, T.STONE_L, rect(Math.cos(a) * 16 - 0.4, -2 + Math.sin(a) * 6.4 - 1.9, Math.cos(a) * 16 + 0.4, -2 + Math.sin(a) * 6.4 - 0.9));
-  p.group(); p.add(0, T.BARK_D, [[-1.4, 4.4], [-1.4, 2.4], [0, 1.4], [1.4, 2.4], [1.4, 4.4]]);
+  for (let i = 0; i < 14; i++) p.group().add(0, i % 2 ? T.LEAF_M : T.LEAF_D, oval(-12 + p.rng() * 24, -1 + p.rng() * 4, 0.9, 0.8, 9));
+  either(p, () => { line(p, 2, T.STONE_L, arc(16, 6.4, -2, 0.12, Math.PI - 0.12), 2);
+  for (let a = 0.2; a < Math.PI - 0.1; a += 0.17) p.add(3, T.STONE_L, rect(Math.cos(a) * 16 - 0.4, -2 + Math.sin(a) * 6.4 - 1.9, Math.cos(a) * 16 + 0.4, -2 + Math.sin(a) * 6.4 - 0.9)); }, () => {});
+  p.panel(0, 4.4, () => { p.group(); p.add(0, T.BARK_D, [[-1.4, 4.4], [-1.4, 2.4], [0, 1.4], [1.4, 2.4], [1.4, 4.4]]); }, { near: 0.4 }); p.group();
   line(p, 1, T.EARTH, chaikin([[0, 4.4], [-1, 6], [1, 8]], 2, false), 1.4, 1.1);
   oldStone(p, 13, 6, 1.1);
 }

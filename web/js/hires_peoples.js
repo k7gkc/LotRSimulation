@@ -6,7 +6,8 @@
  */
 
 import { TONE as T, chaikin, lerp } from "./hires_art.js";
-import { MAT, archRing, clip, domeRing, line, nature, oval, rect, rubble, shape, smoke, tower, tufts } from "./hires_kit.js";
+import { MAT, either, archRing, clip, domeRing, line, nature, oval, rect, rubble, shape, smoke, tower, tufts } from "./hires_kit.js";
+import { gableHouse, wallRun } from "./hires_solids.js";
 import { COATS, LEAFY, hamlet, horse, palisade, pick, span } from "./hires_hamlet.js";
 
 /** Wohngebiete [Sprite, gilt für, [x, y, Halbachse x, Halbachse y]] in Daten-Pixeln. Der erste Treffer zählt. */
@@ -45,6 +46,9 @@ function finial(p, l, x, y, tone, heads) {
 
 /** Langhalle: niedrige Wand, hohes Dach mit leicht durchhängendem First, Schnitzwerk an den Giebeln. */
 function longHall(p, x, y, w, h, o) {
+  either(p, () => longHallArt(p, x, y, w, h, o), () => gableHouse(p, x, y, w * (o.gable ? 0.8 : 1), h, { l: T.BARK_L, d: T.BARK }, o.roof, { gable: o.gable, rh: o.rh, trim: o.trim ?? T.BARK_L, over: 0.6, win: o.gable ? undefined : 2, dep: o.gable ? w * 1.35 : Math.min(w * 0.6, 4.6) }));
+}
+function longHallArt(p, x, y, w, h, o) {
   const e = w / 2, t = y - h, top = t - o.rh, { l, d } = o.roof;
   p.group(); shade(p, x, y, e);
   if (o.gable) {
@@ -105,6 +109,9 @@ export function villageNorthmen(p) {
   });
 }
 function storehouse(p, x, y) {
+  p.card(x, y, () => storehouseArt(p, x, y));
+}
+function storehouseArt(p, x, y) {
   p.group(); shade(p, x, y, 1.4);
   for (const s of [-1, 0, 1]) p.add(1, T.BARK_D, rect(x + s * 1.1 - 0.16, y - 1.6, x + s * 1.1 + 0.16, y));
   shape(p, 2, T.BARK_L, rect(x - 1.5, y - 3.2, x + 1.5, y - 1.5), 0.2); for (const f of [0.35, 0.7]) p.add(4, T.BARK, rect(x - 1.5, y - 3.2 + f * 1.7, x + 1.5, y - 3.1 + f * 1.7));
@@ -116,6 +123,9 @@ const SLATE = { l: T.ROOF_BD, d: T.TOWER_M };
 
 /** Steinhaus mit Bogengang und flachem Schieferdach. */
 export function gondorHouse(p, x, y, w, h, o = {}) {
+  either(p, () => gondorHouseArt(p, x, y, w, h, o), () => gableHouse(p, x, y, w, h, o.m ?? MAT.white, o.flat ? MAT.white : SLATE, { rh: o.flat ? 0 : (o.rh ?? 1.25) * 1.15, arches: true, cren: o.flat, hip: 0.3 }));
+}
+function gondorHouseArt(p, x, y, w, h, o = {}) {
   const e = w / 2, t = y - h, m = o.m ?? MAT.white;
   p.group(); shade(p, x, y, e);
   shape(p, 1, m.l, rect(x - e, t, x + e, y), 0.26); p.add(3, m.d, rect(x + e * 0.45, t, x + e, y));
@@ -130,6 +140,9 @@ export function gondorHouse(p, x, y, w, h, o = {}) {
 }
 /** Rundturm mit Umgang und flacher Kuppel. */
 export function gondorTower(p, x, y, w, h, o = {}) {
+  p.card(x, y, () => gondorTowerArt(p, x, y, w, h, o));
+}
+function gondorTowerArt(p, x, y, w, h, o = {}) {
   tower(p, x, y, w, h, MAT.white, { roof: null, door: true, taper: 0.9 });
   p.group(); const t = y - h, e = w * 0.62;
   shape(p, 0, T.WHITE, [[x - w * 0.45, t + 0.7], [x - e, t], [x - e, t - 0.7], [x + e, t - 0.7], [x + e, t], [x + w * 0.45, t + 0.7]], 0.24); p.add(2, T.WHITE_D, [[x + e * 0.4, t + 0.7], [x + e * 0.4, t - 0.7], [x + e, t - 0.7], [x + e, t], [x + w * 0.45, t + 0.7]]);
@@ -142,8 +155,9 @@ function cypress(p, x, y, h) { nature(p, "tree_pine_4", x, y, h * 0.36, h); }
 function courtyard(p, x, y, w) {
   gondorHouse(p, x, y - 1.5, w, 2.4, { lit: 1 });
   cypress(p, x - w * 0.2, y - 0.2, 3.6);
-  p.group(); shape(p, 0, T.WHITE, [[x - w * 0.62, y - 1], [x - w * 0.62, y + 0.6], [x + w * 0.62, y + 0.6], [x + w * 0.62, y - 1], [x + w * 0.56, y - 1], [x + w * 0.56, y - 0.5], [x - w * 0.56, y - 0.5], [x - w * 0.56, y - 1]], 0.2);
-  p.add(2, T.INK, archRing(x + w * 0.16, y + 0.6, 1.1, 1));
+  p.more(() => wallRun(p, [[x - w * 0.62, y - 1.5], [x - w * 0.62, y + 0.6], [x + w * 0.62, y + 0.6], [x + w * 0.62, y - 1.5]], 1, MAT.white, { cren: false, thick: 0.4 }));
+  p.south(() => { p.group(); shape(p, 0, T.WHITE, [[x - w * 0.62, y - 1], [x - w * 0.62, y + 0.6], [x + w * 0.62, y + 0.6], [x + w * 0.62, y - 1], [x + w * 0.56, y - 1], [x + w * 0.56, y - 0.5], [x - w * 0.56, y - 0.5], [x - w * 0.56, y - 1]], 0.2);
+  p.add(2, T.INK, archRing(x + w * 0.16, y + 0.6, 1.1, 1)); });
 }
 export function villageGondor(p) {
   const stone = p.rng() < 0.3 ? MAT.stone : MAT.white;
@@ -159,13 +173,14 @@ export function villageGondor(p) {
 /** Haus der Zwerge: ein kantiges Steinportal im Hang, darüber gewachsener Boden. */
 function delving(p, x, y, w, h, o = {}) {
   const e = w / 2;
-  p.group(); const hill = chaikin([[x - e * 1.9, y + 0.3], [x - e * 1.4, y - h * 0.8], [x - e * 0.3, y - h * 1.55], [x + e * 0.7, y - h * 1.3], [x + e * 1.6, y - h * 0.6], [x + e * 2, y + 0.3]], 1);
-  shape(p, 0, T.ROCK_M, hill, 0.24); p.add(2, T.ROCK_D, clip(hill, x + e * 0.5, y - h * 2, x + e, y + 0.3)); p.add(3, T.GRASS, chaikin([[x - e * 1.4, y - h * 0.86], [x - e * 0.3, y - h * 1.52], [x + e * 0.7, y - h * 1.28], [x + e * 1.1, y - h * 0.98], [x + e * 0.2, y - h * 1.12], [x - e * 0.6, y - h * 1.05]], 1));
-  shape(p, 4, T.STONE_L, [[x - e, y], [x - e * 0.86, y - h * 0.86], [x - e * 0.5, y - h * 0.86], [x - e * 0.5, y - h * 1.1], [x + e * 0.5, y - h * 1.1], [x + e * 0.5, y - h * 0.86], [x + e * 0.86, y - h * 0.86], [x + e, y]], 0.26); // Stufengiebel
+  p.card(x, y, () => { p.group(); const hill = chaikin([[x - e * 1.9, y + 0.3], [x - e * 1.4, y - h * 0.8], [x - e * 0.3, y - h * 1.55], [x + e * 0.7, y - h * 1.3], [x + e * 1.6, y - h * 0.6], [x + e * 2, y + 0.3]], 1);
+  shape(p, 0, T.ROCK_M, hill, 0.24); p.add(2, T.ROCK_D, clip(hill, x + e * 0.5, y - h * 2, x + e, y + 0.3)); p.add(3, T.GRASS, chaikin([[x - e * 1.4, y - h * 0.86], [x - e * 0.3, y - h * 1.52], [x + e * 0.7, y - h * 1.28], [x + e * 1.1, y - h * 0.98], [x + e * 0.2, y - h * 1.12], [x - e * 0.6, y - h * 1.05]], 1)); }, { mirror: false });
+  p.panel(x, y, () => { shape(p, 4, T.STONE_L, [[x - e, y], [x - e * 0.86, y - h * 0.86], [x - e * 0.5, y - h * 0.86], [x - e * 0.5, y - h * 1.1], [x + e * 0.5, y - h * 1.1], [x + e * 0.5, y - h * 0.86], [x + e * 0.86, y - h * 0.86], [x + e, y]], 0.26); // Stufengiebel
   p.add(6, T.STONE, [[x + e * 0.45, y], [x + e * 0.45, y - h * 0.86], [x + e * 0.86, y - h * 0.86], [x + e, y]]);
   shape(p, 6, T.INK, [[x - e * 0.46, y], [x - e * 0.36, y - h * 0.68], [x + e * 0.36, y - h * 0.68], [x + e * 0.46, y]], 0.12); p.add(8, o.forge ? T.GLOW : T.BARK_D, [[x - e * 0.34, y], [x - e * 0.27, y - h * 0.58], [x + e * 0.27, y - h * 0.58], [x + e * 0.34, y]]);
   line(p, 8, T.GOLD_D, Array.from({ length: 7 }, (_, i) => [x - e * 0.45 + i * e * 0.15, y - h * (i % 2 ? 0.98 : 0.8)]), 0.16); // Zackenband
   for (const s of [-1, 1]) p.add(8, T.WINDOW, rect(x + s * e * 0.7 - 0.17, y - h * 0.6, x + s * e * 0.7 + 0.17, y - h * 0.36));
+  }, { front: true, near: 0.4 });
 }
 export function villageDwarf(p) {
   hamlet(p, {
@@ -177,6 +192,9 @@ export function villageDwarf(p) {
 
 // ---------------------------------------------------------------------------------------------- Dunland
 function roundHut(p, x, y, w) {
+  p.card(x, y, () => roundHutArt(p, x, y, w));
+}
+function roundHutArt(p, x, y, w) {
   const e = w / 2, h = w * 0.3, top = y - w * 0.98;
   p.group(); shade(p, x, y, e);
   shape(p, 1, T.EARTH, [[x - e * 0.86, y], [x - e * 0.86, y - h], [x + e * 0.86, y - h], [x + e * 0.86, y]], 0.22);
@@ -189,6 +207,9 @@ function roundHut(p, x, y, w) {
 }
 /** Pfahl mit Schädel und Geweih. */
 function skullPost(p, x, y) {
+  p.card(x, y, () => skullPostArt(p, x, y));
+}
+function skullPostArt(p, x, y) {
   p.group(); p.add(0, T.BARK_D, rect(x - 0.13, y - 3.4, x + 0.13, y));
   for (const s of [-1, 1]) line(p, 1, T.BARK_L, [[x, y - 3.8], [x + s * 0.9, y - 4.5], [x + s * 0.8, y - 5.3]], 0.22, 0.08);
   shape(p, 2, T.WHITE, [[x - 0.45, y - 4.1], [x + 0.45, y - 4.1], [x + 0.2, y - 3], [x - 0.2, y - 3]], 0.14);
@@ -209,12 +230,12 @@ export function villageNurn(p) {
   tufts(p, 0, 1, 11, 4.4, T.THATCH_D);
   const things = Array.from({ length: n }, (_, i) => {
     const y = -3 + i * 3.1, x = span(p, -1.6, 1.6), w = span(p, 8.5, 11);
-    return [y, () => {
+    return [y, () => either(p, () => {
       p.group(); const e = w / 2, k = lean * w; shade(p, x, y, e);
       shape(p, 1, T.BARK, [[x - e, y], [x - e, y - 1.4], [x + e, y - 1.4 + k], [x + e, y + k]], 0.22);
       for (let j = 0; j < 4; j++) { const f = (j + 0.5) / 4; p.add(3, T.INK, rect(x - e + f * w - 0.3, y - 0.95 + k * f, x - e + f * w + 0.3, y + k * f)); }
       shape(p, 4, T.TOWER_M, [[x - e - 0.4, y - 1.2], [x - e * 0.9, y - 2.5], [x + e * 0.9, y - 2.5 + k], [x + e + 0.4, y - 1.2 + k]], 0.24); p.add(6, T.TOWER_D, [[x + e * 0.4, y - 2.5 + k * 0.7], [x + e * 0.9, y - 2.5 + k], [x + e + 0.4, y - 1.2 + k], [x + e * 0.5, y - 1.2 + k * 0.75]]);
-    }];
+    }, () => gableHouse(p, x, y, w, 1.4, { l: T.BARK, d: T.BARK_D }, { l: T.TOWER_M, d: T.TOWER_D }, { rh: 1.2, win: 3, dep: 2.6 }))];
   });
   things.push([2, () => {
     const x = guard * 8.6; p.group();

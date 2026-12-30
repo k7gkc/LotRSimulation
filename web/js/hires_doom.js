@@ -1,76 +1,91 @@
 /**
- * Der Schicksalsberg (hires_doom.js): ein Aschekegel mit zerbrochenem Kraterrand, tiefen Rinnen, Saurons Straße
- * und der Tür zu den Kammern des Feuers. Am Fuß greift er mit Klingen in die Form des Schattengebirges.
+ * Der Schicksalsberg (hires_doom.js): ein Aschekegel mit zerbrochenem Kraterrand und tiefen Rinnen. Seine Gestalt steht im
+ * Höhenmodell wie jedes Gebirge, dieselbe Formel rechnet `vulkan` in tools/web_export/export_gebirge.py. Hier steht, was auf
+ * seinen Hängen liegt: Lava, Saurons Straße und die Tür zu den Kammern des Feuers. relief_layer.js malt es auf das Gelände
+ * (doomPaint), overlay_fx.js lässt darin die Glut wandern. Fehlt das Gelände, zeichnet hires_heroes.js ihn als Körper.
  *
- * Koordinaten: (0, 0) = Mitte des Kraters, Fuß bei y = 42, x von -34 bis 34, eine Einheit = SCALE Daten-Pixel.
+ * Eine Stelle am Hang ist [a, t]: Winkel (0 Osten, ein Viertel Süden) und Weg vom Rand (0) zum Fuß (1).
  */
 
-import { TONE, MOUNT_DOOM_CRATER, blob, chaikin, footed, fx, grow, lerp, ribbon } from "./hires_art.js";
-import { buildMassif } from "./hires_mountains.js";
+import { chaikin, lerp, mulberry32 } from "./hires_art.js";
 
-/** Läufe der Lava vom Krater abwärts in Daten-Pixeln, overlay_fx.js lässt Glut darin wandern: [Punkte, Breite]. */
-export const LAVA_RUNS = [];
-const SCALE = 1; // rund 42 Daten-Pixel hoch: überragt Barad-dûr und die Berge ringsum, sprengt aber die Ebene nicht
-const FOOT = 42;
-const LEFT = [[-34, 42], [-27, 38], [-20.5, 31], [-15.5, 23], [-11.5, 14], [-8, 5.6], [-6, 0.4]];
-const RIM = [[-4.4, -0.8], [-3, 0.6], [-1.2, 1.4], [0.8, 1.1], [2.4, -0.4], [3.8, -1.6]];
-const RIGHT = [[5.4, 0], [7.6, 6], [11, 14.6], [15.6, 24], [21, 32], [27.6, 38.4], [35, 42]];
+export const DOOM_AXIS = Object.freeze([4309, 1809]); // Mitte des Fußes in Daten-Pixeln
+export const DOOM_HIGH = 30;                          // Rand des Kraters über der Ebene
+export const DOOM_POOL = 27;                          // Glut im Krater
+const RIM = 4.6;
+/** Halbmesser des Fußes. Im Süden knapper, dort läuft die Straße vorbei. */
+const reach = (a) => { const s = Math.sin(a); return 28 - (s > 0 ? 13 : 4) * s * s; };
+/** Neun Rücken und neun Rinnen laufen leicht gedreht hinab. Bei einem ungeraden Vielfachen von Pi liegt die Sohle einer Rinne. */
+const gorge = (a, t) => 9 * a + 1.4 * Math.sin(2 * a + 0.6) + 2.2 * t;
+/** Winkel der Rinne k (0 bis 8) auf dem Weg nach unten. */
+const gorgeAt = (k, t) => { let a = ((2 * k + 1) * Math.PI) / 9; for (let i = 0; i < 12; i++) a -= (gorge(a, t) - (2 * k + 1) * Math.PI) / (9 + 2.8 * Math.cos(2 * a + 0.6)); return a; };
+/** Höhe über der Ebene, x nach Osten und y nach Süden von der Achse aus. */
+export function doomHeight(x, y) {
+  const a = Math.atan2(y, x), r = Math.hypot(x, y), t = Math.max(0, Math.min(1, (r - RIM) / (reach(a) - RIM)));
+  const rim = (0.9 * Math.sin(3 * a + 0.5) + 0.6 * Math.sin(7 * a + 2)) * (1 - t) ** 8;
+  const rib = Math.cos(gorge(a, t)) * 1.5 * Math.sin(Math.PI * t ** 0.7);
+  const h = DOOM_HIGH * (1 - t) ** 2 + rim + rib * (1 - 0.4 * t);
+  return r < RIM ? lerp(DOOM_POOL, h, Math.min(1, r / RIM) ** 3) : Math.max(0, h);
+}
+/** Dieselbe Gestalt für den Shader des Geländes. In der Ferne steht der Berg größer da (far_marks.js), u_doom: Achse, Vergrößerung. */
+export const DOOM_GLSL = `
+uniform vec3 u_doom;
+float doomAt(vec2 at) {
+  vec2 p = (at - u_doom.xy) / u_doom.z;
+  float r = length(p);
+  if (r > 28.0) return 0.0;
+  float a = atan(p.y, p.x), s = p.y / max(r, 1e-4), reach = 28.0 - (s > 0.0 ? 13.0 : 4.0) * s * s, t = clamp((r - ${RIM}) / (reach - ${RIM}), 0.0, 1.0);
+  float rim = (0.9 * sin(3.0 * a + 0.5) + 0.6 * sin(7.0 * a + 2.0)) * pow(1.0 - t, 8.0);
+  float rib = cos(9.0 * a + 1.4 * sin(2.0 * a + 0.6) + 2.2 * t) * 1.5 * sin(3.14159 * pow(t, 0.7));
+  float h = ${DOOM_HIGH}.0 * (1.0 - t) * (1.0 - t) + rim + rib * (1.0 - 0.4 * t);
+  return u_doom.z * (r < ${RIM} ? mix(${DOOM_POOL}.0, h, pow(r / ${RIM}, 3.0)) : max(0.0, h));
+}`;
+/** Stelle am Hang -> [nach Osten, nach Süden, Höhe]. */
+export const doomAt = (a, t) => { const r = lerp(RIM, reach(a), t), x = Math.cos(a) * r, y = Math.sin(a) * r; return [x, y, doomHeight(x, y)]; };
+/** Liegt die Stelle auf unserer Seite? Am steilen Rand verdeckt der Berg die Rückseite, am flachen Fuß sieht man rundum. */
+export const doomSees = ([c, s], a, t = 0.4) => Math.sin(a) * c - Math.cos(a) * s > -1 / (0.6 + 2.2 * (1 - t));
 
-export function buildVolcano(sink, rng) {
-  const [cx, cy] = MOUNT_DOOM_CRATER;
-  const at = ([x, y]) => [cx + x * SCALE, cy + y * SCALE], g = (pts) => pts.map(at);
-  const acc = footed(sink, cy + (FOOT + 5) * SCALE, 11 * SCALE);
-  const any = (a, b) => a + rng() * (b - a);
-  const spur = (sub, x, y, hw, H) => buildMassif(sink, sub, { form: "blade", tones: "mordor" }, { px: cx + x * SCALE, baseY: cy + y * SCALE, hw: hw * SCALE, H: H * SCALE }, rng);
-  spur(0, -22, 40, 11, 13); spur(8, 24, 40.6, 11, 12);
-
-  // Kegel, die Kanten brechen aus
-  const rough = (line) => line.flatMap((a, i) => {
-    const b = line[i + 1];
-    return b ? [a, [lerp(a[0], b[0], 0.5) + any(-0.7, 0.7), lerp(a[1], b[1], 0.5) + any(-0.8, 0.5)]] : [a];
-  });
-  const left = rough(LEFT), right = rough(RIGHT);
-  const foot = [[27, 45], [20, 42.4], [13, 46.4], [6, 43], [-2, 47], [-9, 43.2], [-16, 46.2], [-24, 42.6], [-29, 44]];
-  const ring = [...left, ...RIM, ...right, ...foot];
-  acc.add(17, TONE.INK, grow(g(ring), 0.8));
-  acc.add(18, TONE.MORD_M, g(ring));
-  const spine = [[1.6, 1], [0.6, 7], [3, 13], [0.8, 20], [4.4, 27], [2, 34], [6, 43]];
-  acc.add(19, TONE.MORD_D, g([...spine, [13, 46.4], [20, 42.4], [27, 45], ...right.slice().reverse(), [3.8, -1.6], [2.4, -0.4]]));
-
-  // Rinnen und Aschegrate laufen vom Rand auseinander
-  const slope = (k, t) => { // k von -1 (linker Umriss) bis 1 (rechter), t von 0 (Rand) bis 1 (Fuß)
-    const side = k < 0 ? LEFT.slice().reverse() : RIGHT, y = lerp(3, 43, t);
-    let x = side[side.length - 1][0];
-    for (let i = 1; i < side.length; i++) if (y <= side[i][1]) { const [a, b] = [side[i - 1], side[i]]; x = lerp(a[0], b[0], (y - a[1]) / (b[1] - a[1] || 1)); break; }
-    return [x * Math.abs(k), y];
-  };
-  const run = (k, t0, t1, wander = 0.5) => Array.from({ length: 6 }, (_, i) => { const [x, y] = slope(k, lerp(t0, t1, i / 5)); return [x + any(-wander, wander), y]; });
-  for (const [k, t0, t1] of [[-0.82, 0.1, 0.62], [-0.6, 0.05, 0.9], [-0.34, 0.16, 0.74], [0.42, 0.14, 0.7], [0.7, 0.06, 0.92]]) acc.add(20, k < 0 ? TONE.ASH : TONE.MORD_M, ribbon(g(run(k, t0, t1)), 0.7 * SCALE, 2.6 * SCALE));
-  for (const [k, t0, t1] of [[-0.9, 0.2, 0.8], [-0.7, 0, 0.7], [-0.47, 0.08, 0.95], [-0.2, 0.1, 0.6], [0.2, 0.3, 0.9], [0.55, 0.02, 0.8], [0.86, 0.12, 0.7]]) acc.add(21, k < 0 ? TONE.MORD_D : TONE.INK, ribbon(g(run(k, t0, t1)), 1.1 * SCALE, 0.3 * SCALE));
-
-  // Saurons Straße windet sich bis zur Tür
-  const road = chaikin([[-31, 43.4], [-20, 37.4], [-4, 38.6], [9, 33.4], [6, 29], [-6, 28.6], [-12, 24.6], [-8, 20.8], [0, 19.6], [4.2, 16.8]], 2, false);
-  acc.add(22, TONE.INK, ribbon(g(road), 1.7 * SCALE, 0.9 * SCALE));
-  acc.add(23, TONE.ASH, ribbon(g(road), 1.1 * SCALE, 0.5 * SCALE));
-
-  // Glut: dünne Ströme in den Rinnen, einer bricht an der Flanke aus
-  LAVA_RUNS.length = 0;
-  for (const [k, t0, t1, w] of [[-0.14, 0, 0.5, 1.7], [0.3, 0.02, 0.36, 1.3], [-0.52, 0.34, 0.8, 1.2], [0.62, 0.5, 0.86, 1]]) {
-    const path = g(run(k, t0, t1, 0.8));
-    LAVA_RUNS.push([path, w * SCALE]);
-    acc.add(24, TONE.LAVA, ribbon(path, w * SCALE, w * 0.45 * SCALE));
-    acc.add(25, TONE.LAVA_H, ribbon(path.slice(0, 4), w * 0.42 * SCALE, 0.16 * SCALE));
+let marks = null;
+/** Was auf dem Hang liegt: Grate für den Körper, Läufe der Lava [Stellen, Breite], Straße, Tür. */
+export function doomMarks() {
+  if (marks) return marks;
+  const rng = mulberry32(911), any = (a, b) => a + rng() * (b - a);
+  const down = (a, t0, t1, wander) => Array.from({ length: 9 }, (_, i) => [a + any(-wander, wander), lerp(t0, t1, i / 8)]);
+  const ridges = [];
+  for (let i = 0; i < 44; i++) { // breite Aschegrate, dazwischen Rinnen, jede anders lang
+    const a = ((i + any(0, 1)) / 44) * Math.PI * 2, bright = rng() < 0.38, t0 = any(0.03, 0.5);
+    ridges.push({ bright, w: bright ? any(0.8, 2) : any(0.5, 1.3), pts: down(a, t0, Math.min(0.98, t0 + any(0.25, 0.6)), 0.03) });
   }
+  // Ströme in den Rinnen [Rinne, von, bis, Breite], manche brechen erst aus der Flanke
+  const lava = [[0, 0.3, 0.62, 0.8], [1, 0, 0.44, 1], [2, 0, 0.74, 1.3], [3, 0.34, 0.6, 0.8], [4, 0, 0.36, 0.9], [6, 0, 0.66, 1.2], [8, 0.02, 0.4, 0.9]]
+    .map(([k, t0, t1, w]) => ({ w, pts: Array.from({ length: 13 }, (_, i) => { const t = lerp(t0, t1, i / 12); return [gorgeAt(k, t) + any(-0.035, 0.035), t]; }) }));
+  // Von Westen um den Südhang herauf zur Tür im Osten
+  const road = chaikin([[3.05, 1], [2.75, 0.86], [2.3, 0.8], [1.75, 0.82], [1.2, 0.72], [0.8, 0.62], [0.55, 0.52], [0.9, 0.46], [1.5, 0.45], [2.0, 0.4], [1.6, 0.33], [0.9, 0.3], [0.35, 0.27]], 2, false);
+  return (marks = { ridges, lava, road, door: [0.3, 0.24] });
+}
 
-  // Sammath Naur, die Tür im Osthang
-  sink.add(26, TONE.LAVA, g(blob(5, 15, 2.8, 2.8, 14, rng, 0)), fx({ soft: true, a: 0.5 }));
-  acc.add(27, TONE.INK, g([[3.7, 17], [3.8, 14.2], [5, 12.8], [6.2, 14.2], [6.3, 17]]));
-  acc.add(28, TONE.LAVA, g([[4.5, 17], [4.5, 14.8], [5, 14], [5.5, 14.8], [5.5, 17]]));
-
-  // Krater: man sieht über den eingebrochenen Rand in die Glut
-  acc.add(29, TONE.INK, g(blob(-0.3, 0.6, 5.4, 1.9, 20, rng, 0.05)));
-  acc.add(30, TONE.LAVA, g(blob(-0.3, 0.9, 4.2, 1.2, 18, rng, 0.05)));
-  acc.add(31, TONE.LAVA_H, g(blob(-0.4, 1.1, 2.3, 0.6, 14, rng, 0)));
-  acc.add(32, TONE.MORD_M, g([[-6, 0.6], [-5, 1.2], [-3.4, 2.6], [-1, 2], [1.4, 2.8], [3.6, 1.6], [5.4, 0.2], [5.2, 2.6], [1.6, 4], [-2.4, 3.6], [-6.2, 2.8]]));
-  sink.add(33, TONE.SMOKE, g(blob(1, -3.4, 4.4, 2.6, 16, rng, 0.1)), fx({ soft: true, a: 0.4 }));
+/** Blatt, das auf dem Berg liegt: Kasten [x, y, Seite] in Daten-Pixeln. Rot ist Glut, Grün die Straße, Blau Ruß. */
+export const DOOM_SHEET = Object.freeze([DOOM_AXIS[0] - 32, DOOM_AXIS[1] - 32, 64]);
+export function doomPaint(side = 1024) {
+  const c = new OffscreenCanvas(side, side), g = c.getContext("2d"), k = side / DOOM_SHEET[2], { lava, road, door } = doomMarks();
+  const on = ([a, t]) => { const [x, y] = doomAt(a, t); return [x + 32, y + 32]; };
+  g.fillStyle = "#000"; g.fillRect(0, 0, side, side);
+  g.scale(k, k);
+  g.globalCompositeOperation = "lighter"; g.lineCap = g.lineJoin = "round";
+  const trace = (pts, color, w0, w1 = w0) => pts.slice(1).forEach((p, i) => { g.strokeStyle = color; g.lineWidth = lerp(w0, w1, i / (pts.length - 1)); g.beginPath(); g.moveTo(...on(pts[i])); g.lineTo(...on(p)); g.stroke(); });
+  const glow = (x, y, r, color) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, color); f.addColorStop(1, "#000"); g.fillStyle = f; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  // Ruß färbt den Gipfel und die Betten der Lava dunkel
+  glow(32, 32, 13, "#0000c0");
+  for (const { pts, w } of lava) trace(pts, "#000050", w * 2.8, w * 1.8);
+  g.globalCompositeOperation = "lighten";
+  trace(road, "#00ff00", 0.95, 0.6);
+  glow(32, 32, 7.5, "#700000");
+  for (const { pts, w } of lava) { g.filter = `blur(${0.5 * k}px)`; trace(pts, "#6a0000", w * 1.5, w * 0.8); g.filter = "none"; trace(pts, "#c80000", w * 0.72, w * 0.3); trace(pts.slice(0, 5), "#ff0000", w * 0.34, w * 0.1); }
+  const pool = (r, color) => { g.fillStyle = color; g.beginPath(); for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, q = r * (1 + 0.1 * Math.sin(i * 2.3) + 0.06 * Math.sin(i * 5.1)); g.lineTo(32 + Math.cos(a) * q, 32 + Math.sin(a) * q); } g.fill(); };
+  pool(3.1, "#c80000"); pool(1.9, "#ff0000");
+  const [dx, dy] = on(door);
+  glow(dx, dy, 2, "#800000");
+  g.fillStyle = "#0000ff"; g.beginPath(); g.ellipse(dx, dy, 0.7, 0.95, 0.3, 0, 7); g.fill();
+  g.fillStyle = "#e00000"; g.beginPath(); g.ellipse(dx + 0.1, dy, 0.3, 0.5, 0.3, 0, 7); g.fill();
+  return c;
 }

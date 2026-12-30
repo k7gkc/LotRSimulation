@@ -6,7 +6,7 @@
     { "name": "Breeland", "shapes": [[3280, 1060, 170, 150]], "rock": "#98907a", "leaf": "#8c8634", "grass": "#b0ae56", "ground": "#bba75a" },
     { "name": "Trollhöhen", "shapes": [[3520, 1015, 78, 60]], "rock": "#8b8378", "leaf": "#8b6632", "grass": "#989e5a" },
     { "name": "Bruchtal", "shapes": [[3625, 1065, 85, 85]], "rock": "#8e867c", "leaf": "#c87c2e", "grass": "#9aa854", "ground": "#b79a56" },
-    { "name": "Angmar", "shapes": [[3500, 800, 230, 120]], "rock": "#4b485c", "leaf": "#434e44", "grass": "#7c7b6a" },
+    { "name": "Angmar", "shapes": [[3500, 800, 230, 120]], "rock": "#55524f", "leaf": "#434e44", "grass": "#7c7b6a" },
     { "name": "Forochel", "shapes": [[3300, 560, 1100, 150]], "rock": "#b4cade", "leaf": "#3d5f5e", "grass": "#cfdbe0" },
     { "name": "Eregion", "shapes": [[3500, 1290, 120, 90]], "rock": "#9d9584", "leaf": "#3b6e3e", "grass": "#b8aa64", "ground": "#c0a868" },
     { "name": "Dunland", "shapes": [[3440, 1450, 110, 120]], "rock": "#847062", "leaf": "#806e3a", "grass": "#9a8466", "ground": "#ab8b6e" },

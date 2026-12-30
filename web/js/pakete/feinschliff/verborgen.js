@@ -163,32 +163,45 @@ export function gardenWall(p) {
 }
 
 // ---------------------------------------------------------------------------------------------- Weiße Steine am Anleger
-/** Anleger der Galadhrim: helle, abgetretene Steinplatten führen zum Anduin (rechts), daneben liegen weiße Blöcke. */
+/** Anleger der Galadhrim: eine breite weiße Treppe führt zum Wasser (rechts), am Fuß Festmacher, oben zwei schlanke Leuchten. */
 export function whiteStones(p) {
   p.group();
-  p.add(0, T.SHADOW, oval(0.5, 0.75, 7.0, 1.2, 18));
-  // Steine: [x, y, Halbbreite, Halbtiefe, Dicke], nach hinten gestaffelt, zum Wasser hin flacher
-  const stone = ([x, y, rx, ry, t], i) => {
-    const n = 7 + (i % 3), a0 = p.rng() * 0.8, top = Array.from({ length: n }, (_, k) => { const a = a0 + (k / n) * Math.PI * 2, q = 0.8 + p.rng() * 0.3; return [x + Math.cos(a) * rx * q, y - t + Math.sin(a) * ry * q]; });
-    const front = top.filter(([, b]) => b >= y - t - ry * 0.12).sort((a, b) => a[0] - b[0]), side = [...front, ...front.slice().reverse().map(([a, b]) => [x + (a - x) * 0.96, b + t])];
+  p.add(0, T.SHADOW, [[-6.4, 1.2], [5.4, 2.3], [7.4, 1.9], [6, 0.4], [-2, -2]]);
+  // Leuchten hinter der Treppe: gebogener Mast, Blattlaterne
+  for (const [x, y, s] of [[-5.6, -3.0, 1], [1.2, -1.2, 1]]) {
     p.group();
-    if (side.length > 3) shape(p, 0, T.WHITE_D, side, 0.17);
-    shape(p, 0, T.WHITE, top, 0.17);
-    if (side.length > 3) p.add(2, T.STONE, side.map(([a, b]) => [Math.max(a, x + rx * 0.25), b]));
-    if (i % 3 === 0) line(p, 3, T.HATCH, [[x - rx * 0.3, y - t - ry * 0.6], [x - rx * 0.05, y - t], [x - rx * 0.2, y - t + ry * 0.6]], 0.1, 0.06);
-    if (i % 3 === 1) p.add(3, T.MOSS, blob(x + rx * 0.35, y - t + ry * 0.45, rx * 0.35, ry * 0.3, 7, p.rng, 0.3));
-  };
-  [[-5.0, -1.9, 1.5, 0.75, 1.3], [-2.4, -1.7, 1.1, 0.5, 0.55], [0.2, -1.5, 1.45, 0.55, 0.4], [3.0, -1.1, 1.1, 0.45, 0.35], [5.6, -0.7, 1.3, 0.5, 0.3],
-    [-6.3, -0.2, 0.9, 0.5, 0.8], [-3.7, -0.3, 1.35, 0.6, 0.5], [-0.9, -0.1, 1.15, 0.5, 0.4], [1.8, 0.25, 1.55, 0.6, 0.4], [4.8, 0.65, 1.25, 0.5, 0.3],
-    [-5.0, 1.0, 1.1, 0.6, 0.95], [-2.3, 1.2, 0.8, 0.4, 0.4], [0.2, 1.6, 0.95, 0.4, 0.35], [3.0, 1.8, 0.7, 0.3, 0.3]].forEach(stone);
-  // Pflock mit Tauende am Wasser
+    const mast = chaikin([[x, y], [x + 0.1, y - 2.6], [x + 0.5 * s, y - 4.3], [x + 1.5 * s, y - 4.5]], 2, false);
+    line(p, 0, T.INK, mast, 0.42, 0.24); line(p, 1, T.WHITE_D, mast, 0.26, 0.12);
+    p.add(2, T.GLOW, oval(x + 1.5 * s, y - 3.7, 0.95, 1.05, 14));
+    shape(p, 3, T.WINDOW, chaikin([[x + 1.5 * s, y - 4.5], [x + 1.85 * s, y - 3.8], [x + 1.5 * s, y - 3.1], [x + 1.15 * s, y - 3.8]], 1), 0.1);
+  }
+  // Steg aus hellen Platten, am rechten Ende drei Stufen ins Wasser
+  const at = (u, v) => [-7 + u * 12.4 + v * 1.7, -2.9 + u * 2.5 + v * 2.5], quad = (a, b, c, d) => [at(a, c), at(b, c), at(b, d), at(a, d)], drop = (ring, h) => ring.map(([x, y]) => [x, y + h]);
   p.group();
-  shape(p, 0, T.STONE, [[4.0, -1.2], [4.05, -3.7], [4.35, -4.1], [4.7, -3.75], [4.75, -1.2]], 0.17);
-  p.add(2, T.STONE_L, [[4.08, -1.3], [4.12, -3.65], [4.35, -3.95], [4.4, -1.3]]);
-  for (const y of [-2.9, -2.6]) line(p, 3, T.THATCH_D, [[3.95, y], [4.4, y + 0.14], [4.8, y]], 0.24);
-  line(p, 3, T.THATCH_D, [[4.7, -2.6], [5.3, -1.7], [6.0, -1.2], [5.5, -0.9], [5.0, -1.1]], 0.2, 0.14);
+  const face = [at(0, 1), at(0.8, 1)]; shape(p, 0, T.WHITE_D, [...face, ...drop(face, 0.8).reverse()], 0.15);
+  for (let i = 0; i < 9; i++) line(p, 2, T.HATCH, [at(0.05 + i * 0.09, 1), drop([at(0.05 + i * 0.09, 1)], 0.75)[0]], 0.08);
+  shape(p, 2, T.WHITE, quad(0, 0.8, 0, 1), 0.15);
+  for (const v of [0.34, 0.68]) line(p, 4, T.HATCH, [at(0.01, v), at(0.79, v)], 0.09);
+  for (let r = 0; r < 3; r++) for (let u = 0.07 + (r % 2) * 0.06; u < 0.78; u += 0.13) line(p, 4, T.HATCH, [at(u, r * 0.34), at(u, Math.min(1, r * 0.34 + 0.34))], 0.08);
+  for (let i = 0; i < 5; i++) { const u = 0.13 * Math.floor(p.rng() * 5) + 0.07, r = Math.floor(p.rng() * 3); p.add(3, i % 2 ? T.WHITE_D : T.STONE_L, quad(u, u + 0.12, r * 0.34, Math.min(1, r * 0.34 + 0.33))); }
+  p.add(4, T.STONE_L, quad(0, 0.8, 0.93, 1)); // Randstein
+  for (let i = 0; i < 3; i++) {
+    p.group(); const u = 0.8 + i * 0.075, h = 0.34 * (i + 1), q = drop(quad(u, u + 0.085, 0.06, 0.94), h);
+    shape(p, 0, i === 2 ? T.STONE_L : T.WHITE_D, q, 0.12); line(p, 2, T.STONE, [q[0], q[3]], 0.16);
+  }
+  p.group(); for (const [u, v] of [[0.1, 1], [0.42, 1.02], [0.66, 0.99]]) { const [x, y] = at(u, v); p.add(0, T.MOSS, blob(x, y + 0.5, 0.75, 0.24, 7, p.rng, 0.3)); }
+  // Festmacher am Wasser, das graue Tau liegt aufgeschossen daneben
+  for (const [x, y] of [[5.9, 0.2], [6.7, 2.2]]) {
+    p.group();
+    shape(p, 0, T.STONE_L, [[x - 0.34, y], [x - 0.28, y - 1.7], [x, y - 2.1], [x + 0.28, y - 1.7], [x + 0.34, y]], 0.13);
+    p.add(2, T.STONE, [[x + 0.06, y], [x + 0.06, y - 1.95], [x + 0.28, y - 1.7], [x + 0.34, y]]);
+    for (const q of [1.1, 1.32]) line(p, 3, T.THATCH_D, [[x - 0.34, y - q], [x + 0.34, y - q + 0.08]], 0.16);
+  }
+  p.group();
+  line(p, 0, T.THATCH_D, chaikin([[6.2, -0.9], [6.7, 0.1], [6.7, 0.9]], 2, false), 0.15);
+  for (const r of [0.75, 0.48]) line(p, 1, T.THATCH_D, oval(3.7, 2.0, r, r * 0.42, 14), 0.15);
   // Gras in den Fugen, gefallenes Mallornlaub
-  tufts(p, -2.6, 0.9, 5.6, 0.7, T.GRASS); tufts(p, -4.2, -2.0, 2.6, 0.8, T.LEAF_M); tufts(p, 2.6, 1.6, 4.4, 0.6, T.LEAF_M);
+  tufts(p, -4.4, 0.9, 3.4, 0.6, T.GRASS); tufts(p, 0.4, 2.4, 4.4, 0.5, T.LEAF_M);
   p.group();
-  for (const [x, y] of [[-3.0, -1.8], [-0.9, -0.4], [1.9, -0.1], [0.3, -1.7], [3.1, -1.4], [-4.7, -0.6], [-1.9, 1.3], [2.4, 1.3]]) p.add(0, p.rng() < 0.5 ? T.MALL_L : T.GOLD, [[x - 0.32, y], [x, y - 0.17], [x + 0.36, y + 0.03], [x + 0.02, y + 0.17]]);
+  for (const [x, y] of [[-5.4, -1.8], [-3.2, -1.2], [-0.6, -0.6], [1.6, 0.6], [3.6, 0.7], [-4.7, 1.3], [-1.9, 1.9], [2.2, 2.3]]) p.add(0, p.rng() < 0.5 ? T.MALL_L : T.GOLD, [[x - 0.32, y], [x, y - 0.17], [x + 0.36, y + 0.03], [x + 0.02, y + 0.17]]);
 }

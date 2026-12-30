@@ -157,13 +157,13 @@ export function crossingsOfPoros(p) {
   line(p, 2, T.INK, chaikin([[7.4, -7.4], [8.2, -8.6], [10, -10.4], [11.8, -9.2], [13.6, -10.8], [15.6, -8.8], [16.2, -7.4]], 2, false), 0.26, 0.14);
   for (const x of [9.9, 13.6]) shape(p, 3, T.WHITE_D, [[x - 0.5, -10], [x - 0.4, -12.6], [x, -13.2], [x + 0.4, -12.6], [x + 0.5, -10]], 0.2);
   // Westlicher Pfeiler, noch aufrecht
-  const pylon = (x, y, w, top, crown) => {
+  const pylon = (x, y, w, top, crown) => p.card(x, y + 0.5, () => {
     p.group(); p.add(0, T.SHADOW, [[x, y + 0.4], [x + w, y + 0.6], [x + w + 3, y - 0.8], [x + w * 0.5, y - 1]], FOOT);
     shape(p, 1, T.STONE, [[x - w * 0.72, y + 0.5], [x - w * 0.66, y - 1.1], [x + w * 0.66, y - 1.1], [x + w * 0.72, y + 0.5]], 0.28); p.add(3, T.ROCK_D, [[x + w * 0.2, y + 0.5], [x + w * 0.2, y - 1.1], [x + w * 0.66, y - 1.1], [x + w * 0.72, y + 0.5]]);
     p.group(); shape(p, 0, T.STONE_L, [[x - w / 2, y - 1.1], ...top, [x + w / 2, y - 1.1]], 0.36); p.add(2, T.STONE, [[x + w * 0.16, y - 1.1], ...top.filter(([a]) => a >= x + w * 0.1), [x + w / 2, y - 1.1]]);
     line(p, 3, T.WHITE, [[x - w / 2 + 0.2, y - 1.3], [top[0][0] + 0.2, top[0][1] + 0.2]], 0.34, 0.26);
     if (crown) crown();
-  };
+  }, { slim: 0.8 });
   pylon(-6, -4.6, 4, [[-7.7, -15.6], [-4.3, -15.6]], () => {
     p.add(3, T.INK, archRing(-6.3, -6.6, 2.1, 6)); p.add(4, T.TOWER_M, archRing(-6.3, -6.6, 1.8, 5.7)); // Nische mit dem Weißen Baum
     line(p, 5, T.WHITE, [[-6.3, -6.8], [-6.3, -10.2]], 0.36, 0.2); for (const s of [-1, 1]) for (const [y, w] of [[-8.2, 0.7], [-9.2, 0.6]]) line(p, 5, T.WHITE, [[-6.3, y + 0.5], [-6.3 + s * w, y - 0.7]], 0.22, 0.08);

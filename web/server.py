@@ -214,6 +214,18 @@ def _read_cached(real_path, compressible=False):
     return entry
 
 
+_packed = {}  # Pfad -> (sig, gzip), nur für Geräte im WLAN: Auf demselben Rechner kostet das Entpacken mehr als es spart
+
+
+def _pack_heights():
+    """Packt die großen Höhendaten im Hintergrund (etwa 5 s), für iPhone und iPad ein Viertel der Menge."""
+    own = os.path.join(REPO_DIR, ".gelaende", "gebirge.bin")
+    path = os.path.realpath(own if os.path.isfile(own) else os.path.join(_REAL_VECTORS_DIR, "gebirge.bin"))
+    entry = _read_cached(path)
+    if entry:
+        _packed[path] = (entry["sig"], gzip.compress(entry["raw"], compresslevel=1))
+
+
 def _load_world_bytes():
     """Lädt world_data.json oder erzeugt sie live über export_world_data."""
     if os.path.isfile(WORLD_DATA_PATH):
@@ -356,6 +368,9 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             return
         use_gz = compressible and entry["gz"] is not None and self._accepts_gzip()
         body = entry["gz"] if use_gz else entry["raw"]
+        packed = _packed.get(os.path.realpath(real_path))
+        if packed and packed[0] == entry["sig"] and self._accepts_gzip() and not self.client_address[0].startswith("127."):
+            body, use_gz = packed[1], True
         mime = force_mime or _guess_mime(real_path)
         self._send_response_bytes(
             200,
@@ -381,7 +396,7 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             return
 
         # 1. Startseite
-        if raw_path in ("/", "/index.html", "/bereich.html", "/modelle.html"):
+        if raw_path in ("/", "/index.html", "/bereich.html", "/koerper.html", "/modelle.html"):
             target = _safe_join(_REAL_WEB_DIR, raw_path.lstrip("/") or "index.html")
             if not target:
                 self._send_error_clean(403, "Forbidden")
@@ -477,7 +492,8 @@ class LotRVectorHandler(BaseHTTPRequestHandler):
             if not rel or "/" in rel or not rel.endswith((".geojson", ".bin")):
                 self._send_error_clean(404, "Not found")
                 return
-            target = _safe_join(_REAL_VECTORS_DIR, rel)
+            own = os.path.join(REPO_DIR, ".gelaende", "gebirge.bin")  # Gelände eines Arbeitsordners, siehe export_gebirge.py
+            target = own if rel == "gebirge.bin" and os.path.isfile(own) else _safe_join(_REAL_VECTORS_DIR, rel)
             if not target:
                 self._send_error_clean(403, "Forbidden")
                 return
@@ -618,6 +634,8 @@ def main():
         server.tls.load_cert_chain(*cert)
     scheme = "https" if cert else "http"
     _print_banner(host, args.port, args.lan, scheme)
+    if args.lan:
+        threading.Thread(target=_pack_heights, daemon=True).start()
 
     if not args.no_open:
         try:

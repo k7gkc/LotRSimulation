@@ -1,8 +1,8 @@
 /**
  * Szenenplan für den Film-Modus: welche Gruppe gerade im Bild ist (Extended Editions).
  *
- * Minuten zählen je Film. Sie sind aus dem Gedächtnis gesetzt und nur auf einige Minuten genau, das Ende von Film 3
- * folgt den Ereignissen der Zeitleiste (world.events). Wer genauere Zeiten hat, ändert nur diese Tabelle.
+ * Minuten zählen je Film und sind Kartenminuten: Sie passen zu den Ereignissen (world.events) und Wegen der Karte. Wann eine
+ * Szene im Film wirklich kommt, steht in film_clock.js. Genauere Zeiten gehören dorthin, diese Tabelle bleibt, wie sie ist.
  * who: Name aus world.tracks, "other:<id>" aus world.other_paths oder "place:<Ort>" aus world.locations.
  * Fünfter Wert, wenn die Kamera nicht der Gruppe folgt: BEACONS oder die id einer Schlacht aus world.battles (filmShot).
  */
@@ -22,15 +22,28 @@ const FILMS = [
     [40, RING, "Frodo und Sam brechen auf", "Frodo and Sam set out"],
     [46, "place:Isengard", "Gandalf bei Saruman", "Gandalf meets Saruman"],
     [50, RING, "Flucht vor den Schwarzen Reitern", "Flight from the Black Riders"],
-    [71, "place:Isengard", "Gandalf gefangen auf dem Orthanc", "Gandalf held on Orthanc"],
-    [73, RING, "Mit Streicher durch die Wildnis", "Through the wild with Strider"],
-    [79, "place:Isengard", "In den Gruben von Isengart", "In the pits of Isengard"],
-    [81, RING, "Wetterspitze, Furt und Bruchtal", "Weathertop, the ford and Rivendell"],
-    [130, RING, "Die Gemeinschaft zieht nach Süden", "The Fellowship heads south"],
-    [152, RING, "Durch Moria", "Through Moria"],
-    [176, RING, "Bei Galadriel in Lothlórien", "With Galadriel in Lothlórien"],
+    [64.5, RING, "Im Tänzelnden Pony", "At the Prancing Pony"],
+    [69, RING, "Mit Streicher durch die Wildnis", "Through the wild with Strider"],
+    [76, "place:Isengard", "Gandalf gefangen auf dem Orthanc", "Gandalf held on Orthanc"],
+    [83.5, RING, "Überfall auf der Wetterspitze", "Attack on Weathertop", "weathertop"],
+    [90, "place:Isengard", "In den Gruben von Isengart", "In the pits of Isengard"],
+    [93, RING, "Flucht zur Furt", "Flight to the ford"],
+    [104, RING, "Frodo erwacht in Bruchtal", "Frodo wakes in Rivendell"],
+    [116, RING, "Elronds Rat", "The Council of Elrond"],
+    [124, RING, "Abschied von Bruchtal", "Farewell to Rivendell"],
+    [131, RING, "Die Gemeinschaft zieht nach Süden", "The Fellowship heads south"],
+    [140, RING, "Schneesturm am Caradhras", "Snowstorm on Caradhras"],
+    [150.5, RING, "Vor den Toren Morias", "Before the gates of Moria"],
+    [153, RING, "Durch Moria", "Through Moria"],
+    [166, RING, "Balins Grab und die Brücke", "Balin's tomb and the bridge", "moria_mazarbul"],
+    [172, RING, "Trauer um Gandalf, Weg nach Lothlórien", "Mourning Gandalf, on to Lothlórien"],
+    [184, RING, "Bei Galadriel in Lothlórien", "With Galadriel in Lothlórien"],
     [195, "place:Isengard", "Saruman sendet die Uruk-hai aus", "Saruman sends out the Uruk-hai"],
-    [197, RING, "Auf dem Anduin zum Amon Hen", "Down the Anduin to Amon Hen"],
+    [198, RING, "Abschied von Lothlórien", "Farewell to Lothlórien"],
+    [202, RING, "Auf dem Anduin", "Down the Anduin"],
+    [219.8, RING, "Lager am Amon Hen", "Camp at Amon Hen", "amon_hen"],
+    [222, HUNTERS, "Boromirs Tod", "The death of Boromir", "amon_hen"],
+    [225, FRODO, "Frodo und Sam ziehen allein weiter", "Frodo and Sam go on alone"],
   ],
   [
     [0, "place:Moria", "Gandalfs Kampf mit dem Balrog", "Gandalf's fight with the Balrog"],
@@ -62,6 +75,8 @@ const FILMS = [
     [148, HUNTERS, "Aragorn erreicht Helms Klamm", "Aragorn reaches Helm's Deep"],
     [153, PIPPIN, "Der Rat der Ents beginnt", "The council of the Ents begins"],
     [155, HUNTERS, "Helms Klamm vor der Schlacht", "Helm's Deep before the battle"],
+    [161.3, PIPPIN, "Merry und Pippin drängen die Ents", "Merry and Pippin urge the Ents"],
+    [162, HUNTERS, "Die Elben kommen, die Schlacht beginnt", "The Elves arrive, the battle begins", "hornburg"],
     [171, PIPPIN, "Die Ents beraten", "The Ents deliberate"],
     [173, HUNTERS, "Der Wall bricht", "The wall is breached", "hornburg"],
     [178, PIPPIN, "Die Ents lehnen ab", "The Ents decline"],
@@ -75,6 +90,8 @@ const FILMS = [
     [202, FRODO, "Faramir lässt sie ziehen", "Faramir lets them go"],
     [206, HUNTERS, "Sieg in Helms Klamm", "Victory at Helm's Deep"],
     [208, PIPPIN, "Beute in Isengart", "Spoils in Isengard"],
+    [209.5, FRODO, "Abschied von Faramir", "Farewell to Faramir"],
+    [211, HUNTERS, "Blick nach Mordor", "Looking towards Mordor"],
     [212, FRODO, "Weiter mit Gollum", "Onward with Gollum"],
   ],
   [
@@ -83,38 +100,51 @@ const FILMS = [
     [11, HUNTERS, "Wiedersehen in Isengart", "Reunion at Isengard"],
     [22, HUNTERS, "Siegesfeier in Edoras", "Victory feast in Edoras"],
     [28, FRODO, "Gollums Plan", "Gollum's scheme"],
+    [29, HUNTERS, "Nacht in Edoras", "Night in Edoras"],
     [30, PIPPIN, "Pippin blickt in den Palantír", "Pippin looks into the palantír"],
     [37, "place:Rivendell", "Arwen kehrt um", "Arwen turns back"],
     [44, PIPPIN, "Mit Gandalf nach Minas Tirith", "With Gandalf to Minas Tirith"],
+    [51, FRODO, "Am Scheideweg", "At the crossroads"],
+    [53, PIPPIN, "Minas Tirith vor dem Sturm", "Minas Tirith before the storm"],
     [56, FRODO, "Vor Minas Morgul", "Before Minas Morgul"],
-    [63, PIPPIN, "Warten auf den Sturm", "Waiting for the storm"],
+    [63, PIPPIN, "Pippins Auftrag", "Pippin's task"],
     [65, "other:faramir", "Kampf um Osgiliath", "The fight for Osgiliath", "osgiliath_rammas"],
     [68, PIPPIN, "Die Leuchtfeuer werden entzündet", "The beacons are lit", BEACONS],
-    [72, HUNTERS, "Rohan antwortet", "Rohan answers"],
+    [73.4, HUNTERS, "Rohan antwortet", "Rohan answers"],
     [75, "other:faramir", "Osgiliath fällt", "Osgiliath falls", "osgiliath_rammas"],
+    [77, PIPPIN, "Rückkehr nach Minas Tirith", "Back in Minas Tirith"],
     [78, FRODO, "Die Treppe von Cirith Ungol", "The stairs of Cirith Ungol"],
     [82, PIPPIN, "Pippin dient Denethor", "Pippin serves Denethor"],
+    [85, FRODO, "Frodo schickt Sam fort", "Frodo sends Sam away"],
     [87, "other:faramir", "Faramirs Ritt", "Faramir's charge", "osgiliath_rammas"],
     [94, HUNTERS, "Das Heerlager in Dunharg", "The muster at Dunharrow"],
-    [104, HUNTERS, "Die Pfade der Toten", "The Paths of the Dead"],
+    [104, HUNTERS, "Auf dem Weg zum Dimholt", "On the Dimholt road"],
+    [108, MERRY, "Rohan bricht auf", "Rohan rides out"],
+    [110, HUNTERS, "Die Pfade der Toten", "The Paths of the Dead"],
     [115, WHITE, "Die Belagerung beginnt", "The siege begins"],
     [119, HUNTERS, "Aragorn und die Korsaren", "Aragorn and the corsairs"],
     [121, FRODO, "In Kankras Lauer", "In Shelob's lair"],
+    [126, MERRY, "Merry reitet mit Rohan", "Merry rides with Rohan"],
     [130, WHITE, "Grond vor dem Tor", "Grond at the gate", "pelennor"],
     [134, FRODO, "Sam nimmt den Ring", "Sam takes the Ring"],
     [138, PIPPIN, "Denethors Wahn", "Denethor's madness"],
     [142, MERRY, "Die Rohirrim greifen an", "The charge of the Rohirrim", "pelennor"],
     [149, PIPPIN, "Rettung aus dem Feuer", "Rescue from the fire"],
     [153, MERRY, "Auf den Pelennor-Feldern", "On the Pelennor Fields", "pelennor"],
+    [158, PIPPIN, "Gandalf und Pippin am Tor", "Gandalf and Pippin at the gate"],
+    [160, MERRY, "Éowyn und der Hexenkönig", "Éowyn and the Witch-king", "pelennor"],
     [164, HUNTERS, "Die schwarzen Schiffe", "The black ships", "pelennor"],
     [170, MERRY, "Nach der Schlacht", "After the battle"],
     [177, FRODO, "Im Turm von Cirith Ungol", "In the tower of Cirith Ungol"],
     [184, HUNTERS, "Die letzte Beratung", "The last debate"],
-    [190, FRODO, "Durch Mordor", "Across Mordor"],
-    [199, HUNTERS, "Marsch zum Schwarzen Tor", "March to the Black Gate"],
-    [206, FRODO, "Am Hang des Schicksalsbergs", "On the slopes of Mount Doom"],
-    [212, HUNTERS, "Schlacht am Schwarzen Tor", "Battle at the Black Gate", "morannon"],
-    [217, FRODO, "In der Schicksalskluft", "At the Crack of Doom"],
+    [192, HUNTERS, "Marsch zum Schwarzen Tor", "March to the Black Gate"],
+    [193.5, FRODO, "Durch Mordor", "Across Mordor"],
+    [210, HUNTERS, "Vor dem Schwarzen Tor", "Before the Black Gate", "morannon"],
+    [211.25, HUNTERS, "Das Tor öffnet sich", "The gate opens", "morannon"],
+    [215, FRODO, "Am Hang des Schicksalsbergs", "On the slopes of Mount Doom"],
+    [216, HUNTERS, "Schlacht am Schwarzen Tor", "Battle at the Black Gate", "morannon"],
+    [217, FRODO, "Kampf am Schicksalsberg", "Struggle on Mount Doom"],
+    [218.5, FRODO, "In der Schicksalskluft", "At the Crack of Doom"],
     [231, FRODO, "Rettung und Erwachen", "Rescue and awakening"],
     [244, HUNTERS, "Die Krönung", "The coronation"],
     [258, "place:Hobbiton", "Heimkehr ins Auenland", "Home to the Shire"],
@@ -122,8 +152,14 @@ const FILMS = [
   ],
 ];
 
-const HOLD = 4000; // ms, so lange bleibt die Kamera im Zeitraffer mindestens bei einer Gruppe
-let scenes = null, shown = null, since = 0, lastMinute = 0;
+// Zeitraffer: So viele Sekunden steht jede Szene nach der Ankunft der Kamera im Bild. Kürzere Szenen als less (Filmminuten) fallen aus.
+const RAFFER = [
+  { speed: 120, rest: 3.0, less: 0 },
+  { speed: 240, rest: 2.0, less: 0 },
+  { speed: 480, rest: 1.4, less: 1.1 },
+  { speed: 960, rest: 0.9, less: 1.9 },
+];
+let scenes = null;
 
 export function filmScenes(world = appState.world) {
   if (scenes || !world?.films) return scenes || [];
@@ -131,34 +167,43 @@ export function filmScenes(world = appState.world) {
   scenes = FILMS.flatMap((list, i) => {
     const start = offset;
     offset += Number(world.films[i]?.runtime) || 0;
-    return list.map(([minute, who, de, en, shot]) => ({ minute: start + minute, who, de, en, shot }));
+    return list.map(([minute, who, de, en, shot]) => ({ minute: start + minute, film: i, at: minute, who, de, en, shot }));
   });
   return scenes;
 }
 
-function sceneAt(minute) {
+const raffer = () => (!appState.playing || appState.speed <= 1 ? null : RAFFER.find((r) => appState.speed <= r.speed) || RAFFER[RAFFER.length - 1]);
+
+/** Szene, der die Kamera gerade folgt. Im schnellen Zeitraffer fallen sehr kurze Szenen aus, Leuchtfeuer, Schlachten und was gleich darauf folgt nie. */
+export function filmScene(minute = appState.minute) {
+  const all = filmScenes(), less = raffer()?.less || 0;
   let found = null;
-  for (const s of filmScenes()) {
-    if (s.minute > minute + 1e-6) break;
-    found = s;
+  for (let i = 0; i < all.length && all[i].minute <= minute + 1e-6; i++) {
+    const s = all[i], length = (all[i + 1]?.minute ?? Infinity) - s.minute;
+    if (!found || s.shot || found.shot || s.who === found.who || length >= less) found = s;
   }
   return found;
 }
 
-/** Szene, der die Kamera gerade folgt. Im Zeitraffer werden sehr kurze Szenen übersprungen, ein Sprung gilt sofort. */
-export function filmScene(minute = appState.minute, now = performance.now()) {
-  const next = sceneAt(minute);
-  const jumped = Math.abs(minute - lastMinute) > Math.max(1, appState.speed / 30);
-  lastMinute = minute;
-  if (!next || !shown || jumped || !appState.playing || appState.speed <= 1 || next.who === shown.who || next.shot || now - since >= HOLD) {
-    if (next?.who !== shown?.who) since = now;
-    shown = next;
-  }
-  return shown;
+let onScreen = null, arrival = 0;
+/**
+ * Höchsttempo in Filmminuten je Sekunde, damit der Zeitraffer im Film-Modus jede Szene zeigt: Die Uhr läuft erst weiter, wenn die
+ * Kamera da ist und die Szene ihre Zeit im Bild hatte. landing: Ankunft der laufenden Kamerafahrt (performance.now).
+ */
+export function scenePace(minute, now, landing) {
+  const r = appState.followActive && appState.followTarget === "film" ? raffer() : null;
+  if (!r) { onScreen = null; return Infinity; }
+  const scene = filmScene(minute);
+  if (scene !== onScreen) { onScreen = scene; arrival = now; }
+  if (landing > arrival) arrival = landing;
+  const all = filmScenes(), next = all.slice(all.indexOf(scene) + 1).find((s) => s.minute > minute + 1e-6 && filmScene(s.minute) === s);
+  const left = (arrival - now) / 1000 + r.rest;
+  return next && left > 0 ? (next.minute - minute) / Math.max(0.05, left) : Infinity;
 }
 
 const NEAR = 45, GONE = 60;  // so nah kommt die Gruppe einer Schlacht, so weit zieht sie davon (Daten-Pixel)
 const SECONDS = { beacons: 9, battle: 4 }; // so lange bleibt eine solche Einstellung mindestens im Bild
+const NOT_BEFORE = { isengard_ents: 189, hornburg: 148 }; // Film 2: So lange bleibt die Kamera bei den Ents und bei Aragorn im Fluss
 let shot = null;
 
 /** Filmminute, in der ein Simulationstag beginnt, Gegenstück zu minuteToDay(). */
@@ -184,7 +229,7 @@ export function filmShot(day, minute, at, world = appState.world) {
   for (const b of world?.battles?.battles || []) {
     const [x, y] = b.pos_1x, tagged = scene?.shot === b.id;
     const here = at && !b.side_theater && day >= b.start_day && day < b.end_day + 1 && Math.hypot(at[0] - x, at[1] - y) < (last?.id === b.id ? GONE : NEAR);
-    if (!tagged && !here) continue;
+    if (!tagged && !here || scene?.film === 1 && scene.at < (NOT_BEFORE[b.id] || 0)) continue;
     const minutes = tagged ? sceneLength(scene) : dayToMinute(b.end_day + 1, events) - dayToMinute(b.start_day, events);
     shot = { id: b.id, center: [x, y], minutes, seconds: SECONDS.battle };
     if (tagged) break;
@@ -202,9 +247,9 @@ export function shotPace() {
   return shot && appState.followActive && appState.followTarget === "film" ? shot.minutes / shot.seconds : Infinity;
 }
 
-/** Vor einem gewollten Sprung: Die nächste Szene gilt sofort, ohne Haltezeit. */
+/** Vor einem gewollten Sprung: Die nächste Szene beginnt neu. */
 export function cutScene() {
-  shown = shot = null;
+  onScreen = shot = null;
 }
 
 /** Minute, in der die nächste (1) oder vorige (-1) Gruppe ins Bild kommt. */

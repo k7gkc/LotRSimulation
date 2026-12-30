@@ -1,6 +1,7 @@
 /** Entdeckungen aus Schritt 5: ein Banner auf der Flucht, Wasser an der Heerstraße, Spuren alter Zeit am Meer von Rhûn. */
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
+import { foliage } from "../../hires_fine.js";
 import { MAT, house, line, oval, rubble, shape, soil, tufts } from "../../hires_kit.js";
 import { between } from "../../areas/mordor/bau.js";
 import { orc, prints, tube } from "../../areas/mordor/wesen.js";
@@ -89,11 +90,10 @@ export function quietBay(p) {
   // Baum: gespaltener Stamm, die Krone zieht nach Westen über die Mulden
   p.group(); p.add(0, T.SHADOW, oval(7, 1.4, 8, 1.2, 14), THIN);
   const crown = [[-9.4, -12.4, 3.2, 1.7], [-5, -14.6, 4.2, 2.3], [0.6, -16, 4.6, 2.6], [6, -14.8, 4.2, 2.4], [10.4, -12.2, 3, 1.8]];
-  for (const [x, y, a, b] of crown) shape(p, 0, T.PINE_M, blob(x, y, a, b, 13, p.rng, 0.12), 0.3);
   shape(p, 2, T.BARK, tube([[11.4, 1.8, 2], [10.2, -2, 2.4], [8.4, -6, 2], [4.6, -10, 1.5], [0, -12.6, 0.9], [-5.6, -13.4, 0.4]], 1), 0.3); shape(p, 2, T.BARK, tube([[8.4, 2, 1.7], [9, -1.6, 1.5], [9.4, -6, 1.3], [9, -10, 0.9], [9.6, -12.4, 0.4]], 1), 0.26);
   p.add(4, T.BARK_L, tube([[10.4, 1.4, 0.4], [9.2, -2.4, 0.5], [7.5, -6, 0.5], [4, -9.6, 0.4], [0, -12.4, 0.2]], 1)); for (const c of [[[11.2, 1], [10.6, -2.4], [9.4, -5]], [[9, 1.4], [9.6, -3]]]) line(p, 5, T.BARK_D, c, 0.24, 0.08);
   for (const [x, y, w] of [[12.6, 2.4, 2], [7, 2.6, -2]]) shape(p, 3, T.BARK, tube([[10, 1.2, 1.3], [lerp(10, x, 0.6), 1.7, 0.7], [x + w * 0.4, y, 0.1]], 1), 0.18);
-  for (const [x, y, a, b] of crown) { p.add(6, T.LEAF_M, blob(x - a * 0.2, y - b * 0.3, a * 0.72, b * 0.55, 11, p.rng, 0.18)); p.add(7, T.LEAF_L, blob(x - a * 0.36, y - b * 0.46, a * 0.36, b * 0.26, 9, p.rng, 0.2)); }
+  foliage(p, 6, crown, [T.LEAF_D, T.PINE_D, T.LEAF_M], p.rng);
   for (let i = 0; i < 15; i++) { const x = -11.6 + i * 1.06, y = -11.6 - Math.sin((i / 15) * Math.PI) * 2, l = between(p, 2, 5.6); line(p, 6, i % 3 ? T.PINE_M : T.LEAF_M, [[x, y], [x - 0.3, y + l * 0.5], [x - 0.8, y + l]], 0.5, 0.08); } // hängende Zweige
   // Mulden, je zwei nebeneinander, am Rand weiße Blüten
   for (const [x, y, k] of [[-8.6, -0.8, 0.8], [-1.4, -1.4, 0.76], [4, 0, 0.8], [-10.6, 2.2, 1], [-4, 1.6, 0.95], [2.4, 3.2, 1]]) {

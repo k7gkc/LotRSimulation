@@ -8,11 +8,15 @@ import { bus, appState, EV } from "./bus.js";
 import { dataToLngLat, karteZoomToMapZoom, lngLatToData, mapZoomToKarteZoom } from "./proj.js";
 import { currentEvent } from "./timeline.js";
 import { beaconProgress } from "./overlay_fx.js";
+import { battleView, travel } from "./film_camera.js";
 import { filmScene, filmShot } from "./film_scenes.js";
-import { atFilmPace } from "./film_times.js";
+import { PROLOGUE, atFilmPace } from "./film_times.js";
 import { isPrologueMinute } from "./i18n.js";
 import { addTokenImages, TOKEN_OF, tokenOf } from "./map_tokens.js";
-import { prepareArmies, STAGED } from "./armies.js";
+import { prepareArmies } from "./armies.js";
+import { hasGround, raised } from "./army_ground.js";
+import { dirOf, leanTo } from "./view_dir.js";
+import { PHONE } from "./device.js";
 import { arrange, IN_GROUP, TOKEN_SIZE } from "./map_groups.js";
 
 /**
@@ -170,7 +174,7 @@ function getStylePalette(styleName) {
       stationStroke: "#1b141a",
       sealFollowStroke: "#ffe59c",
       sealFollowHalo: "rgba(244, 198, 96, 0.58)",
-    groupFill: "rgba(28, 26, 34, 0.42)",
+    groupFill: "rgba(28, 26, 34, 0.80)",
     groupStroke: "rgba(214, 190, 138, 0.55)",
       fallenHalo: "rgba(226, 188, 94, 0.36)",
     };
@@ -188,7 +192,7 @@ function getStylePalette(styleName) {
       stationStroke: "#2e2015",
       sealFollowStroke: "#f6d98a",
       sealFollowHalo: "rgba(222, 176, 80, 0.52)",
-    groupFill: "rgba(240, 228, 196, 0.40)",
+    groupFill: "rgba(240, 228, 196, 0.80)",
     groupStroke: "rgba(66, 46, 26, 0.50)",
       fallenHalo: "rgba(214, 174, 84, 0.32)",
     };
@@ -206,7 +210,7 @@ function getStylePalette(styleName) {
     stationStroke: "#36271a",
     sealFollowStroke: "#f3d284",
     sealFollowHalo: "rgba(214, 168, 76, 0.50)",
-    groupFill: "rgba(240, 228, 198, 0.42)",
+    groupFill: "rgba(240, 228, 198, 0.80)",
     groupStroke: "rgba(74, 52, 30, 0.48)",
     fallenHalo: "rgba(206, 166, 82, 0.30)",
   };
@@ -415,23 +419,31 @@ function posAtDay(dense, d) {
   return { d, x, y, ll: dataToLngLat(x, y) };
 }
 
+/** So oft folgen die Linien der Drehung: aus der Nähe alle 6 Grad, in der Übersicht reicht es am Achtel. */
+function turnKey() {
+  if (!boundMap || !hasGround()) return "flach";
+  leanTo(boundMap.getPitch());
+  return `${Math.round(boundMap.getBearing() / (boundMap.getZoom() < 5.8 ? 45 : 6))},${Math.round(boundMap.getPitch() / 6)}`;
+}
+const lift = (pt) => raised(pt.x, pt.y, dirOf(boundMap ? boundMap.getBearing() : 0));
+
 function sameCoord(a, b) {
   return Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
 }
 
 function buildSubCoords(dense, dStart, dEnd, startTip = null, endTip = null) {
   const coords = [];
-  if (startTip) coords.push(startTip.ll);
+  if (startTip) coords.push(lift(startTip));
   for (let i = 0; i < dense.length; i++) {
     const pt = dense[i];
     if (pt.d < dStart) continue;
     if (pt.d > dEnd) break;
-    if (coords.length === 0 || !sameCoord(coords[coords.length - 1], pt.ll)) {
-      coords.push(pt.ll);
-    }
+    const at = lift(pt);
+    if (coords.length === 0 || !sameCoord(coords[coords.length - 1], at)) coords.push(at);
   }
-  if (endTip && (coords.length === 0 || !sameCoord(coords[coords.length - 1], endTip.ll))) {
-    coords.push(endTip.ll);
+  if (endTip) {
+    const at = lift(endTip);
+    if (coords.length === 0 || !sameCoord(coords[coords.length - 1], at)) coords.push(at);
   }
   return coords;
 }
@@ -492,6 +504,10 @@ function prepareWorld(world) {
   if (!world || world === preparedWorldRef) return;
   preparedWorldRef = world;
 
+  const paced = (name) => { // eine andere Reisegruppe im Takt des Films, für alle, die ihr folgen
+    const lead = (world.tracks || []).find((t) => t.name === name);
+    return lead ? atFilmPace(name, lead.keyframes.map((k) => k.slice(0, 3).map(Number)).sort((a, b) => a[0] - b[0])) : null;
+  };
   preparedTracks = (world.tracks || []).map((tr) => {
     const kfs = (tr.keyframes || [])
       .map((k) => [Number(k[0]), Number(k[1]), Number(k[2])])
@@ -514,8 +530,8 @@ function prepareWorld(world) {
       .filter((k) => Array.isArray(k.pos_1x) && k.pos_1x.length >= 2)
       .map((k) => [Number(k.day), Number(k.pos_1x[0]), Number(k.pos_1x[1])])
       .sort((a, b) => a[0] - b[0]);
-    const dense = samplePolyline(atFilmPace(p.id, kfs), 12);
-    const preAnchors = (p.keyframes || [])
+    const dense = samplePolyline(atFilmPace(p.id, kfs, paced), 12);
+    const preAnchors = PROLOGUE[p.id] || (p.keyframes || [])
       .filter((k) => k.film_minute != null)
       .map((k) => [Number(k.film_minute), Number(k.day)])
       .sort((a, b) => a[0] - b[0]);
@@ -686,6 +702,8 @@ function addLayerIfMissing(map, def) {
 
 const groupStroke = (pal) => ["case", ["get", "isFollow"], pal.sealFollowStroke, pal.groupStroke];
 
+/** Aus der Nähe weicht das Zeichen der Schar aus company_layer.js. fade rechnet map_groups.js: Hinge der Ausdruck selbst am Zoom, würde MapLibre ihn über die ganze Zoomstufe strecken. */
+const yields = (value) => ["*", ["coalesce", ["get", "fade"], 1], value];
 /** Ausdruck: Wert mal Zeichengröße der Zoomstufe. */
 const tokenSize = (value) => ["interpolate", ["linear"], ["zoom"], ...TOKEN_SIZE.flatMap(([z, k]) => [z, ["*", k, value]])];
 
@@ -832,18 +850,22 @@ function ensureLayers(map) {
     type: "circle",
     source: SRC_GROUPS,
     paint: {
-      "circle-radius": tokenSize(["get", "ring"]),
+      "circle-opacity": yields(1),
+      "circle-stroke-opacity": yields(1),
+      "circle-radius": tokenSize(["*", ["get", "big"], ["get", "ring"]]),
       "circle-color": pal.groupFill,
       "circle-stroke-color": groupStroke(pal),
       "circle-stroke-width": 1,
     },
   });
+  if (map.getLayer("relief-folk")) map.moveLayer("relief-folk", LYR_GROUPS); // Scharen stehen auf ihrer Weglinie, nicht darunter
   addLayerIfMissing(map, {
     id: LYR_GROUPS_INNER,
     type: "circle",
     source: SRC_GROUPS,
     paint: {
-      "circle-radius": tokenSize(["-", ["get", "ring"], 3]),
+      "circle-stroke-opacity": yields(1),
+      "circle-radius": tokenSize(["*", ["get", "big"], ["-", ["get", "ring"], 3]]),
       "circle-color": "rgba(0, 0, 0, 0)",
       "circle-stroke-color": groupStroke(pal),
       "circle-stroke-width": 0.5,
@@ -857,7 +879,8 @@ function ensureLayers(map) {
     source: SRC_OTHER_MARKERS,
     filter: ["all", ["get", "isFollow"], ["!", ["get", "grouped"]]], // in der Runde leuchtet der Kreis
     paint: {
-      "circle-radius": tokenSize(20),
+      "circle-opacity": yields(1),
+      "circle-radius": tokenSize(["*", ["get", "big"], 20]),
       "circle-color": pal.sealFollowHalo,
       "circle-blur": ["case", ["get", "isFollow"], 0.55, 0.42],
     },
@@ -872,11 +895,11 @@ function ensureLayers(map) {
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
       "icon-anchor": "center",
-      "icon-size": tokenSize(["case", ["get", "grouped"], IN_GROUP, 0.92]),
+      "icon-size": tokenSize(["*", ["get", "big"], ["case", ["get", "grouped"], IN_GROUP, 0.92]]),
       "icon-offset": ["get", "offset"],
     },
     paint: {
-      "icon-opacity": ["case", ["get", "isFollow"], 1.0, ["case", ["get", "active"], 0.98, 0.74]],
+      "icon-opacity": yields(["case", ["get", "isFollow"], 1.0, ["case", ["get", "active"], 0.98, 0.74]]),
     },
   });
 
@@ -915,7 +938,8 @@ function ensureLayers(map) {
     source: SRC_ROUTES_SEALS,
     filter: ["all", ["get", "isFollow"], ["!", ["get", "grouped"]]], // in der Runde leuchtet der Kreis
     paint: {
-      "circle-radius": tokenSize(21),
+      "circle-opacity": yields(1),
+      "circle-radius": tokenSize(["*", ["get", "big"], 21]),
       "circle-color": pal.sealFollowHalo,
       "circle-blur": ["case", ["get", "isFollow"], 0.55, 0.42],
     },
@@ -930,11 +954,11 @@ function ensureLayers(map) {
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
       "icon-anchor": "center",
-      "icon-size": tokenSize(["case", ["get", "grouped"], IN_GROUP, 1]),
+      "icon-size": tokenSize(["*", ["get", "big"], ["case", ["get", "grouped"], IN_GROUP, 1]]),
       "icon-offset": ["get", "offset"],
     },
     paint: {
-      "icon-opacity": 1.0,
+      "icon-opacity": yields(1),
     },
   });
 
@@ -990,17 +1014,29 @@ function setSourceData(map, sourceId, fc) {
   }
 }
 
+/** Weglinien im laufenden Film: Jede neue Linie wird im Hintergrund frisch zerlegt. So oft (ms) genügt es, die Zeichen laufen weiter in jedem Bild. */
+const LINE_MS = PHONE ? 220 : 90;
+const lines = new Map(); // Quelle -> { at, fc, timer }
+function setLines(map, id, fc) {
+  const l = lines.get(id) ?? { at: 0, timer: 0 }, wait = appState.playing ? l.at + LINE_MS - performance.now() : 0;
+  lines.set(id, l);
+  l.fc = fc;
+  const send = () => { clearTimeout(l.timer); l.timer = 0; l.at = performance.now(); setSourceData(map, id, l.fc); };
+  if (wait <= 0) send();
+  else l.timer ||= setTimeout(send, wait);
+}
+
 function syncFellowshipSources(map, day, minute, force = false) {
   const pal = getStylePalette(appState.style);
   const show = Boolean(appState.layers.fellowship);
   const activeFollowTrack = appState.followActive ? resolveFollowTrackName(day, minute) : null;
-  const key = `${show ? 1 : 0}|${day.toFixed(3)}|${activeFollowTrack || ""}|${appState.style}`;
+  const key = `${show ? 1 : 0}|${day.toFixed(3)}|${activeFollowTrack || ""}|${appState.style}|${turnKey()}`;
   if (!force && key === lastFellowshipKey) return;
   lastFellowshipKey = key;
 
   if (!show) {
-    setSourceData(map, SRC_ROUTES_FUTURE, EMPTY_FC);
-    setSourceData(map, SRC_ROUTES_PAST, EMPTY_FC);
+    setLines(map, SRC_ROUTES_FUTURE, EMPTY_FC);
+    setLines(map, SRC_ROUTES_PAST, EMPTY_FC);
     trackSeals = [];
     return;
   }
@@ -1040,8 +1076,14 @@ function syncFellowshipSources(map, day, minute, force = false) {
     }
   }
 
-  setSourceData(map, SRC_ROUTES_FUTURE, { type: "FeatureCollection", features: futureFeatures });
-  setSourceData(map, SRC_ROUTES_PAST, { type: "FeatureCollection", features: pastFeatures });
+  setLines(map, SRC_ROUTES_FUTURE, { type: "FeatureCollection", features: futureFeatures });
+  setLines(map, SRC_ROUTES_PAST, { type: "FeatureCollection", features: pastFeatures });
+}
+
+/** Richtung des Wegs an einem Tag. */
+function headingAt(dense, day) {
+  for (const step of [0.02, 0.1, 0.5]) { const a = posAtDay(dense, day - step), b = posAtDay(dense, day + step); if (a && b && Math.hypot(b.x - a.x, b.y - a.y) > 0.5) return [b.x - a.x, b.y - a.y]; }
+  return undefined;
 }
 
 function syncFallenSource(map, day, force = false) {
@@ -1089,13 +1131,13 @@ function syncOtherPathSources(map, day, minute, force = false) {
       : "";
   // Prolog-Minute nur relevant, solange day <= 0
   const minPart = day <= 0.0 ? minute.toFixed(3) : "0";
-  const key = `${show ? 1 : 0}|${day.toFixed(3)}|${minPart}|${enabledFlags}|${followOtherId}`;
+  const key = `${show ? 1 : 0}|${day.toFixed(3)}|${minPart}|${enabledFlags}|${followOtherId}|${turnKey()}`;
   if (!force && key === lastOtherKey) return;
   lastOtherKey = key;
 
   if (!show) {
-    setSourceData(map, SRC_OTHER_FUTURE, EMPTY_FC);
-    setSourceData(map, SRC_OTHER_PAST, EMPTY_FC);
+    setLines(map, SRC_OTHER_FUTURE, EMPTY_FC);
+    setLines(map, SRC_OTHER_PAST, EMPTY_FC);
     otherSeals = [];
     return;
   }
@@ -1132,6 +1174,7 @@ function syncOtherPathSources(map, day, minute, force = false) {
           id: p.id,
           active: isActive,
           allied: sw != null && ed >= sw,
+          way: p.id === "corsair_fleet" ? headingAt(p._dense, ed) : undefined,
           x: endTip.x,
           y: endTip.y,
           props: {
@@ -1146,17 +1189,17 @@ function syncOtherPathSources(map, day, minute, force = false) {
     }
   }
 
-  setSourceData(map, SRC_OTHER_FUTURE, { type: "FeatureCollection", features: futureFeatures });
-  setSourceData(map, SRC_OTHER_PAST, { type: "FeatureCollection", features: pastFeatures });
+  setLines(map, SRC_OTHER_FUTURE, { type: "FeatureCollection", features: futureFeatures });
+  setLines(map, SRC_OTHER_PAST, { type: "FeatureCollection", features: pastFeatures });
 }
 
 /** Zeichen und Gruppenkreise setzen. Hängt auch am Zoom, weil Abstände in Bildschirmpunkten zählen. */
 function syncSeals(map, force = false) {
   const zoom = Math.round(map.getZoom() * 20) / 20;
-  const key = `${lastFellowshipKey}|${lastOtherKey}|${zoom}`;
+  const key = `${appState.relief ? 1 : 0}|${lastFellowshipKey}|${lastOtherKey}|${zoom}|${hasGround() ? `${Math.round(map.getBearing())},${Math.round(map.getPitch())}` : ""}`;
   if (!force && key === lastSealKey) return;
   lastSealKey = key;
-  const { marks, rings, spots, hits } = arrange([...trackSeals, ...otherSeals], zoom);
+  const { marks, rings, spots, hits } = arrange([...trackSeals, ...otherSeals], zoom, dirOf(map.getBearing()), Number(appState.day) || 0);
   const byFollow = (a, b) => Number(a.properties.isFollow) - Number(b.properties.isFollow);
   const fc = (features) => ({ type: "FeatureCollection", features });
   setSourceData(map, SRC_ROUTES_SEALS, fc(marks.slice(0, trackSeals.length).sort(byFollow)));
@@ -1218,6 +1261,8 @@ function stopFollowLoop() {
 }
 
 let easedKey = ""; // Gruppe und Einstellung, zu der die Kamera zuletzt gefahren ist
+let travelZoom = null; // Zoom am Ziel der laufenden Fahrt, null sobald jemand selbst zoomt
+let retried = false;
 let shotZoom = null; // { set, back }: Zoom der laufenden Einstellung und der, zu dem es danach zurückgeht
 
 /** Ziel der Kamera. Im Film-Modus geht es für Leuchtfeuer und Schlachten von der Gruppe weg (filmShot). */
@@ -1227,6 +1272,8 @@ function cameraTarget() {
   if (appState.followTarget !== "film") return { key: followKey(minute), lngLat: target?.lngLat };
   const shot = filmShot(day, minute, target?.lngLat ? lngLatToData(...target.lngLat) : null);
   if (!shot) return { key: followKey(minute), lngLat: target?.lngLat };
+  const view = shot.center ? battleView(boundMap, shot.id, day) : null;
+  if (view) return { key: view.key, shot, lngLat: view.lngLat, zoom: view.zoom };
   return { key: shot.id, shot, lngLat: dataToLngLat(...(shot.center || beaconView(shot.peaks))) };
 }
 
@@ -1238,11 +1285,8 @@ function beaconView(peaks) {
   return [a[0] + (b[0] - a[0]) * (f - i), a[1] + (b[1] - a[1]) * (f - i)];
 }
 
-/**
- * Zoom der Einstellung: nah an die Leuchtfeuer heran, bei einer Schlacht heraus, bis das ganze Feld im Bild ist. Wo Heere
- * aufeinandertreffen (armies.js), bleibt die Kamera so nah, dass man den Angriff erkennt.
- */
-const shotLevel = (shot, k) => (shot.peaks ? 6.8 : STAGED.has(shot.id) ? Math.min(6.5, Math.max(5.2, k * 0.7)) : Math.min(4.6, Math.max(2.4, k * 0.62)));
+/** Zoom der Einstellung: nah an die Leuchtfeuer heran, bei einer Schlacht heraus. Wo Heere stehen, gilt battleView. */
+const shotLevel = (shot, k) => (shot.peaks ? 6.8 : Math.min(4.6, Math.max(2.4, k * 0.62)));
 
 function easeToFollowTarget() {
   if (!boundMap || !appState.followActive) return;
@@ -1251,36 +1295,47 @@ function easeToFollowTarget() {
 
   const container = boundMap.getContainer?.();
   const viewW = container?.clientWidth || 1126;
-  const curZ = boundMap.getZoom();
+  // Wechselt die Szene mitten in einer Fahrt, zählt deren Ziel und nicht die Höhe im Bogen
+  const curZ = isEaseActive && travelZoom !== null ? travelZoom : boundMap.getZoom();
   const film = appState.followTarget === "film";
   const thresholdZ = karteZoomToMapZoom(film ? 2.4 : 1.65, viewW);
   const autoZ = karteZoomToMapZoom(film ? 3.0 : 2.0, viewW);
-  const duration = film ? 1300 : 650;
+  let duration = 650;
   easedKey = target.key;
   // Wer während der Einstellung selbst zoomt, behält seinen Zoom
   const back = shotZoom && Math.abs(curZ - shotZoom.set) < 0.12 ? shotZoom.back : curZ;
   let nextZ = back < thresholdZ ? autoZ : back;
   shotZoom = null;
   if (target.shot) {
-    shotZoom = { back: nextZ, set: karteZoomToMapZoom(shotLevel(target.shot, mapZoomToKarteZoom(nextZ, viewW)), viewW) };
+    shotZoom = { back: nextZ, set: target.zoom ?? karteZoomToMapZoom(shotLevel(target.shot, mapZoomToKarteZoom(nextZ, viewW)), viewW) };
     nextZ = shotZoom.set;
   }
 
   stopFollowLoop();
   isEaseActive = true;
-  easeEndTs = performance.now() + duration + 50;
+  travelZoom = nextZ;
 
   withProgrammaticMove(() => {
-    boundMap.easeTo({
-      center: target.lngLat,
-      zoom: nextZ,
-      duration,
-      easing: film ? (u) => u * u * (3 - 2 * u) : (u) => 1 - Math.pow(1 - u, 3),
-    });
+    if (film) duration = travel(boundMap, target.lngLat, nextZ, appState.speed <= 1 || !appState.playing);
+    else boundMap.easeTo({ center: target.lngLat, zoom: nextZ, duration, easing: (u) => 1 - Math.pow(1 - u, 3) });
   });
+  easeEndTs = performance.now() + duration + 50;
 
   ensureFollowLoop();
 }
+
+let tickMinute = 0;
+/** Wer in der Leiste weit springt, landet woanders: Auch dieselbe Gruppe holt die Kamera dann mit einem Bogen ein. */
+function tooFar(lngLat) {
+  const minute = Number(appState.minute) || 0, jumped = Math.abs(minute - tickMinute) > Math.max(1, appState.speed / 30);
+  tickMinute = minute;
+  if (!lngLat || !jumped) return false; // im laufenden Film geht die Kamera einfach mit
+  const p = boundMap.project(lngLat), el = boundMap.getContainer();
+  return Math.hypot(p.x / (el.clientWidth || 1126) - 0.5, p.y / (el.clientHeight || 700) - 0.5) > 0.45;
+}
+
+/** Jemand dreht oder neigt gerade mit Maus oder Fingern. */
+const userTurns = () => Boolean(boundMap.dragRotate?.isActive() || boundMap.touchZoomRotate?.isActive() || boundMap.touchPitch?.isActive());
 
 function followTick(ts) {
   followRafId = null;
@@ -1292,17 +1347,26 @@ function followTick(ts) {
   const dt = Math.min(0.08, Math.max(0.001, (ts - followLastTs) / 1000));
   followLastTs = ts;
 
+  const turning = userTurns();
   if (isEaseActive) {
-    if (ts < easeEndTs) {
+    if (ts < easeEndTs || turning) {
       followRafId = requestAnimationFrame(followTick);
       return;
     }
+    // Ein Wechsel ins Vollbild bricht die Fahrt ab: dann einmal neu ansetzen
+    const missed = appState.followTarget === "film" && travelZoom !== null && Math.abs(boundMap.getZoom() - travelZoom) > 0.1;
+    if (missed && !retried) {
+      retried = true;
+      easeToFollowTarget();
+      return;
+    }
+    retried = false;
     isEaseActive = false;
   }
 
   // Film-Modus: neue Gruppe, Leuchtfeuer oder Schlacht im Bild, mit einer weichen Fahrt hinüber
   const target = cameraTarget();
-  if (appState.followTarget === "film" && target.key !== easedKey) {
+  if (appState.followTarget === "film" && (tooFar(target.lngLat) || target.key !== easedKey)) {
     easeToFollowTarget();
     return;
   }
@@ -1328,7 +1392,14 @@ function followTick(ts) {
     const nextLng = cur.lng + dLng * k;
     const nextLat = cur.lat + dLat * k;
     withProgrammaticMove(() => {
-      boundMap.jumpTo({ center: [nextLng, nextLat] });
+      if (!turning) boundMap.jumpTo({ center: [nextLng, nextLat] });
+      else { // jumpTo nähme die Hand von der Karte: Wer gerade dreht oder neigt, dreht weiter, während die Kamera mitgeht
+        const c = boundMap.getCenter();
+        c.lng = nextLng; c.lat = nextLat;
+        boundMap.transform.center = c;
+        boundMap.fire("move");
+        boundMap.triggerRepaint();
+      }
     });
     followRafId = requestAnimationFrame(followTick);
     return;
@@ -1429,12 +1500,16 @@ function onMapReady({ map } = {}) {
   // Bei jedem Stilwechsel (papier / farbe / nacht) alle Layer flackerfrei neu aufbauen
   boundMap.on("style.load", onStyleLoad);
   boundMap.on("zoom", scheduleSync); // Gruppen neu auslegen
+  boundMap.on("rotate", scheduleSync); // was auf einem Hügel steht, rückt in jeder Richtung auf dem Bildschirm nach oben
+  boundMap.on("pitch", scheduleSync);
+  boundMap.on("ground", scheduleSync);
 
   // Touch-Erkennung + sofortiges Lösen von Follow-Along bei manuellem Pan/Touch-Pan
   boundMap.on("touchstart", () => {
     lastTouchTs = performance.now();
   });
   boundMap.on("dragstart", handleUserPan);
+  boundMap.on("zoomstart", (e) => { if (e.originalEvent) travelZoom = null; });
 
   // Einzelner Touch-sicherer Klick-Handler (queryRenderedFeatures mit adaptiver BBox)
   boundMap.on("click", handleSealClick);
@@ -1525,6 +1600,7 @@ export function initRoutesFollow() {
 
   bus.on(EV.CAMERA_CMD, (cmd = {}) => {
     const { action, x, y, lngLat } = cmd;
+    travelZoom = null;
     const shouldUnfollow =
       action === "reset" ||
       action === "flyTo" ||

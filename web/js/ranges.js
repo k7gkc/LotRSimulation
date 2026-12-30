@@ -5,21 +5,9 @@
  * style: form (siehe FORMS), slim Breite, tall Höhe, tones "rock" (Standard), "grim", "mordor" oder "ash".
  */
 
-export const RANGES = Object.freeze([
-  { name: "Blaue Berge", shapes: [[2610, 760, 190, 260], [2650, 1190, 200, 220]], style: { form: "old", slim: 1.22, tall: 0.86 } },
-  { name: "Berge von Angmar", shapes: [[3590, 810, 120, 150], [3600, 700, 130, 60], [3455, 690, 150, 95]], style: { form: "claw", slim: 0.96, tall: 1.06, tones: "grim" } },
-  { name: "Nebelgebirge Nord", shapes: [[3745, 980, 130, 200], [3740, 775, 85, 60]], style: { form: "horn", tall: 1.12 } },
-  { name: "Berge von Moria", shapes: [[3690, 1265, 120, 95]], style: { form: "tower", slim: 0.92, tall: 1.1 } },
-  { name: "Nebelgebirge Süd", shapes: [[3590, 1470, 130, 130]], style: { form: "alp", slim: 1.12, tall: 0.88 } },
-  { name: "Graue Berge", shapes: [[4130, 700, 340, 110], [3880, 750, 100, 60]], style: { form: "shatter", slim: 1.04, tall: 0.96 } },
-  { name: "Eisenberge", shapes: [[4700, 880, 260, 170]], style: { form: "ore", slim: 1.12, tall: 0.72 } },
-  { name: "Weißes Gebirge", shapes: [[3790, 1820, 360, 105], [3420, 1800, 110, 80], [3560, 1725, 175, 120]], style: { form: "chalk", slim: 1.06, tall: 1.06 } },
-  { name: "Emyn Muil", shapes: [[4075, 1590, 95, 130]], style: { form: "cuesta", slim: 1.14, tall: 0.7 } },
-  { name: "Aschengebirge", shapes: [[4500, 1670, 440, 105]], style: { form: "burnt", slim: 1.24, tall: 0.98, tones: "ash" } },
-  { name: "Schattengebirge", shapes: [[4235, 1980, 120, 420]], style: { form: "blade", tall: 1.06, tones: "mordor" } },
-  { name: "Berge des Düsterwalds", shapes: [[4180, 1060, 190, 75]], style: { form: "wooded", slim: 1.16, tall: 0.84, tones: "grim" } },
-  { name: "Orocarni", shapes: [[5880, 1300, 520, 700], [5700, 2600, 620, 640], [6300, 1450, 330, 300], [6500, 1960, 260, 420]], style: { form: "wall", slim: 1.16, tall: 0.96 } },
-]);
+import { HEROES, RANGES, landAt } from "./gebirge/index.js";
+
+export { RANGES };
 
 const EMYN_MUIL = RANGES.find((r) => r.name === "Emyn Muil");
 const KUPPEN = { name: "Kuppen der Emyn Muil", style: { form: "tor", slim: 0.92, tall: 0.84 } }; // zwischen den Klippen, gesetzt in gelaende.json
@@ -33,11 +21,7 @@ const FAR = [
 ];
 
 /** Berge mit eigenem Namen haben eine eigene Gestalt. */
-export const HEROES = Object.freeze({
-  mtn_caradhras: { form: "redhorn", slim: 1.04, tall: 1.06 },
-  mtn_gundabad: { form: "crown", slim: 1.06, tall: 1.04, tones: "grim" },
-  mtn_crag_0: { form: "haunted", tones: "grim", slim: 0.8, tall: 0.66, dy: -13 }, // Dwimorberg: Dunharg liegt darüber, das Dunkle Tor an seinem Fuß
-});
+export { HEROES };
 
 /** Wie weit eine Stelle in Umrissen liegt: [[Abstand, Eintrag], ...], 0 = Mitte, 1 = Rand. Nächster zuerst. */
 export function nearest(list, x, y, limit) {
@@ -77,6 +61,14 @@ export function rangeAt(x, y, sprite = "") {
   if (best === EMYN_MUIL && sprite.startsWith("mtn_sharp")) return KUPPEN;
   if (!best) return FAR.find((r) => r.at(x, y));
   return found[1] && found[1][0] - found[0][0] < 0.28 ? between(best, found[1][1]) : best;
+}
+
+/** Fels des Hangs an einer Stelle als Tonnamen, damit gezeichnete Felsen dort dieselbe Farbe haben. Außerhalb der Gebirge nichts. */
+export function stoneAt(x, y) {
+  if (!nearest(RANGES, x, y, 1.15).length) return null;
+  const { rock: [a, b, t], shade: [c, d, u] } = landAt(x, y), l = t < 0.5 ? a : b, dark = u < 0.5 ? c : d;
+  const hi = t < 0.5 ? b : a;
+  return { l, hi: hi === "SNOW_S" ? l : hi, d: dark === l ? (u < 0.5 ? d : c) : dark };
 }
 
 /** Gebirge, in oder an dem ein Ort liegt, ohne Verschiebung. Sonst nichts. */

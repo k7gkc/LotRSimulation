@@ -4,11 +4,12 @@
  * Hier entstehen Farbe, Furchen, Bewuchs und Rand. Koordinaten relativ zur Mitte, in Daten-Pixeln.
  */
 
-import { TONE as T, fx, blob, lerp, stroke } from "./hires_art.js";
+import { TONE as T, chaikin, fx, blob, lerp, ribbon, stroke } from "./hires_art.js";
+import { clump } from "./hires_fine.js";
 import { rect, oval, shape, line, nature, domeRing, clip } from "./hires_kit.js";
 
 const span = (p, a, b) => a + p.rng() * (b - a);
-const WASH = [0.42, 0.52, 0.62].map((a) => fx({ a, feather: 0.7 })); // Lasuren verschiedener Dichte
+const WASH = [0.42, 0.52, 0.62].map((a) => fx({ a: a * 0.92, feather: 1.5 })); // Lasuren verschiedener Dichte
 const FAINT = fx({ a: 0.6 });
 
 /** Reihen quer durch die Parzelle: Linien im Abstand gap, auf den Umriss gekürzt, leicht geschwungen. */
@@ -123,10 +124,10 @@ const CROPS = {
     p.add(1, T.GRASS_L, ring, WASH[0]);
     const kind = p.rng() < 0.5 ? T.ROOF_R : p.rng() < 0.5 ? T.WHITE : T.GOLD;
     for (const [x, y] of spots(p, ring, 5 + Math.floor(p.rng() * 9), span(p, 2.7, 3.6), 0.85)) {
-      p.group(); const r = span(p, 1, 1.5), c = blob(x, y - r * 1.35, r, r * 0.9, 9, p.rng, 0.14);
-      p.add(0, T.SHADOW, oval(x + 0.4, y, r * 0.9, 0.3, 9)); p.add(0, T.BARK_D, rect(x - 0.15, y - r, x + 0.15, y));
-      shape(p, 1, p.rng() < 0.7 ? T.LEAF_M : T.LEAF_Y, c, 0.17); p.add(3, T.LEAF_D, clip(c, x + r * 0.35, y - 4, x + r * 0.1, y)); p.add(3, T.LEAF_L, blob(x - r * 0.35, y - r * 1.7, r * 0.35, r * 0.25, 7, p.rng, 0.15));
-      for (let i = 0; i < 4; i++) p.add(4, kind, oval(x + span(p, -0.65, 0.65) * r, y - r * span(p, 0.9, 1.9), 0.16, 0.16, 6));
+      p.group(); const r = span(p, 1, 1.5), lean = span(p, -0.2, 0.2);
+      p.add(0, T.SHADOW, oval(x + r * 0.4, y + 0.06, r * 0.95, 0.3, 11)); p.add(0, T.BARK_D, ribbon([[x, y], [x + lean, y - r * 0.5], [x + lean * 0.6, y - r * 1.1]], 0.32, 0.16));
+      clump(p, 1, x + lean * 0.6, y - r * 1.4, r, r * 0.86, [p.rng() < 0.7 ? T.LEAF_M : T.LEAF_Y, T.LEAF_D, T.LEAF_L], p.rng);
+      for (let i = 0; i < 6; i++) p.add(5, kind, oval(x + lean * 0.6 + span(p, -0.7, 0.7) * r, y - r * span(p, 0.85, 1.95), 0.1, 0.1, 6));
     }
   },
   pasture(p, ring) {
@@ -159,8 +160,8 @@ function border(p, ring) {
       for (const h of [0.35, 0.75]) line(p, 1, T.BARK_L, [a, b].map(([x, y]) => [x, y - h]), 0.17);
     } else if (k < 0.34) {
       for (let d = span(p, 0, 1.5); d < len; d += span(p, 0.8, 2.6)) {
-        const [x, y] = at(d), r = span(p, 0.45, 1.05), c = blob(x, y - r * 0.35, r, r * 0.66, 8, p.rng, 0.18);
-        shape(p, 0, p.rng() < 0.7 ? T.LEAF_M : T.MOSS, c, 0.14); p.add(2, T.LEAF_L, blob(x - r * 0.3, y - r * 0.6, r * 0.4, r * 0.2, 6, p.rng, 0.2));
+        const [x, y] = at(d), r = span(p, 0.45, 1.05);
+        clump(p, 0, x, y - r * 0.35, r, r * 0.66, [p.rng() < 0.7 ? T.LEAF_M : T.MOSS, T.LEAF_D, T.LEAF_L], p.rng);
       }
     } else if (k < 0.42) {
       for (let d = 0.3; d < len; d += span(p, 0.6, 1)) { const [x, y] = at(d); shape(p, 0, p.rng() < 0.5 ? T.STONE : T.STONE_L, blob(x, y - 0.15, 0.42, 0.28, 6, p.rng, 0.2), 0.11); }
@@ -175,5 +176,5 @@ function border(p, ring) {
 export function drawField(p, _, { ring: flat, crop, dir }) {
   const ring = [];
   for (let i = 0; i < flat.length; i += 2) ring.push([flat[i], flat[i + 1]]);
-  p.group(); CROPS[crop](p, ring, dir); border(p, ring);
+  p.group(); CROPS[crop](p, chaikin(ring, 1), dir); border(p, ring); // Ecken rund gepflügt
 }

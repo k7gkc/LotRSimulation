@@ -1,6 +1,7 @@
 /** Gestalten, Bäume und Boote für die Schritte ab 3. Eigene Formen des Pakets, ohne Gesichter. Licht von links. */
 
 import { TONE as T, chaikin, lerp } from "../../hires_art.js";
+import { foliage } from "../../hires_fine.js";
 import { line, oval, shape } from "../../hires_kit.js";
 
 /** Glied mit wechselnder Breite: [x, y, Breite]. */
@@ -96,19 +97,13 @@ function leafy(p, x, y, rx, ry, n) {
  */
 function crown(p, clumps, tones, warm) {
   p.group();
-  for (const [x, y, rx, ry] of clumps) shape(p, 0, tones.d, leafy(p, x, y, rx, ry, 15), 0.2);
+  foliage(p, 0, clumps.map(([x, y, rx, ry]) => [x, y, rx * 1.08, ry * 1.08]), [tones.m, tones.l === undefined ? T.PINE_D : tones.d, tones.l ?? T.LEAF_M, T.BARK_D], p.rng);
   for (const [x, y, rx, ry] of clumps) {
-    p.add(2, tones.m, leafy(p, x - rx * 0.16, y - ry * 0.24, rx * 0.74, ry * 0.62, 13));
-    for (let i = 0; i < 3; i++) { // kleine Blattbüschel im Licht
-      const q = [x + (i - 1.35 + p.rng() * 0.4) * rx * 0.42, y - ry * (0.34 + p.rng() * 0.4)];
-      if (tones.l !== undefined) p.add(3, tones.l, leafy(p, ...q, rx * (0.17 + p.rng() * 0.12), ry * 0.17, 7));
-    }
-    line(p, 3, T.HATCH, [[x - rx * 0.5, y + ry * 0.62], [x - rx * 0.05, y + ry * 0.78], [x + rx * 0.5, y + ry * 0.55]], 0.05, 0.13);
     if (!warm) continue;
     const dx = warm[0] - x, dy = warm[1] - y, d = Math.hypot(dx, dy), near = Math.max(0, 1.25 - d / 9);
     for (let i = 0; i < 5; i++) {
       const a = Math.atan2(dy, dx) + (i - 2) * 0.42;
-      if (p.rng() < near) p.add(4, i % 2 ? T.LEAF_Y : T.GOLD_D, leafy(p, x + Math.cos(a) * rx * 0.68, y + Math.sin(a) * ry * 0.68, rx * (0.13 + p.rng() * 0.1), ry * 0.14, 7));
+      if (p.rng() < near) p.add(16, i % 2 ? T.LEAF_Y : T.GOLD_D, leafy(p, x + Math.cos(a) * rx * 0.68, y + Math.sin(a) * ry * 0.68, rx * (0.13 + p.rng() * 0.1), ry * 0.14, 7));
     }
   }
 }

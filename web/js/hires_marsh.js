@@ -16,12 +16,16 @@ const BED = fx({ soft: true, a: 0.5 }), WIDE = fx({ soft: true, a: 0.42 }), BANK
 const DEEP = fx({ a: 0.5, feather: 1.8 }), SKY = fx({ a: 0.5, feather: 1.5 }), HAZE = fx({ soft: true, a: 0.2 }), PALE = fx({ soft: true, a: 0.42 }), WET = fx({ a: 0.45 });
 
 const LIVE = { bed: [T.MOSS, T.HILL_D], bank: T.EARTH, water: T.WATER, deep: T.WATER, sky: T.WATER_L, blades: [T.LEAF_D, T.LEAF_M, T.GRASS_L, T.THATCH], tuft: T.LEAF_D, reed: [T.LEAF_D, T.MOSS, T.THATCH] };
+const FROST = { bare: true, bed: [T.ROCK_L, T.ROCK_L], bank: T.ROCK_M, water: T.WATER_L, deep: T.WATER, sky: T.WHITE, blades: [T.THATCH_D, T.BARK_L, T.ROCK_M, T.THATCH], tuft: T.BARK_L, reed: [T.THATCH_D, T.BARK_L, T.ROCK_M] };
 const DEAD = { bed: [T.THATCH_D, T.HILL_D], bank: T.BARK_D, water: T.PINE_M, deep: T.PINE_D, sky: T.SNOW_S, blades: [T.HILL_D, T.THATCH_D, T.BARK_L, T.HILL_M], tuft: T.BARK_D, reed: [T.THATCH_D, T.BARK_L, T.HILL_D] };
 
 const any = (p, a, b) => a + p.rng() * (b - a);
 
 /** Wasserfläche: Abbruchkante am hinteren Ufer, dunkle Tiefe, Himmel im vorderen Teil. */
 function pool(p, c, ring) {
+  return p.flat(() => poolArt(p, c, ring), "moor");
+}
+function poolArt(p, c, ring) {
   p.base = 0;
   p.add(1, c.bank, offset(ring, 0.75).map(([x, y]) => [x, y - 0.35]), BANK);
   p.add(2, c.water, ring, POOL);
@@ -94,7 +98,11 @@ function layout(p, c, w, h) {
 }
 
 function ground(p, c, w, h) {
+  p.flat(() => groundArt(p, c, w, h), "moor");
+}
+function groundArt(p, c, w, h) {
   p.bed = true;
+  if (c.bare) { p.add(0, c.bed[0], chaikin(blob(0, 0.4, w * 1.2, h * 1.2, 15, p.rng, 0.18), 1), HAZE); return; } // im Schnee kein Boden ringsum
   p.add(0, c.bed[p.rng() < 0.4 ? 0 : 1], chaikin(blob(0, 0.4, w * 2.3, h * 3, 15, p.rng, 0.2), 1), WIDE); // reicht bis unter die Nachbarn
   p.add(0, c.bed[0], chaikin(blob(0, 0.4, w * 1.35, h * 1.5, 15, p.rng, 0.18), 1), BED);
   p.add(0, c.bed[1], chaikin(blob(any(p, -0.3, 0.3) * w, any(p, -0.2, 0.4) * h, w * 0.8, h * 0.8, 13, p.rng, 0.24), 1), BED);
@@ -119,23 +127,28 @@ function growth(p, c, w, h, { waters, dense }, extra, reedHeight) {
 
 const FALLEN = [4078, 1535, 4225, 1770]; // Gebiet der Totensümpfe: hier wächst keine Seerose
 
+export const FROZEN = 725; // nördlich davon liegt Schnee: zugefrorene Tümpel mit dürrem Halm
+
 /** Lebendiger Sumpf: Schilf, Seerosen, hier und da eine alte Weide. */
 export function marsh(p, v, o) {
   if (o && o.x > FALLEN[0] && o.y > FALLEN[1] && o.x < FALLEN[2] && o.y < FALLEN[3]) { marshFallen(p, v); return; }
-  const w = any(p, 11, 15), h = any(p, 4.6, 6.4), c = LIVE;
+  const w = any(p, 11, 15), h = any(p, 4.6, 6.4), cold = o?.y < FROZEN, c = cold ? FROST : LIVE;
   ground(p, c, w, h);
   const plan = layout(p, c, w, h), extra = [], main = plan.waters[0];
-  if (p.rng() < 0.4) extra.push([main.y + 0.1, () => { // Seerosen in einer Bucht
+  if (!cold && p.rng() < 0.4) extra.push([main.y + 0.1, () => { // Seerosen in einer Bucht
     p.group();
     const x = main.x + any(p, -0.4, 0.4) * main.rx, y = main.y + main.ry * 0.25;
     for (let i = 0; i < 6; i++) { const lx = x + any(p, -1.8, 1.8), ly = y + any(p, -0.5, 0.5); p.add(0, i % 2 ? T.LEAF_M : T.LEAF_D, oval(lx, ly, 0.5, 0.2, 9)); if (i % 3 === 0) p.add(1, T.WHITE, oval(lx + 0.1, ly - 0.12, 0.2, 0.15, 6)); }
   }]);
-  if (p.rng() < 0.14) { const x = any(p, -0.8, 0.8) * w; extra.push([-h * 0.4, () => nature(p, "tree_leaf_3", x, -h * 0.4, 5, 6.4)]); }
+  if (!cold && p.rng() < 0.14) { const x = any(p, -0.8, 0.8) * w; extra.push([-h * 0.4, () => nature(p, "tree_leaf_3", x, -h * 0.4, 5, 6.4)]); }
   growth(p, c, w, h, plan, extra, 3.4);
 }
 
 /** Gesicht unter Wasser, nur als Schimmer. */
 function corpse(p, x, y, k) {
+  p.flat(() => corpseArt(p, x, y, k));
+}
+function corpseArt(p, x, y, k) {
   p.group();
   p.add(0, T.STONE_L, oval(x, y, 1.9 * k, 0.95 * k, 16), PALE); p.add(1, T.STONE_L, oval(x, y, k, 0.56 * k, 14), WET);
   for (const s of [-0.36, 0.36]) p.add(2, T.TOWER_D, oval(x + s * k, y - 0.08 * k, 0.2 * k, 0.1 * k, 7), WET);

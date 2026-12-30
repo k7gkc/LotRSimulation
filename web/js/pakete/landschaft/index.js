@@ -6,6 +6,7 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { line, offset, oval, rect, rubble, shape, tufts, MAT } from "../../hires_kit.js";
+import { foliage } from "../../hires_fine.js";
 import {
   drawAcacia, drawBirch, drawBrambleHedge, drawCaribou, drawCrane, drawDatePalm,
   drawDryGully, drawHeatherPatch, drawLichenRock, drawSteppeGrass,
@@ -172,14 +173,14 @@ function minhiriathHedges(p, v) {
     drawBrambleHedge(p, 0, 0, 9.6, 1.05);
   } else if (kind === 1) {
     drawBrambleHedge(p, -1.0, 0.15, 7.6, 1.0);
-    shape(p, 1, T.STONE_L, [[3.2, 0.45], [3.6, -0.95], [4.9, -0.82], [5.3, 0.5]], 0.1);
+    rubble(p, 4.2, 0.4, 1.3, 3, MAT.grey);
   } else if (kind === 2) {
     drawBrambleHedge(p, -2.6, 0.2, 5.4, 0.94);
     drawBrambleHedge(p, 2.8, -0.15, 5.2, 0.96);
   } else if (kind === 3) {
     drawBrambleHedge(p, 0.2, 0.1, 8.2, 1.02);
     line(p, 2, T.BARK_L, [[-1.1, 0.35], [-0.45, -2.6], [1.2, -3.9]], 0.26, 0.08);
-    p.add(3, T.LEAF_M, chaikin(blob(1.25, -3.85, 1.55, 0.98, 7, p.rng, 0.3), 1), fx({ soft: true, a: 0.84 }));
+    p.group(); foliage(p, 0, [[0.3, -3.4, 1.1, 0.7], [1.9, -3.7, 1.2, 0.75], [1.1, -4.4, 1.2, 0.8]], [T.LEAF_M, T.LEAF_D, T.LEAF_L, T.BARK_D], p.rng);
   } else if (kind === 4) {
     rubble(p, -2.8, 0.4, 2.1, 4, MAT.grey);
     drawBrambleHedge(p, 1.2, 0.1, 7.2, 0.98);
@@ -450,9 +451,9 @@ function minhiriathFelledForest(p) {
 
 /** Enedwaith: Salzsumpf (Korrektur 2) — mehrere kleine unregelmäßige Wasserlachen mit Schilfrand & Salzkrusten. */
 function enedwaithSaltMarsh(p) {
-  driftPatch(p, 0, 0, 0.6, 14.5, 4.6, T.EARTH, 0.62);
+  driftPatch(p, 0, 0, 0.6, 14.5, 4.6, T.MOSS, 0.4);
   driftPatch(p, 0, -2.2, 0.1, 10.2, 3.2, T.MOSS, 0.48);
-  driftPatch(p, 0, 3.0, 1.2, 9.6, 2.8, T.SAND_D, 0.44);
+  driftPatch(p, 0, 3.0, 1.2, 9.6, 2.8, T.THATCH_D, 0.2);
 
   // 5 kleine, unregelmäßige, weich in den Boden übergehende Wasserlachen (KEIN blauer Balken!)
   const pools = [
@@ -464,8 +465,8 @@ function enedwaithSaltMarsh(p) {
   ];
   for (const [px, py, rx, ry, tilt] of pools) {
     // Helle Salzkruste rund um die Lache
-    p.add(1, T.STONE_L, chaikin(blob(px, py, rx * 1.28, ry * 1.32, 9, p.rng, 0.28, tilt), 1), fx({ soft: true, a: 0.72 }));
-    p.add(2, T.WHITE, chaikin(blob(px - 0.15, py - 0.1, rx * 1.12, ry * 1.12, 8, p.rng, 0.26, tilt), 1), fx({ soft: true, a: 0.56 }));
+    p.add(1, T.STONE_L, chaikin(blob(px, py, rx * 1.28, ry * 1.32, 9, p.rng, 0.28, tilt), 1), fx({ soft: true, a: 0.42 }));
+    p.add(2, T.WHITE, chaikin(blob(px - 0.15, py - 0.1, rx * 1.12, ry * 1.12, 8, p.rng, 0.26, tilt), 1), fx({ soft: true, a: 0.3 }));
     // Flache Wasserfläche
     p.add(3, T.WATER, chaikin(blob(px, py, rx * 0.94, ry * 0.9, 8, p.rng, 0.26, tilt), 1), fx({ soft: true, a: 0.88 }));
     line(p, 4, T.FOAM, [[px - rx * 0.45, py - ry * 0.1], [px + rx * 0.25, py + ry * 0.08]], 0.16, 0.06);

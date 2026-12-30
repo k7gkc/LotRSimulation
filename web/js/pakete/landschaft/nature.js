@@ -6,6 +6,7 @@
 
 import { TONE as T, blob, chaikin, fx, lerp } from "../../hires_art.js";
 import { line, oval, shape } from "../../hires_kit.js";
+import { foliage } from "../../hires_fine.js";
 
 /** Lockeres Gras- oder Steppenbüschel mit leicht nach rechts (Wind) geneigten Halmen. */
 export function windTufts(p, layer, cx, cy, rx, n, tone = T.THATCH_D, lean = 0.35, h = 1.0) {
@@ -318,20 +319,21 @@ export function drawHeatherPatch(p, cx, cy, rx = 5.4, ry = 2.6, tone = T.MORD_M)
  */
 export function drawBrambleHedge(p, cx, cy, len = 9.4, s = 1.15) {
   driftPatch(p, 0, cx, cy + 0.3 * s, len * 0.52, 0.75 * s, T.EARTH, 0.48);
-  for (const [sx, hw, h] of [[-len * 0.34, 0.95, 0.88], [len * 0.06, 1.18, 1.05], [len * 0.36, 0.78, 0.72]]) {
-    const stone = [[cx + (sx - hw) * s, cy + 0.48 * s], [cx + (sx - hw * 0.65) * s, cy - h * s], [cx + (sx + hw * 0.5) * s, cy - h * 0.8 * s], [cx + (sx + hw) * s, cy + 0.5 * s]];
-    shape(p, 1, T.STONE_L, stone, 0.1);
-    p.add(2, T.STONE, [[cx + sx * s, cy - h * 0.8 * s], [cx + (sx + hw * 0.5) * s, cy - h * 0.8 * s], [cx + (sx + hw) * s, cy + 0.5 * s], [cx + sx * s, cy + 0.48 * s]]);
+  // Lesesteine am Fuß: unregelmäßig, halb im Gras
+  for (let i = 0; i < 7; i++) {
+    const sx = cx + (i / 6 - 0.5) * len * 0.92 * s + (p.rng() - 0.5) * 0.7 * s, w = (0.3 + p.rng() * 0.42) * s, h = w * (0.7 + p.rng() * 0.5), y = cy + (0.3 + p.rng() * 0.2) * s;
+    const ring = [[sx - w, y], [sx - w * 0.8, y - h * 0.6], [sx - w * 0.2, y - h], [sx + w * 0.6, y - h * 0.8], [sx + w, y - h * 0.2], [sx + w * 0.9, y]];
+    shape(p, 1, i % 3 ? T.STONE : T.ROCK_L, ring, 0.07);
+    p.add(3, T.ROCK_M, [[sx + w * 0.1, y - h * 0.75], [sx + w * 0.6, y - h * 0.8], [sx + w, y - h * 0.2], [sx + w * 0.9, y], [sx + w * 0.25, y]], fx({ a: 0.55 }));
   }
-  for (const ox of [-len * 0.36, -len * 0.07, len * 0.25]) {
-    const bx = cx + ox * s + (p.rng() - 0.5) * 0.65 * s;
-    const by = cy - 0.32 * s + (p.rng() - 0.5) * 0.28 * s;
-    line(p, 2, T.BARK_L, [[bx - 0.4 * s, cy + 0.35 * s], [bx + 0.15 * s, by - 1.35 * s], [bx + 1.15 * s, by - 0.95 * s]], 0.22 * s, 0.07 * s);
-    line(p, 2, T.BARK, [[bx + 0.08 * s, by - 0.45 * s], [bx - 0.88 * s, by - 1.15 * s]], 0.15 * s, 0.05 * s);
-    const r = (1.05 + p.rng() * 0.45) * s;
-    p.add(3, T.LEAF_D, chaikin(blob(bx, by - 0.35 * s, r * 1.18, r * 0.78, 7, p.rng, 0.3), 1), fx({ soft: true, a: 0.86 }));
-    p.add(4, T.LEAF_M, chaikin(blob(bx - r * 0.24, by - 0.62 * s, r * 0.68, r * 0.46, 6, p.rng, 0.3), 1), fx({ soft: true, a: 0.82 }));
+  // Dornsträucher: Laub in Büscheln wie bei allen Gehölzen der Karte, einzelne Ranken ragen heraus
+  for (const [ox, k] of [[-0.36, 1], [-0.07, 1.2], [0.25, 0.9]]) {
+    const bx = cx + ox * len * s + (p.rng() - 0.5) * 0.6 * s, by = cy + 0.1 * s, r = (0.95 + p.rng() * 0.35) * s * k;
+    p.group();
+    for (const q of [-1, 0.2, 1]) line(p, 0, T.BARK, [[bx + q * r * 0.3, by], [bx + q * r * 0.9, by - r * 1.15], [bx + q * r * 1.7, by - r * 0.75]], 0.13 * s, 0.03 * s);
+    foliage(p, 1, [[bx - r * 0.45, by - r * 0.4, r * 0.95, r * 0.46], [bx + r * 0.5, by - r * 0.6, r * 0.9, r * 0.52]], [T.LEAF_M, T.LEAF_D, T.LEAF_L, T.BARK_D], p.rng);
   }
+  p.group();
   windTufts(p, 4, cx, cy + 0.38 * s, len * 0.46, 4, T.THATCH_D, 0.42, 0.95 * s);
 }
 

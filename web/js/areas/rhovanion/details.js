@@ -1,6 +1,7 @@
 /** Entdeckungen und Streu-Elemente, Bereich Nebelgebirge und Rhovanion. Felder und Regeln: ../README.md. */
 
 import { TONE as T, chaikin } from "../../hires_art.js";
+import { foliage } from "../../hires_fine.js";
 import { horse } from "../../hires_figures.js";
 import { coldDrake, heathDragon, scathaBones } from "./drachen.js";
 import { MAT, TAU, line, mirror, oval, rect, rubble, shape, tufts } from "../../hires_kit.js";
@@ -48,14 +49,15 @@ function ponies(p) {
   tufts(p, -2, 1.1, 8, 1);
 }
 
+const GOLD = [T.MALL_M, T.BARK_L, T.MALL_L, T.BARK];
+
 // Offene Plattform zwischen den Astgabeln.
 function flet(p) {
   tufts(p, 0, 0, 4, 1);
   shape(p, 0, T.MALL_BARK, [[-3,0],[-1,-2],[-.8,-10],[-4,-15],[0,-12],[3,-17],[1,-9],[1,-2],[2,0]]);
   for (const [x,y] of [[-3,-15],[3,-16],[0,-18]]) {
     p.group();
-    shape(p, 0, T.MALL_M, chaikin([[x-4,y],[x-2,y-3],[x+2,y-3],[x+4,y],[x+1,y+2],[x-3,y+1]], 2));
-    p.add(2, T.MALL_L, oval(x-1,y-1,2,1));
+    foliage(p, 0, [[x, y - 0.6, 3.9, 2.5]], GOLD, p.rng);
   }
   p.group();
   for (const side of [-1,1]) {
@@ -337,13 +339,7 @@ function ropeSpan(p) {
       [x - 0.34, 0.5], [x - 0.22, -2.5], [x + lean - 0.08, -5.55],
       [x + lean + 0.28, -5.55], [x + 0.32, -2.4], [x + 0.44, 0.5],
     ], 0.08);
-    shape(p, 1, T.MALL_M, [
-      [x - 2.15, -5.45], [x - 1.85, -6.55], [x - 0.95, -7.15], [x - 0.15, -7.55],
-      [x + 0.85, -7.25], [x + 1.75, -6.55], [x + 2.15, -5.55], [x + 1.45, -4.85],
-      [x + 0.35, -4.55], [x - 0.85, -4.7], [x - 1.75, -5.05],
-    ], 0.1);
-    p.add(2, T.MALL_L, [[x - 1.15, -6.15], [x - 0.45, -7.15], [x + 0.45, -6.55], [x - 0.25, -5.75]]);
-    p.add(2, T.MALL_M, [[x + 0.55, -5.65], [x + 1.45, -6.25], [x + 1.7, -5.35], [x + 0.75, -5.05]]);
+    foliage(p, 0, [[x - 0.75, -5.9, 1.4, 1.1], [x + 0.85, -5.8, 1.3, 1], [x + 0.1, -6.5, 1.3, 1]], GOLD, p.rng);
     line(p, 2, T.MALL_BARK, [[x + lean * 0.3, -3.8], [x - 1.35, -5.35]], 0.11, 0.05);
     line(p, 2, T.MALL_BARK, [[x + lean * 0.2, -3.2], [x + 1.4, -5.05]], 0.1, 0.045);
   };
@@ -839,7 +835,7 @@ function whiteStones(p) {
 
 export const DETAILS = [
   {
-    id: "rhovanion-feuerdrache", x: 4470, y: 716, stage: 1, scale: 1.1, up: 22, down: 7.5, half: 30.5, clear: true, on: "any",
+    id: "rhovanion-feuerdrache", x: 4470, y: 716, stage: 1, scale: 0.6, up: 17, down: 8, half: 31, clear: true, on: "any",
     name_de: "Schläfer in der Dürren Heide", name_en: "Sleeper on the Withered Heath",
     text_de: "In der Dürren Heide zwischen den letzten Ausläufern der Grauen Berge brüteten einst die Drachen. Einige leben noch, doch in keinem brennt das alte Feuer heiß genug für einen Ring der Macht.",
     text_en: "On the Withered Heath, between the last spurs of the Grey Mountains, dragons once bred. A few still live, but none holds the old fire that could melt a Ring of Power.",
